@@ -22,6 +22,7 @@
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "overmap/regional_roads.h"
+#include "overmap/road_profile.h"
 #include "overmap/rural_road_routes.h"
 #include "overmap/site_border.h"
 #include "overmap/site_clearance.h"
@@ -52,6 +53,307 @@ namespace {
 using overmap_generation::position;
 
 constexpr auto world_seed = 71432U;
+
+TEST_CASE(
+    "rural road geometry carries widths and paint through rotations", "[unit][mapgen][roads]") {
+    using road_profile::paint;
+    using road_profile::surface;
+    const road_profile::edge small{6, 18};
+    const road_profile::edge collector{4, 20, paint::dashed_yellow};
+    const road_profile::edge major{0, 24, paint::solid_yellow, true};
+    const auto row = [](const road_profile::layout& road, int arm, int depth) {
+        std::array<surface, 24> result{};
+        for (int x = 0; x < 24; ++x) {
+            result[x] = road.at(point{x, depth}.rotate(arm, {24, 24}), {});
+        }
+        return result;
+    };
+    const auto width = [](const auto& cross_section) {
+        return std::ranges::count_if(cross_section, [](auto tile) {
+            return tile != surface::roadside;
+        });
+    };
+
+    for (int arm = 0; arm < 4; ++arm) {
+        CAPTURE(arm);
+        std::array<road_profile::edge, 4> edges{};
+        edges[arm] = major;
+        edges[(arm + 2) % 4] = small;
+        const road_profile::layout road(edges);
+        CHECK(width(row(road, arm, 0)) == 24);
+        CHECK(width(row(road, (arm + 2) % 4, 0)) == 12);
+        CHECK(width(row(road, arm, 11)) == width(row(road, (arm + 2) % 4, 11)));
+        CHECK(width(row(road, arm, 11)) > 12);
+        CHECK(width(row(road, arm, 11)) < 24);
+        CHECK(std::ranges::count(row(road, (arm + 2) % 4, 0), surface::pavement) == 12);
+    }
+
+    const road_profile::edge major_east_branch{0, 23, paint::solid_yellow, true};
+    const road_profile::layout tee({major_east_branch, small, collector, {}});
+    CHECK(width(row(tee, 0, 0)) == 23);
+    CHECK(width(row(tee, 1, 0)) == 12);
+    CHECK(width(row(tee, 2, 0)) == 16);
+    CHECK(row(tee, 0, 0)[11] == surface::solid_ns);
+    CHECK(row(tee, 0, 0)[12] == surface::solid_ns);
+    CHECK(row(tee, 0, 0)[5] == surface::white_ns);
+    CHECK(row(tee, 0, 0)[18] == surface::white_ns);
+    CHECK(row(tee, 0, 6)[11] == surface::pavement);
+    CHECK(row(tee, 0, 6)[5] == surface::pavement);
+
+    const road_profile::layout priority({major_east_branch, small, major_east_branch, {}});
+    CHECK(priority.priority_connections() == 0b0101U);
+    CHECK(width(row(priority, 0, 0)) == 23);
+    CHECK(std::ranges::count(row(priority, 1, 0), surface::pavement) == 12);
+    for (int y : {4, 11, 12, 18}) {
+        CAPTURE(y);
+        CHECK(priority.at({11, y}, {0, -11}) == surface::solid_ns);
+        CHECK(priority.at({12, y}, {0, -11}) == surface::solid_ns);
+    }
+    CHECK(priority.at({5, 11}, {0, -11}) == surface::white_ns);
+    CHECK(priority.at({5, 14}, {0, -11}) == surface::pavement);
+    CHECK(priority.at({0, 12}, {}) == surface::pavement);
+
+    const road_profile::edge major_two_branches{1, 23, paint::solid_yellow, true};
+    const road_profile::layout cross({major_two_branches, small, major_two_branches, collector});
+    CHECK(cross.at({1, 11}, {}) == surface::pavement);
+    CHECK(cross.at({11, 11}, {}) == surface::solid_ns);
+    const road_profile::layout equal_major(
+        {major_two_branches, major, major_two_branches, collector});
+    CHECK(equal_major.priority_connections() == 0U);
+    CHECK(equal_major.at({11, 11}, {}) == surface::pavement);
+
+    const road_profile::layout collector_tee({small, collector, {}, collector});
+    CHECK(collector_tee.priority_connections() == 0b1010U);
+    CHECK(collector_tee.at({11, 11}, {}) == surface::pavement);
+    CHECK(collector_tee.at({12, 11}, {}) == surface::yellow);
+
+    const std::array
+        turns{surface::solid_ne, surface::solid_es, surface::solid_sw, surface::solid_wn};
+    for (int arm = 0; arm < 4; ++arm) {
+        CAPTURE(arm);
+        std::array<road_profile::edge, 4> edges{};
+        edges[arm] = major;
+        edges[(arm + 1) % 4] = major;
+        edges[(arm + 2) % 4] = small;
+        const road_profile::layout major_bend(edges);
+        const auto at = [&](point local) { return major_bend.at(local.rotate(arm, {24, 24}), {}); };
+        const auto vertical = arm % 2 == 0 ? surface::solid_ns : surface::solid_ew;
+        const auto horizontal = arm % 2 == 0 ? surface::solid_ew : surface::solid_ns;
+        CHECK(at({11, 6}) == vertical);
+        CHECK(at({12, 6}) == vertical);
+        CHECK(at({12, 11}) == turns[arm]);
+        CHECK(at({11, 12}) == turns[arm]);
+        CHECK(at({17, 11}) == horizontal);
+        CHECK(at({17, 12}) == horizontal);
+        CHECK(std::ranges::count(row(major_bend, (arm + 2) % 4, 0), surface::pavement) == 12);
+        CHECK(at({11, 19}) == surface::pavement);
+    }
+
+    const road_profile::layout straight({major, {}, major, {}});
+    for (int y = -7; y <= 7; ++y) {
+        CAPTURE(y);
+        const int painted = (y % 6 + 6) % 6 < 3;
+        CHECK(straight.at({5, 1}, {0, y - 1}) == (painted ? surface::white_ns : surface::pavement));
+        CHECK(
+            straight.at({18, 1}, {0, y - 1}) == (painted ? surface::white_ns : surface::pavement));
+        CHECK(straight.at({11, 1}, {0, y - 1}) == surface::solid_ns);
+    }
+}
+
+// Production road mapgen resolves crossing metadata through two overmaps in the same world.
+TEST_CASE(
+    "rural road mapgen agrees across overmap boundaries", "[integration][overmap][mapgen][roads]") {
+    const auto dim = dimension_id("test_rural_road_seam");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& roads = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {4 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    roads.set_pocket_info(pocket);
+    const std::array areas{point_abs_om{0, 0}, point_abs_om{1, 0}};
+    const std::array sides{tripoint_om_omt{OMAPX - 1, 20, 0}, tripoint_om_omt{0, 20, 0}};
+    int branch = -1;
+    bool major_branch = false;
+    bool far_turn = false;
+    SECTION("straight crossing") {}
+    SECTION("narrow branch from the west") { branch = 0; }
+    SECTION("narrow branch from the east") { branch = 1; }
+    SECTION("major branch") {
+        branch = 0;
+        major_branch = true;
+        SECTION("no corner conflict") {}
+        SECTION("narrow turn at the far side of the corner") { far_turn = true; }
+    }
+    for (int i = 0; i < 2; ++i) {
+        auto batch = overmap_special_batch(areas[i]);
+        roads.create_custom_overmap(areas[i], batch);
+        auto& om = roads.get(areas[i]);
+        om.ter_set(sides[i], oter_id(i == branch ? "road_new" : "road_ew"));
+        om.ter_set(sides[i] + (i == 0 ? tripoint_west : tripoint_east), oter_id("road_ew"));
+        const auto north = sides[i] + tripoint_north;
+        auto& exits = om.connections_out[overmap_connection_id("local_road")];
+        exits.push_back(sides[i]);
+        if (far_turn) {
+            om.ter_set(north, oter_id(i == 0 ? "road_es" : "road_end_east"));
+            exits.push_back(north);
+        } else if (i == branch) {
+            om.ter_set(north, oter_id("road_end_north"));
+        }
+        const auto out = sides[i] + (i == 0 ? tripoint_east : tripoint_west);
+        const auto [a, b] = road_network::canonical_edge(sides[i], out);
+        std::stringstream metadata;
+        {
+            JsonOut js(metadata);
+            js.start_object();
+            js.member("road_network");
+            js.start_object();
+            js.member("version", 1);
+            js.member("island_towns", std::vector<point_om_omt>{});
+            js.member("edges");
+            js.start_array();
+            js.start_array();
+            js.write(a);
+            js.write(b);
+            js.write(static_cast<int>(road_network::road_class::arterial));
+            js.end_array();
+            if (i == branch && major_branch) {
+                const auto [from, to] = road_network::canonical_edge(sides[i], north);
+                js.start_array();
+                js.write(from);
+                js.write(to);
+                js.write(static_cast<int>(road_network::road_class::arterial));
+                js.end_array();
+            }
+            js.end_array();
+            js.end_object();
+            js.end_object();
+        }
+        om.unserialize(metadata, "rural road crossing fixture");
+    }
+    const auto left = project_combine(areas[0], sides[0]);
+    const auto right = project_combine(areas[1], sides[1]);
+    REQUIRE(roads.road_class_at(left, right) == road_network::road_class::arterial);
+    REQUIRE(roads.road_class_at(right, left) == road_network::road_class::arterial);
+    if (far_turn) {
+        REQUIRE(roads.road_class_at(left + tripoint_north, right + tripoint_north)
+                == road_network::road_class::local);
+    }
+
+    mapgen_constructor scratch(MAPBUFFER_REGISTRY.get(dim));
+    const auto build = [&](int i) {
+        const auto pos = project_combine(areas[i], sides[i]);
+        scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+        std::array<ter_id, 24> result{};
+        for (int y = 0; y < 24; ++y) { result[y] = scratch.ter(point_omt_ms(i == 0 ? 23 : 0, y)); }
+        return result;
+    };
+    const auto west = build(0);
+    const auto east = build(1);
+    CHECK(build(1) == east);
+    CHECK(build(0) == west);
+    const ter_id solid_yellow("t_pavement_y_solid_ew");
+    const bool trim_north = (branch >= 0 && !major_branch) || far_turn;
+    for (const auto& edge : {west, east}) {
+        CHECK((edge.front() == t_pavement) == !trim_north);
+        CHECK(edge.back() == t_pavement);
+        for (int y = 1; y < 23; ++y) {
+            CAPTURE(y);
+            if (y == 11 || y == 12) {
+                CHECK(edge[y] == solid_yellow);
+            } else {
+                CHECK((edge[y] == t_pavement || edge[y] == ter_id("t_pavement_w_ew")));
+            }
+        }
+    }
+    CHECK(west[5] == t_pavement);
+    CHECK(east[5] == ter_id("t_pavement_w_ew"));
+}
+
+// Production mapgen needs the active world's overmap and its recorded road classifications.
+TEST_CASE(
+    "rural property gates connect without reshaping the road", "[integration][mapgen][roads]") {
+    const auto dim = dimension_id("test_rural_frontage");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& roads = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {2 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    roads.set_pocket_info(pocket);
+    const auto area = point_abs_om{};
+    auto batch = overmap_special_batch(area);
+    roads.create_custom_overmap(area, batch);
+    auto& om = roads.get(area);
+    const tripoint_om_omt street{20, 20, 0};
+    const auto property = street + tripoint_north;
+    auto scratch = mapgen_constructor(MAPBUFFER_REGISTRY.get(dim));
+    const auto build = [&](const char* road, const char* place) {
+        om.ter_set(street, oter_id(road));
+        om.ter_set(property, oter_id(place));
+        const auto p = project_combine(area, street);
+        scratch.reset_scratch_omt(p, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(p, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+    };
+    const auto at = [&](int x, int y) { return scratch.ter(point_omt_ms(x, y)); };
+
+    SECTION("through road") {
+        om.ter_set(street, oter_id("road_ew"));
+        om.ter_set(street + tripoint_west, oter_id("road_ew"));
+        om.ter_set(street + tripoint_east, oter_id("road_ew"));
+        std::istringstream metadata(R"({"road_network":{"version":1,"island_towns":[],
+            "edges":[[[19,20,0],[20,20,0],3],[[20,20,0],[21,20,0],3]]}})");
+        om.unserialize(metadata, "rural frontage fixture");
+        build("road_ew", "field");
+        REQUIRE(
+            roads.road_class_at(
+                project_combine(area, street), project_combine(area, street + tripoint_east))
+            == road_network::road_class::arterial);
+        std::array<ter_id, 24 * 24> baseline;
+        for (int y = 0; y < 24; ++y) {
+            for (int x = 0; x < 24; ++x) { baseline[y * 24 + x] = at(x, y); }
+        }
+        CHECK(at(12, 11).id().str() == "t_pavement_y_solid_ew");
+        build("road_new", "test_two_driveways_north");
+        for (int y = 0; y < 24; ++y) {
+            for (int x = 0; x < 24; ++x) {
+                CAPTURE(x, y);
+                CHECK(at(x, y) == baseline[y * 24 + x]);
+            }
+        }
+        const auto adjacent = project_combine(area, street + tripoint_east);
+        scratch.reset_scratch_omt(adjacent, ter_id("t_dirt"), f_null, tr_null);
+        auto dat = mapgendata(adjacent, scratch, 0.0f, calendar::turn, nullptr, roads);
+        mapgen_road(dat);
+        CHECK(at(0, 0) == t_pavement);
+        CHECK(at(0, 23) == t_pavement);
+    }
+
+    SECTION("road end") {
+        om.ter_set(street + tripoint_south, oter_id("road_ns"));
+        std::istringstream metadata(
+            R"({"road_network":{"version":1,"island_towns":[],"edges":[]}})");
+        om.unserialize(metadata, "rural frontage fixture");
+        build("road_ns", "test_two_driveways_north");
+        CHECK(at(2, 0) == t_pavement);
+        CHECK(at(21, 0) == t_pavement);
+        CHECK(at(12, 0) != t_pavement);
+        CHECK(at(12, 12) == t_pavement);
+        CHECK(at(2, 12) != t_pavement);
+        CHECK(at(21, 12) != t_pavement);
+        CHECK(at(6, 23) == t_pavement);
+        CHECK(at(5, 23) != t_pavement);
+    }
+}
 
 TEST_CASE("destination_roads_discover_a_through_route", "[unit][overmap][regional_roads]") {
     const auto towns = std::

@@ -17,13 +17,13 @@
 #include "mapgen_constructor.h"
 #include "mapgendata.h"
 #include "mapgenformat.h"
-#include "overmap/city_footprint.h"
 #include "overmap/city_neighborhood.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap_generation_plan.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/property_access.h"
+#include "overmap/road_profile.h"
 #include "point.h"
 #include "regional_settings.h"
 #include "rng.h"
@@ -453,17 +453,26 @@ static auto compare_neswx(bool* a1, std::initializer_list<int> a2) -> bool {
     });
 }
 
-static auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool {
-    const auto local = buffer.get_existing_om_global(p);
-    return local && std::ranges::any_of(local.om->cities, [&](const city& town) {
-               return local.om->is_island_town(town.pos)
-                        ? square_dist(town.pos, local.local.xy()) <= town.size + town.size / 4
-                        : citygen::development_footprint(town, local.om->pos())
-                              .contains(local.local.xy());
-           });
-}
-
 namespace {
+
+using road_profile::in_settlement;
+
+const ter_str_id white_pavement_ns("t_pavement_w");
+const ter_str_id white_pavement_ew("t_pavement_w_ew");
+const ter_str_id solid_yellow_pavement_ns("t_pavement_y_solid");
+const ter_str_id solid_yellow_pavement_ew("t_pavement_y_solid_ew");
+const ter_str_id solid_yellow_pavement_ne("t_pavement_y_solid_ne");
+const ter_str_id solid_yellow_pavement_es("t_pavement_y_solid_es");
+const ter_str_id solid_yellow_pavement_sw("t_pavement_y_solid_sw");
+const ter_str_id solid_yellow_pavement_wn("t_pavement_y_solid_wn");
+
+auto is_carriageway(const ter_id& terrain) -> bool {
+    return terrain == t_pavement || terrain == t_pavement_y || terrain == white_pavement_ns.id()
+        || terrain == white_pavement_ew.id() || terrain == solid_yellow_pavement_ns.id()
+        || terrain == solid_yellow_pavement_ew.id() || terrain == solid_yellow_pavement_ne.id()
+        || terrain == solid_yellow_pavement_es.id() || terrain == solid_yellow_pavement_sw.id()
+        || terrain == solid_yellow_pavement_wn.id();
+}
 
 enum class roadside_surface { sidewalk, verge, paved_shoulder };
 
@@ -651,7 +660,7 @@ auto block_faces(
     return {choose(left_frontage, left), choose(right_frontage, right)};
 }
 
-void apply_roadside(mapgendata& dat, bool rural_tee) {
+void apply_roadside(mapgendata& dat, bool rural_tee, const road_profile::layout& profile) {
     using direction = om_direction::type;
     const auto local = dat.get_overmapbuffer().get_existing_om_global(dat.pos);
     if (!local || !local.om->inbounds(local.local, 1)) { return; }
@@ -665,6 +674,20 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
     constexpr int extent = SEEX * 2;
     constexpr int shoulder = 4;
     constexpr int transition = 4;
+    const auto& first_arm = profile.edges[static_cast<int>(axis)];
+    const auto& last_arm = profile.edges[static_cast<int>(opposite)];
+    const auto is_collector = [](const road_profile::edge& arm, const road_profile::edge& other) {
+        // A driveway or fixed seam does not change the class of the road approaching it.
+        const auto& road =
+            other.width() && (!arm.width() || (arm.fixed && !other.fixed)) ? other : arm;
+        return !road.major && road.markings != road_profile::paint::none;
+    };
+    const bool treat_first = !profile.rural || is_collector(first_arm, last_arm);
+    const bool treat_last = !profile.rural || is_collector(last_arm, first_arm);
+    if (!treat_first && !treat_last) { return; }
+    const auto treat_at = [&](int length) {
+        return length < extent / 2 ? treat_first : treat_last;
+    };
     const auto aligned = [&](const oter_id& id) {
         return id->get_type_id().str() == "road" && id->has_connection(axis)
             && id->has_connection(opposite);
@@ -724,6 +747,7 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
             return north_south ? point_omt_ms(cross, length) : point_omt_ms(length, cross);
         };
         for (int length = 0; length < extent; ++length) {
+            if (!treat_at(length)) { continue; }
             const auto surface =
                 length < transition             ? start
                 : length >= extent - transition ? finish
@@ -732,9 +756,7 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
             if (!surface) { continue; }
             for (int width = 0; width < shoulder; ++width) {
                 const auto p = square_at(length, width);
-                if (rural_tee && (dat.m.ter(p) == t_pavement || dat.m.ter(p) == t_pavement_y)) {
-                    continue;
-                }
+                if ((rural_tee || profile.rural) && is_carriageway(dat.m.ter(p))) { continue; }
                 dat.m.ter_set(
                     p,
                     width < 2 || *surface == roadside_surface::sidewalk ? t_sidewalk
@@ -751,8 +773,13 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
             overmap_generation::mix(seed, 7109 + static_cast<unsigned int>(side)),
             {dat.pos.x(), dat.pos.y()});
         if (roll % (face.arterial ? 3 : 4) != 0) { continue; }
-        const auto p = square_at(7 + roll / 4 % 10, shoulder - 1);
-        if (dat.m.veh_at(p) || dat.m.has_furn(p)) { continue; }
+        const int length = 7 + roll / 4 % 10;
+        if (!treat_at(length)) { continue; }
+        const auto p = square_at(length, shoulder - 1);
+        if (dat.m.veh_at(p) || dat.m.has_furn(p)
+            || (profile.rural && is_carriageway(dat.m.ter(p)))) {
+            continue;
+        }
         switch (roll / 40 % 4) {
             case 0:
                 dat.m.furn_set(p, light.id());
@@ -774,47 +801,82 @@ void apply_roadside(mapgendata& dat, bool rural_tee) {
     }
 }
 
-void connect_property_openings(mapgendata& dat, bool preserve_sidewalks) {
+void connect_property_openings(
+    mapgendata& dat, bool preserve_sidewalks, const road_profile::layout& profile) {
     if (dat.pos.z() != 0) { return; }
     using direction = om_direction::type;
     constexpr int extent = SEEX * 2;
     constexpr int roadside = 4;
     enum class approach { none, walk, drive, keep_surface };
     std::array<std::array<approach, extent>, extent> approaches{};
-    bool any = false;
+    const auto origin = project_to<coords::ms>(dat.pos).xy().raw();
     for (const auto side : om_direction::all) {
-        if (dat.terrain_type()->has_connection(side)) { continue; }
-        // Roads opt out of mapgendata's rotation of adjacent terrain IDs.
-        const auto openings = property_access::openings_for(*dat.t_nesw[static_cast<int>(side)]);
-        if (!openings) { continue; }
+        const bool has_connection = dat.terrain_type()->has_connection(side);
+        if (has_connection
+            && (!profile.rural || profile.edges[static_cast<int>(side)].width() != 0)) {
+            continue;
+        }
         const bool horizontal_edge = side == direction::north || side == direction::south;
         const bool low_edge = side == direction::north || side == direction::west;
         const auto square_at = [&](int along, int depth) {
             const int across = low_edge ? depth : extent - 1 - depth;
             return horizontal_edge ? point_omt_ms(along, across) : point_omt_ms(across, along);
         };
+        // Roads opt out of mapgendata's rotation of adjacent terrain IDs.
+        const auto openings = property_access::openings_for(*dat.t_nesw[static_cast<int>(side)]);
+        if (!openings) { continue; }
+        const auto road_at = [&](int along, int depth) {
+            const auto square = square_at(along, depth);
+            return is_carriageway(dat.m.ter(square))
+                && profile.at(square.raw(), origin) != road_profile::surface::roadside;
+        };
         for (const auto& opening : *openings) {
             if (opening.side != om_direction::opposite(side)) { continue; }
-            any = true;
+            const bool drive = opening.use != property_access::mode::pedestrian;
+            const auto add = [&](int along, int depth, bool reaches_road) {
+                const auto square = square_at(along, depth);
+                const auto ter = dat.m.ter(square);
+                auto& cell = approaches[square.y()][square.x()];
+                if (is_carriageway(ter)
+                    || (ter == t_sidewalk && (depth < 2 || preserve_sidewalks || !reaches_road))) {
+                    cell = approach::keep_surface;
+                } else if (reaches_road && drive && cell != approach::keep_surface) {
+                    cell = approach::drive;
+                } else if (reaches_road && cell == approach::none) {
+                    cell = approach::walk;
+                }
+            };
             for (int along = opening.first; along <= opening.last; ++along) {
-                const auto approach_end = dat.m.ter(square_at(along, roadside));
-                const bool reaches_road =
-                    approach_end == t_pavement || approach_end == t_pavement_y;
-                for (int depth = 0; depth < roadside; ++depth) {
-                    const auto square = square_at(along, depth);
-                    const auto ter = dat.m.ter(square);
-                    auto& cell = approaches[square.y()][square.x()];
-                    if (ter == t_pavement || ter == t_pavement_y
-                        || (ter == t_sidewalk
-                            && (depth < 2 || preserve_sidewalks || !reaches_road))) {
-                        cell = approach::keep_surface;
-                    } else if (reaches_road && opening.use != property_access::mode::pedestrian
-                               && cell != approach::keep_surface) {
-                        cell = approach::drive;
-                    } else if (reaches_road && cell == approach::none) {
-                        cell = approach::walk;
+                int edge = roadside;
+                bool angle_in = false;
+                const auto approach_column = [&](int depth) {
+                    if (!angle_in) { return along; }
+                    return along < extent / 2
+                             ? std::min(along + depth, extent / 2 - 1)
+                             : std::max(along - depth, extent / 2);
+                };
+                if (profile.rural) {
+                    edge = 0;
+                    while (edge <= extent / 2 && !road_at(along, edge)) { ++edge; }
+                    if (edge > extent / 2) {
+                        if (!has_connection) { continue; }
+                        // Angle an offset opening into the road end instead of paving across it.
+                        angle_in = true;
+                        edge = 1;
+                        while (edge <= extent / 2 && !road_at(approach_column(edge), edge)) {
+                            ++edge;
+                        }
+                        if (edge > extent / 2) { continue; }
                     }
-                    if (!any) { return; }
+                }
+                const bool reaches_road =
+                    profile.rural || is_carriageway(dat.m.ter(square_at(along, edge)));
+                for (int depth = 0; depth <= edge; ++depth) {
+                    const int x = approach_column(depth);
+                    if (depth < edge) { add(x, depth, reaches_road); }
+                    if (angle_in && depth > 0 && approach_column(depth - 1) != x) {
+                        add(approach_column(depth - 1), depth, reaches_road);
+                    }
                 }
             }
         }
@@ -839,6 +901,8 @@ void mapgen_road(mapgendata& dat) {
     mapgen_constructor* const m = &dat.m;
     // start by filling the whole map with grass/dirt/etc
     dat.fill_groundcover();
+    const auto profile =
+        road_profile::resolve(dat.get_overmapbuffer(), dat.pos, *dat.terrain_type());
 
     // which and how many neighbors have sidewalks?
     bool sidewalks_neswx[8] = {};
@@ -891,6 +955,7 @@ void mapgen_road(mapgendata& dat) {
     // TODO: make plazas include adjacent tees
     switch (num_dirs) {
         case 4:
+            if (profile.rural) { break; }
             // 4-way intersection
             for (int dir = 0; dir < 8; dir++) {
                 fourways_neswx[dir] =
@@ -994,7 +1059,55 @@ void mapgen_road(mapgendata& dat) {
 
     const bool square_corner = corner && in_settlement(dat.get_overmapbuffer(), dat.pos);
     const bool urban_junction = num_dirs >= 3 && in_settlement(dat.get_overmapbuffer(), dat.pos);
-    if (square_corner) {
+    if (profile.rural) {
+        const auto origin = project_to<coords::ms>(dat.pos).xy().raw();
+        const auto white_ns = white_pavement_ns.id();
+        const auto white_ew = white_pavement_ew.id();
+        const auto solid_ns = solid_yellow_pavement_ns.id();
+        const auto solid_ew = solid_yellow_pavement_ew.id();
+        for (int y = 0; y < SEEY * 2; ++y) {
+            for (int x = 0; x < SEEX * 2; ++x) {
+                int world_x = x;
+                int world_y = y;
+                coord_rotate_cw(world_x, world_y, rot);
+                const auto p = point_omt_ms(x, y);
+                switch (profile.at({world_x, world_y}, origin)) {
+                    case road_profile::surface::roadside:
+                        break;
+                    case road_profile::surface::pavement:
+                        m->ter_set(p, t_pavement);
+                        break;
+                    case road_profile::surface::yellow:
+                        m->ter_set(p, t_pavement_y);
+                        break;
+                    case road_profile::surface::solid_ns:
+                        m->ter_set(p, solid_ns);
+                        break;
+                    case road_profile::surface::solid_ew:
+                        m->ter_set(p, solid_ew);
+                        break;
+                    case road_profile::surface::solid_ne:
+                        m->ter_set(p, solid_yellow_pavement_ne.id());
+                        break;
+                    case road_profile::surface::solid_es:
+                        m->ter_set(p, solid_yellow_pavement_es.id());
+                        break;
+                    case road_profile::surface::solid_sw:
+                        m->ter_set(p, solid_yellow_pavement_sw.id());
+                        break;
+                    case road_profile::surface::solid_wn:
+                        m->ter_set(p, solid_yellow_pavement_wn.id());
+                        break;
+                    case road_profile::surface::white_ns:
+                        m->ter_set(p, white_ns);
+                        break;
+                    case road_profile::surface::white_ew:
+                        m->ter_set(p, white_ew);
+                        break;
+                }
+            }
+        }
+    } else if (square_corner) {
         constexpr int roadside = 4;
         constexpr int east_edge = SEEX * 2 - 1;
         for (int y = 0; y < SEEY * 2; ++y) {
@@ -1212,11 +1325,11 @@ void mapgen_road(mapgendata& dat) {
     // finally, unrotate the map
     m->rotate(rot);
     if (num_dirs == 2 && !corner) {
-        apply_roadside(dat, false);
+        apply_roadside(dat, false, profile);
     } else if (num_dirs == 3 && !urban_junction) {
-        apply_roadside(dat, true);
+        apply_roadside(dat, true, profile);
     }
-    connect_property_openings(dat, square_corner || urban_junction);
+    connect_property_openings(dat, square_corner || urban_junction, profile);
 }
 ///////////////////
 

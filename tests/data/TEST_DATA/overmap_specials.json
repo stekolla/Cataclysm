@@ -14,6 +14,16 @@
     "access_openings": [  ]
   },
   {
+    "type": "overmap_terrain",
+    "id": "test_two_driveways",
+    "copy-from": "test_no_property_access",
+    "mapgen": [ { "method": "json", "object": { "fill_ter": "t_grass" } } ],
+    "access_openings": [
+      { "side": "south", "range": [ 2, 4 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 18, 21 ], "mode": "shared" }
+    ]
+  },
+  {
     "type": "overmap_special",
     "id": "test_property_access_variant",
     "occurrences": [ 0, 0 ],

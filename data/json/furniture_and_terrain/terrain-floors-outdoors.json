@@ -305,6 +305,56 @@
   },
   {
     "type": "terrain",
+    "id": "t_pavement_y_solid",
+    "copy-from": "t_pavement_y",
+    "looks_like": "t_pavement_y",
+    "symbol": "|"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_y_solid_ew",
+    "copy-from": "t_pavement_y_solid",
+    "symbol": "-"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_y_solid_ne",
+    "copy-from": "t_pavement_y_solid",
+    "symbol": "+"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_y_solid_es",
+    "copy-from": "t_pavement_y_solid_ne"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_y_solid_sw",
+    "copy-from": "t_pavement_y_solid_ne"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_y_solid_wn",
+    "copy-from": "t_pavement_y_solid_ne"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_w",
+    "copy-from": "t_pavement",
+    "name": "white-marked pavement",
+    "description": "A dashed white line marks the boundary between traffic lanes.",
+    "looks_like": "t_pavement",
+    "symbol": "|",
+    "color": "white"
+  },
+  {
+    "type": "terrain",
+    "id": "t_pavement_w_ew",
+    "copy-from": "t_pavement_w",
+    "symbol": "-"
+  },
+  {
+    "type": "terrain",
     "id": "t_sidewalk",
     "name": "sidewalk",
     "description": "An area of common poured concrete, damaged by frost heaves and large cracks due to lack of maintenance.",

@@ -1,0 +1,51 @@
+[
+  {
+    "type": "mod_tileset",
+    "compatibility": [ "UNDEAD_PEOPLE_BASE", "UNDEAD_PEOPLE" ],
+    "tiles-new": [
+      {
+        "file": "external_tileset/rural_roads.png",
+        "tiles": [
+          {
+            "id": "om_rural_road_small",
+            "fg": 0,
+            "multitile": true,
+            "additional_tiles": [
+              { "id": "end_piece", "fg": 0 },
+              { "id": "edge", "fg": 1 },
+              { "id": "corner", "fg": 2 },
+              { "id": "t_connection", "fg": 3 },
+              { "id": "center", "fg": 4 }
+            ]
+          },
+          {
+            "id": "om_rural_road_major",
+            "fg": 5,
+            "multitile": true,
+            "additional_tiles": [
+              { "id": "end_piece", "fg": 5 },
+              { "id": "edge", "fg": 6 },
+              { "id": "corner", "fg": 7 },
+              { "id": "t_connection", "fg": 8 },
+              { "id": "center", "fg": 9 }
+            ]
+          },
+          { "id": "t_pavement_w", "fg": 10 },
+          { "id": "t_pavement_w_ew", "fg": 11 },
+          { "id": "t_pavement_y_solid", "fg": 12 },
+          { "id": "t_pavement_y_solid_ew", "fg": 13 },
+          { "id": "t_pavement_y_solid_ne", "fg": 14 },
+          { "id": "t_pavement_y_solid_es", "fg": 15 },
+          { "id": "t_pavement_y_solid_sw", "fg": 16 },
+          { "id": "t_pavement_y_solid_wn", "fg": 17 },
+          { "id": [ "dirtroad", "dirt_road", "dirt_road_forest", "agricultural_track" ], "fg": 18, "rotates": true },
+          { "id": [ "dirt_road_turn", "dirt_road_turn_forest" ], "fg": 19, "rotates": true },
+          { "id": [ "dirt_road_3way", "dirt_road_3way_forest", "agricultural_track_tee" ], "fg": 20, "rotates": true },
+          { "id": "dirt_road_4way", "fg": 21, "rotates": false }
+        ],
+        "sprite_width": 32,
+        "sprite_height": 32
+      }
+    ]
+  }
+]

@@ -30,12 +30,14 @@
 #    include "options.h"
 #    include "output.h"
 #    include "overmap/note_label_utils.h"
+#    include "overmap/om_direction.h"
 #    include "overmap/overmap_label.h"
 #    include "overmap/overmap_label_note.h"
 #    include "overmap/overmap_location.h"
 #    include "overmap/overmap_special.h"
 #    include "overmap/overmap_ui.h"
 #    include "overmap/overmapbuffer.h"
+#    include "overmap/road_profile.h"
 #    include "path_info.h"
 #    include "point.h"
 #    include "profile.h"
@@ -723,6 +725,23 @@ static std::optional<std::pair<tripoint_abs_omt, std::string>> get_mission_arrow
     return std::make_pair(tripoint_abs_omt(arr_pos), mission_arrow_variant);
 }
 
+static auto dirt_track_opens_toward(const oter_t& terrain, om_direction::type side) -> bool {
+    const auto& type = terrain.get_type_id().str();
+    const auto facing = terrain.get_dir();
+    if (type == "dirtroad" || type == "dirt_road" || type == "dirt_road_forest"
+        || type == "agricultural_track") {
+        return om_direction::are_parallel(facing, side);
+    }
+    if (type == "dirt_road_3way" || type == "dirt_road_3way_forest"
+        || type == "agricultural_track_tee") {
+        return side != facing;
+    }
+    if (type == "dirt_road_turn" || type == "dirt_road_turn_forest") {
+        return side == om_direction::turn_left(facing) || side == om_direction::opposite(facing);
+    }
+    return type == "dirt_road_4way";
+}
+
 std::string cata_tiles::get_omt_id_rotation_and_subtile(
     const tripoint_abs_omt& omp, int& rota, int& subtile) {
     auto oter_at = [](const tripoint_abs_omt& p) {
@@ -740,6 +759,29 @@ std::string cata_tiles::get_omt_id_rotation_and_subtile(
     const oter_t& ot = *ot_id;
     oter_type_id ot_type_id = ot.get_type_id();
     const oter_type_t& ot_type = *ot_type_id;
+
+    if (tileset_ptr->find_tile_type("om_rural_road_small")
+        || tileset_ptr->find_tile_type("om_rural_road_major")) {
+        const auto road = road_profile::resolve(ACTIVE_OVERMAP_BUFFER, omp, ot);
+        if (road.rural) {
+            unsigned connections = 0;
+            for (const auto dir : om_direction::all) {
+                const auto i = static_cast<unsigned>(dir);
+                // Private tracks can meet pavement without a link in the public road network.
+                if (road.edges[i].width() != 0
+                    || dirt_track_opens_toward(
+                        *ACTIVE_OVERMAP_BUFFER.ter_existing(omp + om_direction::displace(dir)),
+                        om_direction::opposite(dir))) {
+                    connections |= 1U << i;
+                }
+            }
+            if (connections != 0) {
+                ot_type.get_linear(connections)->get_rotation_and_subtile(rota, subtile);
+                auto id = road.sprite();
+                return !id.empty() && tileset_ptr->find_tile_type(id) ? id : ot_type_id.id().str();
+            }
+        }
+    }
 
     if (ot_type.has_connections()) {
         // This would be for connected terrain

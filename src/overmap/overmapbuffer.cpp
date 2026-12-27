@@ -42,6 +42,7 @@
 #include "profile.h"
 #include "requirements.h"
 #include "rng.h"
+#include "road_profile.h"
 #include "rural_road_routes.h"
 #include "simple_pathfinding.h"
 #include "string_formatter.h"
@@ -1704,9 +1705,12 @@ auto overmapbuffer::closest_known_city(const tripoint_abs_sm& center) -> city_re
 }
 
 auto overmapbuffer::get_description_at(const tripoint_abs_sm& where) -> std::string {
-    const auto oter = ter(project_to<coords::omt>(where));
+    const auto omt = project_to<coords::omt>(where);
+    const auto oter = ter(omt);
     const nc_color ter_color = oter->get_color();
-    const std::string ter_name = colorize(oter->get_name(), ter_color);
+    const auto road_name = road_profile::resolve(*this, omt, *oter).name();
+    const std::string ter_name =
+        colorize(road_name.empty() ? oter->get_name() : road_name, ter_color);
 
     if (where.z() != 0) { return ter_name; }
 
