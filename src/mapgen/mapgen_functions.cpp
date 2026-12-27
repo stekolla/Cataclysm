@@ -1293,7 +1293,11 @@ void mapgen_road(mapgendata& dat) {
     }
 
     // spawn some vehicles
-    if (plaza_dir != 8) {
+    if (profile.is_diagonal()) {
+        m->with_vehicle_terrain(is_carriageway, [&] {
+            vspawn_id("default_country").obj().apply(*m, "road_diagonal");
+        });
+    } else if (plaza_dir != 8) {
         vspawn_id(neighbor_sidewalks || square_corner ? "default_city" : "default_country")
             .obj()
             .apply(*m,

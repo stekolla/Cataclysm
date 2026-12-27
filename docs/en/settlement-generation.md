@@ -81,6 +81,12 @@ Match the actual geometry of settlement roads, bridges, dams, and authored road 
 Put the taper on the ordinary rural road. On a shared edge, agree on width and paint alignment
 without relying on either ground tile having been generated.
 
+Ground mapgen draws reciprocal alternating bends on rural Small Roads and collectors as
+45-degree strips; overmap connections stay cardinal. Both tiles derive their opening from
+the same connection, including the bevel where a diagonal strip meets a cardinal approach.
+Arterials, settlement streets, authored frontage, bridges, and overmap crossings retain
+their cardinal approaches without canceling diagonal pavement farther along the road.
+
 At a mixed junction, keep the main route readable through the intersection, whether it goes
 straight or turns. Preserve the smaller branch's opening and keep its markings from
 interrupting the main route at ground level. The overmap uses the highest road class's

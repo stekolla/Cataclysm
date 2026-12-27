@@ -7,6 +7,7 @@
 #include "game_constants.h"
 #include "json.h"
 #include "map/map.h"
+#include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
 #include "map/mapdata.h"
 #include "mapgen/mapgen_constructor.h"
@@ -39,10 +40,12 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <future>
 #include <iostream>
 #include <map>
+#include <numbers>
 #include <ranges>
 #include <set>
 #include <sstream>
@@ -208,6 +211,158 @@ TEST_CASE(
             straight.at({18, 1}, {0, y - 1}) == (painted ? surface::white_ns : surface::pavement));
         CHECK(straight.at({11, 1}, {0, y - 1}) == surface::solid_ns);
     }
+}
+
+TEST_CASE("diagonal roads keep their width and bevel both shoulders", "[unit][mapgen][roads]") {
+    using road_profile::paint;
+    using road_profile::surface;
+    constexpr road_profile::edge small{6, 18};
+    constexpr road_profile::edge collector{4, 20, paint::dashed_yellow};
+    for (unsigned side = 0; side < 4; ++side) {
+        for (const auto road : {small, collector}) {
+            CAPTURE(side, road.width());
+            const unsigned exit = (side + 1) % 4;
+            const unsigned reciprocal = (exit + 2) % 4;
+            std::array<road_profile::edge, 4> arms{};
+            arms[side] = arms[exit] = road;
+            const auto both = (1U << side) | (1U << exit);
+            const road_profile::layout diagonal(arms, both);
+            const int extra = std::lround(road.width() / std::numbers::sqrt2) - road.width() / 2;
+            std::array<int, 4> bevels{};
+            bevels[side] = exit == 1 || exit == 2 ? extra : -extra;
+            const road_profile::layout transition(arms, 1U << exit, bevels);
+            const unsigned approach_side = (side + 2) % 4;
+            std::array<road_profile::edge, 4> straight_arms{};
+            straight_arms[side] = straight_arms[approach_side] = road;
+            bevels[approach_side] = bevels[side];
+            bevels[side] = 0;
+            const road_profile::layout approach(straight_arms, 0, bevels);
+            std::array<road_profile::edge, 4> next_arms{};
+            next_arms[reciprocal] = next_arms[approach_side] = road;
+            const road_profile::layout next(next_arms, (1U << reciprocal) | (1U << approach_side));
+            const auto rotate = [=](point p) { return p.rotate(side, {24, 24}); };
+            const point offset = (rotate({1, 0}) - rotate({0, 0})) * 24;
+            const point north = (rotate({0, 0}) - rotate({0, 1})) * 24;
+            const point origin{-48, 24};
+
+            // Both shoulders advance monotonically through the join, not out and back.
+            int previous_first = road.first;
+            int previous_last = road.last;
+            for (int y = -4; y <= 3; ++y) {
+                int first = 24;
+                int last = 0;
+                for (int x = 0; x < 24; ++x) {
+                    const auto square =
+                        y < 0 ? approach.at(rotate({x, 24 + y}), origin + north)
+                              : transition.at(rotate({x, y}), origin);
+                    if (square == surface::roadside) { continue; }
+                    first = std::min(x, first);
+                    last = x + 1;
+                }
+                CAPTURE(y, first, last);
+                REQUIRE(first < last);
+                CHECK((first == previous_first || first == previous_first + 1));
+                CHECK((last == previous_last || last == previous_last + 1));
+                previous_first = first;
+                previous_last = last;
+            }
+
+            // Sample a full row across two tiles so the width check cannot clip the shoulders.
+            int paved = 0;
+            for (int x = 0; x < 24; ++x) {
+                paved += diagonal.at(rotate({x, 11}), origin) != surface::roadside;
+                paved += next.at(rotate({x, 11}), origin + offset) != surface::roadside;
+            }
+            CHECK(paved / std::numbers::sqrt2 == Approx(road.width()).margin(1));
+        }
+    }
+}
+
+// The mapgen resolver reads reciprocal links and classifications from the world's overmap buffer.
+TEST_CASE("rural mapgen joins only consecutive eligible bends", "[integration][mapgen][roads]") {
+    const auto dim = dimension_id("test_diagonal_roads");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& roads = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {2 * OMAPX - 1, 2 * OMAPY - 1, 1};
+    roads.set_pocket_info(pocket);
+    const point_abs_om area{};
+    auto batch = overmap_special_batch(area);
+    roads.create_custom_overmap(area, batch);
+    auto& om = roads.get(area);
+    const std::array
+        path{tripoint_om_omt{19, 19, 0}, tripoint_om_omt{20, 19, 0}, tripoint_om_omt{20, 20, 0},
+             tripoint_om_omt{21, 20, 0}, tripoint_om_omt{21, 21, 0}, tripoint_om_omt{22, 21, 0}};
+    const std::array terrain{"road_ew", "road_sw", "road_ne", "road_sw", "road_ne", "road_ew"};
+    for (std::size_t i = 0; i < path.size(); ++i) { om.ter_set(path[i], oter_id(terrain[i])); }
+    om.ter_set(path.front() + tripoint{-1, 0, 0}, oter_id("road_ew"));
+    om.ter_set(path.back() + tripoint{1, 0, 0}, oter_id("road_ew"));
+    const auto profile = [&](std::size_t i) {
+        return road_profile::resolve(roads, project_combine(area, path[i]), *om.ter(path[i]));
+    };
+    SECTION("pavement meets at both joins and paint meets across the diagonal seam") {
+        mapgen_constructor scratch(MAPBUFFER_REGISTRY.get(dim));
+        const auto build = [&](int index, int x) {
+            const auto pos = project_combine(area, path[index]);
+            scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
+            const auto seed = scoped_rng(99);
+            auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+            mapgen_road(dat);
+            std::array<int, 24> result{};
+            for (int y = 0; y < 24; ++y) {
+                const auto t = scratch.ter(point_omt_ms{x, y});
+                result[y] = t == t_pavement_y ? 2 : t == t_pavement ? 1 : 0;
+            }
+            return result;
+        };
+        for (const int index : {0, 2, 4}) {
+            CAPTURE(index);
+            const auto left = build(index, 23);
+            const auto right = build(index + 1, 0);
+            for (int y = 0; y < 24; ++y) { CHECK((left[y] > 0) == (right[y] > 0)); }
+            if (index == 2) {
+                CHECK(left == right);
+                CHECK(std::ranges::contains(left, 2));
+            }
+            CHECK(build(index + 1, 0) == right);
+            CHECK(build(index, 23) == left);
+        }
+    }
+    SECTION("a bridge preserves its approach without canceling the diagonal") {
+        REQUIRE(profile(1).is_diagonal());
+        om.ter_set(path[0], oter_id("bridgehead_ground_east"));
+        CHECK_FALSE(profile(1).is_diagonal());
+        CHECK(profile(1).edges[3].markings == road_profile::paint::bridge);
+        CHECK(profile(2).is_diagonal());
+        CHECK(profile(3).is_diagonal());
+    }
+}
+
+TEST_CASE("mapgen filters vehicle footprints before placement", "[data][mapgen][roads]") {
+    mapbuffer buffer;
+    mapgen_constructor scratch(buffer);
+    const vproto_id bike("bicycle_test");
+    const point_omt_ms anchor{12, 12};
+    const auto seed = scoped_rng(99);
+    scratch.reset_scratch_omt(tripoint_abs_omt{}, ter_id("t_dirt"), f_null, tr_null);
+    scratch.ter_set(anchor, t_pavement);
+    const auto allowed = [](const ter_id& id) { return id == t_pavement; };
+    scratch.with_vehicle_terrain(allowed, [&] {
+        CHECK_FALSE(scratch.add_vehicle(bike, anchor, 45_degrees));
+    });
+    CHECK(scratch.get_vehicles().empty());
+    scratch.reset_scratch_omt(tripoint_abs_omt{}, t_pavement, f_null, tr_null);
+    scratch.with_vehicle_terrain(allowed, [&] {
+        auto* const placed = scratch.add_vehicle(bike, anchor, 45_degrees);
+        REQUIRE(placed);
+        CHECK_FALSE(scratch.add_vehicle(bike, anchor, 45_degrees));
+        CHECK(scratch.get_vehicles() == std::vector{placed});
+    });
 }
 
 // Production road mapgen resolves crossing metadata through two overmaps in the same world.

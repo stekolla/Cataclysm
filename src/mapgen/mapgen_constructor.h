@@ -171,6 +171,8 @@ public:
         const mtype_id& type, int count, const point_omt_ms& p, spawn_disposition disposition,
         int faction_id = -1, int mission_id = -1, const std::string& name = "NONE",
         const std::string& mission_target = "") const -> void;
+    auto with_vehicle_terrain(bool (*allowed)(const ter_id&), const std::function<void()>& spawn)
+        -> void;
     auto add_vehicle(
         const std::variant<vgroup_id, vproto_id>& type_, const point_omt_ms& p, units::angle dir,
         int init_veh_fuel = -1, int init_veh_status = -1, bool merge_wrecks = true,
@@ -217,6 +219,7 @@ private:
     mapbuffer& buffer_;
     tripoint_abs_omt abs_offset_ = tripoint_abs_omt::zero();
     std::vector<std::unique_ptr<submap>> owned_submaps_;
+    bool (*vehicle_terrain_filter_)(const ter_id&) = nullptr;
 };
 
 auto points_in_range(const mapgen_constructor& m) -> point_range<point_omt_ms>;

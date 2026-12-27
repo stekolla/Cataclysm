@@ -101,6 +101,11 @@
   },
   {
     "type": "vehicle_placement",
+    "id": "road_diagonal_highway",
+    "locations": [ { "x": 17, "y": 5, "facing": [ 45, 225 ] } ]
+  },
+  {
+    "type": "vehicle_placement",
     "id": "road_tee_highway",
     "locations": [ { "x": [ 8, 16 ], "y": [ 8, 16 ], "facing": [ 90, 180 ] } ]
   },

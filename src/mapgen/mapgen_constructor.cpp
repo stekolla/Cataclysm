@@ -2,6 +2,7 @@
 
 #include "../overmap/overmapbuffer.h"
 #include "artifact.h"
+#include "cata_utility.h"
 #include "catalua_hooks.h"
 #include "catalua_sol.h"
 #include "computer.h"
@@ -1053,6 +1054,13 @@ auto mapgen_constructor::add_spawn(
     }
 }
 
+auto mapgen_constructor::with_vehicle_terrain(
+    bool (*allowed)(const ter_id&), const std::function<void()>& spawn) -> void {
+    const auto restore = restore_on_out_of_scope(vehicle_terrain_filter_);
+    vehicle_terrain_filter_ = allowed;
+    spawn();
+}
+
 auto mapgen_constructor::add_vehicle(
     const std::variant<vgroup_id, vproto_id>& type_, const point_omt_ms& p, const units::angle dir,
     const int veh_fuel, const int veh_status, const bool merge_wrecks, std::optional<bool> locked,
@@ -1079,10 +1087,17 @@ auto mapgen_constructor::add_vehicle(
     veh->attach();
     veh->refresh_position();
 
+    if (vehicle_terrain_filter_ && std::ranges::any_of(veh->all_standalone_parts(), [&](int part) {
+            const auto local = project_remain<coords::omt>(veh->abs_part_location(part));
+            return local.quotient_tripoint != abs_offset_
+                || !vehicle_terrain_filter_(ter(local.remainder));
+        })) {
+        return nullptr;
+    }
     auto* const place_on_submap = submap_at_grid(
         project_remain<coords::omt>(veh->abs_sm_pos).remainder);
     if (place_on_submap == nullptr) { return nullptr; }
-    auto result = add_vehicle(std::move(veh), merge_wrecks);
+    auto result = add_vehicle(std::move(veh), merge_wrecks && !vehicle_terrain_filter_);
     if (result) {
         auto* const real_result = result.get();
         place_on_submap->vehicles.push_back(std::move(result));

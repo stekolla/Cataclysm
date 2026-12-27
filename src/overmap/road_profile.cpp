@@ -12,7 +12,8 @@
 
 #include <algorithm>
 #include <bit>
-#include <cstdlib>
+#include <cmath>
+#include <numbers>
 #include <optional>
 #include <ranges>
 
@@ -21,6 +22,7 @@ namespace {
 
 constexpr int extent = SEEX * 2;
 constexpr int middle = extent / 2;
+constexpr float root_two = std::numbers::sqrt2_v<float>;
 constexpr edge local_road{6, 18};
 constexpr edge usual_road{4, 20, paint::dashed_yellow};
 constexpr edge major_road{0, extent, paint::solid_yellow, true};
@@ -122,9 +124,59 @@ auto is_bend(unsigned mask) -> bool {
     return std::popcount(mask) == 2 && mask != 0b0101 && mask != 0b1010;
 }
 
+auto arm_bit(om_direction::type dir) -> unsigned { return 1U << static_cast<unsigned>(dir); }
+
+auto rural_bend(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain)
+    -> unsigned {
+    if (!is_ordinary(terrain)) { return 0; }
+    unsigned arms = 0;
+    for (const auto dir : om_direction::all) {
+        if (terrain.has_connection(dir)) { arms |= arm_bit(dir); }
+    }
+    if (!is_bend(arms)) { return 0; }
+    const auto where = buffer.get_existing_om_global(p);
+    if (!where || !overmap::inbounds(where.local, 1) || !is_rural(buffer, p, terrain)) { return 0; }
+    for (const auto dir : om_direction::all) {
+        const auto q = p + om_direction::displace(dir);
+        const auto& other = *buffer.ter_existing(q);
+        const auto back = om_direction::opposite(dir);
+        const auto& type = other.get_type_id().str();
+        if (is_property_frontage(other, back) || type.starts_with("dirt_road") || type == "dirtroad"
+            || type.starts_with("agricultural_track")) {
+            return 0;
+        }
+        if (!terrain.has_connection(dir)) { continue; }
+        const auto kind = buffer.road_class_at(p, q);
+        if (!kind || *kind == road_network::road_class::arterial || !other.has_connection(back)
+            || !is_rural(buffer, q, other)) {
+            return 0;
+        }
+    }
+    return arms;
+}
+
 auto positive_mod(int value, int period) -> int { return (value % period + period) % period; }
 
 auto centered_distance(int across) -> int { return std::abs(2 * across - (extent - 1)); }
+
+auto projected_half_width(int width) -> int {
+    return std::min(middle - 1, static_cast<int>(std::lround(width / root_two)));
+}
+
+auto alternating_bends(unsigned here, unsigned there) -> bool { return (here | there) == 0b1111; }
+
+auto cardinal_bevel(om_direction::type diagonal_side, int diagonal_width, int cardinal_width)
+    -> int {
+    const int extra = std::max(0, projected_half_width(diagonal_width) - cardinal_width / 2);
+    using direction = om_direction::type;
+    return diagonal_side == direction::north || diagonal_side == direction::west ? -extra : extra;
+}
+
+auto beveled_opening(edge arm, int bevel, int depth) -> edge {
+    arm.first += std::min(0, bevel + depth);
+    arm.last += std::max(0, bevel - depth);
+    return arm;
+}
 
 auto major_bend_marking(unsigned bend, point p) -> std::optional<surface> {
     const bool north = (bend & 0b0001) != 0;
@@ -153,7 +205,9 @@ auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool {
     return where && in_settlement(*where.om, where.local.xy());
 }
 
-auto resolve(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain) -> layout {
+auto resolve(
+    overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain,
+    bool include_diagonal_geometry) -> layout {
     if (!is_rural(buffer, p, terrain)) { return {}; }
 
     std::array<edge, 4> edges{};
@@ -185,17 +239,58 @@ auto resolve(overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& ter
         if (conflicts(vertical ? direction::west : direction::north)) { arm.first = 1; }
         if (conflicts(vertical ? direction::east : direction::south)) { arm.last = extent - 1; }
     }
-    return layout(edges);
+    if (!include_diagonal_geometry) { return layout(edges); }
+    const unsigned bend = rural_bend(buffer, p, terrain);
+    unsigned seams = 0;
+    std::array<int, 4> bevels{};
+    for (const auto dir : om_direction::all) {
+        const auto i = static_cast<int>(dir);
+        const auto& arm = edges[i];
+        if (!arm.width() || arm.fixed || arm.major) { continue; }
+        const auto q = p + om_direction::displace(dir);
+        const auto& other = *buffer.ter_existing(q);
+        const unsigned other_bend = rural_bend(buffer, q, other);
+        if (alternating_bends(bend, other_bend)) {
+            seams |= arm_bit(dir);
+            continue;
+        }
+        const auto back = om_direction::opposite(dir);
+        if (!(other_bend & arm_bit(back))) { continue; }
+        const auto diagonal_side = static_cast<om_direction::type>(
+            std::countr_zero(other_bend ^ arm_bit(back)));
+        const auto next = q + om_direction::displace(diagonal_side);
+        if (alternating_bends(other_bend, rural_bend(buffer, next, *buffer.ter_existing(next)))) {
+            bevels[i] = cardinal_bevel(
+                diagonal_side, connection_edge(buffer, q, other, diagonal_side).width(),
+                arm.width());
+        }
+    }
+    if (std::has_single_bit(seams)) {
+        const auto slanted = std::countr_zero(seams);
+        const auto approach = std::countr_zero(bend ^ seams);
+        const int here = cardinal_bevel(
+            static_cast<om_direction::type>(slanted), edges[slanted].width(),
+            edges[approach].width());
+        auto& there = bevels[approach];
+        // If the bends turned to opposite sides, this would already be a diagonal seam.
+        if (!there || (here && std::abs(here) < std::abs(there))) { there = here; }
+    }
+    return layout(edges, seams, bevels);
 }
 
-layout::layout(std::array<edge, 4> connections): edges(connections), rural(true) {
+layout::layout(
+    std::array<edge, 4> connections, unsigned diagonal_seams, std::array<int, 4> cardinal_bevels)
+    : edges(connections),
+      rural(true),
+      diagonal(diagonal_seams),
+      bevels(cardinal_bevels) {
     unsigned main = 0;
     unsigned occupied = 0;
     unsigned fixed = 0;
     unsigned marked = 0;
     unsigned solid = 0;
     for (int i = 0; i < 4; ++i) {
-        const auto& arm = edges[i];
+        const auto& arm = connections[i];
         const int rank = profile_rank(arm);
         if (rank == 0) { continue; }
         const unsigned bit = 1U << i;
@@ -217,9 +312,80 @@ layout::layout(std::array<edge, 4> connections): edges(connections), rural(true)
     bend_centerline = is_bend(priority) || (occupied == marked && is_bend(occupied));
 }
 
+auto layout::diagonal_at(point p, point origin) const -> surface {
+    const int slanted = std::countr_zero(diagonal);
+    int other = 0;
+    for (; other < 4; ++other) {
+        if (other != slanted && edges[other].width()) { break; }
+    }
+    const bool through = !std::has_single_bit(diagonal);
+    const int slope = (slanted + other) % 4 == 3 ? -1 : 1;
+    const auto depth = std::array{p.y, extent - 1 - p.x, extent - 1 - p.y, p.x};
+    const auto across = std::array{p.x, p.y, p.x, p.y};
+    const auto position = origin + p;
+    const auto cardinal_phase = [&](int side) {
+        return positive_mod(side % 2 == 0 ? position.y : -position.x - 1, 4);
+    };
+    for (int side = 0; side < 4; ++side) {
+        if (depth[side] != 0) { continue; }
+        const bool on_diagonal = diagonal & (1U << side);
+        auto arm = beveled_opening(edges[side], bevels[side], 0);
+        if (on_diagonal) {
+            const int half = projected_half_width(arm.width());
+            arm.first = middle - half;
+            arm.last = middle + half;
+        }
+        if (across[side] < arm.first || across[side] >= arm.last) { return surface::roadside; }
+        const point seam =
+            origin
+            + (side % 2 == 0 ? point{middle, side == 2 ? extent : 0}
+                             : point{side == 1 ? extent : 0, middle});
+        const bool dash =
+            on_diagonal ? positive_mod(seam.x + slope * seam.y, 8) >= 2 : cardinal_phase(side) != 0;
+        return arm.markings == paint::dashed_yellow && centered_distance(across[side]) == 1 && dash
+                 ? surface::yellow
+                 : surface::pavement;
+    }
+
+    const float u = depth[slanted] + 0.5f - middle;
+    const float v = depth[other] + (through ? 0.5f : 0.0f);
+    const float distance = (u + v) / root_two;
+    const float diagonal_width = edges[slanted].width() / 2.0f;
+    const float other_width = edges[other].width() / 2.0f;
+    const float along =
+        std::clamp((depth[other] - depth[slanted] + middle) / (2.0f * middle), 0.0f, 1.0f);
+    if (through) {
+        if (std::abs(distance) > std::lerp(other_width, diagonal_width, along)) {
+            return surface::roadside;
+        }
+    } else {
+        if (std::abs(distance) > diagonal_width) { return surface::roadside; }
+        // Join the outside shoulders with a straight bevel. The inside shoulder meets
+        // the straight strip on the other side of the cardinal seam.
+        const float shoulder = diagonal_width / root_two;
+        if (v < shoulder && u > std::lerp(other_width, shoulder, v / shoulder)) {
+            return surface::roadside;
+        }
+    }
+    const bool marked =
+        edges[!through || along >= 0.5f ? slanted : other].markings == paint::dashed_yellow;
+    const bool dash = positive_mod(position.x + slope * position.y, 8) >= 2;
+    return marked && dash && std::abs(distance) <= 1 ? surface::yellow : surface::pavement;
+}
+
 auto layout::at(point p, point origin) const -> surface {
+    if (is_diagonal()) { return diagonal_at(p, origin); }
     const std::array across{p.x, p.y, p.x, p.y};
     const std::array depth{p.y, extent - 1 - p.x, extent - 1 - p.y, p.x};
+    for (int side = 0; side < 4; ++side) {
+        if (!bevels[side]) { continue; }
+        const auto& arm = edges[side];
+        const auto opening = beveled_opening(arm, bevels[side], depth[side]);
+        const int a = across[side];
+        if ((a >= opening.first && a < arm.first) || (a >= arm.last && a < opening.last)) {
+            return surface::pavement;
+        }
+    }
     const bool priority_bend = priority != 0 && bend_centerline;
     surface result = surface::roadside;
     for (int i = 0; i < 4; ++i) {

@@ -762,7 +762,7 @@ std::string cata_tiles::get_omt_id_rotation_and_subtile(
 
     if (tileset_ptr->find_tile_type("om_rural_road_small")
         || tileset_ptr->find_tile_type("om_rural_road_major")) {
-        const auto road = road_profile::resolve(ACTIVE_OVERMAP_BUFFER, omp, ot);
+        const auto road = road_profile::resolve(ACTIVE_OVERMAP_BUFFER, omp, ot, false);
         if (road.rural) {
             unsigned connections = 0;
             for (const auto dir : om_direction::all) {

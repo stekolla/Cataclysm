@@ -1708,7 +1708,7 @@ auto overmapbuffer::get_description_at(const tripoint_abs_sm& where) -> std::str
     const auto omt = project_to<coords::omt>(where);
     const auto oter = ter(omt);
     const nc_color ter_color = oter->get_color();
-    const auto road_name = road_profile::resolve(*this, omt, *oter).name();
+    const auto road_name = road_profile::resolve(*this, omt, *oter, false).name();
     const std::string ter_name =
         colorize(road_name.empty() ? oter->get_name() : road_name, ter_color);
 
