@@ -22,6 +22,20 @@ For reconstruction, inspect the original recipes and fresh generated maps, then 
 describe the geometry you want to keep or replace. Use a fresh draft ID even when the
 finished layout will keep the original production IDs.
 
+## Investigate the location
+
+Before writing the brief, establish why this location belongs in the existing game world.
+Read relevant lore and use the [data query tool](data-query.md) to check what the available
+equipment, furniture, items, and encounters actually do, including inherited definitions
+and the mechanics that govern interaction, salvage, and access. A promising asset name
+or sprite does not establish what a survivor can do with it.
+
+Compare related locations for the same survivor: what they offer, what it costs to reach
+the reward, and what this visit would add. Use those locations as gameplay comparisons,
+not layout templates. Carry the findings into the brief: the site's world role, defining
+activities and distinctive features, main reason to visit, intended difficulty, and
+which rewards are accessible immediately or require more effort.
+
 ## Set a gameplay target
 
 Describe the primary reason to visit and a relevant survivor baseline, including equipment
@@ -44,13 +58,26 @@ metadata, numerical threat scores, fixed monster budgets, or reward scaling rule
 ## Plan the footprint and routes
 
 Write a brief before drawing rooms. Record the site's original purpose, expected occupancy
-or capacity, the activities it must support, and its footprint on each elevation. Decide
+or capacity, the activities it must support, and a provisional footprint on each elevation. Decide
 whether it belongs on a dense street, a lot with vehicle frontage, or an isolated site.
 Check how it should meet sidewalks, adjacent properties, and roads, including setbacks,
 loading space, and main and service entrances. Use the
 [settlement forms and preferences](place-a-location-on-the-overmap.md#add-a-building-to-the-settlement-catalog)
 to understand the intended neighborhood, not as a room plan. Requirements tell you what
 the site must support, not which existing building to copy.
+
+### Fit defining activities before fixing the shell
+
+Find the activities that change how much room the site needs or how people and goods
+move through it. For a warehouse, sketch the required rack capacity, handling positions,
+and freight path from the loading opening before deciding where to put the walls.
+Trial-fit these with [arrangements, working approaches, and reserves](../../utilities/map-editor/README.md#furnish-an-approved-architectural-draft).
+Count usable positions and check uninterrupted approaches, including at turns and
+thresholds. Change the shell or the furnishings when either makes the activity awkward.
+An ordinary office or toilet can usually be detailed later, and two sites supporting
+the same work do not need the same layout.
+
+### Draw and check the routes
 
 Draw surfaces, boundaries, openings, and named spaces. Trace paths for visitors, staff,
 supplies, and vehicles between entrances, work areas, amenities, storage, stairs, and any
@@ -77,8 +104,8 @@ their approaches. Vehicle frontage checks establish geometric clearance, not man
 ## Furnish for use, then show what happened
 
 Use [arrangements and working approaches](../../utilities/map-editor/README.md#furnish-an-approved-architectural-draft)
-once the architecture supports the required activities. Borrow terrain, furniture, and
-arrangements that fit, not a whole shell by default.
+to detail the rest of the site and recheck the arrangements that informed the shell.
+Borrow terrain, furniture, and arrangements that fit, not a whole shell by default.
 
 - **Arrange furniture around an activity.** A desk needs a chair, approach, and nearby filing
   or supplies. A treatment bay needs bedside access and a place for supplies; a waiting area
@@ -123,19 +150,19 @@ the result you want, then check generated positions and chances separately. For 
 
 Use these checkpoints in the existing workflow, without requiring a separate approval:
 
-| Checkpoint   | Review focus                                                                     |
-| ------------ | -------------------------------------------------------------------------------- |
-| Architecture | Composition, frontage, circulation, access, and retreat.                         |
-| Furnishing   | Functional activities, capacity, working approaches, and purposeful open space.  |
-| Population   | Intended rewards, encounter difficulty, and environmental storytelling.          |
-| Final review | The overall visit against the brief, and how it compares with related locations. |
+| Checkpoint   | Review focus                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| Architecture | Composition, frontage, circulation, access, and retreat.                                           |
+| Furnishing   | Functional activities, capacity, working approaches, and purposeful open space.                    |
+| Population   | Intended rewards, encounter difficulty, and environmental storytelling.                            |
+| Final review | The visit against the brief and comparable sites; blind recognition for substantial new locations. |
 
 Compare the plan, per-floor preview, and [construction summary](../../utilities/map-editor/README.md#read-the-construction-summary)
 with the previous accepted draft, including routes and placements that don't change the visible tiles.
 Accept the draft, revise affected stages, or reconsider the brief if the visit, reward, or assumed
 survivor no longer makes sense. Keep the last accepted draft for [scoped revisions](../../utilities/map-editor/README.md#guard-a-scoped-revision).
 Use an unrestricted revision when intentionally changing shared access or the footprint.
-Reserve independent review for major locations, progression-sensitive content, or disputed decisions.
+Also seek independent review for progression-sensitive content or disputed decisions.
 
 During iteration, rerender changed areas and affected routes rather than generating and
 rendering every floor for each small edit. Before integration, inspect every occupied floor
@@ -143,6 +170,27 @@ at game-tile scale in the [generated map viewer](../../utilities/map-editor/READ
 Start with one representative capture. Use [native sampling](game-inspect.md#sample-across-seeds-and-rotations)
 when the review depends on a distribution, variant, or rotation. Check gameplay-dependent
 claims, such as whether the player can unlock a door or move a vehicle, in the browser.
+
+### Review blind recognition
+
+For a substantial new location, have an independent reviewer who has not seen the brief
+inspect generated maps and normally visible game content, such as tile descriptions or
+items a survivor can examine. Withhold the location's overmap name, the brief, and authored
+space annotations. Use clean renders or captures without reviewer-facing filenames,
+metadata, or overlays that give away the answer.
+
+Ask the reviewer to identify, with visible evidence:
+
+- The apparent purpose of the location.
+- The activities and distinctive features represented.
+- The places worth exploring and why.
+- Any spaces that seem purposeless, unfinished, or confusing.
+
+Record the observations before revealing the brief. Compare them with the intended visit
+and revise meaningful discrepancies using the construction workflow and its scope guard.
+If a change addresses a recognition miss, inspect the newly generated scene rather than
+crediting the planned edit alone. Recognition complements structural and gameplay checks;
+it does not establish access, encounter behavior, or reward availability.
 
 ### Compare related locations
 
@@ -160,8 +208,9 @@ capture or catalog weight alone cannot show how often the player will find the l
 [Integrate the export](place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 once the layout is ready. Review the terrain, placement, and any mission contracts with
 the same care as the local mapgen.
-The temporary fixed special used for draft validation does not register the location in the
-checkout or prove that it will place under the production rules.
+Use [native draft validation](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft)
+to generate and review a work in progress without registering it. Its temporary fixed special
+does not register the location in the checkout or prove that it will place under production rules.
 
 ## Combine nested rooms with inline layouts
 
