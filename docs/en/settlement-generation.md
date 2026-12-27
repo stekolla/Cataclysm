@@ -20,11 +20,12 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
    the settlement as one street network, and seeds sewer access at suitable junctions.
 4. The [property planner](../../src/overmap/city_development.cpp) reconciles reservations
    with actual frontage before placing properties. Water-access island towns develop
-   separately. Remaining site connections can use the new infrastructure. The rural road
-   pass can add usable frontage for rural sites.
+   separately. Remaining site connections can use the new infrastructure.
 5. Ordinary specials configured for this absolute overmap get first choice of their
-   sites. Agricultural development then uses the completed roads before the remaining
-   ordinary specials place. Reservations protect unique-site footprints through terrain cleanup.
+   sites. Agricultural development uses the existing roads and private tracks, then
+   rural specials look for usable public frontage. The rural road pass can extend the
+   network for properties that could not fit along it. Reservations protect unique-site
+   footprints through terrain cleanup.
 
 Each migrated special or interchangeable group gets one occurrence allowance. Settlement
 placements spend it first; independent variants use what remains. Independent distance checks
@@ -39,9 +40,19 @@ or fragments. This is a generation cutoff, not an
 
 ## Regional destinations and crossings
 
-Settlements retain their existing placement margins and terrain restrictions. The margins
-influence settlement geography but do not require a road at an overmap edge. A settlement is a
-regional hub when no higher-ranked settlement is within the density-derived catchment;
+At the default `CITY_SIZE` of 8, ordinary settlements have a 25% chance of size 1–2,
+45% of 3–5, 23% of 6–9, 6% of 10–13, and 1% of 14–18. Each range is sampled uniformly
+and its endpoints scale with `CITY_SIZE`. Density divides the target coverage
+(`1 / 2^CITY_SPACING`) by the expected expanded development footprint, including the
+area budget for extensions. The defaults give about 9.7 towns per overmap and 6.25%
+nominal coverage before placement constraints.
+
+Ordinary footprints must fit inside their overmap and leave six OMTs between their
+actual shapes, or ten when either settlement is size 10 or larger. Near edges, seeded
+priority resolves conflicts with neighboring proposals using lightweight river and lake
+previews rather than loading or generating neighboring overmaps. A settlement is a
+regional hub when no higher-ranked settlement is within the catchment sized by the frequency
+of settlements at the upper end of the small-town band or larger;
 size determines rank, with a world-seeded tie-breaker. Island towns do not enter either graph.
 
 Relative neighborhood edges form the initial backbone: highways link hubs, and secondary
@@ -112,16 +123,19 @@ map squares.
 
 ## Rural roads and properties
 
-After settlement development and unique-site connections, the
-[rural road planner](../../src/overmap/road_network.cpp) weighs new rural frontage against
-paving cost. Road-accessible homesteads and industrial
-sites contribute expected demand; arterial-dependent roadside specials do not. The frontage
-sample guides road construction, not special placement. Optional routes avoid settlement
-footprints, protected sites, and new bridges or dams. There is no road-count quota.
+After farms and existing frontage are placed, remaining homestead and industrial
+occurrence budgets can offer specific rotated footprints to the
+[rural road planner](../../src/overmap/road_network.cpp). The planner weighs newly served
+properties against paving cost, favoring roads that serve more than one property. It
+validates the fit and physical connections on the proposed route before committing the
+road and its associated properties. Optional routes avoid settlement footprints,
+protected sites, and new bridges or dams. Sites that cannot justify a road can go unbuilt.
+Arterial-dependent roadside specials do not request secondary roads.
 
 Ordinary specials with a [rural placement preference](place-a-location-on-the-overmap.md#prefer-rural-frontage)
-check rotated entrances against physical frontage. Rural houses favor connected roads,
-roadside businesses favor arterial junctions, and industrial sites stay separate from both.
+check rotated entrances against physical frontage. Rural houses favor connected secondary
+roads, roadside businesses favor arterial junctions, and industrial sites favor good
+collector access with more clearance.
 Only compatible frontage placements can use closer spacing. Authored terrain, access, and city
 requirements and the ordinary occurrence budget still apply.
 
@@ -129,15 +143,16 @@ requirements and the ordinary occurrence budget still apply.
 
 The [agricultural pass](../../src/overmap/overmap.cpp) places selected crop, livestock,
 orchard, procedural farm, and storage specials instead of rolling independent occurrences.
-They still contribute to ordinary density normalization and road demand. Abandoned farms,
+They still contribute to ordinary density normalization. Abandoned farms,
 rural houses, standalone barns, sugar houses, tree farms, and globally unique sites retain
 their existing placement.
 
 The pass reserves each rotated footprint, field parcels, and access together on open land
 or compatible forest edges, outside settlements and protected sites. Absolute-coordinate
 patches cluster properties on shared frontage; a connected road component is not itself
-a district. Even isolated farms need public road access. Private dirt tracks, including
-branches to storage, are not public road links. Parcel geometry stays within one overmap;
+a district. Within the selected frontage, farms prefer contiguous fields, and storage
+first tries branches off private tracks. Even isolated farms need public road access.
+Private dirt tracks are not public road links. Parcel geometry stays within one overmap;
 districts have no saved state.
 
 Crop, livestock, and orchard farms can gain up to two field parcels. Procedural farms and

@@ -344,7 +344,8 @@ browser and native tools generated the same map.
 
 Each overmap's `road_generation` reports work by pass. The optional passes report
 corridor candidates, routing attempts, search expansions, built routes and tiles,
-newly served rural lots, and estimated travel steps saved. `milliseconds` measures
+properties committed with their new public access (`lots_served`), and estimated travel
+steps saved. `milliseconds` measures
 work on that overmap's generation thread; passes on different overmaps can overlap.
 `destination_planning` reports planned routes intersecting the overmap and committed crossing
 tiles. `destination_construction` reports the local segments attempted, built, and unresolved.

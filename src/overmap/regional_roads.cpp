@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -119,32 +120,47 @@ struct step_hash {
 };
 
 struct visit {
-    int cost;
-    step previous;
+    int cost = std::numeric_limits<int>::max();
+    step previous{};
 };
 
 // The score is cumulative construction cost; arrival direction is part of the state.
 template <typename Cost>
 auto find_path(
     point a, point b, int stride, Cost cost, int* expansions,
-    int limit = std::numeric_limits<int>::max(), int step_cost = 1, int arrival = no_direction)
-    -> std::vector<point> {
+    int limit = std::numeric_limits<int>::max(), int step_cost = 1, int arrival = no_direction,
+    std::optional<area> grid = std::nullopt) -> std::vector<point> {
     using entry = std::tuple<int, int, step>;
     auto pending = std::priority_queue<entry, std::vector<entry>, std::greater<entry>>();
     auto visited = std::unordered_map<step, visit, step_hash>();
+    // Coarse corridors already bound the search. Index their grid directly without changing
+    // costs, queue order, or the tie-break for reaching a state.
+    const int width = grid ? (grid->max.x - grid->min.x) / stride + 1 : 0;
+    const int height = grid ? (grid->max.y - grid->min.y) / stride + 1 : 0;
+    constexpr int directions_per_cell = no_direction + 1;
+    const auto cells = std::size_t{directions_per_cell} * width * height;
+    constexpr std::size_t max_dense_states = 262144;
+    auto dense = std::vector<visit>(cells <= max_dense_states ? cells : 0);
+    const auto state = [&](step s) -> visit& {
+        if (dense.empty()) { return visited[s]; }
+        assert(grid->contains(s.p));
+        const point local = s.p - grid->min;
+        const auto tile = local.y / stride * width + local.x / stride;
+        return dense[tile * directions_per_cell + s.dir];
+    };
     const auto start = step{a, arrival};
-    visited.emplace(start, visit{0, start});
+    state(start) = {0, start};
     pending.emplace(length(a, b) / stride * step_cost, 0, start);
     while (!pending.empty()) {
         const auto [estimate, negative_score, current] = pending.top();
         pending.pop();
         if (estimate > limit) { break; }
         const int score = -negative_score;
-        if (visited.at(current).cost != score) { continue; }
+        if (state(current).cost != score) { continue; }
         if (expansions) { ++*expansions; }
         if (current.p == b) {
             auto path = std::vector<point>();
-            for (auto node = current;; node = visited.at(node).previous) {
+            for (auto node = current;; node = state(node).previous) {
                 path.push_back(node.p);
                 if (node == start) { break; }
             }
@@ -159,23 +175,13 @@ auto find_path(
             const auto weight = cost(current, next);
             if (weight < 0) { continue; }
             const int total = score + weight;
-            const auto found = visited.find(next);
-            if (found != visited.end() && found->second.cost <= total) { continue; }
-            visited.insert_or_assign(next, visit{total, current});
+            auto& previous = state(next);
+            if (previous.cost <= total) { continue; }
+            previous = {total, current};
             pending.emplace(total + length(next.p, b) / stride * step_cost, -total, next);
         }
     }
     return {};
-}
-
-auto chance_at_least_reference(int size) -> double {
-    // The uniform initial roll is followed by the four outcomes of random_city_size().
-    int sixths = 0;
-    for (const int roll : {size - 1, size, size + 1}) {
-        sixths += 2 * (size <= 1) + 2 * (std::max(1, roll * 2 / 3) >= size)
-                + (std::max(1, roll * 3 / 2) >= size) + (std::max(1, roll * 2) >= size);
-    }
-    return sixths / 18.0;
 }
 
 } // namespace
@@ -269,10 +275,11 @@ public:
           coarse_surface(coarse_surface ? std::move(coarse_surface) : this->surface) {
         if (config.city_size <= 0) { return; }
         const double density =
-            std::ldexp(1.0, -config.city_spacing)
-            / overmap_generation::settlement_area(config.city_size);
-        const double catchment =
-            1 / std::sqrt(density * chance_at_least_reference(config.city_size));
+            overmap_generation::settlement_density(config.city_size, config.city_spacing);
+        const int hub_reference = overmap_generation::settlement_sizes(config.city_size)[1].last;
+        const double hub_fraction = overmap_generation::
+            settlement_expected(config.city_size, [&](int size) { return size >= hub_reference; });
+        const double catchment = 1 / std::sqrt(density * hub_fraction);
         hub_range_squared = catchment * catchment;
         const double disk = std::numbers::pi * hub_range_squared;
         const double hub_density = -std::expm1(-density * disk) / disk;
@@ -468,6 +475,7 @@ private:
         };
         if (!can_leave(pair.a) || !can_leave(pair.b)) { return at->second; }
         const auto direct = length(pair.a, pair.b);
+        const auto envelope = pad(box_between(pair.a, pair.b), direct / 2 + 2 * coarse_step);
         if (work) { ++work->coarse_searches; }
         at->second = find_path(
             align(pair.a, coarse_grid), align(pair.b, coarse_grid), coarse_step,
@@ -480,7 +488,8 @@ private:
                 const int turn = arterial && from.dir != no_direction && from.dir != to.dir ? 3 : 0;
                 return 1 + ground_cost + turn;
             },
-            work ? &work->coarse_expansions : nullptr);
+            work ? &work->coarse_expansions : nullptr, std::numeric_limits<int>::max(), 1,
+            no_direction, area{align(envelope.min, coarse_grid), align(envelope.max, coarse_grid)});
         return at->second;
     }
 

@@ -847,7 +847,8 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
     }();
     const auto actual = snapshot(*generate(inputs, 71432, 12, 5), required);
     unload_overmapbuffer_dimension(dim);
-    const auto uncached = snapshot(*generate_at(inputs, dim, pos, nullptr), required);
+    const auto detached_origin = generate_at(inputs, dim, pos, nullptr);
+    const auto uncached = snapshot(*detached_origin, required);
     CHECK(overmap_unique_sites::plan_count(cache.get()) == 1);
     REQUIRE_FALSE(baseline.special_tiles.empty());
     REQUIRE_FALSE(baseline.nonfixed_tiles.empty());
@@ -894,7 +895,21 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
     }
 
     const auto neighbor = point_abs_om{-1, 0};
-    const auto cold_neighbor = snapshot(*generate_at(inputs, dim, neighbor, nullptr), required);
+    const auto detached_neighbor = generate_at(inputs, dim, neighbor, nullptr);
+    for (const auto& town : detached_origin->cities) {
+        if (detached_origin->is_island_town(town.pos)) { continue; }
+        const auto footprint = citygen::development_footprint(town, pos);
+        for (const auto* area : {detached_origin.get(), detached_neighbor.get()}) {
+            for (const auto& other : area->cities) {
+                if (&town == &other || area->is_island_town(other.pos)) { continue; }
+                CAPTURE(town.pos, other.pos, area->pos());
+                const auto gap = std::max(town.size, other.size) >= 10 ? 10 : 6;
+                CHECK_FALSE(
+                    footprint.within_gap(citygen::development_footprint(other, area->pos()), gap));
+            }
+        }
+    }
+    const auto cold_neighbor = snapshot(*detached_neighbor, required);
     unload_overmapbuffer_dimension(dim);
     get_overmapbuffer(dim);
     const auto concurrent = overmap_unique_sites::make_batch();
@@ -1026,6 +1041,36 @@ TEST_CASE("overmap_generation_skips_bounded_target_buffer", "[integration][overm
     CHECK(buffer.neighborhood_at(location) == nullptr);
     const auto remains_blank = actual.terrain == snapshot(blank, required).terrain;
     CHECK(remains_blank);
+}
+
+TEST_CASE("development_footprint_gap_uses_global_tiles_and_wings", "[unit][overmap]") {
+    const auto area = point_abs_om{-1, 2};
+    const auto neighbor = area + point_east;
+    const auto west = citygen::development_footprint(city{{OMAPX - 4, 40}, 1}, area);
+    const auto east = citygen::development_footprint(city{{5, 40}, 1}, neighbor);
+    CHECK_FALSE(west.within_gap(east, 6));
+    CHECK(west.within_gap(east, 7));
+    CHECK(east.within_gap(west, 7));
+    CHECK_FALSE(west.within_gap(east, 0));
+
+    const auto center = point_om_omt(OMAPX / 2, OMAPY / 2);
+    const auto town = city{center, 12};
+    const auto extended = citygen::development_footprint(town, area);
+    const auto bounds = extended.bounds();
+    const int radius = overmap_generation::settlement_radius(town.size);
+    std::optional<point_om_omt> wing;
+    for (int y = bounds.p_min.y(); y < bounds.p_max.y() && !wing; ++y) {
+        for (int x = bounds.p_min.x(); x < bounds.p_max.x(); ++x) {
+            const auto p = point_om_omt{x, y};
+            if (square_dist(p, center) > radius && extended.contains(p)) {
+                wing = p;
+                break;
+            }
+        }
+    }
+    REQUIRE(wing);
+    const auto overlap = citygen::development_footprint(city{*wing, 0}, area);
+    CHECK(extended.within_gap(overlap, 0));
 }
 
 // Production road mapgen resolves settlement context through the target world's overmap buffer.

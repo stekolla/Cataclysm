@@ -1,6 +1,8 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <compare>
 #include <cstdint>
 #include <cstdlib>
@@ -74,9 +76,55 @@ inline auto stochastic_round(double value, std::uint32_t seed) -> int {
     return whole + (unit_sample(seed) < value - whole);
 }
 
-inline auto settlement_area(int radius) -> double {
-    const auto diameter = 2.0 * radius + 1.0;
-    return 0.75 * diameter * diameter;
+struct settlement_size_band {
+    int first;
+    int last;
+    int weight;
+};
+
+inline auto settlement_sizes(int reference_size) -> std::array<settlement_size_band, 5> {
+    auto bands = std::array<settlement_size_band, 5>{
+        {{1, 2, 25}, {3, 5, 45}, {6, 9, 23}, {10, 13, 6}, {14, 18, 1}}};
+    const auto scale = [reference_size](int size) {
+        return std::max(1, (size * reference_size + 4) / 8);
+    };
+    for (auto& band : bands) {
+        band.first = scale(band.first);
+        band.last = scale(band.last);
+    }
+    return bands;
+}
+
+inline auto settlement_size(int reference_size, int ticket, double roll) -> int {
+    const auto bands = settlement_sizes(reference_size);
+    for (const auto [first, last, weight] : bands) {
+        if (ticket < weight) { return first + static_cast<int>(roll * (last - first + 1)); }
+        ticket -= weight;
+    }
+    return bands.back().last;
+}
+
+inline auto settlement_expected(int reference_size, const auto& value) -> double {
+    double result = 0;
+    for (const auto [first, last, weight] : settlement_sizes(reference_size)) {
+        const double probability = weight / (100.0 * (last - first + 1));
+        for (int size = first; size <= last; ++size) { result += probability * value(size); }
+    }
+    return result;
+}
+
+inline auto settlement_radius(int size) -> int { return size + size / 4; }
+
+inline auto settlement_area(int reference_size) -> double {
+    // The elongated core and wings redistribute this expanded square's area.
+    return settlement_expected(reference_size, [](int size) {
+        const double diameter = 2 * settlement_radius(size) + 1;
+        return diameter * diameter;
+    });
+}
+
+inline auto settlement_density(int reference_size, int spacing) -> double {
+    return reference_size > 0 ? std::ldexp(1.0, -spacing) / settlement_area(reference_size) : 0;
 }
 
 /// Find the first road exit clear of the riverbank and dry on both sides of the border.

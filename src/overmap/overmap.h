@@ -59,6 +59,10 @@ class planner;
 struct route;
 } // namespace regional_roads
 
+namespace road_network {
+struct rural_road_plan;
+}
+
 namespace pf {
 template <typename Point> struct directed_path;
 } // namespace pf
@@ -576,7 +580,7 @@ private:
     void build_destination_roads(
         std::span<const regional_roads::route* const> routes, unsigned int seed);
     auto place_regional_roads(
-        int reference_size, int city_spacing, const std::array<double, 2>& rural_demand,
+        int reference_size, int city_spacing, const road_network::rural_road_plan& development,
         const std::function<bool(tripoint_om_omt)>& blocked, unsigned int seed) -> bool;
     void verify_settlement_roads() const;
     void classify_road_path(

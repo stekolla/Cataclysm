@@ -16,6 +16,7 @@ public:
 
     auto bounds() const -> half_open_rectangle<point_om_omt> { return bounds_; }
     auto contains(point_om_omt p) const -> bool;
+    auto within_gap(const development_footprint& other, int gap) const -> bool;
     auto owns(std::span<const city> towns, point_om_omt p) const -> bool;
 
 private:

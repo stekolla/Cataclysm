@@ -144,7 +144,9 @@ auto city_land(oter_id terrain) -> bool {
 
 constexpr int small_town_size = 5;
 
-auto square_radius(const city& town) -> int { return town.size + town.size / 4; }
+auto square_radius(const city& town) -> int {
+    return overmap_generation::settlement_radius(town.size);
+}
 } // namespace
 
 citygen::development_footprint::development_footprint(const city& town, point_abs_om area)
@@ -214,6 +216,24 @@ citygen::development_footprint::development_footprint(const city& town, point_ab
 auto citygen::development_footprint::contains(point_om_omt p) const -> bool {
     return bounds_.contains(p)
         && std::ranges::any_of(rectangles_, [&](const auto& rect) { return rect.contains(p); });
+}
+
+auto citygen::development_footprint::within_gap(const development_footprint& other, int gap) const
+    -> bool {
+    const auto shift =
+        (project_to<coords::omt>(other.area_) - project_to<coords::omt>(area_)).raw();
+    const auto nearby = [&](const auto& a, const auto& b) {
+        return a.p_min.x() < a.p_max.x() && b.p_min.x() < b.p_max.x()
+            && a.p_min.x() - b.p_max.x() - shift.x < gap
+            && b.p_min.x() + shift.x - a.p_max.x() < gap
+            && a.p_min.y() - b.p_max.y() - shift.y < gap
+            && b.p_min.y() + shift.y - a.p_max.y() < gap;
+    };
+    return nearby(bounds_, other.bounds_) && std::ranges::any_of(rectangles_, [&](const auto& a) {
+               return std::ranges::any_of(other.rectangles_, [&](const auto& b) {
+                   return nearby(a, b);
+               });
+           });
 }
 
 auto citygen::development_footprint::owns(std::span<const city> towns, point_om_omt p) const

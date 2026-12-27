@@ -201,7 +201,6 @@ constexpr int route_horizon = 56;
 constexpr int map_area = OMAPX * OMAPY;
 constexpr int no_route = std::numeric_limits<int>::max() / 4;
 constexpr int survey_interval = 4;
-constexpr int remote_distance = 7;
 
 auto tile_index(point_om_omt p) -> int { return p.y() * OMAPX + p.x(); }
 
@@ -225,12 +224,14 @@ auto development_pressure(const overmap& om, int radius, int spacing) -> std::ve
             for (int x = 1; x < width; ++x) {
                 const int dx = x - route_horizon - 1;
                 const int dy = y - route_horizon - 1;
-                at(x, y) = influence(radius, dx * dx + dy * dy) + at(x - 1, y) + at(x, y - 1)
-                         - at(x - 1, y - 1);
+                const auto expected =
+                    overmap_generation::settlement_expected(radius, [&](int size) {
+                        return influence(size, dx * dx + dy * dy);
+                    });
+                at(x, y) = expected + at(x - 1, y) + at(x, y - 1) - at(x - 1, y - 1);
             }
         }
-        const double density =
-            std::ldexp(1.0, -spacing) / overmap_generation::settlement_area(radius);
+        const double density = overmap_generation::settlement_density(radius, spacing);
         const double total = at(width - 1, width - 1);
         for (int y = 0; y < OMAPY; ++y) {
             const auto top = std::max(0, route_horizon - y);
@@ -480,91 +481,6 @@ public:
         });
     }
 };
-
-struct rural_lot {
-    point_om_omt center;
-    std::vector<point_om_omt> frontage;
-    bool served;
-};
-
-auto plan_rural_road(
-    const overmap& om, const regional_topology& topology, const std::array<double, 2>& demand,
-    const std::vector<bool>& blocked, unsigned int seed) -> std::vector<rural_lot> {
-    int capacity =
-        overmap_generation::stochastic_round(demand[0], overmap_generation::mix(seed, 1))
-        + overmap_generation::stochastic_round(demand[1], overmap_generation::mix(seed, 2));
-    if (!capacity) { return {}; }
-    static const overmap_location_id field("field");
-    static const overmap_location_id forest("forest");
-    std::vector<int> distance(map_area, remote_distance);
-    for (const auto p : topology.positions()) {
-        if (p.z() == 0) { distance[tile_index(p.xy())] = 0; }
-    }
-    for (int y = 0; y < OMAPY; ++y) {
-        for (int x = 0; x < OMAPX; ++x) {
-            auto& at = distance[tile_index({x, y})];
-            if (x > 0) { at = std::min(at, distance[tile_index({x - 1, y})] + 1); }
-            if (y > 0) { at = std::min(at, distance[tile_index({x, y - 1})] + 1); }
-        }
-    }
-    for (int y = OMAPY - 1; y >= 0; --y) {
-        for (int x = OMAPX - 1; x >= 0; --x) {
-            auto& at = distance[tile_index({x, y})];
-            if (x + 1 < OMAPX) { at = std::min(at, distance[tile_index({x + 1, y})] + 1); }
-            if (y + 1 < OMAPY) { at = std::min(at, distance[tile_index({x, y + 1})] + 1); }
-        }
-    }
-
-    std::vector<point_om_omt> eligible;
-    for (int y = 2 + static_cast<int>((seed >> 2) % survey_interval); y < OMAPY - 2;
-         y += survey_interval) {
-        for (int x = 2 + static_cast<int>(seed % survey_interval); x < OMAPX - 2;
-             x += survey_interval) {
-            bool open_field = true;
-            bool open_forest = true;
-            for (int dy = -1; dy <= 1; ++dy) {
-                for (int dx = -1; dx <= 1; ++dx) {
-                    const point_om_omt p{x + dx, y + dy};
-                    const auto terrain = om.ter({p, 0});
-                    open_field &= !blocked[tile_index(p)] && field->test(terrain);
-                    open_forest &= !blocked[tile_index(p)] && forest->test(terrain);
-                }
-            }
-            if (open_field || open_forest) { eligible.emplace_back(x, y); }
-        }
-    }
-    std::ranges::sort(eligible, {}, [&](auto p) { return std::pair{route_sample(seed, p), p}; });
-    const auto patch_seed = route_sample(0, point_om_omt{om.pos().raw()});
-    std::vector<rural_lot> lots;
-    std::vector<bool> too_close(map_area);
-    for (const auto center : eligible) {
-        if (too_close[tile_index(center)]) { continue; }
-        rural_lot lot{center, {}, distance[tile_index(center)] < remote_distance};
-        for (const auto dir : om_direction::all) {
-            const auto forward = om_direction::displace(dir);
-            const auto across = om_direction::displace(om_direction::turn_left(dir));
-            for (int dx = -1; dx <= 1; ++dx) {
-                const auto p = center + forward * 2 + across * dx;
-                if (!blocked[tile_index(p)]
-                    && road_network::rural_frontage_patch(patch_seed, p) % 3 != 0) {
-                    lot.frontage.push_back(p);
-                }
-            }
-        }
-        if (lot.frontage.empty()) { continue; }
-        lots.push_back(std::move(lot));
-        if (--capacity == 0) { break; }
-        for (int dy = -remote_distance + 1; dy < remote_distance; ++dy) {
-            for (int dx = -remote_distance + 1; dx < remote_distance; ++dx) {
-                const auto p = center + point{dx, dy};
-                if (std::abs(dx) + std::abs(dy) < remote_distance && overmap::inbounds(p)) {
-                    too_close[tile_index(p)] = true;
-                }
-            }
-        }
-    }
-    return lots;
-}
 
 constexpr int corridor_width = 4 * survey_interval;
 constexpr int bucket_columns = (OMAPX + corridor_width - 1) / corridor_width;
@@ -941,9 +857,10 @@ void overmap::connect_secondary_roads(
 }
 
 auto overmap::place_regional_roads(
-    int reference_size, int city_spacing, const std::array<double, 2>& rural_demand,
+    int reference_size, int city_spacing, const road_network::rural_road_plan& development,
     const std::function<bool(tripoint_om_omt)>& blocked, unsigned int seed) -> bool {
     using road_network::regional_road_metrics;
+    if (reference_size > 0 && development.sites.empty()) { return false; }
     const auto& road = *road_network::road;
     const auto route_rng = scoped_rng(seed);
     regional_topology topology(*this);
@@ -980,7 +897,9 @@ auto overmap::place_regional_roads(
             }
         }
     }
-    const auto usable = [&](point_om_omt p) { return inbounds(p) && allowed[tile_index(p)]; };
+    const auto usable = [&](point_om_omt p) {
+        return inbounds(p) && allowed[tile_index(p)] && !blocked({p, 0});
+    };
     const auto open_toward = [&](point_om_omt a, point_om_omt b) {
         const int distance = manhattan_dist(a, b);
         return std::ranges::any_of(om_direction::all, [&](auto dir) {
@@ -1001,20 +920,22 @@ auto overmap::place_regional_roads(
         point_om_omt destination;
         double demand;
         double roll;
-        bool access_only = false;
+        int access_site = -1;
         surveyed_route survey{};
     };
     enum class pass { rural, connectors };
-    std::vector<rural_lot> lots;
+    const auto sites = development.sites;
+    std::vector<bool> served_sites(sites.size());
     std::unordered_map<int, std::vector<int>> frontage;
-    const auto frontage_value = [&](const rural_lot& lot) {
-        return 8 * pressure[tile_index(lot.center)];
-    };
+    const auto pending = [&](int id) { return !served_sites[id] && development.pending(id); };
+    const auto frontage_value = [&](int id) { return 8 * pressure[tile_index(sites[id].origin)]; };
     std::vector<int> paved_at(map_area, -1);
     int revision = 0;
     regional_road_metrics metrics;
     const auto evaluate = [&](opportunity& candidate, pass stage) {
-        auto& [a, b, origin, destination, demand, roll, access_only, survey] = candidate;
+        auto& [a, b, origin, destination, demand, roll, access_site, survey] = candidate;
+        const bool access_only = access_site >= 0;
+        if (access_only && !pending(access_site)) { return; }
         const int direct = manhattan_dist(a, b);
         if (survey.tried_at >= 0 && survey.path.nodes.empty()) { return; }
         const auto new_paving = [&] {
@@ -1044,13 +965,10 @@ auto overmap::place_regional_roads(
         const bool transport = stage != pass::rural && existing != no_route;
         const auto potential_frontage = [&](int budget) {
             double benefit = 0;
-            for (const auto& lot : lots) {
-                if (!lot.served
-                    && manhattan_dist(a, lot.center) + manhattan_dist(b, lot.center) <= budget + 6
-                    && std::ranges::any_of(lot.frontage, [&](auto p) {
-                           return manhattan_dist(a, p) + manhattan_dist(b, p) <= budget;
-                       })) {
-                    benefit += frontage_value(lot);
+            for (std::size_t i = 0; i < sites.size(); ++i) {
+                const auto p = sites[i].entrance;
+                if (pending(i) && manhattan_dist(a, p) + manhattan_dist(b, p) <= budget) {
+                    benefit += frontage_value(i);
                 }
             }
             return benefit;
@@ -1078,6 +996,8 @@ auto overmap::place_regional_roads(
                 const auto p = min + current.pos;
                 const int rest = manhattan_dist(p, b);
                 return usable(p) && manhattan_dist(a, p) + rest <= route_horizon
+                            && (!access_only
+                                || !std::ranges::contains(sites[access_site].surface, p))
                          ? pf::node_score(0, rest + 1)
                          : pf::node_score::rejected;
             };
@@ -1102,12 +1022,13 @@ auto overmap::place_regional_roads(
         double new_pressure = 0;
         for (const auto& node : survey.path.nodes) {
             if (topology.id({node.pos, 0}) >= 0) { continue; }
+            if (!usable(node.pos)) { return; }
             new_tiles.push_back(node.pos);
             new_pressure += pressure[tile_index(node.pos)];
             if (rural_access) {
                 if (const auto it = frontage.find(tile_index(node.pos)); it != frontage.end()) {
                     for (int id : it->second) {
-                        if (!lots[id].served) { served.insert(id); }
+                        if (pending(id)) { served.insert(id); }
                     }
                 }
             }
@@ -1118,7 +1039,7 @@ auto overmap::place_regional_roads(
         survey.single_gap =
             single_gap && existing != no_route && (rural_access || frontage.empty());
         double rural_benefit = 0;
-        for (int id : served) { rural_benefit += frontage_value(lots[id]); }
+        for (int id : served) { rural_benefit += frontage_value(id); }
         const double traffic = demand > 0 ? demand : new_pressure / new_tiles.size();
         int savings = 0;
         if (transport
@@ -1134,6 +1055,12 @@ auto overmap::place_regional_roads(
         const double transport_benefit = savings * traffic;
         const double benefit = std::max(rural_benefit, transport_benefit);
         if (!required && benefit * (1 - roll) <= new_tiles.size()) { return; }
+        std::vector<int> prepared;
+        std::vector<point_om_omt> routed;
+        if (!served.empty()) {
+            for (const auto& node : survey.path.nodes) { routed.push_back(node.pos); }
+        }
+        bool rejected = false;
         if (!commit_city_access([&] {
                 if (!build_connection(road, survey.path, 0)) { return false; }
                 for (std::size_t i = 1; i < survey.path.nodes.size(); ++i) {
@@ -1142,8 +1069,19 @@ auto overmap::place_regional_roads(
                         return false;
                     }
                 }
+                double realized = 0;
+                for (const int id : served) {
+                    if (development.fits(id, prepared, routed)) {
+                        prepared.push_back(id);
+                        realized += frontage_value(id);
+                    }
+                }
+                rejected = !required
+                        && std::max(realized, transport_benefit) * (1 - roll) <= new_tiles.size();
+                if (rejected) { return false; }
                 return true;
             })) {
+            if (rejected) { return; }
             DebugLog(DL::Warn, DC::MapGen)
                 << "Failed regional road in " << loc.to_string() << " from " << a.to_string()
                 << " to " << b.to_string();
@@ -1154,10 +1092,13 @@ auto overmap::place_regional_roads(
         ++revision;
         topology.update(survey.path, revision);
         for (const auto p : new_tiles) { paved_at[tile_index(p)] = revision; }
-        for (int id : served) { lots[id].served = true; }
+        for (const int id : prepared) {
+            development.commit(id);
+            served_sites[id] = true;
+        }
         ++metrics.routes_built;
         metrics.travel_saved += savings;
-        metrics.lots_served += static_cast<int>(served.size());
+        metrics.lots_served += static_cast<int>(prepared.size());
         metrics.tiles_built += static_cast<int>(new_tiles.size());
         survey.path.nodes.clear();
     };
@@ -1252,39 +1193,30 @@ auto overmap::place_regional_roads(
     };
 
     auto started = std::chrono::steady_clock::now();
-    lots = plan_rural_road(*this, topology, rural_demand, protected_land, seed);
-    for (std::size_t i = 0; i < lots.size(); ++i) {
-        const auto& lot = lots[i];
-        if (lot.served) { continue; }
-        for (const auto p : lot.frontage) {
-            frontage[tile_index(p)].push_back(static_cast<int>(i));
-        }
-        for (int y = -1; y <= 1; ++y) {
-            for (int x = -1; x <= 1; ++x) { allowed[tile_index(lot.center + point{x, y})] = false; }
-        }
+    for (int i = 0; i < std::ssize(sites); ++i) {
+        const auto entrance = sites[i].entrance;
+        if (usable(entrance)) { frontage[tile_index(entrance)].push_back(i); }
     }
     if (!frontage.empty()) {
         const auto roads = contacts();
         std::set<corridor_key> rural_corridors;
         auto candidates = through_routes(roads, rural_corridors);
-        for (const auto& lot : lots) {
-            if (lot.served) { continue; }
-            roads.near(lot.center, [&](int cell, const auto& near) {
-                auto best = std::tuple{route_horizon + 1, lot.center, lot.center};
+        for (int i = 0; i < std::ssize(sites); ++i) {
+            const auto b = sites[i].entrance;
+            if (!usable(b)) { continue; }
+            roads.near(b, [&](int cell, const auto& near) {
+                auto best = std::pair{route_horizon + 1, b};
                 for (const auto a : near) {
-                    for (const auto b : lot.frontage) {
-                        const int length = manhattan_dist(a.p, b);
-                        const auto rank = std::tuple{length, a.p, b};
-                        if (length <= route_horizon && rank < best && usable(b)
-                            && open_toward(a.p, b)) {
-                            best = rank;
-                        }
+                    const int length = manhattan_dist(a.p, b);
+                    const auto rank = std::pair{length, a.p};
+                    if (length <= route_horizon && rank < best && open_toward(a.p, b)) {
+                        best = rank;
                     }
                 }
-                const auto [length, a, b] = best;
+                const auto [length, a] = best;
                 if (length <= route_horizon) {
                     const point_om_omt bucket{cell % bucket_columns, cell / bucket_columns};
-                    candidates.push_back({a, b, a, b, 0, pair_roll(bucket, lot.center), true});
+                    candidates.push_back({a, b, a, b, 0, pair_roll(bucket, b), i});
                 }
             });
         }
