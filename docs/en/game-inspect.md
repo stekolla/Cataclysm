@@ -346,11 +346,21 @@ Each overmap's `road_generation` reports work by pass. The optional passes repor
 corridor candidates, routing attempts, search expansions, built routes and tiles,
 newly served rural lots, and estimated travel steps saved. `milliseconds` measures
 work on that overmap's generation thread; passes on different overmaps can overlap.
+`destination_planning` reports planned routes intersecting the overmap and committed crossing
+tiles. `destination_construction` reports the local segments attempted, built, and unresolved.
+A planning breakdown reports time waiting for the planner lock, the counts and time for base
+river traces and full terrain previews, and the search counts and expansions for coarse corridors, exact
+corridors, and detour checks.
+A route can have more than one segment within an overmap.
 Use `road_exits` to check physical and reciprocal crossings, and the final
-`street_layout` links to compare topology on identical seeds.
+`street_layout` `physical_road_links` to compare paths on identical seeds. Each record stores
+`[x, y, z, links]`, with north, east, south, west, up, and down in the low six bits.
 
 When timing total generation, turn off `--street-layout` and `--placements`. The `generation_ms` field measures
-overmap generation separately from data loading and report export. Include a dense city
+overmap generation separately from data loading and report export. Use `--warm-repeat` to
+time regeneration of the same overmaps in the same process after clearing built maps, or
+`--generation-order forward` and `--generation-order reverse` to compare physical crossings
+with parallel generation disabled. Include a dense city
 setting and sample both inside and outside the unique-site search region. A preview
 can generate natural terrain and select settlement centers in other overmaps, but it
 does not build roads or develop settlements. Requests within a run can reuse resolved

@@ -158,6 +158,25 @@ auto label_components(const overmap& om) -> components {
     return result;
 }
 
+auto destination_components(const overmap& om, const components& roads) -> std::set<int> {
+    auto connected = std::set<int>();
+    if (const auto exits = om.connections_out.find(road); exits != om.connections_out.end()) {
+        for (const auto p : exits->second) {
+            if (const auto at = roads.find(p); at != roads.end() && exits_at(om, p)) {
+                connected.insert(at->second);
+            }
+        }
+    }
+    auto towns = std::set<int>();
+    for (const auto& town : om.cities) {
+        if (om.is_island_town(town.pos)) { continue; }
+        if (const auto at = roads.find({town.pos, 0}); at != roads.end()) {
+            if (!towns.insert(at->second).second) { connected.insert(at->second); }
+        }
+    }
+    return connected;
+}
+
 } // namespace road_network
 
 auto road_network::rural_frontage_patch(unsigned int area_seed, point_om_omt p) -> unsigned int {
@@ -348,7 +367,10 @@ public:
     }
 
     auto exterior(const std::vector<int>& steps) const -> bool {
-        return std::ranges::any_of(exits_, [&](auto p) { return distance(steps, p) != no_route; });
+        return std::ranges::any_of(exits_, [&](auto p) { return distance(steps, p) != no_route; })
+            || std::ranges::count_if(settlements_, [&](auto p) {
+                   return distance(steps, p) != no_route;
+               }) >= 2;
     }
 
     auto required_link(const std::vector<int>& a, const std::vector<int>& b) const -> bool {
@@ -982,7 +1004,7 @@ auto overmap::place_regional_roads(
         bool access_only = false;
         surveyed_route survey{};
     };
-    enum class pass { settlements, rural, connectors };
+    enum class pass { rural, connectors };
     std::vector<rural_lot> lots;
     std::unordered_map<int, std::vector<int>> frontage;
     const auto frontage_value = [&](const rural_lot& lot) {
@@ -1018,7 +1040,7 @@ auto overmap::place_regional_roads(
             && topology.required_link(from, to);
         const int existing =
             access_only ? no_route : topology.existing_travel(destination, from, to);
-        const bool rural_access = stage != pass::settlements && (exterior || topology.exterior(to));
+        const bool rural_access = exterior || topology.exterior(to);
         const bool transport = stage != pass::rural && existing != no_route;
         const auto potential_frontage = [&](int budget) {
             double benefit = 0;
@@ -1230,74 +1252,6 @@ auto overmap::place_regional_roads(
     };
 
     auto started = std::chrono::steady_clock::now();
-    if (reference_size > 0 && cities.size() > 1) {
-        const auto roads = contacts();
-        regional_buckets<std::size_t> towns;
-        std::vector<std::vector<point_om_omt>> access(cities.size());
-        for (std::size_t i = 0; i < cities.size(); ++i) {
-            const auto& town = cities[i];
-            if (is_island_town(town.pos) || topology.id({town.pos, 0}) < 0) { continue; }
-            towns.add(town.pos, i);
-            const auto& from = topology.distances(town.pos);
-            roads.near(town.pos, [&](int, const auto& near) {
-                std::optional<point_om_omt> closest;
-                int steps = std::min(route_horizon, 2 * town.size + corridor_width);
-                for (const auto c : near) {
-                    const int travel = topology.distance(from, {c.p, 0});
-                    if (travel < steps || (travel == steps && closest && c.p < *closest)) {
-                        closest = c.p;
-                        steps = travel;
-                    }
-                }
-                if (closest) { access[i].push_back(*closest); }
-            });
-        }
-        std::vector<opportunity> candidates;
-        const double reference_area = overmap_generation::settlement_area(reference_size);
-        for (std::size_t i = 0; i < cities.size(); ++i) {
-            if (access[i].empty()) { continue; }
-            const auto& a = cities[i];
-            towns.near(a.pos, [&](int, const auto& near) {
-                for (const auto j : near) {
-                    const auto& b = cities[j];
-                    if (j <= i || access[j].empty()
-                        || manhattan_dist(a.pos, b.pos) > route_horizon) {
-                        continue;
-                    }
-                    const auto& from = topology.distances(a.pos);
-                    const auto& to = topology.distances(b.pos);
-                    auto best = std::tuple{topology.existing_travel(b.pos, from, to), a.pos, b.pos};
-                    const int existing = std::get<0>(best);
-                    for (const auto start : access[i]) {
-                        for (const auto end : access[j]) {
-                            const int gap = manhattan_dist(start, end);
-                            if (gap < 2 || gap > route_horizon) { continue; }
-                            const auto rank = std::tuple{
-                                topology.distance(from, {start, 0}) + gap
-                                    + topology.distance(to, {end, 0}),
-                                start, end};
-                            if (rank < best && open_toward(start, end) && open_toward(end, start)) {
-                                best = rank;
-                            }
-                        }
-                    }
-                    const auto [travel, start, end] = best;
-                    if (travel >= existing || existing == no_route) { continue; }
-                    const double demand =
-                        std::sqrt(overmap_generation::settlement_area(a.size)
-                                  * overmap_generation::settlement_area(b.size))
-                        / reference_area;
-                    candidates.push_back(
-                        {start, end, a.pos, b.pos, demand, pair_roll(a.pos, b.pos)});
-                }
-            });
-        }
-        metrics.candidates = static_cast<int>(candidates.size());
-        process(candidates, pass::settlements);
-    }
-    report("intersettlement", started);
-
-    started = std::chrono::steady_clock::now();
     lots = plan_rural_road(*this, topology, rural_demand, protected_land, seed);
     for (std::size_t i = 0; i < lots.size(); ++i) {
         const auto& lot = lots[i];
@@ -1338,6 +1292,7 @@ auto overmap::place_regional_roads(
         process(candidates, pass::rural);
     }
     report("rural", started);
+    if (reference_size > 0) { return revision > 0; }
 
     started = std::chrono::steady_clock::now();
     std::set<corridor_key> known;
@@ -1357,35 +1312,22 @@ auto overmap::place_regional_roads(
 
 void overmap::verify_settlement_roads() const {
     const auto components = road_network::label_components(*this);
-    std::set<int> exterior;
+    const auto connected = road_network::destination_components(*this, components);
     const auto exits = connections_out.find(overmap_connection_id("local_road"));
     if (exits != connections_out.end()) {
         for (const auto p : exits->second) {
-            if (components.contains(p) && road_network::exits_at(*this, p)) {
-                exterior.insert(components.at(p));
-            } else {
+            if (!components.contains(p) || !road_network::exits_at(*this, p)) {
                 DebugLog(DL::Warn, DC::MapGen)
                     << "Unbuilt road exit in " << loc.to_string() << " at " << p.to_string();
             }
         }
     }
-    std::map<int, int> town_counts;
-    for (const auto& town : cities) {
-        const auto found = components.find({town.pos, 0});
-        if (!is_island_town(town.pos) && found != components.end()) {
-            ++town_counts[found->second];
-        }
-    }
     for (const auto& town : cities) {
         if (is_island_town(town.pos)) { continue; }
         const auto found = components.find({town.pos, 0});
-        if (found != components.end() && exterior.contains(found->second)) { continue; }
-        const auto status =
-            found != components.end() && town_counts[found->second] > 1
-                ? "internal-only"
-                : "unresolved";
+        if (found != components.end() && connected.contains(found->second)) { continue; }
         DebugLog(DL::Warn, DC::MapGen)
-            << "Settlement road " << status << " in " << loc.to_string() << " at "
+            << "Settlement has no regional road access in " << loc.to_string() << " at "
             << town.pos.to_string();
     }
 }

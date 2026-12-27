@@ -64,6 +64,8 @@ struct request {
     bool street_layout = false;
     bool placements = false;
     point_abs_om center{};
+    std::string_view generation_order{};
+    bool warm_repeat = false;
 };
 
 using map_inspection::site;
@@ -100,6 +102,10 @@ void initialize(const request& req, const std::filesystem::path& user_dir) {
     g->scen = scenario::generic();
     g->start_calendar();
     rng_set_engine_seed(req.seed);
+    if (req.mode == "region") {
+        setDebugLogClasses(enum_bitset<DC>().set(DC::Main).set(DC::DebugMsg).set(DC::MapGen), true);
+        setDebugLogLevels(enum_bitset<DL>().set(DL::Warn).set(DL::Error), true);
+    }
 }
 
 auto terrain_matches(const std::string& id, const oter_id& terrain) -> bool {
@@ -170,6 +176,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         std::vector<std::string> rows;
         std::vector<std::array<int, 3>> road_links;
         std::vector<std::array<int, 2>> pads;
+        std::vector<std::array<int, 4>> physical_road_links;
     };
     struct settlement_placement {
         point_om_omt center;
@@ -183,6 +190,15 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
         std::mutex mutex;
     };
     const auto reports = req.mode == "region" ? std::make_shared<region_reports>() : nullptr;
+    const auto generate = [&] {
+        if (req.generation_order == "reverse") {
+            for (const auto area : areas | std::views::reverse) { buffer.get(area); }
+        } else if (req.generation_order == "forward") {
+            for (const auto area : areas) { buffer.get(area); }
+        } else {
+            buffer.generate(areas);
+        }
+    };
     const auto generation_start = std::chrono::steady_clock::now();
     {
         const auto restore = restore_on_out_of_scope(citygen::observe_layout);
@@ -203,7 +219,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                           const std::vector<citygen::settlement_plan>& plans,
                           const std::vector<citygen::neighborhood>& districts) {
                     if (!std::ranges::contains(areas, om.pos())) { return; }
-                    layout_snapshot snapshot{stage, districts, {}, {}, {}};
+                    layout_snapshot snapshot{stage, districts, {}, {}, {}, {}};
                     for (size_t i = 0; i < plans.size(); ++i) {
                         const auto& plan = plans[i];
                         const size_t offset = snapshot.districts.size();
@@ -259,6 +275,28 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                         }
                         snapshot.rows.push_back(std::move(row));
                     }
+                    if (stage == citygen::layout_stage::complete) {
+                        const auto directions = std::array{
+                            tripoint_north, tripoint_east,  tripoint_south,
+                            tripoint_west,  tripoint_above, tripoint_below};
+                        for (int y = 0; y < OMAPY; ++y) {
+                            for (int x = 0; x < OMAPX; ++x) {
+                                for (int z : {0, 1}) {
+                                    const auto p = tripoint_om_omt{x, y, z};
+                                    if (!road_network::is_road(om, p)) { continue; }
+                                    int links = 0;
+                                    for (std::size_t i = 0; i < directions.size(); ++i) {
+                                        if (road_network::linked(om, p, p + directions[i])) {
+                                            links |= 1 << i;
+                                        }
+                                    }
+                                    if (links) {
+                                        snapshot.physical_road_links.push_back({x, y, z, links});
+                                    }
+                                }
+                            }
+                        }
+                    }
                     const std::scoped_lock lock(reports->mutex);
                     reports->layouts[om.pos()].push_back(std::move(snapshot));
                 };
@@ -273,8 +311,9 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                         {town.pos, town.size, std::move(property)});
                 };
         }
-        buffer.generate(areas);
+        generate();
     }
+    const auto generation_end = std::chrono::steady_clock::now();
     std::set<tripoint_abs_omt> seen;
     std::vector<site> matches;
     out.start_object();
@@ -283,9 +322,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
     if (req.mode == "region") {
         out.member(
             "generation_ms",
-            std::chrono::duration<double, std::milli>(
-                std::chrono::steady_clock::now() - generation_start)
-                .count());
+            std::chrono::duration<double, std::milli>(generation_end - generation_start).count());
     }
     write_array(out, "overmaps", [&] {
         for (const auto& area : areas) {
@@ -340,6 +377,8 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                         out.member("routing_attempts", metrics.routing_attempts);
                         out.member("search_expansions", metrics.expansions);
                         out.member("routes_built", metrics.routes_built);
+                        out.member("routes_unresolved", metrics.routes_unresolved);
+                        out.member("crossings_committed", metrics.crossings_committed);
                         out.member("tiles_built", metrics.tiles_built);
                         out.member("lots_served", metrics.lots_served);
                         out.member("travel_saved", metrics.travel_saved);
@@ -361,6 +400,9 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                             out.member("districts", snapshot.districts);
                             out.member("rows", snapshot.rows);
                             out.member("road_links", snapshot.road_links);
+                            if (snapshot.stage == citygen::layout_stage::complete) {
+                                out.member("physical_road_links", snapshot.physical_road_links);
+                            }
                             out.member("pads", snapshot.pads);
                             out.end_object();
                         }
@@ -544,6 +586,15 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                 map_inspection::access::generate_missing);
         }
     }
+    if (req.warm_repeat) {
+        buffer.clear();
+        const auto started = std::chrono::steady_clock::now();
+        generate();
+        out.member(
+            "warm_generation_ms",
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started)
+                .count());
+    }
     out.end_object();
 }
 
@@ -609,7 +660,7 @@ auto main(int argc, char** argv) -> int {
             throw std::runtime_error(
                 "Expected MODE ID SEED ROTATION LIMIT USER_DIR OUTPUT "
                 "[TRACE MASK [X Y Z] | CITY_SIZE CITY_SPACING [X Y] "
-                "[street-layout|placements|street-layout,placements]]");
+                "[street-layout,placements,forward,reverse,warm-repeat]]");
         }
         request req{argv[1], argv[2], number<unsigned int>(argv[3]), number<int>(argv[4]),
                     number<int>(argv[5])};
@@ -643,12 +694,23 @@ auto main(int argc, char** argv) -> int {
                 req.center = point_abs_om{x, y};
             }
             if (argc % 2 != 0) {
-                const std::string_view capture = argv[argc - 1];
-                req.street_layout =
-                    capture == "street-layout" || capture == "street-layout,placements";
-                req.placements = capture == "placements" || capture == "street-layout,placements";
-                if (!req.street_layout && !req.placements) {
-                    throw std::runtime_error("Unknown region capture mode");
+                std::string_view options = argv[argc - 1];
+                while (!options.empty()) {
+                    const auto comma = options.find(',');
+                    const auto option = options.substr(0, comma);
+                    if (option == "street-layout") {
+                        req.street_layout = true;
+                    } else if (option == "placements") {
+                        req.placements = true;
+                    } else if (option == "forward" || option == "reverse") {
+                        req.generation_order = option;
+                    } else if (option == "warm-repeat") {
+                        req.warm_repeat = true;
+                    } else {
+                        throw std::runtime_error("Unknown region capture mode");
+                    }
+                    if (comma == std::string_view::npos) { break; }
+                    options.remove_prefix(comma + 1);
                 }
             }
         } else if (argc >= 10) {

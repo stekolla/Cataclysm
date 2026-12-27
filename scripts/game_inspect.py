@@ -181,6 +181,9 @@ def parse_args(argv):
     region.add_argument("--city-spacing", type=bounded(2, 5), help="override the fresh world's city spacing")
     region.add_argument("--street-layout", action="store_true", help="capture spatial states during street generation")
     region.add_argument("--placements", action="store_true", help="export individual settlement property placements")
+    region.add_argument("--generation-order", choices=("forward", "reverse"),
+                        help="generate overmaps serially in the requested order instead of in parallel")
+    region.add_argument("--warm-repeat", action="store_true", help="time a repeat with warm planning caches")
     region.add_argument("--location", help="filter counts to this exact terrain or special ID")
     region.add_argument("--category", choices=("terrain", "special"), help="report one kind of count")
     region.add_argument("--full", action="store_true", help="report all counts, not only leading IDs")
@@ -237,7 +240,8 @@ def read_result(path):
 
 
 def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None, city_settings=None,
-               street_layout=False, placements=False, center=None, draft_root=None):
+               street_layout=False, placements=False, center=None, generation_order=None,
+               warm_repeat=False, draft_root=None):
     scratch = ROOT / "out"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="game-inspect-", dir=scratch) as directory:
@@ -251,6 +255,10 @@ def run_worker(mode, location, seed, rotate, limit, *, trace=None, trace_at=None
             command += [companion, str(trace), *(str(value) for value in trace_at or ())]
         captures = [name for name, enabled in (("street-layout", street_layout), ("placements", placements))
                     if enabled]
+        if generation_order:
+            captures.append(generation_order)
+        if warm_repeat:
+            captures.append("warm-repeat")
         if city_settings is not None or captures or center is not None:
             command += [str(value) if value is not None else "-" for value in (city_settings or (None, None))]
         if center is not None:
@@ -767,6 +775,10 @@ def execute(args, worker=run_worker):
             options["placements"] = True
         if args.center is not None:
             options["center"] = args.center
+        if args.generation_order:
+            options["generation_order"] = args.generation_order
+        if args.warm_repeat:
+            options["warm_repeat"] = True
         data = worker("region", args.location or "-", args.seed, 0, args.overmaps, **options)
         return region_result(data, args)
     trace = getattr(args, "trace", None)

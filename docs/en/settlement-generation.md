@@ -8,18 +8,20 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 ## Generation order and unique-site previews
 
 1. The [overmap generator](../../src/overmap/overmap.cpp) establishes natural terrain
-   and border crossing candidates, then selects ordinary settlement centers and sizes.
-   It reserves globally unique sites before development. Required sites have priority
-   and can retry on fallback terrain; optional sites keep their authored occurrence rolls.
-2. The [road builder](../../src/overmap/road_network.cpp) routes primary crossings and
-   settlement approaches around reservations, then tries to connect surface site approaches
-   to the backbone before district allocation.
+   and selects ordinary settlement centers and sizes without consulting roads. Detached previews
+   provide the same centers and natural surface to the [regional road planner](../../src/overmap/regional_roads.cpp).
+   The previews do not generate forest trails, buildings, specials, or roads.
+2. The planner chooses destination routes and reserves both sides of each crossing before
+   globally unique site placement. Required sites have priority over paving outside the
+   reservations and can retry on fallback terrain; optional sites keep their occurrence rolls.
+   The [overmap generator](../../src/overmap/overmap.cpp) builds the local route segments and
+   connects surface site approaches to the backbone before district allocation.
 3. The ordinary settlement pass reserves properties in provisional districts, subdivides
    the settlement as one street network, and seeds sewer access at suitable junctions.
 4. The [property planner](../../src/overmap/city_development.cpp) reconciles reservations
    with actual frontage before placing properties. Water-access island towns develop
-   separately. Remaining site connections can use the new infrastructure. Regional road
-   passes add secondary crossings and evaluate shortcuts and rural access.
+   separately. Remaining site connections can use the new infrastructure. The rural road
+   pass can add usable frontage for rural sites.
 5. Ordinary specials configured for this absolute overmap get first choice of their
    sites. Agricultural development then uses the completed roads before the remaining
    ordinary specials place. Reservations protect unique-site footprints through terrain cleanup.
@@ -29,11 +31,43 @@ placements spend it first; independent variants use what remains. Independent di
 use local and already previewed neighboring settlements. A minimum-distance-only constraint
 does not require a settlement to exist.
 
-The `settlement_sites` preview stops before roads or city development and uses detached terrain,
-not loaded overmaps or the live unique-site ledger. Compatible single and batched requests share
-plans; custom batches are isolated. Plans are not saved, and each new overmap applies only its
-own placements or fragments. This is a generation cutoff, not an
+The `settlement_sites` preview uses detached natural terrain, not loaded overmaps or the live
+unique-site ledger. Compatible single and batched unique-site requests share plans; custom
+batches are isolated. Plans are not saved, and each new overmap applies only its own placements
+or fragments. This is a generation cutoff, not an
 [inspector street-layout observation](game-inspect.md#diagnose-settlement-layout).
+
+## Regional destinations and crossings
+
+Settlements retain their existing placement margins and terrain restrictions. The margins
+influence settlement geography but do not require a road at an overmap edge. A settlement is a
+regional hub when no higher-ranked settlement is within the density-derived catchment;
+size determines rank, with a world-seeded tie-breaker. Island towns do not enter either graph.
+
+Relative neighborhood edges form the initial backbone: highways link hubs, and secondary
+roads link settlements. A destination without a feasible incident backbone edge can select
+the nearest feasible destination within twice its usual search radius. Gabriel graph
+candidates become shortcuts only when the immutable backbone offers no trip within 1.5
+times the direct route's estimated travel length. The measurement uses linked coarse-grid steps
+across both classes, not terrain construction costs. Search distances are estimates, not
+quotas or connectivity guarantees.
+
+Canonical endpoint pairs produce the same corridors regardless of overmap generation order.
+Each shortcut queries the backbone once, over the geographic window in which a trip could
+fit its travel budget. Walking that graph does not plan the surrounding overmaps.
+Routing uses a world-aligned coarse grid to choose corridors before refining those selected
+near the requested overmap against detached natural terrain. Coarse searches reuse cached
+surface-base river traces and sample lakes and forest cover on demand. Lake tests stop as soon as the
+connected water qualifies, without sweeping an overmap. Town discovery and actual generation
+use the same site selector. Optional lake outlets are added after selection and omitted if
+their trace would flood a town center. Exact routing sees the final natural terrain, including
+outlets and swamps.
+Each overmap builds only the
+part it owns. Crossings come from the refined route geometry, including
+routes with neither destination in the overmap. Only aligned, dry approaches can share a
+crossing. Local repairs can reuse aligned bridge spans and route around protected sites but
+may not move the crossing or change its reserved approach. Worlds configured without
+settlements still generate through-roads.
 
 ## Road classes and physical connectivity
 
@@ -49,14 +83,12 @@ including real bridge ramp and deck transitions, not adjacent road glyphs. An ou
 segment proves access to the edge of one overmap; a crossing is only verified when the
 neighboring overmap links back. A planned crossing is not a built crossing.
 
-Both sides independently preserve the same primary crossing. Additional crossings require
-usable inland approaches and settlement-suitable land on both sides, not just a dry border
-tile. The generator does not generate or edit a neighbor to match a crossing. Use new worlds
-to evaluate changes: saved boundaries are not retrofitted.
-
-An ordinary settlement without exterior access is a generation defect. The generator may retain
-it and report the failure rather than relocate it or overwrite protected land. This is not the
-same as an intentionally disconnected [water-access island town](tune-regional-generation.md#water-access-island-towns).
+The generator does not generate or edit a neighbor to match a crossing. A connected pair of
+settlements wholly within an overmap is valid and can support rural and agricultural frontage.
+The generator reports unbuilt route segments and settlements without regional road access rather
+than relocating them or overwriting protected land. A water-access island town is intentionally
+separate from the mainland network. Use new worlds to evaluate changes: saved boundaries are not
+retrofitted.
 
 ## Local streetscapes
 
@@ -76,8 +108,8 @@ map squares.
 ## Rural roads and properties
 
 After settlement development and unique-site connections, the
-[regional road planner](../../src/overmap/road_network.cpp) weighs shorter physical routes
-and new rural frontage against paving cost. Road-accessible homesteads and industrial
+[rural road planner](../../src/overmap/road_network.cpp) weighs new rural frontage against
+paving cost. Road-accessible homesteads and industrial
 sites contribute expected demand; arterial-dependent roadside specials do not. The frontage
 sample guides road construction, not special placement. Optional routes avoid settlement
 footprints, protected sites, and new bridges or dams. There is no road-count quota.

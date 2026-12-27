@@ -3,6 +3,7 @@
 #include "game_constants.h"
 #include "overmap/overmap_noise.h"
 
+#include <cmath>
 #include <fstream>
 #include <string>
 
@@ -61,4 +62,16 @@ TEST_CASE("om_noise_layer_lake_export", "[integration][.]") {
     const om_noise::om_noise_layer_lake f(point_abs_omt(), 1920237457);
     export_raw_noise("lake-map-raw.pgm", f, OMAPX * 5, OMAPY * 5);
     export_interpreted_noise("lake-map-interp.pgm", f, OMAPX * 5, OMAPY * 5, 0.25);
+}
+
+TEST_CASE("lake_threshold_preserves_exact_classification", "[unit][overmap][regional_roads]") {
+    const om_noise::om_noise_layer_lake lake(point_abs_omt{-180, -360}, 102);
+    for (const auto p :
+         {point_om_omt{-1, 70}, point_om_omt{0, 0}, point_om_omt{57, 29}, point_om_omt{109, 103},
+          point_om_omt{180, 179}}) {
+        const double exact = lake.noise_at(p);
+        CHECK(lake.above(p, 0.25) == (exact > 0.25));
+        CHECK_FALSE(lake.above(p, exact));
+        CHECK(lake.above(p, std::nextafter(exact, -1.0)));
+    }
 }

@@ -54,6 +54,11 @@ namespace overmap_generation {
 struct inputs;
 }
 
+namespace regional_roads {
+class planner;
+struct route;
+} // namespace regional_roads
+
 namespace pf {
 template <typename Point> struct directed_path;
 } // namespace pf
@@ -530,7 +535,8 @@ private:
         generation_stage stage = generation_stage::complete);
     void place_planned_uniques(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        unsigned int dimension_seed, std::vector<city>& neighboring_previews);
+        unsigned int dimension_seed, std::vector<city>& neighboring_previews,
+        regional_roads::planner* destination_roads);
     std::unordered_set<tripoint_om_omt> unique_site_tiles;
     struct pending_unique_connection {
         overmap_connection_id connection;
@@ -567,6 +573,8 @@ private:
 
     void place_roads(unsigned int seed);
     void connect_secondary_roads(std::span<const tripoint_om_omt> secondary, unsigned int seed);
+    void build_destination_roads(
+        std::span<const regional_roads::route* const> routes, unsigned int seed);
     auto place_regional_roads(
         int reference_size, int city_spacing, const std::array<double, 2>& rural_demand,
         const std::function<bool(tripoint_om_omt)>& blocked, unsigned int seed) -> bool;

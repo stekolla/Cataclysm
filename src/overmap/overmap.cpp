@@ -51,6 +51,7 @@
 #include "overmapbuffer.h"
 #include "overmapbuffer_registry.h"
 #include "property_access.h"
+#include "regional_roads.h"
 #include "regional_settings.h"
 #include "rng.h"
 #include "rotatable_symbols.h"
@@ -71,6 +72,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bitset>
 #include <cassert>
 #include <chrono>
 #include <cmath>
@@ -80,6 +82,7 @@
 #include <cstring>
 #include <exception>
 #include <future>
+#include <list>
 #include <map/submap.h>
 #include <memory>
 #include <mutex>
@@ -3714,6 +3717,111 @@ namespace {
 
 constexpr auto boundary_neighbors = std::array{point_north, point_east, point_south, point_west};
 constexpr int inland_depth = 24;
+constexpr std::size_t destination_approach_tiles = 3;
+
+auto road_area(point_abs_om p) -> regional_roads::area {
+    const auto base = project_to<coords::omt>(p).raw();
+    return {base, base + point{OMAPX - 1, OMAPY - 1}};
+}
+
+template <typename Read, typename Write>
+void paint_river(
+    double scale, point_om_omt from, point_om_omt to, const Read& read, const Write& write);
+
+template <typename Write, typename River>
+void paint_rivers(
+    double scale, const std::array<std::optional<point_om_omt>, 4>& crossings, const Write& write,
+    const River& river);
+
+template <typename Read, typename Write, typename River, typename Depth>
+void paint_lakes(
+    const overmap_lake_settings& lake, point_abs_omt base, unsigned int seed, const Read& read,
+    const Write& write, const River& river, const Depth& depth);
+
+template <typename Suitable>
+auto settlement_sites(
+    point_abs_om position, const mapgen_settings& config, const overmap_generation::inputs& inputs,
+    unsigned int seed, const Suitable& suitable) -> std::vector<city>;
+
+class lake_site_query {
+public:
+    lake_site_query(point_abs_omt base, unsigned int seed, const overmap_lake_settings& settings)
+        : noise(base, seed),
+          threshold(settings.noise_threshold_lake),
+          minimum(static_cast<std::size_t>(std::max(1, settings.lake_size_min))) {}
+
+    auto contains(point_om_omt site) -> bool {
+        if (threshold <= 0) { return false; }
+        if (const auto at = classified.find(site); at != classified.end()) { return at->second; }
+        if (!noise.above(site, threshold)) { return false; }
+
+        auto wet = std::vector<point_om_omt>{site};
+        auto seen = std::unordered_set<point_om_omt>{site};
+        bool qualifies = false;
+        for (std::size_t i = 0;; ++i) {
+            if (wet.size() >= minimum) {
+                qualifies = true;
+                break;
+            }
+            if (i == wet.size()) { break; }
+            for (const auto d : boundary_neighbors) {
+                const auto next = wet[i] + d;
+                if (seen.insert(next).second && noise.above(next, threshold)) {
+                    wet.push_back(next);
+                }
+            }
+        }
+        for (const auto p : wet) { classified.emplace(p, qualifies); }
+        return qualifies;
+    }
+
+private:
+    om_noise::om_noise_layer_lake noise;
+    double threshold;
+    std::size_t minimum;
+    std::unordered_map<point_om_omt, bool> classified;
+};
+
+template <typename Apply>
+void for_road_segment(
+    const regional_roads::route& route, regional_roads::area bounds, const Apply& apply) {
+    const auto line = std::span(route.path);
+    for (std::size_t i = 0; i < line.size();) {
+        if (!bounds.contains(line[i])) {
+            ++i;
+            continue;
+        }
+        const auto first = i++;
+        while (i < line.size() && bounds.contains(line[i])) { ++i; }
+        apply(line.subspan(first, i - first), first != 0, i != line.size());
+    }
+}
+
+auto reserve_road_approaches(
+    std::span<const regional_roads::route* const> routes, regional_roads::area bounds,
+    std::vector<tripoint_om_omt>* exits = nullptr) -> std::unordered_set<tripoint_om_omt> {
+    auto reserved = std::unordered_set<tripoint_om_omt>();
+    for (const auto* route : routes) {
+        for_road_segment(*route, bounds, [&](std::span<const point> line, bool enters, bool leaves) {
+            const auto reserve = [&](bool reverse) {
+                const auto endpoint = tripoint_om_omt(
+                    point_om_omt((reverse ? line.back() : line.front()) - bounds.min), 0);
+                if (exits && !std::ranges::contains(*exits, endpoint)) {
+                    exits->push_back(endpoint);
+                }
+                for (std::size_t i = 0; i < std::min(line.size(), destination_approach_tiles);
+                     ++i) {
+                    const auto p = line[reverse ? line.size() - 1 - i : i] - bounds.min;
+                    reserved.emplace(p.x, p.y, 0);
+                    reserved.emplace(p.x, p.y, 1);
+                }
+            };
+            if (enters) { reserve(false); }
+            if (leaves) { reserve(true); }
+        });
+    }
+    return reserved;
+}
 
 auto edge_tile(std::size_t side, int offset) -> point_om_omt {
     const auto tiles = std::array{
@@ -3727,6 +3835,18 @@ struct surveyed_border {
     std::array<std::vector<tripoint_om_omt>, 2> approaches;
     bool complete = false;
 };
+
+auto river_crossings(point_abs_om region, unsigned int seed)
+    -> std::array<std::optional<point_om_omt>, 4> {
+    auto crossings = std::array<std::optional<point_om_omt>, 4>{};
+    for (std::size_t side = 0; side < boundary_neighbors.size(); ++side) {
+        const auto neighbor = region + boundary_neighbors[side];
+        const auto border = overmap_generation::
+            plan_border(seed, {region.x(), region.y()}, {neighbor.x(), neighbor.y()}, OMAPX);
+        if (border.river_offset) { crossings[side] = edge_tile(side, *border.river_offset); }
+    }
+    return crossings;
+}
 
 using border_surveys = std::map<std::pair<point_abs_om, point_abs_om>, surveyed_border>;
 // A generation and its detached unique-site previews share the dimension and seed.
@@ -4044,7 +4164,6 @@ void overmap::generate(
     dbg(DL::Info) << "overmap::generate start";
 
     connection_cache = overmap_connection_cache{};
-    auto crossings = std::array<std::optional<point_om_omt>, 4>{};
     auto& roads = connections_out[overmap_connection_id("local_road")];
     std::vector<tripoint_om_omt> secondary;
     std::unordered_set<tripoint_om_omt> approaches;
@@ -4053,12 +4172,15 @@ void overmap::generate(
     const bool preview = stage == generation_stage::settlement_sites;
     if (!preview || !active_border_surveys) { active_border_surveys = &local_surveys; }
     const auto survey_started = std::chrono::steady_clock::now();
+    const int reference_size =
+        config.city_spec.city_size >= 0 ? config.city_spec.city_size : inputs.city_size;
+    const int city_spacing =
+        config.city_spec.city_spacing >= 0 ? config.city_spec.city_spacing : inputs.city_spacing;
     for (std::size_t side = 0; side < boundary_neighbors.size(); ++side) {
+        if (reference_size > 0) { break; }
         const auto neighbor = loc + boundary_neighbors[side];
         const auto border = overmap_generation::
             plan_border(dimension_seed, {loc.x(), loc.y()}, {neighbor.x(), neighbor.y()}, OMAPX);
-        if (border.river_offset) { crossings[side] = edge_tile(side, *border.river_offset); }
-
         const auto& shared =
             survey_road_border(loc, side, inputs.world_seed, border, config, preview);
         if (!shared.offsets.empty()) {
@@ -4079,22 +4201,278 @@ void overmap::generate(
                 .count();
         road_network::observe_regional_roads(*this, "boundary_survey", metrics);
     }
-    place_rivers(crossings);
+    place_rivers(river_crossings(loc, dimension_seed));
+    select_cities(inputs, dimension_seed);
     if (config.overmap_lake.noise_threshold_lake > 0.0) { place_lakes(inputs.world_seed); }
     if (config.overmap_forest.noise_threshold_forest > 0.0) {
         place_forests(inputs.world_seed);
         place_swamps(inputs.world_seed);
     }
-    if (config.forest_trail.chance > 0) { place_forest_trails(); }
-    select_cities(inputs, dimension_seed);
     if (preview) { return; }
+
+    struct surface_preview {
+        std::optional<std::vector<regional_roads::settlement>> towns;
+        std::optional<std::bitset<OMAPX * OMAPY>> rivers;
+        std::unique_ptr<lake_site_query> lakes;
+        std::vector<oter_id> terrain;
+        std::list<point_abs_om>::iterator resident;
+    };
+    struct terrain_cache {
+        std::map<point_abs_om, surface_preview> areas;
+        std::list<point_abs_om> recent;
+        std::unique_ptr<overmap> preview;
+        std::map<oter_id, regional_roads::ground> ground_types;
+    };
+    struct preview_work {
+        int river_traces = 0;
+        int full_previews = 0;
+        double river_ms = 0;
+        double full_ms = 0;
+    };
+    static thread_local preview_work* preview_observer = nullptr;
+    const auto capture_surface =
+        [](terrain_cache& terrain, const overmap& om, surface_preview& out) {
+            constexpr std::size_t cached_surfaces = 64;
+            if (terrain.recent.size() == cached_surfaces) {
+                std::vector<oter_id>().swap(terrain.areas.at(terrain.recent.back()).terrain);
+                terrain.recent.pop_back();
+            }
+            out.resident = terrain.recent.insert(terrain.recent.begin(), om.pos());
+            out.terrain.reserve(OMAPX * OMAPY);
+            for (int y = 0; y < OMAPY; ++y) {
+                for (int x = 0; x < OMAPX; ++x) { out.terrain.push_back(om.ter({x, y, 0})); }
+            }
+        };
+    auto destination_roads = std::shared_ptr<regional_roads::planner>();
+    auto planned = std::vector<const regional_roads::route*>();
+    if (reference_size > 0) {
+        const auto started = std::chrono::steady_clock::now();
+        const auto cache_key = std::tuple{
+            overmap_unique_sites::generation_epoch.load(), dimension_id_, inputs.world_seed,
+            inputs.city_size, inputs.city_spacing};
+        struct shared_cache {
+            std::mutex mutex;
+            std::optional<decltype(cache_key)> key;
+            point_abs_om center;
+            std::shared_ptr<regional_roads::planner> planner;
+        };
+        static auto cached = shared_cache();
+        const auto make_planner = [&] {
+            const auto terrain = std::make_shared<terrain_cache>();
+            capture_surface(*terrain, *this, terrain->areas[loc]);
+            const auto surface_at =
+                [terrain, capture_surface, dimension = dimension_id_, inputs](point_abs_om position)
+                -> const surface_preview& {
+                auto& entry = terrain->areas[position];
+                if (entry.terrain.empty()) {
+                    const auto started =
+                        preview_observer
+                            ? std::chrono::steady_clock::now()
+                            : std::chrono::steady_clock::time_point{};
+                    auto& preview_map = terrain->preview;
+                    if (!preview_map) {
+                        preview_map = std::make_unique<overmap>(position, dimension);
+                    } else {
+                        preview_map->loc = position;
+                        preview_map->cities.clear();
+                        const auto default_terrain = preview_map->get_default_terrain(0);
+                        for (auto& column : preview_map->layer[OVERMAP_DEPTH].terrain) {
+                            std::ranges::fill(column, default_terrain);
+                        }
+                    }
+                    auto batch = overmap_special_batch(position);
+                    preview_map->generate(batch, inputs, generation_stage::settlement_sites);
+                    capture_surface(*terrain, *preview_map, entry);
+                    if (preview_observer) {
+                        ++preview_observer->full_previews;
+                        preview_observer->full_ms +=
+                            std::chrono::duration<double, std::milli>(
+                                std::chrono::steady_clock::now() - started)
+                                .count();
+                    }
+                } else if (entry.resident != terrain->recent.begin()) {
+                    terrain->recent
+                        .splice(terrain->recent.begin(), terrain->recent, entry.resident);
+                }
+                return entry;
+            };
+            const auto base_water_at =
+                [terrain, mapgen = &config, inputs, dimension_seed,
+                 field = oter_id(config.default_oter), channel = oter_id("river_center"),
+                 lake = oter_id("lake_surface")](point_abs_om position, point_om_omt p) {
+                    auto& entry = terrain->areas[position];
+                    if (!entry.lakes && mapgen->overmap_lake.noise_threshold_lake > 0) {
+                        entry.lakes = std::make_unique<lake_site_query>(
+                            project_to<coords::omt>(position), inputs.world_seed,
+                            mapgen->overmap_lake);
+                    }
+                    if (entry.lakes && entry.lakes->contains(p)) { return lake; }
+                    if (mapgen->river_scale == 0) { return field; }
+                    if (!entry.rivers) {
+                        const auto started =
+                            preview_observer
+                                ? std::chrono::steady_clock::now()
+                                : std::chrono::steady_clock::time_point{};
+                        auto& rivers = entry.rivers.emplace();
+                        const auto read = [&](point_om_omt at) {
+                            return rivers.test(surface_index(at)) ? channel : field;
+                        };
+                        const auto write = [&](point_om_omt at, oter_id) {
+                            if (inbounds(at)) { rivers.set(surface_index(at)); }
+                        };
+                        const auto river = [&](point_om_omt from, point_om_omt to) {
+                            paint_river(mapgen->river_scale, from, to, read, write);
+                        };
+                        const auto random = scoped_rng(overmap_generation::sample(
+                            dimension_seed, {position.x(), position.y()}));
+                        paint_rivers(mapgen->river_scale, river_crossings(position, dimension_seed),
+                                     write, river);
+                        if (preview_observer) {
+                            ++preview_observer->river_traces;
+                            preview_observer->river_ms +=
+                                std::chrono::duration<double, std::milli>(
+                                    std::chrono::steady_clock::now() - started)
+                                    .count();
+                        }
+                    }
+                    return entry.rivers->test(surface_index(p)) ? channel : field;
+                };
+            const auto cost_for = [terrain, dimension_seed](oter_id tile) {
+                const auto [at, inserted] = terrain->ground_types.try_emplace(tile);
+                if (inserted) {
+                    const auto random = scoped_rng(dimension_seed);
+                    const auto cache = overmap_connection::scoped_subtype_cache();
+                    const auto* subtype =
+                        overmap_connection_id("local_road")->pick_subtype_for(tile);
+                    at->second =
+                        subtype && !tile->is_lake() && !tile->is_lake_shore()
+                            ? regional_roads::ground{subtype->basic_cost, subtype->allows_turns()}
+                            : regional_roads::ground{-1, false};
+                }
+                return at->second;
+            };
+            return std::make_shared<regional_roads::planner>(
+                regional_roads::
+                    settings{dimension_seed, reference_size, city_spacing, {OMAPX, OMAPY}},
+                [terrain, base_water_at, mapgen = &config, inputs,
+                 dimension_seed](regional_roads::area bounds) {
+                    auto found = std::vector<regional_roads::settlement>();
+                    const auto first = project_to<coords::om>(point_abs_omt(bounds.min));
+                    const auto last = project_to<coords::om>(point_abs_omt(bounds.max));
+                    for (int y = first.y(); y <= last.y(); ++y) {
+                        for (int x = first.x(); x <= last.x(); ++x) {
+                            const auto position = point_abs_om{x, y};
+                            auto& cached = terrain->areas[position].towns;
+                            if (!cached) {
+                                const auto base = road_area(position).min;
+                                auto& sites = cached.emplace();
+                                for (const auto& town : settlement_sites(
+                                         position, *mapgen, inputs, dimension_seed,
+                                         [&](point_om_omt p) {
+                                             return base_water_at(position, p)
+                                                 == mapgen->default_oter;
+                                         })) {
+                                    sites.push_back({base + town.pos.raw(), town.size});
+                                }
+                            }
+                            for (const auto& town : *cached) {
+                                if (bounds.contains(town.position)) { found.push_back(town); }
+                            }
+                        }
+                    }
+                    return found;
+                },
+                [surface_at, cost_for](point p) {
+                    const auto cell = project_remain<coords::om>(point_abs_omt(p));
+                    return cost_for(
+                        surface_at(cell.quotient).terrain[surface_index(cell.remainder)]);
+                },
+                [base_water_at, cost_for, seed = inputs.world_seed,
+                 forest_threshold = config.overmap_forest.noise_threshold_forest,
+                 thick_threshold = config.overmap_forest.noise_threshold_forest_thick,
+                 field = oter_id(config.default_oter), forest = oter_id("forest"),
+                 thick_forest = oter_id("forest_thick")](point p) {
+                    const auto cell = project_remain<coords::om>(point_abs_omt(p));
+                    const auto tile = base_water_at(cell.quotient, cell.remainder);
+                    if (tile == field && forest_threshold > 0) {
+                        const auto base = project_to<coords::omt>(cell.quotient);
+                        const auto noise =
+                            om_noise::om_noise_layer_forest(base, seed).noise_at(cell.remainder);
+                        if (noise > thick_threshold) { return cost_for(thick_forest); }
+                        if (noise > forest_threshold) { return cost_for(forest); }
+                    }
+                    return cost_for(tile);
+                });
+        };
+        {
+            const auto guard = std::scoped_lock(cached.mutex);
+            // Bound the retained cache without making its exploration window part of planning.
+            if (!cached.key || *cached.key != cache_key || square_dist(cached.center, loc) > 4) {
+                cached.planner = make_planner();
+                cached.key.emplace(cache_key);
+                cached.center = loc;
+            }
+            destination_roads = cached.planner;
+        }
+        const auto bounds = road_area(loc);
+        auto work = regional_roads::planning_work{};
+        auto previews = preview_work{};
+        const bool observe = static_cast<bool>(road_network::observe_regional_roads);
+        {
+            const auto restore = restore_on_out_of_scope(preview_observer);
+            preview_observer = observe ? &previews : nullptr;
+            planned = destination_roads->routes_in(bounds, observe ? &work : nullptr);
+        }
+        approaches = reserve_road_approaches(planned, bounds, &roads);
+        if (observe) {
+            auto metrics = road_network::regional_road_metrics{};
+            metrics.candidates = static_cast<int>(planned.size());
+            metrics.crossings_committed = static_cast<int>(roads.size());
+            metrics.routes_unresolved = work.failed_refinements;
+            metrics.milliseconds =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - started)
+                    .count();
+            road_network::observe_regional_roads(*this, "destination_planning", metrics);
+            const auto report =
+                [&](std::string_view stage, int attempts, int expansions, double ms) {
+                    auto detail = road_network::regional_road_metrics{};
+                    detail.routing_attempts = attempts;
+                    detail.expansions = expansions;
+                    detail.milliseconds = ms;
+                    road_network::observe_regional_roads(*this, stage, detail);
+                };
+            report("destination_lock_wait", 0, 0, work.lock_wait_ms);
+            report("destination_river_traces", previews.river_traces, 0, previews.river_ms);
+            report("destination_full_previews", previews.full_previews, 0, previews.full_ms);
+            report("destination_coarse_search", work.coarse_searches, work.coarse_expansions, 0);
+            report("destination_exact_search", work.exact_searches, work.exact_expansions, 0);
+            report("destination_detour_search", work.detour_searches, work.detour_expansions, 0);
+        }
+    }
+    if (config.forest_trail.chance > 0) { place_forest_trails(); }
     std::vector<city> neighboring_previews;
     {
+        const auto started = std::chrono::steady_clock::now();
         const auto restore_defer = restore_on_out_of_scope(defer_unique_connections);
         defer_unique_connections = true;
-        place_planned_uniques(enabled_specials, inputs, dimension_seed, neighboring_previews);
+        place_planned_uniques(
+            enabled_specials, inputs, dimension_seed, neighboring_previews,
+            destination_roads.get());
+        if (road_network::observe_regional_roads) {
+            auto metrics = road_network::regional_road_metrics{};
+            metrics.milliseconds =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - started)
+                    .count();
+            road_network::observe_regional_roads(*this, "unique_site_planning", metrics);
+        }
     }
-    place_roads(dimension_seed);
+    if (destination_roads) {
+        build_destination_roads(planned, dimension_seed);
+    } else {
+        place_roads(dimension_seed);
+    }
     connect_unique_road_access(dimension_seed);
     auto allowances = estimate_city_allowances(
         *this, enabled_specials, config.city_spec.neighborhoods,
@@ -4102,7 +4480,7 @@ void overmap::generate(
     place_cities(dimension_seed, allowances, approaches);
     place_isolated_cities(inputs, dimension_seed, allowances);
     connect_unique_infrastructure(dimension_seed);
-    connect_secondary_roads(secondary, dimension_seed);
+    if (!destination_roads) { connect_secondary_roads(secondary, dimension_seed); }
     place_specials(
         enabled_specials, inputs, approaches, dimension_seed, allowances, neighboring_previews);
     // Optional regional lake columns fill untouched underground default terrain below lakes.
@@ -4127,6 +4505,199 @@ void overmap::generate(
     connection_cache.reset();
 
     dbg(DL::Info) << "overmap::generate done";
+}
+
+void overmap::build_destination_roads(
+    std::span<const regional_roads::route* const> routes, unsigned int seed) {
+    const auto started = std::chrono::steady_clock::now();
+    auto metrics = road_network::regional_road_metrics{};
+    const auto bounds = road_area(loc);
+    const auto& road = *overmap_connection_id("local_road");
+    classified_roads_ = true;
+    const auto allowed = [&](tripoint_om_omt p) {
+        return !is_unique_site_reserved(p) && !is_unique_site_reserved(p + tripoint_above)
+            && !overmap_special_placements.contains(p)
+            && !overmap_special_placements.contains(p + tripoint_above);
+    };
+    const auto elevated = [&](tripoint_om_omt p) {
+        return !road.has(ter(p)) && road_network::is_road(*this, p + tripoint_above);
+    };
+    const auto physical_link = [&](tripoint_om_omt a, tripoint_om_omt b) {
+        return road_network::linked(*this, a, b)
+            || road_network::linked(*this, a + tripoint_above, b + tripoint_above);
+    };
+    const auto can_use_bridge = [&](tripoint_om_omt a, tripoint_om_omt b) {
+        const bool first = elevated(a);
+        const bool second = elevated(b);
+        if (first && second) { return physical_link(a, b); }
+        if (!first && !second) { return true; }
+        const auto head = first ? a : b;
+        const auto land = first ? b : a;
+        return road_network::linked(*this, head, head + tripoint_above)
+            && head + om_direction::displace(ter(head)->get_dir()) == land;
+    };
+    const auto direction = [](point delta) {
+        for (const auto dir : om_direction::all) {
+            if (om_direction::displace(dir) == delta) { return dir; }
+        }
+        return om_direction::type::invalid;
+    };
+    for (const auto* route : routes) {
+        const auto route_rng = scoped_rng(overmap_generation::sample(
+            overmap_generation::sample(seed, {route->first.x, route->first.y}),
+            {route->last.x, route->last.y}));
+        const auto subtype_cache = overmap_connection::scoped_subtype_cache();
+        for_road_segment(*route, bounds, [&](std::span<const point> line, bool enters, bool leaves) {
+            ++metrics.candidates;
+            const auto start = point_om_omt(line.front() - bounds.min);
+            const auto end = point_om_omt(line.back() - bounds.min);
+            const char* failure = "no usable path";
+            auto obstruction = start;
+            const auto usable_path = [&](const pf::directed_path<point_om_omt>& path) {
+                if (path.nodes.size() < 2) { return false; }
+                auto previous = path.nodes.front().pos;
+                for (const auto& node : path.nodes) {
+                    const auto p = tripoint_om_omt(node.pos, 0);
+                    const bool bridge = elevated(p);
+                    if (!allowed(p) || (!bridge && !road.pick_subtype_for(ter(p)))
+                        || (previous != node.pos && !can_use_bridge({previous, 0}, p))) {
+                        failure = "unusable terrain";
+                        obstruction = p.xy();
+                        return false;
+                    }
+                    previous = node.pos;
+                }
+                return true;
+            };
+            const auto pave = [&](const pf::directed_path<point_om_omt>& path) {
+                // Leave existing bridge terrain untouched; pave only the runs between spans.
+                for (std::size_t i = 0; i < path.nodes.size();) {
+                    if (elevated({path.nodes[i].pos, 0})) {
+                        ++i;
+                        continue;
+                    }
+                    const auto first = i++;
+                    while (i < path.nodes.size() && !elevated({path.nodes[i].pos, 0})) { ++i; }
+                    auto run = pf::directed_path<point_om_omt>();
+                    run.nodes.assign(path.nodes.begin() + first, path.nodes.begin() + i);
+                    const auto incoming =
+                        first == 0 ? cube_direction::last
+                                   : cube_direction::north + path.nodes[first - 1].dir;
+                    if (!build_connection(road, run, 0, incoming)) { return false; }
+                }
+                return true;
+            };
+            const auto build = [&](const pf::directed_path<point_om_omt>& path) {
+                ++metrics.routing_attempts;
+                if (!usable_path(path)) { return false; }
+                if (!commit_city_access([&] {
+                        failure = "road builder rejected the path or modified protected terrain";
+                        if (!pave(path)) { return false; }
+                        if ((enters && !road_network::exits_at(*this, {start, 0}))
+                            || (leaves && !road_network::exits_at(*this, {end, 0}))) {
+                            failure = "missing outward connection";
+                            obstruction =
+                                enters && !road_network::exits_at(*this, {start, 0}) ? start : end;
+                            return false;
+                        }
+                        if (!road_network::reachable(*this, {start, 0}).contains({end, 0})) {
+                            failure = "segment endpoints not connected";
+                            obstruction = start;
+                            return false;
+                        }
+                        return true;
+                    })) {
+                    return false;
+                }
+                classify_road_path(path, route->kind);
+                ++metrics.routes_built;
+                metrics.tiles_built += static_cast<int>(path.nodes.size());
+                return true;
+            };
+            auto path = pf::directed_path<point_om_omt>();
+            for (std::size_t i = 0; i < line.size(); ++i) {
+                path.nodes.emplace_back(
+                    point_om_omt(line[i] - bounds.min),
+                    i + 1 == line.size()
+                        ? om_direction::type::invalid
+                        : direction(line[i + 1] - line[i]));
+            }
+            if (build(path)) { return; }
+
+            // Only the interior may move. Preserve both the crossing and its inward direction.
+            const auto first = enters ? destination_approach_tiles - 1 : 0;
+            const auto tail = leaves ? destination_approach_tiles - 1 : 0;
+            if (line.size() > first + tail + 1) {
+                const auto last = line.size() - 1 - tail;
+                const auto from = line[first];
+                const auto to = line[last];
+                const auto arrival = enters ? from - line[first - 1] : point{};
+                const int envelope = 2 * manhattan_dist(route->first, route->last);
+                const bool arterial = route->kind == road_network::road_class::arterial;
+                for (int width : {4, inland_depth}) {
+                    auto ribbon = std::bitset<OMAPX * OMAPY>();
+                    for (const auto p : line.subspan(first, last - first + 1)) {
+                        const auto center = p - bounds.min;
+                        for (int y = std::max(1, center.y - width);
+                             y <= std::min(OMAPY - 2, center.y + width); ++y) {
+                            for (int x = std::max(1, center.x - width);
+                                 x <= std::min(OMAPX - 2, center.x + width); ++x) {
+                                ribbon.set(surface_index({x, y}));
+                            }
+                        }
+                    }
+                    ++metrics.routing_attempts;
+                    const auto repaired = regional_roads::repair_path(
+                        from, to, arrival,
+                        [&](point a, point b, bool turn) {
+                            const auto prev = tripoint_om_omt(point_om_omt(a - bounds.min), 0);
+                            const auto next = tripoint_om_omt(point_om_omt(b - bounds.min), 0);
+                            if (!inbounds(next, 1) || !ribbon.test(surface_index(next.xy()))
+                                || !allowed(next) || !can_use_bridge(prev, next)
+                                || manhattan_dist(b, route->first) + manhattan_dist(b, route->last)
+                                       > envelope) {
+                                return -1;
+                            }
+                            const auto* next_type = road.pick_subtype_for(ter(next));
+                            const auto* prev_type = road.pick_subtype_for(ter(prev));
+                            if ((!next_type && !elevated(next))
+                                || (turn && (!prev_type || !prev_type->allows_turns()))) {
+                                return -1;
+                            }
+                            return 1 + (next_type ? next_type->basic_cost : 0)
+                                 + (arterial && turn ? 3 : 0);
+                        },
+                        &metrics.expansions);
+                    if (repaired.size() < 2) { continue; }
+                    auto fixed = pf::directed_path<point_om_omt>();
+                    for (std::size_t i = 0; i < first; ++i) {
+                        fixed.nodes.push_back(path.nodes[i]);
+                    }
+                    for (std::size_t i = 0; i + 1 < repaired.size(); ++i) {
+                        fixed.nodes.emplace_back(
+                            point_om_omt(repaired[i] - bounds.min),
+                            direction(repaired[i + 1] - repaired[i]));
+                    }
+                    for (std::size_t i = last; i < line.size(); ++i) {
+                        fixed.nodes.push_back(path.nodes[i]);
+                    }
+                    if (build(fixed)) { return; }
+                }
+            }
+            ++metrics.routes_unresolved;
+            DebugLog(DL::Warn, DC::MapGen)
+                << "Unresolved destination road " << route->first.to_string() << " to "
+                << route->last.to_string() << " in " << loc.to_string() << " from "
+                << start.to_string() << " to " << end.to_string() << ": " << failure << " at "
+                << obstruction.to_string() << " (" << ter({obstruction, 0}).id().str() << ")";
+        });
+    }
+    if (road_network::observe_regional_roads) {
+        metrics.milliseconds =
+            std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started)
+                .count();
+        road_network::observe_regional_roads(*this, "destination_construction", metrics);
+    }
 }
 
 static void elevate_bridges(
@@ -4563,131 +5134,131 @@ void overmap::place_forests(unsigned int world_seed) {
     }
 }
 
-void overmap::place_lakes(unsigned int world_seed) {
-    const auto& lake = get_mapgen_settings().overmap_lake;
-    const om_noise::om_noise_layer_lake f(global_base_point(), world_seed);
+namespace {
+template <typename Read, typename Write, typename River, typename Depth>
+void paint_lakes(
+    const overmap_lake_settings& lake, point_abs_omt base, unsigned int seed, const Read& read,
+    const Write& write, const River& river, const Depth& depth) {
+    const om_noise::om_noise_layer_lake f(base, seed);
+    const auto inbounds = [](point_om_omt p) { return overmap::inbounds(p); };
 
+    auto samples = std::vector<std::int8_t>(OMAPX * OMAPY, -1);
     const auto is_lake = [&](const point_om_omt& p) {
-        return f.noise_at(p) > lake.noise_threshold_lake;
+        if (!inbounds(p)) { return f.above(p, lake.noise_threshold_lake); }
+        auto& sample = samples[surface_index(p)];
+        if (sample < 0) { sample = f.above(p, lake.noise_threshold_lake); }
+        return sample != 0;
     };
 
     const oter_id lake_surface("lake_surface");
     const oter_id lake_shore("lake_shore");
-    const oter_id lake_underwater_shore("lake_underwater_shore");
-    const oter_id lake_water_cube("lake_water_cube");
-    const oter_id lake_bed("lake_bed");
 
-    // We'll keep track of our visited lake points so we don't repeat the work.
     std::unordered_set<point_om_omt> visited;
+    auto origins = std::vector<point_om_omt>();
 
-    for (int i = 0; i < OMAPX; i++) {
-        for (int j = 0; j < OMAPY; j++) {
-            point_om_omt seed_point(i, j);
-            if (visited.contains(seed_point)) { continue; }
+    // An accepted lake must hit a surveyed line or a border: the holes between the lines
+    // are smaller than the minimum lake, and a lake extending outside must cross a border.
+    const auto minimum = std::max(1, lake.lake_size_min);
+    const auto stride = 1 + static_cast<int>(std::sqrt(minimum - 1));
+    const auto origin_order = [](point_om_omt p) { return std::pair{p.x(), p.y()}; };
+    for (int x = 0; x < OMAPX; ++x) {
+        const int step = x % stride == 0 || x == OMAPX - 1 ? 1 : stride;
+        for (int y = 0;; y = std::min(y + step, OMAPY - 1)) {
+            const auto p = point_om_omt{x, y};
+            if (!visited.contains(p) && is_lake(p)) {
+                const auto component = ff::point_flood_fill_4_connected(p, visited, is_lake);
+                if (component.size() >= static_cast<std::size_t>(minimum)) {
+                    auto first = p;
+                    for (const auto at : component) {
+                        if (inbounds(at) && origin_order(at) < origin_order(first)) { first = at; }
+                    }
+                    origins.push_back(first);
+                }
+            }
+            if (y == OMAPY - 1) { break; }
+        }
+    }
 
-            // It's a lake if it exceeds the noise threshold defined in the shared settings.
-            if (!is_lake(seed_point)) { continue; }
+    // Preserve the original x-major origin and flood order, including lake outlet tie-breaks.
+    std::ranges::sort(origins, {}, origin_order);
+    visited.clear();
+    for (const auto seed_point : origins) {
+        const auto lake_points = ff::point_flood_fill_4_connected(seed_point, visited, is_lake);
+        // Build a set of "lake" points. We're actually going to combine both the lake points
+        // we just found AND all of the rivers on the map, because we want our lakes to write
+        // over any rivers that are placed already. Note that the assumption here is that river
+        // overmap generation (e.g. place_rivers) runs BEFORE lake overmap generation.
+        std::unordered_set<point_om_omt> lake_set;
+        for (auto& p : lake_points) { lake_set.emplace(p); }
 
-            // We're going to flood-fill our lake so that we can consider the entire lake when
-            // evaluating it for placement, even when the lake runs off the edge of the current
-            // overmap.
-            std::vector<point_om_omt> lake_points =
-                ff::point_flood_fill_4_connected(seed_point, visited, is_lake);
+        for (int x = 0; x < OMAPX; x++) {
+            for (int y = 0; y < OMAPY; y++) {
+                const auto p = point_om_omt{x, y};
+                if (read(p)->is_river()) { lake_set.emplace(p); }
+            }
+        }
 
-            // If this lake doesn't exceed our minimum size threshold, then skip it. We can use this
-            // to exclude the tiny lakes that don't provide interesting map features and exist
-            // mostly as a noise artifact.
-            if (lake_points.size()
-                < static_cast<std::vector<point>::size_type>(lake.lake_size_min)) {
-                continue;
+        // Iterate through all of our lake points, rejecting the ones that are out of bounds.
+        // For those that are inbounds, look at the 8 adjacent locations and see if they are
+        // also part of our lake points set. If they are, that means that this location is
+        // entirely surrounded by lake and should be considered a lake surface. If at least one
+        // adjacent location is not part of this lake points set, that means this location
+        // should be considered a lake shore. Either way, make the determination and set the
+        // overmap terrain.
+        for (auto& p : lake_points) {
+            if (!inbounds(p)) { continue; }
+
+            bool shore = false;
+            for (int ni = -1; ni <= 1 && !shore; ni++) {
+                for (int nj = -1; nj <= 1 && !shore; nj++) {
+                    const point_om_omt n = p + point(ni, nj);
+                    if (!lake_set.contains(n)) { shore = true; }
+                }
             }
 
-            // Build a set of "lake" points. We're actually going to combine both the lake points
-            // we just found AND all of the rivers on the map, because we want our lakes to write
-            // over any rivers that are placed already. Note that the assumption here is that river
-            // overmap generation (e.g. place_rivers) runs BEFORE lake overmap generation.
-            std::unordered_set<point_om_omt> lake_set;
-            for (auto& p : lake_points) { lake_set.emplace(p); }
+            write(p, shore ? lake_shore : lake_surface);
+            depth(p, shore);
+        }
 
+        // We're going to attempt to connect some points on this lake to the nearest river.
+        const auto connect_lake_to_closest_river = [&](const point_om_omt& lake_connection_point) {
+            int closest_distance = -1;
+            point_om_omt closest_point;
             for (int x = 0; x < OMAPX; x++) {
                 for (int y = 0; y < OMAPY; y++) {
-                    const tripoint_om_omt p(x, y, 0);
-                    if (ter(p)->is_river()) { lake_set.emplace(p.xy()); }
-                }
-            }
-
-            // Iterate through all of our lake points, rejecting the ones that are out of bounds.
-            // For those that are inbounds, look at the 8 adjacent locations and see if they are
-            // also part of our lake points set. If they are, that means that this location is
-            // entirely surrounded by lake and should be considered a lake surface. If at least one
-            // adjacent location is not part of this lake points set, that means this location
-            // should be considered a lake shore. Either way, make the determination and set the
-            // overmap terrain.
-            for (auto& p : lake_points) {
-                if (!inbounds(p)) { continue; }
-
-                bool shore = false;
-                for (int ni = -1; ni <= 1 && !shore; ni++) {
-                    for (int nj = -1; nj <= 1 && !shore; nj++) {
-                        const point_om_omt n = p + point(ni, nj);
-                        if (!lake_set.contains(n)) { shore = true; }
-                    }
-                }
-
-                ter_set(tripoint_om_omt(p, 0), shore ? lake_shore : lake_surface);
-
-                // If this is not a shore, we'll make our subsurface lake cubes and beds.
-                if (!shore) {
-                    for (int z = -1; z > lake.lake_depth; z--) {
-                        ter_set(tripoint_om_omt(p, z), lake_water_cube);
-                    }
-                    ter_set(tripoint_om_omt(p, lake.lake_depth), lake_bed);
-                } else {
-                    for (int z = -1; z >= lake.lake_depth; z--) {
-                        ter_set(tripoint_om_omt(p, z), lake_underwater_shore);
+                    const auto p = point_om_omt{x, y};
+                    if (!read(p)->is_river()) { continue; }
+                    const int distance = square_dist(lake_connection_point, p);
+                    if (distance < closest_distance || closest_distance < 0) {
+                        closest_point = p;
+                        closest_distance = distance;
                     }
                 }
             }
 
-            // We're going to attempt to connect some points on this lake to the nearest river.
-            const auto connect_lake_to_closest_river =
-                [&](const point_om_omt& lake_connection_point) {
-                    int closest_distance = -1;
-                    point_om_omt closest_point;
-                    for (int x = 0; x < OMAPX; x++) {
-                        for (int y = 0; y < OMAPY; y++) {
-                            const tripoint_om_omt p(x, y, 0);
-                            if (!ter(p)->is_river()) { continue; }
-                            const int distance = square_dist(lake_connection_point, p.xy());
-                            if (distance < closest_distance || closest_distance < 0) {
-                                closest_point = p.xy();
-                                closest_distance = distance;
-                            }
-                        }
-                    }
+            if (closest_distance > 0) { river(closest_point, lake_connection_point); }
+        };
 
-                    if (closest_distance > 0) { place_river(closest_point, lake_connection_point); }
-                };
+        // Get the north and south most points in our lake.
+        auto north_south_most = std::minmax_element(
+            lake_points.begin(), lake_points.end(),
+            [](const point_om_omt& lhs, const point_om_omt& rhs) { return lhs.y() < rhs.y(); });
 
-            // Get the north and south most points in our lake.
-            auto north_south_most = std::minmax_element(
-                lake_points.begin(), lake_points.end(),
-                [](const point_om_omt& lhs, const point_om_omt& rhs) { return lhs.y() < rhs.y(); });
+        point_om_omt northmost = *north_south_most.first;
+        point_om_omt southmost = *north_south_most.second;
 
-            point_om_omt northmost = *north_south_most.first;
-            point_om_omt southmost = *north_south_most.second;
+        // It's possible that our northmost/southmost points in the lake are not on this
+        // overmap, because our lake may extend across multiple overmaps.
+        if (inbounds(northmost)) { connect_lake_to_closest_river(northmost); }
 
-            // It's possible that our northmost/southmost points in the lake are not on this
-            // overmap, because our lake may extend across multiple overmaps.
-            if (inbounds(northmost)) { connect_lake_to_closest_river(northmost); }
-
-            if (inbounds(southmost)) { connect_lake_to_closest_river(southmost); }
-        }
+        if (inbounds(southmost)) { connect_lake_to_closest_river(southmost); }
     }
 }
 
-void overmap::place_rivers(const std::array<std::optional<point_om_omt>, 4>& crossings) {
-    const auto scale = get_mapgen_settings().river_scale;
+template <typename Write, typename River>
+void paint_rivers(
+    double scale, const std::array<std::optional<point_om_omt>, 4>& crossings, const Write& write,
+    const River& river) {
     if (scale == 0.0) { return; }
     const auto width = static_cast<int>(std::max(1.0, scale));
     const auto inward = std::array{point_south, point_west, point_north, point_east};
@@ -4700,8 +5271,7 @@ void overmap::place_rivers(const std::array<std::optional<point_om_omt>, 4>& cro
         const auto inset = std::min(width, 16) + 2;
         for (auto depth = 0; depth <= inset; ++depth) {
             for (auto offset = -width; offset <= width; ++offset) {
-                ter_set(tripoint_om_omt(*crossings[side] + depth * normal + offset * tangent, 0),
-                        river_center);
+                write(*crossings[side] + depth * normal + offset * tangent, river_center);
             }
         }
         inland[side] = *crossings[side] + inset * normal;
@@ -4710,9 +5280,55 @@ void overmap::place_rivers(const std::array<std::optional<point_om_omt>, 4>& cro
     const auto source = inland[0] ? inland[0] : inland[3];
     if (!source) { return; }
     for (const auto side : {1, 2}) {
-        if (inland[side]) { place_river(*source, *inland[side]); }
+        if (inland[side]) { river(*source, *inland[side]); }
     }
-    if (!inland[1] && !inland[2]) { place_river(*source, point_om_omt{OMAPX / 2, OMAPY / 2}); }
+    if (!inland[1] && !inland[2]) { river(*source, point_om_omt{OMAPX / 2, OMAPY / 2}); }
+}
+} // namespace
+
+void overmap::place_lakes(unsigned int world_seed) {
+    const auto& config = get_mapgen_settings();
+    const auto& lake = config.overmap_lake;
+    const oter_id underwater_shore("lake_underwater_shore");
+    const oter_id water_cube("lake_water_cube");
+    const oter_id lake_bed("lake_bed");
+    paint_lakes(
+        lake, global_base_point(), world_seed, [&](point_om_omt p) { return ter({p, 0}); },
+        [&](point_om_omt p, oter_id id) { ter_set({p, 0}, id); },
+        [&](point_om_omt from, point_om_omt to) {
+            if (cities.empty()) {
+                place_river(from, to);
+                return;
+            }
+            // Stage the optional outlet so we never leave a cut channel or flood a town.
+            auto outlet = std::vector<std::pair<point_om_omt, oter_id>>();
+            paint_river(
+                config.river_scale, from, to, [&](point_om_omt p) { return ter({p, 0}); },
+                [&](point_om_omt p, oter_id id) { outlet.emplace_back(p, id); });
+            if (std::ranges::any_of(cities, [&](const city& town) {
+                    return std::ranges::
+                               find(outlet, town.pos, &std::pair<point_om_omt, oter_id>::first)
+                        != outlet.end();
+                })) {
+                return;
+            }
+            for (const auto& [p, id] : outlet) { ter_set({p, 0}, id); }
+        },
+        [&](point_om_omt p, bool shore) {
+            for (int z = -1; z > lake.lake_depth; --z) {
+                ter_set({p, z}, shore ? underwater_shore : water_cube);
+            }
+            if (!shore || lake.lake_depth <= -1) {
+                ter_set({p, lake.lake_depth}, shore ? underwater_shore : lake_bed);
+            }
+        });
+}
+
+void overmap::place_rivers(const std::array<std::optional<point_om_omt>, 4>& crossings) {
+    paint_rivers(
+        get_mapgen_settings().river_scale, crossings,
+        [&](point_om_omt p, oter_id id) { ter_set({p, 0}, id); },
+        [&](point_om_omt from, point_om_omt to) { place_river(from, to); });
 }
 
 auto overmap::place_lake_columns() -> void {
@@ -4801,8 +5417,10 @@ void overmap::place_swamps(unsigned int world_seed) {
     }
 }
 
-void overmap::place_river(point_om_omt pa, point_om_omt pb) {
-    const auto scale = get_mapgen_settings().river_scale;
+namespace {
+template <typename Read, typename Write>
+void paint_river(
+    double scale, point_om_omt pa, point_om_omt pb, const Read& read, const Write& write) {
     const oter_id river_center("river_center");
     int river_chance = static_cast<int>(std::max(1.0, 1.0 / scale));
     int river_scale = static_cast<int>(std::max(1.0, scale));
@@ -4816,9 +5434,9 @@ void overmap::place_river(point_om_omt pa, point_om_omt pb) {
         if (p2.y() > OMAPY - 1) { p2.y() = OMAPY - 1; }
         for (int i = -1 * river_scale; i <= 1 * river_scale; i++) {
             for (int j = -1 * river_scale; j <= 1 * river_scale; j++) {
-                tripoint_om_omt p(p2 + point(j, i), 0);
-                if (inbounds(p, 1)) {
-                    if (!ter(p)->is_lake() && one_in(river_chance)) { ter_set(p, river_center); }
+                const auto p = p2 + point(j, i);
+                if (overmap::inbounds(p, 1)) {
+                    if (!read(p)->is_lake() && one_in(river_chance)) { write(p, river_center); }
                 }
             }
         }
@@ -4855,20 +5473,23 @@ void overmap::place_river(point_om_omt pa, point_om_omt pb) {
         for (int i = -1 * river_scale; i <= 1 * river_scale; i++) {
             for (int j = -1 * river_scale; j <= 1 * river_scale; j++) {
                 // We don't want our riverbanks touching the edge of the map for many reasons
-                tripoint_om_omt p(p2 + point(j, i), 0);
-                if (inbounds(p, 1)) {
-                    if (!ter(p)->is_lake() && one_in(river_chance)) { ter_set(p, river_center); }
+                const auto p = p2 + point(j, i);
+                if (overmap::inbounds(p, 1)) {
+                    if (!read(p)->is_lake() && one_in(river_chance)) { write(p, river_center); }
                 }
             }
         }
     } while (pb != p2);
 }
 
-void overmap::select_cities(const overmap_generation::inputs& inputs, unsigned int seed) {
-    const auto& baseline = get_mapgen_settings();
+template <typename Suitable>
+auto settlement_sites(
+    point_abs_om position, const mapgen_settings& baseline,
+    const overmap_generation::inputs& inputs, unsigned int seed, const Suitable& suitable)
+    -> std::vector<city> {
     const auto& city_spec = baseline.city_spec;
     int op_city_size = city_spec.city_size >= 0 ? city_spec.city_size : inputs.city_size;
-    if (op_city_size <= 0) { return; }
+    if (op_city_size <= 0) { return {}; }
     int op_city_spacing =
         city_spec.city_spacing >= 0 ? city_spec.city_spacing : inputs.city_spacing;
     // spacing dictates how much of the map is covered in cities
@@ -4889,61 +5510,61 @@ void overmap::select_cities(const overmap_generation::inputs& inputs, unsigned i
     const double omts_per_city = overmap_generation::settlement_area(op_city_size);
 
     // how many cities on this overmap?
-    const int NUM_CITIES = roll_remainder(
-        omts_per_overmap * city_map_coverage_ratio / omts_per_city);
-
-    const auto& road = *overmap_connection_id("local_road");
-    const auto& exits = connections_out.at(road.id);
-    const auto area_seed = overmap_generation::sample(seed, {loc.x(), loc.y()});
+    const auto area_seed = overmap_generation::sample(seed, {position.x(), position.y()});
+    const int NUM_CITIES = overmap_generation::stochastic_round(
+        omts_per_overmap * city_map_coverage_ratio / omts_per_city,
+        overmap_generation::mix(area_seed, 0x73697465U));
+    const auto& woods = baseline.overmap_forest;
+    const auto forest =
+        om_noise::om_noise_layer_forest(project_to<coords::omt>(position), inputs.world_seed);
+    const auto forest_threshold =
+        std::min(woods.noise_threshold_forest, woods.noise_threshold_forest_thick);
+    auto sites = std::vector<city>();
     for (int slot = 0; slot < NUM_CITIES; ++slot) {
         const auto selection_rng = scoped_rng(overmap_generation::mix(area_seed, slot));
         const int size = random_city_size(op_city_size);
         const int margin = std::max(size, 2);
         std::optional<point_om_omt> best;
-        bool screened = false;
-        int probes = 0;
-        for (int trial = 0; trial < OMAPX * OMAPY && probes < 8; ++trial) {
+        for (int trial = 0; trial < OMAPX * OMAPY; ++trial) {
             if (margin * 2 >= std::min(OMAPX, OMAPY)) { break; }
             const point_om_omt p{rng(margin, OMAPX - 1 - margin), rng(margin, OMAPY - 1 - margin)};
-            if (ter({p, 0}) != baseline.default_oter
-                || std::ranges::any_of(cities, [&](const auto& c) {
-                       return square_dist(c.pos, p) < std::max(3, (c.size + size) / 2);
-                   })) {
+            if ((woods.noise_threshold_forest > 0 && forest.noise_at(p) > forest_threshold)
+                || std::ranges::any_of(
+                    sites,
+                    [&](const auto& c) {
+                        return square_dist(c.pos, p) < std::max(3, (c.size + size) / 2);
+                    })
+                || !suitable(p)) {
                 continue;
             }
-            if (!best) { best = p; }
-            ++probes;
-            auto contacts = exits;
-            for (const auto& c : cities) { contacts.emplace_back(c.pos, 0); }
-            std::ranges::sort(contacts, {}, [&](auto contact) {
-                return std::tuple{trig_dist(p, contact.xy()), contact};
-            });
-            const auto probe_rng = scoped_rng(
-                overmap_generation::sample(area_seed, {p.x(), p.y()}));
-            const auto probe_cache = overmap_connection::scoped_subtype_cache();
-            if (contacts.empty()
-                || std::ranges::any_of(contacts | std::views::take(3), [&](auto contact) {
-                       return !lay_out_connection(road, p, contact.xy(), 0, false, [&](auto tile) {
-                                   return inbounds(tile, 1) || tile == contact;
-                               }).nodes.empty();
-                   })) {
-                best = p;
-                screened = true;
-                break;
-            }
+            best = p;
+            break;
         }
         if (!best) {
             dbg(DL::Warn) << "No legal settlement site for slot " << slot << " size " << size;
             continue;
         }
-        if (!screened) {
-            dbg(DL::Warn) << "Settlement approach screening exhausted at " << best->to_string();
-        }
         city town;
         town.pos = *best;
         town.size = size;
-        cities.push_back(town);
+        sites.push_back(town);
     }
+    return sites;
+}
+} // namespace
+
+void overmap::place_river(point_om_omt pa, point_om_omt pb) {
+    paint_river(
+        get_mapgen_settings().river_scale, pa, pb, [&](point_om_omt p) { return ter({p, 0}); },
+        [&](point_om_omt p, oter_id id) { ter_set({p, 0}, id); });
+}
+
+void overmap::select_cities(const overmap_generation::inputs& inputs, unsigned int seed) {
+    const auto& config = get_mapgen_settings();
+    auto lakes = lake_site_query(global_base_point(), inputs.world_seed, config.overmap_lake);
+    cities = settlement_sites(loc, config, inputs, seed, [&](point_om_omt p) {
+        return ter({p, 0}) == config.default_oter && !lakes.contains(p);
+    });
 }
 
 void overmap::place_cities(
@@ -6770,19 +7391,11 @@ struct rural_frontage {
 
     explicit rural_frontage(const overmap& om): footprints(settlement_footprints(om)) {
         static const overmap_connection_id road("local_road");
-        const auto exits = om.connections_out.find(road);
-        if (exits == om.connections_out.end() || exits->second.empty()) { return; }
         const auto components = road_network::label_components(om);
-        std::set<int> exterior;
-        for (const auto exit : exits->second) {
-            if (const auto at = components.find(exit);
-                at != components.end() && road_network::exits_at(om, exit)) {
-                exterior.insert(at->second);
-            }
-        }
+        const auto destinations = road_network::destination_components(om, components);
         const auto seed = overmap_generation::sample(0, {om.pos().x(), om.pos().y()});
         for (const auto& [p, component] : components) {
-            if (p.z() != 0 || !exterior.contains(component) || !overmap::inbounds(p, 2)
+            if (p.z() != 0 || !destinations.contains(component) || !overmap::inbounds(p, 2)
                 || !om.ter(p)->is_linear() || !road->has(om.ter(p)) || om.overmap_special_at(p)
                 || in_footprint(footprints, p.xy())) {
                 continue;
@@ -7334,7 +7947,8 @@ auto overmap::place_special_attempt(
 
 void overmap::place_planned_uniques(
     overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-    unsigned int dimension_seed, std::vector<city>& neighboring_previews) {
+    unsigned int dimension_seed, std::vector<city>& neighboring_previews,
+    regional_roads::planner* destination_roads) {
     const auto spacing = overmap_special_spacing;
     auto specials = std::vector<overmap_special_placement*>();
     for (auto& entry : enabled_specials) {
@@ -7417,6 +8031,19 @@ void overmap::place_planned_uniques(
                 if (tile.z() != 0 && tile.z() != 1) { return false; }
                 const std::array
                     depth{tile.y(), OMAPX - 1 - tile.x(), OMAPY - 1 - tile.y(), tile.x()};
+                if (destination_roads) {
+                    if (std::ranges::min(depth) >= static_cast<int>(destination_approach_tiles)) {
+                        return area.occupied.contains(tile);
+                    }
+                    if (!area.surveyed[0]) {
+                        const auto bounds = road_area(region);
+                        const auto routes = destination_roads->routes_in(bounds);
+                        const auto approach = reserve_road_approaches(routes, bounds);
+                        area.occupied.insert(approach.begin(), approach.end());
+                        area.surveyed.fill(true);
+                    }
+                    return area.occupied.contains(tile);
+                }
                 for (std::size_t side = 0; side < depth.size(); ++side) {
                     if (depth[side] > inland_depth || area.surveyed[side]) { continue; }
                     const auto neighbor = region + boundary_neighbors[side];
@@ -7850,20 +8477,14 @@ auto agricultural_variants(overmap_special_batch& batch, const auto& footprint)
 auto agricultural_frontages(const overmap& om, const std::vector<agricultural_land>& land)
     -> std::vector<agricultural_frontage> {
     static const overmap_connection_id road("local_road");
-    const auto exits = om.connections_out.find(road);
-    if (exits == om.connections_out.end()) { return {}; }
     const auto components = road_network::label_components(om);
-    std::set<int> exterior;
-    for (const auto exit : exits->second) {
-        if (const auto at = components.find(exit);
-            at != components.end() && road_network::exits_at(om, exit)) {
-            exterior.insert(at->second);
-        }
-    }
+    const auto destinations = road_network::destination_components(om, components);
 
     std::vector<agricultural_frontage> result;
     for (const auto& [p, component] : components) {
-        if (p.z() != 0 || !exterior.contains(component) || !overmap::inbounds(p, 2)) { continue; }
+        if (p.z() != 0 || !destinations.contains(component) || !overmap::inbounds(p, 2)) {
+            continue;
+        }
         const auto& terrain = om.ter(p);
         if (!terrain->is_linear() || !road->has(terrain) || om.overmap_special_at(p)) { continue; }
         for (const auto inward : om_direction::all) {

@@ -21,6 +21,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/regional_roads.h"
 #include "overmap/rural_road_routes.h"
 #include "overmap/unique_site_batch.h"
 #include "rng.h"
@@ -32,10 +33,13 @@
 #include "world_type.h"
 #include "worldfactory.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <future>
 #include <iostream>
+#include <map>
+#include <ranges>
 #include <set>
 #include <sstream>
 #include <utility>
@@ -46,6 +50,134 @@ namespace {
 using overmap_generation::position;
 
 constexpr auto world_seed = 71432U;
+
+TEST_CASE("destination_roads_discover_a_through_route", "[unit][overmap][regional_roads]") {
+    const auto towns = std::
+        array{regional_roads::settlement{{-24, -7}, 8}, regional_roads::settlement{{23, -7}, 5}};
+    const auto settings = regional_roads::settings{world_seed, 8, 3, {16, 16}};
+    const auto surface = [](point p) {
+        if (p.x != -8) { return regional_roads::ground{0, true}; }
+        return p.y == -6 ? regional_roads::ground{9, false} : regional_roads::ground{-1, false};
+    };
+    const auto index = [&](int width, point origin) {
+        const auto bucket_at = [=](point p) {
+            const auto cell = [=](int x) { return x / width - (x % width < 0); };
+            return point{cell(p.x - origin.x), cell(p.y - origin.y)};
+        };
+        auto buckets = std::map<point, std::vector<regional_roads::settlement>>();
+        for (const auto& town : towns) { buckets[bucket_at(town.position)].push_back(town); }
+        return [buckets = std::move(buckets), bucket_at](regional_roads::area bounds) {
+            auto result = std::vector<regional_roads::settlement>();
+            const auto cells = regional_roads::area{bucket_at(bounds.min), bucket_at(bounds.max)};
+            for (const auto& [cell, records] : buckets) {
+                if (!cells.contains(cell)) { continue; }
+                for (const auto& town : records) {
+                    if (bounds.contains(town.position)) { result.push_back(town); }
+                }
+            }
+            return result;
+        };
+    };
+    auto west_first = regional_roads::planner(settings, index(9, {0, 0}), surface);
+    auto east_first = regional_roads::planner(settings, index(16, {11, -9}), surface);
+    const auto west = regional_roads::area{{-16, -16}, {-1, -1}};
+    const auto east = regional_roads::area{{0, -16}, {15, -1}};
+    const auto left = west_first.routes_in(west);
+    const auto right = east_first.routes_in(east);
+    REQUIRE(left.size() == 1);
+    REQUIRE(right.size() == 1);
+    CHECK(left.front()->first == towns.front().position);
+    CHECK(left.front()->last == towns.back().position);
+    CHECK(left.front()->path == right.front()->path);
+    CHECK(west_first.routes_in(east) == left);
+    CHECK(east_first.routes_in(west) == right);
+    const auto& path = left.front()->path;
+    REQUIRE(std::ranges::find(path, point{-8, -6}) != path.end());
+    const auto seam = std::ranges::find_if(path, [](point p) { return p.x == -1; });
+    REQUIRE(seam != path.end());
+    REQUIRE(seam + 1 != path.end());
+    CHECK(*(seam + 1) == *seam + point_east);
+}
+
+TEST_CASE(
+    "destination_road_fallback_bypasses_an_infeasible_witness", "[unit][overmap][regional_roads]") {
+    const auto towns = std::array{
+        regional_roads::settlement{{-6, 8}, 8}, regional_roads::settlement{{6, 8}, 3},
+        regional_roads::settlement{{18, 8}, 4}};
+    auto planner = regional_roads::planner(
+        {world_seed, 8, 3, {32, 32}},
+        [&](regional_roads::area bounds) {
+            auto result = std::vector<regional_roads::settlement>();
+            for (const auto& town : towns) {
+                if (bounds.contains(town.position)) { result.push_back(town); }
+            }
+            return result;
+        },
+        [&](point p) {
+            const auto middle = towns[1].position;
+            return std::abs(p.x - middle.x) + std::abs(p.y - middle.y) == 1
+                     ? regional_roads::ground{-1, false}
+                     : regional_roads::ground{0, true};
+        });
+    const auto routes = planner.routes_in({{-20, 0}, {25, 24}});
+    REQUIRE(routes.size() == 1);
+    CHECK(routes.front()->first == towns.front().position);
+    CHECK(routes.front()->last == towns.back().position);
+    CHECK_FALSE(routes.front()->shortcut);
+}
+
+TEST_CASE(
+    "destination_road_shortcut_uses_backbone_travel_length", "[unit][overmap][regional_roads]") {
+    const auto towns = std::array{
+        regional_roads::settlement{{20, 20}, 8}, regional_roads::settlement{{60, 20}, 3},
+        regional_roads::settlement{{40, 49}, 4}};
+    int furthest_lookup = 0;
+    auto planner = regional_roads::planner(
+        {world_seed, 8, 3, {4096, 4096}},
+        [&](regional_roads::area bounds) {
+            furthest_lookup = std::max(furthest_lookup, bounds.max.x);
+            auto result = std::vector<regional_roads::settlement>();
+            for (const auto& town : towns) {
+                if (bounds.contains(town.position)) { result.push_back(town); }
+            }
+            return result;
+        },
+        [](point p) {
+            const bool valid =
+                20 <= p.x && p.x <= 60 && 20 <= p.y && p.y <= 49
+                && (p.x == 20 || p.x == 60 || p.y == 20 || p.y == 49);
+            return regional_roads::ground{valid ? 0 : -1, valid};
+        });
+    const auto routes = planner.routes_in({{0, 0}, {119, 119}});
+    REQUIRE(routes.size() == 3);
+    const auto& shortcut = *routes.back();
+    CHECK(shortcut.shortcut);
+    CHECK(shortcut.first == towns[0].position);
+    CHECK(shortcut.last == towns[1].position);
+    CHECK(shortcut.path.size() == 41);
+    CHECK(furthest_lookup < 4096);
+}
+
+TEST_CASE(
+    "destination_road_repair_keeps_the_approach_and_detours", "[unit][overmap][regional_roads]") {
+    const auto entry = point{1, 2};
+    const auto target = point{8, 2};
+    const auto protected_site = regional_roads::area{{4, 1}, {6, 3}};
+    const auto interior = regional_roads::area{{1, 1}, {9, 4}};
+    const auto path = regional_roads::repair_path(
+        entry, target, point_east,
+        [&](point from, point to, bool turn) {
+            return !interior.contains(to) || protected_site.contains(to) || (from == entry && turn)
+                     ? -1
+                     : 1;
+        },
+        nullptr);
+    REQUIRE(path.size() == 12);
+    CHECK(path.front() == entry);
+    CHECK(path[1] == entry + point_east);
+    CHECK(path.back() == target);
+    CHECK(std::ranges::none_of(path, [&](point p) { return protected_site.contains(p); }));
+}
 
 using terrain_row = std::vector<int>;
 using terrain_grid = std::vector<terrain_row>;
@@ -359,15 +491,14 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     const auto downstream_exits = check_crossing(downstream, 0);
     const auto upstream_exits = check_crossing(upstream_om, 1);
     CHECK(downstream_exits == upstream_exits);
-    REQUIRE_FALSE(downstream_exits.empty());
     auto& buffer = get_overmapbuffer(dim);
     for (std::size_t i = 0; i < downstream_exits.size(); ++i) {
         const auto offset = downstream_exits[i];
         const auto tiles = edge_pair(offset);
-        CHECK(
-            buffer.road_class_at(
-                project_combine(positions[0], tiles[0]), project_combine(positions[1], tiles[1]))
-            == (i == 0 ? road_network::road_class::arterial : road_network::road_class::collector));
+        const auto kind = buffer.road_class_at(
+            project_combine(positions[0], tiles[0]), project_combine(positions[1], tiles[1]));
+        REQUIRE(kind);
+        CHECK(*kind >= road_network::road_class::collector);
         CHECK(road_network::reachable(downstream, tiles[0]).size() > 2);
         CHECK(road_network::reachable(upstream_om, tiles[1]).size() > 2);
     }
@@ -376,20 +507,6 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     REQUIRE_FALSE(buffer.has(missing));
     CHECK_FALSE(buffer.road_class_at(unknown, unknown + tripoint_east));
     CHECK_FALSE(buffer.has(missing));
-    for (const auto* om : {&downstream, &upstream_om}) {
-        const auto components = road_network::label_components(*om);
-        for (const auto& town : om->cities) {
-            if (om->is_island_town(town.pos)) { continue; }
-            const auto here = components.find({town.pos, 0});
-            CAPTURE(om->pos(), town.pos);
-            REQUIRE(here != components.end());
-            CHECK(std::ranges::any_of(om->connections_out.at(local_road), [&](auto p) {
-                const auto exit = components.find(p);
-                return exit != components.end() && exit->second == here->second
-                    && road_network::exits_at(*om, p);
-            }));
-        }
-    }
     REQUIRE(results[0].special_tiles.size() == 1);
     CHECK(downstream.ter(results[0].special_tiles.front()).id()
           == oter_str_id("test_seeded_reservation_marker"));
@@ -678,10 +795,18 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
         std::vector<point_abs_om> backbone_passes;
         road_network::observe_regional_roads =
             [&](const overmap& om, std::string_view stage, auto) {
-                if (stage == "backbone") { backbone_passes.push_back(om.pos()); }
+                if (stage == "destination_construction") { backbone_passes.push_back(om.pos()); }
             };
-        auto result = snapshot(
-            *generate(inputs, inputs.world_seed, inputs.city_size, inputs.city_spacing), required);
+        const auto area =
+            generate(inputs, inputs.world_seed, inputs.city_size, inputs.city_spacing);
+        REQUIRE_FALSE(area->cities.empty());
+        for (const auto& town : area->cities) {
+            const auto under = area->ter({town.pos, 0});
+            CAPTURE(town.pos);
+            const bool flooded = under->is_river() || under->is_lake() || under->is_lake_shore();
+            CHECK_FALSE(flooded);
+        }
+        auto result = snapshot(*area, required);
         CHECK(backbone_passes == std::vector{pos});
         return result;
     }();

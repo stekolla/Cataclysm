@@ -65,6 +65,7 @@ public:
         : om_noise_layer(global_base_point, seed) {}
 
     auto noise_at(const point_om_omt& local_omt_pos) const -> float override;
+    auto above(const point_om_omt& local_omt_pos, double threshold) const -> bool;
 };
 
 } // namespace om_noise

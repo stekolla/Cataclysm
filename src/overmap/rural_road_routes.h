@@ -16,6 +16,8 @@ struct regional_road_metrics {
     int routing_attempts = 0;
     int expansions = 0;
     int routes_built = 0;
+    int routes_unresolved = 0;
+    int crossings_committed = 0;
     int tiles_built = 0;
     int lots_served = 0;
     int travel_saved = 0;
