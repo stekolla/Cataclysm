@@ -1,5 +1,6 @@
 #include "overmap.h" // IWYU pragma: associated
 
+#include "agriculture.h"
 #include "all_enum_values.h"
 #include "assign.h"
 #include "cata_utility.h"
@@ -9415,23 +9416,86 @@ void overmap::place_planned_uniques(
     apply(result.get());
 }
 
+auto agriculture::choose_parcel(
+    std::span<const point_om_omt> available, std::span<const point_om_omt> frontage, int budget,
+    bool north_south_rows, unsigned int seed) -> std::optional<parcel> {
+    if (available.empty() || frontage.empty() || budget < 6) { return std::nullopt; }
+    auto lo = available.front().raw();
+    auto hi = lo;
+    for (const auto p : available) {
+        lo = {std::min(lo.x, p.x()), std::min(lo.y, p.y())};
+        hi = {std::max(hi.x, p.x()), std::max(hi.y, p.y())};
+    }
+    // Pad on each side so a rectangle can share an edge with frontage outside the field.
+    lo -= point{2, 2};
+    hi += point{1, 1};
+    const auto stride = hi.x - lo.x + 1;
+    const auto index = [&](point p) { return (p.y - lo.y) * stride + p.x - lo.x; };
+    std::vector<std::array<int, 2>> sums(stride * (hi.y - lo.y + 1));
+    for (const auto p : available) { sums[index(p.raw())][0] = 1; }
+    for (const auto p : frontage) {
+        if (p.x() > lo.x && p.y() > lo.y && p.x() <= hi.x && p.y() <= hi.y) {
+            sums[index(p.raw())][1] = 1;
+        }
+    }
+    for (int y = lo.y + 1; y <= hi.y; ++y) {
+        for (int x = lo.x + 1; x <= hi.x; ++x) {
+            const auto i = index({x, y});
+            for (int k = 0; k < 2; ++k) {
+                sums[i][k] += sums[i - 1][k] + sums[i - stride][k] - sums[i - stride - 1][k];
+            }
+        }
+    }
+    const auto count = [&](point first, point last, int k) {
+        const point before = first - point{1, 1};
+        return sums[index(last)][k] - sums[index({before.x, last.y})][k]
+             - sums[index({last.x, before.y})][k] + sums[index(before)][k];
+    };
+    const auto size_sample = overmap_generation::mix(seed, 1231);
+    const int max_width = 4 + size_sample % 7;
+    const int max_length = 6 + (size_sample / 7) % 7;
+    std::optional<parcel> best;
+    std::tuple<int, unsigned int, point, point> best_score{};
+    for (const auto p : available) {
+        const auto first = p.raw();
+        for (int width = 2; width <= max_width; ++width) {
+            for (int length = std::max(3, width - 2); length <= max_length; ++length) {
+                const auto size = north_south_rows ? point{width, length} : point{length, width};
+                const auto last = first + size - point{1, 1};
+                const int area = width * length;
+                if (area > budget || last.x >= hi.x || last.y >= hi.y
+                    || count(first, last, 0) != area) {
+                    continue;
+                }
+                const int contact = std::max(
+                    {count({first.x - 1, first.y}, {first.x - 1, last.y}, 1),
+                     count({last.x + 1, first.y}, {last.x + 1, last.y}, 1),
+                     count({first.x, first.y - 1}, {last.x, first.y - 1}, 1),
+                     count({first.x, last.y + 1}, {last.x, last.y + 1}, 1)});
+                if (contact == 0) { continue; }
+                const auto tie = overmap_generation::
+                    sample(overmap_generation::mix(seed, width * 16 + length), {first.x, first.y});
+                const auto score = std::tuple{area * 2 + contact * 5, tie, first, size};
+                if (!best || score > best_score) {
+                    best = parcel{p, p + size};
+                    best_score = score;
+                }
+            }
+        }
+    }
+    return best;
+}
+
 namespace {
 
 using ag_direction = om_direction::type;
 
 enum class agricultural_land { unsuitable, field, forest_edge };
 
-struct agricultural_calibration {
-    double farms;
-    double storage;
-    int patch_width;
-};
-
 struct agricultural_frontage {
     point_om_omt road;
     ag_direction inward;
     std::optional<point_om_omt> branch = std::nullopt;
-    int contiguous_field = 0;
 };
 
 struct agricultural_variant {
@@ -9505,36 +9569,22 @@ auto agricultural_frontages(const overmap& om, const std::vector<agricultural_la
             const auto across = om_direction::displace(inward);
             if (terrain->get_line() == om_lines::from_dir(om_direction::turn_right(inward))
                 && land[surface_index((p + across).xy())] != agricultural_land::unsuitable) {
-                int contiguous_field = 0;
-                const auto open_field = [&](point_om_omt q) {
-                    return overmap::inbounds(q, 1)
-                        && land[surface_index(q)] == agricultural_land::field;
-                };
-                const auto along = om_direction::displace(om_direction::turn_right(inward));
-                for (int depth = 1; depth <= 4; ++depth) {
-                    const auto row = (p + across * depth).xy();
-                    if (!open_field(row)) { break; }
-                    ++contiguous_field;
-                    for (const int side : {-1, 1}) {
-                        for (int width = 1; width <= 2; ++width) {
-                            if (!open_field(row + along * (side * width))) { break; }
-                            ++contiguous_field;
-                        }
-                    }
-                }
-                result.push_back({p.xy(), inward, std::nullopt, contiguous_field});
+                result.push_back({p.xy(), inward});
             }
         }
     }
     return result;
 }
 
-auto agricultural_patch(point_abs_omt anchor, int width) -> overmap_generation::position {
-    const auto bucket = [width](int v) { return v / width - (v % width < 0); };
-    return {bucket(anchor.x()), bucket(anchor.y())};
-}
-
 using agricultural_writes = std::map<point_om_omt, oter_id>;
+
+auto cultivated_tile(oter_id terrain) -> bool {
+    static const oter_type_str_id orchard("orchard_tree_apple");
+    const auto& type = *terrain->get_type_id();
+    return type.id == orchard
+        || (type.land_use == oter_land_use::agricultural
+            && type.has_flag(oter_flags::sound_absorption_open));
+}
 
 auto developed_agricultural_tile(oter_id terrain) -> bool {
     static const oter_type_str_id orchard("orchard_tree_apple");
@@ -9559,97 +9609,48 @@ auto agricultural_track_has_opening(const oter_t& terrain, ag_direction toward) 
            });
 }
 
-auto agricultural_parcel(ag_family family, int length, ag_direction rows, point_om_omt origin)
-    -> agricultural_writes {
+void plant_parcel(
+    agricultural_writes& writes, const agriculture::parcel& parcel, ag_family family,
+    bool north_south_rows) {
     static const oter_type_str_id crop_row("farmland_straight");
     static const oter_type_str_id crop_end("farmland_U");
     static const oter_type_str_id hay_row("hayfield_straight");
     static const oter_type_str_id hay_end("hayfield_end");
     static const oter_type_str_id apple("orchard_tree_apple");
-    agricultural_writes result;
-    for (int y = 0; y < length; ++y) {
-        const bool end = y == 0 || y == length - 1;
-        const auto rotation = y == length - 1 ? om_direction::opposite(rows) : rows;
+    const auto rows = north_south_rows ? ag_direction::north : ag_direction::west;
+    for (const auto p : point_range<point_om_omt>(parcel.p_min, parcel.p_max - point{1, 1})) {
+        const int row_pos = north_south_rows ? p.y() : p.x();
+        const int first = north_south_rows ? parcel.p_min.y() : parcel.p_min.x();
+        const int last = (north_south_rows ? parcel.p_max.y() : parcel.p_max.x()) - 1;
+        const bool end = row_pos == first || row_pos == last;
+        // The unrotated headland closes at its north edge and opens into the rows south of it.
+        const auto rotation = row_pos == last ? om_direction::opposite(rows) : rows;
         const auto& type =
             family == ag_family::orchard ? apple
             : family == ag_family::livestock
                 ? (end ? hay_end : hay_row)
                 : (end ? crop_end : crop_row);
-        const auto terrain = type->get_rotated(rotation);
-        for (int x = 0; x < 2; ++x) {
-            const auto p = origin + om_direction::rotate(tripoint_rel_omt{x, y, 0}, rows).xy();
-            result.emplace(p, terrain);
-        }
+        writes.emplace(p, type->get_rotated(family == ag_family::orchard ? rows : rotation));
     }
-    return result;
 }
 
-auto agricultural_parcels(
-    ag_family family, ag_direction rows, const planned_special_geometry& geometry,
-    const agricultural_writes& tracks, const std::vector<agricultural_land>& land,
-    const std::vector<bool>& claimed, unsigned int seed) -> agricultural_writes {
-    if (family == ag_family::storage || family == ag_family::procedural) { return {}; }
-    std::set<point_om_omt> attached;
-    for (const auto& [tile, terrain] : geometry.tiles) {
-        if (tile.z() == 0) { attached.insert(tile.xy()); }
-    }
-    for (const auto& [p, terrain] : tracks) { attached.insert(p); }
-    agricultural_writes result;
-    for (int parcel = 0; parcel < 2; ++parcel) {
-        std::set<point_om_omt> anchors;
-        for (const auto p : attached) {
-            for (const auto dir : om_direction::all) {
-                const auto near = p + om_direction::displace(dir);
-                if (!attached.contains(near)) { anchors.insert(near); }
-            }
-        }
-        const auto free = [&](point_om_omt p) {
-            if (!overmap::inbounds(p, 1) || attached.contains(p)) { return false; }
-            const auto i = surface_index(p);
-            return !claimed[i] && land[i] == agricultural_land::field;
-        };
-        const auto salt = overmap_generation::mix(seed, parcel);
-        const auto first_length = 3 + static_cast<int>(salt % 2);
-        agricultural_writes best;
-        unsigned int best_order = 0;
-        for (const int length : {first_length, 7 - first_length}) {
-            std::set<point_om_omt> attempted;
-            for (const auto anchor : anchors) {
-                if (!free(anchor)) { continue; }
-                for (int y = 0; y < length; ++y) {
-                    for (int x = 0; x < 2; ++x) {
-                        const auto offset =
-                            om_direction::rotate(tripoint_rel_omt{x, y, 0}, rows).xy();
-                        const auto origin = anchor - offset;
-                        if (!attempted.insert(origin).second) { continue; }
-                        const auto order =
-                            overmap_generation::sample(salt, {origin.x(), origin.y()});
-                        if (!best.empty() && order <= best_order) { continue; }
-                        auto fit = agricultural_parcel(family, length, rows, origin);
-                        if (!std::ranges::all_of(fit, [&](const auto& tile) {
-                                return free(tile.first);
-                            })) {
-                            continue;
-                        }
-                        best = std::move(fit);
-                        best_order = order;
-                    }
-                }
-            }
-            if (!best.empty()) { break; }
-        }
-        if (best.empty()) { break; }
-        for (const auto& [p, terrain] : best) { attached.insert(p); }
-        result.merge(best);
-    }
-    return result;
-}
+struct agricultural_property {
+    const agricultural_variant* variant;
+    tripoint_om_omt origin;
+    ag_direction rotation;
+    unsigned int seed;
+    planned_special_geometry geometry;
+    std::vector<tripoint_om_omt> footprint;
+    std::vector<point_om_omt> developed;
+    agricultural_writes tracks;
+    int cultivated;
+};
 
 auto plan_agricultural_property(
     overmap& om, const agricultural_variant& variant, const agricultural_frontage& slot,
     ag_direction rotation, int depth, const std::vector<agricultural_land>& land,
-    std::vector<bool>& claimed, unsigned int seed, site_placement::surface_clearance& clearance,
-    std::vector<agricultural_frontage>& private_frontage) -> bool {
+    const auto& reserved, unsigned int seed, const site_placement::surface_clearance& clearance)
+    -> std::optional<agricultural_property> {
     static const oter_type_str_id dirt_track("agricultural_track");
     static const oter_type_str_id track_tee("agricultural_track_tee");
     const auto& special = *variant.entry->special_details;
@@ -9663,9 +9664,8 @@ auto plan_agricultural_property(
     };
     const auto available = [&](tripoint_om_omt p) {
         return overmap::inbounds(p, 1) && !om.is_unique_site_reserved(p)
-            && !om.overmap_special_at(p)
-            && (p.z() != 0
-                || (land_at(p) != agricultural_land::unsuitable && !claimed[surface_index(p.xy())]));
+            && !om.overmap_special_at(p) && !reserved(p)
+            && (p.z() != 0 || land_at(p) != agricultural_land::unsuitable);
     };
     constexpr auto kind = site_placement::relationship::farm;
     const auto& offsets = variant.footprints[static_cast<int>(rotation)]->offsets;
@@ -9678,28 +9678,27 @@ auto plan_agricultural_property(
     };
     if (!overmap::inbounds(origin, 1) || !available(endpoint + step)
         || !variant.limits.choose(origin)
-        || (slot.branch && om.ter(attachment)->get_type_id() != dirt_track)
         || (family != ag_family::procedural
             && std::ranges::any_of(std::views::iota(std::size_t{0}, offsets.size()), cannot_claim))
         || !om.can_place_special(special, origin, rotation, false)) {
-        return false;
+        return std::nullopt;
     }
     agricultural_writes tracks;
     const auto track_terrain = depth > 0 ? dirt_track->get_rotated(slot.inward) : oter_id{};
     for (auto p = attachment + step; depth > 0 && p != endpoint + step; p += step) {
-        if (om.ter(p) == track_terrain && claimed[surface_index(p.xy())]) {
-            tracks.emplace(p.xy(), track_terrain);
-            continue;
-        }
-        if (land_at(p) != agricultural_land::field || !available(p)) { return false; }
+        if (land_at(p) != agricultural_land::field || !available(p)) { return std::nullopt; }
         tracks.emplace(p.xy(), track_terrain);
     }
     auto trial = preview_reservation(om, special, origin, rotation, seed, {}, true);
     const auto& geometry = trial.geometry;
     std::vector<point_om_omt> surface;
+    std::vector<tripoint_om_omt> occupied;
+    int cultivated = 0;
     for (const auto& [tile, terrain] : trial.before) {
-        if (tile.z() == 0 && developed_agricultural_tile(om.ter(tile))) {
-            surface.push_back(tile.xy());
+        occupied.push_back(tile);
+        if (tile.z() == 0) {
+            if (developed_agricultural_tile(om.ter(tile))) { surface.push_back(tile.xy()); }
+            cultivated += cultivated_tile(om.ter(tile));
         }
         om.ter_set(tile, terrain);
     }
@@ -9714,7 +9713,7 @@ auto plan_agricultural_property(
         || std::ranges::any_of(surface, [&](point_om_omt tile) {
                return clearance.blocks(tile, kind, large);
            })) {
-        return false;
+        return std::nullopt;
     }
     if (family == ag_family::procedural
         && !std::ranges::any_of(geometry.placement.cons_used, [&](const auto& con) {
@@ -9724,139 +9723,326 @@ auto plan_agricultural_property(
                           con.where.dir, "Expected procedural farm road access"))
                           == slot.inward;
            })) {
-        return false;
+        return std::nullopt;
     }
     if ((depth > 0 || slot.branch) && family != ag_family::procedural) {
         const auto site = geometry.tiles.find(endpoint + step);
-        if (site == geometry.tiles.end()) { return false; }
-        if (!agricultural_track_has_opening(*site->second, om_direction::opposite(slot.inward))) {
-            return false;
+        if (site == geometry.tiles.end()
+            || !agricultural_track_has_opening(*site->second, om_direction::opposite(slot.inward))) {
+            return std::nullopt;
         }
     }
-    const auto rows =
-        static_cast<int>(slot.inward) % 2 == 0 ? ag_direction::north : ag_direction::east;
-    const auto parcels = agricultural_parcels(family, rows, geometry, tracks, land, claimed, seed);
     if (slot.branch) {
-        om.ter_set(attachment, track_tee->get_rotated(om_direction::opposite(slot.inward)));
+        tracks.emplace(*slot.branch, track_tee->get_rotated(om_direction::opposite(slot.inward)));
     }
-    for (const auto& [p, terrain] : parcels) {
+    return agricultural_property{
+        &variant,
+        origin,
+        rotation,
+        seed,
+        std::move(trial.geometry),
+        std::move(occupied),
+        std::move(surface),
+        std::move(tracks),
+        cultivated};
+}
+
+void commit_agricultural_property(
+    overmap& om, const agricultural_property& property, const auto& claim,
+    site_placement::surface_clearance& clearance) {
+    for (const auto& [p, terrain] : property.tracks) {
         om.ter_set({p, 0}, terrain);
-        claimed[surface_index(p)] = true;
+        claim(p);
     }
-    for (const auto& [p, terrain] : tracks) {
-        om.ter_set({p, 0}, terrain);
-        claimed[surface_index(p)] = true;
-        if (!slot.branch) {
-            private_frontage.push_back({slot.road, om_direction::turn_left(slot.inward), p});
-            private_frontage.push_back({slot.road, om_direction::turn_right(slot.inward), p});
-        }
-    }
-    const auto placement_rng = scoped_rng(seed);
+    const auto placement_rng = scoped_rng(property.seed);
     // The prepared entrance is sufficient; secondary mutable exits must not route public roads.
-    const auto tiles =
-        om.place_special(special, origin, rotation, city{}, false, true, &geometry, true, true);
+    const auto tiles = om.place_special(
+        *property.variant->entry->special_details, property.origin, property.rotation, city{},
+        false, true, &property.geometry, true, true);
     for (const auto tile : tiles) {
-        if (tile.z() == 0) { claimed[surface_index(tile.xy())] = true; }
+        if (tile.z() == 0) { claim(tile.xy()); }
     }
-    clearance.claim(surface, kind, large);
-    ++variant.entry->instances_placed;
-    return true;
+    clearance.claim(property.developed, site_placement::relationship::farm,
+                    property.developed.size() >= site_placement::large_surface_area);
+    ++property.variant->entry->instances_placed;
 }
 
 void develop_agriculture(
     overmap& om, overmap_special_batch& batch, const std::vector<agricultural_land>& land,
-    std::vector<bool>& claimed, agricultural_calibration calibration, unsigned int seed,
+    std::vector<bool>& claimed, double density, unsigned int seed,
     site_placement::surface_clearance& clearance, std::span<const city> planned_cities,
     std::span<const city> neighbors, const auto& footprint) {
-    auto variants = agricultural_variants(batch, om.pos(), planned_cities, neighbors, footprint);
+    if (density <= 0) { return; }
+    const auto variants =
+        agricultural_variants(batch, om.pos(), planned_cities, neighbors, footprint);
     if (variants[0].empty() && variants[1].empty()) { return; }
-    auto slots = agricultural_frontages(om, land);
-    const auto rank = [&](const agricultural_frontage& slot) {
-        const auto local = project_combine(om.pos(), slot.road);
-        auto result = overmap_generation::sample(
-            overmap_generation::mix(seed, static_cast<unsigned int>(slot.inward)),
-            {local.x(), local.y()});
-        if (slot.branch) {
-            result = overmap_generation::sample(result, {slot.branch->x(), slot.branch->y()});
-        }
-        return result;
-    };
-    std::vector<agricultural_frontage> private_frontage;
-    for (std::size_t group = 0; group < variants.size(); ++group) {
-        if (group != 0) {
-            slots.insert(slots.end(), private_frontage.begin(), private_frontage.end());
-        }
-        std::ranges::sort(slots, {}, [&](const auto& slot) {
-            return std::tuple{
-                !slot.branch, -slot.contiguous_field, rank(slot), slot.road, slot.inward,
-                slot.branch};
-        });
-        const auto probability = group == 0 ? calibration.farms : calibration.storage;
-        const auto patch_seed = overmap_generation::mix(seed, 1731);
-        const auto selection_seed = overmap_generation::mix(seed, 1731 + group);
-        using choices_type = std::vector<const agricultural_variant*>;
-        const auto draw = [](const choices_type& choices, unsigned int sample) {
-            int total = 0;
-            for (const auto* choice : choices) { total += choice->definition->legacy_count; }
-            int ticket = sample % total;
-            return std::ranges::find_if(choices, [&](const auto* choice) {
-                ticket -= choice->definition->legacy_count;
-                return ticket < 0;
-            });
-        };
-        struct bid {
-            const agricultural_frontage* slot;
-            unsigned int seed;
-            ag_family family;
-            choices_type choices;
-        };
-        std::vector<bid> selected;
-        for (const auto& slot : slots) {
-            const auto anchor = project_combine(om.pos(), slot.road);
-            if (overmap_generation::unit_sample(overmap_generation::sample(
-                    patch_seed, agricultural_patch(anchor, calibration.patch_width)))
-                >= probability) {
-                continue;
+    constexpr double tract_rate = 0.024;
+    constexpr double farm_rate = 0.85;
+    constexpr double storage_rate = 0.50;
+    constexpr int minimum_parcel = 6;
+    constexpr auto use_weights = [] {
+        std::array<int, 5> weights{};
+        for (const auto& entry : agricultural_catalog) {
+            if (entry.family != ag_family::storage) {
+                weights[static_cast<int>(entry.family)] += entry.legacy_count;
             }
-            const auto slot_seed = overmap_generation::mix(selection_seed, rank(slot));
-            choices_type choices;
-            for (const auto& variant : variants[group]) {
-                if (!variant.rotations[static_cast<int>(slot.inward)].empty()) {
-                    choices.push_back(&variant);
+        }
+        return weights;
+    }();
+    const auto slots = agricultural_frontages(om, land);
+    std::vector<std::bitset<om_direction::size>> road_sides(OMAPX * OMAPY);
+    for (const auto& slot : slots) {
+        road_sides[surface_index(slot.road)].set(static_cast<int>(slot.inward));
+    }
+    std::vector<bool> fallow(OMAPX * OMAPY);
+    const auto fields_reached = [&](const agricultural_frontage& slot, std::size_t capacity) {
+        const auto step = om_direction::displace(slot.inward);
+        const auto first = slot.road + step;
+        std::vector<point_om_omt> field;
+        std::unordered_set<point_om_omt> visited;
+        const auto add = [&](point_om_omt p) {
+            if (field.size() == capacity || !overmap::inbounds(p, 1)) { return; }
+            const auto i = surface_index(p);
+            const auto offset = p - slot.road;
+            if (!fallow[i] && land[i] == agricultural_land::field
+                && offset.x() * step.x + offset.y() * step.y > 0 && visited.insert(p).second) {
+                field.push_back(p);
+            }
+        };
+        add(first);
+        for (std::size_t i = 0; i < field.size() && field.size() < capacity; ++i) {
+            const auto p = field[i];
+            for (const auto dir : om_direction::all) { add(p + om_direction::displace(dir)); }
+        }
+        return field;
+    };
+    struct tract_candidate {
+        agricultural_frontage slot;
+        unsigned int seed;
+        int reach;
+    };
+    std::vector<tract_candidate> candidates;
+    for (const auto& slot : slots) {
+        const auto abs = project_combine(om.pos(), slot.road);
+        const auto salt = overmap_generation::mix(seed, 1731 + static_cast<int>(slot.inward));
+        const auto sample = overmap_generation::sample(salt, {abs.x(), abs.y()});
+        if (overmap_generation::unit_sample(sample) >= tract_rate) { continue; }
+        const auto reach = fields_reached(slot, 120).size();
+        if (reach >= minimum_parcel) {
+            candidates.push_back({slot, sample, static_cast<int>(reach)});
+        }
+    }
+    std::ranges::sort(candidates, {}, [](const auto& candidate) {
+        return std::
+            tuple{-candidate.reach, candidate.seed, candidate.slot.road, candidate.slot.inward};
+    });
+    const auto roll = [](unsigned int seed, unsigned int salt, double probability) {
+        return overmap_generation::unit_sample(overmap_generation::mix(seed, salt)) < probability;
+    };
+
+    for (const auto& [slot, tract_seed, reach] : candidates) {
+        // The legacy family mix selects land use before looking for a building.
+        auto ticket =
+            overmap_generation::mix(tract_seed, 5)
+            % std::accumulate(use_weights.begin(), use_weights.end(), 0);
+        int use_index = 0;
+        while (ticket >= static_cast<unsigned int>(use_weights[use_index])) {
+            ticket -= use_weights[use_index++];
+        }
+        const auto use = static_cast<ag_family>(use_index);
+        const bool mixed = use == ag_family::procedural;
+        const auto family = mixed ? ag_family::crop : use;
+        const bool complex = mixed || (family == ag_family::crop && roll(tract_seed, 6, 0.16));
+        const auto field_sample = overmap_generation::mix(tract_seed, 4);
+        auto field = fields_reached(slot, 176 + field_sample % 65);
+        const double coverage = 0.18 + 0.39 * overmap_generation::unit_sample(field_sample);
+        const double capacity =
+            complex && field.size() >= 140 ? std::max(coverage, 0.49) : coverage;
+        const int budget = static_cast<int>(
+            field.size() * std::min(1.0, capacity * std::sqrt(density)));
+        const bool north_south_rows = static_cast<int>(slot.inward) % 2 == 0;
+        std::vector<point_om_omt> attachment{slot.road};
+        const auto primary =
+            agriculture::choose_parcel(field, attachment, budget, north_south_rows, tract_seed);
+        if (!primary) { continue; }
+
+        const bool want_storage = roll(tract_seed, 8, storage_rate * density);
+        const auto across = om_direction::displace(slot.inward);
+        const auto along = om_direction::displace(om_direction::turn_right(slot.inward));
+        const auto project = [&](point_om_omt p, point axis) {
+            const auto offset = p - slot.road;
+            return offset.x() * axis.x + offset.y() * axis.y;
+        };
+        const auto far_corner = primary->p_max - point{1, 1};
+        const auto sides = std::minmax(
+            {project(primary->p_min, along), project(far_corner, along)});
+        const int track_limit =
+            std::min(12, std::max(project(primary->p_min, across), project(far_corner, across)));
+        std::vector<agricultural_frontage> entrances;
+        // Keep access on either side of the main field rather than bisecting it.
+        for (int setback = 1; setback <= 4; ++setback) {
+            for (const int offset : {sides.first - setback, sides.second + setback}) {
+                const auto road = slot.road + along * offset;
+                if (overmap::inbounds(road, 2)
+                    && road_sides[surface_index(road)].test(static_cast<int>(slot.inward))) {
+                    entrances.push_back({road, slot.inward});
                 }
             }
-            if (choices.empty()) { continue; }
-            const auto family = (**draw(choices, slot_seed)).definition->family;
-            std::erase_if(choices, [&](const auto* choice) {
-                return choice->definition->family != family;
-            });
-            selected.push_back({&slot, slot_seed, family, std::move(choices)});
         }
-        // Let the largest footprints try their selected frontage before small farms fill it.
-        std::ranges::stable_sort(selected, {}, [](const auto& candidate) {
-            return candidate.family != ag_family::procedural;
-        });
-        for (auto& [slot, slot_seed, family, choices] : selected) {
-            for (unsigned int i = 0; !choices.empty(); ++i) {
-                const auto picked = draw(choices, overmap_generation::mix(slot_seed, i));
+        entrances.push_back(slot);
+        std::set<tripoint_om_omt> reserved;
+        const auto try_property =
+            [&](ag_family use, std::span<const agricultural_frontage> entrances,
+                const site_placement::surface_clearance& property_clearance, int acreage,
+                int first_depth = 0) -> std::optional<agricultural_property> {
+            std::vector<const agricultural_variant*> choices;
+            int total = 0;
+            for (const auto& variant : variants[use == ag_family::storage]) {
+                if (variant.definition->family != use) { continue; }
+                choices.push_back(&variant);
+                total += variant.definition->legacy_count;
+            }
+            const bool complex = use == ag_family::procedural;
+            const auto unavailable = [&](tripoint_om_omt p) {
+                return reserved.contains(p)
+                    || (p.z() == 0
+                        && (fallow[surface_index(p.xy())]
+                            || (!complex && primary->contains(p.xy()))));
+            };
+            auto property_seed = overmap_generation::mix(tract_seed, 70 + static_cast<int>(use));
+            while (!choices.empty()) {
+                int ticket = property_seed % total;
+                const auto picked = std::ranges::find_if(choices, [&](const auto* choice) {
+                    ticket -= choice->definition->legacy_count;
+                    return ticket < 0;
+                });
                 const auto& variant = **picked;
                 choices.erase(picked);
-                const auto& rotations = variant.rotations[static_cast<int>(slot->inward)];
-                const bool procedural = family == ag_family::procedural;
-                bool placed = false;
-                for (std::size_t turn = 0; turn < rotations.size() && !placed; ++turn) {
-                    const auto rotation = rotations[(turn + slot_seed) % rotations.size()];
-                    const int first_depth = procedural ? 3 : 0;
-                    const int last_depth = procedural ? 8 : 2;
-                    for (int depth = first_depth; depth <= last_depth && !placed; ++depth) {
-                        placed = plan_agricultural_property(
-                            om, variant, *slot, rotation, depth, land, claimed,
-                            overmap_generation::mix(slot_seed, i + turn * 17 + depth * 23),
-                            clearance, private_frontage);
+                total -= variant.definition->legacy_count;
+                const int last_depth = complex ? track_limit : std::min(track_limit, 5);
+                for (int depth = complex ? 3 : first_depth; depth <= last_depth; ++depth) {
+                    for (const auto& entrance : entrances) {
+                        if (entrance.branch && depth > 1) { continue; }
+                        const auto& rotations =
+                            variant.rotations[static_cast<int>(entrance.inward)];
+                        for (std::size_t turn = 0; turn < rotations.size(); ++turn) {
+                            const auto rotation =
+                                rotations[(turn + property_seed) % rotations.size()];
+                            if (auto plan = plan_agricultural_property(
+                                    om, variant, entrance, rotation, depth, land, unavailable,
+                                    overmap_generation::mix(property_seed, depth * 4 + turn),
+                                    property_clearance);
+                                plan && plan->cultivated <= acreage) {
+                                return plan;
+                            }
+                        }
                     }
                 }
-                if (placed) { break; }
+                property_seed = overmap_generation::mix(property_seed, 1);
             }
+            return std::nullopt;
+        };
+        const auto reserve = [&](const agricultural_property& plan) {
+            for (const auto p : plan.footprint) { reserved.insert(p); }
+            for (const auto& [p, terrain] : plan.tracks) { reserved.insert({p, 0}); }
+        };
+        std::optional<agricultural_property> farm;
+        if (roll(tract_seed, 7, farm_rate * density)) {
+            if (complex && budget >= 64) {
+                farm = try_property(ag_family::procedural, entrances, clearance, budget);
+            }
+            if (!farm) { farm = try_property(family, entrances, clearance, budget); }
+            if (farm) { reserve(*farm); }
+        }
+        std::optional<agricultural_property> storage;
+        if (want_storage) {
+            const auto share_access = [&](const agricultural_property& farm) {
+                auto storage_clearance = clearance;
+                storage_clearance.claim(farm.developed, site_placement::relationship::farm);
+                std::vector<agricultural_frontage> branches;
+                for (const auto& [p, terrain] : farm.tracks) {
+                    branches.push_back({slot.road, om_direction::turn_left(slot.inward), p});
+                    branches.push_back({slot.road, om_direction::turn_right(slot.inward), p});
+                }
+                std::ranges::stable_sort(branches, {}, [&](const auto& entrance) {
+                    return project(*entrance.branch, across);
+                });
+                return try_property(
+                    ag_family::storage, branches, storage_clearance, budget - farm.cultivated);
+            };
+            if (farm && !farm->tracks.empty()) { storage = share_access(*farm); }
+            if (!storage && farm && farm->tracks.empty() && budget >= 64) {
+                // Add inland access only if the resulting track can serve both properties.
+                reserved.clear();
+                if (auto shared = try_property(family, entrances, clearance, budget, 3)) {
+                    reserve(*shared);
+                    storage = share_access(*shared);
+                    if (storage) { farm = std::move(shared); }
+                }
+                if (!storage) {
+                    reserved.clear();
+                    reserve(*farm);
+                }
+            }
+            if (!storage) {
+                auto storage_clearance = clearance;
+                if (farm) {
+                    storage_clearance.claim(farm->developed, site_placement::relationship::farm);
+                }
+                storage = try_property(
+                    ag_family::storage, entrances, storage_clearance,
+                    budget - (farm ? farm->cultivated : 0));
+            }
+            if (storage) { reserve(*storage); }
+        }
+
+        const auto cultivated = (farm ? farm->cultivated : 0) + (storage ? storage->cultivated : 0);
+        auto remaining = budget - cultivated;
+        for (const auto p : reserved) {
+            if (p.z() == 0) { attachment.push_back(p.xy()); }
+        }
+        std::erase_if(field, [&](point_om_omt p) { return reserved.contains({p, 0}); });
+        agricultural_writes parcels;
+        const auto area = [](const agriculture::parcel& parcel) {
+            const auto size = parcel.p_max - parcel.p_min;
+            return size.x() * size.y();
+        };
+        const bool primary_fits = std::ranges::none_of(reserved, [&](tripoint_om_omt p) {
+            return p.z() == 0 && primary->contains(p.xy());
+        });
+        for (unsigned int i = 0; remaining >= minimum_parcel; ++i) {
+            const auto parcel =
+                i == 0 && primary_fits && area(*primary) <= remaining
+                    ? primary
+                    : agriculture::choose_parcel(field, attachment, remaining, north_south_rows,
+                                                 overmap_generation::mix(tract_seed, i));
+            if (!parcel) { break; }
+            const auto use = mixed && i % 3 == 1 ? ag_family::livestock : family;
+            plant_parcel(parcels, *parcel, use, north_south_rows);
+            remaining -= area(*parcel);
+            std::erase_if(field, [&](point_om_omt p) {
+                if (parcel->contains(p)) {
+                    attachment.push_back(p);
+                    return true;
+                }
+                return false;
+            });
+        }
+        const auto claim = [&](point_om_omt p) {
+            claimed[surface_index(p)] = true;
+            // Leave a strip of countryside between independently selected tracts.
+            for (int dy = -3; dy <= 3; ++dy) {
+                for (int dx = std::abs(dy) - 3; dx <= 3 - std::abs(dy); ++dx) {
+                    const auto q = p + point{dx, dy};
+                    if (overmap::inbounds(q)) { fallow[surface_index(q)] = true; }
+                }
+            }
+        };
+        if (farm) { commit_agricultural_property(om, *farm, claim, clearance); }
+        if (storage) { commit_agricultural_property(om, *storage, claim, clearance); }
+        for (const auto& [p, terrain] : parcels) {
+            om.ter_set({p, 0}, terrain);
+            claim(p);
         }
     }
 }
@@ -9994,12 +10180,7 @@ void overmap::place_specials(
                 && agricultural_entry(entry.special_details->id);
         })) {
         const auto baseline_rate = population.reference_land_rate(point_counts[special_land]);
-        auto calibration = agricultural_calibration{0.06392470493639262, 0.07753576072821847, 7};
-        if (baseline_rate > 0) {
-            const auto scale = zone_ratio[special_land] / baseline_rate;
-            calibration.farms = std::min(1.0, calibration.farms * scale);
-            calibration.storage = std::min(1.0, calibration.storage * scale);
-        }
+        const auto density = baseline_rate > 0 ? zone_ratio[special_land] / baseline_rate : 1.0;
         static const overmap_location_id field("field");
         static const overmap_location_id forest_edge("forest_edge");
         std::vector<agricultural_land> land(OMAPX * OMAPY);
@@ -10015,7 +10196,7 @@ void overmap::place_specials(
                     : agricultural_land::unsuitable;
         }
         develop_agriculture(
-            *this, enabled_specials, land, agricultural_claims, calibration, seed, clearance,
+            *this, enabled_specials, land, agricultural_claims, density, seed, clearance,
             planned_cities, neighboring_previews,
             [](const overmap_special& special, ag_direction rotation) -> const auto& {
                 return special.footprint(rotation);

@@ -99,13 +99,23 @@ tiles and its physical access, not its bounding box or proximity to a road glyph
 that fits. A [frontage preference](place-a-location-on-the-overmap.md#prefer-rural-frontage)
 does not override terrain, access, or occurrence limits.
 
-### Agricultural districts
+### Agricultural tracts
 
-The agricultural pass places cataloged farms and storage instead of rolling those specials
-independently. It reserves the footprint, parcels, and access together. Farms can share
-frontage or use private tracks, but they still need usable public road access. Private
-tracks can join pavement on the graphical overmap without becoming public road links.
-When evaluating placement, count committed properties, not field tiles.
+The agricultural pass selects frontage on connected public roads and evaluates how much
+continuous field terrain is reachable inland. Each tract gets its own cultivation budget
+from that land and the special-density setting. It fits adjoining rectangular parcels
+with common row orientation and leaves open countryside between tracts.
+
+The pass plans fields, authored farm footprints, and access together. Existing cultivated
+tiles in a farm footprint spend the same budget as new parcels. Farmstead and storage
+occurrence are separate from acreage; a tract can have large fields without a building.
+Larger sites can use `Farm Mutable`, but most expansion uses the same parcel allocator
+as ordinary farms. Buildings can share a private track along a field boundary without
+adding public road links. Tracts are generation scratch state, not saved districts.
+
+When comparing generation, count properties and cultivated tiles separately. Use
+[regional map inspection](game-inspect.md#diagnose-settlement-layout) to check fields
+against road links, water, forest, and protected sites.
 
 ## Blocks, reserved pads, and frontage
 

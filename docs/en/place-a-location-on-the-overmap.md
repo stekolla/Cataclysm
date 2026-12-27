@@ -188,8 +188,8 @@ flags to prefer eligible rural frontage during normal generation:
 - `RURAL_ROADSIDE` favors exterior arterial frontage, especially near a junction.
 - `RURAL_INDUSTRIAL` favors rural frontage without clustering with homes or roadside shops.
 
-Specials named in the [agricultural catalog](../../src/overmap/overmap.cpp#L6444) use the
-[agricultural pass](settlement-generation.md#agricultural-districts) instead of the independent
+Specials named in the [agricultural catalog](../../src/overmap/overmap.cpp#L7363) use the
+[agricultural pass](settlement-generation.md#agricultural-tracts) instead of the independent
 roll. Neither agricultural `land_use` nor a rural frontage flag adds a special to that catalog.
 
 Set this on the special, not its terrain. It does not replace a connection declaration,

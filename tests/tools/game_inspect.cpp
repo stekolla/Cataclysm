@@ -344,12 +344,30 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             std::map<std::string, int> special_counts;
             std::vector<std::pair<overmap_special_id, site>> rural_sites;
             std::vector<std::tuple<int, int, std::string>> unique_tiles;
+            std::vector<std::string> land_cover;
+            std::vector<std::tuple<int, int, std::string, int, std::string>> agriculture;
+            if (req.street_layout) { land_cover.resize(OMAPY); }
             for (int y = 0; y < OMAPY; ++y) {
                 for (int x = 0; x < OMAPX; ++x) {
                     const tripoint_om_omt local(x, y, 0);
                     const auto abs = tripoint_abs_omt(base + point(x, y), 0);
                     const auto id = om.ter(local);
                     const auto placed = om.overmap_special_at(local);
+                    const auto& type = *id->get_type_id();
+                    if (req.street_layout) {
+                        land_cover[y] +=
+                            id->has_flag(oter_flags::wooded)                         ? 'f'
+                            : id->is_lake() || id->is_river() || id->is_lake_shore() ? '~'
+                            : type.id.str() == "field"
+                                ? '.'
+                                : ' ';
+                        if (type.land_use == oter_land_use::agricultural
+                            || type.id.str().starts_with("agricultural_track")) {
+                            agriculture.emplace_back(
+                                x, y, type.id.str(), id->get_rotation() * 90,
+                                placed ? placed->str() : "");
+                        }
+                    }
                     if (req.id != "-"
                         && !(by_special ? placed == special : terrain_matches(req.id, id))) {
                         continue;
@@ -404,6 +422,18 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                 }
                 out.end_object();
                 if (req.street_layout) {
+                    out.member("land_cover", land_cover);
+                    write_array(out, "agricultural_tiles", [&] {
+                        for (const auto& [x, y, id, rotation, special] : agriculture) {
+                            out.start_array();
+                            out.write(x);
+                            out.write(y);
+                            out.write(id);
+                            out.write(rotation);
+                            out.write(special);
+                            out.end_array();
+                        }
+                    });
                     write_array(out, "street_layout", [&] {
                         for (const auto& snapshot : reports->layouts.at(area)) {
                             out.start_object();

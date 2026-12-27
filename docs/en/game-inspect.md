@@ -290,6 +290,13 @@ and reserved `pads` as `[x, y]` positions. Provisional land is not final frontag
 promise that a property will be placed there. The observation does not save or regenerate
 the world.
 
+The same capture adds final `land_cover` rows (`f` for woods, `~` for water, `.` for open
+field, space otherwise) and sparse `agricultural_tiles` records
+`[x, y, terrain_type, clockwise_rotation, special_id]`. The special ID is empty on
+procedural parcels and private tracks. These records include other agricultural terrain,
+so filter by terrain type to measure cultivated acreage. Unlike public roads, private
+tracks do not appear in `road_links`.
+
 Each generated neighborhood reports its profile ID, overmap-local settlement center, and
 final surface assignment spans `[y, first_x, last_x]` with inclusive endpoints. `target_area`
 is the budget before placement; the sum of span widths is the final assigned area. `attempts`

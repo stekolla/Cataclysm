@@ -13,6 +13,7 @@
 #include "mapgen/mapgen_functions.h"
 #include "mapgen/mapgendata.h"
 #include "options.h"
+#include "overmap/agriculture.h"
 #include "overmap/city_footprint.h"
 #include "overmap/city_layout_observer.h"
 #include "overmap/overmap.h"
@@ -53,6 +54,55 @@ namespace {
 using overmap_generation::position;
 
 constexpr auto world_seed = 71432U;
+
+TEST_CASE("agricultural parcels fit contiguous land and acreage", "[unit][overmap][agriculture]") {
+    const auto rectangle = [](point_om_omt origin, int width, int length) {
+        std::vector<point_om_omt> tiles;
+        for (int y = 0; y < length; ++y) {
+            for (int x = 0; x < width; ++x) { tiles.push_back(origin + point{x, y}); }
+        }
+        return tiles;
+    };
+    const auto area = [](const agriculture::parcel& parcel) {
+        const auto size = parcel.p_max - parcel.p_min;
+        return size.x() * size.y();
+    };
+    const auto access = rectangle({0, -1}, 10, 1);
+    auto open = rectangle({0, 0}, 10, 12);
+    const auto large = agriculture::choose_parcel(open, access, 100, true, world_seed);
+    REQUIRE(large);
+    CHECK(area(*large) > 16);
+    CHECK(area(*large) <= 100);
+    const auto small = agriculture::choose_parcel(open, access, 6, true, world_seed);
+    REQUIRE(small);
+    CHECK(area(*small) == 6);
+
+    std::ranges::reverse(open);
+    const auto repeated = agriculture::choose_parcel(open, access, 100, true, world_seed);
+    REQUIRE(repeated);
+    CHECK(repeated->p_min == large->p_min);
+    CHECK(repeated->p_max == large->p_max);
+
+    SECTION("adjoining rectangles favor a broad shared edge") {
+        const auto neighbor = rectangle({-1, 0}, 1, 8);
+        const auto adjoining = agriculture::choose_parcel(open, neighbor, 24, true, world_seed);
+        REQUIRE(adjoining);
+        CHECK(adjoining->p_min.x() == 0);
+        CHECK(adjoining->p_max.y() - adjoining->p_min.y() >= 6);
+    }
+
+    SECTION("a protected strip and a narrow frontage constrain expansion") {
+        auto pocket = rectangle({0, 0}, 2, 4);
+        const auto disconnected = rectangle({0, 5}, 10, 12);
+        pocket.insert(pocket.end(), disconnected.begin(), disconnected.end());
+        const auto parcel = agriculture::choose_parcel(pocket, access, 100, true, world_seed);
+        REQUIRE(parcel);
+        CHECK(parcel->p_min == point_om_omt{0, 0});
+        CHECK(parcel->p_max == point_om_omt{2, 4});
+        std::erase(pocket, point_om_omt{1, 2});
+        CHECK_FALSE(agriculture::choose_parcel(pocket, access, 100, true, world_seed));
+    }
+}
 
 TEST_CASE(
     "rural road geometry carries widths and paint through rotations", "[unit][mapgen][roads]") {
