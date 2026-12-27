@@ -70,7 +70,10 @@ public:
 
     planner(settings config, settlements towns, terrain surface, terrain coarse_surface = {});
     ~planner();
+    auto settlements_in(area bounds) -> std::vector<settlement>;
     auto routes_in(area bounds, planning_work* work = nullptr) -> std::vector<const route*>;
+    // Estimated OMT paths for site scoring, not routes to construct.
+    auto backbone_routes_in(area bounds) -> std::vector<const route*>;
 
 private:
     class implementation;

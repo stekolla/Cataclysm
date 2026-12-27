@@ -91,7 +91,7 @@ clearance=npctalk_var_hub01_security_clearance
    ./browser state compare "$out/before.json" "$out/after.json" --ignore turn
    ```
 
-4. Use ordinary **Save and Quit** (`./browser press Shift+S` with default bindings), accepting
+4. Use ordinary **Save and Quit** (`./browser press S` with default bindings), accepting
    any confirmation. At the title, run `./browser reload` and load the same world and survivor
    through the title menu. Do not use a scenario command to load a save.
 

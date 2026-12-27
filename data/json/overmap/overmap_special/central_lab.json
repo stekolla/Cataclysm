@@ -493,7 +493,6 @@
     "city_distance": [ 10, -1 ],
     "city_sizes": [ 0, -1 ],
     "occurrences": [ 1, 1 ],
-    "absolute_spawn_loc": { "x": 0, "y": -1 },
-    "flags": [ "LAB", "GLOBALLY_UNIQUE" ]
+    "flags": [ "LAB", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   }
 ]

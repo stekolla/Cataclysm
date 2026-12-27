@@ -2,6 +2,7 @@
   {
     "type": "overmap_special",
     "id": "aircraft_carrier",
+    "unique_search_radius": 4,
     "overmaps": [
       { "point": [ -1, -1, 0 ], "overmap": "lake_surface" },
       { "point": [ -1, 0, 0 ], "overmap": "lake_surface" },

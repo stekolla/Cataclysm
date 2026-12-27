@@ -13,7 +13,8 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
    The previews do not generate forest trails, buildings, specials, or roads.
 2. The planner chooses destination routes and reserves both sides of each crossing before
    globally unique site placement. Required sites have priority over paving outside the
-   reservations and can retry on fallback terrain; optional sites keep their occurrence rolls.
+   reservations and can retry on authorized fallback terrain. Optional sites use a world-level
+   availability roll separate from the seeded geographic search.
    The [overmap generator](../../src/overmap/overmap.cpp) builds the local route segments and
    connects surface site approaches to the backbone before district allocation.
 3. The ordinary settlement pass reserves properties in provisional districts, subdivides
@@ -29,14 +30,46 @@ To add a catalog building, see [overmap placement](place-a-location-on-the-overm
 
 Each migrated special or interchangeable group gets one occurrence allowance. Settlement
 placements spend it first; independent variants use what remains. Independent distance checks
-use local and already previewed neighboring settlements. A minimum-distance-only constraint
-does not require a settlement to exist.
+use the planned shapes of local and neighboring settlements. The minimum applies to the closest
+footprint even if that settlement is the wrong size; a maximum and any required city size must
+be satisfied by a qualifying settlement. A minimum-distance-only constraint does not require
+a settlement to exist.
+
+Independent properties check clearance between occupied surface tiles, not between their
+bounding rectangles or connection points. The minimum is two empty OMTs for compatible
+properties, six for unrelated properties, and ten when an unrelated property has at least
+sixteen developed surface OMTs. Agricultural parcels and access tracks prevent conflicting
+occupation without extending the developed footprint. Unique-site reservations also carry
+their surface clearance into adjacent overmaps, including across corners. Shared edge and
+corner panels arbitrate rotated property opportunities before local placement. Both sides
+use seeded priority, planned settlements and roads, natural terrain, and unique reservations;
+neither side depends on the other overmap's completed interior. Ordinary sites prefer
+built access and rank a bounded sample before previewing their geometry. A rural road offer
+reserves the same property footprint that will be placed if the road is accepted.
 
 The `settlement_sites` preview uses detached natural terrain, not loaded overmaps or the live
 unique-site ledger. Compatible single and batched unique-site requests share plans; custom
 batches are isolated. Plans are not saved, and each new overmap applies only its own placements
 or fragments. This is a generation cutoff, not an
 [inspector street-layout observation](game-inspect.md#diagnose-settlement-layout).
+
+`REQUIRED_UNIQUE` marks an enabled globally unique destination that must have a reservation.
+It does not authorize replacing incompatible terrain; only `unique_fallback_terrain` does
+that, and only after the normal search fails. The required quest cluster uses the starting
+3×3 region. A failed search allows one alternative set of uncommitted reservations before
+expanding to 5×5. The Refugee Center tries the starting overmap first. Quest-linked sites
+estimate access using the planned backbone, and required road destinations are checked
+against the constructed network. The shortlist prefers sites outside the reserved road
+approaches at overmap seams. Seam candidates remain eligible if the interior shortlist
+does not yield a valid placement.
+
+`ON_DEMAND_UNIQUE` keeps a site out of the regional plan. A mission may place one of these
+sites within its authored range and outside the frozen border strips, but cannot relocate
+an existing unique. Mission terrain
+lookup checks the registered or reserved property itself, including elevation and visibility.
+The save ledger contains committed site IDs and coordinates per dimension, not candidate
+reservations.
+This placement system is for new worlds; existing worlds are not migrated.
 
 ## Regional destinations and crossings
 

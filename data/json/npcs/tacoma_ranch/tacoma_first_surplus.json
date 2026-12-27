@@ -18,7 +18,7 @@
     "locations": [ "field" ],
     "city_distance": [ 3, -1 ],
     "occurrences": [ 0, 1 ],
-    "flags": [ "CLASSIC", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "GLOBALLY_UNIQUE", "ON_DEMAND_UNIQUE" ]
   },
   {
     "type": "npc",

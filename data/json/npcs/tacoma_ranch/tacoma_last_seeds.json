@@ -18,7 +18,7 @@
     "city_distance": [ 5, -1 ],
     "city_sizes": [ 0, 12 ],
     "occurrences": [ 0, 1 ],
-    "flags": [ "CLASSIC", "FARM", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "FARM", "GLOBALLY_UNIQUE", "ON_DEMAND_UNIQUE" ]
   },
   {
     "type": "GENERIC",

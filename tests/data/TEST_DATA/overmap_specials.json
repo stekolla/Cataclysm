@@ -106,7 +106,7 @@
     "occurrences": [ 1, 1 ],
     "unique_fallback_terrain": "test_seeded_fallback_ground",
     "absolute_spawn_loc": { "x": 0, "y": 0 },
-    "flags": [ "GLOBALLY_UNIQUE" ]
+    "flags": [ "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -120,7 +120,7 @@
     "locations": [ "land" ],
     "occurrences": [ 1, 1 ],
     "rotate": false,
-    "unique_search_radius": 1,
+    "unique_search_radius": 0,
     "flags": [ "GLOBALLY_UNIQUE" ]
   },
   {
@@ -164,7 +164,7 @@
     ],
     "locations": [ "land" ],
     "occurrences": [ 0, 1 ],
-    "flags": [ "GLOBALLY_UNIQUE" ]
+    "flags": [ "GLOBALLY_UNIQUE", "ON_DEMAND_UNIQUE" ]
   },
   {
     "type": "overmap_special",

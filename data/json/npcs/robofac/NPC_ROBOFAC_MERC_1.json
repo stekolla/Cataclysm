@@ -255,7 +255,7 @@
         "follow_only",
         { "npc_add_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" }
       ],
-      "assign_mission_target": { "om_terrain": "radio_tower_1", "om_special": "hub_01", "reveal_radius": 1, "random": true, "search_range": 10 },
+      "assign_mission_target": { "om_terrain": "radio_tower_1", "reveal_radius": 1, "random": true, "search_range": 10 },
       "update_mapgen": [
         { "place_monster": [ { "monster": "mon_leech_radio", "x": 12, "y": 10, "target": true } ] },
         { "place_nested": [ { "chunks": [ "robofac_radio_leech" ], "x": 0, "y": 0 } ] }

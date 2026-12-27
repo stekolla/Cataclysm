@@ -6,6 +6,7 @@
 #include "overmap_connection.h"
 #include "overmap_generation_plan.h"
 #include "overmap_location.h"
+#include "overmap_special.h"
 #include "rural_road_routes.h"
 #include "simple_pathfinding.h"
 #include "utils/scoped_rng.h"
@@ -1268,9 +1269,19 @@ void overmap::connect_unique_road_access(unsigned int seed) {
     const auto road_id = overmap_connection_id("local_road");
     const auto& road = *road_id;
     const auto area_seed = overmap_generation::sample(seed, {loc.x(), loc.y()});
+    std::optional<road_network::components> physical;
+    std::set<int> regional;
     std::erase_if(pending_unique_connections, [&](const auto& access) {
         const auto& [id, endpoint, direction, town] = access;
         if (id != road_id || endpoint.z() != 0) { return false; }
+        const auto required = std::ranges::any_of(om_direction::all, [&](auto dir) {
+            const auto special = overmap_special_at(endpoint + om_direction::displace(dir));
+            return special && (*special)->has_flag("REQUIRED_UNIQUE");
+        });
+        if (required && !physical) {
+            physical = road_network::label_components(*this);
+            regional = road_network::destination_components(*this, *physical);
+        }
         const auto rng = scoped_rng(
             overmap_generation::sample(area_seed, {endpoint.x(), endpoint.y()}));
         const auto cache = overmap_connection::scoped_subtype_cache();
@@ -1283,6 +1294,12 @@ void overmap::connect_unique_road_access(unsigned int seed) {
         }
         for (const auto& town : cities) {
             if (road.has(ter({town.pos, 0}))) { contacts.push_back(town.pos); }
+        }
+        if (required) {
+            std::erase_if(contacts, [&](auto contact) {
+                const auto found = physical->find({contact, 0});
+                return found == physical->end() || !regional.contains(found->second);
+            });
         }
         std::ranges::sort(contacts, {}, [&](auto p) {
             return std::tuple{manhattan_dist(p, endpoint.xy()), p};

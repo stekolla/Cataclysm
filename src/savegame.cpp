@@ -1472,7 +1472,11 @@ void game::unserialize_master(std::istream& fin) {
             } else if (name == "seed") {
                 jsin.read(seed);
             } else if (name == "placed_unique_specials") {
-                get_overmapbuffer(current_dimension_id_).deserialize_placed_unique_specials(jsin);
+                jsin.start_object();
+                while (!jsin.end_object()) {
+                    const auto dimension = dimension_id(jsin.get_member_name());
+                    get_overmapbuffer(dimension).deserialize_placed_unique_specials(jsin);
+                }
             } else if (name == "weather") {
                 JsonObject w = jsin.get_object();
                 w.read("lightning", get_weather().lightning_active);
@@ -1503,7 +1507,12 @@ void game::serialize_master(std::ostream& fout) {
         mission::serialize_all(json);
 
         json.member("placed_unique_specials");
-        get_overmapbuffer(current_dimension_id_).serialize_placed_unique_specials(json);
+        json.start_object();
+        for_each_overmapbuffer([&](const dimension_id& dimension, const overmapbuffer& buffer) {
+            json.member(dimension.str());
+            buffer.serialize_placed_unique_specials(json);
+        });
+        json.end_object();
 
         json.member("factions", *faction_manager_ptr);
         json.member("seed", get_seed());

@@ -624,8 +624,7 @@ private:
     // Cached resolved overmap terrain id for out-of-bounds tiles
     oter_id bounds_oter_id_;
 
-    // Set of globally unique overmap specials that have already been placed
-    std::unordered_set<overmap_special_id> placed_unique_specials;
+    std::map<overmap_special_id, tripoint_abs_omt> placed_unique_specials;
 
     /**
      * Get a list of notes in the (loaded) overmaps.
@@ -666,11 +665,14 @@ public:
     /**
      * Adds the given globally unique overmap special to the list of placed specials.
      */
-    void add_unique_special(const overmap_special_id& id);
+    auto add_unique_special(const overmap_special_id& id, tripoint_abs_omt origin) -> bool;
     /**
      * Returns true if the given globally unique overmap special has already been placed.
      */
     auto contains_unique_special(const overmap_special_id& id) const -> bool;
+    auto find_unique_special(
+        const overmap_special_id& id, const tripoint_abs_omt& origin, const omt_find_params& params)
+        -> std::vector<tripoint_abs_omt>;
     /**
      * Writes the placed unique specials as a JSON value.
      */

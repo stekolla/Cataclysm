@@ -196,31 +196,6 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
         return !required_terminal
             || required_terminal(omb, pos + params.offset.value_or(tripoint_rel_omt{}));
     };
-    if (params.overmap_special && params.overmap_special->is_valid()) {
-        const auto& special = params.overmap_special->obj();
-        if (special.use_absolute_spawn_loc() && special.has_flag("GLOBALLY_UNIQUE")) {
-            const auto location = special.absolute_spawn_loc();
-            const auto* om = omb.get_existing(location);
-            if (!om && params.create_if_necessary && !params.must_see) { om = &omb.get(location); }
-            if (om) {
-                const auto z = params.z.value_or(origin_pos.z());
-                const auto corner = project_to<coords::omt>(location);
-                for (auto y = 0; y < OMAPY; ++y) {
-                    for (auto x = 0; x < OMAPX; ++x) {
-                        const auto tile = tripoint_om_omt(x, y, z);
-                        if (is_ot_match(params.overmap_terrain, om->ter(tile),
-                                        params.overmap_terrain_match_type)
-                            && (!params.must_see || om->seen(tile))
-                            && (!params.cant_see || !om->seen(tile))) {
-                            auto candidate = tripoint_abs_omt(corner + point(x, y), z);
-                            if (usable(candidate)) { return candidate; }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     tripoint_abs_omt target_pos = overmap::invalid_tripoint;
 
     auto make_find_params = [&](bool existing_only) {
@@ -242,6 +217,27 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
         }
         return find_params;
     };
+
+    if (params.overmap_special && params.overmap_special->is_valid()
+        && params.overmap_special->obj().has_flag("GLOBALLY_UNIQUE")) {
+        const auto& id = *params.overmap_special;
+        const auto search = make_find_params(params.must_see);
+        auto targets = omb.find_unique_special(id, origin_pos, search);
+        if (targets.empty() && params.create_if_necessary && !params.must_see && !required_terminal
+            && id->has_flag("ON_DEMAND_UNIQUE")
+            && omb.place_special(id, origin_pos, params.min_distance, params.search_range)) {
+            targets = omb.find_unique_special(id, origin_pos, search);
+        }
+        std::erase_if(targets, [&](const auto& target) { return !usable(target); });
+        if (!targets.empty()) { return params.random ? random_entry(targets) : targets.front(); }
+        if (required_terminal) {
+            add_msg(m_bad, _("No working mission terminal could be found."));
+        } else {
+            debugmsg("Unable to find mission terrain %s in unique site %s within %d tiles.",
+                     params.overmap_terrain, id.str(), params.search_range);
+        }
+        return std::nullopt;
+    }
 
     omt_find_params find_params = make_find_params(true);
 

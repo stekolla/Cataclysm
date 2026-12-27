@@ -1064,13 +1064,10 @@ auto overmapbuffer::check_overmap_special_type(
     return om_loc.om->check_overmap_special_type(id, om_loc.local);
 }
 
-void overmapbuffer::add_unique_special(const overmap_special_id& id) {
-    bool inserted;
-    {
-        const auto lock = std::scoped_lock(unique_specials_mutex);
-        inserted = placed_unique_specials.emplace(id).second;
-    }
-    if (!inserted) { debugmsg("Unique overmap special placed more than once: %s", id.str()); }
+auto overmapbuffer::add_unique_special(const overmap_special_id& id, tripoint_abs_omt origin)
+    -> bool {
+    const auto lock = std::scoped_lock(unique_specials_mutex);
+    return placed_unique_specials.emplace(id, origin).second;
 }
 
 auto overmapbuffer::contains_unique_special(const overmap_special_id& id) const -> bool {
@@ -1080,14 +1077,84 @@ auto overmapbuffer::contains_unique_special(const overmap_special_id& id) const 
 
 void overmapbuffer::serialize_placed_unique_specials(JsonOut& json) const {
     const auto lock = std::scoped_lock(unique_specials_mutex);
-    json.write_as_array(placed_unique_specials);
+    json.start_array();
+    for (const auto& [id, origin] : placed_unique_specials) {
+        json.start_object();
+        json.member("id", id);
+        json.member("origin", origin);
+        json.end_object();
+    }
+    json.end_array();
 }
 
 void overmapbuffer::deserialize_placed_unique_specials(JsonIn& jsin) {
     const auto lock = std::scoped_lock(unique_specials_mutex);
     placed_unique_specials.clear();
-    jsin.start_array();
-    while (!jsin.end_array()) { placed_unique_specials.emplace(jsin.get_string()); }
+    for (const JsonObject record : jsin.get_array()) {
+        const auto id = overmap_special_id(record.get_string("id"));
+        tripoint_abs_omt origin;
+        record.read("origin", origin, true);
+        if (!placed_unique_specials.emplace(id, origin).second) {
+            record.throw_error("Duplicate unique-site placement", "id");
+        }
+    }
+}
+
+auto overmapbuffer::find_unique_special(
+    const overmap_special_id& id, const tripoint_abs_omt& origin, const omt_find_params& params)
+    -> std::vector<tripoint_abs_omt> {
+    std::optional<point_abs_om> owner;
+    {
+        const auto lock = std::scoped_lock(unique_specials_mutex);
+        const auto found = placed_unique_specials.find(id);
+        if (found != placed_unique_specials.end()) {
+            owner = project_to<coords::om>(found->second.xy());
+        }
+    }
+    if (!owner && !params.existing_only && !id->has_flag("ON_DEMAND_UNIQUE")) {
+        owner = overmap::planned_unique_area(
+            dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()), id);
+    }
+    std::vector<tripoint_abs_omt> result;
+    if (!owner) { return result; }
+    const auto layers = params.search_layers.value_or(std::pair{origin.z(), origin.z()});
+    const int maximum = params.search_range.second ? params.search_range.second : OMAPX;
+    const auto matches = [&](const overmap& om) {
+        for (const auto& [tile, definition] : om.overmap_special_placements) {
+            if (definition != id || tile.z() < layers.first || tile.z() > layers.second) {
+                continue;
+            }
+            const auto abs = project_combine(om.pos(), tile);
+            const int distance = square_dist(abs.xy(), origin.xy());
+            if (distance < params.search_range.first || distance > maximum
+                || (params.seen && om.seen(tile) != *params.seen)
+                || (!params.types.empty()
+                    && std::ranges::none_of(params.types, [&](const auto& type) {
+                           return is_ot_match(type.first, om.ter(tile), type.second);
+                       }))) {
+                continue;
+            }
+            result.push_back(abs);
+        }
+    };
+    const int radius = id->has_flag("SPANS_OVERMAPS") ? 1 : 0;
+    for (int dy = -radius; dy <= radius; ++dy) {
+        for (int dx = -radius; dx <= radius; ++dx) {
+            const auto area = *owner + point{dx, dy};
+            const auto corner = project_to<coords::omt>(area);
+            const int dx_to_map = std::max(
+                {0, corner.x() - origin.x(), origin.x() - corner.x() - OMAPX + 1});
+            const int dy_to_map = std::max(
+                {0, corner.y() - origin.y(), origin.y() - corner.y() - OMAPY + 1});
+            if (std::max(dx_to_map, dy_to_map) > maximum) { continue; }
+            const auto* om = params.existing_only ? get_existing(area) : &get(area);
+            if (om) { matches(*om); }
+        }
+    }
+    std::ranges::sort(result, {}, [&](const auto& position) {
+        return std::pair{square_dist(position.xy(), origin.xy()), position};
+    });
+    return result;
 }
 
 auto overmapbuffer::is_findable_location(
@@ -1820,27 +1887,15 @@ auto overmapbuffer::place_special(
     const overmap_special& special = *special_id;
     const auto city_size = get_option<int>("CITY_SIZE");
     const auto world_seed = g->get_seed();
-    // Procedural uniques belong to the seed's plan. A script can find the reserved site
-    // in its requested range, including by generating an overmap that has not been visited.
-    const auto has_procedural_site =
-        special.use_absolute_spawn_loc() || special.get_constraints().occurrences.min > 0
-        || !special.unique_fallback_terrain().is_null();
     if (special.has_flag("GLOBALLY_UNIQUE")) {
         auto find = omt_find_params{};
         find.search_range = {min_radius, max_radius};
         find.search_layers = omt_find_all_layers;
-        find.om_special = special_id;
-        find.max_results = 1;
-        find.force_sync = true;
-        if (special.can_spawn(city_size) && has_procedural_site) {
-            return !find_all(center, find).empty();
+        if (!find_unique_special(special_id, center, find).empty()) { return true; }
+        if (!special.has_flag("ON_DEMAND_UNIQUE") || !special.can_spawn(city_size)
+            || contains_unique_special(special_id)) {
+            return false;
         }
-
-        // A repeated request can resolve a reservation from a saved overmap before looking
-        // for new terrain. The master save's ledger also prevents relocating a unique.
-        find.existing_only = true;
-        if (!find_all(center, find).empty()) { return true; }
-        if (contains_unique_special(special_id)) { return false; }
 
         const auto longest_side = special.longest_side();
         const auto max = std::max(1, max_radius - longest_side);

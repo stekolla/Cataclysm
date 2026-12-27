@@ -423,6 +423,7 @@
   {
     "type": "overmap_special",
     "id": "Cabin_Lapin",
+    "unique_search_radius": 3,
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "cabin_lapin_north" },
       { "point": [ 0, 0, 1 ], "overmap": "cabin_roof_lapin_north" }
@@ -723,6 +724,7 @@
   {
     "type": "overmap_special",
     "id": "St_Johns_farm",
+    "unique_search_radius": 3,
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "farm_dairy_twd_1_north" },
       { "point": [ 1, 0, 0 ], "overmap": "farm_dairy_twd_2_north" },
@@ -1750,8 +1752,7 @@
     "city_sizes": [ 1, -1 ],
     "city_distance": [ 12, -1 ],
     "occurrences": [ 1, 1 ],
-    "absolute_spawn_loc": { "x": 0, "y": 1 },
-    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE" ]
+    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -1999,7 +2000,7 @@
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 1, 1 ],
     "absolute_spawn_loc": { "x": 0, "y": 0 },
-    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE", "ELECTRIC_GRID" ]
+    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE", "ELECTRIC_GRID", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -2031,8 +2032,7 @@
     "city_distance": [ 20, -1 ],
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 1, 1 ],
-    "absolute_spawn_loc": { "x": -1, "y": 0 },
-    "flags": [ "CLASSIC", "WILDERNESS", "GLOBALLY_UNIQUE", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "GLOBALLY_UNIQUE", "ELECTRIC_GRID", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -2206,8 +2206,7 @@
     "city_distance": [ 3, -1 ],
     "rotate": false,
     "occurrences": [ 1, 1 ],
-    "absolute_spawn_loc": { "x": -1, "y": 0 },
-    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE" ]
+    "flags": [ "UNIQUE", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -3197,8 +3196,7 @@
     "city_sizes": [ 1, 16 ],
     "occurrences": [ 1, 1 ],
     "rotate": false,
-    "absolute_spawn_loc": { "x": 0, "y": 1 },
-    "flags": [ "ELECTRIC_GRID", "UNIQUE", "GLOBALLY_UNIQUE" ]
+    "flags": [ "ELECTRIC_GRID", "UNIQUE", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -4804,6 +4802,7 @@
   {
     "type": "overmap_special",
     "id": "Isherwood Farms",
+    "unique_search_radius": 3,
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "special_field" },
       { "point": [ 1, 0, 0 ], "overmap": "special_forest" },
@@ -6430,11 +6429,12 @@
     "city_distance": [ 5, 10 ],
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 50, 100 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
     "id": "Occupied Scrap Yard",
+    "unique_search_radius": 3,
     "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "smallscrapyard_ocu_north" } ],
     "connections": [ { "point": [ -1, 0, 0 ], "connection": "local_road", "from": [ 0, 0, 0 ] } ],
     "locations": [ "field" ],
@@ -6472,7 +6472,7 @@
     "city_distance": [ 5, 60 ],
     "city_sizes": [ 4, -1 ],
     "occurrences": [ 50, 100 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",

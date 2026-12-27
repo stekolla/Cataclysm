@@ -291,6 +291,44 @@ public:
         regional_range = range(hub_density);
     }
 
+    auto settlements_in(area bounds) -> std::vector<settlement> {
+        const auto lock = std::scoped_lock(mutex);
+        return towns(bounds);
+    }
+
+    auto backbone_routes_in(area bounds) -> std::vector<const route*> {
+        const auto lock = std::scoped_lock(mutex);
+        if (local_range <= 0) { return {}; }
+        const auto [cached, inserted] = backbone_areas.try_emplace(
+            std::pair{bounds.min, bounds.max});
+        if (inserted) {
+            const auto search = travel_window{bounds, coarse_step};
+            for (const auto& pair : backbone_in(search, nullptr, backbone_scope::coarse_trip)) {
+                const auto [it, fresh] =
+                    coarse_backbone.try_emplace(pair, route{pair.a, pair.b, pair.kind, false, {}});
+                auto& line = it->second;
+                if (fresh) {
+                    point at = pair.a;
+                    line.path.push_back(at);
+                    const auto append = [&](point to) {
+                        while (at.x != to.x) {
+                            at.x += at.x < to.x ? 1 : -1;
+                            line.path.push_back(at);
+                        }
+                        while (at.y != to.y) {
+                            at.y += at.y < to.y ? 1 : -1;
+                            line.path.push_back(at);
+                        }
+                    };
+                    for (auto p : coarse_corridor(pair, nullptr)) { append(p); }
+                    append(pair.b);
+                }
+                if (intersects(line, bounds)) { cached->second.push_back(&line); }
+            }
+        }
+        return cached->second;
+    }
+
     auto routes_in(area bounds, planning_work* work) -> std::vector<const route*> {
         const auto started =
             work ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
@@ -351,9 +389,11 @@ private:
     std::map<endpoints, bool> preferred_edges;
     std::map<std::pair<point, road_class>, std::optional<point>> fallback_neighbors;
     std::map<endpoints, std::vector<point>> coarse_corridors;
+    std::map<endpoints, route> coarse_backbone;
     std::map<endpoints, std::optional<route>> corridors;
     std::map<endpoints, bool> shortcut_decisions;
     std::map<std::pair<point, point>, std::vector<const route*>> route_areas;
+    std::map<std::pair<point, point>, std::vector<const route*>> backbone_areas;
     std::unordered_map<point, int> coarse_ground;
 
     auto range(road_class kind) const -> int {
@@ -714,8 +754,16 @@ planner::planner(settings config, settlements towns, terrain surface, terrain co
 
 planner::~planner() = default;
 
+auto planner::settlements_in(area bounds) -> std::vector<settlement> {
+    return state->settlements_in(bounds);
+}
+
 auto planner::routes_in(area bounds, planning_work* work) -> std::vector<const route*> {
     return state->routes_in(bounds, work);
+}
+
+auto planner::backbone_routes_in(area bounds) -> std::vector<const route*> {
+    return state->backbone_routes_in(bounds);
 }
 
 } // namespace regional_roads

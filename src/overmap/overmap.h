@@ -63,6 +63,10 @@ namespace road_network {
 struct rural_road_plan;
 }
 
+namespace site_placement {
+class surface_clearance;
+}
+
 namespace pf {
 template <typename Point> struct directed_path;
 } // namespace pf
@@ -533,14 +537,22 @@ public:
     void serialize_view(std::ostream& fout) const;
 
 private:
-    enum class generation_stage { complete, settlement_sites };
+    struct unique_site_query {
+        overmap_special_id id;
+        std::optional<point_abs_om> area;
+    };
+    enum class generation_stage { complete, settlement_sites, unique_sites };
+    auto default_specials(int city_size) const -> overmap_special_batch;
     void generate(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        generation_stage stage = generation_stage::complete);
+        generation_stage stage = generation_stage::complete, unique_site_query* query = nullptr);
+    static auto planned_unique_area(
+        const dimension_id& dimension, const overmap_generation::inputs& inputs,
+        const overmap_special_id& id) -> std::optional<point_abs_om>;
     void place_planned_uniques(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        unsigned int dimension_seed, std::vector<city>& neighboring_previews,
-        regional_roads::planner* destination_roads);
+        unsigned int dimension_seed, regional_roads::planner* destination_roads,
+        site_placement::surface_clearance& clearance, unique_site_query* query);
     std::unordered_set<tripoint_om_omt> unique_site_tiles;
     struct pending_unique_connection {
         overmap_connection_id connection;
@@ -686,7 +698,8 @@ private:
     void place_specials(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
         const std::unordered_set<tripoint_om_omt>& approaches, unsigned int seed,
-        citygen::occurrence_allowances& allowances, std::span<const city> neighboring_previews);
+        citygen::occurrence_allowances& allowances, std::span<const city> planned_cities,
+        std::span<const city> neighboring_previews, site_placement::surface_clearance& clearance);
 
     /**
      * Iterate over given points, placing specials if possible.

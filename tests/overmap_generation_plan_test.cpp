@@ -23,6 +23,8 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "overmap/regional_roads.h"
 #include "overmap/rural_road_routes.h"
+#include "overmap/site_border.h"
+#include "overmap/site_clearance.h"
 #include "overmap/unique_site_batch.h"
 #include "rng.h"
 #include "start_location.h"
@@ -417,6 +419,18 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     REQUIRE(info.save());
     world_generator->set_active_world(&info);
 
+    const auto reload_buffer = [&] {
+        // The game saves the unique ledger in the master file, not each overmap file.
+        std::ostringstream saved;
+        JsonOut writer(saved);
+        get_overmapbuffer(dim).serialize_placed_unique_specials(writer);
+        unload_overmapbuffer_dimension(dim);
+        world_generator->set_active_world(&info);
+        std::istringstream input(saved.str());
+        JsonIn reader(input);
+        get_overmapbuffer(dim).deserialize_placed_unique_specials(reader);
+    };
+
     const auto special = overmap_special_id("test_seeded_overmap_site");
     REQUIRE(special.is_valid());
     const auto nonfixed = overmap_special_id("test_seeded_nonfixed_site");
@@ -468,8 +482,7 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
         if (reload && index == order.front()) {
             om->save(dim);
             REQUIRE(get_active_world()->overmap_exists(dim.str(), pos));
-            unload_overmapbuffer_dimension(dim);
-            world_generator->set_active_world(&info);
+            reload_buffer();
             const auto& reloaded = get_overmapbuffer(dim).get(pos);
             const auto loaded = snapshot(reloaded, special);
             CHECK(loaded.special_tiles == results[index].special_tiles);
@@ -585,10 +598,7 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
         if (reload && !results[index].script_only_tiles.empty()) { om.save(dim); }
     }
     REQUIRE(results[0].script_only_tiles.size() + results[1].script_only_tiles.size() == 2);
-    if (reload) {
-        unload_overmapbuffer_dimension(dim);
-        world_generator->set_active_world(&info);
-    }
+    if (reload) { reload_buffer(); }
     auto& reopened = get_overmapbuffer(dim);
     CHECK(reopened.place_special(script_only, site, 0, script_radius));
     for (auto index = 0; index < 2; ++index) {
@@ -1071,6 +1081,86 @@ TEST_CASE("development_footprint_gap_uses_global_tiles_and_wings", "[unit][overm
     REQUIRE(wing);
     const auto overlap = citygen::development_footprint(city{*wing, 0}, area);
     CHECK(extended.within_gap(overlap, 0));
+    CHECK(extended.distance_to(*wing) == 0);
+}
+
+TEST_CASE("site_clearance_uses_exact_surface_tiles", "[unit][overmap]") {
+    using relation = site_placement::relationship;
+    auto clearance = site_placement::surface_clearance();
+    const std::array footprint{point_om_omt(10, 10), point_om_omt(10, 24), point_om_omt(24, 24)};
+    clearance.claim(footprint, relation::farm);
+
+    CHECK(clearance.blocks(point_om_omt(12, 12), relation::farm, false));
+    CHECK_FALSE(clearance.blocks(point_om_omt(13, 13), relation::farm, false));
+    CHECK(clearance.blocks(point_om_omt(16, 16), relation::independent, false));
+    CHECK_FALSE(clearance.blocks(point_om_omt(17, 17), relation::independent, false));
+    CHECK(clearance.blocks(point_om_omt(17, 17), relation::independent, true));
+
+    const std::array neighbor{point_om_omt(-5, -2)};
+    clearance.claim(neighbor, relation::independent, true);
+    CHECK(clearance.blocks(point_om_omt(5, 8), relation::farm, false));
+    CHECK_FALSE(clearance.blocks(point_om_omt(6, 8), relation::farm, false));
+}
+
+TEST_CASE(
+    "border_sites_arbitrate_opposing_corners_independently_of_input_order", "[unit][overmap]") {
+    using namespace site_placement;
+    const auto northwest = point_abs_om{-1, -1};
+    const auto southeast = point_abs_om{};
+    const point_om_omt nw_tile{OMAPX - 2, OMAPY - 2};
+    const point_om_omt se_tile{1, 1};
+    REQUIRE(panel_at(northwest, nw_tile) == panel_at(southeast, se_tile));
+    REQUIRE(panel_at(northwest, nw_tile)->kind == panel_kind::corner);
+    const auto proposal =
+        [](point_abs_om area, point_om_omt tile, relationship kind, unsigned priority) {
+            return border_candidate{
+                {},
+                project_combine(area, tripoint_om_omt(tile, 0)),
+                om_direction::type::north,
+                {project_combine(area, tile)},
+                kind,
+                false,
+                priority};
+        };
+    const auto first = proposal(northwest, nw_tile, relationship::farm, 1);
+    const auto opposing = proposal(southeast, se_tile, relationship::independent, 2);
+    const auto compatible = proposal(southeast, se_tile, relationship::farm, 3);
+    auto forward = arbitrate_border({first, opposing, compatible});
+    const auto reverse = arbitrate_border({compatible, opposing, first});
+    REQUIRE(forward.size() == 2);
+    REQUIRE(reverse.size() == 2);
+    CHECK(forward[0].origin == first.origin);
+    CHECK(forward[1].kind == relationship::farm);
+    CHECK(reverse[0].origin == forward[0].origin);
+    CHECK(reverse[1].kind == forward[1].kind);
+}
+
+TEST_CASE("unique_site_ledger_keeps_committed_coordinates", "[unit][overmap]") {
+    auto ledger = overmapbuffer();
+    const auto id = overmap_special_id("test_recorded_unique");
+    const auto origin = tripoint_abs_omt{-107, 193, -1};
+    REQUIRE(ledger.add_unique_special(id, origin));
+    CHECK_FALSE(ledger.add_unique_special(id, origin + point_east));
+    std::ostringstream saved;
+    JsonOut writer(saved);
+    ledger.serialize_placed_unique_specials(writer);
+
+    std::istringstream input(saved.str());
+    JsonIn reader(input);
+    auto loaded = overmapbuffer();
+    loaded.deserialize_placed_unique_specials(reader);
+    CHECK(loaded.contains_unique_special(id));
+    std::ostringstream serialized_again;
+    JsonOut second_writer(serialized_again);
+    loaded.serialize_placed_unique_specials(second_writer);
+    CHECK(serialized_again.str() == saved.str());
+    std::istringstream record(saved.str());
+    JsonIn record_reader(record);
+    const JsonObject entry = record_reader.get_array().get_object(0);
+    CHECK(entry.get_string("id") == id.str());
+    tripoint_abs_omt saved_origin;
+    REQUIRE(entry.read("origin", saved_origin));
+    CHECK(saved_origin == origin);
 }
 
 // Production road mapgen resolves settlement context through the target world's overmap buffer.

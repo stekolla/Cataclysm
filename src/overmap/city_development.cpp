@@ -19,6 +19,7 @@
 #include <bit>
 #include <cstdint>
 #include <cstdlib>
+#include <limits>
 #include <numeric>
 #include <tuple>
 #include <unordered_map>
@@ -216,6 +217,17 @@ citygen::development_footprint::development_footprint(const city& town, point_ab
 auto citygen::development_footprint::contains(point_om_omt p) const -> bool {
     return bounds_.contains(p)
         && std::ranges::any_of(rectangles_, [&](const auto& rect) { return rect.contains(p); });
+}
+
+auto citygen::development_footprint::distance_to(point_om_omt p) const -> int {
+    int distance = std::numeric_limits<int>::max();
+    for (const auto& rect : rectangles_) {
+        if (rect.p_min.x() >= rect.p_max.x() || rect.p_min.y() >= rect.p_max.y()) { continue; }
+        const int dx = std::max({rect.p_min.x() - p.x(), p.x() - rect.p_max.x() + 1, 0});
+        const int dy = std::max({rect.p_min.y() - p.y(), p.y() - rect.p_max.y() + 1, 0});
+        distance = std::min(distance, std::max(dx, dy));
+    }
+    return distance;
 }
 
 auto citygen::development_footprint::within_gap(const development_footprint& other, int gap) const
