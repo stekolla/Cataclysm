@@ -213,8 +213,10 @@ Use the `design` subcommands from the repository root. Results are JSON (or
 python3 scripts/data_query.py design functions
 python3 scripts/data_query.py design resolve grocery --difficulty low
 python3 scripts/data_query.py design activities
+python3 scripts/data_query.py design roles
 python3 scripts/data_query.py design difficulties
 python3 scripts/data_query.py design assets --kind furniture --activity repair --role work_surface
+python3 scripts/data_query.py design assets --placement variant --search fridge
 python3 scripts/data_query.py design assets --kind item_group --activity retail --tier common
 python3 scripts/data_query.py design stock f_workbench --activity repair --tier useful
 python3 scripts/data_query.py design monsters --context industrial --difficulty moderate
@@ -225,19 +227,33 @@ python3 scripts/data_query.py design validate
 Use `--search` with a native name or ID substring when looking for a particular asset. Add
 `--include-unclassified` to see unannotated candidates after verified results; those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
+Ordinary furniture discovery returns `normal` placements. Specify `--placement variant`,
+`--placement restricted`, or `--placement internal` to inspect other placements. The flag
+is repeatable and applies only to furniture. An internal asset can be inspected but cannot
+match an activity.
 Group results include reachable group and member declarations, retaining the original
 weights and conditions. Declarations include `copy-from` ancestry and native directives;
 they are not a simulation of the native loader or its random selections.
 
-Edit the `location_function`, `location_activity`, and `location_difficulty` declarations in
+Edit the `location_function`, `location_activity`, `location_role`, and `location_difficulty` declarations in
 [location_design.json](../../data/json/location_design.json). Add a new function when
 no existing function describes the site. Compose it from existing activities; only add an
 activity if an existing one cannot express the requirement. Use the regional population
 context and, for settlement sites, reference the existing catalog role. The function is not a
 placement entry. Do not specify layouts here or duplicate settlement placement rules.
 
-Asset annotations live in `//design` on native definitions. `activities` names supported
-activities; `roles` names what terrain and furniture provide. Item groups declare
+Asset annotations live in `//design` on native definitions. A furniture annotation has
+`roles`, `activities`, and `placement`. Use `normal` for an intact ordinary choice,
+`variant` for a deliberate alternate state, `restricted` for specialized or exceptional
+placements, and `internal` for implementation details. Use an empty activity list for
+generic furniture and explicit activities for specialized furniture. In an activity-only
+query, generic furniture must provide a required or `suitable_roles` role for that activity;
+when a role is specified, the requested role is the filter instead. `suitable_roles`
+adds discovery matches without making that equipment mandatory in construction plans.
+
+Furniture state variants must list only the capabilities they retain. An unusable variant
+can have no roles. Internal furniture has only the `internal` role and no activities.
+Unclassified furniture does not match an activity or role. Item groups declare
 `storage_roles` and a `reward_tier`; items may declare `reward_tier` where appropriate.
 Monster groups declare `purpose`, `contexts`, and `minimum_difficulty`. A child can replace
 an inherited annotation as a whole. These annotations do not change native asset mechanics.

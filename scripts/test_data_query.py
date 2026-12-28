@@ -82,10 +82,13 @@ class DataQueryTests(unittest.TestCase):
 
     def test_design_stock_preserves_native_inheritance_and_nested_conditions(self):
         self.write("design.json", [
+            {"type": "location_role", "id": "surface", "purpose": "Support packing work."},
             {"type": "location_activity", "id": "packing",
              "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+            {"type": "location_activity", "id": "sorting",
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
             {"type": "furniture", "abstract": "packing_surface", "flags": ["PLACE_ITEM"],
-             "//design": {"activities": ["packing"], "roles": ["surface"]}},
+             "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
             {"type": "furniture", "id": "f_station", "copy-from": "packing_surface"},
             {"type": "item_group", "id": "stock", "subtype": "collection",
              "//design": {"activities": ["packing"], "storage_roles": ["surface"], "reward_tier": "useful"},
@@ -100,10 +103,59 @@ class DataQueryTests(unittest.TestCase):
                           ("unclassified_stock", "unclassified")])
         self.assertEqual(rows[0]["declarations"][0]["definition"]["entries"][0]["prob"], 20)
         self.assertEqual([(entry["id"], entry["declarations"][0]["source"]["index"])
-                          for entry in rows[0]["contents"]], [("nested_stock", 4), ("box", 5)])
+                          for entry in rows[0]["contents"]], [("nested_stock", 6), ("box", 7)])
+        rows, _ = self.query("design", "stock", "f_station", "--activity", "sorting")
+        self.assertEqual(rows, [])
         rows, _ = self.query("design", "assets", "--kind", "item", "--search", "cardboard",
                              "--include-unclassified")
         self.assertEqual([(row["id"], row["status"]) for row in rows], [("box", "unclassified")])
+
+    def test_design_furniture_discovery_respects_activity_and_placement(self):
+        requirement = {"surface": {"minimum": 1, "working_access": 1}}
+        self.write("design.json", [
+            {"type": "location_role", "id": role, "purpose": role}
+            for role in ("surface", "seat", "internal")
+        ] + [
+            {"type": "location_activity", "id": "packing", "requirements": requirement, "suitable_roles": ["seat"]},
+            {"type": "location_activity", "id": "sorting", "requirements": requirement},
+            {"type": "furniture", "id": "f_seat",
+             "//design": {"roles": ["seat"], "activities": [], "placement": "normal"}},
+            {"type": "furniture", "id": "f_upended", "copy-from": "f_seat",
+             "//design": {"roles": [], "activities": [], "placement": "variant"}},
+            {"type": "furniture", "id": "f_specialized",
+             "//design": {"roles": ["surface"], "activities": ["sorting"], "placement": "normal"}},
+            {"type": "furniture", "id": "f_fake",
+             "//design": {"roles": ["internal"], "activities": [], "placement": "internal"}},
+            {"type": "furniture", "id": "f_missing"},
+        ])
+        for filters, expected in (
+            (("--activity", "packing"), ["f_seat"]),
+            (("--activity", "packing", "--role", "seat"), ["f_seat"]),
+            (("--placement", "variant"), ["f_upended"]),
+            (("--placement", "internal", "--role", "internal"), ["f_fake"]),
+            (("--placement", "internal", "--activity", "packing", "--role", "internal"), []),
+        ):
+            with self.subTest(filters=filters):
+                rows, _ = self.query("design", "assets", "--kind", "furniture", *filters)
+                self.assertEqual([row["id"] for row in rows], expected)
+        rows, _ = self.query("design", "validate", code=1)
+        self.assertEqual([row["id"] for row in rows], ["f_missing"])
+
+    def test_design_validation_rejects_unknown_role_references(self):
+        self.write("design.json", [
+            {"type": "location_role", "id": "surface", "purpose": "Support packing work."},
+            {"type": "location_activity", "id": "packing",
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+            {"type": "location_activity", "id": "invalid",
+             "requirements": {"typo": {"minimum": 1, "working_access": 1}}},
+            {"type": "furniture", "id": "f_table",
+             "//design": {"roles": ["typo"], "activities": [], "placement": "normal"}},
+            {"type": "item_group", "id": "stock",
+             "//design": {"activities": ["packing"], "storage_roles": ["typo"], "reward_tier": "useful"}},
+        ])
+        rows, _ = self.query("design", "validate", code=1)
+        self.assertEqual({row["id"] for row in rows}, {"invalid", "f_table", "stock"})
+        self.assertTrue(all("location_role 'typo'" in row["message"] for row in rows))
 
     def test_get_preserves_raw_data_and_reports_duplicates(self):
         rows, stderr = self.query("get", "--type", "trait", "--id", "alpha", "--id", "alias")

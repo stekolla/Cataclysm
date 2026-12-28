@@ -15,6 +15,7 @@
   {
     "type": "furniture",
     "id": "f_tacoma_grain_sacks",
+    "//design": { "roles": [ "bulk_material" ], "activities": [  ], "placement": "restricted" },
     "copy-from": "f_rack_wood",
     "looks_like": "f_rack_wood",
     "name": "mixed grain sacks",

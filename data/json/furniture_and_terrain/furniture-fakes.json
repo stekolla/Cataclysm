@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_fake_bench_hands",
+    "//design": { "roles": [ "internal" ], "activities": [  ], "placement": "internal" },
     "name": "fake workbench hands",
     "description": "This fake workbench holds the stats for working on a wielded item.",
     "symbol": "#",
@@ -12,8 +13,9 @@
   },
   {
     "type": "furniture",
-    "//": "This furniture object also gets used as a fake workbench whenever a player crafts on the ground anywhere else.",
     "id": "f_ground_crafting_spot",
+    "//design": { "roles": [ "internal" ], "activities": [  ], "placement": "internal" },
+    "//": "This furniture object also gets used as a fake workbench whenever a player crafts on the ground anywhere else.",
     "name": "ground crafting spot",
     "looks_like": "tr_firewood_source",
     "description": "A cleared spot on the ground for crafting.  Slower than using a workbench or holding a project in your hands, but readily available.",
@@ -30,6 +32,7 @@
   {
     "type": "furniture",
     "id": "f_no_item",
+    "//design": { "roles": [ "internal" ], "activities": [  ], "placement": "internal" },
     "//": "This is used in a hack to clear furniture with the keg iexamine of all items except the stored liquid before usage.",
     "name": "seeing this is a bug",
     "description": "Seeing this is a bug.  If seen, please report and destroy.",

@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_cellphone_booster",
+    "//design": { "roles": [ "communications" ], "activities": [ "communications" ], "placement": "normal" },
     "name": "cell phone signal booster",
     "description": "A cell phone signal booster, it may be useful for parts now.  If you can get power running to it, tinkering with it would let you practice your Electronics skill.",
     "symbol": ":",
@@ -38,6 +39,7 @@
   {
     "type": "furniture",
     "id": "f_small_satelitte_dish",
+    "//design": { "roles": [ "communications" ], "activities": [ "communications" ], "placement": "normal" },
     "name": "satellite dish",
     "description": "A small satellite dish for home entertainment.  If you can get power running to it, tinkering with it would let you practice your Electronics skill.",
     "symbol": "(",
@@ -59,6 +61,7 @@
   {
     "type": "furniture",
     "id": "f_chimney",
+    "//design": { "roles": [ "ventilation" ], "activities": [ "ventilation" ], "placement": "normal" },
     "name": "chimney crown",
     "description": "The top of a chimney, it looks sooty.",
     "symbol": "#",
@@ -81,6 +84,7 @@
   {
     "type": "furniture",
     "id": "f_TV_antenna",
+    "//design": { "roles": [ "communications" ], "activities": [ "communications" ], "placement": "normal" },
     "name": "TV antenna",
     "description": "The television antenna improved reception for televisions.",
     "symbol": "#",
@@ -106,6 +110,7 @@
   {
     "type": "furniture",
     "id": "f_vent_pipe",
+    "//design": { "roles": [ "ventilation" ], "activities": [ "ventilation" ], "placement": "normal" },
     "name": "vent pipe",
     "description": "The plumbing vent pipe removes gas and odors from the building.",
     "symbol": "|",
@@ -127,6 +132,7 @@
   {
     "type": "furniture",
     "id": "f_roof_turbine_vent",
+    "//design": { "roles": [ "ventilation" ], "activities": [ "ventilation" ], "placement": "normal" },
     "name": "roof turbine vent",
     "description": "The turbine uses wind power to suck hot and humid air out of the attic.",
     "symbol": "&",

@@ -2,7 +2,8 @@
 
 from collections import defaultdict
 
-TYPES = ("location_function", "location_activity", "location_difficulty")
+TYPES = ("location_function", "location_activity", "location_difficulty", "location_role")
+PLACEMENTS = ("normal", "variant", "restricted", "internal")
 ASSETS = ("terrain", "furniture", "item", "item_group", "monstergroup")
 ITEM_TYPES = frozenset(
     "AMMO ARMOR BATTERY BIONIC BOOK COMESTIBLE ENGINE GENERIC GUN GUNMOD MAGAZINE "
@@ -68,6 +69,18 @@ class DesignIndex:
             for rule in requirements.values()
         ):
             raise ValueError(f"Invalid requirements for location activity {ident!r}.")
+        suitable = data.get("suitable_roles", [])
+        if not distinct_names(suitable):
+            raise ValueError(f"Invalid suitable roles for location activity {ident!r}.")
+        for role in (*requirements, *suitable):
+            self.role(role)
+        return row
+
+    def role(self, ident):
+        row = self.require("location_role", ident)
+        purpose = row["definition"].get("purpose")
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError(f"Missing purpose for location role {ident!r}.")
         return row
 
     def difficulty(self, ident):
@@ -114,12 +127,35 @@ class DesignIndex:
             raise ValueError(f"Expected an object for {META} on {kind} {ident!r}.")
         return meta
 
+    def suitable(self, kind, ident, *, activity=None, role=None, placements=()):
+        meta = self.metadata(kind, ident)
+        if not meta:
+            return False
+        roles = meta.get("roles", meta.get("storage_roles", ()))
+        if role and role not in roles:
+            return False
+        if kind == "furniture":
+            placement = meta.get("placement")
+            if placement not in PLACEMENTS or (placements and placement not in placements):
+                return False
+            if placement == "internal" and (activity or not placements):
+                return False
+        if not activity or activity in meta.get("activities", ()):
+            return True
+        if kind != "furniture" or meta.get("activities") != []:
+            return False
+        if role:
+            return True
+        definition = self.activity(activity)["definition"]
+        return bool(set(roles).intersection(definition["requirements"])
+                    or set(roles).intersection(definition.get("suitable_roles", ())))
+
     def compatible(self, furniture, group, activities):
-        surface = self.metadata("furniture", furniture)
         stock = self.metadata("item_group", group)
-        return bool(
-            set(activities) & set(surface.get("activities", ())) & set(stock.get("activities", ()))
-            and set(surface.get("roles", ())) & set(stock.get("storage_roles", ()))
+        return any(
+            self.suitable("furniture", furniture, activity=activity, role=role)
+            for activity in set(activities).intersection(stock.get("activities", ()))
+            for role in stock.get("storage_roles", ())
         )
 
     def matches_name(self, kind, ident, search):
@@ -189,12 +225,13 @@ class DesignIndex:
                 errors.append({"kind": kind, "id": ident, "message": str(error),
                                "sources": [row["source"] for row in self.records[kind][ident]]})
 
-        for kind, validate in zip(TYPES, (self.resolve, self.activity, self.difficulty), strict=True):
+        for kind, validate in zip(TYPES, (self.resolve, self.activity, self.difficulty, self.role), strict=True):
             for ident in sorted(self.public[kind]):
                 check(kind, ident, validate)
         for kind in ASSETS:
             for ident, rows in sorted(self.records[kind].items()):
-                if any(META in row["definition"] for row in rows):
+                if (kind == "furniture" and ident in self.public[kind]
+                        or any(META in row["definition"] for row in rows)):
                     check(kind, ident, lambda name: self.validate_metadata(kind, name))
         return errors
 
@@ -210,13 +247,27 @@ class DesignIndex:
             self.difficulty(data.get("minimum_difficulty"))
             return
         activities = data.get("activities")
-        if not activities or not distinct_names(activities):
-            raise ValueError("Expected nonempty activities.")
+        if not distinct_names(activities) or (kind != "furniture" and not activities):
+            raise ValueError("Expected activities (nonempty except for generic furniture).")
         for activity in activities:
             self.activity(activity)
         field = "storage_roles" if kind == "item_group" else "roles" if kind in ("terrain", "furniture") else None
-        if field and (not data.get(field) or not distinct_names(data[field])):
-            raise ValueError(f"Expected nonempty {field}.")
+        if field:
+            empty_variant = kind == "furniture" and data.get("placement") == "variant"
+            if not distinct_names(data.get(field)) or (not data[field] and not empty_variant):
+                raise ValueError(f"Expected {field} (nonempty except for nonfunctional variants).")
+            for role in data[field]:
+                self.role(role)
+        if kind == "furniture":
+            placement = data.get("placement")
+            if placement not in PLACEMENTS:
+                raise ValueError("Expected a known furniture placement classification.")
+            if ("internal" in data["roles"]) != (placement == "internal") or (
+                placement == "internal" and (data["roles"] != ["internal"] or activities)
+            ):
+                raise ValueError("Internal furniture must have only the internal role and no activities.")
+            if activities and not data["roles"]:
+                raise ValueError("Furniture without a functional role cannot support activities.")
         if (kind == "item_group" or "reward_tier" in data) and data.get("reward_tier") not in TIERS:
             raise ValueError("Expected a known reward tier.")
 

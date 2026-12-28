@@ -359,10 +359,8 @@ class Construction:
                     for kind, ident in (("terrain", tile.terrain), ("furniture", tile.furniture)):
                         if ident is None:
                             continue
-                        meta = index.metadata(kind, ident)
-                        if activity in meta.get("activities", ()):
-                            roles.update(meta.get("roles", ()))
-                    for role in roles & needed.keys():
+                        roles.update(role for role in needed if index.suitable(kind, ident, activity=activity, role=role))
+                    for role in roles:
                         minimum_access = needed[role]["working_access"]
                         if sum(p in self.approach_cells[space] for p in nearby(point)) < minimum_access:
                             continue

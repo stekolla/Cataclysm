@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "t_dimensional_portal",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "name": "dimensional portal",
     "description": "A shimmering aperture in space, held open by an arcane-industrial framework. Unlinked.",
     "symbol": "O",
@@ -39,6 +40,7 @@
   {
     "type": "furniture",
     "id": "t_dimensional_portal_linked",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "looks_like": "t_dimensional_portal",
     "name": "dimensional portal (active)",
     "description": "A shimmering aperture in space, held open by an arcane-industrial framework. Examining it will transport you to the linked dimension.",
@@ -54,6 +56,7 @@
   {
     "type": "furniture",
     "id": "t_dimensional_portal_closed",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "looks_like": "t_dimensional_portal",
     "name": "dimensional portal (closed)",
     "description": "The arcane-industrial framework of a dimensional portal, its aperture now sealed. The dimensional connection it once maintained has collapsed.",
@@ -79,6 +82,7 @@
   {
     "type": "furniture",
     "id": "f_power_portal",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "looks_like": "t_dimensional_portal",
     "name": "power portal",
     "description": "A large arcane-industrial apparatus that can form a persistent electrical bridge to a paired node, even across dimensional boundaries. Unlinked.",
@@ -117,6 +121,7 @@
   {
     "type": "furniture",
     "id": "f_power_portal_linked",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "looks_like": "t_dimensional_portal",
     "name": "power portal (active)",
     "description": "A large arcane-industrial apparatus forming a persistent electrical bridge to a paired node. The hum of power flowing through the dimensional membrane is faintly audible.",
@@ -132,6 +137,7 @@
   {
     "type": "furniture",
     "id": "f_power_portal_paused",
+    "//design": { "roles": [ "portal" ], "activities": [  ], "placement": "restricted" },
     "looks_like": "t_dimensional_portal",
     "name": "power portal (paused)",
     "description": "A large arcane-industrial apparatus configured to form an electrical bridge, but currently inactive due to insufficient power or a manual pause.",

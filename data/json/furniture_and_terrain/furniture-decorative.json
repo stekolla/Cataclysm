@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bigmirror",
+    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
     "name": "standing mirror",
     "symbol": "{",
     "description": "Lookin' good - is that blood?  Examine it to practice the Speech skill and give yourself a pep talk.",
@@ -27,6 +28,7 @@
   {
     "type": "furniture",
     "id": "f_bigmirror_b",
+    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "variant" },
     "name": "broken standing mirror",
     "description": "You could look at yourself, if the mirror wasn't covered in cracks and fractures.",
     "symbol": "{",
@@ -45,8 +47,9 @@
     }
   },
   {
-    "id": "f_bitts",
     "type": "furniture",
+    "id": "f_bitts",
+    "//design": { "roles": [ "mooring_equipment" ], "activities": [  ], "placement": "normal" },
     "name": "bitts",
     "description": "Paired vertical iron posts mounted on a wharf, pier or quay.  They are used to secure mooring lines, ropes, hawsers, or cables.",
     "symbol": "B",
@@ -65,8 +68,9 @@
     "flags": [ "TRANSPARENT", "MOUNTABLE", "SHORT" ]
   },
   {
-    "id": "f_cleat",
     "type": "furniture",
+    "id": "f_cleat",
+    "//design": { "roles": [ "mooring_equipment" ], "activities": [  ], "placement": "normal" },
     "name": "cleat",
     "description": "A small horn cleat with two “horns” extending parallel to the deck or the axis of the spar, and resembling a small anvil.  They are used to secure mooring lines, ropes, and similar.",
     "symbol": "B",
@@ -88,6 +92,7 @@
   {
     "type": "furniture",
     "id": "f_shackle",
+    "//design": { "roles": [ "restraint" ], "activities": [ "security" ], "placement": "restricted" },
     "name": "manacles",
     "description": "Chain serfs in your dungeon.  All you need now is an iron ball to chain to it.",
     "symbol": "8",
@@ -106,6 +111,7 @@
   {
     "type": "furniture",
     "id": "f_statue",
+    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
     "name": "statue",
     "description": "A carved statue made of stone.",
     "symbol": "S",
@@ -127,6 +133,7 @@
   {
     "type": "furniture",
     "id": "f_mannequin",
+    "//design": { "roles": [ "clothing_display", "display" ], "activities": [ "retail", "exhibition" ], "placement": "normal" },
     "name": "mannequin",
     "description": "Put clothes on it, talk to it.  Who's around to judge you?  Wait… did it just move?  Assuming it doesn't talk back, could be used to practice the Speech skill.",
     "symbol": "@",
@@ -149,6 +156,7 @@
   {
     "type": "furniture",
     "id": "f_birdbath",
+    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
     "name": "birdbath",
     "description": "A decorative cement birdbath and pedestal.",
     "symbol": "o",
@@ -170,6 +178,7 @@
   {
     "type": "furniture",
     "id": "f_rotary_clothesline",
+    "//design": { "roles": [ "clothesline" ], "activities": [ "laundry" ], "placement": "normal" },
     "name": "rotary clothes dryer line",
     "description": "An umbrella shaped clothes line mounted on a pole.",
     "symbol": "X",
@@ -191,6 +200,7 @@
   {
     "type": "furniture",
     "id": "f_winter_wreath",
+    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
     "name": "pine wreath",
     "description": "A decorative wreath for the winter holidays.",
     "symbol": "o",
@@ -202,6 +212,7 @@
   {
     "type": "furniture",
     "id": "f_decorative_tree",
+    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
     "name": "decorative tree",
     "description": "A decorative tree for the winter holidays.",
     "symbol": "+",
@@ -230,6 +241,11 @@
   {
     "type": "furniture",
     "id": "f_billybass",
+    "//design": {
+      "roles": [ "decoration", "entertainment_equipment" ],
+      "activities": [ "lounging", "recreation", "exhibition" ],
+      "placement": "normal"
+    },
     "name": "big mouth billy bass",
     "symbol": "B",
     "description": "A classic home decoration piece that projects an air of class and sophistication across the room, and for only 4 dollars a pound.  Examine it to activate its soothing melody.",

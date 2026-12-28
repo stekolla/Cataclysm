@@ -83,12 +83,14 @@ def designed_site(construction):
         {"type": "location_function", "id": "test_site", "purpose": "Test equipment servicing.",
          "required_activities": ["test_service"], "optional_activities": [],
          "placement_context": "industrial", "default_encounter_group": "GROUP_TEST"},
+        {"type": "location_role", "id": "surface", "purpose": "Support servicing equipment."},
+        {"type": "location_role", "id": "locker", "purpose": "Store equipment in a locker."},
         {"type": "location_activity", "id": "test_service", "purpose": "Test a work surface.",
          "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
         {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 2],
          "primary_reward_tier": "useful", "guaranteed_hostiles": False, "encounter_types": ["group", "exact"]},
         {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
-         "//design": {"activities": ["test_service"], "roles": ["surface"]}},
+         "//design": {"activities": [], "roles": ["surface"], "placement": "variant"}},
         {"type": "item_group", "id": "test_stock", "//design": {
             "activities": ["test_service"], "storage_roles": ["surface"], "reward_tier": "useful"}},
         {"type": "item_group", "id": "incompatible_stock", "//design": {

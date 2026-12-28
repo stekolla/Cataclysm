@@ -2,6 +2,7 @@
   {
     "id": "f_file_cabinet",
     "type": "furniture",
+    "//design": { "roles": [ "filing_cabinet" ], "activities": [  ], "placement": "normal" },
     "name": "filing cabinet",
     "description": "",
     "symbol": "}",

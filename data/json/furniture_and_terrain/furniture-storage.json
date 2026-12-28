@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bookcase",
-    "//design": { "activities": [ "storage", "office" ], "roles": [ "stock_storage" ] },
+    "//design": { "roles": [ "bookcase" ], "activities": [ "records", "reference_collection" ], "placement": "normal" },
     "name": "bookcase",
     "symbol": "{",
     "description": "Stores books.  Y'know, those things.  Who reads books anymore?",
@@ -29,6 +29,7 @@
   {
     "type": "furniture",
     "id": "f_entertainment_center",
+    "//design": { "roles": [ "media_storage" ], "activities": [ "lounging" ], "placement": "normal" },
     "name": "entertainment center",
     "symbol": "{",
     "description": "Stores audio visual equipment, books and collectibles.",
@@ -57,6 +58,7 @@
   {
     "type": "furniture",
     "id": "f_coffin_c",
+    "//design": { "roles": [ "burial_container" ], "activities": [ "burial" ], "placement": "normal" },
     "name": "coffin",
     "looks_like": "f_coffin_o",
     "description": "Holds the bodies of the countless killed in the Cataclysm.",
@@ -112,6 +114,7 @@
   {
     "type": "furniture",
     "id": "f_coffin_o",
+    "//design": { "roles": [ "burial_container" ], "activities": [ "burial" ], "placement": "variant" },
     "name": "open coffin",
     "description": "You can only hope you'll look good enough for one of these, when the time comes.",
     "symbol": "O",
@@ -146,7 +149,7 @@
   {
     "type": "furniture",
     "id": "f_crate_c",
-    "//design": { "activities": [ "storage" ], "roles": [ "stock_storage" ] },
+    "//design": { "roles": [ "crate", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "crate",
     "description": "What's inside?  Pry it open to find out!  Or just smash it, but you might break the contents.",
     "symbol": "X",
@@ -187,6 +190,7 @@
   {
     "type": "furniture",
     "id": "f_crate_o",
+    "//design": { "roles": [ "crate", "stock_storage" ], "activities": [  ], "placement": "variant" },
     "name": "open crate",
     "description": "What's inside?  Look in it!",
     "symbol": "O",
@@ -208,6 +212,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_box",
+    "//design": { "roles": [ "box", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "large cardboard box",
     "symbol": "X",
     "description": "A large cardboard box: this could be used to store things, or as a hiding place.",
@@ -243,6 +248,7 @@
   {
     "type": "furniture",
     "id": "f_dresser",
+    "//design": { "roles": [ "dresser", "personal_storage" ], "activities": [  ], "placement": "normal" },
     "name": "dresser",
     "symbol": "{",
     "description": "Dress yourself for the zombie prom, or other occasions.",
@@ -269,6 +275,7 @@
   {
     "type": "furniture",
     "id": "f_glass_cabinet",
+    "//design": { "roles": [ "cabinet", "display_case", "display", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "glass front cabinet",
     "symbol": "[",
     "looks_like": "f_display_rack",
@@ -307,6 +314,7 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_o",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "variant" },
     "name": "open gun safe",
     "description": "A large and heavy container with thick metal walls and a rotary combination lock, this is designed to securely store firearms, weapon mods, and ammunition.",
     "symbol": "O",
@@ -335,6 +343,7 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_c",
+    "//design": { "roles": [ "secure_storage" ], "activities": [ "security" ], "placement": "normal" },
     "name": "closed gun safe",
     "description": "A large and heavy container with thick metal walls and a rotary combination lock, this is designed to securely store firearms, weapon mods, and ammunition.",
     "symbol": "X",
@@ -363,6 +372,7 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_ml",
+    "//design": { "roles": [ "secure_storage" ], "activities": [ "security" ], "placement": "normal" },
     "name": "gun safe",
     "description": "Oooooohhhh.  Shiny.",
     "symbol": "X",
@@ -406,6 +416,7 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_mj",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "variant" },
     "name": "jammed gun safe",
     "looks_like": "f_gunsafe_ml",
     "description": "Does it have guns in it?  You won't find out.  It's jammed.",
@@ -434,6 +445,7 @@
   {
     "type": "furniture",
     "id": "f_gun_safe_el",
+    "//design": { "roles": [ "secure_storage" ], "activities": [ "security" ], "placement": "normal" },
     "name": "electronic gun safe",
     "looks_like": "f_gunsafe_ml",
     "description": "Can you hack it open to get the firearms?",
@@ -477,7 +489,7 @@
   {
     "type": "furniture",
     "id": "f_locker",
-    "//design": { "activities": [ "storage", "bathroom", "repair" ], "roles": [ "stock_storage" ] },
+    "//design": { "roles": [ "locker", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "locker",
     "symbol": "{",
     "description": "Usually used for storing equipment or items.",
@@ -505,6 +517,7 @@
   {
     "type": "furniture",
     "id": "f_mailbox",
+    "//design": { "roles": [ "mail_storage" ], "activities": [  ], "placement": "normal" },
     "name": "mailbox",
     "symbol": "P",
     "description": "A metal box attached to the top of a wooden post.  Mail delivery hasn't come for awhile.  Doesn't look like it's coming again anytime soon.",
@@ -531,6 +544,7 @@
   {
     "type": "furniture",
     "id": "f_clothing_rail",
+    "//design": { "roles": [ "clothing_display", "display" ], "activities": [ "retail", "exhibition" ], "placement": "normal" },
     "name": "clothing rail",
     "looks_like": "f_rack",
     "description": "A rail for hanging clothes on.",
@@ -565,7 +579,7 @@
   {
     "type": "furniture",
     "id": "f_rack",
-    "//design": { "activities": [ "retail", "storage", "repair", "medical" ], "roles": [ "display", "stock_storage" ] },
+    "//design": { "roles": [ "display_rack", "display", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "display rack",
     "description": "Display your items.",
     "symbol": "{",
@@ -600,6 +614,7 @@
   {
     "type": "furniture",
     "id": "f_rack_wood",
+    "//design": { "roles": [ "display_rack", "display", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "wooden rack",
     "symbol": "{",
     "description": "A simple wooden rack.  Display your items on it.",
@@ -623,6 +638,7 @@
   {
     "type": "furniture",
     "id": "f_rack_coat",
+    "//design": { "roles": [ "coat_storage" ], "activities": [  ], "placement": "normal" },
     "name": "coat rack",
     "description": "A hooked rack for hanging jackets and hats.",
     "symbol": "Y",
@@ -644,6 +660,7 @@
   {
     "type": "furniture",
     "id": "f_recycle_bin",
+    "//design": { "roles": [ "recycling_bin" ], "activities": [ "recycling" ], "placement": "normal" },
     "name": "recycle bin",
     "description": "Stores items for recycling.",
     "symbol": "{",
@@ -665,6 +682,7 @@
   {
     "type": "furniture",
     "id": "f_safe_c",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "variant" },
     "name": "safe",
     "looks_like": "f_gunsafe_ml",
     "description": "Holds items.  Securely.",
@@ -694,6 +712,7 @@
   {
     "type": "furniture",
     "id": "f_safe_l",
+    "//design": { "roles": [ "secure_storage" ], "activities": [ "security" ], "placement": "normal" },
     "name": "safe",
     "looks_like": "f_safe_c",
     "symbol": "X",
@@ -733,6 +752,7 @@
   {
     "type": "furniture",
     "id": "f_safe_o",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "variant" },
     "name": "open safe",
     "looks_like": "f_safe_c",
     "description": "Grab the firearms!",
@@ -761,6 +781,7 @@
   {
     "type": "furniture",
     "id": "f_trashcan",
+    "//design": { "roles": [ "waste_bin" ], "activities": [  ], "placement": "normal" },
     "name": "trash can",
     "symbol": "&",
     "description": "One man's trash is another man's dinner.  Examine it to take down, if you need an improvised bucket.",
@@ -782,6 +803,7 @@
   {
     "type": "furniture",
     "id": "f_wardrobe",
+    "//design": { "roles": [ "wardrobe", "personal_storage" ], "activities": [  ], "placement": "normal" },
     "name": "wardrobe",
     "looks_like": "f_dresser",
     "description": "A tall piece of furniture - basically a freestanding closet.",
@@ -818,6 +840,7 @@
   {
     "type": "furniture",
     "id": "f_filing_cabinet",
+    "//design": { "roles": [ "filing_cabinet" ], "activities": [  ], "placement": "normal" },
     "name": "filing cabinet",
     "looks_like": "f_rack",
     "description": "A set of drawers in a sturdy metal cabinet, used to hold files.  It can be locked to protect important information.  If you're lucky, there are often keys nearby.",
@@ -847,6 +870,7 @@
   {
     "type": "furniture",
     "id": "f_utility_shelf",
+    "//design": { "roles": [ "utility_shelf", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "utility shelf",
     "symbol": "{",
     "looks_like": "f_rack",
@@ -882,6 +906,7 @@
   {
     "type": "furniture",
     "id": "f_warehouse_shelf",
+    "//design": { "roles": [ "warehouse_shelf", "stock_storage" ], "activities": [  ], "placement": "normal" },
     "name": "warehouse shelf",
     "description": "A large, sturdy shelf made of metal for storing pallets and crates in warehouses.",
     "symbol": "{",
@@ -911,6 +936,11 @@
   {
     "type": "furniture",
     "id": "f_wood_keg",
+    "//design": {
+      "roles": [ "liquid_storage" ],
+      "activities": [ "brewing", "beverage_service", "fluid_processing" ],
+      "placement": "normal"
+    },
     "name": "wooden keg",
     "looks_like": "f_standing_tank",
     "description": "A keg made mostly of wood.  Holds liquids, preferably alcoholic.",
@@ -949,6 +979,7 @@
   {
     "type": "furniture",
     "id": "f_displaycase",
+    "//design": { "roles": [ "display_case", "display" ], "activities": [ "retail", "exhibition" ], "placement": "normal" },
     "name": "display case",
     "looks_like": "f_rack",
     "description": "Display your stuff fancily and securely.",
@@ -992,6 +1023,7 @@
   {
     "type": "furniture",
     "id": "f_displaycase_b",
+    "//design": { "roles": [ "display_case", "display" ], "activities": [ "retail", "exhibition" ], "placement": "variant" },
     "name": "broken display case",
     "looks_like": "f_rack",
     "description": "Display your stuff.  It'll get stolen.",
@@ -1041,6 +1073,7 @@
   {
     "type": "furniture",
     "id": "f_standing_tank",
+    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fluid_processing", "brewing" ], "placement": "normal" },
     "name": "standing tank",
     "description": "A large freestanding metal tank, useful for holding liquids.",
     "symbol": "O",
@@ -1083,6 +1116,7 @@
   {
     "type": "furniture",
     "id": "f_clay_storage",
+    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fluid_processing", "brewing" ], "placement": "normal" },
     "looks_like": "f_standing_tank",
     "name": "clay water pots",
     "description": "Four large water pots together in a corner, holding up to 150 liters of a single type of liquid.  It is quite fragile but can be constructed and removed without tools.",
@@ -1107,6 +1141,7 @@
   {
     "type": "furniture",
     "id": "f_dumpster",
+    "//design": { "roles": [ "dumpster" ], "activities": [ "waste_collection" ], "placement": "normal" },
     "name": "dumpster",
     "description": "Stores trash.  Doesn't get picked up anymore.  Note the smell.",
     "symbol": "{",
@@ -1131,6 +1166,7 @@
   {
     "type": "furniture",
     "id": "f_butter_churn",
+    "//design": { "roles": [ "food_processing_equipment" ], "activities": [ "kitchen" ], "placement": "normal" },
     "name": "butter churn",
     "description": "A pedal driven butter churn.",
     "symbol": "H",
@@ -1162,6 +1198,7 @@
   {
     "type": "furniture",
     "id": "f_atomic_butter_churn",
+    "//design": { "roles": [ "food_processing_equipment" ], "activities": [ "kitchen" ], "placement": "normal" },
     "name": "atomic butter churn on a stand",
     "description": "The Rivtech Atomic Butter Churn in deployed state.  It hums menacingly.  Ready to add raw milk and salt.  It will churn till the earth is a cinder.",
     "symbol": "H",
@@ -1190,6 +1227,7 @@
   {
     "type": "furniture",
     "id": "f_foot_locker",
+    "//design": { "roles": [ "locker", "personal_storage" ], "activities": [  ], "placement": "normal" },
     "name": "metal foot locker",
     "description": "A metal storage box, capable of holding any number of things.  The lid has a small lock.",
     "symbol": "O",
@@ -1219,6 +1257,7 @@
   {
     "type": "furniture",
     "id": "f_chest",
+    "//design": { "roles": [ "personal_storage" ], "activities": [  ], "placement": "normal" },
     "copy-from": "f_crate_o",
     "name": "wooden chest",
     "description": "A nice big wooden box with a hinged lid, to store all manner of things in.",

@@ -251,6 +251,7 @@
   {
     "type": "furniture",
     "id": "f_autoclave_full",
+    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "variant" },
     "name": "broken autoclave",
     "description": "This thing is basically an extremely high tech laundry machine or dishwasher.  It seems to not do anything useful anymore.",
     "symbol": "0",

@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_flower_marloss",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "marloss flower",
     "description": "This flower is like the other flowers taken by the mushrooms, but its bulb is colored a brilliant cyan color, and it emits an aroma both overwhelming and… delicious?",
     "symbol": "f",
@@ -15,6 +16,7 @@
   {
     "type": "furniture",
     "id": "f_flower_fungal",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "fungal flower",
     "description": "This flower has been overgrown by gray, sinewy tendrils of fungus, and the color has leached from its petals and stem.  It gently sways of its own volition.",
     "symbol": "f",
@@ -28,6 +30,7 @@
   {
     "type": "furniture",
     "id": "f_fungal_mass",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "fungal mass",
     "description": "Thick ropes of mycal matter have covered the ground here completely.  It's soft to the touch, but you sink into it, making moving across it difficult.",
     "symbol": "O",
@@ -47,6 +50,7 @@
   {
     "type": "furniture",
     "id": "f_fungal_clump",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "fungal clump",
     "description": "Alien mold and stems mingle tightly here, creating a sort of fungal bush.",
     "symbol": "#",
@@ -59,6 +63,7 @@
   {
     "type": "furniture",
     "id": "f_fungal_tangle",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "fungal tangle",
     "description": "Thick, ropy tendrils of fungus have risen from the ground and gathered into an impenetrable clump.",
     "looks_like": "mon_fungal_wall",

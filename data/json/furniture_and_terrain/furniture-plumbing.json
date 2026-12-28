@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bathtub",
+    "//design": { "roles": [ "bath" ], "activities": [ "bathing" ], "placement": "normal" },
     "name": "bathtub",
     "symbol": "~",
     "description": "You could lay in and take a soothing bath, if there were running water.  The plug is intact, so you could use it to store liquids.",
@@ -31,6 +32,7 @@
   {
     "type": "furniture",
     "id": "f_shower",
+    "//design": { "roles": [ "shower" ], "activities": [ "bathing" ], "placement": "normal" },
     "name": "shower",
     "symbol": "~",
     "description": "You would be able to clean yourself if water was running.  Soap, detergent, or bleach could help with a thorough wash.",
@@ -61,7 +63,7 @@
   {
     "type": "furniture",
     "id": "f_sink",
-    "//design": { "activities": [ "bathroom" ], "roles": [ "washbasin" ] },
+    "//design": { "roles": [ "washbasin" ], "activities": [ "bathroom", "medical" ], "placement": "normal" },
     "name": "sink",
     "symbol": "&",
     "description": "A basin with a faucet, set in a countertop. If you can get the plumbing working, it might work as a water source.",
@@ -90,7 +92,7 @@
   {
     "type": "furniture",
     "id": "f_toilet",
-    "//design": { "activities": [ "bathroom" ], "roles": [ "toilet" ] },
+    "//design": { "roles": [ "toilet" ], "activities": [ "bathroom" ], "placement": "normal" },
     "name": "toilet",
     "symbol": "&",
     "color": "white",
@@ -113,6 +115,7 @@
   {
     "type": "furniture",
     "id": "f_debug_pump",
+    "//design": { "roles": [ "internal" ], "activities": [  ], "placement": "internal" },
     "name": "debug beer pump",
     "symbol": "&",
     "color": "white",
@@ -136,6 +139,7 @@
   {
     "type": "furniture",
     "id": "f_water_heater",
+    "//design": { "roles": [ "water_heating" ], "activities": [ "heating" ], "placement": "normal" },
     "name": "water heater",
     "looks_like": "f_standing_tank",
     "description": "An insulated metal tank that holds water, kept to a temperature by a small gas flame.",
@@ -184,6 +188,7 @@
   {
     "type": "furniture",
     "id": "f_water_dispenser",
+    "//design": { "roles": [ "water_dispensing" ], "activities": [  ], "placement": "normal" },
     "copy-from": "f_water_heater",
     "name": "water dispenser",
     "looks_like": "t_water_dispenser",
@@ -267,6 +272,7 @@
   {
     "type": "furniture",
     "id": "f_water_purifier_off",
+    "//design": { "roles": [ "water_treatment" ], "activities": [ "fluid_processing" ], "placement": "variant" },
     "copy-from": "f_water_purifier_base",
     "looks_like": "f_water_purifier",
     "name": "water purifier (off)",
@@ -281,6 +287,7 @@
   {
     "type": "furniture",
     "id": "f_water_purifier",
+    "//design": { "roles": [ "water_treatment" ], "activities": [ "fluid_processing" ], "placement": "normal" },
     "copy-from": "f_water_purifier_base",
     "looks_like": "f_water_purifier",
     "name": "water purifier",
@@ -299,6 +306,7 @@
   {
     "type": "furniture",
     "id": "f_water_purifier_on",
+    "//design": { "roles": [ "water_treatment" ], "activities": [ "fluid_processing" ], "placement": "variant" },
     "copy-from": "f_water_purifier_base",
     "looks_like": "f_water_purifier",
     "name": "water purifier (on)",
@@ -366,6 +374,7 @@
   {
     "type": "furniture",
     "id": "f_electric_well_pump_off",
+    "//design": { "roles": [ "pumping" ], "activities": [ "pumping" ], "placement": "variant" },
     "copy-from": "f_electric_well_pump_base",
     "looks_like": "f_debug_pump",
     "name": "electric well pump (off)",
@@ -380,6 +389,7 @@
   {
     "type": "furniture",
     "id": "f_electric_well_pump",
+    "//design": { "roles": [ "pumping" ], "activities": [ "pumping" ], "placement": "normal" },
     "copy-from": "f_electric_well_pump_base",
     "looks_like": "f_debug_pump",
     "name": "electric well pump",
@@ -401,6 +411,7 @@
   {
     "type": "furniture",
     "id": "f_electric_well_pump_on",
+    "//design": { "roles": [ "pumping" ], "activities": [ "pumping" ], "placement": "variant" },
     "copy-from": "f_electric_well_pump_base",
     "looks_like": "f_debug_pump",
     "name": "electric well pump (on)",
@@ -430,6 +441,7 @@
   {
     "type": "furniture",
     "id": "f_rain_collector_plumbed",
+    "//design": { "roles": [ "water_collection" ], "activities": [ "water_collection" ], "placement": "normal" },
     "name": "rain collector (plumbed)",
     "description": "A plumbed rain collector that feeds a fluid grid when it is raining.",
     "symbol": "U",

@@ -36,16 +36,809 @@
     "guaranteed_hostiles": true
   },
   {
-    "type": "location_activity",
-    "id": "retail",
-    "purpose": "Display merchandise and complete sales.",
-    "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } }
+    "type": "location_role",
+    "id": "seat",
+    "purpose": "Support an individual sitting."
+  },
+  {
+    "type": "location_role",
+    "id": "bench",
+    "purpose": "Seat multiple people on a shared fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "lounge_seat",
+    "purpose": "Provide upholstered or relaxed seating for a sitting area."
+  },
+  {
+    "type": "location_role",
+    "id": "outdoor_seating",
+    "purpose": "Provide seating designed for outdoor or campsite use."
+  },
+  {
+    "type": "location_role",
+    "id": "bed",
+    "purpose": "Provide a usable sleeping place."
+  },
+  {
+    "type": "location_role",
+    "id": "bunk",
+    "purpose": "Stack sleeping places to conserve floor space."
+  },
+  {
+    "type": "location_role",
+    "id": "mattress",
+    "purpose": "Provide a cushioned sleeping surface without a complete bed assembly."
+  },
+  {
+    "type": "location_role",
+    "id": "bed_frame",
+    "purpose": "Support a mattress without itself providing a usable bed."
+  },
+  {
+    "type": "location_role",
+    "id": "table",
+    "purpose": "Provide a shared height-adjusted surface for dining or similar use."
+  },
+  {
+    "type": "location_role",
+    "id": "low_table",
+    "purpose": "Provide a low surface within reach of lounge seating."
+  },
+  {
+    "type": "location_role",
+    "id": "desk",
+    "purpose": "Provide a dedicated surface for seated writing or administrative work."
+  },
+  {
+    "type": "location_role",
+    "id": "counter",
+    "purpose": "Provide a fixed raised surface for preparation or transactions."
+  },
+  {
+    "type": "location_role",
+    "id": "service_counter",
+    "purpose": "Serve customers or receive visitors across a counter."
+  },
+  {
+    "type": "location_role",
+    "id": "work_surface",
+    "purpose": "Support practical work, handling supplies, or assembly."
+  },
+  {
+    "type": "location_role",
+    "id": "workbench",
+    "purpose": "Provide a dedicated bench for workshop tasks."
+  },
+  {
+    "type": "location_role",
+    "id": "partition",
+    "purpose": "Subdivide a room using a nonstructural divider."
+  },
+  {
+    "type": "location_role",
+    "id": "privacy_screen",
+    "purpose": "Conceal an occupant or activity from view."
+  },
+  {
+    "type": "location_role",
+    "id": "decoration",
+    "purpose": "Provide ornamental or commemorative visual interest."
+  },
+  {
+    "type": "location_role",
+    "id": "ornamental_plant",
+    "purpose": "Provide a plant primarily for indoor decoration."
+  },
+  {
+    "type": "location_role",
+    "id": "signage",
+    "purpose": "Carry a sign, warning, or flag."
+  },
+  {
+    "type": "location_role",
+    "id": "notice_board",
+    "purpose": "Post notices for public or group reference."
+  },
+  {
+    "type": "location_role",
+    "id": "bookcase",
+    "purpose": "Shelve books or bound reference material."
+  },
+  {
+    "type": "location_role",
+    "id": "cabinet",
+    "purpose": "Keep supplies in enclosed or compartmentalized shelving."
+  },
+  {
+    "type": "location_role",
+    "id": "dresser",
+    "purpose": "Store folded clothes and belongings in drawers."
+  },
+  {
+    "type": "location_role",
+    "id": "wardrobe",
+    "purpose": "Store clothing in a freestanding closet."
+  },
+  {
+    "type": "location_role",
+    "id": "personal_storage",
+    "purpose": "Keep personal effects, clothes, or individually assigned belongings."
+  },
+  {
+    "type": "location_role",
+    "id": "filing_cabinet",
+    "purpose": "Organize paper files and records for retrieval."
+  },
+  {
+    "type": "location_role",
+    "id": "locker",
+    "purpose": "Keep supplies or personal effects in a closable locker."
+  },
+  {
+    "type": "location_role",
+    "id": "display_rack",
+    "purpose": "Present merchandise or objects on open display shelving."
+  },
+  {
+    "type": "location_role",
+    "id": "clothing_display",
+    "purpose": "Hang or model garments for viewing."
+  },
+  {
+    "type": "location_role",
+    "id": "coat_storage",
+    "purpose": "Hang outerwear for ready retrieval."
+  },
+  {
+    "type": "location_role",
+    "id": "display_case",
+    "purpose": "Present objects or merchandise behind a transparent enclosure."
+  },
+  {
+    "type": "location_role",
+    "id": "utility_shelf",
+    "purpose": "Hold everyday supplies on durable general-use shelving."
+  },
+  {
+    "type": "location_role",
+    "id": "warehouse_shelf",
+    "purpose": "Support bulk inventory, crates, or palletized goods."
+  },
+  {
+    "type": "location_role",
+    "id": "crate",
+    "purpose": "Hold supplies in a rigid shipping or storage crate."
+  },
+  {
+    "type": "location_role",
+    "id": "box",
+    "purpose": "Hold items in a portable carton or similar box."
+  },
+  {
+    "type": "location_role",
+    "id": "refrigerator",
+    "purpose": "Keep ordinary contents chilled without freezing."
+  },
+  {
+    "type": "location_role",
+    "id": "freezer",
+    "purpose": "Store ordinary goods at freezing temperatures."
+  },
+  {
+    "type": "location_role",
+    "id": "refrigerated_display",
+    "purpose": "Keep merchandise visible while chilling or freezing it."
+  },
+  {
+    "type": "location_role",
+    "id": "sample_freezer",
+    "purpose": "Store laboratory samples in dedicated frozen storage."
+  },
+  {
+    "type": "location_role",
+    "id": "secure_storage",
+    "purpose": "Restrict access to stored property using a functioning secure enclosure."
+  },
+  {
+    "type": "location_role",
+    "id": "liquid_storage",
+    "purpose": "Hold a supply of liquid in a tank, keg, or similar vessel."
+  },
+  {
+    "type": "location_role",
+    "id": "mail_storage",
+    "purpose": "Receive and hold delivered mail."
+  },
+  {
+    "type": "location_role",
+    "id": "vending_machine",
+    "purpose": "Dispense merchandise directly to customers."
+  },
+  {
+    "type": "location_role",
+    "id": "stock_storage",
+    "purpose": "Hold general stock and supplies, not only a specialized kind of content."
+  },
+  {
+    "type": "location_role",
+    "id": "display",
+    "purpose": "Present stock or objects where visitors can see them."
+  },
+  {
+    "type": "location_role",
+    "id": "cold_storage",
+    "purpose": "Keep everyday perishables chilled or frozen."
+  },
+  {
+    "type": "location_role",
+    "id": "toilet",
+    "purpose": "Provide a fixture for sanitation and human waste."
+  },
+  {
+    "type": "location_role",
+    "id": "washbasin",
+    "purpose": "Provide a basin for handwashing or routine washing."
+  },
+  {
+    "type": "location_role",
+    "id": "bath",
+    "purpose": "Provide a tub in which an occupant can bathe."
+  },
+  {
+    "type": "location_role",
+    "id": "shower",
+    "purpose": "Provide a dedicated spray bathing fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "washing_machine",
+    "purpose": "Wash laundry mechanically."
+  },
+  {
+    "type": "location_role",
+    "id": "dryer",
+    "purpose": "Dry laundry mechanically."
+  },
+  {
+    "type": "location_role",
+    "id": "clothesline",
+    "purpose": "Hang wet laundry to air dry."
+  },
+  {
+    "type": "location_role",
+    "id": "cooking_appliance",
+    "purpose": "Apply heat to cook or prepare food."
+  },
+  {
+    "type": "location_role",
+    "id": "food_processing_equipment",
+    "purpose": "Prepare or mechanically process food ingredients."
+  },
+  {
+    "type": "location_role",
+    "id": "dishwasher",
+    "purpose": "Wash dishes and kitchen utensils mechanically."
+  },
+  {
+    "type": "location_role",
+    "id": "beverage_equipment",
+    "purpose": "Prepare or dispense drinks."
+  },
+  {
+    "type": "location_role",
+    "id": "food_preservation_equipment",
+    "purpose": "Dry, smoke, seal, or otherwise preserve food."
+  },
+  {
+    "type": "location_role",
+    "id": "butchering_equipment",
+    "purpose": "Support carcasses or provide a dedicated butchering station."
+  },
+  {
+    "type": "location_role",
+    "id": "fermentation_equipment",
+    "purpose": "Ferment or distill liquids and mixtures."
+  },
+  {
+    "type": "location_role",
+    "id": "waste_bin",
+    "purpose": "Collect small amounts of ordinary refuse."
+  },
+  {
+    "type": "location_role",
+    "id": "dumpster",
+    "purpose": "Collect bulk refuse for removal."
+  },
+  {
+    "type": "location_role",
+    "id": "recycling_bin",
+    "purpose": "Collect separated recyclable material."
+  },
+  {
+    "type": "location_role",
+    "id": "patient_bed",
+    "purpose": "Provide an ordinary bed usable for examination, care, or recovery."
+  },
+  {
+    "type": "location_role",
+    "id": "surgical_equipment",
+    "purpose": "Provide instruments or machinery for operative treatment."
+  },
+  {
+    "type": "location_role",
+    "id": "surgical_support",
+    "purpose": "Position and support a patient during surgery."
+  },
+  {
+    "type": "location_role",
+    "id": "medical_imaging",
+    "purpose": "Acquire diagnostic images of a patient."
+  },
+  {
+    "type": "location_role",
+    "id": "imaging_support",
+    "purpose": "Position a patient for diagnostic imaging."
+  },
+  {
+    "type": "location_role",
+    "id": "infusion_support",
+    "purpose": "Suspend or support equipment that delivers infusions."
+  },
+  {
+    "type": "location_role",
+    "id": "life_support",
+    "purpose": "Provide mechanical support for a patient's vital functions."
+  },
+  {
+    "type": "location_role",
+    "id": "anesthesia_equipment",
+    "purpose": "Deliver or monitor anesthesia during treatment."
+  },
+  {
+    "type": "location_role",
+    "id": "sterilization_equipment",
+    "purpose": "Sterilize instruments or other reusable equipment."
+  },
+  {
+    "type": "location_role",
+    "id": "lab_bench",
+    "purpose": "Provide a laboratory-specific work surface for equipment, samples, and reagents."
+  },
+  {
+    "type": "location_role",
+    "id": "fume_extraction",
+    "purpose": "Contain and extract fumes at the point of laboratory work."
+  },
+  {
+    "type": "location_role",
+    "id": "emergency_wash",
+    "purpose": "Rinse contaminants from a worker after accidental exposure."
+  },
+  {
+    "type": "location_role",
+    "id": "chemical_analysis",
+    "purpose": "Identify or measure the composition of chemical samples."
+  },
+  {
+    "type": "location_role",
+    "id": "microscopy",
+    "purpose": "Inspect samples at microscopic scale."
+  },
+  {
+    "type": "location_role",
+    "id": "sample_processing",
+    "purpose": "Mix, separate, or otherwise prepare samples for study."
+  },
+  {
+    "type": "location_role",
+    "id": "chemical_processing",
+    "purpose": "Prepare, transform, or separate substances in chemical work."
+  },
+  {
+    "type": "location_role",
+    "id": "genetic_equipment",
+    "purpose": "Study, prepare, or use genetic material in a dedicated installation."
+  },
+  {
+    "type": "location_role",
+    "id": "artifact_analysis",
+    "purpose": "Analyze anomalous artifacts."
+  },
+  {
+    "type": "location_role",
+    "id": "woodworking_machine",
+    "purpose": "Cut or shape wood using a dedicated machine."
+  },
+  {
+    "type": "location_role",
+    "id": "machine_tool",
+    "purpose": "Drill, turn, or machine stock to controlled shapes or dimensions."
+  },
+  {
+    "type": "location_role",
+    "id": "welding_equipment",
+    "purpose": "Join metal through welding."
+  },
+  {
+    "type": "location_role",
+    "id": "forging_equipment",
+    "purpose": "Heat, support, or shape metal during forging."
+  },
+  {
+    "type": "location_role",
+    "id": "kiln",
+    "purpose": "Carry out controlled firing of materials."
+  },
+  {
+    "type": "location_role",
+    "id": "furnace",
+    "purpose": "Heat materials to high temperatures for industrial processing."
+  },
+  {
+    "type": "location_role",
+    "id": "smelter",
+    "purpose": "Extract metal from ore."
+  },
+  {
+    "type": "location_role",
+    "id": "precision_cutting_equipment",
+    "purpose": "Cut stock accurately using dedicated equipment."
+  },
+  {
+    "type": "location_role",
+    "id": "additive_manufacturing_equipment",
+    "purpose": "Build objects by controlled deposition or additive fabrication."
+  },
+  {
+    "type": "location_role",
+    "id": "press",
+    "purpose": "Apply controlled compressive force to parts or material."
+  },
+  {
+    "type": "location_role",
+    "id": "compressor",
+    "purpose": "Supply compressed air for equipment or workshop tasks."
+  },
+  {
+    "type": "location_role",
+    "id": "industrial_processing_equipment",
+    "purpose": "Mix, shred, coat, or otherwise process materials at an industrial station."
+  },
+  {
+    "type": "location_role",
+    "id": "automated_assembly_equipment",
+    "purpose": "Handle or assemble components using automated mechanisms."
+  },
+  {
+    "type": "location_role",
+    "id": "electronics_workstation",
+    "purpose": "Solder or service circuitry at a dedicated fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "control_station",
+    "purpose": "Operate or monitor machinery or a facility from a console."
+  },
+  {
+    "type": "location_role",
+    "id": "computing_equipment",
+    "purpose": "Provide computing or data services."
+  },
+  {
+    "type": "location_role",
+    "id": "weapon_maintenance_equipment",
+    "purpose": "Service or repair weapons at installed equipment."
+  },
+  {
+    "type": "location_role",
+    "id": "reloading_equipment",
+    "purpose": "Load or assemble ammunition."
+  },
+  {
+    "type": "location_role",
+    "id": "milling_equipment",
+    "purpose": "Grind material in a dedicated mill."
+  },
+  {
+    "type": "location_role",
+    "id": "recycling_equipment",
+    "purpose": "Mechanically process material for recycling."
+  },
+  {
+    "type": "location_role",
+    "id": "power_generator",
+    "purpose": "Convert another energy source into electrical power."
+  },
+  {
+    "type": "location_role",
+    "id": "power_storage",
+    "purpose": "Store electricity for later use."
+  },
+  {
+    "type": "location_role",
+    "id": "electrical_distribution",
+    "purpose": "Carry or connect power within an electrical grid."
+  },
+  {
+    "type": "location_role",
+    "id": "charging_station",
+    "purpose": "Charge portable batteries or rechargeable devices."
+  },
+  {
+    "type": "location_role",
+    "id": "lighting",
+    "purpose": "Illuminate an interior or the immediate area around a lamp."
+  },
+  {
+    "type": "location_role",
+    "id": "outdoor_lighting",
+    "purpose": "Illuminate streets, grounds, or large outdoor work areas."
+  },
+  {
+    "type": "location_role",
+    "id": "lighting_control",
+    "purpose": "Switch a lighting fixture or circuit."
+  },
+  {
+    "type": "location_role",
+    "id": "heating",
+    "purpose": "Heat an occupied space."
+  },
+  {
+    "type": "location_role",
+    "id": "cooling",
+    "purpose": "Remove heat from a space or its air."
+  },
+  {
+    "type": "location_role",
+    "id": "ventilation",
+    "purpose": "Move, exhaust, or filter air in a space."
+  },
+  {
+    "type": "location_role",
+    "id": "water_heating",
+    "purpose": "Heat water for a building or plumbing installation."
+  },
+  {
+    "type": "location_role",
+    "id": "water_dispensing",
+    "purpose": "Provide a point where occupants can draw water."
+  },
+  {
+    "type": "location_role",
+    "id": "pumping",
+    "purpose": "Move water through a pump or fluid grid."
+  },
+  {
+    "type": "location_role",
+    "id": "water_collection",
+    "purpose": "Gather rainwater into storage or plumbing."
+  },
+  {
+    "type": "location_role",
+    "id": "water_treatment",
+    "purpose": "Filter or purify water."
+  },
+  {
+    "type": "location_role",
+    "id": "communications",
+    "purpose": "Transmit, receive, or relay communications signals."
+  },
+  {
+    "type": "location_role",
+    "id": "traffic_control",
+    "purpose": "Guide or regulate road traffic."
+  },
+  {
+    "type": "location_role",
+    "id": "barrier",
+    "purpose": "Impede passage or provide a roadblock or obstacle."
+  },
+  {
+    "type": "location_role",
+    "id": "fortification",
+    "purpose": "Provide a purpose-built protective emplacement or wall."
+  },
+  {
+    "type": "location_role",
+    "id": "ladder",
+    "purpose": "Provide rungs or steps for climbing."
+  },
+  {
+    "type": "location_role",
+    "id": "door",
+    "purpose": "Provide a movable closure for an opening."
+  },
+  {
+    "type": "location_role",
+    "id": "exercise_equipment",
+    "purpose": "Provide equipment for strength, endurance, or technique training."
+  },
+  {
+    "type": "location_role",
+    "id": "sports_equipment",
+    "purpose": "Support practice or participation in a specific sport."
+  },
+  {
+    "type": "location_role",
+    "id": "game_equipment",
+    "purpose": "Provide a dedicated fixture for a game."
+  },
+  {
+    "type": "location_role",
+    "id": "music_equipment",
+    "purpose": "Provide an installed musical instrument or performance fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "entertainment_equipment",
+    "purpose": "Provide audiovisual or electronic amusement."
+  },
+  {
+    "type": "location_role",
+    "id": "target",
+    "purpose": "Provide a usable aim point for practice."
+  },
+  {
+    "type": "location_role",
+    "id": "planting_bed",
+    "purpose": "Provide a prepared bed or container for growing crops."
+  },
+  {
+    "type": "location_role",
+    "id": "cultivation_equipment",
+    "purpose": "Support specialized growing methods or cultures."
+  },
+  {
+    "type": "location_role",
+    "id": "beehive",
+    "purpose": "House bees for tending and harvesting."
+  },
+  {
+    "type": "location_role",
+    "id": "fire_pit",
+    "purpose": "Contain an outdoor fire at a designated spot."
+  },
+  {
+    "type": "location_role",
+    "id": "fireplace",
+    "purpose": "Contain a hearth fire in a permanent indoor fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "temporary_shelter",
+    "purpose": "Provide a portable or temporary shelter or an integral component of one."
+  },
+  {
+    "type": "location_role",
+    "id": "ground_covering",
+    "purpose": "Cover the ground with a mat, sheet, or portable floor."
+  },
+  {
+    "type": "location_role",
+    "id": "memorial",
+    "purpose": "Mark a grave or commemorate the dead."
+  },
+  {
+    "type": "location_role",
+    "id": "burial_container",
+    "purpose": "Hold remains for burial."
+  },
+  {
+    "type": "location_role",
+    "id": "mooring_equipment",
+    "purpose": "Secure a vessel by its lines."
+  },
+  {
+    "type": "location_role",
+    "id": "bulk_material",
+    "purpose": "Represent a stockpile of raw or loose material."
+  },
+  {
+    "type": "location_role",
+    "id": "natural_vegetation",
+    "purpose": "Represent naturally occurring plants or comparable ordinary growth."
+  },
+  {
+    "type": "location_role",
+    "id": "natural_feature",
+    "purpose": "Represent a natural non-vegetative feature or formation."
+  },
+  {
+    "type": "location_role",
+    "id": "anomalous_vegetation",
+    "purpose": "Represent fungal, triffid, or other anomalous growth."
+  },
+  {
+    "type": "location_role",
+    "id": "alien_equipment",
+    "purpose": "Provide a specialized function within an alien installation."
+  },
+  {
+    "type": "location_role",
+    "id": "alien_structure",
+    "purpose": "Represent an intact or altered structural feature of an alien installation."
+  },
+  {
+    "type": "location_role",
+    "id": "portal",
+    "purpose": "Represent an interdimensional opening or the apparatus that sustains it."
+  },
+  {
+    "type": "location_role",
+    "id": "nest",
+    "purpose": "House eggs or developing young."
+  },
+  {
+    "type": "location_role",
+    "id": "environmental_hazard",
+    "purpose": "Produce or represent a harmful environmental condition."
+  },
+  {
+    "type": "location_role",
+    "id": "debris",
+    "purpose": "Represent wreckage, rubble, scrap, or the remains of a destroyed fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "internal",
+    "purpose": "Represent an engine implementation detail or a debugging fixture."
+  },
+  {
+    "type": "location_role",
+    "id": "media_storage",
+    "purpose": "House audio or visual equipment and associated media in a dedicated cabinet."
+  },
+  {
+    "type": "location_role",
+    "id": "fuel_control",
+    "purpose": "Authorize or control dispensing from a fuel installation."
+  },
+  {
+    "type": "location_role",
+    "id": "utility_support",
+    "purpose": "Physically support utility equipment without distributing power or transmitting signals itself."
+  },
+  {
+    "type": "location_role",
+    "id": "climbing_line",
+    "purpose": "Provide a rope or similar suspended line for vertical access."
+  },
+  {
+    "type": "location_role",
+    "id": "restraint",
+    "purpose": "Provide a fixed attachment intended to restrain an occupant."
+  },
+  {
+    "type": "location_role",
+    "id": "cultivated_plant",
+    "purpose": "Represent a crop in a growth stage, not the bed or equipment that supports it."
+  },
+  {
+    "type": "location_role",
+    "id": "natural_detritus",
+    "purpose": "Represent accumulated organic material in the environment rather than living plants or wreckage."
   },
   {
     "type": "location_activity",
     "id": "bedroom",
     "purpose": "Sleep and keep personal belongings.",
-    "requirements": { "bed": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "bed": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "bunk", "mattress", "personal_storage" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "lounging",
+    "purpose": "Relax, read, and spend time in a sitting area.",
+    "requirements": { "lounge_seat": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "low_table", "entertainment_equipment", "fireplace", "media_storage" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "dining",
+    "purpose": "Eat meals seated at a shared surface.",
+    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } }
   },
   {
     "type": "location_activity",
@@ -55,7 +848,49 @@
       "cooking_appliance": { "minimum": 1, "working_access": 1 },
       "work_surface": { "minimum": 1, "working_access": 1 },
       "cold_storage": { "minimum": 1, "working_access": 1 }
-    }
+    },
+    "suitable_roles": [ "food_processing_equipment", "dishwasher", "counter" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "food_storage",
+    "purpose": "Keep dry and perishable food before use.",
+    "requirements": { "cabinet": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "utility_shelf", "refrigerator", "freezer" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "food_service",
+    "purpose": "Prepare and serve food to customers.",
+    "requirements": { "service_counter": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "cooking_appliance", "food_preservation_equipment" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "beverage_service",
+    "purpose": "Prepare or dispense drinks at a service point.",
+    "requirements": { "beverage_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "liquid_storage", "counter" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "food_preservation",
+    "purpose": "Process food for longer keeping.",
+    "requirements": { "food_preservation_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "freezer" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "butchery",
+    "purpose": "Dress carcasses and portion meat.",
+    "requirements": { "butchering_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "brewing",
+    "purpose": "Ferment, distill, and hold beverages.",
+    "requirements": { "fermentation_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "liquid_storage" ]
   },
   {
     "type": "location_activity",
@@ -65,33 +900,421 @@
   },
   {
     "type": "location_activity",
+    "id": "bathing",
+    "purpose": "Wash the body in a dedicated bathing area.",
+    "requirements": { "bath": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "shower" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "laundry",
+    "purpose": "Wash clothes and provide space for drying.",
+    "requirements": { "washing_machine": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "dryer", "clothesline" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "changing",
+    "purpose": "Change clothes and stow belongings.",
+    "requirements": { "locker": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "personal_storage", "bench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "office",
+    "purpose": "Handle administrative work and records.",
+    "requirements": { "desk": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "work_surface", "filing_cabinet", "computing_equipment", "seat" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "meeting",
+    "purpose": "Gather people around a shared surface for discussion.",
+    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "reception",
+    "purpose": "Receive visitors and direct them to services.",
+    "requirements": { "service_counter": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "desk", "seat" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "records",
+    "purpose": "File and retrieve administrative records.",
+    "requirements": { "filing_cabinet": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "bookcase" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "reference_collection",
+    "purpose": "Store and consult reference material.",
+    "requirements": { "bookcase": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "desk", "table" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "teaching",
+    "purpose": "Provide a place for instruction and seated study.",
+    "requirements": { "desk": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "notice_board", "table" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "retail",
+    "purpose": "Display merchandise and complete sales.",
+    "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "refrigerated_display", "vending_machine" ]
+  },
+  {
+    "type": "location_activity",
     "id": "storage",
     "purpose": "Keep supplies accessible and out of circulation.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } }
   },
   {
     "type": "location_activity",
-    "id": "office",
-    "purpose": "Handle administrative work and records.",
-    "requirements": { "desk": { "minimum": 1, "working_access": 1 } }
+    "id": "freight_storage",
+    "purpose": "Stage bulky or palletized goods for shipment.",
+    "requirements": { "warehouse_shelf": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "crate" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "janitorial",
+    "purpose": "Keep custodial supplies and cleaning equipment.",
+    "requirements": { "utility_shelf": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "locker", "cabinet" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "waste_collection",
+    "purpose": "Collect refuse for removal.",
+    "requirements": { "waste_bin": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "dumpster" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "recycling",
+    "purpose": "Collect or compact materials for recycling.",
+    "requirements": { "recycling_bin": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "recycling_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "medical",
     "purpose": "Examine and treat patients with supplies close at hand.",
-    "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "washbasin" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "patient_care",
+    "purpose": "Support and monitor a patient at the bedside.",
+    "requirements": { "patient_bed": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "infusion_support", "privacy_screen", "life_support" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "surgery",
+    "purpose": "Carry out operative treatment on a supported patient.",
+    "requirements": {
+      "surgical_equipment": { "minimum": 1, "working_access": 1 },
+      "surgical_support": { "minimum": 1, "working_access": 1 }
+    },
+    "suitable_roles": [ "anesthesia_equipment" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "medical_imaging",
+    "purpose": "Acquire diagnostic images of a patient.",
+    "requirements": { "medical_imaging": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "imaging_support" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "sterilization",
+    "purpose": "Sterilize instruments and other reusable equipment.",
+    "requirements": { "sterilization_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "chemical_research",
+    "purpose": "Prepare and analyze reagents and chemical samples.",
+    "requirements": { "lab_bench": { "minimum": 1, "working_access": 1 }, "chemical_analysis": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "chemical_processing", "fume_extraction", "emergency_wash" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "biological_research",
+    "purpose": "Prepare and study biological samples.",
+    "requirements": { "lab_bench": { "minimum": 1, "working_access": 1 }, "sample_processing": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "microscopy" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "sample_storage",
+    "purpose": "Keep research samples in dedicated cold storage.",
+    "requirements": { "sample_freezer": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "genetic_research",
+    "purpose": "Study or manipulate genetic material.",
+    "requirements": { "genetic_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "artifact_research",
+    "purpose": "Analyze anomalous artifacts.",
+    "requirements": { "artifact_analysis": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "computing",
+    "purpose": "Run computation and maintain data systems.",
+    "requirements": { "computing_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "control_station" ]
   },
   {
     "type": "location_activity",
     "id": "repair",
     "purpose": "Maintain and repair tools or equipment.",
-    "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "workbench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "woodworking",
+    "purpose": "Cut and shape wood with dedicated machinery.",
+    "requirements": { "woodworking_machine": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "workbench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "metalworking",
+    "purpose": "Heat and form metal stock.",
+    "requirements": { "forging_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "furnace", "smelter" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "machining",
+    "purpose": "Machine material to controlled shapes or dimensions.",
+    "requirements": { "machine_tool": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "workbench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "welding",
+    "purpose": "Join metal with dedicated welding equipment.",
+    "requirements": { "welding_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "workbench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "electronics_repair",
+    "purpose": "Service circuitry and electronic components.",
+    "requirements": { "electronics_workstation": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "workbench" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "mechanical_assembly",
+    "purpose": "Assemble components with bench-mounted or powered tools.",
+    "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "press", "compressor" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "vehicle_service",
+    "purpose": "Service vehicle parts and assemblies.",
+    "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "compressor", "press" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "weapon_maintenance",
+    "purpose": "Maintain weapons and prepare ammunition.",
+    "requirements": { "weapon_maintenance_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "reloading_equipment" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "ceramics",
+    "purpose": "Fire clay and ceramic articles.",
+    "requirements": { "kiln": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "fabrication",
+    "purpose": "Build parts or assemblies at a work station.",
+    "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "machine_tool", "industrial_processing_equipment" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "additive_manufacturing",
+    "purpose": "Build objects by controlled deposition or additive fabrication.",
+    "requirements": { "additive_manufacturing_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "precision_fabrication",
+    "purpose": "Make accurately cut or machined parts.",
+    "requirements": { "precision_cutting_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "machine_tool" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "automated_production",
+    "purpose": "Perform repetitive assembly with automated equipment.",
+    "requirements": { "automated_assembly_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "material_processing",
+    "purpose": "Transform bulk material by mixing, shredding, milling, or firing.",
+    "requirements": { "industrial_processing_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "milling_equipment", "kiln" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "process_control",
+    "purpose": "Monitor and direct a facility process.",
+    "requirements": { "control_station": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "power_generation",
+    "purpose": "Generate electricity for a local or regional grid.",
+    "requirements": { "power_generator": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "power_storage",
+    "purpose": "Buffer electricity for later use.",
+    "requirements": { "power_storage": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "electrical_distribution",
+    "purpose": "Route electrical power between connected points.",
+    "requirements": { "electrical_distribution": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "utility_support" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "pumping",
+    "purpose": "Move water into or through a distribution system.",
+    "requirements": { "pumping": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "water_collection",
+    "purpose": "Collect water for local use.",
+    "requirements": { "water_collection": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "fluid_processing",
+    "purpose": "Treat water or hold liquid during processing.",
+    "requirements": { "water_treatment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "liquid_storage" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "heating",
+    "purpose": "Provide space heating or hot water.",
+    "requirements": { "heating": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "water_heating", "fireplace" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "cooling",
+    "purpose": "Remove heat from an occupied or refrigerated space.",
+    "requirements": { "cooling": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "ventilation",
+    "purpose": "Exchange, exhaust, or filter indoor air.",
+    "requirements": { "ventilation": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "communications",
+    "purpose": "Transmit or receive communications signals.",
+    "requirements": { "communications": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "utility_support" ]
   },
   {
     "type": "location_activity",
     "id": "cultivation",
     "purpose": "Raise crops or seedlings with access for planting and tending.",
-    "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } }
+    "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } },
+    "suitable_roles": [ "cultivation_equipment", "cultivated_plant" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "beekeeping",
+    "purpose": "House and tend a bee colony.",
+    "requirements": { "beehive": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "exercise",
+    "purpose": "Train strength, endurance, or physical technique.",
+    "requirements": { "exercise_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "sports",
+    "purpose": "Practice a sport with dedicated equipment.",
+    "requirements": { "sports_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "target" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "recreation",
+    "purpose": "Provide play and amusement.",
+    "requirements": { "game_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "entertainment_equipment" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "music_performance",
+    "purpose": "Play music for practice or an audience.",
+    "requirements": { "music_equipment": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "camping",
+    "purpose": "Provide a temporary outdoor place to take shelter.",
+    "requirements": { "temporary_shelter": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "fire_pit", "outdoor_seating", "ground_covering" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "exhibition",
+    "purpose": "Present artifacts, objects, or artwork for viewing.",
+    "requirements": { "display_case": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "decoration" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "security",
+    "purpose": "Protect access to an area or its contents.",
+    "requirements": { "barrier": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "secure_storage", "fortification", "restraint" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "burial",
+    "purpose": "Inter and commemorate the dead.",
+    "requirements": { "burial_container": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "memorial" ]
   },
   {
     "type": "location_function",

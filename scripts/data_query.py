@@ -12,7 +12,7 @@ from pathlib import Path
 
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
-from location_design import ASSETS as DESIGN_ASSETS, TIERS, DesignIndex
+from location_design import ASSETS as DESIGN_ASSETS, PLACEMENTS, TIERS, DesignIndex
 from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -595,27 +595,36 @@ def design_query(args, entries):
             rows = [index.resolve(ident)["function"] for ident in sorted(index.public["location_function"])]
         elif args.design_command == "activities":
             rows = [index.activity(ident) for ident in sorted(index.public["location_activity"])]
+        elif args.design_command == "roles":
+            rows = [index.role(ident) for ident in sorted(index.public["location_role"])]
         elif args.design_command == "difficulties":
             rows = [index.difficulty(ident) for ident in sorted(index.public["location_difficulty"])]
         else:
             if args.activity:
                 index.activity(args.activity)
-            if args.design_command == "stock" and args.furniture not in index.public["furniture"]:
-                raise ValueError(f"Unknown furniture {args.furniture!r}.")
-            if args.design_command == "monsters":
+            placement_filter = None
+            if args.design_command == "assets":
+                if args.role:
+                    index.role(args.role)
+                placement_filter = args.placement
+                if placement_filter and args.kind not in (None, "furniture"):
+                    raise ValueError("--placement can only be used to discover furniture.")
+                kind = args.kind or ("furniture" if placement_filter else None)
+                kinds = (kind,) if kind else DESIGN_ASSETS
+            elif args.design_command == "stock":
+                if args.furniture not in index.public["furniture"]:
+                    raise ValueError(f"Unknown furniture {args.furniture!r}.")
+                kinds = ("item_group",)
+            else:
                 index.difficulty(args.difficulty)
                 index.context(args.context)
-            kinds = {
-                "assets": (args.kind,) if getattr(args, "kind", None) else DESIGN_ASSETS,
-                "stock": ("item_group",), "monsters": ("monstergroup",),
-            }[args.design_command]
+                kinds = ("monstergroup",)
             matches = []
             for kind in kinds:
                 for ident in sorted(index.public[kind]):
                     if args.search and not index.matches_name(kind, ident, args.search):
                         continue
                     meta = index.metadata(kind, ident)
-                    verified = bool(meta)
                     if args.design_command == "stock":
                         verified = index.compatible(args.furniture, ident, [args.activity]) and (
                             not args.tier or args.tier == meta.get("reward_tier")
@@ -623,10 +632,10 @@ def design_query(args, entries):
                     elif args.design_command == "monsters":
                         verified = index.monster_matches(ident, args.context, args.difficulty)
                     else:
-                        verified &= not args.activity or args.activity in meta.get("activities", ())
-                        verified &= not args.role or args.role in (*meta.get("roles", ()), *meta.get("storage_roles", ()))
-                        verified &= not args.tier or args.tier == meta.get("reward_tier")
-                    if verified or (args.include_unclassified and not meta):
+                        verified = index.suitable(kind, ident, activity=args.activity, role=args.role,
+                                                  placements=placement_filter or ("normal",))
+                        verified = verified and (not args.tier or args.tier == meta.get("reward_tier"))
+                    if verified or (args.include_unclassified and not meta and not placement_filter):
                         matches.append((not verified, kind, ident))
             rows = [
                 {"status": "unclassified" if unclassified else "verified", **index.describe(kind, ident)}
@@ -729,7 +738,7 @@ def parser():
     nested.add_argument("--check", action="store_true", help="fail for invalid catalog entries or placement contracts")
     design = commands.add_parser("design", help="discover location design contracts and suitable native assets")
     queries = design.add_subparsers(dest="design_command", required=True)
-    for name in ("functions", "activities", "difficulties", "resolve", "assets", "stock", "monsters", "validate"):
+    for name in ("functions", "activities", "roles", "difficulties", "resolve", "assets", "stock", "monsters", "validate"):
         query = queries.add_parser(name)
         query.set_defaults(handler=design_query, activity=None)
         query.add_argument("--path", action="append", type=Path)
@@ -746,6 +755,8 @@ def parser():
             query.add_argument("--kind", choices=DESIGN_ASSETS)
             query.add_argument("--activity")
             query.add_argument("--role")
+            query.add_argument("--placement", action="append", choices=PLACEMENTS,
+                               help="furniture placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "stock":
             query.add_argument("furniture")

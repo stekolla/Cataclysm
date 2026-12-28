@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_glowingbulb",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "luminous plant bulb",
     "description": "A small plant grows among the roots here, its green onion-like bulb illuminating the area around it.",
     "symbol": "!",
@@ -21,6 +22,7 @@
   {
     "type": "furniture",
     "id": "f_brambles",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "brambles",
     "symbol": "#",
     "bgcolor": "brown",
@@ -42,6 +44,7 @@
   {
     "type": "furniture",
     "id": "f_midden",
+    "//design": { "roles": [ "anomalous_vegetation" ], "activities": [  ], "placement": "restricted" },
     "name": "composting midden",
     "description": "A hole that has been dug into the roots here, a pretty unpleasant smell emits from it.",
     "symbol": "O",

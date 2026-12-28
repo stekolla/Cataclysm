@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_exercise",
+    "//design": { "roles": [ "exercise_equipment" ], "activities": [ "exercise" ], "placement": "normal" },
     "name": "exercise machine",
     "symbol": "T",
     "description": "Typically used for, well, exercising.  You're getting quite enough of that; running for your life.  If you feel like pumping iron anyway, examine it to practice Athletics.",
@@ -31,6 +32,7 @@
   {
     "type": "furniture",
     "id": "f_ball_mach",
+    "//design": { "roles": [ "sports_equipment" ], "activities": [ "sports" ], "placement": "normal" },
     "name": "ball machine",
     "description": "An unpowered machine that seems like it could've been used to launch various balls for different types of sports.  It's mostly just good for parts if disassembled, but with grid power it could be used to practice Dodging.",
     "symbol": "T",
@@ -52,6 +54,7 @@
   {
     "type": "furniture",
     "id": "f_pool_table",
+    "//design": { "roles": [ "game_equipment" ], "activities": [ "recreation" ], "placement": "normal" },
     "name": "pool table",
     "symbol": "#",
     "description": "A good-looking pool table.  You wish you learned how to play.",
@@ -80,6 +83,7 @@
   {
     "type": "furniture",
     "id": "f_dive_block",
+    "//design": { "roles": [ "sports_equipment" ], "activities": [ "sports" ], "placement": "normal" },
     "name": "diving block",
     "description": "Jump!  Jump!  Dive!",
     "symbol": "O",
@@ -98,6 +102,7 @@
   {
     "type": "furniture",
     "id": "f_target",
+    "//design": { "roles": [ "target" ], "activities": [ "sports" ], "placement": "normal" },
     "name": "steel target",
     "description": "A metal shooting target in the rough shape of a human, that tips over when shot.  Or you could examine it to tip it over by hand, if you want.",
     "symbol": "@",
@@ -124,6 +129,7 @@
   {
     "type": "furniture",
     "id": "f_target_downed",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "variant" },
     "copy-from": "f_target",
     "name": "toppled steel target",
     "description": "A metal shooting target in the rough shape of a human.  It's been knocked over by a good hit, examine it to stand it back up.",
@@ -149,6 +155,7 @@
   {
     "type": "furniture",
     "id": "f_arcade_machine",
+    "//design": { "roles": [ "entertainment_equipment" ], "activities": [ "recreation", "lounging" ], "placement": "normal" },
     "name": "arcade machine",
     "description": "Play stupid games, win stupid prizes.  That was the idea, anyway.  Now, without power, it's just stupid.  Smarter to disassemble for all kinds of useful electronic parts.",
     "symbol": "6",
@@ -182,6 +189,7 @@
   {
     "type": "furniture",
     "id": "f_pinball_machine",
+    "//design": { "roles": [ "game_equipment" ], "activities": [ "recreation" ], "placement": "normal" },
     "name": "pinball machine",
     "description": "Most underrated game of the 20th century.  Press buttons so the ball doesn't go in the hole.  It doesn't seem to be working without electricity.  Could be disassembled for various electronic parts.",
     "symbol": "7",
@@ -219,6 +227,7 @@
   {
     "type": "furniture",
     "id": "f_ergometer",
+    "//design": { "roles": [ "exercise_equipment" ], "activities": [ "exercise" ], "placement": "normal" },
     "name": "ergometer",
     "description": "A rowing exercise machine, might have useful parts in it.  Examine it to practice your Athletics skill.",
     "symbol": "5",
@@ -251,6 +260,7 @@
   {
     "type": "furniture",
     "id": "f_treadmill",
+    "//design": { "roles": [ "exercise_equipment" ], "activities": [ "exercise" ], "placement": "normal" },
     "name": "treadmill",
     "description": "Used for training leg muscles.  Could be taken apart for its… parts.  You could use it to practice Athletics, but this will require restoring power to it.",
     "symbol": "L",
@@ -279,6 +289,7 @@
   {
     "type": "furniture",
     "id": "f_punching_bag",
+    "//design": { "roles": [ "exercise_equipment" ], "activities": [ "exercise" ], "placement": "normal" },
     "alias": "f_floor_canvas",
     "looks_like": "f_floor_canvas",
     "name": "heavy punching bag",
@@ -309,6 +320,7 @@
   {
     "type": "furniture",
     "id": "f_piano",
+    "//design": { "roles": [ "music_equipment" ], "activities": [ "music_performance" ], "placement": "normal" },
     "name": "piano",
     "description": "The ol' ebony and ivory.  Really classes up the place.  You could take it apart if you wanted… you monster.",
     "symbol": "P",
@@ -347,6 +359,7 @@
   {
     "type": "furniture",
     "id": "f_speaker_cabinet",
+    "//design": { "roles": [ "entertainment_equipment" ], "activities": [ "recreation", "lounging" ], "placement": "normal" },
     "name": "speaker cabinet",
     "description": "A cabinet loaded with 12-inch speakers, intended to help make various things loud.  It can't serve its original purpose these days, but it could be disassembled for various electronic parts.",
     "symbol": "7",
@@ -387,6 +400,7 @@
   {
     "type": "furniture",
     "id": "f_dancing_pole",
+    "//design": { "roles": [ "exercise_equipment" ], "activities": [ "exercise" ], "placement": "normal" },
     "name": "dancing pole",
     "description": "Tall metal pole meant for dancing, attached on bottom and top.  Could practice your Dodging skill with it, if you're feeling expressive.",
     "symbol": "i",
@@ -413,6 +427,7 @@
   {
     "type": "furniture",
     "id": "f_roulette_table",
+    "//design": { "roles": [ "game_equipment" ], "activities": [ "recreation" ], "placement": "normal" },
     "name": "roulette table",
     "symbol": "#",
     "description": "A big, scratched roulette table.",
@@ -442,6 +457,7 @@
   {
     "type": "furniture",
     "id": "f_organ",
+    "//design": { "roles": [ "music_equipment" ], "activities": [ "music_performance" ], "placement": "normal" },
     "name": "pipe organ",
     "description": "A majestic pipe organ.  Dubbed \"the king of instruments\", it is capable of producing powerful sound harmonies if used by a skilled player.  Rows of off-white and black keys all linked to a set of iron pipes, which resonate at a specific pitch when pressurized air is driven through them.",
     "symbol": "P",

@@ -431,6 +431,9 @@ it unlockable or traversable. Vehicular access does not check maneuvering.
 `--draft` allows missing activities, roles, and primary rewards and reports them in the
 summary. Remove it for final validation. Each assigned activity must meet its role minima
 within that space; working access counts adjacent clear squares reachable from its approach.
+Furniture can count through an explicit activity or through a required role if the furniture
+is generic. Deliberately placed variants only count for roles they retain; internal furniture
+never counts.
 Use the existing named routes and explicit working approaches for routes that need to be
 documented and checked independently. Exported draft definitions are for review only.
 
@@ -663,8 +666,9 @@ adding the workbench to the workshop, use:
   `target: [left, top, right, bottom]` relative to the anchor. It rotates and repeats with
   the arrangement, and every selected cell must belong to the requested asset. Stock
   requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
-  Group and furniture must also share an activity assigned to the space and a compatible
-  storage role. Mark the intended reward using `primary_reward: true` on stock or an exact
+  The group must explicitly support an activity assigned to the space and share a storage
+  role with suitable furniture. Generic furniture can satisfy the furniture side. Mark the
+  intended reward using `primary_reward: true` on stock or an exact
   item. The declared tier must match the difficulty's primary tier; incidental loot need
   not match it. A group tier describes intended value, not every roll.
   Native fixtures such as vending machines keep their own stocking operations.
