@@ -193,8 +193,7 @@ same provider. Keep sensitive information out of the brief.
 The designer studies how the place worked, how it changed over time and what to preserve
 at game scale. It can compare compact floor plans from the map catalog, including ordinary
 buildings outside fixed locations. The initial brief records site constraints,
-history and the intended player experience. The building layout stays open until
-the designer has measured the principal equipment.
+history, the intended player experience and a provisional drawing of the property.
 
 For new drafts, the designer starts with the site. Describe the setting in the
 brief or environmental notes. For example, specify a downtown storefront, a suburban
@@ -222,6 +221,14 @@ not create a road, and the temporary evaluation special does not guarantee the r
 surroundings. Verify those relationships during
 [overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
 
+Before specifying rooms or equipment, the designer sketches the whole ground floor
+at game scale. It draws the grounds, structures and furnishings together, including
+the extent of repeated work or displays. Each stroke uses a printable mark and a
+meaning, with points or inclusive rectangles in site coordinates. Later marks cover
+earlier ones. The editor checks these marks against the owned parcels and saves the
+sketch with the site concept. It supplies a panel per drawn OMT to the programmer
+and the first architect. Only a construction plan can place actual assets.
+
 The functional program records how the occupants used and maintained the site.
 Its `provisions` describe a need, the chosen representation, an optional host space
 and the expected asset IDs. A need can share a room or occupy a built-in recess.
@@ -241,7 +248,9 @@ that occur beside installed fixtures in related examples. The designer judges
 whether the underlying use belongs here.
 
 The functional program describes uses, capacities, provisions and equipment at
-game scale. The program's space names identify uses. Each equipment station has
+game scale. The designer checks the sketch for missing uses and carries its
+working capacity into the station drawings. A library arrangement can repeat
+across a bank or row. The program's space names identify uses. Each equipment station has
 its own local origin. Only the architecture stage locates the stations relative
 to one another. The program proposes two different strategies for distributing
 uses across enclosed and outdoor spaces.
@@ -255,7 +264,9 @@ crops, nested pieces or generated contents. Use these observations for scale and
 design ideas. They impose no minimum density or required layout.
 
 Two independent calls receive the same uses and equipment. Each receives its own
-strategy and a relevant example. Neither sees the other's drawing. Each builds
+strategy and a relevant example. The first develops the sketch. The second
+works from the program alone to challenge the initial organization. Neither
+sees the other's plan. Each builds
 an ordinary [construction plan](#explicit-construction). In the layout, `assign`
 maps a use to its space, defaulting to the same name. Multiple uses can share a
 space. Activities, supporting roles and provisions follow the assignment.

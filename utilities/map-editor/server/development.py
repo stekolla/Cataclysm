@@ -3,7 +3,7 @@
 from collections import defaultdict
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, StrictInt, model_validator
 
 from . import architecture_study, arrangements, building_details, design_evidence, furniture_examples, precedents, siting, structures
 from .construction import (
@@ -57,7 +57,48 @@ class FunctionChoice(Model):
     explanation: Description
 
 
+class Stroke(Model):
+    mark: Annotated[str, Field(pattern=r"^[!-~]$")]
+    meaning: Name
+    cells: list[Annotated[list[StrictInt], Field(min_length=2, max_length=4)]] = Field(min_length=1, max_length=128)
+
+
+class Composition(Model):
+    """Disposable ground-floor study. A mark conveys scale, never a construction command."""
+
+    paint: list[Stroke] = Field(min_length=2, max_length=180)
+
+    def drawing(self, siting):
+        owned = {parcel.omt for parcel in siting.parcels}
+        legend = {}
+        cells = {}
+        for stroke in self.paint:
+            if legend.setdefault(stroke.mark, stroke.meaning) != stroke.meaning:
+                raise SpatialError("site", f"Give {stroke.mark} a single meaning in the sketch.")
+            for shape in stroke.cells:
+                if len(shape) == 3:
+                    raise SpatialError("site", f"Use [x,y] or inclusive [x,y,right,bottom] for {stroke.meaning}.")
+                x, y, right, bottom = shape * 2 if len(shape) == 2 else shape
+                if not (0 <= x <= right < MAX_FLOOR_SIDE and 0 <= y <= bottom < MAX_FLOOR_SIDE):
+                    raise SpatialError("site", f"Check inclusive sketch bounds for {stroke.meaning} at {shape}.")
+                for j in range(y, bottom + 1):
+                    for i in range(x, right + 1):
+                        if (i // OMT_SIZE, j // OMT_SIZE) not in owned:
+                            raise SpatialError("site", f"{stroke.meaning} at {(i, j)} falls outside owned land.")
+                        cells[i, j] = stroke.mark
+        # Only send painted parcels. Keep gaps between parcels out of the drawing.
+        panels = []
+        for a, b in sorted({(x // OMT_SIZE, y // OMT_SIZE) for x, y in cells}):
+            left, top = a * OMT_SIZE, b * OMT_SIZE
+            panels.append({"origin": [left, top], "rows": [
+                "".join(cells.get((left + i, top + j), " ") for i in range(OMT_SIZE))
+                for j in range(OMT_SIZE)
+            ]})
+        return {"legend": legend, "panels": panels}
+
+
 class SiteBrief(Model):
+    composition: Composition | None = None
     siting: SiteIntent
     reference_lessons: Description
     history_and_identity: Description
@@ -65,7 +106,11 @@ class SiteBrief(Model):
     risk_reward_and_retreat: Description
 
     def intent(self):
-        return self.model_dump(exclude={"siting"})
+        return self.model_dump(exclude={"siting", "composition"})
+
+
+class ComposedBrief(SiteBrief):
+    composition: Composition
 
 
 class SiteOption(Model):
@@ -747,7 +792,7 @@ class RevisionRoute(Model):
 
 MODELS = {
     INFER: FunctionChoice,
-    DIRECTION: SiteBrief,
+    DIRECTION: ComposedBrief,
     CRITIQUE: ArchitecturalReview,
     PROGRAM: DesignProgram,
     ARCHITECTURE: ArchitecturalSubmission,
@@ -1604,6 +1649,10 @@ def context(repo, draft):
         built = {a for _, level in site.plan.levels() for s in level.spaces for a in s.activities}
         if planned - built:
             data["planned_activities_absent"] = sorted(planned - built)
+    if (isinstance(draft.direction, SiteBrief) and draft.direction.composition and
+            (stage == PROGRAM or (stage == ARCHITECTURE and draft.studio and not draft.studio.layouts))
+            and not site and not (decision and decision.rejected)):
+        data["site_sketch"] = draft.direction.composition.drawing(draft.direction.siting)
     if stage == PROGRAM:
         options = precedents.rank(draft.location_function, draft.brief)
         data["pattern_index"] = [[ident, title, lesson] for ident, _, title, lesson in options[:6]]
@@ -1647,7 +1696,10 @@ def context(repo, draft):
         if decision and decision.rejected:
             data.pop("_floor_images", None)
             data.pop("selected_geometry", None)
-    if site and draft.studio and draft.studio.reviews and stage in {FURNISH, SCENE, REVIEW}:
+    # An earlier experiment may describe a superseded shell. Let final review verify it
+    # against the built map instead of repeatedly routing detailing back to architecture.
+    if (site and draft.studio and draft.studio.reviews
+            and (stage == REVIEW or (stage == FURNISH and not draft.backtracks))):
         last = draft.studio.reviews[-1]
         if last.outcome == "outstanding":
             data["outstanding_architecture"] = [last.instruction, last.evidence]
@@ -1691,6 +1743,8 @@ def apply(repo, draft, proposal):
         if proposal.siting:
             siting.orient(proposal.siting, draft.site_constraints)
             siting.validate(repo, proposal.siting, draft.site_constraints)
+        if isinstance(proposal, SiteBrief) and proposal.composition:
+            proposal.composition.drawing(proposal.siting)
         draft.direction = proposal
         lookups = draft.decision.lookups if draft.decision else []
         draft.study_sources = list(dict.fromkeys(

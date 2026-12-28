@@ -744,7 +744,16 @@ CONSTRUCTION_GUIDANCE = (
 CONSTRUCTION_STAGES = {
     development.INFER: "Select a clearly appropriate function from available_functions or search the catalog. Otherwise "
                        "submit a null function and explain the unsupported or ambiguous use.",
-    development.DIRECTION: "Establish siting and design goals. Leave geometry open for full-scale architectural studies. Use study_placement alongside "
+    development.DIRECTION: "Compose the whole property before programming individual uses. "
+                           "Draw the ground floor directly at game scale in composition.paint. Each stroke "
+                           "uses one printable ASCII mark, one meaning and cells [[x,y],[x1,y1,x2,y2],...] "
+                           "for points or filled inclusive rectangles. Later strokes cover earlier ones. Blank "
+                           "land by default. North up, origin NW, x east y south, each owned OMT 24x24 "
+                           "on one shared canvas. Draw grounds, buildings, walls, openings and furnishings "
+                           "together. Show the actual extent of repeated activity across the site. A single "
+                           "bed takes two cells. Include the groups that make the operation and its scale "
+                           "recognizable at a glance. Leave technical asset choices for construction. "
+                           "Use study_placement alongside "
                            "study_sites for relevant examples. Choose owned OMT coordinates from (0,0), x east "
                            "y south, with location eligibility from world.locations. Use land for ordinary lots. "
                            "Only own shore/water parcels for explicit waterfront construction. For settlement "
@@ -769,12 +778,13 @@ CONSTRUCTION_STAGES = {
                            "exterior space and opportunities for play. Learn from these examples without copying. "
                            "Identify two or three relationships observed in references worth exploring. Explain "
                            "what shapes activity at the edge, what the player discovers and what motivates a detour. "
-                           "Keep the building footprint and room positions undecided.",
+                           "The drawing is provisional and may change during construction.",
     development.CRITIQUE: "You are the independent architectural reviewer before detailing. Judge the drawings "
                           "and representative equipment on merit, without assuming future furnishing will fix "
                           "poor architecture. Compare site and landscape, hierarchy, thresholds, daylight, internal "
                           "and external room relationships, proportions, efficient use of floor area and how the "
                           "player discovers the place. Identify exactly where competing uses shape one another. "
+                          "Does the visible scale of repeated work fit the operation in the brief? "
                           "Which spaces could shrink without losing capacity? Trace an actual operation through them. "
                           "A possible path or hypothetical queue alone cannot justify leftover floor. A simple "
                           "envelope can be excellent. Avoid decorative jogs or clutter. Choose the strongest built "
@@ -790,7 +800,13 @@ CONSTRUCTION_STAGES = {
                         "or relationships are missing for the use you inferred? Where would a smaller footprint "
                         "work equally well? Judge by the visible arrangement. Never assume hidden items. "
                         "Mention surroundings only for a visible conflict. Neighbors are off map by design.",
-    development.PROGRAM: "Reconstruct an ordinary day from opening up to closing or sleeping, plus occasional "
+    development.PROGRAM: "Derive the program from site_sketch when supplied. Its panels join at absolute "
+                         "cell origins. Read what occupies the land and how much of it. Preserve convincing "
+                         "capacity and relationships, correct implausible scale and fill omissions. For a "
+                         "repeated use, carry its full extent into capacity and station geometry with rows "
+                         "or repeat and stride. A library example is one unit. Let the first strategy "
+                         "develop this composition and the second independently challenge its organization. "
+                         "Reconstruct an ordinary day from opening up to closing or sleeping, plus occasional "
                          "maintenance, before deciding on rooms. Follow people and possessions, work arriving and "
                          "leaving, clean and dirty materials, supplies, waste and weather. What has to happen "
                          "between the obvious activities? Consider the building as equipment too: how it gets "
@@ -823,7 +839,7 @@ CONSTRUCTION_STAGES = {
                          "Omit at. Each station starts separately at zero. Its architect places it later. "
                          "Use library layouts or north-first rows with one glyph per verified furniture ID, dot "
                          "empty. Keep ensembles compact, provide actual game-scale capacity. Repeat with stride "
-                         "only for inseparable banks. Use seeds for planted glyphs. "
+                         "for banks that move together. Use seeds for planted glyphs. "
                          "Describe spaces, scale, access, related activities, character, loot and threat opportunities. "
                          "Combine compatible activities where useful. Stay within the resolved activity set and cover "
                          "every required activity. Use exact activity IDs in activities and supports. Supports lists "
@@ -1046,6 +1062,20 @@ CONSTRUCTION_STAGES = {
                     "request for the revision stages. A read-only checkpoint only permits answers. Preserve the user's "
                     "map focus; a selected area is the authorized scope.",
 }
+
+
+def parking_bounds(repo, rows):
+    """Show the footprint Construction will paint, including stripes and the drive aisle."""
+    def bounds(points):
+        xs, ys, _ = zip(*(point for point, _ in points))
+        return [min(xs), min(ys), max(xs), max(ys)]
+
+    for record in rows:
+        row = parking.ParkingRow.model_validate(record)
+        widths = [parking.dimensions(parts)["width"] for vehicle in row.vehicles
+                  if (parts := repo.vehicle_footprints.get(vehicle.prototype))]
+        yield {"access": row.access, "stalls": bounds(row.cells()), "aisle": bounds(row.cells(True)),
+               "minimum_drive_width": max([3, *widths])}
 
 
 def construction_prompt(stage, context):
@@ -1329,10 +1359,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                     f"{GUIDANCE}\nCurrent stage: {stage}. {STAGE_GUIDANCE[stage]}")
     if model == development.ShellAdjustment:
         instructions = (
-            "Resolve the requested architectural change before detailing. Prefer patch_shell. Keep successful "
+            "Resolve the design need before detailing. Coordinates in revision_reason are a proposed "
+            "experiment. If it fails, change the solution or retain the working shell. A door needs a "
+            "structural cell at each end along its wall. Furniture cannot frame it. "
+            "Prefer patch_shell. Keep successful "
             "geometry, move affected equipment and preserve required activities. Use complete records, half-open "
             "room and area bounds, inclusive wall and opening endpoints. Arrangement anchors are absolute. "
             "Use the existing stock-free shell. Furnishing and population come later."
+        )
+    if "site_sketch" in context and stage == development.ARCHITECTURE:
+        instructions += (
+            " Develop site_sketch into a buildable plan. Panels start at absolute cell origins. "
+            "Preserve the spatial relationships and intensity of use that work. Adapt the drawing "
+            "to actual equipment and construction constraints. The sketch uses inclusive cells."
         )
     if task := context.get("study_task"):
         instructions += (
@@ -1557,7 +1596,9 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "outstanding_requirements", "recovery", "surroundings", "review_findings",
         }}
         if "rejected_proposal" in prompt:
-            prompt.pop("current_plan", None)
+            # Retain the valid starting point when local edits repeatedly fail.
+            if "recovery" not in prompt:
+                prompt.pop("current_plan", None)
             prompt["rejected_proposal"] = {k: v for k, v in prompt["rejected_proposal"].items()
                                            if k in model.model_fields}
     if repair:
@@ -1574,6 +1615,15 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "below its drop. The downspout lands one cell outward on soil or paving. "
             "Use submit_design only if the patch cannot express the repair."
         )
+        if rows := prompt["rejected_proposal"].get("parking"):
+            prompt["parking_bounds_inclusive"] = list(parking_bounds(repo, rows))
+            instructions += (
+                " Resolve approach, access and parking together. Keep the full edge span clear to "
+                "the depth of the named space approach, which can be near the edge. Keep stalls "
+                "off that strip and all reservations. The aisle itself must meet minimum_drive_width "
+                "and connect at that width to the road over pavement, concrete or dirt. Keep walks "
+                "out of both rectangles. For informal parking consider an unmarked apron."
+            )
     if model == development.ComposeArea:
         prompt.pop("arrangements")
     lookups = list(decision.lookups) if decision else []

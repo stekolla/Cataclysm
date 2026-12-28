@@ -2738,6 +2738,9 @@ def test_parking_export_clearance_and_scope(tmp_path):
                 parking=[{"at": [0, 5], "entry": "north", "bays": 2, "access": "drive",
                           "vehicles": [{"bay": 0, "prototype": "test", "chance": 100}]}])
     site = Construction(repo, plan)
+    assert list(designer.parking_bounds(repo, plan.parking)) == [
+        {"access": "drive", "stalls": [0, 5, 10, 10], "aisle": [0, 0, 10, 4], "minimum_drive_width": 4}
+    ]
     assert site.sketch.cells[5, 10, 0].terrain == "t_pavement_y"
     assert not site.walkable((2, 6, 0))
     (_, raw), = site.compile("lot_test").values()
@@ -2960,6 +2963,28 @@ def study_inputs(designed_site):
     return repo, geometry, draft, program
 
 
+def test_site_sketch_survives_resume_and_only_guides_first_layout(designed_site):
+    repo, geometry, draft, program = study_inputs(designed_site)
+    draft.stage = development.DIRECTION
+    proposal = development.ComposedBrief(**draft.direction.model_dump(exclude={"composition"}), composition={
+        "paint": [{"mark": "#", "meaning": "wall", "cells": [[21, 0, 24, 0]]},
+                  {"mark": "+", "meaning": "entry", "cells": [[22, 0]]}],
+    })
+    with pytest.raises(SpatialError, match="outside owned land"):
+        development.apply(repo, draft, proposal)
+    proposal.composition.paint[0].cells = [[21, 0, 23, 0]]
+    development.apply(repo, draft, proposal)
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    _, context = development.context(repo, draft)
+    sketch = context["site_sketch"]
+    assert sketch["panels"][0]["rows"][0].endswith("#+#")
+    assert "composition" not in context["direction"]
+    development.apply(repo, draft, program)
+    assert development.context(repo, draft)[1]["site_sketch"] == sketch
+    development.apply(repo, draft, development.FirstLayout(**geometry))
+    assert "site_sketch" not in development.context(repo, draft)[1]
+
+
 @pytest.mark.parametrize("decision", ["refine", "reconsider"])
 def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(designed_site, decision):
     repo, geometry, draft, program = study_inputs(designed_site)
@@ -3057,6 +3082,8 @@ def test_independent_study_equipment_and_verified_trial(designed_site):
     assert all(site.sketch.cells[3, y, 0].furniture == "f_desk" for y in (7, 8))
     assert draft.pending_areas == [["front", "inside"]]
     assert development.context(repo, draft)[1]["outstanding_architecture"] == ["Review desk", "One column left"]
+    scene = draft.model_copy(update={"stage": development.SCENE})
+    assert "outstanding_architecture" not in development.context(repo, scene)[1]
     engine.store(draft)
     draft = engine.load(draft.id)
     _, unselected = development.build_study(repo, draft, draft.studio.layouts[1])
