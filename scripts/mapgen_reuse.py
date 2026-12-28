@@ -12,6 +12,7 @@ DIRECTIONS = {"north": (0, -1), "east": (1, 0), "south": (0, 1), "west": (-1, 0)
 ReuseKind = Literal["furnishings", "room", "equipment", "connector"]
 KINDS = set(get_args(ReuseKind))
 LAYOUT_FIELDS = {"kind", "activities"}
+DISCOVERY_FIELDS = {"purpose", "tags"}
 PLACEMENT_REQUIRED = {"host", "ports", "access"}
 PLACEMENT_OPTIONAL = {"capacity", "rotations", "preferred_host"}
 APPROACH_ROLES = {"public_access", "staff_access"}
@@ -109,6 +110,8 @@ class Layout:
     sources: tuple[str, ...]
     footprints: tuple[tuple[int, int], ...]
     placement: Contract | None
+    purpose: str = ""
+    tags: tuple[str, ...] = ()
 
 
 def clear_for_mode(tile, mode):
@@ -295,7 +298,7 @@ def layout_for(family, id_):
     source, entry = declarations[0]
     try:
         raw = entry["reuse"]
-        fields(raw, sorted(LAYOUT_FIELDS), sorted(PLACEMENT_REQUIRED | PLACEMENT_OPTIONAL))
+        fields(raw, sorted(LAYOUT_FIELDS), sorted(PLACEMENT_REQUIRED | PLACEMENT_OPTIONAL | DISCOVERY_FIELDS))
         kind, activities = raw["kind"], raw["activities"]
         require(isinstance(kind, str) and kind in KINDS, "Unknown layout kind.")
         require(isinstance(activities, list) and activities and all(token(a) for a in activities)
@@ -309,8 +312,15 @@ def layout_for(family, id_):
             and isinstance(size := obj.get("mapgensize"), list)
             and len(size) == 2 and all(type(n) is int and n > 0 for n in size)
         }))
-        placement = parse_placement(id_, kind, activities, raw) if raw.keys() - LAYOUT_FIELDS else None
-        return Layout(id_, kind, tuple(activities), sources, footprints, placement)
+        purpose = raw.get("purpose", "")
+        require(isinstance(purpose, str) and ("purpose" not in raw or purpose.strip()),
+                "purpose must be a nonempty description.")
+        tags = raw.get("tags", [])
+        require(isinstance(tags, list) and all(token(t) for t in tags) and len(set(tags)) == len(tags),
+                "tags must contain distinct IDs.")
+        placement = (parse_placement(id_, kind, activities, raw)
+                     if raw.keys() & (PLACEMENT_REQUIRED | PLACEMENT_OPTIONAL) else None)
+        return Layout(id_, kind, tuple(activities), sources, footprints, placement, purpose, tuple(tags))
     except ContractError as error:
         raise ContractError(f"{source}: {error}") from error
 
@@ -514,6 +524,8 @@ class Index:
 
 def describe_layout(layout):
     return {"id": layout.id, "kind": layout.kind, "activities": layout.activities, "sources": layout.sources,
+            **({"purpose": layout.purpose} if layout.purpose else {}),
+            **({"tags": layout.tags} if layout.tags else {}),
             "authored_footprints": layout.footprints,
             "status": "reference_only" if layout.placement is None else "contract_declared"}
 

@@ -1,0 +1,289 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "desk_bookcase",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office" ],
+      "purpose": "Two-cell writing desk with a bookcase at one end and a working chair.",
+      "tags": [ "workplace", "wall", "study" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "KDD",
+        "..H"
+      ],
+      "furniture": { "K": "f_bookcase", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "desk_files",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office", "records" ],
+      "purpose": "Clerk desk between active files and archived paperwork.",
+      "tags": [ "workplace", "administration", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "FDDX",
+        ".H.."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "X": "f_cardboard_box", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "desk_interview",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office", "meeting" ],
+      "purpose": "Interview desk with a staff chair and two visitor seats.",
+      "tags": [ "workplace", "interview", "private" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 3 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "F.H.",
+        ".DD.",
+        "H..H"
+      ],
+      "furniture": { "F": "f_file_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "desk_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office" ],
+      "purpose": "Opposing desks for a pair of workers with separate filing cabinets.",
+      "tags": [ "workplace", "shared", "island" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "..H.",
+        "FDD.",
+        ".DDF",
+        ".H.."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dispatch_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office", "communications" ],
+      "purpose": "Radio dispatch position with a return desk and job files.",
+      "tags": [ "workplace", "dispatch", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "FDDD",
+        "F..D",
+        "..HD"
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "records_aisle",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "records", "office" ],
+      "purpose": "Facing files with boxes waiting at the sorting end.",
+      "tags": [ "workplace", "archive", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FFF",
+        "..X",
+        "FFF"
+      ],
+      "furniture": { "F": "f_filing_cabinet", "X": "f_cardboard_box" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "meeting_board",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "meeting", "office" ],
+      "purpose": "Six-person conference table with a bulletin board and spare documents.",
+      "tags": [ "workplace", "conference" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 4, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 6 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        ".B..F",
+        ".....",
+        ".HHH.",
+        ".TTT.",
+        ".HHH."
+      ],
+      "furniture": { "B": "f_bulletin", "F": "f_file_cabinet", "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "reception_sign_in",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "reception", "office" ],
+      "purpose": "Seated receptionist behind a low return counter and public sign-in ledge.",
+      "tags": [ "workplace", "counter", "intake" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "F.H.",
+        "DDDC",
+        "...C"
+      ],
+      "furniture": { "F": "f_filing_cabinet", "H": "f_chair", "D": "f_desk", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "waiting_alcove",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "reception", "lounging" ],
+      "purpose": "Waiting chairs around a magazine table, planter and coat stand.",
+      "tags": [ "workplace", "public", "waiting" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "HHTHH",
+        "P...R"
+      ],
+      "furniture": { "H": "f_chair", "T": "f_table", "P": "f_indoor_plant", "R": "f_rack_coat" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "archive_reading",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "reference_collection", "teaching" ],
+      "purpose": "Shelves along the wall and a two-place reference desk.",
+      "tags": [ "workplace", "study", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "KKKK",
+        "....",
+        ".DD.",
+        ".HH."
+      ],
+      "furniture": { "K": "f_bookcase", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "classroom_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "teaching" ],
+      "purpose": "Two pupil desks separated by a narrow gap for repeated classroom rows.",
+      "tags": [ "workplace", "repeatable", "school" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "D.D",
+        "H.H"
+      ],
+      "furniture": { "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "staff_coffee",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "office", "food_service" ],
+      "purpose": "Staff coffee point with refrigerated lunches and a small eating table.",
+      "tags": [ "workplace", "staff", "break" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "FCUS",
+        "....",
+        "HTH."
+      ],
+      "furniture": { "F": "f_minifridge", "C": "f_counter", "U": "f_cupboard", "S": "f_sink", "H": "f_chair", "T": "f_table" }
+    }
+  }
+]

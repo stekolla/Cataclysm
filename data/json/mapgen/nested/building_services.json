@@ -133,6 +133,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "lockers" ],
+      "purpose": "Short locker bank with a changing bench along the return wall.",
+      "tags": [ "compact", "staff", "changing" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 3 ] ] } ],
       "access": [ [ "entry" ] ]
@@ -155,6 +157,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "lockers" ],
+      "purpose": "Long changing room with opposing locker banks and a bench.",
+      "tags": [ "narrow", "changing", "staff" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 7 ] ] } ],
       "access": [ [ "entry" ] ]
@@ -181,6 +185,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "lockers" ],
+      "purpose": "Perimeter lockers around two shared changing benches.",
+      "tags": [ "large", "changing", "team" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [
         { "id": "center", "direction": "south", "cells": [ [ 4, 7 ] ] },
@@ -270,6 +276,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "storage_closet" ],
+      "purpose": "Narrow utility shelving with an end cupboard.",
+      "tags": [ "narrow", "supplies", "utility" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 1, 2 ] ] } ],
       "access": [ [ "entry" ] ]
@@ -291,6 +299,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "storage_closet" ],
+      "purpose": "Corner shelving with a crate beside the entrance.",
+      "tags": [ "corner", "supplies", "utility" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 1, 2 ] ] } ],
       "access": [ [ "entry" ] ]
@@ -381,6 +391,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "storage" ],
+      "purpose": "Mixed shelves and lockers with a crate at the aisle end.",
+      "tags": [ "narrow", "stock", "supplies" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 5 ] ] } ],
       "access": [ [ "entry" ] ]
@@ -405,6 +417,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "storage" ],
+      "purpose": "Central racks surrounded by wall shelves and two crates.",
+      "tags": [ "stock", "island", "warehouse" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 5 ] ] } ],
       "access": [ [ "entry" ] ]

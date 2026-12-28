@@ -1,0 +1,238 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "sofa_end_tables",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging" ],
+      "purpose": "Three-seat sofa between two occasional tables.",
+      "tags": [ "residential", "wall", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 3 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "TSSST",
+        "....."
+      ],
+      "furniture": { "T": "f_table", "S": "f_sofa" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "reading_chair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging", "reference_collection" ],
+      "purpose": "Armchair with a light, side table and books within reach.",
+      "tags": [ "residential", "reading", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "KL.",
+        "KAT",
+        "..."
+      ],
+      "furniture": { "K": "f_bookcase", "L": "f_floor_lamp", "A": "f_armchair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "conversation_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging" ],
+      "purpose": "Two armchairs sharing a low coffee table.",
+      "tags": [ "residential", "paired", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "ATA",
+        "..."
+      ],
+      "furniture": { "A": "f_armchair", "T": "f_coffee_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "conversation_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging" ],
+      "purpose": "Sectional couch around a coffee table with a lamp and plant.",
+      "tags": [ "residential", "corner", "family" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 5 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "SSSL",
+        "S...",
+        "S.TT",
+        "P..."
+      ],
+      "furniture": { "S": "f_sofa", "L": "f_floor_lamp", "T": "f_coffee_table", "P": "f_indoor_plant" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "family_media",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging", "media_entertainment" ],
+      "purpose": "Entertainment unit opposite a sofa, armchair and end table.",
+      "tags": [ "residential", "family", "media" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 5 ],
+      "rows": [
+        ".EE.",
+        "....",
+        "A...",
+        ".SSS",
+        "T..."
+      ],
+      "furniture": { "E": "f_entertainment_center", "A": "f_armchair", "S": "f_sofa", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "window_game_table",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "recreation", "lounging" ],
+      "purpose": "Small game table between two chairs with a nearby game shelf.",
+      "tags": [ "residential", "game", "window" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "K...",
+        ".HTH"
+      ],
+      "furniture": { "K": "f_bookcase", "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "hobby_sewing_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "sewing", "office" ],
+      "purpose": "Cutting surface and seated sewing desk with fabric storage.",
+      "tags": [ "residential", "hobby", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "UTTD",
+        "U..H"
+      ],
+      "furniture": { "U": "f_cupboard", "T": "f_table", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "music_practice",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "music_performance", "recreation" ],
+      "purpose": "Piano and stool with a shelf for scores.",
+      "tags": [ "residential", "music", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        ".PK",
+        ".S."
+      ],
+      "furniture": { "P": "f_piano", "K": "f_bookcase", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "home_fitness",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "exercise" ],
+      "purpose": "Treadmill and stationary cycle beside open storage for exercise gear.",
+      "tags": [ "residential", "basement", "fitness" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "T.R",
+        "..E"
+      ],
+      "furniture": { "T": "f_treadmill", "R": "f_utility_shelf", "E": "f_ergometer" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "hearth_seating",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging", "heating" ],
+      "purpose": "Wood stove set across open floor from a two-seat couch.",
+      "tags": [ "residential", "cabin", "hearth" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "W...",
+        "....",
+        ".SST"
+      ],
+      "furniture": { "W": "f_woodstove", "S": "f_sofa", "T": "f_table" }
+    }
+  }
+]

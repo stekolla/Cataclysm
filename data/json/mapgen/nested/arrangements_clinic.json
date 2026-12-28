@@ -1,0 +1,210 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "exam_couch",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical", "patient_care" ],
+      "purpose": "Examination bed with a stool and instrument surface.",
+      "tags": [ "clinical", "exam", "outpatient" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "patients": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 2, 3 ],
+      "rows": [
+        "BT",
+        "B.",
+        ".S"
+      ],
+      "furniture": { "B": "f_bed", "T": "f_table", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "patient_bed",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "patient_care", "medical" ],
+      "purpose": "Single patient bed with IV pole, bedside cabinet and visitor chair.",
+      "tags": [ "clinical", "inpatient", "bedside" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "patients": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "IBU",
+        ".B.",
+        "..H"
+      ],
+      "furniture": { "I": "f_IV_pole", "B": "f_bed", "U": "f_cupboard", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "care_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "patient_care" ],
+      "purpose": "Two beds with separate lockers and a common care aisle.",
+      "tags": [ "clinical", "paired", "ward" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "patients": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "LBTBL",
+        ".B.B."
+      ],
+      "furniture": { "L": "f_locker", "B": "f_bed", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "triage_station",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical", "reception" ],
+      "purpose": "Intake desk with patient chair, working seat and medical files.",
+      "tags": [ "clinical", "triage", "intake" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "FDDH",
+        ".H.."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "consultation",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical", "office" ],
+      "purpose": "Consultation desk opposite two guest chairs with a chart cabinet.",
+      "tags": [ "clinical", "consultation", "private" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 3 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FH.",
+        ".DD",
+        ".HH"
+      ],
+      "furniture": { "F": "f_file_cabinet", "H": "f_chair", "D": "f_desk" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "clinic_handwash",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical", "sterilization" ],
+      "purpose": "Handwash position and supplies beside a covered waste point.",
+      "tags": [ "clinical", "washing", "hygiene" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "USCX",
+        "...."
+      ],
+      "furniture": { "U": "f_cupboard", "S": "f_sink", "C": "f_counter", "X": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "sterile_tools",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "sterilization", "medical" ],
+      "purpose": "Autoclave between dirty instrument trays and clean closed storage.",
+      "tags": [ "clinical", "sterile", "instruments" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "TSACU",
+        "....."
+      ],
+      "furniture": { "T": "f_table", "S": "f_sink", "A": "f_autoclave", "C": "f_counter", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "prescription_pickup",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "pharmacy_dispensing", "medical_retail" ],
+      "purpose": "Medicine cabinets behind a stepped dispensing counter.",
+      "tags": [ "clinical", "dispensing", "counter" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "UUU.",
+        "...G",
+        "CCCG"
+      ],
+      "furniture": { "U": "f_cupboard", "G": "f_glass_cabinet", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "clinic_records",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "records", "medical" ],
+      "purpose": "Records alcove with a retrieval desk at the end of the file bank.",
+      "tags": [ "clinical", "chart", "archive" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FFF",
+        "D..",
+        "DH."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  }
+]

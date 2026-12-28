@@ -478,6 +478,16 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "res_lawn_tablechairs",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "recreation" ],
+      "purpose": "Small garden table between camp chairs.",
+      "tags": [ "outdoor", "residential" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
     "//": "a table and some chairs ",
     "object": {
       "mapgensize": [ 3, 3 ],
@@ -611,6 +621,16 @@
     "type": "mapgen",
     "method": "json",
     "nested_mapgen_id": "res_backyard_firepit",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "camping", "recreation" ],
+      "purpose": "Four camp chairs gathered around a fire ring.",
+      "tags": [ "outdoor", "residential" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
     "//": "firepit and chairs ",
     "object": {
       "mapgensize": [ 3, 3 ],

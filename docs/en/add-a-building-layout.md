@@ -284,6 +284,15 @@ parent call sites, palettes, and variants before adding a layout; a footprint or
 alone is not enough. Leave spawn pools, private helpers, and ambiguous families out of the
 catalog.
 
+For discovery, add a short `purpose` describing the grouping and its orientation
+and a list of distinct search IDs in `tags`. See the
+[sleeping arrangements](../../data/json/mapgen/nested/arrangements_sleep.json).
+These fields alone grant no placement permission. The editor can borrow the furniture
+as a station when a verified `furnishings` contract supports all four rotations and
+resolves to a single fixed drawing with no terrain or other effects. It copies the
+geometry into the plan. Use native nested placement to retain variant selection,
+terrain or spawns.
+
 ### Declare a reuse contract
 
 With only `kind` and `activities`, a catalog entry is a reference, not an automatic placement

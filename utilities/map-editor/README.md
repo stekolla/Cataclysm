@@ -194,8 +194,8 @@ The designer studies how the place worked, how it changed over time and what to 
 at game scale. It can compare compact floor plans from the map catalog, including ordinary
 buildings outside fixed locations. It sketches two ways to organize the property and chooses
 one based on what players can discover, risk and gain. The draft retains both sketches.
-The selected sketch and its rationale guide planning and architecture. Finishing and
-review retain the intended experience without repeating the case for the layout. Only the
+Planning carries forward the chosen tradeoff, history and player experience. The
+sketch proportions are provisional. Only the
 [construction plan](#explicit-construction) assigns actual cells.
 
 For new drafts, the selected concept includes a site plan. Describe the setting in the
@@ -213,27 +213,53 @@ not create a road, and the temporary evaluation special does not guarantee the r
 surroundings. Verify those relationships during
 [overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
 
-The designer groups related spaces, draws equipment at playable scale and fits rooms,
-openings and circulation around them. Before placing walls, it can compare an original
+The designer draws named groups of equipment at playable scale before fitting rooms,
+openings and circulation around them. A group can be mirrored, rotated, repeated
+at a chosen spacing or moved as a unit. The designer can look up examples of how
+authored locations arrange equipment. Before placing walls, it can compare an original
 drawing with a compact version that collapses consecutive empty rows and columns to
 single aisles. The designer chooses which spaces to compact or redraw. Construction
 checks the resulting fit.
 
-During initial furnishing the designer sees the
-trial map, clear working grids and a fixture inventory. It can draw complete groups of
-furniture and terrain together or keep a successful space intact. Oversized spaces
+During furnishing the designer sees the trial map and local grids showing the fitted
+equipment, clear cells and protected passages. It can keep a space intact, add more
+groups, paint ground or redraw the furnishings of a space. Oversized spaces
 can use explicit arrangements. When available, a crop from a studied reference shows
 how similar fixtures relate to nearby doors and aisles. The editor checks the combined
 layout and checkpoints each accepted area.
 
-To test whether empty floor is needed for circulation, the editor traces local paths
-from the room approach to doors, adjacent spaces, reserved points and reachable working
-positions beside furniture. It shows the designer a clear rectangle outside those paths
-to consider for an alternative arrangement. These paths illustrate one way to move
-through the space. The designer decides where openness matters, and construction checks
-the actual edits. If an asset ID fails validation in a workspace sketch or finishing edit,
-the designer can correct the ID while preserving the rest of the proposal. Stock and
-encounters use the resulting furniture and circulation.
+During programming and furnishing, the designer gets small diagrams of relevant
+[nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout). The shortlist
+uses the brief, site history, setting and installed furniture to show distinct groups.
+Companion groups can serve a shared space without changing its activity contract.
+They must match the setting and use fixtures seen together in a single related
+map preview. Co-occurrence provides evidence for the choice of objects only.
+Each `example_fits` entry shows one local position and rotation where the full
+rectangle fits on clear floor. The examples are independent. The designer chooses
+the position and working side and can move existing groups with `shifts`.
+`find_arrangements` searches by activity, description, tags, capacity name or furniture
+ID. A station can borrow a result marked `stamp`, for example
+`{"name":"owners","layout":"double_bed_tables","at":[0,0]}`, or adapt its rows and
+legend. Dots leave the underlying space untouched. Turn, mirror and repeat work on
+either form. The editor saves the expanded drawing so subsequent library changes
+cannot move accepted furniture. A furnishing correction can also add a station
+as an overlay while preserving existing stock. Construction checks fit and access.
+Stock and occupants are separate decisions.
+
+The designer can look up furniture footprints and small groups in related authored
+maps. The editor counts edge-connected runs of the same furniture ID in static map
+previews, combining rotations. For example, a 1×2 ordinary bed represents a single
+and a 2×2 bed represents a double. The designer can use the example rows and legend
+directly, or adapt them to the occupants and the setting. Repeated parallel runs on
+a common surface also supply examples of spacing. Counts describe the sampled
+maps. Adjacent objects may merge into one run, and random placements can differ.
+Construction still checks required working access, entrances and routes.
+
+If the last area leaves a meaningful tradeoff unresolved, the designer can request
+a separate comparison before stocking. It sees the brief, surroundings and furnished
+map without the earlier design arguments. Construction checks alternatives on copies
+of the plan and returns the affected grids. The designer can keep the original, adopt
+a checked change or reopen architecture. Stock and encounters use the accepted plan.
 
 Before native generation the designer sees the assembled property. It can move whole
 fixture groups with their stock, add ground treatments and physical clues, or revisit
@@ -245,8 +271,10 @@ length separately. Neither route traces nor room approach distances simulate com
 or visibility.
 
 On the first generated sample review, a separate model call reads the floor images
-without the brief. The designer weighs that impression against the brief, selected
-concept, generated floors, routes and sampled contents. It can accept tradeoffs or
+with the assumed surroundings, without the brief or frontage measurements. It
+identifies the least convincing area from visible evidence. The designer tests a
+concrete alternative there and weighs that impression against the brief, selected
+concept, frontage, generated floors, routes and sampled contents. It can accept tradeoffs or
 request a specific correction with an observable outcome. After changes it checks those
 outcomes and regressions on the newly validated map. The draft retains the last four
 detailed reviews for diagnosis.

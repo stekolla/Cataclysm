@@ -1,0 +1,417 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "checkout_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "hardware_retail", "food_retail" ],
+      "purpose": "Cashier chair inside an L counter with a short impulse rack.",
+      "tags": [ "commercial", "checkout", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "C.H.",
+        "CCCR",
+        "...."
+      ],
+      "furniture": { "C": "f_counter", "H": "f_chair", "R": "f_rack" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "checkout_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "food_retail" ],
+      "purpose": "Two parallel checkout lanes with separate stools and bagging ends.",
+      "tags": [ "commercial", "checkout", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 4 ],
+      "rows": [
+        "C..C..",
+        "CS.CS.",
+        "C..C..",
+        "R..R.."
+      ],
+      "furniture": { "C": "f_counter", "S": "f_stool", "R": "f_rack" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "returns_counter",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "retail" ],
+      "purpose": "Return desk with open cartons, locked goods display and a sorting surface.",
+      "tags": [ "commercial", "service", "returns" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "OX..",
+        "....",
+        "CCCG"
+      ],
+      "furniture": { "O": "f_crate_o", "X": "f_cardboard_box", "C": "f_counter", "G": "f_displaycase" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "contractor_orders",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "office" ],
+      "purpose": "Contractor order desk with file, service ledge and boxed pickup at one end.",
+      "tags": [ "commercial", "orders", "pickup" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 4, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "FDD.X",
+        ".H..X",
+        "CCC.."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "X": "f_cardboard_box", "H": "f_chair", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "fastener_bins",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "retail" ],
+      "purpose": "Short paired fastener displays separated by a single browsing aisle.",
+      "tags": [ "commercial", "hardware", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": { "mapgensize": [ 2, 3 ], "rows": [
+        "RR",
+        "..",
+        "RR"
+      ], "furniture": { "R": "f_rack" } }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "tool_gondola",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "retail" ],
+      "purpose": "Back-to-back tool racks with a glass end display.",
+      "tags": [ "commercial", "hardware", "island" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "RRRRG",
+        "RRRRG",
+        "....."
+      ],
+      "furniture": { "R": "f_rack", "G": "f_displaycase" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "paint_mixing",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail" ],
+      "purpose": "Paint stock, mixing counter and nearby cleanup sink.",
+      "tags": [ "commercial", "hardware", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "RRCCS",
+        "R....",
+        "R...."
+      ],
+      "furniture": { "R": "f_rack", "C": "f_counter", "S": "f_sink" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "key_cutting",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "repair" ],
+      "purpose": "Short service bench with parts drawers and public key display.",
+      "tags": [ "commercial", "hardware", "counter" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "UWW",
+        "...",
+        "GGC"
+      ],
+      "furniture": { "U": "f_cupboard", "W": "f_workbench", "G": "f_displaycase", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bulk_hardware",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hardware_retail", "storage" ],
+      "purpose": "Heavy merchandise bay with floor crates at the end of a steel shelf run.",
+      "tags": [ "commercial", "hardware", "bulk" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "WWWWW",
+        "....C",
+        "....O"
+      ],
+      "furniture": { "W": "f_warehouse_shelf", "C": "f_crate_c", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "retail_wall",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "food_retail" ],
+      "purpose": "Long merchandise run with an end feature and a carton for restocking.",
+      "tags": [ "commercial", "wall", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "GRRRRX",
+        "......"
+      ],
+      "furniture": { "G": "f_displaycase", "R": "f_rack", "X": "f_cardboard_box" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "grocery_aisles",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_retail", "retail" ],
+      "purpose": "Three parallel shelf runs for different dry grocery lines.",
+      "tags": [ "commercial", "grocery", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 5 ],
+      "rows": [
+        "RRRR",
+        "....",
+        "RRRR",
+        "....",
+        "RRRR"
+      ],
+      "furniture": { "R": "f_rack" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "produce_island",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_retail", "retail" ],
+      "purpose": "Produce tables with two open refill crates at one end.",
+      "tags": [ "commercial", "produce", "island" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "TTTO",
+        "TTTO",
+        "...."
+      ],
+      "furniture": { "T": "f_table", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "grocery_cold_wall",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_retail", "food_storage" ],
+      "purpose": "Glazed refrigerator run and paired frozen food cases.",
+      "tags": [ "commercial", "grocery", "refrigerated" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "GGGFF",
+        "....."
+      ],
+      "furniture": { "G": "f_glass_fridge", "F": "f_glass_freezer" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "deli_counter",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_retail", "food_service" ],
+      "purpose": "Deli service cases and cut counter facing a rear wash and cold prep line.",
+      "tags": [ "commercial", "deli", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "FCSC",
+        "....",
+        "GGGC"
+      ],
+      "furniture": { "F": "f_fridge", "C": "f_counter", "S": "f_sink", "G": "f_displaycase" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "clothing_display",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "clothing_retail" ],
+      "purpose": "Clothing rails flanked by dressed forms and a mirror.",
+      "tags": [ "commercial", "apparel", "island" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "MRRR",
+        "....",
+        "RRRB"
+      ],
+      "furniture": { "M": "f_mannequin", "R": "f_clothing_rail", "B": "f_bigmirror" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "book_browser",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "book_retail", "retail" ],
+      "purpose": "Low book displays wrap a browsing chair and side table.",
+      "tags": [ "commercial", "books", "browsing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "KKKK",
+        "K...",
+        "K.AT"
+      ],
+      "furniture": { "K": "f_bookcase", "A": "f_armchair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "locked_showcase",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "jewelry_retail" ],
+      "purpose": "Glass cases around a sales position backed by a cabinet.",
+      "tags": [ "commercial", "valuables", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "U...",
+        "G...",
+        "GGGG"
+      ],
+      "furniture": { "U": "f_glass_cabinet", "G": "f_displaycase" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "garden_sales",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "garden_retail", "floral_retail", "retail" ],
+      "purpose": "Garden shop table with ornamental pots and shelving for supplies.",
+      "tags": [ "commercial", "garden", "seasonal" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "PRRP",
+        "....",
+        "TTTO"
+      ],
+      "furniture": { "P": "f_indoor_plant", "R": "f_rack_wood", "T": "f_table", "O": "f_crate_o" }
+    }
+  }
+]

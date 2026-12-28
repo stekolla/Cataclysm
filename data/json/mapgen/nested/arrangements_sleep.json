@@ -1,0 +1,278 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "single_bed_side",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Single bed with a bedside table at the head.",
+      "tags": [ "residential", "single", "wall", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 1 }
+    },
+    "method": "json",
+    "object": { "mapgensize": [ 2, 2 ], "rows": [
+        "BT",
+        "B."
+      ], "furniture": { "B": "f_bed", "T": "f_table" } }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "single_bed_drawers",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Lengthwise bed with a dresser at the foot along a narrow wall.",
+      "tags": [ "residential", "single", "wall", "modest" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "BBD",
+        "..."
+      ],
+      "furniture": { "B": "f_bed", "D": "f_dresser" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "double_bed_tables",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Double bed flanked by two bedside tables. Put the head against a wall.",
+      "tags": [ "residential", "couple", "wall", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "TBBT",
+        ".BB.",
+        "...."
+      ],
+      "furniture": { "B": "f_bed", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "double_bed_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Shared double pushed against the left wall with one end table.",
+      "tags": [ "residential", "couple", "corner", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "BBT",
+        "BB."
+      ],
+      "furniture": { "B": "f_bed", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "double_bed_chest",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Double bed with reading light and a trunk beyond the foot.",
+      "tags": [ "residential", "couple", "freestanding", "guest" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "LBBT",
+        ".BB.",
+        "....",
+        ".X.."
+      ],
+      "furniture": { "L": "f_floor_lamp", "B": "f_bed", "T": "f_table", "X": "f_chest" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "twin_beds_shared_table",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Twin beds separated by a shared lamp table with storage on either flank.",
+      "tags": [ "residential", "siblings", "guest", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "DBTBD",
+        ".B.B."
+      ],
+      "furniture": { "D": "f_dresser", "B": "f_bed", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bunk_lockers",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "Bunk against the wall with two individual lockers.",
+      "tags": [ "residential", "bunk", "shared", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "BBLL",
+        "...."
+      ],
+      "furniture": { "B": "f_bunkbed", "L": "f_locker" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "child_bed_study",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom", "teaching" ],
+      "purpose": "Schoolchild single bed, bookcase and homework desk sharing one corner.",
+      "tags": [ "residential", "child", "study", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 1, "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "BKDD",
+        "B..H",
+        "...."
+      ],
+      "furniture": { "B": "f_bed", "K": "f_bookcase", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "guest_floor_bedding",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom", "emergency_sheltering" ],
+      "purpose": "Spare floor mattress beside a folding chair and a box of belongings.",
+      "tags": [ "residential", "guest", "improvised" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 2, 3 ],
+      "rows": [
+        "MX",
+        "M.",
+        ".H"
+      ],
+      "furniture": { "M": "f_floor_mattress", "X": "f_cardboard_box", "H": "f_chair_folding" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dressing_recess",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom", "changing" ],
+      "purpose": "Dresser and wardrobe beside a full mirror with a stool.",
+      "tags": [ "residential", "clothing", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "WDM",
+        "..S"
+      ],
+      "furniture": { "W": "f_wardrobe", "D": "f_dresser", "M": "f_bigmirror", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "coat_and_boot_entry",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "changing", "storage" ],
+      "purpose": "Entry bench with coat hooks and a chest for seasonal gear.",
+      "tags": [ "residential", "entry", "mudroom", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "RRX",
+        "BB.",
+        "..."
+      ],
+      "furniture": { "R": "f_rack_coat", "X": "f_chest", "B": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "linen_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "bedroom" ],
+      "purpose": "Tall linen cupboard meeting a low run of drawers.",
+      "tags": [ "residential", "linen", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "UUD",
+        "W.."
+      ],
+      "furniture": { "U": "f_cupboard", "D": "f_dresser", "W": "f_wardrobe" }
+    }
+  }
+]

@@ -1,0 +1,285 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "stock_shelf_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "freight_storage" ],
+      "purpose": "Facing four-bay warehouse shelves with a picking aisle.",
+      "tags": [ "logistics", "warehouse", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "WWWW",
+        "....",
+        "WWWW"
+      ],
+      "furniture": { "W": "f_warehouse_shelf" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "stock_bulk_wall",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "freight_storage" ],
+      "purpose": "Seven-bay steel rack against a warehouse wall with a carton at the end.",
+      "tags": [ "logistics", "warehouse", "bulk" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 4, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 8, 2 ],
+      "rows": [
+        "WWWWWWWX",
+        "........"
+      ],
+      "furniture": { "W": "f_warehouse_shelf", "X": "f_cardboard_box" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "stock_end_pick",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "freight_handling" ],
+      "purpose": "Stock picker end station at the mouth of two long shelf runs.",
+      "tags": [ "logistics", "warehouse", "picking" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 3 ],
+      "rows": [
+        "WWWWWT",
+        ".....T",
+        "WWWWWO"
+      ],
+      "furniture": { "W": "f_warehouse_shelf", "T": "f_table", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "receiving_inspection",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "freight_handling" ],
+      "purpose": "Inspection bench between incoming sealed crates and opened stock.",
+      "tags": [ "logistics", "receiving", "sorting" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "CC.TTO",
+        "C....O"
+      ],
+      "furniture": { "C": "f_crate_c", "T": "f_table", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "packing_dispatch",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "freight_handling", "storage" ],
+      "purpose": "Carton supply and packing table opposite a staged outbound order.",
+      "tags": [ "logistics", "dispatch", "packing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "XTTTX",
+        ".....",
+        "CC.OO"
+      ],
+      "furniture": { "X": "f_cardboard_box", "T": "f_table", "C": "f_crate_c", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "loading_split",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "freight_handling", "storage" ],
+      "purpose": "Offset incoming and outgoing stacks with a central handoff gap.",
+      "tags": [ "logistics", "loading", "outdoor" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "CC..O",
+        "CC..O",
+        "...OO"
+      ],
+      "furniture": { "C": "f_crate_c", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "parts_cage",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "repair" ],
+      "purpose": "Spare parts shelves turn into closed cabinets with a pickup counter.",
+      "tags": [ "logistics", "parts", "workshop" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "RRRU",
+        "R..U",
+        "R...",
+        "CC.."
+      ],
+      "furniture": { "R": "f_rack", "U": "f_cupboard", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "cold_store",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_storage", "storage" ],
+      "purpose": "Opposing freezer and pantry banks for kitchen overflow.",
+      "tags": [ "logistics", "refrigerated", "bulk" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FFF",
+        "...",
+        "UUU"
+      ],
+      "furniture": { "F": "f_freezer", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "stock_inventory",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "office" ],
+      "purpose": "Inventory desk beside shelf ends, files and opened cartons.",
+      "tags": [ "logistics", "inventory", "records" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "RR.F",
+        "DD.X",
+        ".H.O"
+      ],
+      "furniture": {
+        "R": "f_utility_shelf",
+        "F": "f_file_cabinet",
+        "D": "f_desk",
+        "X": "f_cardboard_box",
+        "H": "f_chair",
+        "O": "f_crate_o"
+      }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "secure_pickup",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "secure_asset_storage", "storage" ],
+      "purpose": "Closed safe and supply cupboard behind a handoff desk.",
+      "tags": [ "logistics", "secure", "orders" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "SUU",
+        "...",
+        "CC."
+      ],
+      "furniture": { "S": "f_safe_l", "U": "f_cupboard", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "tool_issue",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "repair" ],
+      "purpose": "Tool lockers and shallow shelf behind an issue counter.",
+      "tags": [ "logistics", "tools", "issue" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "LLLR",
+        "....",
+        "CCC."
+      ],
+      "furniture": { "L": "f_locker", "R": "f_utility_shelf", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "cellar_shelves",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "food_storage" ],
+      "purpose": "Wood shelving and a low crate cluster wrapping a cellar corner.",
+      "tags": [ "logistics", "cellar", "residential" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "RRRR",
+        "R...",
+        "R.CC"
+      ],
+      "furniture": { "R": "f_rack_wood", "C": "f_crate_c" }
+    }
+  }
+]

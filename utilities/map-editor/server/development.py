@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from . import design_evidence, siting
+from . import arrangements, design_evidence, furniture_examples, siting
 from .construction import Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, PlanGeometry
 from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Sketch, SpatialError, points
 from .design_session import MapSpace
@@ -116,11 +116,43 @@ class Scene(Model):
     items: list[ExactItem] = Field(default_factory=list, max_length=96)
 
 
+class Station(Model):
+    name: Name
+    rows: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(default_factory=list, max_length=48)
+    layout: Name | None = Field(default=None, description="Station library ID. Omit rows when using a layout.")
+    at: Position
+    turn: Literal[0, 90, 180, 270] = 0
+    mirror: bool = False
+    repeat: int = Field(default=1, ge=1, le=24)
+    stride: Position = (0, 0)
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if bool(self.layout) == bool(self.rows):
+            raise ValueError("Supply station rows or one library layout ID.")
+        return self
+
+    def cells(self):
+        if self.layout:
+            raise SpatialError("design", f"Expand {self.layout} before reading its cells.")
+        width = max(map(len, self.rows))
+        rows = [row.ljust(width, ".") for row in self.rows]
+        if self.mirror:
+            rows = [row[::-1] for row in rows]
+        for _ in range(self.turn // 90):
+            rows = list(zip(*reversed(rows)))
+        for i in range(self.repeat):
+            for y, row in enumerate(rows):
+                for x, symbol in enumerate(row):
+                    if symbol not in ". ":
+                        yield (self.at[0] + x + i * self.stride[0], self.at[1] + y + i * self.stride[1]), symbol
+
+
 class Drawing(Model):
     space: Name
     rows: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(min_length=1, max_length=48)
     legend: dict[str, Name]
-    seeds: dict[str, Name] = Field(default_factory=dict)
+    seeds: dict[str, Name] = Field(default_factory=dict, description="PLANT glyph to seed item ID only. Stock comes later.")
 
     @model_validator(mode="after")
     def normalize_padding(self):
@@ -129,20 +161,25 @@ class Drawing(Model):
             self.rows = [row.replace(" ", ".") for row in self.rows]
         return self
 
-    def compact(self):
-        """Collapse consecutive empty lines to one aisle, preserving all marked cells."""
-        def squeeze(lines):
-            result = []
-            for line in lines:
-                if not line.strip(".") and result and not result[-1].strip("."):
-                    continue
-                result.append(line)
-            return result
+    def compact_axes(self):
+        """Keep each occupied line and at most one aisle between adjacent groups."""
+        def keep(lines):
+            previous_empty = False
+            for i, line in enumerate(lines):
+                empty = all(c == "." for c in line)
+                if not (empty and previous_empty):
+                    yield i
+                previous_empty = empty
 
         width = max(map(len, self.rows))
-        rows = squeeze(row.ljust(width, ".") for row in self.rows)
-        columns = squeeze("".join(col) for col in zip(*rows))
-        return self.model_copy(update={"rows": ["".join(row) for row in zip(*columns)]})
+        rows = [row.ljust(width, ".") for row in self.rows]
+        return list(keep(zip(*rows))), list(keep(rows))
+
+    def compact(self):
+        xs, ys = self.compact_axes()
+        selected = (self.rows[y].ljust(xs[-1] + 1, ".") for y in ys)
+        rows = ["".join(row[x] for x in xs) for row in selected]
+        return self.model_copy(update={"rows": rows})
 
     def patterns(self):
         occupied = defaultdict(list)
@@ -166,6 +203,86 @@ class Drawing(Model):
                           anchors=anchors, parts=[part])
 
 
+class StationPlan(Model):
+    space: Name
+    stations: list[Station] = Field(min_length=1, max_length=32)
+    legend: dict[str, Name] = Field(default_factory=dict)
+    seeds: dict[str, Name] = Field(default_factory=dict, description="PLANT glyph to seed item ID only. Stock comes later.")
+
+    def expanded(self, repo):
+        """Freeze library geometry into the normal checkpoint before trial fit or replay."""
+        if not any(s.layout for s in self.stations):
+            return self
+        legend = self.legend.copy()
+        occupied = set(legend) | set(self.seeds) | {c for s in self.stations for row in s.rows for c in row}
+        available = (c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789" if c not in occupied)
+        glyphs = {asset: c for c, asset in legend.items() if c not in self.seeds and len(c) == 1 and c not in ". "}
+        stations = []
+        for station in self.stations:
+            if not station.layout:
+                stations.append(station)
+                continue
+            stamp = repo.arrangements.drawing(station.layout)
+            translation = {}
+            for key, asset in stamp["legend"].items():
+                if asset not in glyphs:
+                    char = next(available, None)
+                    if char is None:
+                        raise SpatialError("design", f"Too many fixture symbols in {self.space}.")
+                    legend[char] = asset
+                    glyphs[asset] = char
+                translation[key] = glyphs[asset]
+            rows = [row.translate(str.maketrans(translation)) for row in stamp["rows"]]
+            stations.append(station.model_copy(update={"layout": None, "rows": rows}))
+        return self.model_copy(update={"legend": legend, "stations": stations})
+
+    def patterns(self):
+        """Keep related assets together so layout and stocking can address the real station."""
+        self.draw()  # Check bounds, overlaps, missing symbols and seed references before expansion.
+        for index, station in enumerate(self.stations, 1):
+            parts = []
+            for (x, y), symbol in station.model_copy(update={"repeat": 1}).cells():
+                if not parts:
+                    ox, oy = x, y
+                part = {"at": (x - ox, y - oy), "asset": self.legend[symbol]}
+                if symbol in self.seeds:
+                    part["native"] = {"kind": "plant", "seed": self.seeds[symbol]}
+                parts.append(part)
+            if not parts or len(parts) > OMT_SIZE**2:
+                raise SpatialError("design", f"Use 1 to {OMT_SIZE**2} occupied cells per station in {self.space}.")
+            yield Pattern(name=f"{self.space[:30]} {index} {station.name[:44]}", space=self.space,
+                          anchors=[(ox, oy)], parts=parts, repeat=station.repeat, stride=station.stride)
+
+    def compact(self):
+        # Keep station identities when squeezing shared aisles. A repeat's spacing may
+        # change unevenly, so record the realized cells as a single movable group.
+        xs, ys = self.draw().compact_axes()
+        stations = []
+        for station in self.stations:
+            cells = dict(station.cells())
+            rows = ["".join(cells.get((x, y), ".") for x in xs) for y in ys]
+            stations.append(Station(name=station.name, rows=rows, at=(0, 0)))
+        return self.model_copy(update={"stations": stations})
+
+    def draw(self):
+        cells = {}
+        for station in self.stations:
+            for (x, y), symbol in station.cells():
+                if not (0 <= x < 48 and 0 <= y < 48) or (x, y) in cells:
+                    raise SpatialError("design", f"{self.space}: {station.name} overlaps or exceeds the drawing "
+                                       f"at {(x, y)}. Check offsets after rotation and repeat.")
+                if symbol not in self.legend:
+                    raise SpatialError("design", f"{self.space}: missing legend for {symbol!r} in {station.name}.")
+                cells[x, y] = symbol
+        if unknown := self.seeds.keys() - set(cells.values()):
+            raise SpatialError("design", f"{self.space}: no planted squares for {sorted(unknown)}.")
+        if not cells:
+            raise SpatialError("design", f"{self.space}: supply a physical arrangement or omit this drawing.")
+        xs, ys = zip(*cells)
+        rows = ["".join(cells.get((x, y), ".") for x in range(max(xs) + 1)) for y in range(max(ys) + 1)]
+        return Drawing(space=self.space, rows=rows, legend=self.legend, seeds=self.seeds)
+
+
 class StudyIntent(Model):
     operation: Description
     compression: Description
@@ -177,7 +294,7 @@ class StudyIntent(Model):
 class Study(StudyIntent):
     # Previous drafts may have explicit local patterns instead of drawings.
     patterns: list[Pattern] = Field(default_factory=list, max_length=48)
-    drawings: list[Drawing] = Field(default_factory=list, max_length=36)
+    drawings: list[Drawing | StationPlan] = Field(default_factory=list, max_length=36)
     composition: Description | None = None
     use_of_land: Description | None = None
 
@@ -190,7 +307,18 @@ class Study(StudyIntent):
 class DrawnStudy(StudyIntent):
     use_of_land: Description
     composition: Description
-    drawings: list[Drawing] = Field(max_length=36)
+    drawings: list[StationPlan] = Field(min_length=1, max_length=36)
+
+    @model_validator(mode="after")
+    def omit_clear_approaches(self):
+        # An all-dot sketch of a walk or drive supplies no fixtures. Its space and access
+        # still belong to the program and must be realized in the subsequent layout.
+        self.drawings = [d for d in self.drawings if d.seeds or any(s.layout for s in d.stations) or any(
+            row.strip(". ") for station in d.stations for row in station.rows
+        )]
+        if not self.drawings:
+            raise ValueError("Draw the defining equipment of at least one space.")
+        return self
 
 
 class Program(Model):
@@ -209,8 +337,36 @@ class DesignProgram(Program):
     study: DrawnStudy
 
 
-class ComposeArea(Model):
-    drawings: list[Drawing] = Field(max_length=36)
+class StationCorrection(Model):
+    drawings: list[StationPlan] = Field(min_length=1, max_length=36)
+
+    def apply(self, rejected):
+        proposal = DesignProgram.model_validate(rejected)
+        changed = {d.space for d in self.drawings}
+        preserved = [d for d in proposal.study.drawings if d.space not in changed]
+        proposal.study.drawings = preserved + self.drawings
+        return DesignProgram.model_validate(proposal.model_dump())
+
+
+class LayoutChange(Model):
+    # Replacements operate on a complete named space. Additions preserve the rest of its contents.
+    drawings: list[Drawing] = Field(default_factory=list, max_length=36)
+    add: list[StationPlan] = Field(default_factory=list, max_length=36)
+
+
+class Alternative(LayoutChange):
+    name: Name
+    shifts: dict[Name, Position] = Field(default_factory=dict, max_length=96)
+
+
+class SpatialChoice(Model):
+    comparison: Description
+    adopt: Name | None
+
+
+class ComposeArea(LayoutChange):
+    shifts: dict[Name, Position] = Field(default_factory=dict, max_length=96)
+    compare: bool = False
     retain: list[Name] = Field(default_factory=list, max_length=36)
 
 
@@ -229,7 +385,8 @@ class AssetCorrection(Model):
             return ident
 
         if isinstance(proposal, (DesignProgram, ComposeArea)):
-            for drawing in (proposal.study.drawings if isinstance(proposal, DesignProgram) else proposal.drawings):
+            drawings = proposal.study.drawings if isinstance(proposal, DesignProgram) else [*proposal.drawings, *proposal.add]
+            for drawing in drawings:
                 drawing.legend = {key: replace(value) for key, value in drawing.legend.items()}
                 drawing.seeds = {key: replace(value) for key, value in drawing.seeds.items()}
         else:
@@ -288,7 +445,7 @@ class PopulationEdit(Edit):
 
 
 class FurnishingFitEdit(Edit):
-    overlays: list[Drawing] = Field(default_factory=list, max_length=36)
+    overlays: list[Drawing | StationPlan] = Field(default_factory=list, max_length=36)
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=OMT_SIZE**2)
     remove_arrangements: list[Name] = Field(default_factory=list, max_length=OMT_SIZE**2)
 
@@ -471,6 +628,7 @@ def trial_fit(repo, program):
         raise SpatialError("design", "Group every program space exactly once in nonempty study.areas.")
     sketch = Sketch(repo)
     used = defaultdict(set)
+    movable = defaultdict(dict)
     seen = set()
     drawn = [drawing.space for drawing in study.drawings]
     if set(drawn) - names or len(set(drawn)) != len(drawn):
@@ -479,6 +637,7 @@ def trial_fit(repo, program):
         if pattern.space not in names or pattern.name in seen:
             raise SpatialError("design", f"Use a known space and unique pattern name for {pattern.name}.")
         seen.add(pattern.name)
+        movable[pattern.space][pattern.name] = pattern.anchors[0]
         cells = used[pattern.space]
         arrangement = pattern.place((0, 0))
         for part in arrangement.parts:
@@ -492,8 +651,15 @@ def trial_fit(repo, program):
                     cells.add((x, y))
     measured = {name: {"minimum_wh": [max(x for x, _ in cells) + 1, max(y for _, y in cells) + 1],
                    "furniture_cells": len(cells)} for name, cells in used.items()}
-    for drawing in study.drawings:
+    show_rows = any(isinstance(d, StationPlan) for d in study.drawings)
+    for original in study.drawings:
+        drawing = original.draw() if isinstance(original, StationPlan) else original
         fit = measured.setdefault(drawing.space, {"furniture_cells": 0})
+        if show_rows:
+            fit["rows"] = drawing.rows
+            fit["legend"] = drawing.legend
+            fit["seeds"] = drawing.seeds
+            fit["movable"] = movable[drawing.space]
         fit["drawn_wh"] = (max(map(len, drawing.rows)), len(drawing.rows))
         compact = drawing.compact()
         size = (len(compact.rows[0]), len(compact.rows))
@@ -623,6 +789,8 @@ def submission_model(draft):
     if (draft.stage == ARCHITECTURE and not draft.construction_plan
             and draft.functional_program and draft.functional_program.study):
         return FirstLayout
+    if draft.stage == FURNISH and draft.comparing:
+        return SpatialChoice
     if draft.construction_plan is not None:
         if draft.stage == REVIEW and draft.functional_program and draft.functional_program.study:
             return SiteVerdict
@@ -635,7 +803,7 @@ def submission_model(draft):
                 # Keep the original vocabulary across an interrupted correction or an oversized grid.
                 rejected = draft.decision.rejected if draft.decision and draft.decision.stage == FURNISH else None
                 if rejected:
-                    return ComposeArea if "drawings" in rejected else FurnishingFit
+                    return FurnishingFit if "arrangements" in rejected else ComposeArea
                 focus = set(draft.pending_areas[0])
                 for _, level in draft.construction_plan.levels():
                     for space in level.spaces:
@@ -653,22 +821,40 @@ def compose_area(repo, draft, proposal):
     if not draft.pending_areas or draft.construction_plan.population != ConstructionPopulation():
         raise SpatialError("design", "Area drawings require an initial furnishing pass before stocking.")
     focus = set(draft.pending_areas[0])
-    named = [*proposal.retain, *(d.space for d in proposal.drawings)]
+    added = {d.space for d in proposal.add}
+    replaced = {d.space for d in proposal.drawings}
+    kept = set(proposal.retain) | (added - replaced)
+    named = [*kept, *(d.space for d in proposal.drawings)]
     if set(named) != focus or len(named) != len(focus):
         raise SpatialError("design", f"Draw or retain each active space once. Missing: {sorted(focus - set(named))}. "
                            f"Extra: {sorted(set(named) - focus)}.")
     plan = draft.construction_plan.model_copy(deep=True)
     locations = {space.name: (z, level, space) for z, level in plan.levels() for space in level.spaces}
-    plan.arrangements = [a for a in plan.arrangements if a.space not in focus or a.space in proposal.retain]
-    for drawing in proposal.drawings:
-        z, level, space = locations[drawing.space]
+    plan.arrangements = [a for a in plan.arrangements if a.space not in focus or a.space in kept]
+    if proposal.shifts:
+        if unknown := proposal.shifts.keys() - {a.name for a in plan.arrangements if a.space in kept}:
+            raise SpatialError("design", f"Shift only retained groups in the active area: {sorted(unknown)}.")
+        plan = develop_scene(plan, Scene(shifts=proposal.shifts))
+    for source in [*proposal.drawings, *(d.expanded(repo) for d in proposal.add)]:
+        z, level, space = locations[source.space]
         mask = points(space.outline(), z)
         x, y = outline_bounds(space.outline())[:2]
+        addition = isinstance(source, StationPlan)
+        if addition and all(repo.tile_catalog.get(asset, {}).get("layer") != "terrain"
+                            for asset in source.legend.values()):
+            for pattern in source.patterns():
+                pattern.name = f"Layer {len(plan.arrangements)} {pattern.name[:64]}"
+                plan.arrangements.append(pattern.place((x, y)))
+            continue
+        drawing = source.draw() if addition else source
         rows = []
         for j, row in enumerate(drawing.rows):
             furniture = []
             run = None
             for i, symbol in enumerate(row):
+                # Models often trace the protected workspace markers verbatim.
+                if symbol in "#@:" and symbol not in drawing.legend:
+                    symbol = "."
                 asset = drawing.legend.get(symbol, "")
                 if symbol != "." and repo.tile_catalog.get(asset, {}).get("layer") == "terrain":
                     u, v = x + i, y + j
@@ -685,6 +871,8 @@ def compose_area(repo, draft, proposal):
                     furniture.append(symbol)
             rows.append("".join(furniture))
         for pattern in drawing.model_copy(update={"rows": rows}).patterns():
+            if addition:
+                pattern.name = f"Layer {len(plan.arrangements)} {pattern.name[:64]}"
             plan.arrangements.append(pattern.place((x, y)))
         if len(level.areas) > 128:
             raise SpatialError("geometry", f"Too many terrain runs on floor {z}. Group patches into fewer runs.")
@@ -693,7 +881,27 @@ def compose_area(repo, draft, proposal):
     return plan
 
 
-def edit_submission(draft, edit):
+def alternative_plan(repo, draft, change):
+    names = sorted({d.space for d in [*change.add, *change.drawings]})
+    known = {s.name for _, level in draft.construction_plan.levels() for s in level.spaces}
+    if not (names or change.shifts) or set(names) - known:
+        raise SpatialError("design", "Change at least one existing space.")
+    trial = draft.model_copy(update={"pending_areas": [names]})
+    plan = compose_area(repo, trial, ComposeArea(drawings=change.drawings, add=change.add))
+    return develop_scene(plan, Scene(shifts=change.shifts)) if change.shifts else plan
+
+
+def preview(repo, draft, change):
+    plan = alternative_plan(repo, draft, change)
+    site = Construction(repo, plan)
+    if missing := physical_deficits(site):
+        raise SpatialError("physical_requirements", "; ".join(missing))
+    names = {d.space for d in [*change.add, *change.drawings]}
+    names.update(spec.space for spec in plan.arrangements if spec.name in change.shifts)
+    return {"name": change.name, "spaces": design_evidence.composition(site, names)}
+
+
+def edit_submission(repo, draft, edit):
     """Expand a small amendment into the same typed submission as a full replacement."""
     current = draft.construction_plan
     arrangements = current.arrangements
@@ -745,6 +953,8 @@ def edit_submission(draft, edit):
         for drawing in edit.overlays:
             if drawing.space not in origins:
                 raise SpatialError("design", f"Unknown space {drawing.space} for overlay.")
+            if isinstance(drawing, StationPlan):
+                drawing = drawing.expanded(repo)
             for pattern in drawing.patterns():
                 # Overlays only add. A repeated glyph must never silently replace a stocked group.
                 pattern.name = f"Layer {len(kept)} {pattern.name[:64]}"
@@ -787,6 +997,18 @@ def context(repo, draft):
             "difficulty": contract["difficulty"]["definition"],
             "placement_context": contract["placement_context"]["definition"],
         }
+    if draft.stage == FURNISH and draft.comparing:
+        activities = {a for _, level in site.plan.levels() for space in level.spaces for a in space.activities}
+        assets = design_evidence.Choices(repo, data["contract"]).physical_assets(activities, optional=True)
+        return site.sketch, {
+            "additional_fixtures": sorted({ident for roles in assets.values() for ids in roles.values()
+                                           for ident in ids if ident.startswith("f_")}),
+            "construction_workflow": True, "references": [], "brief": draft.brief, "issue": issue,
+            "spaces": design_evidence.composition(site), "land": design_evidence.lot_evidence(site),
+            "surroundings": siting.surroundings(site.plan.siting), "access": design_evidence.access(site),
+            "_decision": decision, "_trial": lambda change: preview(repo, draft, change),
+            "floor_bounds": floor_extents(site),
+        }
     if draft.stage == DIRECTION:
         data["world"] = siting.knowledge(repo)
     intent = site.plan.siting if site else draft.direction.siting if draft.direction else None
@@ -813,6 +1035,9 @@ def context(repo, draft):
     stage = draft.stage
     if stage == ARCHITECTURE and not site and draft.functional_program and draft.functional_program.study:
         data["trial_fit"] = trial_fit(repo, draft.functional_program)
+        if any(isinstance(d, StationPlan) for d in draft.functional_program.study.drawings):
+            # See the realized stations instead of redundant stamp instructions.
+            data["program"] = draft.functional_program.model_dump(exclude={"study": {"drawings"}})
     if stage in {ARCHITECTURE, SCENE} or stage == FURNISH and draft.pending_areas:
         data["building_materials"] = design_evidence.building_materials(repo)
     if stage in {SCENE, POPULATE, REVIEW} or stage == ARCHITECTURE and site:
@@ -839,11 +1064,22 @@ def context(repo, draft):
         focus = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
         if focus:
             data["develop_only"] = focus
+            data["last_area"] = len(draft.pending_areas) == 1
             performing = {a for _, level in site.plan.levels() for space in level.spaces
                           if space.name in focus for a in space.activities}
             data["outstanding_requirements"] = physical_deficits(site, focus)
         if stage in {PROGRAM, ARCHITECTURE, FURNISH}:
             data["physical_assets"] = choices.physical_assets(performing, optional=stage != ARCHITECTURE)
+        if stage in {PROGRAM, ARCHITECTURE, FURNISH, REVIEW}:
+            relevant = {asset for roles in data.get("physical_assets", {}).values()
+                        for ids in roles.values() for asset in ids}
+            if site:
+                relevant.update(part.asset for spec in site.plan.arrangements if not focus or spec.space in focus
+                                for part in spec.parts)
+            core = choices.physical_assets(choices.function["required_activities"], optional=False)
+            priority = {asset for roles in core.values() for ids in roles.values() for asset in ids}
+            if examples := furniture_examples.references(repo, draft.location_function, relevant, priority):
+                data["furniture_examples"] = examples
         if stage in {PROGRAM, FURNISH}:
             data["stock_fixture_choices"] = choices.stock_fixtures(performing)
             data["growing_assets"] = choices.growing_assets(performing)
@@ -851,17 +1087,41 @@ def context(repo, draft):
                         for part in spec.parts} if site else set()
             if sample := design_evidence.studied_group(repo, draft.study_sources, data["physical_assets"], fixtures):
                 data["studied_group"] = sample
-            examples = design_evidence.authored_groups(
-                repo, data["physical_assets"], choices.function["required_activities"] if not site else performing,
-                fixtures,
-            )
-            if examples:
-                data["authored_groups"] = examples
+            suggestions = {}
+            if stage == PROGRAM or focus or draft.review_findings or draft.revision:
+                terms = [draft.brief or "", choices.function["id"], choices.function.get("purpose", "")]
+                if draft.direction:
+                    terms.append(draft.direction.history_and_identity)
+                    terms.append(draft.direction.options[draft.direction.selected - 1].legend)
+                if focus and draft.functional_program:
+                    terms.extend(s.purpose for s in draft.functional_program.spaces if s.name in focus)
+                suggestions = repo.arrangements.suggestions(
+                    performing, " ".join(terms), setting=choices.function.get("placement_context", ""),
+                    installed=fixtures, inventories=furniture_examples.inventories(repo, draft.location_function),
+                    contract=choices.activities,
+                )
+                if suggestions:
+                    data["station_library"] = suggestions
+            if not suggestions:
+                examples = design_evidence.authored_groups(
+                    repo, data["physical_assets"], choices.function["required_activities"] if not site else performing,
+                    fixtures,
+                )
+                if examples:
+                    data["authored_groups"] = examples
         if stage == FURNISH:
-            data["workspace"] = design_evidence.workspace(site, focus)
-            if submission_model(draft) != ComposeArea:
-                for name, info in data["workspace"].items():
-                    info["off_path_xyxy"] = design_evidence.circulation_margin(site, name)
+            if submission_model(draft) == ComposeArea:
+                data["workspace"] = design_evidence.composition(site, focus)
+                for _, level in site.plan.levels():
+                    for space in level.spaces:
+                        if space.name not in data["workspace"]:
+                            continue
+                        info = data["workspace"][space.name]
+                        options = {k: v for k, v in suggestions.items() if k in space.activities or k == "companions"}
+                        if fits := arrangements.fits(info.get("rows_from_nw"), options):
+                            info["example_fits"] = fits
+            else:
+                data["workspace"] = design_evidence.workspace(site, focus)
         if stage == POPULATE:
             data["stock_choices"] = choices.stock(site)
             data["eligible_encounter_groups"] = choices.encounter_groups(site)
@@ -923,6 +1183,9 @@ def apply(repo, draft, proposal):
         if isinstance(proposal, DesignProgram):
             proposal = Program.model_validate(proposal.model_dump())
         if proposal.study:
+            drawings = [d.expanded(repo) if isinstance(d, StationPlan) else d for d in proposal.study.drawings]
+            study = proposal.study.model_copy(update={"drawings": drawings})
+            proposal = proposal.model_copy(update={"study": study})
             trial_fit(repo, proposal)
         draft.functional_program = proposal
         draft.stage = ARCHITECTURE
@@ -946,6 +1209,7 @@ def apply(repo, draft, proposal):
         if draft.backtracks >= MAX_BACKTRACKS:
             raise SpatialError("construction_review", "Development repeatedly revisited earlier stages. " + proposal.reason)
         draft.backtracks += 1
+        draft.comparing = False
         draft.revision_route = proposal.reason
         draft.stage = proposal.stage
         return
@@ -1026,6 +1290,17 @@ def apply(repo, draft, proposal):
             program = updated
         if not plan.access:
             raise SpatialError("access", "Declare at least one property entrance and its approach.")
+    elif stage == FURNISH and isinstance(proposal, SpatialChoice):
+        plan = current
+        if proposal.adopt:
+            lookups = draft.decision.lookups if draft.decision else []
+            selected = [r["arguments"] for r in lookups if r["tool"] == "compare_layout"
+                        and "error" not in r["result"] and r["arguments"].get("name") == proposal.adopt]
+            if len(selected) != 1:
+                raise SpatialError("design", "Choose one uniquely named successful trial or null for the original.")
+            plan = alternative_plan(repo, draft, Alternative.model_validate(selected[0]))
+        draft.composition = proposal
+        draft.comparing = False
     elif stage == FURNISH and isinstance(proposal, ComposeArea):
         plan = compose_area(repo, draft, proposal)
     elif stage == FURNISH:
@@ -1069,12 +1344,14 @@ def apply(repo, draft, proposal):
     if stage == FURNISH and deficits:
         raise SpatialError("physical_requirements", "; ".join(deficits))
     if stage == FURNISH:
+        draft.comparing = bool(draft.pending_areas and plan.siting and not draft.revision and not draft.composition
+                               and isinstance(proposal, ComposeArea) and proposal.compare)
         draft.pending_areas = []
     # Native validation and review require complete downstream contracts.
     review_stages = {finding.stage for finding in draft.review_findings if finding.severity != "limitation"}
     needs_initial_population = (stage == FURNISH and not draft.revision and getattr(proposal, "population", None) is None
                                 and current.population == ConstructionPopulation())
-    if draft.pending_areas or deficits or stage == ARCHITECTURE and (current is None or FURNISH in review_stages):
+    if draft.comparing or draft.pending_areas or deficits or stage == ARCHITECTURE and (current is None or FURNISH in review_stages):
         draft.stage = FURNISH
     elif site.design_summary["missing"] or needs_initial_population or stage in {ARCHITECTURE, FURNISH} and POPULATE in review_stages:
         draft.stage = POPULATE

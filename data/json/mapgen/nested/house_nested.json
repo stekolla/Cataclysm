@@ -97,6 +97,8 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "dining" ],
+      "purpose": "Six chairs flank a long family table with a plant in the corner.",
+      "tags": [ "residential", "family", "six" ],
       "host": [ "clear", "walkable_floor", "interior" ],
       "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 4 ] ] } ],
       "access": [ [ "entry" ] ]

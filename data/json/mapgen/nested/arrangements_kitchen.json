@@ -1,0 +1,356 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "kitchen_one_wall",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen" ],
+      "purpose": "Fridge, sink, oven and cupboards on a single service wall.",
+      "tags": [ "domestic", "wall", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "UFSOU",
+        "....."
+      ],
+      "furniture": { "U": "f_cupboard", "F": "f_fridge", "S": "f_sink", "O": "f_oven" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "kitchen_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen" ],
+      "purpose": "Corner kitchen with a prep counter between sink and range and cold storage on the return.",
+      "tags": [ "domestic", "corner", "family" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "USCOU",
+        "C....",
+        "F...."
+      ],
+      "furniture": { "U": "f_cupboard", "S": "f_sink", "C": "f_counter", "O": "f_oven", "F": "f_fridge" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "kitchen_galley",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen" ],
+      "purpose": "Facing galley runs with sink and dishwasher opposite the fridge and stove.",
+      "tags": [ "domestic", "galley", "narrow" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "C.F",
+        "S.C",
+        "D.O",
+        "U.U"
+      ],
+      "furniture": { "C": "f_counter", "S": "f_sink", "D": "f_dishwasher", "F": "f_fridge", "O": "f_oven", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "kitchen_horseshoe",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen" ],
+      "purpose": "Wraparound kitchen with separate washing, cooking and cold ends.",
+      "tags": [ "domestic", "family", "alcove" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "UCSCU",
+        "F...D",
+        "C...C",
+        "U...O"
+      ],
+      "furniture": { "U": "f_cupboard", "C": "f_counter", "S": "f_sink", "F": "f_fridge", "D": "f_dishwasher", "O": "f_oven" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "pantry_return",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_storage", "storage", "kitchen" ],
+      "purpose": "Dry pantry shelves turn past a freezer and jar cupboard.",
+      "tags": [ "domestic", "corner", "pantry" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FRR",
+        "U..",
+        "U.."
+      ],
+      "furniture": { "F": "f_freezer", "R": "f_rack_wood", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "kitchen_island",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen", "dining" ],
+      "purpose": "Freestanding prep island with breakfast stools along the long side.",
+      "tags": [ "domestic", "island", "family" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "CCC",
+        "UCU",
+        "S.S"
+      ],
+      "furniture": { "C": "f_counter", "U": "f_cupboard", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "preserving_station",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "kitchen", "food_preservation" ],
+      "purpose": "Canning range, wash sink and long cooling table with a shelf for jars.",
+      "tags": [ "domestic", "farmhouse", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 7, 2 ],
+      "rows": [
+        "SOCCTTR",
+        "......."
+      ],
+      "furniture": { "S": "f_sink", "O": "f_oven", "C": "f_counter", "T": "f_table", "R": "f_rack_wood" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dining_two",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "kitchen" ],
+      "purpose": "Small kitchen table with seats opposite each other.",
+      "tags": [ "domestic", "couple", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "HTH",
+        "..."
+      ],
+      "furniture": { "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dining_four",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "kitchen" ],
+      "purpose": "Four seats along the long sides of a two-cell table.",
+      "tags": [ "domestic", "family", "freestanding" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 2, 4 ],
+      "rows": [
+        "HH",
+        "TT",
+        "HH",
+        ".."
+      ],
+      "furniture": { "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dining_square_four",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "kitchen" ],
+      "purpose": "Square dining table with a chair on each side.",
+      "tags": [ "domestic", "family", "square" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        ".H..",
+        ".TTH",
+        "HTT.",
+        "..H."
+      ],
+      "furniture": { "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dining_banquette",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "diner_service" ],
+      "purpose": "Facing benches and a shared table with access from the aisle end.",
+      "tags": [ "domestic", "booth", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 2, 4 ],
+      "rows": [
+        "BB",
+        "TT",
+        "BB",
+        ".."
+      ],
+      "furniture": { "B": "f_bench", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dining_eight",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "meeting" ],
+      "purpose": "Long communal table for eight with a serving cupboard nearby.",
+      "tags": [ "domestic", "large", "family" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 4, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 8 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "UU...",
+        ".....",
+        "HHHH.",
+        "TTTT.",
+        "HHHH."
+      ],
+      "furniture": { "U": "f_cupboard", "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "breakfast_window",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "dining", "kitchen" ],
+      "purpose": "Window counter with three stools for quick meals.",
+      "tags": [ "domestic", "counter", "window" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 3 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "CCCCC",
+        "S.S.S",
+        "....."
+      ],
+      "furniture": { "C": "f_counter", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bakery_prep",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bakery_service", "kitchen" ],
+      "purpose": "Mixing table, paired ovens and a cooling rack bank.",
+      "tags": [ "domestic", "bakery", "commercial" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 7, 2 ],
+      "rows": [
+        "UOOTTRR",
+        "......."
+      ],
+      "furniture": { "U": "f_cupboard", "O": "f_oven", "T": "f_table", "R": "f_rack" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dish_return",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_service", "kitchen" ],
+      "purpose": "Dirty return and clean landing counters separated by sink and dishwasher.",
+      "tags": [ "domestic", "commercial", "washing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "CCSDCR",
+        "......"
+      ],
+      "furniture": { "C": "f_counter", "S": "f_sink", "D": "f_dishwasher", "R": "f_rack" }
+    }
+  }
+]

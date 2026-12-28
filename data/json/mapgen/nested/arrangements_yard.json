@@ -1,0 +1,294 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "nursery_potting",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation", "garden_retail" ],
+      "purpose": "Potting bench with flats, soil bin and clean pots. Plant separately.",
+      "tags": [ "outdoor", "potting", "nursery" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "OTTTPP",
+        "......"
+      ],
+      "furniture": { "O": "f_crate_o", "T": "f_table", "P": "f_planter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "nursery_flats",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation" ],
+      "purpose": "Parallel rows of unplanted propagation flats for rotation or refill.",
+      "tags": [ "outdoor", "nursery", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "PPPPP",
+        ".....",
+        "PPPPP"
+      ],
+      "furniture": { "P": "f_planter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "nursery_hardening",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation" ],
+      "purpose": "Hardening bench with empty tray positions for the next batch.",
+      "tags": [ "outdoor", "nursery", "hardening" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "BBBB",
+        "PPPP",
+        "...."
+      ],
+      "furniture": { "B": "f_bench", "P": "f_planter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "nursery_wash",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation" ],
+      "purpose": "Soil and tray wash sink with drying tables and a crate rack.",
+      "tags": [ "outdoor", "nursery", "washing" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "OSCTTR",
+        "......"
+      ],
+      "furniture": { "O": "f_crate_o", "S": "f_sink", "C": "f_counter", "T": "f_table", "R": "f_rack_wood" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "nursery_pickup",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation", "freight_handling" ],
+      "purpose": "Farm pickup counter with staged flats and an open gap in the order.",
+      "tags": [ "outdoor", "nursery", "orders" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "TTCOO",
+        ".P.P."
+      ],
+      "furniture": { "T": "f_table", "C": "f_counter", "O": "f_crate_o", "P": "f_planter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "orchard_grading",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation", "freight_handling" ],
+      "purpose": "Grading table between harvest crates and closed boxes for dispatch.",
+      "tags": [ "outdoor", "orchard", "harvest" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 7, 2 ],
+      "rows": [
+        "OOTTTCC",
+        "......."
+      ],
+      "furniture": { "O": "f_crate_o", "T": "f_table", "C": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "garden_shed",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "cultivation", "storage" ],
+      "purpose": "Tool shelves and an outdoor work surface with supply chest.",
+      "tags": [ "outdoor", "garden", "tools" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "RRWX",
+        "...."
+      ],
+      "furniture": { "R": "f_rack_wood", "W": "f_workbench", "X": "f_chest" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "poultry_feed",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "animal_husbandry", "storage" ],
+      "purpose": "Feed storage with a hay stack and scoop table.",
+      "tags": [ "outdoor", "farm", "feed" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "HHOT",
+        "HH.."
+      ],
+      "furniture": { "H": "f_hay", "O": "f_crate_o", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "farm_smokehouse",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "food_preservation" ],
+      "purpose": "Paired smoking racks with a food preparation table.",
+      "tags": [ "outdoor", "farm", "smoking" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "S.TT",
+        "S..."
+      ],
+      "furniture": { "S": "f_smoking_rack", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "camp_kitchen",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "camping", "food_service" ],
+      "purpose": "Camp fire ring, folding tables and a supply crate.",
+      "tags": [ "outdoor", "camp", "cooking" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "F.TT",
+        "X..."
+      ],
+      "furniture": { "F": "f_firering", "T": "f_tourist_table", "X": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "yard_picnic",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "recreation", "dining" ],
+      "purpose": "Three-place benches on each side of a long picnic table.",
+      "tags": [ "outdoor", "park", "picnic" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 6 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "BBB",
+        "TTT",
+        "BBB",
+        "..."
+      ],
+      "furniture": { "B": "f_bench", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "patio_sun",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "lounging", "recreation" ],
+      "purpose": "Deck chairs on either side of a shared side table.",
+      "tags": [ "outdoor", "patio", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 2 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "DTD",
+        "..."
+      ],
+      "furniture": { "D": "f_deckchair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "waste_enclosure",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "waste_collection" ],
+      "purpose": "Paired dumpsters with return bins at one end.",
+      "tags": [ "outdoor", "commercial", "refuse" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "DDBB",
+        "...."
+      ],
+      "furniture": { "D": "f_dumpster", "B": "f_recycle_bin" }
+    }
+  }
+]

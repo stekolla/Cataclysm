@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from server import design_evidence, development, planner, shells, siting
+from server import arrangements, design_evidence, development, furniture_examples, planner, shells, siting
 from server.ai import designer
 from server.ai.designer import construction_prompt, response_schema
 from server.app import create_app
@@ -1995,6 +1995,112 @@ def test_drawings_and_traced_walls_use_plan_cells(construction):
     assert cells[5, 8, 0].terrain == cells[3, 9, 0].terrain == "t_floor"
 
 
+def test_furniture_examples_preserve_connections_and_can_be_placed(designed_site, monkeypatch):
+    repo, _ = designed_site
+    cells = ["DD...", "CC.D.", "...D.", "....D"]
+    legend = {"D": "f_desk", "C": "f_chair"}
+    rows = [[{"furniture": legend.get(c), "terrain": "t_floor"} for c in row] for row in cells]
+    monkeypatch.setattr(repo, "maps", lambda q, limit: [{"key": "a", "kind": "overmap", "id": "office"}])
+    monkeypatch.setattr(repo, "document", lambda key: {"cells": rows})
+    sample = furniture_examples.examples(repo, ["office", "shop"], list(legend.values()))["f_desk"]
+    assert sample["footprints"] == {"1x2": 2, "1x1": 1}
+    assert furniture_examples.inventories(repo, "office") == {frozenset(legend.values()): 1}
+    assert not furniture_examples.inventories(repo, "shop")
+    drawing = development.StationPlan(space="inside", legend=sample["legend"], stations=[
+        development.Station(name="group", at=(1, 1), rows=sample["rows"]),
+    ])
+    group, = drawing.patterns()
+    assert [part.asset for part in group.parts] == ["f_desk", "f_desk", "f_chair", "f_chair"]
+    assert group.anchors == [(1, 1)]
+
+
+def test_station_transform_and_repeat_preserve_local_coordinates():
+    stamp = development.Station(name="pair", rows=["AB", "C."], at=(1, 0), mirror=True, turn=90,
+                                repeat=2, stride=(3, 0))
+    layout = development.StationPlan(space="area", stations=[stamp], legend={"A": "a", "B": "b", "C": "c"})
+    assert layout.draw().rows == ["..B..B", ".CA.CA"]
+    group, = layout.patterns()
+    assert group.place((4, 5)).anchors == [(6, 5), (9, 5)]
+    assert [(p.at, p.asset) for p in group.parts] == [((0, 0), "b"), ((-1, 1), "c"), ((0, 1), "a")]
+    path = development.StationPlan(space="walk", legend={}, stations=[
+        development.Station(name="clear", at=(0, 0), rows=["..."]),
+    ])
+    study = development.DrawnStudy(operation="repair", compression="shared", visible_evidence="bench",
+                                   route_choices="entry", areas=[["walk", "area"]], use_of_land="yard",
+                                   composition="compact", drawings=[path, layout])
+    assert study.drawings == [layout] and study.areas == [["walk", "area"]]
+    stamp.stride = (5, 0)
+    compact = layout.compact()
+    assert compact.draw().rows == layout.draw().compact().rows
+    assert next(compact.patterns()).name == group.name
+    stamp.stride = (1, 0)
+    with pytest.raises(SpatialError, match="overlaps"):
+        layout.draw()
+
+
+def test_parallel_runs_require_matching_shapes_and_a_clear_surface():
+    cells = {(x, y): "fixture" for x in (0, 2, 4) for y in (0, 1)}
+    rows = [[{"terrain": "floor"} for _ in range(5)] for _ in range(2)]
+    objects = list(furniture_examples.groups(cells))
+    pair = ("fixture", (1, 2, 2, 0))
+    assert list(furniture_examples.parallel_runs(rows, cells, objects)) == [pair, pair]
+    rows[0][1]["terrain"] = "wall"
+    assert list(furniture_examples.parallel_runs(rows, cells, objects)) == [pair]
+    cells[3, 1] = "cabinet"
+    assert not list(furniture_examples.parallel_runs(rows, cells, list(furniture_examples.groups(cells))))
+
+
+def test_spatial_trial_is_isolated_and_replayed_on_resume(designed_site):
+    repo, geometry = designed_site
+    repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
+    geometry["access"] = [{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    plan = Plan(**geometry, siting=siting.SiteIntent(
+        setting="town", placement="independent", parcels=[{"omt": [0, 0], "location": "lot"}],
+        neighbors=[], setback_and_orientation="north"))
+    draft = Draft(id="test", provider_consent=True, stage=development.FURNISH, location_function="test_site",
+                  difficulty="test_difficulty", construction_workflow=True, construction_plan=plan,
+                  direction=site_direction(), pending_areas=[["inside"]])
+    benches = development.StationPlan(space="inside", legend={"D": "f_desk"}, stations=[
+        development.Station(name="bench", at=(1, 2), rows=["D.D"]),
+    ])
+    settled = draft.model_copy(deep=True)
+    development.apply(repo, settled, development.ComposeArea(add=[benches]))
+    assert settled.stage == development.POPULATE and not settled.comparing
+    settled.pending_areas = [["inside"]]
+    group, = settled.construction_plan.arrangements
+    shift = development.ComposeArea(retain=["inside"], shifts={group.name: (1, 0)})
+    moved = development.compose_area(repo, settled, shift)
+    assert moved.arrangements[0].anchors == [(x + 1, y) for x, y in group.anchors]
+    assert moved.arrangements[0].parts == group.parts
+    settled.pending_areas = [["front"]]
+    shift.retain = ["front"]
+    with pytest.raises(SpatialError, match="active area"):
+        development.compose_area(repo, settled, shift)
+    development.apply(repo, draft, development.ComposeArea(add=[benches], compare=True))
+    assert development.submission_model(draft) is development.SpatialChoice
+    draft.decision = development.DecisionState(stage=development.FURNISH)
+    _, context = development.context(repo, draft)
+    assert "direction" not in context and "program" not in context
+    assert draft.construction_plan.arrangements[0].name.endswith("bench")
+    draft.decision.lookups.append({"tool": "compare_layout", "arguments": {}, "result": {"error": "invalid"}})
+    change = development.Alternative(name="seat", add=[development.StationPlan(
+        space="inside", legend={"C": "f_chair"}, stations=[development.Station(name="seat", at=(2, 1), rows=["C"])],
+    )])
+    result = context["_trial"](change)
+    assert result["spaces"]["inside"]["scale"]["furnished"] == 3
+    assert len(draft.construction_plan.arrangements) == 1
+    with pytest.raises(SpatialError, match="successful trial"):
+        development.apply(repo, draft, development.SpatialChoice(comparison="not validated", adopt="seat"))
+    assert draft.comparing and draft.composition is None
+    draft.decision.lookups.append({"tool": "compare_layout", "arguments": change.model_dump(), "result": result})
+    restored = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    choice = development.SpatialChoice(comparison="Access preserved", adopt="seat")
+    site = development.apply(repo, restored, choice)
+    assert restored.stage == development.POPULATE and not restored.comparing
+    assert site.sketch.cells[5, 7, 0].furniture == "f_chair"
+    assert site.sketch.cells[4, 8, 0].furniture == "f_desk"
+
+
 def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     repo, geometry = designed_site
     geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
@@ -2062,25 +2168,27 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     assert replacement.plan.areas[-1].rect == (6, 7, 8, 8)
     assert replacement.sketch.cells[7, 7, 0].terrain == "t_paving"
     assert area.stage == development.POPULATE
-    amended = development.edit_submission(resumed, development.FurnishingFitEdit(overlays=[extra]))
+    amended = development.edit_submission(repo, resumed, development.FurnishingFitEdit(overlays=[extra]))
     assert [a.anchors for a in amended.arrangements] == [[(4, 8), (6, 8)], [(5, 6)]]
+    monkeypatch.setattr(repo.arrangements, "drawing", lambda _: {"rows": ["C"], "legend": {"C": "f_chair"}})
+    edit = development.FurnishingEdit(overlays=[{"space": "inside", "stations": [
+        {"name": "seat", "layout": "seat_group", "at": [2, 0]},
+    ]}])
+    layered = development.edit_submission(repo, resumed, edit)
+    assert [a.anchors for a in layered.arrangements] == [[(4, 8), (6, 8)], [(5, 6)]]
+    assert layered.arrangements[-1].parts[0].asset == "f_chair"
     assert len(resumed.construction_plan.arrangements) == 1
     _, context = development.context(repo, resumed)
     assert context["workspace"]["inside"]["rows_from_nw"][2] == ".F.F."
     assert context["workspace"]["inside"]["scale"] == {"cells": 20, "furnished": 2, "away_from_edges": 2}
-    site = development.apply(repo, resumed, development.edit_submission(resumed, development.FurnishingFitEdit()))
+    site = development.apply(repo, resumed, development.edit_submission(repo, resumed, development.FurnishingFitEdit()))
     assert resumed.stage == development.POPULATE and not resumed.pending_areas
     assert site.sketch.cells[6, 8, 0].furniture == "f_desk"
     _, context = development.context(repo, resumed)
     lot = context["lot_evidence"]
     assert lot["ground_cells"] == 576 and lot["unnamed_base_cells"] == 576 - 20 - 20 - 16 - 7
     assert context["spatial_evidence"]["inside"]["largest_clear_xyxy"] == (3, 6, 7, 7)
-    left, top, right, bottom = context["spatial_evidence"]["inside"]["off_path_xyxy"]
-    patch_cells = {(x, y, 0) for x in range(left, right + 1) for y in range(top, bottom + 1)}
-    assert patch_cells and not patch_cells.intersection({(4, 6, 0), (5, 6, 0), (4, 8, 0), (6, 8, 0)})
-    reached = site.sketch.reachable((4, 6, 0), lambda p: p in site.approach_cells["inside"] - patch_cells)
-    assert (5, 6, 0) in reached
-    assert all(any(q in reached for q in design_evidence.nearby(p)) for p in [(4, 8, 0), (6, 8, 0)])
+    assert context["spatial_evidence"]["inside"]["footprints"] == {"f_desk": {"1x1": 2}}
     assert context["spatial_evidence"]["front"]["clear_steps_from_frontage"] == 3
     assert context["spatial_evidence"]["inside"]["steps_if_unlocked"] == 6
 
@@ -2519,3 +2627,52 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             engine.export(ident, revised.version)
 
     asyncio.run(check())
+
+
+def test_station_library_only_freezes_verified_furniture(tmp_path):
+    nest = {
+        "type": "mapgen", "nested_mapgen_id": "pair", "method": "json",
+        "reuse": {
+            "kind": "furnishings", "activities": ["office"], "purpose": "Writing desk.", "tags": ["study"],
+            "host": ["clear", "walkable_floor"],
+            "ports": [{"id": "use", "direction": "south", "cells": [[0, 1]], "clearance": 1}],
+            "access": [["use"]], "capacity": {"seats": 1},
+        },
+        "object": {"mapgensize": [2, 2], "rows": ["DD", ".C"], "furniture": {"D": "f_desk", "C": "f_chair"}},
+    }
+    reference = dict(nest, nested_mapgen_id="reference", reuse={"kind": "room", "activities": ["office"]})
+    variant = dict(nest, nested_mapgen_id="variable")
+    other = dict(variant, object=dict(nest["object"], rows=[".D", ".C"]))
+    del other["reuse"]
+    repo = fixture_repo(tmp_path, [nest, reference, variant, other])
+    library = repo.arrangements
+    assert list(library.suggestions(["office"])["office"]) == ["pair"]
+    inventories = {frozenset(["f_chair"]): 1, frozenset(["f_desk"]): 1}
+    assert not library.suggestions([], setting="study", inventories=inventories)
+    inventories[frozenset(["f_chair", "f_desk"])] = 1
+    assert "pair" in library.suggestions([], setting="study", inventories=inventories)["companions"]
+    assert not library.suggestions([], setting="study", inventories=inventories, contract=["office"])
+    assert library.search(arrangements.Search(query="f_unknown"))["total"] == 0
+    for query in ("study", "writing", "f_chair"):
+        match = library.search(arrangements.Search(query=query, activity="office"))["matches"][0]
+        assert match["id"] == "pair" and match["capacity"] == {"seats": 1}
+    for ident in ("reference", "variable"):
+        assert library.search(arrangements.Search(query=ident))["matches"][0]["reference_only"]
+        with pytest.raises(SpatialError):
+            library.drawing(ident)
+    plan = development.StationPlan(space="desk", legend={"A": "f_chair"}, stations=[
+        development.Station(name="work", at=(0, 0), layout="pair", turn=90),
+        development.Station(name="extra", at=(3, 0), rows=["A"]),
+    ])
+    frozen = development.StationPlan.model_validate_json(plan.expanded(repo).model_dump_json())
+    assert plan.stations[0].layout == "pair" and frozen.stations[0].layout is None
+    assert {pos: frozen.legend[key] for s in frozen.stations for pos, key in s.cells()} == {
+        (1, 0): "f_desk", (0, 1): "f_chair", (1, 1): "f_desk", (3, 0): "f_chair",
+    }
+    assert len(list(frozen.patterns())) == 2
+
+
+def test_library_fit_hints_preserve_clearance_and_workspace_markers():
+    options = {"office": {"pair": ["DD./.C.", {"D": "f_desk", "C": "f_chair"}]}}
+    assert arrangements.fits([" @..", "#...", "DD.."], options) == {"pair": [2, 0, 90]}
+    assert not arrangements.fits([" @..", "#...", "DD.#"], options)

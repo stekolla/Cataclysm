@@ -1,0 +1,250 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bath_tub_wall",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "Full-length tub beside a vanity sink and cupboard.",
+      "tags": [ "service", "wall", "residential" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "BBSU",
+        "...."
+      ],
+      "furniture": { "B": "f_bathtub", "S": "f_sink", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bath_family",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "Family bath with full tub, toilet and a sink beside linen storage.",
+      "tags": [ "service", "residential", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "BB.T",
+        "....",
+        "SU.."
+      ],
+      "furniture": { "B": "f_bathtub", "T": "f_toilet", "S": "f_sink", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bath_shower",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "Corner shower and toilet opposite a basin with towel cupboard.",
+      "tags": [ "service", "compact", "residential" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "Q.T",
+        "...",
+        "SU."
+      ],
+      "furniture": { "Q": "f_shower", "T": "f_toilet", "S": "f_sink", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bath_double_vanity",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathroom" ],
+      "purpose": "Twin sinks separated by shared toiletries and drawer storage.",
+      "tags": [ "service", "vanity", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "USCSU",
+        "....."
+      ],
+      "furniture": { "U": "f_cupboard", "S": "f_sink", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "washroom_basins",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathroom" ],
+      "purpose": "Three wash positions with landing surfaces and a wastebasket.",
+      "tags": [ "service", "public", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "SCSCSX",
+        "......"
+      ],
+      "furniture": { "S": "f_sink", "C": "f_counter", "X": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "locker_showers",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bathing", "changing" ],
+      "purpose": "Two showers across a drying area from a bench and clothing lockers.",
+      "tags": [ "service", "staff", "wet" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "Q.Q",
+        "...",
+        "BB.",
+        "LL."
+      ],
+      "furniture": { "Q": "f_shower", "B": "f_bench", "L": "f_locker" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "laundry_pair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "laundry" ],
+      "purpose": "Side-by-side washer and dryer beside a utility sink.",
+      "tags": [ "service", "home", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "WDS",
+        "..."
+      ],
+      "furniture": { "W": "f_washer", "D": "f_dryer", "S": "f_sink" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "laundry_fold",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "laundry" ],
+      "purpose": "Wash pair with a return for folding and shelving for clean linen.",
+      "tags": [ "service", "home", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "SWDU",
+        "T...",
+        "T..."
+      ],
+      "furniture": { "S": "f_sink", "W": "f_washer", "D": "f_dryer", "U": "f_cupboard", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "laundromat_bank",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "laundry" ],
+      "purpose": "Three washer and dryer pairs facing customer folding tables.",
+      "tags": [ "service", "commercial", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 3 ],
+      "rows": [
+        "WDWDWD",
+        "......",
+        ".TT.TT"
+      ],
+      "furniture": { "W": "f_washer", "D": "f_dryer", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "utility_cleaning",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "janitorial", "storage" ],
+      "purpose": "Slop sink and chemical shelves beside a waste cart staging point.",
+      "tags": [ "service", "cleaning", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "SRRX",
+        "...."
+      ],
+      "furniture": { "S": "f_sink", "R": "f_utility_shelf", "X": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "recycling_point",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "recycling", "waste_collection" ],
+      "purpose": "Paired recycling bins, refuse and a return crate.",
+      "tags": [ "service", "public", "sorting" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "BBXO",
+        "...."
+      ],
+      "furniture": { "B": "f_recycle_bin", "X": "f_trashcan", "O": "f_crate_o" }
+    }
+  }
+]

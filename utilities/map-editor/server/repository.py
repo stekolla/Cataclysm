@@ -110,6 +110,8 @@ class Repository:
         return resolved
 
     def refresh(self):
+        from .arrangements import Library
+
         with self.lock:
             definitions = {kind: {} for kind in INDEX_TYPES}
             sources = {}
@@ -186,9 +188,11 @@ class Repository:
             self.assets = assets
             self.asset_details = asset_details
             self.vehicle_footprints = footprints
+            self.furniture_samples = {}
             self.map_index = maps
             self.maps_by_id = maps_by_id
             self.reuse = mapgen_reuse.Index(reuse_entries)
+            self.arrangements = Library(self.reuse)
             self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
@@ -598,6 +602,10 @@ class Repository:
         with self.lock:
             outputs, docs = self._plan(operations)
             self._write(outputs)
+            if any(doc["kind"] == "nested" for doc in docs):
+                self.refresh()
+            else:
+                self.furniture_samples.clear()
             return docs
 
     def save(self, key, revision, changes, placement_changes=()):

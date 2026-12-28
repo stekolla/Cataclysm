@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationError
 
-from .. import design_evidence, development, planner, siting
+from .. import arrangements, design_evidence, development, furniture_examples, planner, siting
 from ..cli import FloorImage
 from ..construction import Construction, Plan
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile
@@ -189,8 +189,10 @@ MAX_STAGE_LOOKUPS = 9
 LOOKUP_ACTIONS = {
     "find_asset": ("Searching for matching game assets", "Looked up game assets."),
     "inspect_asset": ("Checking game asset properties", "Checked game asset properties."),
+    "find_arrangements": ("Looking up station arrangements", "Checked authored arrangements."),
     "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
     "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
+    "compare_layout": ("Testing a spatial alternative", "Compared the provisional layout."),
     "study_placement": ("Checking nearby terrain and settlement patterns", "Compared placement definitions."),
     "study_sites": ("Reading authored floor plans", "Compared authored layouts."),
     "find_locations": ("Looking up existing locations", "Searched the location index."),
@@ -427,6 +429,10 @@ class SiteQueries(Model):
     queries: list[Name] = Field(min_length=1, max_length=3)
 
 
+class FurnitureExamples(SiteQueries):
+    assets: list[Name] = Field(min_length=1, max_length=8)
+
+
 class ReferenceFloor(LocationID):
     z: int = 0
 
@@ -653,6 +659,20 @@ def construction_tools(repo, stage, context, selected):
     if context.get("current_plan"):
         eligible.add("review_construction")
     tools = {name: definition for name, definition in discovery.items() if name in eligible}
+    if stage in {development.PROGRAM, development.FURNISH}:
+        tools["find_arrangements"] = (
+            arrangements.Search, "Search nested layouts by activity ID and/or words for purpose, setting, "
+            "capacity, furniture or exact ID. Returns six matches per page. Use only stamps as station layouts.",
+            repo.arrangements.search,
+        )
+        tools["furniture_examples"] = (
+            FurnitureExamples, "Measure connected furniture footprints and get usable station rows for exact "
+            "furniture IDs in authored maps. queries are map keywords such as house or garage.",
+            lambda q: furniture_examples.examples(repo, q.queries, q.assets),
+        )
+        tools["study_groups"] = (SiteQueries, "Find furnished examples by map keyword or ID, e.g. garage, "
+                                 "bakery, cabin. Returns local working groups at actual scale.",
+                                 lambda q: design_evidence.reference_groups(repo, q.queries))
     if stage == development.SCENE:
         tools["find_asset"] = (FindAsset, "Find exact item IDs for physical clues by short name.",
                                lambda q: search_assets(repo, q))
@@ -684,8 +704,7 @@ CONSTRUCTION_GUIDANCE = (
     "Only what the player can see or discover counts. Labels are invisible. Vehicles, custom text and scripts "
     "cannot be built here. Choose supported alternatives early. Requirements are a floor for completeness. "
     'Growing furniture flagged PLANT requires native {"kind":"plant","seed":"verified seed item ID"} on its part. '
-    "Use authored_groups as examples of how equipment and support cluster at game scale. Each character is "
-    "one square, dot means no fixed furniture. Learn proportions, never copy layouts or unrelated uses. "
+    "Learn proportions from related maps. Drawings use one character per square. Dot means no fixed furniture. "
     "The brief and resolved game contract govern the design. "
     "Build only owned parcels. Adjacent public roads, natural shoreline, lake and neighboring development are "
     "outside. Express them through orientation, views, approaches and transitions. Never paint them inside "
@@ -734,11 +753,20 @@ CONSTRUCTION_STAGES = {
                            "the player in, what is concealed, where a detour pays off, danger, escape and later "
                            "reuse. Pick a distinctive gesture that can actually be built. Scale and combine real "
                            "functions for the game. This sketch guides later decisions and assigns no actual cells.",
-    "first_impression": "Use the assumed surroundings to test the visible approach and orientation. Report "
-                        "mismatches, unsupported adjacent access or external terrain drawn inside in weak_areas. Read these generated game maps as a first-time visitor. Infer the use, scale, events, "
-                        "routes, dangers and rewards from visible evidence. Describe what makes each area legible "
-                        "or confusing. Identify weak or generic areas by position if present. Never assume hidden items.",
-    development.PROGRAM: "Develop your selected direction into a working program. Use the site sketch to "
+    "first_impression": "Read the generated map as a first-time visitor. Infer who used the place, what "
+                        "they did, at what scale and what happened. Trace visible risks and discoveries. "
+                        "In weak_areas locate the least convincing part of the property. Which visible objects "
+                        "or relationships are missing for the use you inferred? Where would a smaller footprint "
+                        "work equally well? Judge by the visible arrangement. Never assume hidden items. "
+                        "Mention surroundings only for a visible conflict. Neighbors are off map by design.",
+    development.PROGRAM: "Design physical stations before deciding on rooms. Imagine a busy day: incoming "
+                         "materials, unfinished tasks, equipment in use, people waiting or working side by side, "
+                         "mess, support and cleanup. Include everyday uses even if absent from the contract. "
+                         "Where would everyone gather? Where does the main job change hands? What happens "
+                         "in the middle of the room? Show these actions at the same scale as the main fixtures. "
+                         "Select the telling groups that make this specific operation "
+                         "legible without labels. Arrange them against one another, then name the resulting spaces. "
+                         "Use the intended site relationships to "
                          "relate inside and outside, identity and player choices. In study record how people, goods "
                          "and waste moved and which physical evidence survives compression. Describe the chosen "
                          "composition and how equipment and terrain make the approach and detour play differently. "
@@ -755,13 +783,17 @@ CONSTRUCTION_STAGES = {
                          "storage, enough for the actual people involved. An asset ID alone rarely depicts a "
                          "whole station. Draw contiguous runs at useful length. Link groups into a sequence "
                          "with a foreground, a turn, a focal point and smaller discoveries. Let furniture divide "
-                         "activities in shared rooms. Draw exterior groups too. Avoid identical isolated pairs. "
-                         "Thread one-cell paths through this arrangement. Crop spare rows and columns now: "
+                         "activities in shared rooms. Draw exterior groups too. Omit unfurnished spaces from drawings. "
+                         "Plan capacity for a busy day at game scale. Crop spare rows and columns now: "
                          "the drawing sizes the room. Reserve specific margins for actual doors and work. "
-                         "One drawing per furnished space, no walls. Each row is a string from west to east, "
-                         "north row first. Dot is clear floor. Other characters place furniture from legend, "
-                         "e.g. rows ['RRR..','....C','.stsC','..s.C'] with R rack, C counter, s seat, "
-                         "t table mapped to verified IDs. For PLANT glyphs supply seeds keyed by letter. "
+                         "Each drawing is a kit of named stations sharing a furniture legend. A station is a "
+                         "physical ensemble, not a room or one stock category. Think through different operations "
+                         "within the same activity and make each recognizable by its equipment and neighbors. "
+                         "Give the largest use multiple distinct stations working together across shared aisles. "
+                         "Draw compact stamps like ['RRC','..C','ts.'] with local at=[x,y] relative to room NW. "
+                         "Each glyph maps to a verified furniture ID. Dot is transparent. No walls. Optional mirror "
+                         "horizontally then turn clockwise, at is transformed NW. Repeat includes original, stride "
+                         "moves each copy. Avoid overlaps. Supply seeds by PLANT glyph. Use study_groups for scale. "
                          "Write concise room descriptions. "
                          "Describe spaces, scale, access, related activities, character, loot and threat opportunities. "
                          "Combine compatible activities where useful. Stay within the resolved activity set and cover "
@@ -769,14 +801,18 @@ CONSTRUCTION_STAGES = {
                          "only activities performed elsewhere for which a space provides stock; describe other "
                          "relationships in prose. Express the history through spatial relationships, game fixtures and "
                          "items. Custom sign or label text is unavailable. Leave tile geometry to the next stage.",
-    development.ARCHITECTURE: "Translate the chosen direction into connected interior and exterior space. Follow "
+    development.ARCHITECTURE: "Compose the site around the trial_fit diagrams. Compare space needed for actual "
+                             "equipment with the size of the property. Buildings need not consume the lot. Don't "
+                             "stretch a room down the lot just to connect a door to a remote destination. Share "
+                             "circulation with merchandise, work or storage, move receiving toward arrival, wrap "
+                             "rooms around groups and use remaining land for the operation. Shifts by movable name "
+                             "move an entire station. Test which groups can share a working aisle. Follow "
                              "the intended approach, reveal, payoff and escape from the frontage. Anticipate how "
                              "each threshold reads in play. Let ground, obstacles, openings and equipment support "
                              "those choices. Adjust sketch proportions to fit the actual equipment. Design for player "
                              "choices. Make the approach legible, vary enclosure, use sightlines and secondary paths "
                              "where meaningful. Size to equipment and movement. Give leftover land character. "
-                             "A single clear tile is a usable walking aisle. Two allow passing. Reserve greater width "
-                             "for a specific purpose. Use excess land to shape approaches and concealment. "
+                             "Keep the scale and spacing of the working groups. Develop the land around them. "
                              "On first layout use finishes keyed by space name to build floors and trace walls "
                              "around irregular shapes automatically. floor fills the interior, wall adds one cell "
                              "outside it including corners. Leave one wall cell between rooms and build openings on it. "
@@ -790,8 +826,9 @@ CONSTRUCTION_STAGES = {
                              "needed, especially outdoor spans. Fit rooms tightly around the chosen drawings. "
                              "Spend recovered area on missing uses and transitions between spaces. "
                              "Keep glazing in boundary spans or fixtures. Windows are not walkable openings. "
-                             "Route paths through dots, leaving opening faces clear. Use redraw to replace a "
-                             "space drawing entirely when its scale, shape or orientation poorly fits the plan. "
+                             "Route paths through dots, leaving opening faces clear. Drawings need no padding or "
+                             "transcription. Keep redraw empty unless shifts cannot solve a specific conflict. "
+                             "Redraw replaces the entire space and breaks up its movable stations. "
                              "Fit different depths to uses. Spend leftover cells on interlocking spaces, a "
                              "meaningful threshold or an outdoor destination instead of stretching every room "
                              "to a common wall. Shape the outdoor space as deliberately as indoor rooms. "
@@ -831,13 +868,13 @@ CONSTRUCTION_STAGES = {
     development.FURNISH: "Independently compose the spaces in develop_only as you would on a blank grid. "
                          "Compare that with the visible draft. Trial groups were for size and may be replaced. "
                          "Use patch_design to replace groups by name or overlays for additions only. "
-                         "Overlays use local rows from NW with dots "
+                         "Overlays can use a station plan with layout IDs or local rows from NW with dots "
                          "for no placement and legend mapping letters to furniture IDs. In workspace F marks "
                          "existing furniture, @ approach, # unavailable, blank outside. All other dots are free. "
                          "Alternatively submit the full set for the current area including retained groups. "
                          "Study the map across doorways. Find the weakest part of the area. What substantial "
                          "group belongs here, how should it relate to another group and how does it shape "
-                         "the path? Use off_path_xyxy to test that opportunity. Prefer rearranging stations "
+                         "the room? Prefer rearranging stations "
                          "over adding isolated filler. Compare against the actual scale of authored_groups. "
                          "If a room is too large to furnish convincingly, revisit its architecture. "
                          "Provide enough furnished stations for the intended workers, with fixtures and nearby storage arranged "
@@ -926,8 +963,12 @@ CONSTRUCTION_STAGES = {
                         "A first impression is advice from a visitor who cannot inspect contents, not a veto. "
                         "Exercise judgment about ambiguity. Do not turn incidental story ideas into requirements. "
                         "Assess the whole property including the exterior. Challenge generic boxes with isolated "
-                        "token stations and room-sized voids. Distinguish necessary open space from underdevelopment "
-                        "by what a player can do there. Preserve coherent repetition and compact representation. "
+                        "token stations and room-sized voids. For the weakest area, test a concrete alternative "
+                        "that moves groups closer or adds a missing activity. What visible operation or player "
+                        "choice would be lost or gained? Being able to walk through a gap alone cannot explain "
+                        "its size. A narrow passage may be enough. Preserve actual work bays, outdoor space and "
+                        "meaningful repetition. If the alternative materially improves a core use, target the "
+                        "specific group and space in a correction. "
                         "Decide which tradeoffs you accept. Release a successful visit with empty findings or "
                         "limitations. Request coordinated changes only for a failed requirement (blocking) or a "
                         "material defect that compromises the playable composition (significant). Give each "
@@ -948,6 +989,12 @@ def construction_prompt(stage, context):
     contract = context.get("contract")
     plan = context.get("current_plan")
     levels = Plan.model_validate(plan).levels() if plan else []
+    if stage in {development.PROGRAM, development.ARCHITECTURE} and prompt.get("direction"):
+        # Don't anchor room sizes to the early three-cell thumbnail.
+        direction = prompt["direction"]
+        prompt["direction"] = {k: v for k, v in direction.items() if k not in {"site", "rationale"}}
+        if direction.get("site"):
+            prompt["direction"]["tradeoff"] = direction["site"]["tradeoff"]
     if plan and stage == development.ARCHITECTURE and "site_intent" in prompt:
         prompt["current_plan"] = {key: value for key, value in plan.items() if key != "siting"}
     if stage == development.REVIEW and "site_intent" in prompt:
@@ -1094,7 +1141,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         if not decision or not decision.impression:
             impression = await decide(client, repo, "first_impression", development.FirstImpression, {
                 "construction_workflow": True, "references": [], "_floor_images": context["_floor_images"],
-                "surroundings": context.get("surroundings"), "frontage_observed": context.get("frontage_observed"),
+                "surroundings": context.get("surroundings"),
             }, sketch, budget)
             if decision:
                 decision.impression = impression
@@ -1120,6 +1167,11 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 development.AssetCorrection, "Resubmit the rejected design with only ID replacements (old ID to verified "
                 "new ID) in drawing legends, seeds, scene items, ground terrain or furniture.", None,
             )
+        if model == development.DesignProgram and context.get("rejected_proposal"):
+            handlers["correct_stations"] = (
+                development.StationCorrection, "Resubmit the program replacing only the named space drawings. "
+                "Keep all other spaces and decisions.", None,
+            )
         if model == development.FirstLayout:
             handlers["rethink_fit"] = (
                 development.Replan, "Return to the program to change patterns if no good layout can fit them.", None,
@@ -1141,6 +1193,13 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                     description += (" To replace a population declaration, remove its field:index (zero-based, "
                                     "for example stock:0) in the chosen base and add its replacement.")
                 handlers["patch_design"] = (schema, description, None)
+    if model == development.SpatialChoice:
+        handlers = {
+            "compare_layout": (development.Alternative, "Check a named change against the current construction. "
+                               "Independent calls compare alternatives from the same base.", context["_trial"]),
+            "submit_design": handlers["submit_design"],
+            "revisit_stage": handlers["revisit_stage"],
+        }
     if stage == "intent":
         hint = context.get("context_hint")
         if hint:
@@ -1177,23 +1236,50 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     if model == development.ComposeArea:
         instructions = CONSTRUCTION_GUIDANCE + (
             " Compose this area at full game scale. The image shows a provisional fit. Draw each active "
-            "space once from the blank workspace or use retain for paths and already successful groups. "
-            "Only list develop_only spaces. Each drawing "
-            "replaces all furniture in its space. The inventory lists trial assets by room for inspiration. "
+            "space from its current workspace. Only list develop_only spaces. Use shifts keyed by movable "
+            "name with [dx,dy] to relocate whole groups in retained or added-to spaces. Use add to layer named stations "
+            "onto existing work. Stations use tiny local rows and at=[x,y] from space NW, dot transparent, "
+            "optional mirror then clockwise turn, repeat and stride. Each add has its own legend. Use drawings "
+            "only to replace ALL furnishings in a room. Retain unchanged spaces by name. "
+            "On the last area, request compare=true only for a genuinely unresolved spatial tradeoff "
+            "requiring another trial before stocking. Otherwise finish directly. "
             "Build complete settings for the people, their possessions and work, beyond basic equipment. "
             "Design at one tile per step. Put your main clusters where the player will encounter them, "
             "not out of the way. Link them with compact passages. Give deep spaces distinct subareas "
             "and make each turn reveal a different activity. Search for missing companions. "
-            "Group things at the scale of their use. Work from the center of activity out to its edges. "
+            "Read the actual footprint before retaining anything. Test the strongest alternative for the "
+            "largest underused space: where would the next different operation, merchandise family or "
+            "household activity happen? Show its equipment and its relationship to existing groups. "
+            "A token sample of a product line or a single work surface can leave most of an operation absent. "
+            "Allow clear space for a specific use. Don't reserve the entire middle for walking. "
+            "example_fits shows one collision-free rectangle per option as [x,y,turn] on the original grid. "
+            "These are independent size checks. Choose the best position and facing yourself and check access. "
+            "Compare the visible capacity to what this operation or household needs. Use the room for "
+            "the range and quantity of things it would hold. Work from the center of activity out to its edges. "
             "Use connected runs, back-to-back islands, working sides, nearby supplies and small personal "
-            "clusters. Make a player turn, discover, choose and take shelter. Compare the alternative of "
-            "narrowing broad aisles. Compose outdoor space in the same drawing pass: shape terrain around "
+            "clusters. Make a player turn, discover, choose and take shelter. Compose outdoor space in "
+            "the same drawing pass and shape terrain around "
             "the building and approaches, give leftover land its own use, contours and obstructions. "
             "Rows from NW one cell per character. In the workspace blank means outside, # and @ must stay "
             "clear. In your drawings use dot for all such cells and for untouched ground. Every other symbol "
             "places one verified furniture ID or paints a terrain ID (t_) via legend. Use seeds for PLANT "
-            "symbols. Draw complete working groups and trace access before submitting. Revisit architecture "
+            "symbols. Draw complete working groups. Revisit architecture "
             "if the shell prevents a convincing layout."
+        )
+    if model == development.SpatialChoice:
+        instructions = (
+            "Independently critique this furnished property before stocking. Judge the actual arrangement, "
+            "not the designer's rationale. Where does the map waste playable space or repeat anonymous fixtures? "
+            "Try a physically convincing alternative using compare_layout. Check the capacity and form of "
+            "the principal objects, missing companions and relationships among activities. "
+            "Each trial is independent. shifts moves a whole movable name by [dx,dy]. Anchors list up to "
+            "four local origins. Use add to superimpose stations on the existing furniture in a space. "
+            "Use drawings to replace that space's furniture entirely. Use the supplied furniture IDs and seeds. "
+            "Rows are north first, x east y south. Dot transparent, # and @ protected, blank outside. "
+            "Station at=[x,y] is local to space NW after mirror then clockwise turn. Repeat includes original. "
+            "Compare capacity and use against the original. Adopt one valid trial by exact name "
+            "or null to keep the original. If the envelope itself makes the brief unworkable revisit architecture. "
+            "Review spatial quality only. Stock and scene details come later."
         )
     if stage in {"first_impression", development.REVIEW}:
         instructions = CONSTRUCTION_STAGES[stage]
@@ -1203,14 +1289,35 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "0-23 west to east or north to south. Boundary depths count the first wall or fence per ray. "
             "Use display_names for material identity. Internal asset IDs can be misleading."
         )
-    if stage in {development.FURNISH, development.SCENE, development.REVIEW} and model != development.ComposeArea:
+    if context.get("station_library"):
         instructions += (
-            " off_path_xyxy is an inclusive floor rectangle left over after tracing one set of local walks "
-            "to doors, adjacent rooms, reserved points and a reachable neighbor of each fixture where possible. "
-            "It suggests an opportunity, not guaranteed buildability. Test a concrete alternative there. "
-            "If defending empty floor, identify what would actually be lost by narrowing it. Calling it "
-            "circulation, setback, retreat or clearance alone is insufficient. Keep open space where it adds value."
+            " Start from station_library. Each activity maps layout IDs to [north-first rows separated "
+            "by /, local legend]. Prefer a matching layout over redrawing the same objects. For example, "
+            '{"name":"Work","layout":"<id>","at":[0,0]} places a complete group. '
+            "companions are optional furnishings for shared space, never new contract activity IDs. "
+            "Search find_arrangements for other uses or variants. Use only stamps as layout IDs. "
+            "Use original rows for new compositions and adaptations. "
+            "The stamp supplies its own legend. Dots are transparent. Only furniture is borrowed, using the "
+            "same mirror, turn and repeat operations. "
+            "Shape a coherent room around these groups. Reference-only rooms and equipment offer ideas only."
         )
+    if context.get("furniture_examples"):
+        instructions += (
+            " furniture_examples measures game-scale objects in related authored maps. Footprints count "
+            "connected same-ID groups, short x long in either orientation, /N for nonrectangular N tiles. "
+            "One tile per required role is often only a mechanical minimum. Choose whole physical objects "
+            "for the occupants and capacity. Use or adapt the sample rows directly as station stamps, remap "
+            "their local legends, rotate or repeat as needed. repeat_example shows observed spacing between "
+            "parallel runs of A. Size repeated production and display banks at that scale. Account for all "
+            "the people, different lines of goods and work in progress the place served. Companions are examples. "
+            "Keep related equipment close. Natural crowding, furniture touching and tight corners are fine. "
+            "Do not demand access to every tile, only actual interactions and important destinations."
+        )
+        if "f_bed" in context["furniture_examples"]:
+            instructions += (
+                " Ordinary f_bed uses BB for one single or BB/BB for one double shared by a couple. "
+                "Orient a short end at the headboard wall. Choose guest bedding separately."
+            )
     if context.get("studied_group"):
         instructions += (
             " studied_group is a local crop from your earlier reference study. Its legend includes terrain "
@@ -1256,16 +1363,11 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                         "conversation": 1}.get(stage, 0)
     else:
         lookup_limit = MAX_STAGE_LOOKUPS
+    if model == development.SpatialChoice:
+        lookup_limit = 2
     prompt = construction_prompt(stage, context) if construction else context
     if model == development.ComposeArea:
-        inventory = {}
-        for group in prompt.pop("arrangements"):
-            inventory.setdefault(group["space"], set()).update(part["asset"] for part in group["parts"])
-        prompt["inventory"] = {name: sorted(assets) for name, assets in inventory.items()}
-        prompt["workspace"] = {
-            name: {"rows_from_nw": [row.replace("F", ".") for row in info["rows_from_nw"]]}
-            if "rows_from_nw" in info else info for name, info in prompt["workspace"].items()
-        }
+        prompt.pop("arrangements")
     lookups = list(decision.lookups) if decision else []
     images = context.get("_floor_images", [])
     detail_images = []
@@ -1277,9 +1379,6 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
             development.FURNISH, development.SCENE, development.REVIEW,
         } else "low"}
-    if model == development.ComposeArea and "reasoning" in options:
-        # The spaces and initial fit are already settled. Draw only the active area.
-        options["reasoning"] = {"effort": "low"}
     output_limit = 12_000 if construction and stage in {
         development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.POPULATE, development.SCENE,
     } else 6000
@@ -1298,6 +1397,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             content += f"\nThe last submission could not be read. {submission_error}"
         available = (tools if remaining or not construction else
                      [tool for tool in tools if handlers[tool["name"]][2] is None])
+        if model == development.SpatialChoice and remaining and not lookups:
+            available = [tool for tool in tools if tool["name"] == "compare_layout"]
         overhead = (len(instructions.encode()) + len(_encode(available).encode()) + 512
                     if budget.semantic or construction else 0)
         context_size = len(content.encode()) + overhead
@@ -1385,6 +1486,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 payload = schema.model_validate_json(call.arguments, strict=True)
                 arguments = payload.model_dump(mode="json")
                 if handler is None:
+                    if isinstance(payload, development.StationCorrection):
+                        return payload.apply(context["rejected_proposal"])
                     if isinstance(payload, development.AssetCorrection):
                         return payload.apply(model, context["rejected_proposal"])
                     if stage == "intent" and not payload.clarification:

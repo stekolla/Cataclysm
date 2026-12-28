@@ -4,7 +4,8 @@ from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 
 from .construction import placement_cells
-from .design import DIRS, OMT_SIZE, nearby
+from . import furniture_examples
+from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
 from .population import GroupStock, furniture_stock_tile, item_flags
@@ -124,6 +125,15 @@ def furnishing_scale(cells, occupied):
     return {"cells": len(cells), "furnished": len(occupied), "away_from_edges": len(interior)}
 
 
+def reference_groups(repo, queries):
+    groups = []
+    for example in study_sites(repo, queries):
+        group = studied_group(repo, [example["source"]], {}, set())
+        if group:
+            groups.append(group)
+    return groups
+
+
 def studied_group(repo, sources, physical, fixtures):
     """Return one local comparison from the actual properties studied during concept design."""
     assets = {asset for roles in physical.values() for ids in roles.values() for asset in ids}
@@ -140,13 +150,16 @@ def studied_group(repo, sources, physical, fixtures):
                 rows = [row[x:x + 10] for row in doc["cells"][y:y + 10]]
                 furniture = {c["furniture"] for row in rows for c in row if c["furniture"]}
                 shared = furniture & (assets | fixtures)
-                if not shared:
+                if not furniture or (assets or fixtures) and not shared:
                     continue
                 score = len(furniture & fixtures), len(shared), len(furniture)
                 if best is not None and score <= best:
                     continue
                 best = score
-                result = {"reference": doc["id"], "shared_fixtures": sorted(shared), **tile_grid(rows)}
+                occupied = {(u, v, 0) for v, row in enumerate(rows) for u, c in enumerate(row) if c["furniture"]}
+                cells = {(u, v, 0) for v, row in enumerate(rows) for u in range(len(row))}
+                result = {"reference": doc["id"], "shared_fixtures": sorted(shared),
+                          "scale": furnishing_scale(cells, occupied), **tile_grid(rows)}
     return result
 
 
@@ -282,46 +295,6 @@ def reward_paths(site):
     return paths
 
 
-def circulation_margin(site, name):
-    """Show a possible furniture footprint beside a connected set of working paths."""
-    cells = site.sketch.regions[name]
-    start = site.approaches[name]
-    reachable = site.approach_cells[name]
-    distance = {start: 0}
-    parent = {}
-    queue = deque([start])
-    while queue:
-        p = queue.popleft()
-        for q in nearby(p):
-            if q not in distance and q in reachable:
-                parent[q] = p
-                distance[q] = distance[p] + 1
-                queue.append(q)
-
-    terminals = (site.sketch.reserved | site.access_points) & cells
-    for sides in site.faces.values():
-        terminals.update(sides.get(name, ()))
-    # Open-plan neighbors have no declared threshold. Keep a crossing per neighbor.
-    neighbors = defaultdict(list)
-    for p in sorted(cells):
-        if site.sketch.cells[p].furniture:
-            choices = [q for q in nearby(p) if q in distance]
-            if choices:
-                terminals.add(min(choices, key=distance.get))
-        if p in distance:
-            for q in nearby(p):
-                other = site.space_at.get(q)
-                if other and other != name and q in site.approach_cells[other]:
-                    neighbors[other].append(p)
-    terminals.update(min(group, key=distance.get) for group in neighbors.values())
-    paths = {start}
-    for p in terminals:
-        while p in parent and p not in paths:
-            paths.add(p)
-            p = parent[p]
-    return open_rectangle(reachable - paths - terminals)
-
-
 def spatial_evidence(site):
     result = {}
     starts = [p for access in site.plan.access for p in site.access_starts(access)]
@@ -331,21 +304,13 @@ def spatial_evidence(site):
         reachable = site.approach_cells[name]
         furniture = {p: site.sketch.cells[p].furniture for p in sorted(cells) if site.sketch.cells[p].furniture}
         bare = reachable - furniture.keys()
-        x, y, z = site.approaches[name]
-        runs = []
-        for dx, dy in DIRS:
-            distance = 0
-            while (x + dx * (distance + 1), y + dy * (distance + 1), z) in bare:
-                distance += 1
-            runs.append(distance)
         result[name] = {
-            "off_path_xyxy": circulation_margin(site, name),
+            "footprints": furniture_examples.footprints(site, name),
             "cells": len(cells), "reachable": len(reachable), "furniture": Counter(furniture.values()).most_common(16),
             "clear_steps_from_frontage": direct.get(site.approaches[name]),
             "steps_if_unlocked": through_locks.get(site.approaches[name]),
-            "largest_clear_xyxy": open_rectangle(bare), "clear_run_from_approach_NESW": runs,
+            "largest_clear_xyxy": open_rectangle(bare),
             "clear_terrain": Counter(site.sketch.cells[p].terrain for p in bare).most_common(5),
-            "furniture_without_reachable_neighbor": sum(not any(q in reachable for q in nearby(p)) for p in furniture),
         }
     return result
 
@@ -389,6 +354,45 @@ def workspace(site, focus=None):
         else:
             info["unavailable_xy"] = [p[:2] for p in sorted(closed)[:32]]
         result[name] = info
+    return result
+
+
+def composition(site, focus=None):
+    """Local editing coordinates, with real trial contents and passages still visible."""
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    result = workspace(site, focus)
+    for name, info in result.items():
+        cells = site.sketch.regions[name]
+        left, top = min(p[0] for p in cells), min(p[1] for p in cells)
+        z = site.approaches[name][2]
+        info["origin"] = (left, top, z)
+        info["movable"] = {a.name: [(x - left, y - top) for x, y in a.anchors[:4]]
+                           for a in site.plan.arrangements if a.space == name}
+        info["footprints"] = furniture_examples.footprints(site, name)
+        if rect := info.pop("largest_free_xyxy"):
+            x, y, right, bottom = rect
+            info["local_free_xyxy"] = (x - left, y - top, right - left, bottom - top)
+        if "rows_from_nw" not in info:
+            continue
+        symbols = {}
+        rows = []
+        for j, row in enumerate(info["rows_from_nw"]):
+            line = []
+            for i, char in enumerate(row):
+                point = (left + i, top + j, z)
+                if char == "F":
+                    tile = site.sketch.cells[point]
+                    native = site.furnishings.native.get(point)
+                    key = (tile.furniture, getattr(native, "seed", None))
+                    # Continue beyond the ASCII alphabet without using punctuation or control characters.
+                    n = len(symbols)
+                    char = symbols.setdefault(key, alphabet[n] if n < len(alphabet) else chr(0x4E00 + n))
+                line.append(char)
+            rows.append("".join(line))
+        info["rows_from_nw"] = rows
+        info["legend"] = {symbol: asset for (asset, _), symbol in symbols.items()}
+        if seeds := {symbol: seed for (_, seed), symbol in symbols.items() if seed}:
+            info["seeds"] = seeds
     return result
 
 

@@ -147,6 +147,8 @@ class Draft(Start):
     construction_plan: Plan | None = None
     construction_revision: int = 0
     native_capture_revision: int | None = None
+    comparing: bool = False
+    composition: development.SpatialChoice | None = None
     pending_areas: list[list[Name]] = Field(default_factory=list)
     direction: development.Direction | None = None
     study_sources: list[str] = Field(default_factory=list, max_length=6)
@@ -2009,7 +2011,7 @@ class Generation:
                             self.answer(candidate, proposal)
                         elif draft.construction_workflow:
                             if isinstance(proposal, development.Edit):
-                                proposal = development.edit_submission(candidate, proposal)
+                                proposal = development.edit_submission(self.repo, candidate, proposal)
                             site = await asyncio.to_thread(development.apply, self.repo, candidate, proposal)
                         else:
                             await asyncio.to_thread(stage_result, self.repo, candidate, proposal,
@@ -2062,7 +2064,7 @@ class Generation:
                             review_images = None
                             label = {
                                 development.ARCHITECTURE: "Accepted architecture",
-                                development.FURNISH: "Accepted furnishings",
+                                development.FURNISH: "Compared layouts" if draft.comparing else "Accepted furnishings",
                                 development.POPULATE: "Accepted stock and population",
                                 development.SCENE: "Accepted environmental details",
                             }[stage]

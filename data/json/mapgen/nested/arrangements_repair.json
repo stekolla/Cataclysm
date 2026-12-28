@@ -1,0 +1,317 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_seated",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair" ],
+      "purpose": "Seated repair bench beside two bays of spares.",
+      "tags": [ "workshop", "seated", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "RRWW",
+        "...S"
+      ],
+      "furniture": { "R": "f_rack", "W": "f_workbench", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_long",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "mechanical_assembly" ],
+      "purpose": "Long shared bench with tool cabinets at both ends and a stool.",
+      "tags": [ "workshop", "assembly", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "UWWWU",
+        ".S..."
+      ],
+      "furniture": { "U": "f_cupboard", "W": "f_workbench", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_island",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "mechanical_assembly" ],
+      "purpose": "Two-sided rebuild island with open bins for separated components.",
+      "tags": [ "workshop", "island", "paired" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "OWWW",
+        "WWWO",
+        "...."
+      ],
+      "furniture": { "O": "f_crate_o", "W": "f_workbench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_teardown",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "salvage_recovery" ],
+      "purpose": "Dismantling bench with scrap bin and sorted components on a return table.",
+      "tags": [ "workshop", "teardown", "sorting" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "XWWO",
+        "...T",
+        "...T"
+      ],
+      "furniture": { "X": "f_trashcan", "W": "f_workbench", "O": "f_crate_o", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_press",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "machining" ],
+      "purpose": "Hydraulic press with staging table and shelves for dies.",
+      "tags": [ "workshop", "hydraulic", "machinery" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 2 ],
+      "rows": [
+        "RRP.TT",
+        "......"
+      ],
+      "furniture": { "R": "f_utility_shelf", "P": "f_hydraulic_press", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_drill",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "machining" ],
+      "purpose": "Drill press beside a workbench with a stock bin and open shelf.",
+      "tags": [ "workshop", "drilling", "machinery" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "RPDWW",
+        "....."
+      ],
+      "furniture": { "R": "f_utility_shelf", "P": "f_drill_press", "D": "f_crate_o", "W": "f_workbench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_lathe",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "machining", "repair" ],
+      "purpose": "Lathe work position with an end table and tooling cabinet.",
+      "tags": [ "workshop", "lathe", "precision" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 2 ],
+      "rows": [
+        "ULTT",
+        "...."
+      ],
+      "furniture": { "U": "f_cupboard", "L": "f_heavy_lathe", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_air",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "vehicle_service", "repair" ],
+      "purpose": "Compressor, hose shelf and service bench along a vehicle bay.",
+      "tags": [ "workshop", "garage", "pneumatic" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "ARWWX",
+        "....."
+      ],
+      "furniture": { "A": "f_air_compressor", "R": "f_utility_shelf", "W": "f_workbench", "X": "f_trashcan" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_cleaning",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair", "janitorial" ],
+      "purpose": "Parts sink flanked by dirty and clean landing counters and a waste bin.",
+      "tags": [ "workshop", "washing", "parts" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "XCSCU",
+        "....."
+      ],
+      "furniture": { "X": "f_trashcan", "C": "f_counter", "S": "f_sink", "U": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "saw_infeed",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "woodworking", "repair" ],
+      "purpose": "Saw between infeed and outfeed tables with a nearby cutoff crate.",
+      "tags": [ "workshop", "wood", "shop" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "TTSTT",
+        "....O",
+        "....."
+      ],
+      "furniture": { "T": "f_table", "S": "f_tablesaw", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "wood_shaping",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "woodworking" ],
+      "purpose": "Jointer and bandsaw on adjacent walls with a tool shelf.",
+      "tags": [ "workshop", "wood", "shop" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "JTR",
+        "...",
+        "B.."
+      ],
+      "furniture": { "J": "f_jointer", "T": "f_table", "R": "f_utility_shelf", "B": "f_bandsaw" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "forge_corner",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "metalworking", "fabrication" ],
+      "purpose": "Forge and bellows facing an anvil and tools.",
+      "tags": [ "workshop", "smithy", "corner" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "FB.R",
+        "...R",
+        ".A.W"
+      ],
+      "furniture": { "F": "f_forge", "B": "f_bellows", "R": "f_utility_shelf", "A": "f_anvil", "W": "f_workbench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "electronics_mat",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "electronics_repair", "repair" ],
+      "purpose": "Component storage, test surface and a seated electronics bench.",
+      "tags": [ "workshop", "electronics", "seated" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "UWWTR",
+        ".S..."
+      ],
+      "furniture": { "U": "f_cupboard", "W": "f_workbench", "T": "f_table", "R": "f_utility_shelf", "S": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "repair_field",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "repair" ],
+      "purpose": "Outdoor repair stand with open spares and a folding seat.",
+      "tags": [ "workshop", "outdoor", "improvised" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 2 ],
+      "rows": [
+        "OWW",
+        "..H"
+      ],
+      "furniture": { "O": "f_crate_o", "W": "f_workbench", "H": "f_chair_folding" }
+    }
+  }
+]
