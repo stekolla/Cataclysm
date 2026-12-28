@@ -24,7 +24,8 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "id": "vehicle_scrapped",

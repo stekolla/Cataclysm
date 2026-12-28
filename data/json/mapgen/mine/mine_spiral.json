@@ -3,7 +3,8 @@
     "type": "monstergroup",
     "name": "GROUP_MINER",
     "default": "mon_zombie_miner",
-    "monsters": [  ]
+    "monsters": [  ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "mapgen",

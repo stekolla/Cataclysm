@@ -7,6 +7,7 @@
     "monsters": [
       { "monster": "mon_zombie_acidic", "freq": 500, "cost_multiplier": 1 },
       { "monster": "mon_zombie_electric", "freq": 500, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   }
 ]

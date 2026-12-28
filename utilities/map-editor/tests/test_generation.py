@@ -46,7 +46,8 @@ def fixture_repo(root, assets=()):
     data.mkdir(parents=True)
     (data / "assets.json").write_text(json.dumps([
         {"type": "terrain", "id": "t_floor", "name": "floor", "move_cost": 2},
-        {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1, "flags": ["FLAT_SURF"]},
+        {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
+         "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
         {"type": "furniture", "id": "f_chair", "name": "chair", "move_cost_mod": 0},
         *assets,
     ]))
@@ -58,7 +59,8 @@ def fixture_repo(root, assets=()):
 def construction(tmp_path):
     repo = fixture_repo(tmp_path, [
         {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0},
-        {"type": "terrain", "id": "t_paving", "name": "paving", "move_cost": 2},
+        {"type": "terrain", "id": "t_paving", "name": "paving", "move_cost": 2,
+         "//design": {"activities": ["test_support"], "roles": ["surface"]}},
         {"type": "terrain", "id": "t_locked", "name": "locked door", "move_cost": 0, "flags": ["LOCKED"]},
     ])
     plan = {
@@ -81,13 +83,16 @@ def designed_site(construction):
     (repo.root / "data/json/design.json").write_text(json.dumps([
         {"type": "region_settings", "id": "default", "omt_population": {"contexts": {"industrial": {}}}},
         {"type": "location_function", "id": "test_site", "purpose": "Test equipment servicing.",
-         "required_activities": ["test_service"], "optional_activities": [],
+         "required_activities": ["test_service", "test_support"], "optional_activities": [],
+         "population_activities": ["test_service"],
          "placement_context": "industrial", "default_encounter_group": "GROUP_TEST"},
         {"type": "location_role", "id": "surface", "purpose": "Support servicing equipment."},
         {"type": "location_role", "id": "locker", "purpose": "Store equipment in a locker."},
         {"type": "location_activity", "id": "test_service", "purpose": "Test a work surface.",
          "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
-        {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 2],
+        {"type": "location_activity", "id": "test_support", "purpose": "Test a supporting work surface.",
+         "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+        {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 4],
          "primary_reward_tier": "useful", "guaranteed_hostiles": False, "encounter_types": ["group", "exact"]},
         {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
          "//design": {"activities": [], "roles": ["surface"], "placement": "variant"}},
@@ -101,11 +106,13 @@ def designed_site(construction):
             "roles": ["equipment_stock"], "activities": ["test_service"], "storage_roles": ["surface"],
             "placement": "restricted", "location_functions": ["test_site"], "reward_tier": "useful"}},
         {"type": "monstergroup", "name": "GROUP_TEST", "//design": {
-            "purpose": "location_encounter", "contexts": ["industrial"], "minimum_difficulty": "test_difficulty"}},
+            "uses": ["location_population", "encounter"], "activities": ["test_service"],
+            "contexts": ["industrial"], "minimum_difficulty": "test_difficulty", "placement": "normal"}},
         {"type": "MONSTER", "id": "mon_test"},
     ]))
     repo.refresh()
     plan.update(location_function="test_site", difficulty="test_difficulty")
+    plan["spaces"][0]["activities"] = ["test_support"]
     plan["spaces"][1]["activities"] = ["test_service"]
     return repo, plan
 
@@ -195,7 +202,7 @@ def test_design_reports_incomplete_draft_and_enforces_final_requirements(designe
         Construction(repo, Plan.model_validate(plan), final=True)
 
 
-@pytest.mark.parametrize("variant", ["complete", "incompatible", "restricted", "excessive"])
+@pytest.mark.parametrize("variant", ["complete", "incompatible", "restricted", "excessive", "wrong_space", "supplement"])
 def test_design_stock_and_encounters_share_the_omt_contract(designed_site, variant):
     repo, plan = designed_site
     plan["spaces"][2]["activities"] = ["test_service"]
@@ -222,20 +229,52 @@ def test_design_stock_and_encounters_share_the_omt_contract(designed_site, varia
         stock["allow_restricted"] = True
     if variant == "excessive":
         plan["population"]["encounters"].append({
-            "space": "isolated", "group": "GROUP_TEST", "at": [12, 12], "population": [0, 2],
+            "space": "isolated", "group": "GROUP_TEST", "at": [12, 12], "population": [0, 4],
         })
         with pytest.raises(SpatialError, match="exceeds its additional population allowance"):
             Construction(repo, Plan.model_validate(plan), final=True)
         return
+    if variant == "wrong_space":
+        plan["population"]["encounters"] = [
+            {"space": "front", "group": "GROUP_TEST", "at": [6, 3], "population": [0, 1]},
+        ]
+        with pytest.raises(SpatialError, match="not eligible as an encounter in 'front'"):
+            Construction(repo, Plan.model_validate(plan))
+        return
+    if variant == "supplement":
+        plan["population"]["encounters"] = [
+            {"space": "inside", "group": "GROUP_TEST", "at": [7, 8], "population": [0, 2]},
+        ]
     site = Construction(repo, Plan.model_validate(plan), final=True)
     summary, = site.summary()["design"]["additional_population"]
-    assert summary["authored_maximum"] == 1
-    assert summary["automatic_range"] == (0, 1)
+    reserved = 2 if variant == "supplement" else 1
+    assert summary["authored_maximum"] == reserved
+    assert summary["automatic_range"] == (0, 4 - reserved)
     native = json.loads(next(iter(site.compile("test_site_export").values()))[1])[-1]["object"]
-    additional, = native["place_monsters"]
+    *authored, additional = native["place_monsters"]
+    assert [operation["population"] for operation in authored] == ([[0, 2]] if variant == "supplement" else [])
     assert additional["location_difficulty"] == "test_difficulty"
-    assert additional["reserved_population"] == 1
+    assert additional["reserved_population"] == reserved
     assert "population" not in additional
+
+
+def test_supporting_activity_does_not_qualify_an_omt_for_population(designed_site):
+    repo, plan = designed_site
+    plan["floors"] = [{
+        "z": 0, "tiles": [[0, 0], [1, 0]], "base": plan.pop("base"),
+        "spaces": [*plan.pop("spaces"), {
+            "name": "annex", "rect": [26, 3, 32, 9], "approach": [28, 4], "activities": ["test_support"],
+        }],
+        "fixtures": [{"terrain": "t_paving", "at": [29, 6]}],
+        **{field: plan.pop(field) for field in ("areas", "boundaries", "openings")},
+    }]
+    plan["arrangements"] = [
+        {"name": "bench", "space": "inside", "anchors": [[6, 8]],
+         "parts": [{"asset": "f_test_bench", "at": [0, 0]}]},
+    ]
+    design = Construction(repo, Plan.model_validate(plan)).summary()["design"]
+    assert design["activity_coverage"]["annex"]["test_support"]["missing_roles"] == {}
+    assert [row["omt"] for row in design["additional_population"]] == [(0, 0, 0)]
 
 
 @pytest.mark.parametrize(("edit", "label", "position"), [
@@ -482,17 +521,18 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
 
 
 @pytest.fixture
-def population(construction):
-    repo, plan = construction
+def population(designed_site):
+    repo, plan = designed_site
     (repo.root / "data/json/population.json").write_text(json.dumps([
-        {"type": "item_group", "id": "test_stock"},
         {"type": "GENERIC", "id": "test_note"},
-        {"type": "MONSTER", "id": "mon_test"},
-        {"type": "monstergroup", "name": "GROUP_TEST", "default": "mon_test"},
         {"type": "furniture", "id": "f_rack", "name": "rack", "flags": ["PLACE_ITEM"], "move_cost_mod": -1},
+        {"type": "location_difficulty", "id": "test_high", "rank": 2, "additional_population": [0, 6],
+         "primary_reward_tier": "useful", "guaranteed_hostiles": True, "encounter_types": ["group", "exact"]},
     ]))
     repo.refresh()
+    plan["difficulty"] = "test_high"
     plan["spaces"][2]["approach"] = [14, 12]
+    plan["spaces"][2]["activities"] = ["test_service"]
     plan["arrangements"] = [
         {"name": "paired desks", "space": "isolated", "anchors": [[12, 14], [14, 14]], "rotation": 90,
          "parts": [{"asset": "f_desk", "rect": [0, -1, 1, -1]}, {"asset": "f_chair", "at": [0, 0]}]},
@@ -522,10 +562,14 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     ]
     assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
     assert obj["place_monster"] == [
-        {"monster": "mon_test", "x": 12, "y": 12, "chance": 100, "one_or_none": True},
+        {"monster": "mon_test", "x": 12, "y": 12, "chance": 100, "one_or_none": True,
+         "location_difficulty": "test_high", "reserved_population": 4},
     ]
     assert obj["place_monsters"] == [
-        {"monster": "GROUP_TEST", "x": [6, 7], "y": [8, 9], "chance": 60, "population": [1, 4]},
+        {"monster": "GROUP_TEST", "x": [6, 7], "y": [8, 9], "chance": 60, "population": [1, 4],
+         "location_difficulty": "test_high", "reserved_population": 0},
+        {"monster": "GROUP_TEST", "x": [0, 23], "y": [0, 23],
+         "location_difficulty": "test_high", "reserved_population": 5},
     ]
 
     preview["plan"]["arrangements"][0]["anchors"][0] = [12, 12]
@@ -538,6 +582,13 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     obj = json.loads(native)[-1]["object"]
     assert {(p["x"], p["y"]) for p in obj["place_items"]} == {(13, 12), (13, 13), (15, 14), (15, 15)}
     assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
+
+
+def test_group_encounter_requires_a_design_contract(population):
+    repo, plan = population
+    del plan["location_function"], plan["difficulty"]
+    with pytest.raises(SpatialError, match="group encounter needs a location function and difficulty"):
+        Construction(repo, Plan.model_validate(plan))
 
 
 @pytest.mark.parametrize(("each", "targets", "expected"), [(False, 2, 2.8), (True, 4, 5.6)])

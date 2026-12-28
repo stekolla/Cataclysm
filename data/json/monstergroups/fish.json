@@ -317,13 +317,21 @@
         "conditions": [ "SPRING", "SUMMER" ],
         "pack_size": [ 1, 3 ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "background", "occupant" ], "activities": [  ], "contexts": [ "water" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_RAZORCLAW",
     "default": "mon_razorclaw",
     "is_animal": true,
-    "monsters": [ { "monster": "mon_razorclaw", "freq": 33, "cost_multiplier": 0, "pack_size": [ 1, 2 ] } ]
+    "monsters": [ { "monster": "mon_razorclaw", "freq": 33, "cost_multiplier": 0, "pack_size": [ 1, 2 ] } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "water", "wetland" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

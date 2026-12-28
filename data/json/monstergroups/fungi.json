@@ -11,7 +11,14 @@
       { "monster": "mon_zombie_child_fungus", "freq": 0, "cost_multiplier": 0 },
       { "monster": "mon_fungal_wall", "freq": 0, "cost_multiplier": 0 },
       { "monster": "mon_fungaloid_queen", "freq": 0, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -20,7 +27,14 @@
     "monsters": [
       { "monster": "mon_fungaloid", "freq": 300, "cost_multiplier": 0 },
       { "monster": "mon_fungaloid_young", "freq": 100, "cost_multiplier": 0, "pack_size": [ 2, 3 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -34,7 +48,14 @@
       { "monster": "mon_zombie_child_fungus", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_fungal_hedgerow", "freq": 0, "cost_multiplier": 0 },
       { "monster": "mon_fungaloid_tower", "freq": 0, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -47,7 +68,14 @@
       { "monster": "mon_boomer_fungus", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_zombie_child_fungus", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_fungaloid_seeder", "freq": 0, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -62,6 +90,13 @@
       { "monster": "mon_fungal_dog", "freq": 5, "cost_multiplier": 0 },
       { "monster": "mon_fungaloid_seeder", "freq": 0, "cost_multiplier": 0 },
       { "monster": "mon_skeleton_hulk_fungus", "freq": 100, "cost_multiplier": 0, "starts": 336 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

@@ -8,7 +8,14 @@
       { "monster": "mon_ant_larva", "freq": 40, "cost_multiplier": 0 },
       { "monster": "mon_ant_soldier", "freq": 90, "cost_multiplier": 5 },
       { "monster": "mon_ant_queen", "freq": 0, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized", "cave" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -19,19 +26,43 @@
       { "monster": "mon_ant_acid_larva", "freq": 35, "cost_multiplier": 0 },
       { "monster": "mon_ant_acid_soldier", "freq": 100, "cost_multiplier": 5 },
       { "monster": "mon_ant_acid_queen", "freq": 0, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized", "cave" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_BEE",
     "default": "mon_bee",
-    "monsters": [  ]
+    "monsters": [  ],
+    "//design": {
+      "uses": [ "background", "occupant" ],
+      "activities": [ "beekeeping" ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation",
+        "agricultural"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_CENTIPEDE_ADULT",
     "default": "mon_centipede_giant",
-    "monsters": [ { "monster": "mon_centipede_mom", "freq": 100, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_centipede_mom", "freq": 100, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -40,7 +71,8 @@
     "monsters": [
       { "monster": "mon_centipede_giant", "freq": 500, "cost_multiplier": 1 },
       { "monster": "mon_centipede_mega", "freq": 50, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -49,13 +81,31 @@
     "monsters": [
       { "monster": "mon_centipede_mom", "freq": 250, "cost_multiplier": 1 },
       { "monster": "mon_centipede_mega", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_DERMATIK",
     "default": "mon_null",
-    "monsters": [ { "monster": "mon_dermatik", "freq": 1000, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_dermatik", "freq": 1000, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation",
+        "specialized"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -64,18 +114,56 @@
     "monsters": [
       { "monster": "mon_dermatik_incubator_spider", "freq": 500, "cost_multiplier": 1 },
       { "monster": "mon_dermatik_incubator_dog", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_FLY",
-    "monsters": [ { "monster": "mon_fly", "weight": 5 } ]
+    "monsters": [ { "monster": "mon_fly", "weight": 5 } ],
+    "//design": {
+      "uses": [ "background", "occupant" ],
+      "activities": [ "waste_collection", "recycling" ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation",
+        "industrial"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_LOCUST",
     "default": "mon_locust_nymph",
-    "monsters": [ { "monster": "mon_locust_nymph", "weight": 5 }, { "monster": "mon_locust", "weight": 5, "starts": "30 days" } ]
+    "monsters": [ { "monster": "mon_locust_nymph", "weight": 5 }, { "monster": "mon_locust", "weight": 5, "starts": "30 days" } ],
+    "//design": {
+      "uses": [ "background" ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation",
+        "agricultural"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -86,23 +174,49 @@
       { "monster": "mon_giant_cockroach", "freq": 40, "cost_multiplier": 0 },
       { "monster": "mon_pregnant_giant_cockroach", "freq": 5, "cost_multiplier": 2 },
       { "monster": "mon_giant_cockroach_nymph", "freq": 20, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "waste_collection" ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_SPIDER",
     "default": "mon_spider_web",
-    "monsters": [  ]
+    "monsters": [  ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "cave", "forest", "dense_forest", "basement" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_SPIDER_WOLF",
-    "monsters": [ { "monster": "mon_spider_wolf_giant", "weight": 5 } ]
+    "monsters": [ { "monster": "mon_spider_wolf_giant", "weight": 5 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_SPIDER_JUMPING",
-    "monsters": [ { "monster": "mon_spider_jumping_giant", "weight": 5 } ]
+    "monsters": [ { "monster": "mon_spider_jumping_giant", "weight": 5 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_WASP_NEST",
@@ -173,7 +287,24 @@
         "pack_size": [ 2, 4 ],
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "specialized",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_WASP_FORAGER",
@@ -212,7 +343,24 @@
         "pack_size": [ 2, 4 ],
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "specialized",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_WASP_GUARD",
@@ -251,7 +399,24 @@
         "pack_size": [ 2, 4 ],
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "specialized",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_WASP_QUEEN",
@@ -260,7 +425,14 @@
     "monsters": [
       { "monster": "mon_wasp_queen", "freq": 1000, "cost_multiplier": 50, "ends": 720 },
       { "monster": "mon_wasp_mega", "freq": 1000, "cost_multiplier": 50, "starts": 360 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "exceptional",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_WASP_PUPA",
@@ -269,12 +441,20 @@
     "monsters": [
       { "monster": "mon_wasp_guard", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_wasp", "freq": 500, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_WORM",
     "default": "mon_worm",
-    "monsters": [ { "monster": "mon_worm", "weight": 5 }, { "monster": "mon_graboid", "weight": 2, "starts": "28 days" } ]
+    "monsters": [ { "monster": "mon_worm", "weight": 5 }, { "monster": "mon_graboid", "weight": 2, "starts": "28 days" } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "cave", "basement", "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

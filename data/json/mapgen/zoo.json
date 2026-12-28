@@ -6,7 +6,23 @@
     "monsters": [
       { "monster": "mon_bear", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_zombear", "freq": 50, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_MOOSE",
@@ -15,7 +31,23 @@
     "monsters": [
       { "monster": "mon_moose", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_zoose", "freq": 50, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "method": "json",

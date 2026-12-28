@@ -6,7 +6,8 @@
     "monsters": [
       { "monster": "mon_zombie_anklebiter", "freq": 5, "cost_multiplier": 10 },
       { "monster": "mon_zombie_waif", "freq": 5, "cost_multiplier": 7 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "mapgen",

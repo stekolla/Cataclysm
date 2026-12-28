@@ -182,6 +182,64 @@ class DataQueryTests(unittest.TestCase):
         rows, _ = self.query("design", "validate", code=1)
         self.assertEqual([row["id"] for row in rows], ["f_missing"])
 
+    def test_design_monsters_filters_uses_activities_and_function_associations(self):
+        requirement = {"surface": {"minimum": 1, "working_access": 1}}
+        ordinary = {"contexts": ["industrial"], "placement": "normal"}
+        hostile = {**ordinary, "minimum_difficulty": "medium"}
+        self.write("design.json", [
+            {"type": "region_settings", "id": "default", "omt_population": {"contexts": {"industrial": {}}}},
+            {"type": "location_role", "id": "surface", "purpose": "Support work."},
+            *({"type": "location_activity", "id": ident, "requirements": requirement}
+              for ident in ("packing", "sorting")),
+            {"type": "location_function", "id": "warehouse", "purpose": "Pack orders.",
+             "required_activities": ["packing", "sorting"], "optional_activities": [],
+             "population_activities": ["packing"], "placement_context": "industrial",
+             "default_encounter_group": "packers"},
+            {"type": "location_difficulty", "id": "medium", "rank": 1, "primary_reward_tier": "useful",
+             "guaranteed_hostiles": False, "encounter_types": ["group"], "additional_population": [0, 4]},
+            {"type": "monstergroup", "id": "packers", "//design": {
+                **hostile, "uses": ["location_population"], "activities": ["packing"]}},
+            {"type": "monstergroup", "name": "sorters", "//design": {
+                **hostile, "uses": ["location_population"], "activities": ["sorting"]}},
+            {"type": "monstergroup", "name": "general", "//design": {**hostile, "uses": ["encounter"]}},
+            {"type": "monstergroup", "name": "robot", "//design": {
+                **ordinary, "uses": ["occupant"], "activities": ["packing"]}},
+            {"type": "monstergroup", "name": "hazard", "//design": {
+                **hostile, "uses": ["encounter"], "activities": ["packing"],
+                "placement": "restricted", "location_functions": ["warehouse"]}},
+            {"type": "monstergroup", "name": "component", "//design": {
+                "uses": ["internal"], "placement": "internal"}},
+        ])
+        for filters, expected in (
+            (("--context", "industrial", "--difficulty", "medium"), ["general"]),
+            (("--function", "warehouse", "--difficulty", "medium", "--activity", "packing"), ["hazard"]),
+            (("--function", "warehouse", "--difficulty", "medium", "--use", "location_population"), ["packers"]),
+            (("--context", "industrial", "--use", "occupant", "--activity", "packing"), ["robot"]),
+        ):
+            with self.subTest(filters=filters):
+                rows, _ = self.query("design", "monsters", *filters)
+                self.assertEqual([row["id"] for row in rows], expected)
+        rows, _ = self.query("design", "assets", "--kind", "monstergroup")
+        self.assertEqual({row["id"] for row in rows}, {"general", "packers", "robot", "sorters"})
+        rows, _ = self.query("get", "--type", "monstergroup", "--id", "component")
+        self.assertEqual(rows[0]["definition"]["//design"]["uses"], ["internal"])
+        self.assertIn("conflicts", self.invoke("design", "monsters", "--path", ".", "--function", "warehouse",
+                                              "--context", "forest", "--difficulty", "medium", code=1).stderr)
+        self.assertIn("--difficulty is required",
+                      self.invoke("design", "monsters", "--path", ".", "--context", "industrial", code=1).stderr)
+        self.assertEqual(self.query("design", "validate")[0], [])
+
+    def test_design_validation_rejects_missing_or_conflicting_monster_classifications(self):
+        self.write("design.json", [
+            {"type": "monstergroup", "name": "missing"},
+            {"type": "monstergroup", "name": "additive", "//design": {"uses": ["internal"], "placement": "internal"}},
+            {"type": "monstergroup", "name": "additive", "//design": {"uses": ["scripted"], "placement": "restricted"}},
+            {"type": "monstergroup", "id": "duplicate", "//design": {
+                "uses": ["scripted", "scripted"], "placement": "restricted"}},
+        ])
+        rows, _ = self.query("design", "validate", code=1)
+        self.assertEqual({row["id"] for row in rows}, {"missing", "additive", "duplicate"})
+
     def test_design_validation_rejects_unknown_role_references(self):
         self.write("design.json", [
             {"type": "location_role", "id": "surface", "purpose": "Support packing work."},

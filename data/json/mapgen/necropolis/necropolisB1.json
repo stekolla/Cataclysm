@@ -20,7 +20,8 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "name": "GROUP_NECROPOLIS_VAULT",
@@ -41,7 +42,8 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "name": "GROUP_NECROPOLIS_SWIMMING",
@@ -51,7 +53,8 @@
       { "monster": "mon_sewer_snake", "freq": 250, "cost_multiplier": 1 },
       { "monster": "mon_irradiated_wanderer_1", "freq": 10, "cost_multiplier": 1 },
       { "monster": "mon_irradiated_wanderer_2", "freq": 5, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "id": "vault_survival",

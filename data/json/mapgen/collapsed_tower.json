@@ -8,7 +8,8 @@
       { "monster": "mon_zombie", "freq": 200, "cost_multiplier": 7, "pack_size": [ 3, 5 ] },
       { "monster": "mon_zombie_gasbag_crawler", "freq": 150, "cost_multiplier": 7, "pack_size": [ 1, 2 ] },
       { "monster": "mon_zombie_gasbag_impaler", "freq": 50, "cost_multiplier": 6, "pack_size": [ 1, 4 ] }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "mapgen",

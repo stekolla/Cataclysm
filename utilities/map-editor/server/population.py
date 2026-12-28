@@ -194,7 +194,7 @@ def resolve_population(site):
             })
 
 
-def site_population(site, eligible):
+def site_population(site, eligible, activities):
     function = site.contract["function"]["definition"]
     preset = site.contract["difficulty"]["definition"]
     context = function["placement_context"]
@@ -211,9 +211,12 @@ def site_population(site, eligible):
         if mode not in preset["encounter_types"]:
             raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} does not permit {mode} encounters.",
                                position=point)
-        if spec.group and not index.monster_matches(spec.group, context, site.plan.difficulty):
-            raise SpatialError("population", f"Group {spec.group} is not classified for {context} at "
-                               f"{site.plan.difficulty} difficulty.", position=point)
+        if spec.group and not index.monster_matches(
+            spec.group, use="encounter", context=context, difficulty=site.plan.difficulty,
+            activities=activities[spec.space], function=site.plan.location_function,
+        ):
+            raise SpatialError("population", f"Group {spec.group} is not eligible as an encounter in {spec.space!r} "
+                               f"for {site.plan.location_function} at {site.plan.difficulty} difficulty.", position=point)
         guaranteed = spec.chance == 100 and (spec.population is None or spec.population[0] > 0)
         if guaranteed and not preset["guaranteed_hostiles"]:
             raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} forbids guaranteed encounters.",

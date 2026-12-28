@@ -6,30 +6,69 @@
     "monsters": [
       { "monster": "mon_grocerybot_busted", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_grocerybot_haywire", "freq": 150, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "food_retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_HAULER",
     "default": "mon_haulerbot",
-    "monsters": [ { "monster": "mon_haulerbot_haywire", "freq": 200, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_haulerbot_haywire", "freq": 200, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "freight_storage", "freight_handling" ],
+      "contexts": [ "industrial", "transportation", "commercial", "mixed_use" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_CLEANER",
     "default": "mon_hazmatbot",
-    "monsters": [ { "monster": "mon_hazmatbot_haywire", "freq": 200, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_hazmatbot_haywire", "freq": 200, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "janitorial", "waste_collection", "fluid_processing" ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_COMMERCIAL_SECURITY",
     "default": "mon_skitterbot",
-    "monsters": [ { "monster": "mon_security_android", "freq": 400, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_security_android", "freq": 400, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "security" ],
+      "contexts": [ "commercial", "mixed_use", "institutional", "residential" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_MEDICAL",
-    "//design": { "purpose": "location_encounter", "contexts": [ "institutional" ], "minimum_difficulty": "high" },
+    "//design": {
+      "contexts": [ "institutional" ],
+      "uses": [ "occupant" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal"
+    },
     "default": "mon_nursebot",
     "monsters": [ { "monster": "mon_nursebot_defective", "freq": 200, "cost_multiplier": 1 } ]
   },
@@ -40,7 +79,13 @@
     "monsters": [
       { "monster": "mon_copbot", "freq": 350, "cost_multiplier": 1 },
       { "monster": "mon_riotbot", "freq": 250, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "security", "detention" ],
+      "contexts": [ "institutional" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -49,7 +94,13 @@
     "monsters": [
       { "monster_group": "GROUP_ROBOT_HAULER", "weight": 60, "cost_multiplier": 1 },
       { "monster_group": "GROUP_ROBOT_CLEANER", "weight": 40, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "freight_handling", "janitorial", "material_processing" ],
+      "contexts": [ "industrial", "transportation" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -64,37 +115,77 @@
       { "monster": "mon_copbot", "freq": 0, "cost_multiplier": 0 },
       { "monster": "mon_molebot", "freq": 40, "cost_multiplier": 0 },
       { "monster": "mon_haulerbot", "freq": 25, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "industrial", "transportation", "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_TURRET",
     "default": "mon_turret_light",
-    "monsters": [ { "monster": "mon_turret_medium", "freq": 50, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_turret_medium", "freq": 50, "cost_multiplier": 2 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_HAZMATBOT",
     "type": "monstergroup",
     "default": "mon_hazmatbot",
-    "monsters": [ { "monster": "mon_hazmatbot", "freq": 40, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_hazmatbot", "freq": 40, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "janitorial", "waste_collection", "fluid_processing" ],
+      "contexts": [ "industrial", "transportation", "institutional" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_EYEBOT",
     "default": "mon_eyebot",
-    "monsters": [ { "monster": "mon_eyebot", "freq": 100, "cost_multiplier": 0 } ]
+    "monsters": [ { "monster": "mon_eyebot", "freq": 100, "cost_multiplier": 0 } ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "security" ],
+      "contexts": [ "institutional", "commercial", "mixed_use" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_SECUBOT",
     "default": "mon_secubot",
-    "monsters": [ { "monster": "mon_secubot", "freq": 100, "cost_multiplier": 0 } ]
+    "monsters": [ { "monster": "mon_secubot", "freq": 100, "cost_multiplier": 0 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_TURRET_RIOT",
     "default": "mon_turret_riot",
-    "monsters": [ { "monster": "mon_turret_riot", "freq": 100, "cost_multiplier": 0 } ]
+    "monsters": [ { "monster": "mon_turret_riot", "freq": 100, "cost_multiplier": 0 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "institutional", "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -115,6 +206,13 @@
       { "monster": "mon_tripod", "freq": 10, "cost_multiplier": 0, "starts": 336 },
       { "monster": "mon_chickenbot", "freq": 10, "cost_multiplier": 0, "starts": 336 },
       { "monster": "mon_tankbot", "freq": 20, "cost_multiplier": 0, "starts": 336 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

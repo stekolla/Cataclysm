@@ -11,7 +11,14 @@
       { "monster": "mon_zombie_bio_op", "freq": 15, "cost_multiplier": 50 },
       { "monster": "mon_zombie_armored", "freq": 10, "cost_multiplier": 5 },
       { "monster": "mon_feral_soldier", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_MIL_WEAK",
@@ -22,7 +29,14 @@
       { "monster": "mon_zombie_flamer", "freq": 200, "cost_multiplier": 30 },
       { "monster": "mon_zombie_military_pilot", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier", "starts": 250, "freq": 10, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "weapon_maintenance" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_MIL_STRONG",
@@ -40,7 +54,14 @@
       { "monster": "mon_zombie_armored", "freq": 10, "cost_multiplier": 5 },
       { "monster": "mon_feral_soldier", "freq": 25, "cost_multiplier": 1 },
       { "monster": "mon_zombie_supply_sergeant", "freq": 25, "cost_multiplier": 5, "starts": 500 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "weapon_maintenance" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_MIL_BASE",
@@ -64,7 +85,14 @@
       { "monster": "mon_zombie", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier", "starts": 250, "freq": 25, "cost_multiplier": 1 },
       { "monster": "mon_zombie_supply_sergeant", "freq": 25, "cost_multiplier": 5, "starts": 500 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "weapon_maintenance" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -103,7 +131,14 @@
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 4, "cost_multiplier": 2 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 2 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 2, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "bedroom", "office", "dining" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -140,7 +175,14 @@
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 4, "cost_multiplier": 2 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 2 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 2, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "medical", "patient_care" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_AIRCRAFT_CARRIER",
@@ -170,7 +212,14 @@
       { "monster": "mon_feral_human_pipe", "freq": 36, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier", "freq": 36, "cost_multiplier": 1 },
       { "monster": "mon_zombie_supply_sergeant", "freq": 25, "cost_multiplier": 5, "starts": 500 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "freight_handling", "vehicle_service" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_AIRCRAFT_CARRIER_TECHNICIANS",
@@ -187,7 +236,14 @@
       { "monster": "mon_feral_human_axe", "freq": 30, "cost_multiplier": 1 },
       { "monster": "mon_feral_human_pipe", "freq": 30, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier", "freq": 30, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "repair", "vehicle_service", "mechanical_assembly" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_PA_BOSSES",
@@ -199,6 +255,13 @@
       { "monster": "mon_feral_pa_boss_shotgun", "freq": 50, "cost_multiplier": 0, "starts": 336 },
       { "monster": "mon_feral_pa_boss_grenade", "freq": 75, "cost_multiplier": 0, "starts": 1008 },
       { "monster": "mon_feral_pa_boss_blaster", "freq": 75, "cost_multiplier": 0, "starts": 1008 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "exceptional",
+      "placement": "restricted"
+    }
   }
 ]

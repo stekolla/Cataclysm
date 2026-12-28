@@ -7,7 +7,8 @@
       { "monster": "mon_alpha_razorclaw", "freq": 500, "cost_multiplier": 10, "pack_size": [ 0, 1 ] },
       { "monster": "mon_razorclaw", "freq": 500, "cost_multiplier": 1, "pack_size": [ 0, 20 ] },
       { "monster": "mon_mosquito_giant", "freq": 500, "cost_multiplier": 1, "pack_size": [ 0, 40 ] }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "overmap_terrain",

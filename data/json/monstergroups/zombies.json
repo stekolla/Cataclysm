@@ -17,7 +17,14 @@
       { "monster": "mon_feral_human_axe", "freq": 8, "starts": 250, "cost_multiplier": 2, "pack_size": [ 1, 2 ] },
       { "monster": "mon_feral_human_chainsaw", "freq": 2, "starts": 500, "cost_multiplier": 1 },
       { "monster": "mon_zombie_dog", "freq": 25, "cost_multiplier": 1, "pack_size": [ 1, 2 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "recreation" ],
+      "contexts": [ "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_ROOF_ZOMBIE",
@@ -33,7 +40,14 @@
       { "monster": "mon_zombie_technician", "freq": 50, "cost_multiplier": 5, "pack_size": [ 2, 4 ] },
       { "monster": "mon_zombie_winged", "freq": 20, "cost_multiplier": 5, "starts": 500 },
       { "monster": "mon_beekeeper", "freq": 10, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "roof" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_PARK_PLAYGROUND",
@@ -48,7 +62,14 @@
       { "monster": "mon_zombie_runner", "freq": 20, "cost_multiplier": 3 },
       { "monster": "mon_zombie_crawler", "freq": 25, "cost_multiplier": 2 },
       { "monster": "mon_zombie_brainless", "freq": 25, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "recreation" ],
+      "contexts": [ "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_PARK_DOG",
@@ -69,7 +90,14 @@
       { "monster": "mon_feral_human_axe", "freq": 8, "starts": 250, "cost_multiplier": 2, "pack_size": [ 1, 2 ] },
       { "monster": "mon_feral_human_chainsaw", "freq": 2, "starts": 500, "cost_multiplier": 1 },
       { "monster": "mon_zombie_brainless", "freq": 25, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "recreation" ],
+      "contexts": [ "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_ZOMBIE_SCORCHED",
@@ -79,7 +107,30 @@
       { "monster": "mon_zombie_scorched", "freq": 100, "cost_multiplier": 1 },
       { "monster": "mon_zombie_child_scorched", "freq": 10, "cost_multiplier": 1 },
       { "monster": "mon_zombie_fiend", "freq": 5, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -135,14 +186,38 @@
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 2 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 2, "cost_multiplier": 5 },
       { "monster": "mon_feral_soldier", "starts": 500, "freq": 5, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "location_population" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_NEMESIS",
     "default": "mon_zombie_nemesis",
     "//": "nemesis squad",
-    "monsters": [ { "monster": "mon_zombie_nemesis", "freq": 1000, "cost_multiplier": 0 } ]
+    "monsters": [ { "monster": "mon_zombie_nemesis", "freq": 1000, "cost_multiplier": 0 } ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -159,7 +234,33 @@
       { "monster": "mon_feral_human_crowbar", "freq": 40, "starts": 250, "cost_multiplier": 0 },
       { "monster": "mon_feral_human_axe", "freq": 20, "starts": 250, "cost_multiplier": 0 },
       { "monster": "mon_zombie_brainless", "freq": 30, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "location_population" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "road",
+        "parking",
+        "cemetery"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -174,7 +275,32 @@
       { "monster": "mon_feral_human_crowbar", "freq": 40, "starts": 250, "cost_multiplier": 0 },
       { "monster": "mon_feral_human_axe", "freq": 20, "starts": 250, "cost_multiplier": 0 },
       { "monster": "mon_zombie_brainless", "freq": 30, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "location_population" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "road",
+        "parking"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -207,7 +333,14 @@
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 4, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 2, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "detention" ],
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -217,7 +350,14 @@
       { "monster_group": "GROUP_VANILLA", "weight": 650 },
       { "monster": "mon_zombie_child", "weight": 140 },
       { "monster": "mon_zombie_dog", "weight": 60 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "location_population" ],
+      "activities": [ "bedroom", "kitchen", "lounging" ],
+      "contexts": [ "residential", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -235,7 +375,14 @@
       { "monster": "mon_zombie_survivor", "freq": 170, "cost_multiplier": 0 },
       { "monster": "mon_zombie_survivor_elite", "freq": 60, "cost_multiplier": 10, "starts": 720 },
       { "monster": "mon_zombie_darkfield", "freq": 25, "cost_multiplier": 20, "starts": 500 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "bedroom", "weapon_maintenance", "storage" ],
+      "contexts": [ "residential", "mixed_use" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -270,7 +417,14 @@
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 1, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 1, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "medical_retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -303,12 +457,25 @@
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 1, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_jackboot", "starts": 500, "freq": 1, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "electronics_retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_GROCERY",
-    "//design": { "purpose": "location_encounter", "contexts": [ "commercial" ], "minimum_difficulty": "moderate" },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal"
+    },
     "//": "+15% fat",
     "default": "mon_zombie",
     "monsters": [
@@ -352,7 +519,14 @@
       { "monster": "mon_zombie_crawler", "freq": 4, "cost_multiplier": 5 },
       { "monster": "mon_zombie_static", "freq": 200, "cost_multiplier": 5 },
       { "monster": "mon_feral_human_chainsaw", "starts": 500, "freq": 20, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "repair", "electrical_distribution", "pumping", "fluid_processing" ],
+      "contexts": [ "industrial", "institutional", "transportation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -367,13 +541,37 @@
       { "monster": "mon_zombie_crawler", "freq": 5, "cost_multiplier": 2, "pack_size": [ 1, 5 ] },
       { "monster": "mon_zombie_dog", "freq": 10, "cost_multiplier": 0 },
       { "monster": "mon_zombie_child", "freq": 11, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_FAT_BASE",
     "default": "mon_zombie_fat",
-    "monsters": [ { "monster": "mon_zombie_fat", "freq": 40, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_zombie_fat", "freq": 40, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -385,13 +583,15 @@
       { "monster": "mon_zombie_pupa", "freq": 120, "cost_multiplier": 0 },
       { "monster": "mon_boomer", "freq": 480, "cost_multiplier": 2 },
       { "monster": "mon_zombie_brood", "freq": 150, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_GRAB",
     "default": "mon_zombie_grappler",
-    "monsters": [ { "monster": "mon_zombie_biter", "freq": 300, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_zombie_biter", "freq": 300, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -403,7 +603,14 @@
       { "monster": "mon_zombie_fat", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_zombie_tough", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_zombie", "freq": 150, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "teaching" ],
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -413,7 +620,14 @@
       { "monster": "mon_zombie_static", "freq": 55, "cost_multiplier": 4, "pack_size": [ 1, 2 ] },
       { "monster": "mon_zombie_technician", "freq": 50, "cost_multiplier": 5, "pack_size": [ 2, 4 ] },
       { "monster": "mon_zombie_tough", "freq": 25, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "power_generation", "electrical_distribution" ],
+      "contexts": [ "industrial" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -423,7 +637,14 @@
       { "monster": "mon_zombie_static", "freq": 55, "cost_multiplier": 4, "pack_size": [ 1, 2 ] },
       { "monster": "mon_zombie_technician", "freq": 50, "cost_multiplier": 5, "pack_size": [ 2, 4 ] },
       { "monster": "mon_zombie_tough", "freq": 25, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "power_generation", "electrical_distribution" ],
+      "contexts": [ "industrial" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -445,7 +666,14 @@
       { "monster": "mon_homunculus", "freq": 1, "cost_multiplier": 15, "starts": 500 },
       { "monster": "mon_zombie_necro", "freq": 8, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 2, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "worship" ],
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -454,7 +682,14 @@
     "monsters": [
       { "monster": "mon_zombie_prisoner", "freq": 350, "cost_multiplier": 0 },
       { "monster": "mon_zombie_static", "freq": 10, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "detention" ],
+      "contexts": [ "institutional", "specialized" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -464,7 +699,14 @@
       { "monster": "mon_zombie_cop", "freq": 100, "cost_multiplier": 0 },
       { "monster": "mon_zombie_swat", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_dog_zombie_cop", "freq": 50, "cost_multiplier": 2, "pack_size": [ 1, 2 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security" ],
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_MANSION",
@@ -496,7 +738,14 @@
       { "monster": "mon_feral_fancy_crossbow", "freq": 5, "cost_multiplier": 5 },
       { "monster": "mon_feral_armored_mace", "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_armored_battleaxe", "freq": 1, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "bedroom", "lounging", "dining" ],
+      "contexts": [ "residential", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_PANICROOM",
@@ -513,12 +762,25 @@
       { "monster": "mon_feral_fancy_rapier", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_feral_fancy_rapier_fake", "freq": 180, "cost_multiplier": 1 },
       { "monster": "mon_feral_fancy_crossbow", "freq": 200, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security", "storage" ],
+      "contexts": [ "residential", "mixed_use" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_HOSPITAL",
-    "//design": { "purpose": "location_encounter", "contexts": [ "institutional" ], "minimum_difficulty": "moderate" },
+    "//design": {
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "moderate",
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "medical", "patient_care", "surgery", "medical_imaging" ],
+      "placement": "normal"
+    },
     "default": "mon_null",
     "//": "Hospital monster spawns. Same as GROUP_ZOMBIE, but without Z-dogs.",
     "monsters": [
@@ -579,7 +841,14 @@
       { "monster": "mon_zombie_winged", "freq": 20, "cost_multiplier": 5, "starts": 500 },
       { "monster": "mon_zombie_runner", "freq": 10, "cost_multiplier": 5, "pack_size": [ 1, 4 ] },
       { "monster": "mon_zombie_brainless", "freq": 55, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "metalworking", "machining", "material_processing" ],
+      "contexts": [ "industrial", "transportation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_MALL",
@@ -597,7 +866,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -614,7 +890,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -627,7 +910,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_FIRE",
@@ -636,7 +926,14 @@
     "monsters": [
       { "monster": "mon_zombie_fireman", "freq": 100, "cost_multiplier": 2, "pack_size": [ 3, 5 ] },
       { "monster": "mon_zombie", "freq": 40, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "vehicle_service", "repair" ],
+      "contexts": [ "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -649,13 +946,43 @@
       { "monster": "mon_zombie_crawler", "freq": 100, "cost_multiplier": 1 },
       { "monster": "mon_zombie_survivor", "freq": 70, "cost_multiplier": 1 },
       { "monster": "mon_zombie_survivor_elite", "freq": 10, "cost_multiplier": 1, "starts": 720 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "waste_collection", "recycling", "material_processing" ],
+      "contexts": [ "industrial" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_PLAIN",
     "type": "monstergroup",
     "default": "mon_zombie",
-    "monsters": [ { "monster": "mon_zombie", "freq": 40, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_zombie", "freq": 40, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_HOTEL_POOL",
@@ -665,7 +992,14 @@
       { "monster": "mon_zombie_swimmer", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_swimmer", "freq": 50, "cost_multiplier": 10, "pack_size": [ 3, 8 ] },
       { "monster": "mon_zombie_child", "freq": 35, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_HOTEL_GYM",
@@ -675,7 +1009,14 @@
       { "monster": "mon_zombie_fat", "freq": 30, "cost_multiplier": 2 },
       { "monster": "mon_zombie_fat", "freq": 15, "cost_multiplier": 8, "pack_size": [ 2, 6 ] },
       { "monster": "mon_zombie_tough", "freq": 8, "cost_multiplier": 3 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "exercise" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_POOL_NOKIDS",
@@ -684,12 +1025,25 @@
     "monsters": [
       { "monster": "mon_zombie_swimmer", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_swimmer", "freq": 50, "cost_multiplier": 10, "pack_size": [ 3, 8 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_INDUSTRIAL_CENTER",
-    "//design": { "purpose": "location_encounter", "contexts": [ "industrial" ], "minimum_difficulty": "moderate" },
+    "//design": {
+      "contexts": [ "industrial", "transportation" ],
+      "minimum_difficulty": "moderate",
+      "uses": [ "background", "location_population", "encounter" ],
+      "activities": [ "repair", "machining", "mechanical_assembly", "automated_production", "material_processing" ],
+      "placement": "normal"
+    },
     "default": "mon_zombie_tough",
     "monsters": [
       { "monster": "mon_zombie", "freq": 250, "cost_multiplier": 5 },
@@ -735,7 +1089,14 @@
       { "monster": "mon_feral_survivalist", "starts": 250, "freq": 40, "cost_multiplier": 1 },
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 30, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 30, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "weapon_retail" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "high",
+      "placement": "normal"
+    }
   },
   {
     "name": "FERAL_HUMANS",
@@ -759,7 +1120,30 @@
       { "monster": "mon_feral_armored_battleaxe", "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_jackboot", "freq": 2, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier", "freq": 5, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -772,13 +1156,27 @@
       { "monster": "mon_zombie_stormbringer", "freq": 50, "cost_multiplier": 10, "starts": 500 },
       { "monster": "mon_skitterbot", "freq": 100, "cost_multiplier": 5 },
       { "monster": "mon_zombie_cop", "freq": 100, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "power_generation", "process_control" ],
+      "contexts": [ "industrial", "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_COFFEE_SHOP_ZOMBIE",
     "type": "monstergroup",
     "default": "mon_null",
-    "monsters": [ { "monster": "mon_zombie", "freq": 65, "cost_multiplier": 5 } ]
+    "monsters": [ { "monster": "mon_zombie", "freq": 65, "cost_multiplier": 5 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "beverage_service" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "monstergroup",
@@ -797,7 +1195,14 @@
       { "monster": "mon_feral_survivalist", "starts": 250, "freq": 4, "cost_multiplier": 1 },
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 3, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 3, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "communications" ],
+      "contexts": [ "forest", "dense_forest", "open_country" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -812,7 +1217,14 @@
       { "monster": "mon_feral_survivalist", "starts": 250, "freq": 4, "cost_multiplier": 1 },
       { "monster": "mon_feral_prepper", "starts": 500, "freq": 3, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 500, "freq": 3, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "security", "weapon_maintenance" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_REFUGEE_CENTER_BACK_ROOM",
@@ -825,7 +1237,8 @@
       { "monster": "mon_zombie_swat", "freq": 5, "cost_multiplier": 2 },
       { "monster": "mon_zombie_child", "freq": 20, "cost_multiplier": 1 },
       { "monster": "mon_zombie_crawler", "freq": 10, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -835,13 +1248,27 @@
       { "monster": "mon_zombie_technician", "freq": 250, "cost_multiplier": 3 },
       { "monster": "mon_zombie_electric", "freq": 150, "cost_multiplier": 5 },
       { "monster": "mon_zombie_stormbringer", "freq": 70, "cost_multiplier": 10, "starts": 500 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "pumping", "fluid_processing", "repair" ],
+      "contexts": [ "sewer" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_ARCADE",
     "type": "monstergroup",
     "default": "mon_null",
-    "monsters": [ { "monster": "mon_zombie_child", "freq": 600, "cost_multiplier": 1, "pack_size": [ 2, 5 ] } ]
+    "monsters": [ { "monster": "mon_zombie_child", "freq": 600, "cost_multiplier": 1, "pack_size": [ 2, 5 ] } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "recreation" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -867,7 +1294,14 @@
       { "monster": "mon_feral_prepper", "starts": 250, "freq": 4, "cost_multiplier": 5 },
       { "monster": "mon_feral_militia", "starts": 250, "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_feral_jackboot", "starts": 250, "freq": 1, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "basement" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -882,7 +1316,14 @@
       { "monster": "mon_feral_human_tool", "starts": 250, "freq": 20, "cost_multiplier": 5 },
       { "monster": "mon_feral_labsecurity_9mm", "starts": 250, "freq": 15, "cost_multiplier": 5 },
       { "monster": "mon_feral_labsecurity_flashlight", "freq": 15, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "freight_handling", "freight_storage", "vehicle_service" ],
+      "contexts": [ "transportation", "water" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -905,7 +1346,14 @@
       { "monster": "mon_zombie_survivor", "freq": 15, "cost_multiplier": 5 },
       { "monster": "mon_zombie_survivor_elite", "freq": 10, "cost_multiplier": 5, "starts": 360 },
       { "monster": "mon_zombie_runner", "freq": 65, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "freight_handling", "material_processing" ],
+      "contexts": [ "industrial", "transportation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_RETIREMENT_COMMUNITY",
@@ -924,6 +1372,13 @@
       { "monster": "mon_zombie_dog", "freq": 55, "cost_multiplier": 0 },
       { "monster": "mon_feral_human_pipe", "freq": 55, "cost_multiplier": 0, "starts": 250 },
       { "monster": "mon_feral_human_crowbar", "freq": 30, "cost_multiplier": 0, "starts": 250 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "bedroom", "patient_care", "medical" ],
+      "contexts": [ "residential", "mixed_use", "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   }
 ]

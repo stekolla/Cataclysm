@@ -11,7 +11,8 @@
       { "monster": "mon_duck_chick", "freq": 150, "cost_multiplier": 1 },
       { "monster": "mon_goose_canadian_chick", "freq": 100, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 75, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_CHICKEN",
@@ -20,7 +21,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_GROUSE",
@@ -29,7 +31,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_CROW",
@@ -38,7 +41,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_DUCK",
@@ -47,7 +51,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_GOOSE_CANADIAN",
@@ -56,7 +61,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_TURKEY",
@@ -65,7 +71,8 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 5, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_PHEASANT",
@@ -74,13 +81,15 @@
     "monsters": [
       { "monster": "mon_cockatrice_chick", "freq": 8, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_COCKATRICE",
     "type": "monstergroup",
     "default": "mon_cockatrice_chick",
-    "monsters": [ { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_rattlesnake", "freq": 1, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_SNAKE",
@@ -89,49 +98,57 @@
     "monsters": [
       { "monster": "mon_chicken_chick", "freq": 30, "cost_multiplier": 1 },
       { "monster": "mon_rattlesnake", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_ROACH",
     "type": "monstergroup",
     "default": "mon_giant_cockroach_nymph",
-    "monsters": [ { "monster": "mon_plague_nymph", "freq": 10, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_plague_nymph", "freq": 10, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_ROACH_PLAGUE",
     "type": "monstergroup",
     "default": "mon_plague_nymph",
-    "monsters": [ { "monster": "mon_giant_cockroach_nymph", "freq": 10, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_giant_cockroach_nymph", "freq": 10, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_LOCUST",
     "type": "monstergroup",
     "default": "mon_locust_nymph",
-    "monsters": [ { "monster": "mon_locust_nymph", "freq": 10, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_locust_nymph", "freq": 10, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FIREFLY",
     "type": "monstergroup",
     "default": "mon_firefly",
-    "monsters": [ { "monster": "mon_firefly", "freq": 1000, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_firefly", "freq": 1000, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_ANT",
     "type": "monstergroup",
     "default": "mon_ant_larva",
-    "monsters": [ { "monster": "mon_ant_acid_larva", "freq": 10, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_ant_acid_larva", "freq": 10, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_CENTIPEDE",
     "type": "monstergroup",
     "default": "mon_centipede_small",
-    "monsters": [ { "monster": "mon_centipede_small", "freq": 1000, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_centipede_small", "freq": 1000, "cost_multiplier": 1 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_WASP",
     "type": "monstergroup",
     "default": "mon_wasp_larva",
-    "monsters": [ { "monster": "mon_wasp_larva", "freq": 1000, "cost_multiplier": 1, "conditions": [ "SPRING", "SUMMER", "AUTUMN" ] } ]
+    "monsters": [ { "monster": "mon_wasp_larva", "freq": 1000, "cost_multiplier": 1, "conditions": [ "SPRING", "SUMMER", "AUTUMN" ] } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_DRAGONFLY",
@@ -140,7 +157,8 @@
     "monsters": [
       { "monster": "mon_dragonfly_naiad", "freq": 500, "cost_multiplier": 1, "conditions": [ "SPRING", "SUMMER", "AUTUMN" ] },
       { "monster": "mon_dragonfly_naiad", "freq": 500, "cost_multiplier": 1, "conditions": [ "SUMMER" ] }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FISH_T",
@@ -168,7 +186,8 @@
         "cost_multiplier": 1,
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FISH_S",
@@ -189,7 +208,8 @@
         "cost_multiplier": 1,
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FISH_M",
@@ -217,7 +237,8 @@
         "cost_multiplier": 1,
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FISH_L",
@@ -247,7 +268,8 @@
         "cost_multiplier": 1,
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_EGG_FISH_H",
@@ -263,6 +285,7 @@
         "cost_multiplier": 1,
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   }
 ]

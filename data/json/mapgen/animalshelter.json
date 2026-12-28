@@ -126,7 +126,8 @@
       { "monster": "mon_cat_sphynx_kitten", "freq": 5, "cost_multiplier": 0 },
       { "monster": "mon_cat_chonker", "freq": 10, "cost_multiplier": 0 },
       { "monster": "mon_cat_chonker_kitten", "freq": 5, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "name": "GROUP_ANIMALSHELTER_DOGS",
@@ -159,7 +160,8 @@
       { "monster": "mon_dog_rottweiler_pup", "freq": 5, "cost_multiplier": 0 },
       { "monster": "mon_dog_auscattle", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_dog_auscattle_pup", "freq": 5, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "name": "GROUP_ANIMALSHELTER_OTHER",
@@ -168,7 +170,8 @@
     "monsters": [
       { "monster": "mon_chicken", "freq": 200, "cost_multiplier": 0 },
       { "monster": "mon_rabbit", "freq": 300, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "mapgen",

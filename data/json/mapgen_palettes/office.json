@@ -9,7 +9,8 @@
       { "monster": "mon_zombie_tough", "freq": 50, "cost_multiplier": 3 },
       { "monster": "mon_zombie_fat", "freq": 30, "cost_multiplier": 7, "pack_size": [ 3, 5 ] },
       { "monster": "mon_zombie_cop", "freq": 20, "cost_multiplier": 6 }
-    ]
+    ],
+    "//design": { "uses": [ "background" ], "contexts": [ "commercial", "mixed_use" ], "placement": "restricted" }
   },
   {
     "type": "palette",

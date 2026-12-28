@@ -53,13 +53,15 @@
       { "monster": "mon_zombie_hollow", "freq": 2, "cost_multiplier": 5 },
       { "monster": "mon_zombie_predator", "freq": 5, "cost_multiplier": 10 },
       { "monster": "mon_zombie_ears", "freq": 10, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_COFFEE_SHOP_SPITTER",
     "type": "monstergroup",
     "default": "mon_null",
-    "monsters": [ { "monster": "mon_zombie_spitter", "freq": 65, "cost_multiplier": 5 } ]
+    "monsters": [ { "monster": "mon_zombie_spitter", "freq": 65, "cost_multiplier": 5 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "WASP_UPGRADE",
@@ -68,7 +70,8 @@
     "monsters": [
       { "monster": "mon_wasp", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_dermatik", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -77,6 +80,7 @@
     "monsters": [
       { "monster": "mon_one_eye", "freq": 90, "cost_multiplier": 0 },
       { "monster": "mon_crawler", "freq": 35, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   }
 ]

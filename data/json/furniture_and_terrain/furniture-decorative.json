@@ -92,7 +92,11 @@
   {
     "type": "furniture",
     "id": "f_shackle",
-    "//design": { "roles": [ "restraint" ], "activities": [ "security" ], "placement": "restricted" },
+    "//design": {
+      "roles": [ "restraint" ],
+      "activities": [ "security", "detention", "specimen_containment" ],
+      "placement": "restricted"
+    },
     "name": "manacles",
     "description": "Chain serfs in your dungeon.  All you need now is an iron ball to chain to it.",
     "symbol": "8",

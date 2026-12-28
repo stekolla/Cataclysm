@@ -7,7 +7,14 @@
       { "monster": "mon_zombie_resort_dancer", "freq": 100, "cost_multiplier": 8, "pack_size": [ 6, 10 ] },
       { "monster": "mon_zombie_resort_bouncer", "freq": 75, "cost_multiplier": 4, "pack_size": [ 1, 3 ] },
       { "monster": "mon_zombie", "freq": 50, "cost_multiplier": 10, "pack_size": [ 2, 10 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "dancing" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_RESORT_MIXED",
@@ -26,7 +33,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "recreation", "dining", "lounging" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_RESORT_MIXED_STAFF",
@@ -40,7 +54,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "food_service", "beverage_service", "reception" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_RESORT_STAFF",
@@ -52,7 +73,14 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "food_service", "beverage_service", "reception" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_RESORT_BOUNCER",
@@ -64,6 +92,13 @@
       { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
       { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
       { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "security", "dancing" ],
+      "contexts": [ "commercial", "mixed_use", "recreational", "developed_recreation" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   }
 ]

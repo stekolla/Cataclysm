@@ -221,7 +221,9 @@ python3 scripts/data_query.py design assets --kind item_group --activity food_re
 python3 scripts/data_query.py design assets --kind item_group --role waste --terrain-role floor
 python3 scripts/data_query.py design assets --kind item_group --placement component --search nested
 python3 scripts/data_query.py design stock f_workbench --activity repair --tier useful
-python3 scripts/data_query.py design monsters --context industrial --difficulty moderate
+python3 scripts/data_query.py design monsters --use location_population --function grocery --activity food_retail --difficulty moderate
+python3 scripts/data_query.py design monsters --use encounter --function outpatient_clinic --activity medical --difficulty high
+python3 scripts/data_query.py design monsters --use occupant --context institutional --activity medical
 python3 scripts/data_query.py nested --activity repair --format json
 python3 scripts/data_query.py design validate
 ```
@@ -283,8 +285,27 @@ An optional `reward_tier` marks independently selectable groups suitable as prim
 rewards. `--tier` excludes incidental and untiered groups. A tier describes intended
 reward, not every possible roll or a difficulty cap on other loot. Exact items may declare
 `reward_tier` where appropriate.
-Monster groups declare `purpose`, `contexts`, and `minimum_difficulty`. A child can replace
-an inherited annotation as a whole. These annotations do not change native asset mechanics.
+
+Monster groups declare `uses` and `placement` in each native definition. Selectable groups
+declare matching regional `contexts` and, where specialized, `activities`. Only hostile
+uses (`location_population` and `encounter`) declare a `minimum_difficulty`. A restricted
+group needs an explicit `location_functions` association; scripted and internal groups are
+never ordinary placement candidates. Raw queries such as `get --type monstergroup --id ID`
+can inspect those definitions without making them eligible.
+
+Resolve the function and difficulty first. Use the function's bound default group for
+`population_activities`, not supporting rooms such as offices and bathrooms. Look up
+supplemental encounters with the actual target space's activity. Explicit `--activity`
+searches omit generic groups; omit it to browse general encounters as well. `--use` defaults
+to `encounter`. `--function` supplies the context and cannot be combined with a conflicting
+`--context`. Hostile queries require `--difficulty`; occupant and background queries do not.
+Default-population searches prefer activity-specific groups, then vanilla groups as generic fallbacks.
+
+Authored encounters reserve their maximum against the OMT allowance. The compiler allocates
+the remainder to the default group once per eligible OMT. Discover occupants separately:
+the hostile encounter path does not place functional inhabitants, and existing facility-wide
+robot recipes, regional populations, evolution, and scripted spawns retain their native behavior.
+
 `design validate` checks definitions and annotation references without a game build.
 See [explicit construction](../../utilities/map-editor/README.md#explicit-construction)
 to apply the contract to a plan.

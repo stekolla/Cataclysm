@@ -10,7 +10,8 @@
       { "monster": "mon_irradiated_wanderer_3", "freq": 100, "cost_multiplier": 1 },
       { "monster": "mon_irradiated_wanderer_4", "freq": 50, "cost_multiplier": 1 },
       { "monster": "mon_charred_nightmare", "freq": 25, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "id": "necropolis_visitors",

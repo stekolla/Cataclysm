@@ -305,6 +305,7 @@
   {
     "type": "terrain",
     "id": "t_fence",
+    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
     "alias": [ "t_fence_h", "t_fence_v" ],
     "name": "picket fence",
     "description": "A barrier made of wood, it's nothing complicated.  Mildly suggests where not to go.",
@@ -341,6 +342,7 @@
   {
     "type": "terrain",
     "id": "t_chainfence",
+    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
     "alias": [ "t_chainfence_h", "t_chainfence_v" ],
     "name": "chain link fence",
     "description": "A tall fence made of woven wires.  It doesn't suggest to stop, it just stops.",
@@ -404,6 +406,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_fence",
+    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
     "alias": [ "t_chickenwire_fence_h", "t_chickenwire_fence_v" ],
     "name": "chickenwire fence",
     "description": "A rather flimsy tall fence made of 2x4s and woven wire, suitable for containing small livestock like chickens.",
@@ -469,6 +472,7 @@
   {
     "type": "terrain",
     "id": "t_fence_wire",
+    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
     "name": "wire fence",
     "description": "A barrier made of wire, it's nothing complicated.  Mildly suggests where not to go.",
     "symbol": "$",
@@ -542,6 +546,7 @@
   {
     "type": "terrain",
     "id": "t_splitrail_fence",
+    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
     "alias": [ "t_splitrail_fence_h", "t_splitrail_fence_v" ],
     "name": "split rail fence",
     "description": "A rather stout fence made of split logs with notches, held together by gravity and suitable for containing livestock like horses, cows and pigs.",

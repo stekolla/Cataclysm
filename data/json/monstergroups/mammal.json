@@ -3,7 +3,8 @@
     "name": "GROUP_BATS",
     "type": "monstergroup",
     "is_animal": true,
-    "monsters": [ { "monster": "mon_bat", "weight": 150, "cost_multiplier": 2 }, { "monster": "mon_bat_pup", "weight": 50 } ]
+    "monsters": [ { "monster": "mon_bat", "weight": 150, "cost_multiplier": 2 }, { "monster": "mon_bat_pup", "weight": 50 } ],
+    "//design": { "uses": [ "background" ], "contexts": [ "cave", "forest", "dense_forest" ], "placement": "normal" }
   },
   {
     "name": "GROUP_BEARS",
@@ -14,7 +15,23 @@
       { "monster": "mon_bear", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_bear_cub", "weight": 50, "ends": "124 days", "conditions": [ "SPRING", "SUMMER" ] },
       { "monster": "mon_bear_cub", "weight": 25, "starts": "124 days", "conditions": [ "SPRING", "SUMMER" ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_PIGS",
@@ -25,7 +42,13 @@
       { "monster": "mon_pig", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_pig_piglet", "weight": 25, "pack_size": [ 1, 2 ], "ends": "28 days" },
       { "monster": "mon_pig_piglet", "weight": 12, "pack_size": [ 1, 2 ], "starts": "28 days" }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_SHEEPS",
@@ -36,7 +59,13 @@
       { "monster": "mon_sheep", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_sheep_lamb", "weight": 25, "ends": "28 days", "conditions": [ "SPRING", "SUMMER" ] },
       { "monster": "mon_sheep_lamb", "weight": 12, "starts": "28 days", "conditions": [ "SPRING", "SUMMER" ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_STRAY_CATS",
@@ -49,7 +78,29 @@
       { "monster": "mon_cat_void_kitten", "weight": 1, "cost_multiplier": 0 },
       { "monster": "mon_cat_mutant_prism", "weight": 2, "cost_multiplier": 0 },
       { "monster": "mon_cat_mutant_kitten_prism", "weight": 1, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "occupant" ],
+      "activities": [ "animal_care" ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_PET_CATS",
@@ -81,7 +132,13 @@
       { "monster": "mon_cat_chonker_kitten", "weight": 1, "cost_multiplier": 0 },
       { "monster": "mon_cat_black", "weight": 80, "cost_multiplier": 0 },
       { "monster": "mon_cat_black_kitten", "weight": 5, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "bedroom", "lounging", "animal_care" ],
+      "contexts": [ "residential", "mixed_use", "institutional", "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_STRAY_DOGS",
@@ -91,7 +148,29 @@
     "monsters": [
       { "monster_group": "GROUP_PET_DOGS", "weight": 93, "cost_multiplier": 0 },
       { "monster": "mon_dog_mutant_mongrel", "weight": 7, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background", "occupant" ],
+      "activities": [ "animal_care" ],
+      "contexts": [
+        "residential",
+        "commercial",
+        "mixed_use",
+        "industrial",
+        "institutional",
+        "agricultural",
+        "transportation",
+        "recreational",
+        "developed_recreation",
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_PET_DOGS",
@@ -123,7 +202,13 @@
       { "monster": "mon_dog_rottweiler_pup", "weight": 5, "cost_multiplier": 0 },
       { "monster": "mon_dog_auscattle", "weight": 50, "cost_multiplier": 0 },
       { "monster": "mon_dog_auscattle_pup", "weight": 5, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "bedroom", "lounging", "animal_care" ],
+      "contexts": [ "residential", "mixed_use", "institutional", "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_HORSES",
@@ -134,7 +219,13 @@
       { "monster": "mon_horse", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_horse_foal", "weight": 50, "ends": "124 days" },
       { "monster": "mon_horse_foal", "weight": 25, "starts": "124 days" }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_RABBIT_WILD",
@@ -144,7 +235,21 @@
     "monsters": [
       { "monster": "mon_hare", "weight": 106, "cost_multiplier": 0 },
       { "monster": "mon_rabbit", "weight": 894, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background" ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_BOARS",
@@ -155,13 +260,15 @@
       { "monster": "mon_boar_wild", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_boar_wild_piglet", "weight": 50, "pack_size": [ 1, 6 ], "ends": "56 days" },
       { "monster": "mon_boar_wild_piglet", "weight": 25, "pack_size": [ 1, 6 ], "starts": "56 days" }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_COUGARS",
     "type": "monstergroup",
     "is_animal": true,
-    "monsters": [ { "monster": "mon_cougar", "weight": 150, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_cougar", "weight": 150, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_DEERS",
@@ -177,7 +284,21 @@
         "starts": "28 days",
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": {
+      "uses": [ "background" ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_COYOTE",
@@ -188,13 +309,30 @@
       { "monster": "mon_coyote_mutant_shark", "weight": 1 },
       { "monster": "mon_coyote_mutant_venom", "weight": 1 },
       { "monster": "mon_coyote_wolf", "weight": 38 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_MOOSE",
     "type": "monstergroup",
     "is_animal": true,
-    "monsters": [ { "monster": "mon_moose", "weight": 150, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_moose", "weight": 150, "cost_multiplier": 2 } ],
+    "//design": {
+      "uses": [ "background", "encounter" ],
+      "activities": [  ],
+      "contexts": [
+        "undeveloped",
+        "open_country",
+        "farmland",
+        "forest",
+        "dense_forest",
+        "wetland",
+        "recreational",
+        "developed_recreation"
+      ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_DEER_MUT_SPIDERS",
@@ -216,13 +354,15 @@
         "starts": "124 days",
         "conditions": [ "SPRING", "SUMMER", "AUTUMN" ]
       }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "id": "GROUP_WOLFS",
     "type": "monstergroup",
     "is_animal": true,
-    "monsters": [ { "monster": "mon_wolf", "weight": 150, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_wolf", "weight": 150, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_COWS",
@@ -233,7 +373,13 @@
       { "monster": "mon_cow", "weight": 150, "cost_multiplier": 2 },
       { "monster": "mon_cow_calf", "weight": 50, "ends": "28 days" },
       { "monster": "mon_cow_calf", "weight": 25, "starts": "28 days" }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_PETS",
@@ -292,6 +438,12 @@
       { "monster": "mon_cat_void_kitten", "freq": 1, "cost_multiplier": 0 },
       { "monster": "mon_cat_mutant_prism", "freq": 10, "cost_multiplier": 0 },
       { "monster": "mon_cat_mutant_kitten_prism", "freq": 1, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "bedroom", "lounging", "animal_care" ],
+      "contexts": [ "residential", "mixed_use", "institutional", "agricultural", "farmland" ],
+      "placement": "normal"
+    }
   }
 ]

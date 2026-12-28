@@ -781,6 +781,7 @@
   {
     "type": "terrain",
     "id": "t_reb_cage",
+    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ] },
     "name": "rebar cage",
     "description": "A structural support system made of rebar that appears to be the early stages of a reinforced concrete wall, just missing the poured concrete.",
     "symbol": "#",
@@ -1342,6 +1343,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_glass",
+    "//design": { "roles": [ "containment_barrier" ], "activities": [ "specimen_containment" ] },
     "alias": [ "t_reinforced_glass_h", "t_reinforced_glass_v" ],
     "name": "reinforced glass",
     "description": "A thicker pane of glass with thin metal wires embedded throughout, strengthening the structural properties.  It's a lot stronger than drywall, but it's not made to support a roof and is weaker than concrete.",
@@ -1415,6 +1417,7 @@
   {
     "type": "terrain",
     "id": "t_bars",
+    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ] },
     "name": "metal bars",
     "description": "Thick, heavy bars from the floor to the ceiling, interlaced wall to wall.  Not made to support roofs, but great for blocking paths.",
     "examine_action": "bars",

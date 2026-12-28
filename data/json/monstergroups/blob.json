@@ -10,7 +10,14 @@
       { "monster": "mon_blob_large", "freq": 5, "cost_multiplier": 6, "pack_size": [ 5, 10 ] },
       { "monster": "mon_blob_brain", "freq": 1, "cost_multiplier": 10 },
       { "monster": "mon_shoggoth", "freq": 1, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "exceptional",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -22,6 +29,13 @@
       { "monster": "mon_blob_small", "freq": 100, "cost_multiplier": 0, "pack_size": [ 2, 12 ] },
       { "monster": "mon_blob", "freq": 5, "cost_multiplier": 3, "pack_size": [ 5, 10 ] },
       { "monster": "mon_blob_large", "freq": 5, "cost_multiplier": 6, "pack_size": [ 5, 10 ] }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

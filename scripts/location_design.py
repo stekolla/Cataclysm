@@ -15,6 +15,9 @@ ITEM_TYPES = frozenset(
 META = "//design"
 TIERS = ("common", "useful", "specialist", "progression")
 ENCOUNTERS = {"group", "exact"}
+MONSTER_USES = ("background", "location_population", "encounter", "occupant", "scripted", "internal")
+HOSTILE_USES = {"location_population", "encounter"}
+MONSTER_PLACEMENTS = ("normal", "restricted", "internal")
 
 
 def names(value):
@@ -135,7 +138,7 @@ class DesignIndex:
             declared = [row["definition"][META] for row in rows if META in row["definition"]]
             if not declared:
                 return {}
-            if (kind == "item_group" and len(declared) != len(rows)
+            if (kind in {"item_group", "monstergroup"} and len(declared) != len(rows)
                     or any(m != declared[0] for m in declared)):
                 raise ValueError(f"Conflicting {META} annotations on {kind} {ident!r}.")
             meta = declared[0]
@@ -152,6 +155,11 @@ class DesignIndex:
         meta = self.metadata(kind, ident)
         if not meta:
             return False
+        if kind == "monstergroup":
+            self.validate_monster(ident, meta)
+            if (meta["placement"] != "normal" or "location_functions" in meta
+                    or {"scripted", "internal"}.intersection(meta["uses"])):
+                return False
         roles = meta.get("roles", ())
         if role and role not in roles:
             return False
@@ -219,6 +227,9 @@ class DesignIndex:
         if (not required or not distinct_names(required) or not distinct_names(optional)
                 or set(required) & set(optional)):
             raise ValueError(f"Invalid required or optional activities for {function!r}.")
+        defining = data.get("population_activities")
+        if not defining or not distinct_names(defining) or set(defining) - set((*required, *optional)):
+            raise ValueError(f"Expected nonempty population activities declared by {function!r}.")
         context = data.get("placement_context")
         placement = self.context(context)
         region = self.regions["default"]["definition"]
@@ -229,34 +240,51 @@ class DesignIndex:
         group = data.get("default_encounter_group")
         if not isinstance(group, str):
             raise ValueError(f"Missing default encounter group for {function!r}.")
-        meta = self.metadata("monstergroup", group)
-        if (group not in self.public["monstergroup"] or meta.get("purpose") != "location_encounter"
-                or context not in meta.get("contexts", ())):
-            raise ValueError(f"Default encounter group {group!r} is not classified for {context!r} in {function!r}.")
-        self.difficulty(meta.get("minimum_difficulty"))
+        minimum = self.metadata("monstergroup", group).get("minimum_difficulty")
+        if not self.monster_matches(group, use="location_population", context=context, difficulty=minimum,
+                                    function=function):
+            raise ValueError(f"Default population group {group!r} is not classified for {context!r} in {function!r}.")
         activities = [self.activity(ident) for ident in (*required, *optional)]
         if any(not activity["definition"]["requirements"] for activity in activities[:len(required)]):
             raise ValueError(f"Required activities must have physical requirements for {function!r}.")
         preset = self.difficulty(difficulty) if difficulty else None
         if (preset and preset["definition"]["additional_population"][1] > 0
-                and not self.monster_matches(group, context, difficulty)):
-            raise ValueError(f"Default encounter group {group!r} is not permitted at {difficulty!r} difficulty.")
+                and not self.monster_matches(group, use="location_population", context=context,
+                                             difficulty=difficulty, function=function)):
+            raise ValueError(f"Default population group {group!r} is not permitted at {difficulty!r} difficulty.")
         return {
             "function": result, "activities": activities, "placement_context": placement,
             **({"difficulty": preset} if preset else {}),
         }
 
-    def monster_matches(self, ident, context, difficulty):
+    def monster_matches(self, ident, *, use, context, difficulty=None, activities=None, function=None,
+                        specialized=False):
         meta = self.metadata("monstergroup", ident)
-        minimum = meta.get("minimum_difficulty")
-        preset = self.difficulty(difficulty)["definition"]
-        return bool(
-            "group" in preset["encounter_types"]
-            and preset["additional_population"][1] > 0
-            and meta.get("purpose") == "location_encounter" and context in meta.get("contexts", ())
-            and minimum is not None
-            and self.difficulty(minimum)["definition"]["rank"] <= preset["rank"]
-        )
+        if ident not in self.public["monstergroup"]:
+            return False
+        self.validate_monster(ident, meta)
+        uses = meta["uses"]
+        if (use not in uses or {"internal", "scripted"}.intersection(uses)
+                or context not in meta.get("contexts", ()) or meta.get("placement") not in {"normal", "restricted"}):
+            return False
+        functions = meta.get("location_functions")
+        if (meta["placement"] == "restricted" or functions is not None) and function not in (functions or ()):
+            return False
+        tags = meta.get("activities", ())
+        if use == "location_population" and function is not None:
+            defining = self.require("location_function", function)["definition"]["population_activities"]
+            if tags and not set(defining).intersection(tags):
+                return False
+        if activities is not None and (tags or specialized) and not set(activities).intersection(tags):
+            return False
+        if use in HOSTILE_USES:
+            minimum = meta.get("minimum_difficulty")
+            if not difficulty or not minimum:
+                return False
+            preset = self.difficulty(difficulty)["definition"]
+            return ("group" in preset["encounter_types"] and preset["additional_population"][1] > 0
+                    and self.difficulty(minimum)["definition"]["rank"] <= preset["rank"])
+        return True
 
     def findings(self):
         errors = []
@@ -273,7 +301,7 @@ class DesignIndex:
                 check(kind, ident, validate)
         for kind in ASSETS:
             for ident, rows in sorted(self.records[kind].items()):
-                if (kind in {"furniture", "item_group"} and ident in self.public[kind]
+                if (kind in {"furniture", "item_group", "monstergroup"} and ident in self.public[kind]
                         or any(META in row["definition"] for row in rows)):
                     check(kind, ident, lambda name: self.validate_metadata(kind, name))
         return errors
@@ -284,13 +312,7 @@ class DesignIndex:
             self.validate_stock(ident, data)
             return
         if kind == "monstergroup":
-            contexts = data.get("contexts")
-            if (data.get("purpose") not in {"background", "location_encounter", "wildlife"}
-                    or not contexts or not distinct_names(contexts)):
-                raise ValueError("Expected a monster group purpose and nonempty contexts.")
-            for context in contexts:
-                self.context(context)
-            self.difficulty(data.get("minimum_difficulty"))
+            self.validate_monster(ident, data)
             return
         activities = data.get("activities")
         if not distinct_names(activities) or (kind not in {"furniture", "terrain"} and not activities):
@@ -316,6 +338,44 @@ class DesignIndex:
                 raise ValueError("Furniture without a functional role cannot support activities.")
         if "reward_tier" in data and data["reward_tier"] not in TIERS:
             raise ValueError("Expected a known reward tier.")
+
+    def validate_monster(self, ident, data):
+        if any(META not in row["definition"] for row in self.records["monstergroup"][ident]):
+            raise ValueError(f"Every native declaration must have explicit {META} metadata.")
+        unknown = set(data) - {"uses", "activities", "contexts", "minimum_difficulty", "placement", "location_functions"}
+        if unknown:
+            raise ValueError(f"Unknown monster group design fields: {', '.join(sorted(unknown))}.")
+        uses = data.get("uses")
+        placement = data.get("placement")
+        if not uses or not distinct_names(uses) or not set(uses) <= set(MONSTER_USES):
+            raise ValueError("Expected a nonempty list of distinct, known monster group uses.")
+        if placement not in MONSTER_PLACEMENTS:
+            raise ValueError("Expected a known monster group placement.")
+        if "internal" in uses and (uses != ["internal"] or placement != "internal"):
+            raise ValueError("Internal use requires internal placement and cannot be combined with other uses.")
+        if placement == "internal" and set(uses) - {"internal", "scripted"}:
+            raise ValueError("Internal placement conflicts with a selectable monster group use.")
+        if set(uses) <= {"internal", "scripted"} and (
+            data.get("activities") or "location_functions" in data
+        ):
+            raise ValueError("Internal and scripted-only groups cannot have activity or function associations.")
+        for field, resolve in (
+            ("contexts", self.context), ("activities", self.activity),
+            ("location_functions", lambda name: self.require("location_function", name)),
+        ):
+            values = data.get(field, [])
+            if not distinct_names(values) or (field == "location_functions" and field in data and not values):
+                raise ValueError(f"Expected distinct monster group {field}.")
+            for value in values:
+                resolve(value)
+        if set(uses) - {"internal", "scripted"} and not data.get("contexts"):
+            raise ValueError("Expected nonempty contexts for selectable monster group uses.")
+        if HOSTILE_USES.intersection(uses):
+            minimum = self.difficulty(data.get("minimum_difficulty"))["definition"]
+            if minimum["additional_population"][1] == 0:
+                raise ValueError("Hostile minimum difficulty must allow additional population.")
+        elif "minimum_difficulty" in data:
+            raise ValueError("Only hostile uses can specify minimum difficulty.")
 
     def validate_stock(self, ident, data):
         if any(META not in row["definition"] for row in self.records["item_group"][ident]):

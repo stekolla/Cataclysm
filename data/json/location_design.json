@@ -1790,14 +1790,16 @@
   {
     "type": "location_activity",
     "id": "animal_husbandry",
-    "purpose": "Keep and care for domestic animals.",
-    "requirements": {  }
+    "purpose": "House, feed, and raise animals.",
+    "requirements": { "animal_enclosure": { "minimum": 4, "working_access": 0 } },
+    "suitable_roles": [ "bulk_material", "water_dispensing", "stock_storage" ]
   },
   {
     "type": "location_activity",
     "id": "worship",
     "purpose": "Gather for worship or keep devotional materials.",
-    "requirements": {  }
+    "requirements": { "seat": { "minimum": 2, "working_access": 1 } },
+    "suitable_roles": [ "bench", "decoration", "music_equipment", "table" ]
   },
   {
     "type": "location_activity",
@@ -1982,8 +1984,9 @@
   {
     "type": "location_activity",
     "id": "swimming",
-    "purpose": "Stage supplies for swimmers or pools.",
-    "requirements": {  }
+    "purpose": "Provide a dedicated swimming area.",
+    "requirements": { "swimming_water": { "minimum": 4, "working_access": 0 } },
+    "suitable_roles": [ "sports_equipment", "outdoor_seating" ]
   },
   {
     "type": "location_activity",
@@ -1997,11 +2000,62 @@
     "purpose": "Support loose items on a lakebed, seabed, or flooded floor."
   },
   {
+    "type": "location_role",
+    "id": "animal_enclosure",
+    "purpose": "Provide a physical boundary for keeping animals."
+  },
+  {
+    "type": "location_role",
+    "id": "swimming_water",
+    "purpose": "Provide water intended for swimming."
+  },
+  {
+    "type": "location_role",
+    "id": "containment_barrier",
+    "purpose": "Provide a secure physical boundary for confinement or specimen containment."
+  },
+  {
+    "type": "location_activity",
+    "id": "animal_care",
+    "purpose": "Examine, treat, and care for animals.",
+    "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "washbasin", "stock_storage", "animal_enclosure" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "detention",
+    "purpose": "Confine people within controlled spaces.",
+    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0 } },
+    "suitable_roles": [ "bed", "toilet", "restraint" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "dancing",
+    "purpose": "Provide space and equipment for dancing.",
+    "requirements": { "entertainment_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "music_equipment", "lighting", "seat" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "freight_handling",
+    "purpose": "Receive, stage, and transfer cargo.",
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "crate", "warehouse_shelf", "bulk_material" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "specimen_containment",
+    "purpose": "Secure and maintain live research specimens.",
+    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0 } },
+    "suitable_roles": [ "restraint", "control_station", "life_support" ]
+  },
+  {
     "type": "location_function",
     "id": "grocery",
     "purpose": "Sell packaged food and everyday staples to walk-in customers.",
     "required_activities": [ "retail", "food_retail" ],
     "optional_activities": [ "storage", "office", "bathroom" ],
+    "population_activities": [ "retail", "food_retail" ],
     "placement_context": "commercial",
     "settlement_role": "commercial",
     "default_encounter_group": "GROUP_GROCERY"
@@ -2012,6 +2066,7 @@
     "purpose": "House residents and provide basic living amenities.",
     "required_activities": [ "bedroom", "kitchen", "bathroom" ],
     "optional_activities": [ "storage", "office" ],
+    "population_activities": [ "bedroom", "kitchen" ],
     "placement_context": "residential",
     "settlement_role": "residential",
     "default_encounter_group": "GROUP_OMT_HOUSE_MODEST"
@@ -2022,6 +2077,7 @@
     "purpose": "Provide local examination, treatment, and patient administration.",
     "required_activities": [ "medical", "office", "bathroom" ],
     "optional_activities": [ "storage" ],
+    "population_activities": [ "medical" ],
     "placement_context": "institutional",
     "settlement_role": "institutional",
     "default_encounter_group": "GROUP_HOSPITAL"
@@ -2032,6 +2088,7 @@
     "purpose": "Service equipment and keep parts and tools accessible.",
     "required_activities": [ "repair", "storage" ],
     "optional_activities": [ "office", "bathroom" ],
+    "population_activities": [ "repair", "storage" ],
     "placement_context": "industrial",
     "settlement_role": "industrial",
     "default_encounter_group": "GROUP_INDUSTRIAL_CENTER"
@@ -2042,6 +2099,7 @@
     "purpose": "Propagate plants, stage agricultural supplies, and maintain the equipment used on site.",
     "required_activities": [ "cultivation", "storage", "repair" ],
     "optional_activities": [ "office", "bathroom", "retail", "garden_retail" ],
+    "population_activities": [ "cultivation" ],
     "placement_context": "agricultural",
     "default_encounter_group": "GROUP_OMT_RURAL"
   }

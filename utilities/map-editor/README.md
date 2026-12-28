@@ -686,9 +686,14 @@ adding the workbench to the workshop, use:
   spawn candidates. Encounter regions cannot overlap. A group can declare an inclusive
   `population: [min, max]` (default `[1, 1]`). These are location-specific additions:
   ordinary background comes from overmap terrain and neighborhood, not the draft.
+  Group encounters require a location function and difficulty. The group must support
+  `encounter` use, the function's context and difficulty, and an activity of the
+  target space unless the group is general-purpose. Restricted groups require an explicit
+  association with that function. Functional occupants are not hostile encounters.
 
-Each occupied OMT with defining activity roles or a primary reward has one additional
-population allowance. Authored encounters reserve their maximum from that allowance;
+Each occupied OMT with qualifying roles for the function's `population_activities` or a
+valid primary reward has one additional population allowance. Supporting activities alone
+do not qualify an OMT. Authored encounters reserve their maximum from that allowance;
 the function's default group can use the remainder on eligible native tiles across that OMT.
 Explicit encounter exclusion zones apply to authored placements, not to automatic population.
 The allowance is in pre-density spawn

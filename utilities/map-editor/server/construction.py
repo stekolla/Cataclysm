@@ -13,7 +13,7 @@ from .design import (
 )
 from .furnishing import FurnishingArrangement, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
-from .population import ConstructionPopulation, ExactItem, Stock, resolve_population, site_population
+from .population import ConstructionPopulation, Encounter, ExactItem, Stock, resolve_population, site_population
 from .repository import mapgen_reuse
 
 SIZE = OMT_SIZE
@@ -333,10 +333,15 @@ class Construction:
 
     def review_design(self):
         if self.contract is None:
+            for spec, (point, _, _) in self.population_operations:
+                if isinstance(spec, Encounter) and spec.group is not None:
+                    raise SpatialError("population", "A group encounter needs a location function and difficulty.",
+                                       position=point)
             return None, ()
         index = self.sketch.repo.design
         function = self.contract["function"]["definition"]
         required = set(function["required_activities"])
+        defining = set(function["population_activities"])
         covered, eligible, missing, coverage, rewards = set(), set(), [], {}, []
         activities = {
             s.name: tuple(dict.fromkeys(s.activities))
@@ -365,7 +370,7 @@ class Construction:
                         if sum(p in self.approach_cells[space] for p in nearby(point)) < minimum_access:
                             continue
                         counts[role] += 1
-                        if activity in required:
+                        if activity in defining:
                             eligible.add(omt(point))
                 unmet = {role: rule["minimum"] - counts[role] for role, rule in definition["requirements"].items()
                          if counts[role] < rule["minimum"]}
@@ -414,7 +419,7 @@ class Construction:
                       allow_restricted=fixture.allow_restricted)
         if not any(row["primary"] for row in rewards):
             missing.append(f"Missing primary reward of tier {target_tier!r}")
-        populations, operations = site_population(self, eligible)
+        populations, operations = site_population(self, eligible, activities)
         return {
             "function": self.plan.location_function, "difficulty": self.plan.difficulty,
             "placement_context": function["placement_context"], "required_activities": sorted(required),

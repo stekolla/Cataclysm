@@ -3,29 +3,52 @@
     "type": "monstergroup",
     "name": "GROUP_BREATHER",
     "default": "mon_breather",
-    "monsters": [ { "monster": "mon_breather", "freq": 10, "cost_multiplier": 2, "pack_size": [ 2, 4 ] } ]
+    "monsters": [ { "monster": "mon_breather", "freq": 10, "cost_multiplier": 2, "pack_size": [ 2, 4 ] } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_BREATHER_HUB",
-    "default": "mon_breather_hub"
+    "default": "mon_breather_hub",
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_CHURCH_BLANK",
     "default": "mon_blank",
-    "monsters": [ { "monster": "mon_blank", "freq": 50, "cost_multiplier": 0 } ]
+    "monsters": [ { "monster": "mon_blank", "freq": 50, "cost_multiplier": 0 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "worship" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_DARK_WYRM",
     "type": "monstergroup",
     "default": "mon_dark_wyrm",
-    "monsters": [ { "monster": "mon_dark_wyrm", "freq": 40, "cost_multiplier": 1 } ]
+    "monsters": [ { "monster": "mon_dark_wyrm", "freq": 40, "cost_multiplier": 1 } ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized", "cave" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_DOG_THING",
-    "default": "mon_dog_thing"
+    "default": "mon_dog_thing",
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -43,7 +66,8 @@
       { "monster": "mon_gracke", "freq": 100, "cost_multiplier": 0 },
       { "monster": "mon_blank", "freq": 100, "cost_multiplier": 0 },
       { "monster": "mon_mothman", "freq": 100, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -59,7 +83,14 @@
       { "monster": "mon_gozu", "freq": 25, "cost_multiplier": 0 },
       { "monster": "mon_shoggoth", "freq": 5, "cost_multiplier": 0 },
       { "monster": "mon_mothman", "freq": 60, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "exceptional",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -71,7 +102,14 @@
       { "monster": "mon_mi_go_scout", "freq": 250, "cost_multiplier": 0, "starts": 840 },
       { "monster": "mon_kreck", "freq": 250, "cost_multiplier": 0, "starts": 480 },
       { "monster": "mon_gracke", "freq": 250, "cost_multiplier": 0, "starts": 240 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "specimen_containment" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -84,7 +122,14 @@
       { "monster": "mon_gracke", "freq": 200, "cost_multiplier": 0 },
       { "monster": "mon_blank", "freq": 150, "cost_multiplier": 0 },
       { "monster": "mon_mothman", "freq": 50, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "artifact_research" ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "exceptional",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
@@ -93,17 +138,26 @@
     "monsters": [
       { "monster": "mon_twisted_body", "freq": 180, "cost_multiplier": 0 },
       { "monster": "mon_vortex", "freq": 80, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized", "cave" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_TINDALOS",
-    "default": "mon_hound_tindalos"
+    "default": "mon_hound_tindalos",
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_SUSPENDED_SHADE",
-    "default": "mon_suspended_shade"
+    "default": "mon_suspended_shade",
+    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
   },
   {
     "type": "monstergroup",
@@ -117,6 +171,13 @@
       { "monster": "mon_mothman", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_albino_penguin", "freq": 150, "cost_multiplier": 0 },
       { "monster": "mon_gozu", "freq": 50, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [  ],
+      "contexts": [ "specialized" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   }
 ]

@@ -13,7 +13,8 @@ from pathlib import Path
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
 from location_design import (
-    ASSETS as DESIGN_ASSETS, PLACEMENTS, SELECTABLE_STOCK, STOCK_PLACEMENTS, TIERS, DesignIndex,
+    ASSETS as DESIGN_ASSETS, HOSTILE_USES, MONSTER_USES, PLACEMENTS, SELECTABLE_STOCK, STOCK_PLACEMENTS,
+    TIERS, DesignIndex,
 )
 from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
 
@@ -46,7 +47,8 @@ class Definition:
 
     @property
     def identity(self):
-        for key in IDENTITY_FIELDS:
+        fields = ("id", "name") if self.type == "monstergroup" else IDENTITY_FIELDS
+        for key in fields:
             value = self.data.get(key)
             if isinstance(value, (str, list)):
                 return key, value
@@ -628,8 +630,19 @@ def design_query(args, entries):
                     index.require("location_function", args.function)
                 kinds = ("item_group",)
             else:
-                index.difficulty(args.difficulty)
-                index.context(args.context)
+                context = args.context
+                if args.function:
+                    function = index.resolve(args.function)["function"]["definition"]
+                    if context is not None and context != function["placement_context"]:
+                        raise ValueError(f"Context {context!r} conflicts with location function {args.function!r}.")
+                    context = function["placement_context"]
+                if context is None:
+                    raise ValueError("Supply --context or --function for monster discovery.")
+                index.context(context)
+                if args.use in HOSTILE_USES and args.difficulty is None:
+                    raise ValueError(f"--difficulty is required for {args.use} discovery.")
+                if args.difficulty is not None:
+                    index.difficulty(args.difficulty)
                 kinds = ("monstergroup",)
             matches = []
             for kind in kinds:
@@ -637,6 +650,7 @@ def design_query(args, entries):
                     if args.search and not index.matches_name(kind, ident, args.search):
                         continue
                     meta = index.metadata(kind, ident)
+                    priority = 0
                     if args.design_command == "stock":
                         verified = index.stock_matches(
                             ident, placements=placement_filter or ("normal",), tier=args.tier
@@ -645,7 +659,12 @@ def design_query(args, entries):
                             allow_restricted="restricted" in (placement_filter or ()),
                         )
                     elif args.design_command == "monsters":
-                        verified = index.monster_matches(ident, args.context, args.difficulty)
+                        verified = index.monster_matches(
+                            ident, use=args.use, context=context, difficulty=args.difficulty, function=args.function,
+                            activities=[args.activity] if args.activity else None, specialized=bool(args.activity),
+                        )
+                        if args.use == "location_population" and not meta.get("activities"):
+                            priority = 1 if ident in {"GROUP_VANILLA", "GROUP_VANILLA_NO_DOG_CHILD"} else 2
                     elif kind == "item_group":
                         verified = index.stock_matches(
                             ident, activity=args.activity, role=args.role, storage_role=args.storage_role,
@@ -655,11 +674,12 @@ def design_query(args, entries):
                         verified = index.suitable(kind, ident, activity=args.activity, role=args.role,
                                                   placements=placement_filter or ("normal",))
                         verified = verified and (not args.tier or args.tier == meta.get("reward_tier"))
-                    if verified or (args.include_unclassified and not meta and not placement_filter):
-                        matches.append((not verified, kind, ident))
+                    if verified or (kind != "monstergroup" and args.include_unclassified
+                                    and not meta and not placement_filter):
+                        matches.append((not verified, priority, kind, ident))
             rows = [
                 {"status": "unclassified" if unclassified else "verified", **index.describe(kind, ident)}
-                for unclassified, kind, ident in sorted(matches)[args.offset:args.offset + args.limit]
+                for unclassified, _, kind, ident in sorted(matches)[args.offset:args.offset + args.limit]
             ]
     except (KeyError, ValueError) as error:
         diagnostic(str(error))
@@ -788,8 +808,11 @@ def parser():
                                help="stock placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "monsters":
-            query.add_argument("--context", required=True)
-            query.add_argument("--difficulty", required=True)
+            query.add_argument("--use", choices=MONSTER_USES, default="encounter")
+            query.add_argument("--context")
+            query.add_argument("--activity")
+            query.add_argument("--function", help="derive context and allow groups explicitly associated with this function")
+            query.add_argument("--difficulty", help="required for encounters and default location populations")
     return root
 
 

@@ -2,14 +2,26 @@
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_RURAL",
-    "//design": { "purpose": "location_encounter", "contexts": [ "agricultural", "farmland" ], "minimum_difficulty": "moderate" },
+    "//design": {
+      "contexts": [ "agricultural", "farmland" ],
+      "minimum_difficulty": "moderate",
+      "uses": [ "background", "location_population" ],
+      "activities": [ "cultivation", "animal_husbandry" ],
+      "placement": "normal"
+    },
     "default": "mon_zombie",
     "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_HOUSE", "weight": 250 } ]
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_HOUSE_MODEST",
-    "//design": { "purpose": "location_encounter", "contexts": [ "residential" ], "minimum_difficulty": "moderate" },
+    "//design": {
+      "contexts": [ "residential", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "uses": [ "background", "location_population" ],
+      "activities": [ "bedroom", "kitchen", "lounging" ],
+      "placement": "normal"
+    },
     "default": "mon_zombie",
     "monsters": [
       { "monster_group": "GROUP_HOUSE", "weight": 700 },
@@ -25,19 +37,22 @@
       { "monster_group": "GROUP_HOUSE", "weight": 700 },
       { "monster": "mon_zombie_child", "weight": 100 },
       { "monster": "mon_zombie_dog", "weight": 100 }
-    ]
+    ],
+    "//design": { "uses": [ "background" ], "contexts": [ "residential", "mixed_use" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_HOUSE_DENSE",
     "default": "mon_zombie",
-    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 550 }, { "monster_group": "GROUP_VANILLA_NO_DOG_CHILD", "weight": 350 } ]
+    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 550 }, { "monster_group": "GROUP_VANILLA_NO_DOG_CHILD", "weight": 350 } ],
+    "//design": { "uses": [ "background" ], "contexts": [ "residential", "mixed_use" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_TOWN_CENTER",
     "default": "mon_zombie",
-    "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 300 } ]
+    "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 300 } ],
+    "//design": { "uses": [ "background" ], "contexts": [ "commercial", "mixed_use", "institutional" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
@@ -47,12 +62,13 @@
       { "monster_group": "GROUP_PUBLICWORKERS", "weight": 500 },
       { "monster_group": "GROUP_INDUSTRIAL_CENTER", "weight": 250 },
       { "monster_group": "GROUP_VANILLA", "weight": 200 }
-    ]
+    ],
+    "//design": { "uses": [ "background" ], "contexts": [ "industrial", "transportation" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_RETAIL",
-    "//design": { "purpose": "background", "contexts": [ "commercial" ], "minimum_difficulty": "low" },
+    "//design": { "contexts": [ "commercial", "mixed_use" ], "uses": [ "background" ], "placement": "normal" },
     "default": "mon_zombie",
     "monsters": [ { "monster_group": "GROUP_MALL", "weight": 650 }, { "monster_group": "GROUP_VANILLA", "weight": 300 } ]
   },
@@ -60,13 +76,15 @@
     "type": "monstergroup",
     "name": "GROUP_OMT_RETAIL_DENSE",
     "default": "mon_zombie",
-    "monsters": [ { "monster_group": "GROUP_MALL", "weight": 800 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 150 } ]
+    "monsters": [ { "monster_group": "GROUP_MALL", "weight": 800 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 150 } ],
+    "//design": { "uses": [ "background" ], "contexts": [ "commercial", "mixed_use" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_MIXED_USE",
     "default": "mon_zombie",
-    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 500 }, { "monster_group": "GROUP_OMT_RETAIL", "weight": 450 } ]
+    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 500 }, { "monster_group": "GROUP_OMT_RETAIL", "weight": 450 } ],
+    "//design": { "uses": [ "background" ], "contexts": [ "mixed_use" ], "placement": "normal" }
   },
   {
     "type": "monstergroup",
@@ -77,6 +95,7 @@
       { "monster_group": "GROUP_DEERS", "freq": 200, "conditions": [ "DAWN", "DUSK" ] },
       { "monster": "mon_turkey", "freq": 100, "conditions": [ "SPRING", "SUMMER", "AUTUMN" ] },
       { "monster": "mon_crow", "freq": 300, "conditions": [ "DAY" ] }
-    ]
+    ],
+    "//design": { "uses": [ "background" ], "contexts": [ "open_country", "farmland" ], "placement": "normal" }
   }
 ]

@@ -9,7 +9,8 @@
       { "monster": "mon_zombie_acid_spawner", "freq": 150, "cost_multiplier": 5 },
       { "monster": "mon_zombie_ichor_brute", "freq": 100, "cost_multiplier": 5 },
       { "monster": "mon_zombie_ichor_stalker", "freq": 100, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -24,7 +25,8 @@
       { "monster": "mon_gas_zombie", "freq": 70, "cost_multiplier": 10 },
       { "monster": "mon_zombie_brute_frenzy", "freq": 100, "cost_multiplier": 10 },
       { "monster": "mon_zombie_brute_fragmenting", "freq": 100, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -46,7 +48,8 @@
       { "monster": "mon_zombie_brute", "freq": 25, "cost_multiplier": 15 },
       { "monster": "mon_zombie_hollow", "freq": 5, "cost_multiplier": 10 },
       { "monster": "mon_zombie_thorny", "freq": 15, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_SKELETON_UPGRADE",
@@ -55,7 +58,8 @@
     "monsters": [
       { "monster": "mon_skeleton_electric", "freq": 300, "cost_multiplier": 2 },
       { "monster": "mon_skeleton_brute", "freq": 700, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "name": "GROUP_SKELETON_BRUTE_UPGRADE",
@@ -66,7 +70,8 @@
       { "monster": "mon_skeleton_hulk", "freq": 450, "cost_multiplier": 2 },
       { "monster": "mon_skeleton_guardian", "freq": 200, "cost_multiplier": 2 },
       { "monster": "mon_skeleton_necro", "freq": 100, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -80,7 +85,8 @@
       { "monster": "mon_zombie_creepy", "freq": 50, "cost_multiplier": 7 },
       { "monster": "mon_zombie_snotgobbler", "freq": 300, "cost_multiplier": 5 },
       { "monster": "mon_zombie_waif", "freq": 200, "cost_multiplier": 7 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -91,7 +97,8 @@
       { "monster": "mon_zombie_brute_shocker", "freq": 250, "cost_multiplier": 2 },
       { "monster": "mon_zombie_stormbringer", "freq": 200, "cost_multiplier": 2, "starts": 500 },
       { "monster": "mon_zombie_conduit", "freq": 150, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -100,7 +107,8 @@
     "monsters": [
       { "monster": "mon_gas_zombie", "freq": 50, "cost_multiplier": 10 },
       { "monster": "mon_zomballoon", "freq": 50, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -113,7 +121,8 @@
       { "monster": "mon_zombie_soldier_camo_1", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_soldier_acid_1", "freq": 125, "cost_multiplier": 2 },
       { "monster": "mon_zombie_soldier_acid_2", "freq": 175, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -126,7 +135,8 @@
       { "monster": "mon_zombie_smoker", "freq": 100, "cost_multiplier": 5 },
       { "monster": "mon_gas_zombie", "freq": 50, "cost_multiplier": 10 },
       { "monster": "mon_zombie_fiend", "freq": 50, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -135,7 +145,8 @@
     "monsters": [
       { "monster": "mon_dog_zombie_rot", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_ichor_beast", "freq": 30, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -145,7 +156,8 @@
     "monsters": [
       { "monster": "mon_zombie_crawler_pupa", "freq": 500, "cost_multiplier": 2 },
       { "monster": "mon_zombie_crawler_pupa_decoy", "freq": 500, "cost_multiplier": 2 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -156,7 +168,8 @@
       { "monster": "mon_spawn_raptor_shady", "freq": 330, "cost_multiplier": 10 },
       { "monster": "mon_spawn_raptor_electric", "freq": 330, "cost_multiplier": 10 },
       { "monster": "mon_spawn_raptor_unstable", "freq": 330, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -168,7 +181,8 @@
       { "monster": "mon_zombie_darkfield", "freq": 500, "cost_multiplier": 10 },
       { "monster": "mon_zombie_pupa_decoy_shady", "freq": 250, "cost_multiplier": 0 },
       { "monster": "mon_zombie_pupa_shady", "freq": 250, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -178,13 +192,15 @@
       { "monster": "mon_zombie_tough", "freq": 250, "cost_multiplier": 2 },
       { "monster": "mon_zombie_hunter", "freq": 100, "cost_multiplier": 2 },
       { "monster": "mon_zombie_ichor_stalker", "freq": 50, "cost_multiplier": 10 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_UPGRADES_MEDICAL",
     "default": "mon_zombie_vivisector",
-    "monsters": [ { "monster": "mon_zombie_conjoiner", "freq": 500, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_zombie_conjoiner", "freq": 500, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -193,13 +209,15 @@
     "monsters": [
       { "monster": "mon_zombie_scientist_evolved_emp", "freq": 200, "cost_multiplier": 2 },
       { "monster": "mon_zombie_scientist_evolved_possessed", "freq": 100, "cost_multiplier": 5 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_SMOKER_UPGRADE",
     "default": "mon_zombie_smoker_evolved_grappler",
-    "monsters": [ { "monster": "mon_zombie_smoker_evolved_toxic", "freq": 250, "cost_multiplier": 5 } ]
+    "monsters": [ { "monster": "mon_zombie_smoker_evolved_toxic", "freq": 250, "cost_multiplier": 5 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -208,19 +226,22 @@
     "monsters": [
       { "monster": "mon_zombie_squidman", "freq": 250, "cost_multiplier": 0 },
       { "monster": "mon_zombie_seaweed", "freq": 250, "cost_multiplier": 0 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_TECHNICIAN_UPGRADE",
     "default": "mon_zombie_technician_evolved_electric",
-    "monsters": [ { "monster": "mon_zombie_technician_evolved_iron", "freq": 500, "cost_multiplier": 5 } ]
+    "monsters": [ { "monster": "mon_zombie_technician_evolved_iron", "freq": 500, "cost_multiplier": 5 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
     "name": "GROUP_ZOMBIE_MINER_UPGRADE",
     "default": "mon_zombie_miner_evolved_moleman",
-    "monsters": [ { "monster": "mon_zombie_miner_evolved_shady", "freq": 300, "cost_multiplier": 2 } ]
+    "monsters": [ { "monster": "mon_zombie_miner_evolved_shady", "freq": 300, "cost_multiplier": 2 } ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -233,7 +254,8 @@
       { "monster": "mon_feral_survivalist", "freq": 250, "cost_multiplier": 1 },
       { "monster": "mon_feral_prepper", "freq": 250, "cost_multiplier": 1 },
       { "monster": "mon_feral_militia", "freq": 250, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -245,7 +267,8 @@
       { "monster": "mon_feral_soldier_lmg", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier_shotgun", "freq": 200, "cost_multiplier": 1 },
       { "monster": "mon_feral_soldier_sniper", "freq": 100, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -256,7 +279,8 @@
       { "monster": "mon_zombie", "freq": 40, "cost_multiplier": 1 },
       { "monster": "mon_zombie_tough", "freq": 35, "cost_multiplier": 1 },
       { "monster": "mon_zombie_runner", "freq": 25, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   },
   {
     "type": "monstergroup",
@@ -269,6 +293,7 @@
       { "monster": "mon_zombie_grappler", "freq": 20, "cost_multiplier": 1 },
       { "monster": "mon_zombie_brute", "freq": 15, "cost_multiplier": 1 },
       { "monster": "mon_zombie_smoker", "freq": 10, "cost_multiplier": 1 }
-    ]
+    ],
+    "//design": { "uses": [ "internal" ], "placement": "internal" }
   }
 ]
