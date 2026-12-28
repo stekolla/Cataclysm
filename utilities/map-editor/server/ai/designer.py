@@ -785,7 +785,7 @@ CONSTRUCTION_STAGES = {
                           "and external room relationships, proportions, efficient use of floor area and how the "
                           "player discovers the place. Identify exactly where competing uses shape one another. "
                           "Does the visible scale of repeated work fit the operation in the brief? "
-                          "Which spaces could shrink without losing capacity? Trace an actual operation through them. "
+                          "Trace the defining activity and the player experience. Spare space alone is neutral. "
                           "A possible path or hypothetical queue alone cannot justify leftover floor. A simple "
                           "envelope can be excellent. Avoid decorative jogs or clutter. Choose the strongest built "
                           "study by number. Accept for convincing architecture. Refine for a concrete architectural "
@@ -796,9 +796,8 @@ CONSTRUCTION_STAGES = {
                           "built solution and accept it. When only one is supplied evaluate it on its own merits.",
     "first_impression": "Read the generated map as a first-time visitor. Infer who used the place, what "
                         "they did, at what scale and what happened. Trace visible risks and discoveries. "
-                        "In weak_areas locate the least convincing part of the property. Which visible objects "
-                        "or relationships are missing for the use you inferred? Where would a smaller footprint "
-                        "work equally well? Judge by the visible arrangement. Never assume hidden items. "
+                        "Only report weak_areas if a visible contradiction or omission makes the place hard "
+                        "to understand or play. Judge by the visible arrangement. Never assume hidden items. "
                         "Mention surroundings only for a visible conflict. Neighbors are off map by design.",
     development.PROGRAM: "Derive the program from site_sketch when supplied. Its panels join at absolute "
                          "cell origins. Read what occupies the land and how much of it. Preserve convincing "
@@ -946,11 +945,11 @@ CONSTRUCTION_STAGES = {
                          "for no placement and legend mapping letters to furniture IDs. In workspace F marks "
                          "existing furniture, @ approach, # unavailable, blank outside. All other dots are free. "
                          "Alternatively submit the full set for the current area including retained groups. "
-                         "Study the map across doorways. Find the weakest part of the area. What substantial "
+                         "Study the map across doorways. What substantial "
                          "group belongs here, how should it relate to another group and how does it shape "
                          "the room? Prefer rearranging stations "
                          "over adding isolated filler. Compare against the actual scale of authored_groups. "
-                         "If a room is too large to furnish convincingly, revisit its architecture. "
+                         "Use the existing space to convey the scale of the activity. "
                          "Provide enough furnished stations for the intended workers, with fixtures and nearby storage arranged "
                          "to show how work happens. Use physical_assets and stock_fixture_choices to cover each activity "
                          "and leave usable room for movement. An anchor is an absolute floor coordinate. Each part "
@@ -998,8 +997,8 @@ CONSTRUCTION_STAGES = {
                        "The images show the assembled construction before native rolls. You own the final visual "
                        "design. Study the property as a whole, including unassigned ground. Decide what looks like a "
                        "diagram. Develop thin areas into convincing places, preserving deliberate breathing room. "
-                       "Look for leftover land even inside named spaces. Would a narrower strip serve the same "
-                       "retreat or circulation? Use spare depth to express the site's history or change the "
+                       "Use the existing footprint. Consider how people used the land. "
+                       "Use spare depth to express the site's history or change the "
                        "experience of a detour. Scattering props along an edge seldom achieves that. "
                        "Check lot_evidence for untouched land beyond the named spaces. Compose that ground into "
                        "the property with depth and playable obstacles, paths and shelter where appropriate. "
@@ -1042,10 +1041,12 @@ CONSTRUCTION_STAGES = {
                         "A first impression is advice from a visitor who cannot inspect contents, not a veto. "
                         "Exercise judgment about ambiguity. Do not turn incidental story ideas into requirements. "
                         "Assess the whole property including the exterior. Challenge generic boxes with isolated "
-                        "token stations and room-sized voids. For the weakest area, test a concrete alternative "
-                        "that moves groups closer or adds a missing activity. What visible operation or player "
-                        "choice would be lost or gained? Being able to walk through a gap alone cannot explain "
-                        "its size. A narrow passage may be enough. Preserve actual work bays, outdoor space and "
+                        "token stations only when they undermine the identity or visit. Judge consequences "
+                        "of leaving the map unchanged. Count failure of an explicit brief or mandatory "
+                        "requirement as blocking. Significant is a discretionary trial: choose at most one "
+                        "high-value change, with a player-visible outcome achievable in one stage. "
+                        "Allow for the cost of changing a stocked building. Drop preferences, speculative "
+                        "improvements and local polish. Preserve actual work bays, outdoor space and "
                         "meaningful repetition. If the alternative materially improves a core use, target the "
                         "specific group and space in a correction. "
                         "Compare actual floors (here) to material_evidence. Inspect the edge-to-door surface, "
@@ -1276,7 +1277,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 development.StationCorrection, "Resubmit the program replacing only the named space drawings. "
                 "Keep all other spaces and decisions.", None,
             )
-        if model == development.ShellAdjustment:
+        if model in {development.ShellAdjustment, development.ArchitecturalRevision}:
             handlers["patch_shell"] = (
                 development.ShellPatch, "Apply edits to rejected_proposal or else current_plan. Each replaces one "
                 "whole record by zero-based index, including arrangements. Null value deletes, omit index "
@@ -1296,7 +1297,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             )
         if stage in {development.FURNISH, development.POPULATE, development.SCENE}:
             handlers["revisit_stage"] = (
-                development.RevisionRoute, "Request an earlier construction stage for a fix it can express.", None,
+                development.RequiredRevisit, "Only for an unmet explicit requirement or impossible construction. "
+                "Describe the unmet outcome and why local tools cannot satisfy it. No preferred coordinates.", None,
             )
             if stage != development.SCENE and model != development.ComposeArea and any(context.get(key) for key in (
                 "rejected_proposal", "revision", "review_findings", "develop_only",
@@ -1311,6 +1313,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                     description += (" To replace a population declaration, remove its field:index (zero-based, "
                                     "for example stock:0) in the chosen base and add its replacement.")
                 handlers["patch_design"] = (schema, description, None)
+    if context.get("experiment"):
+        handlers.pop("revisit_stage", None)
     # A narrow repair should not retransmit the entire site survey and tool catalog.
     repair = (model == development.FirstLayout and context.get("rejected_proposal") is not None
               and (context.get("issue") or {}).get("code") in {"geometry", "parking", "access", "arrangement"}
@@ -1459,9 +1463,13 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         instructions += (
             " Appraise EACH candidate independently in presentation order before comparing. Compare actual "
             "enclosure, occupied centers and empty shapes with the authored examples, allowing for use and scale. "
-            "Name the weakest void with coordinates and ask what concrete capacity or play would be lost by "
-            "reclaiming it. A believable compressed representation can imply a much larger enterprise. "
-            "Use test_study for contested space. Batch independent tests in one response. change.reshape is "
+            "Default to accepting the strongest study when its identity, use and gameplay are convincing. "
+            "Omit questionable_space, missed_opportunity and weakest_relationship when immaterial. "
+            "Before refining, state what the player loses if unchanged and why the benefit justifies "
+            "disrupting fitted equipment, land or enclosure. A different proportion or a spare row is "
+            "insufficient. Preserve the stronger original on a tie. "
+            "Test uncertain changes via test_study. Weigh the reported impact on other spaces, openings "
+            "and arrangements against the expected benefit. Batch trials in one response. change.reshape is "
             "a list: resize a rectangular space by edge and signed by (negative shrinks); partition also "
             "moves the named neighbor's shared full wall. Doors/windows on that wall move, local equipment "
             "follows NW, change.approaches optionally resets named approaches in absolute xy. cut or extend by half-open rect. A clash identifies what "
@@ -1478,7 +1486,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "with an actionable instruction to carry forward. Otherwise accept. Do not invent new requirements."
         )
     if context.get("outstanding_architecture"):
-        instructions += " Address outstanding_architecture where relevant. Verify its physical outcome on final review."
+        instructions += " The prior architectural concern is advisory. Assess its current consequence. "
     if model == development.FollowupVerdict:
         instructions += (
             " In architecture assess the original outstanding issue, even after another correction. "
@@ -1570,6 +1578,24 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "open-ended critique. Accept equivalent solutions and retain deliberate tradeoffs. Do not escalate "
             "a preferred staging or a particular reading of incidental props into a new requirement."
         )
+    if model == development.TrialVerdict:
+        instructions = (
+            "Decide a single optional revision. Native generated floors are the candidate; original validated "
+            "floors are the fallback. Compare against experiment and the brief. Ignore incidental random rolls. "
+            "Adopt only for a material visible gain without regressions. Keep original on a tie or uncertainty. "
+            "Explain the difference. Findings describe candidate defects only. Do not request more work."
+        )
+    elif context.get("experiment"):
+        instructions += (
+            " One optional experiment only. Change the minimum needed for experiment. Preserve unrelated "
+            "geometry, contents and access. Submit unchanged if it would require wider work."
+        )
+    if stage in {development.FURNISH, development.POPULATE, development.SCENE}:
+        instructions += (
+            " Architecture is settled. Resolve local weaknesses here or accept them. Never reopen a stage "
+            "to pursue an architectural suggestion or preference. Use revision_history to avoid repeating "
+            "earlier attempts. Only a mandatory outcome that cannot be achieved here warrants revisiting."
+        )
     if budget.semantic and stage == "intent":
         instructions += (" For a new place with no named existing target or requested reference, submit directly "
                          "with no references; don't spend calls searching for examples.")
@@ -1593,7 +1619,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     if model == development.ShellAdjustment:
         prompt = {k: v for k, v in prompt.items() if k in {
             "brief", "issue", "revision_reason", "rejected_proposal", "current_plan", "site_constraints",
-            "outstanding_requirements", "recovery", "surroundings", "review_findings",
+            "outstanding_requirements", "recovery", "surroundings", "review_findings", "revision_history",
         }}
         if "rejected_proposal" in prompt:
             # Retain the valid starting point when local edits repeatedly fail.
@@ -1604,7 +1630,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     if repair:
         prompt = {k: v for k, v in prompt.items() if k in {
             "brief", "issue", "strategy", "site_constraints", "rejected_proposal", "change_requested",
-            "equipment", "trial_fit", "recovery",
+            "equipment", "trial_fit", "recovery", "validated_parking_moves",
         }}
         instructions = (
             "Repair the specific construction error with patch_study. Preserve unrelated decisions. "
@@ -1618,12 +1644,34 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         if rows := prompt["rejected_proposal"].get("parking"):
             prompt["parking_bounds_inclusive"] = list(parking_bounds(repo, rows))
             instructions += (
-                " Resolve approach, access and parking together. Keep the full edge span clear to "
+                " Resolve approach, access and parking together. validated_parking_moves are independent "
+                "tested edits to a single row at a time. Keep the full edge span clear to "
                 "the depth of the named space approach, which can be near the edge. Keep stalls "
                 "off that strip and all reservations. The aisle itself must meet minimum_drive_width "
                 "and connect at that width to the road over pavement, concrete or dirt. Keep walks "
                 "out of both rectangles. For informal parking consider an unmarked apron."
             )
+    if model == development.ArchitecturalRevision and (context.get("experiment") or context.get("rejected_proposal")):
+        prompt = {key: value for key, value in prompt.items() if key in {
+            "brief", "revision", "issue", "experiment", "review_findings", "revision_history", "site_constraints",
+            "surroundings", "rejected_proposal", "current_plan", "revision_scope", "revision_reason",
+        }}
+        if "rejected_proposal" in prompt:
+            prompt.pop("current_plan", None)
+        instructions = (
+            "Repair only the reported problem. Use patch_shell for local changes. Edits are complete records "
+            "at zero-based indices before deletion. Use half-open rooms, inclusive openings and walls. "
+            "Protect placed stock and access. Submit a complete coordinated revision only when necessary."
+        )
+    if model == development.TrialVerdict:
+        prompt = {key: value for key, value in prompt.items() if key in {
+            "brief", "revision", "issue", "experiment", "working_spaces", "surroundings", "verify_after_changes",
+            "sampled_contents_by_space", "frontage_observed", "reward_paths", "impact",
+        }}
+    if repair or model in {development.ShellAdjustment, development.ArchitecturalRevision}:
+        prompt["recent_errors"] = decision.failures[-3:] if decision else []
+        if rejected := prompt.get("rejected_proposal"):
+            prompt["spatial_checks"] = development.spatial_checks(rejected)
     if model == development.ComposeArea:
         prompt.pop("arrangements")
     lookups = list(decision.lookups) if decision else []
@@ -1748,7 +1796,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 if handler is None:
                     if isinstance(payload, development.ShellPatch):
                         source = context.get("rejected_proposal") or context["current_plan"]
-                        return payload.apply(source)
+                        return payload.apply(source, model)
                     if isinstance(payload, development.StudyPatch):
                         return payload.apply(context.get("rejected_proposal") or context["selected_geometry"])
                     if isinstance(payload, development.StationCorrection):

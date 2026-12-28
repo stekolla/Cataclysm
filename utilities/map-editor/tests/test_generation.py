@@ -2290,6 +2290,99 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     assert resumed.stage == "compile"
 
 
+def test_repair_checks_report_multiple_conflicts_without_changing_geometry():
+    plan = {"spaces": [
+        {"rect": [1, 1, 5, 5], "name": "one", "approach": [2, 3]},
+        {"rect": [4, 4, 8, 8], "name": "two", "approach": [8, 6]},
+    ]}
+    outside, overlap = development.spatial_checks(plan)
+    assert outside[2][0] == (7, 6, 0)
+    assert overlap == ["two", "overlaps", "one", (4, 4, 0)]
+    assert plan["spaces"][1]["approach"] == [8, 6]
+
+
+@pytest.mark.parametrize("choice", ["keep_original", "adopt_candidate", "budget", "invalid", "native", "blocking"])
+def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_site, monkeypatch, choice):
+    repo, geometry = designed_site
+    geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    geometry["arrangements"] = [
+        fixture_arrangement("bench", "inside", [6, 8], {"asset": "f_desk", "at": [0, 0]}),
+    ]
+    geometry["population"] = {"stock": [
+        {"furnishing": "bench", "asset": "f_desk", "item_group": "test_stock", "primary_reward": True},
+    ]}
+    plan = Plan.model_validate(geometry)
+    draft = Draft(id="a" * 32, content_id="test_revision", construction_workflow=True, provider_consent=True,
+                  stage="compile", construction_plan=plan, location_function=plan.location_function,
+                  difficulty=plan.difficulty)
+    verdict = dict(massing_and_approach="ok", largest_voids_and_working_scale="ok",
+                   response_to_blind_read="ok", building_completeness="ok", brief_and_observable_evidence="ok")
+
+    def validate(repo, draft, outputs, cancelled):
+        if choice == "native" and draft.baseline:
+            raise SpatialError("native_content", "Candidate failed native generation")
+        return fingerprint(repo.root), ["verified"], {
+            "generation": {"origin": [0, 0, 0], "rotation": 0}, "revision": draft.construction_revision, "floors": [],
+        }
+
+    def render(_root, source, bounds, **options):
+        revision = 0 if isinstance(source, dict) else json.loads(source.read_bytes())["revision"]
+        return [FloorImage(z, extent, "native generated", bytes([revision])) for z, extent in bounds.items()]
+
+    monkeypatch.setattr("server.generation.render_floor_images", render)
+
+    interrupted = False
+
+    async def decide(client, repo, stage, model, context, sketch, budget):
+        nonlocal interrupted
+        saved = engine.load(draft.id)
+        if stage == development.SCENE:
+            if choice == "blocking":
+                assert saved.baseline is None
+                raise budget.exhausted("tokens")
+            assert saved.baseline.plan == plan
+            if choice == "adopt_candidate" and not interrupted:
+                interrupted = True
+                raise InterruptedError
+            if choice == "budget":
+                raise budget.exhausted("tokens")
+            if choice == "invalid":
+                raise SpatialError("geometry", "Unavailable cell")
+            return development.Scene.model_validate({"ground": [{"points": [[12, 13]], "terrain": "t_paving"}]})
+        if model == development.TrialVerdict:
+            assert [image.png for image in context["_floor_images"]] == [b"\x01", b"\x00"]
+            return model(**verdict, findings=[], choice=choice, comparison="Observed effect")
+        return development.SiteVerdict(**verdict, findings=[dict(
+            severity="blocking" if choice == "blocking" else "significant",
+            stage=development.SCENE, issue="Unclear use",
+            correction="Mark a path", player_test="Recognize the activity",
+        )])
+
+    async def check():
+        engine.launch(draft)
+        await engine.runs[draft.id].task
+        if interrupted:
+            saved = engine.load(draft.id)
+            assert saved.issues[0]["code"] == "interrupted"
+            engine.resume(saved.id, Resume(version=saved.version))
+            await engine.runs[saved.id].task
+
+    engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+    asyncio.run(check())
+    result = engine.load(draft.id)
+    if choice == "blocking":
+        assert result.status == "failed" and result.issues[0]["code"] == "budget"
+        assert result.baseline is None and result.revision_log[-1].outcome == "required"
+        return
+    assert result.status == "ready", result.issues
+    assert result.baseline is None
+    adopted = choice == "adopt_candidate"
+    assert result.revision_log[-1].outcome == ("adopted" if adopted else "abandoned"), result.revision_log
+    assert (result.construction_plan != plan) == adopted
+    assert json.loads(engine.capture_path(result).read_bytes())["revision"] == int(adopted)
+    engine.export(result.id, result.version)
+
+
 def test_construction_revisions_coordinate_furnishings_population_and_intent(designed_site):
     repo, geometry = designed_site
     geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
@@ -2327,7 +2420,13 @@ def test_construction_revisions_coordinate_furnishings_population_and_intent(des
 
     draft.stage = development.ARCHITECTURE
     current = draft.construction_plan
+    patch = development.ShellPatch(edits=[{"collection": "reserves", "value": [4, 6]}])
+    amended = patch.apply(current.model_dump(by_alias=True), development.ArchitecturalRevision)
+    assert amended.reserves[-1] == (4, 6)
+    assert amended.population == current.population and amended.arrangements == current.arrangements
     architecture = current.model_dump(mode="json", by_alias=True, exclude={"arrangements", "population"})
+    amended = patch.apply(architecture, development.ArchitecturalRevision)
+    assert not {"arrangements", "population"} & amended.model_fields_set
     development.apply(repo, draft, development.ArchitecturalRevision.model_validate(architecture))
     assert draft.construction_plan == current and draft.functional_program == program
 
@@ -3062,6 +3161,9 @@ def test_independent_study_equipment_and_verified_trial(designed_site):
     trial = development.Trial(study=2, name="narrow", change=development.StudyPatch(
         reshape=[{"operation": "resize", "space": "inside", "edge": "east", "by": -2}]))
     result = context["_test_study"](trial)
+    assert result["impact"]["spaces"] == ["inside"]
+    # This proposal shrinks the space mask without moving any physical wall or furniture.
+    assert result["impact"]["changed_cells"] == 0
     assert draft.studio.layouts[0].spaces[1].rect == (3, 6, 8, 10)
     draft.decision.lookups = [{"tool": "test_study", "arguments": trial.model_dump(mode="json"), "result": result}]
     engine = Generation(repo)
@@ -3081,7 +3183,7 @@ def test_independent_study_equipment_and_verified_trial(designed_site):
     site = development.construct(repo, draft)
     assert all(site.sketch.cells[3, y, 0].furniture == "f_desk" for y in (7, 8))
     assert draft.pending_areas == [["front", "inside"]]
-    assert development.context(repo, draft)[1]["outstanding_architecture"] == ["Review desk", "One column left"]
+    assert "outstanding_architecture" not in development.context(repo, draft)[1]
     scene = draft.model_copy(update={"stage": development.SCENE})
     assert "outstanding_architecture" not in development.context(repo, scene)[1]
     engine.store(draft)

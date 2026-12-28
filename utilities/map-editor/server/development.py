@@ -1,13 +1,14 @@
 """Construction-backed stages of a location generation draft."""
 
 from collections import defaultdict
+from itertools import islice
 from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
 from . import architecture_study, arrangements, building_details, design_evidence, furniture_examples, precedents, siting, structures
 from .construction import (
-    Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry,
+    Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, Space,
 )
 from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Sketch, SpatialError, points
 from .design_session import MapSpace
@@ -554,11 +555,13 @@ class ShellEdit(StudyEdit):
 class ShellPatch(Model):
     edits: list[ShellEdit] = Field(min_length=1, max_length=96)
 
-    def apply(self, source):
-        layout = ShellAdjustment.model_validate({k: v for k, v in source.items() if k in ShellAdjustment.model_fields})
+    def apply(self, source, model=ShellAdjustment):
+        layout = model.model_validate({k: v for k, v in source.items() if k in model.model_fields})
         data = layout.model_dump(mode="json", by_alias=True)
         edit_records(data, self.edits)
-        return ShellAdjustment.model_validate(data)
+        # Preserve omitted stock, drainage and other inherited records when repairing a partial proposal.
+        fields = layout.model_fields_set | {edit.collection for edit in self.edits}
+        return model.model_validate({key: value for key, value in data.items() if key in fields})
 
 
 class StudyPatch(Model):
@@ -606,13 +609,13 @@ class Trial(Model):
 
 class Appraisal(Model):
     strength: Description
-    questionable_space: Description
-    missed_opportunity: Description
+    questionable_space: Description | None = None
+    missed_opportunity: Description | None = None
 
 
 class ReviewChoice(Model):
     comparison: Description
-    weakest_relationship: Description
+    weakest_relationship: Description | None = None
     selected: Literal[1, 2]
     decision: Literal["accept", "refine", "reconsider", "limited"]
     instruction: Description | None = None
@@ -712,7 +715,7 @@ class FirstImpression(Model):
     function_and_scale: Description
     apparent_events: Description
     routes_risks_and_rewards: Description
-    weak_areas: Description
+    weak_areas: Description | None = None
 
 
 class DecisionState(Model):
@@ -764,6 +767,56 @@ class SiteVerdict(SiteReview):
     findings: list[ActionableFinding] = Field(max_length=10)
 
 
+class TrialVerdict(SiteVerdict):
+    choice: Literal["keep_original", "adopt_candidate"]
+    comparison: Description
+
+
+class RevisionRecord(Model):
+    stage: str
+    objective: str
+    outcome: Literal["attempted", "retained", "resolved", "adopted", "abandoned", "required"]
+    evidence: str
+
+
+class Baseline(Model):
+    plan: Plan
+    program: Program | None
+    revision: int
+    evidence: list[str]
+    data_hash: str
+    output_hash: str
+    bounds: dict[int, tuple[int, int, int, int]]
+    findings: list[ReviewFinding]
+    attempts: int = 0
+
+    def objective(self):
+        return " ".join(f.player_test or f.issue for f in self.findings if f.severity == "significant")
+
+
+def finish_trial(draft, adopt, reason):
+    base = draft.baseline
+    draft.revision_log.append(RevisionRecord(
+        stage=correction_stage(base.findings), objective=base.objective(),
+        outcome="adopted" if adopt else "abandoned", evidence=reason,
+    ))
+    if not adopt:
+        draft.construction_plan = base.plan
+        draft.functional_program = base.program
+        draft.construction_revision = draft.native_capture_revision = base.revision
+        draft.validated_data, draft.validated_output = base.data_hash, base.output_hash
+        draft.evidence = base.evidence
+        draft.review_findings = [f.model_copy(update={"severity": "limitation"}) for f in base.findings]
+    else:
+        draft.review_findings.extend(f for f in base.findings if f.severity == "limitation")
+    draft.baseline = None
+    draft.decision = None
+    draft.revision_route = None
+    draft.attempts = 0
+    draft.issues = []
+    draft.stage = PRESENT
+
+
 class FollowupVerdict(SiteVerdict):
     architecture: Resolution
 
@@ -778,7 +831,7 @@ class ReviewRecord(Model):
     scope_notes: list[str] = Field(default_factory=list)
     calls: int
     impression: FirstImpression | None
-    verdict: SiteReview
+    verdict: TrialVerdict | SiteReview
 
 
 class Replan(Model):
@@ -788,6 +841,49 @@ class Replan(Model):
 class RevisionRoute(Model):
     stage: Literal["construct_architecture", "construct_furnishings", "construct_population"]
     reason: Description
+
+
+class RequiredRevisit(RevisionRoute):
+    source: Literal["brief", "game_contract", "construction_error"]
+    requirement: Description
+    blocked_because: Description
+
+
+def parking_options(repo, draft, layout):
+    """Try nearby translations on copies. Only offer rows that pass the complete study."""
+    for index, row in enumerate(layout.parking[:2]):
+        x, y = row.at
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (0, -2), (0, 2), (-2, 0), (2, 0)):
+            option = layout.model_copy(deep=True)
+            option.parking[index].at = (x + dx, y + dy)
+            try:
+                build_study(repo, draft, option)
+            except ValueError:
+                continue
+            yield {"row": index, "at": option.parking[index].at}
+
+
+def spatial_checks(rejected):
+    """Report interacting mask conflicts together, without making design choices."""
+    checks = []
+    for level in rejected.get("floors") or [rejected]:
+        occupied = {}
+        for row in level.get("spaces", []):
+            try:
+                room = Space.model_validate(row)
+                cells = points(room.outline(), level.get("z", 0))
+            except ValueError as error:
+                checks.append(str(error)[:200])
+                continue
+            approach = (*room.approach, level.get("z", 0))
+            if approach not in cells:
+                nearest = sorted(cells, key=lambda p: (abs(p[0] - approach[0]) + abs(p[1] - approach[1]), p))
+                checks.append([room.name, "approach outside, nearby mask cells", nearest[:3]])
+            shared = cells.intersection(occupied)
+            if shared:
+                checks.append([room.name, "overlaps", occupied[min(shared)], min(shared)])
+            occupied.update(dict.fromkeys(cells, room.name))
+    return checks[:8]
 
 
 MODELS = {
@@ -1173,6 +1269,8 @@ def submission_model(draft):
     if draft.stage == FURNISH and draft.comparing:
         return SpatialChoice
     if draft.construction_plan is not None:
+        if draft.stage == REVIEW and draft.baseline:
+            return TrialVerdict
         if draft.stage == REVIEW and draft.studio and draft.studio.reviews:
             return FollowupVerdict if draft.studio.reviews[-1].outcome == "outstanding" else SiteVerdict
         if draft.stage == REVIEW and draft.functional_program and draft.functional_program.study:
@@ -1379,9 +1477,28 @@ def test_study(repo, draft, query):
     return layout, site
 
 
-def trial_result(repo, draft, query):
+def impact(before, after):
+    """Compare the actual construction, including dependencies moved by a reshape."""
+    def changed(left, right):
+        return sorted(key for key in left.keys() | right.keys() if left.get(key) != right.get(key))
+
+    def masks(site):
+        return {space.name: (z, space.outline(), space.approach)
+                for z, level in site.plan.levels() for space in level.spaces}
+
+    def fixtures(site):
+        return {a.name: a for a in site.plan.arrangements}
+
+    return {"spaces": changed(masks(before), masks(after)),
+            "openings": changed(before.openings, after.openings),
+            "arrangements": changed(fixtures(before), fixtures(after)),
+            "changed_cells": len(changed(before.sketch.cells, after.sketch.cells))}
+
+
+def trial_result(repo, draft, query, originals):
     _, site = test_study(repo, draft, query)
-    return {"name": query.name, "open_ground": architecture_study.open_ground(site),
+    return {"name": query.name, "impact": impact(originals[query.study], site),
+            "open_ground": architecture_study.open_ground(site),
             "unmet": site.design_summary["missing"][:6],
             "plans": {z: architecture_study.trial_grid(site, z) for z, _ in site.plan.levels()}}
 
@@ -1409,10 +1526,12 @@ def review_context(repo, draft):
             prior = draft.studio.reviews[0]
             data["verify"] = [prior.weakest_relationship, prior.instruction]
             data["failed_changes"] = draft.studio.discarded
-        else:
-            data["_test_study"] = lambda query: trial_result(repo, draft, query)
+    originals = {}
+    if program.study.strategies and not draft.studio.reviews:
+        data["_test_study"] = lambda query: trial_result(repo, draft, query, originals)
     for number, index in enumerate(draft.studio.order(draft.id), 1):
         trial, site = build_study(repo, draft, draft.studio.layouts[index])
+        originals[number] = site
         bounds = floor_extents(site)
         rooms, images = architecture_study.drawings(site, number, bounds)
         data["studies"].append({"number": number, "spaces": rooms, "access": design_evidence.access(site),
@@ -1446,8 +1565,18 @@ def context(repo, draft):
         "message": draft.turn.message if draft.turn else None,
         "_site": site, "_decision": decision,
     }
+    if draft.revision_log:
+        data["revision_history"] = [record.model_dump() for record in draft.revision_log[-6:]]
+    if draft.baseline:
+        data["experiment"] = draft.baseline.objective()
+        if draft.stage == REVIEW:
+            data["impact"] = impact(Construction(repo, draft.baseline.plan, restoring=True), site)
     if decision and decision.rejected is not None:
         data["rejected_proposal"] = decision.rejected
+        if (draft.stage == ARCHITECTURE and draft.studio and not site and decision.rejected.get("parking")
+                and issue and issue["code"] in {"parking", "access"}):
+            layout = FirstLayout.model_validate(decision.rejected)
+            data["validated_parking_moves"] = list(islice(parking_options(repo, draft, layout), 4))
     if decision and decision.failures and decision.failures.count(decision.failures[-1]) >= 2:
         data["recovery"] = ("The same check has failed more than once. Address the reported cause with a different "
                             "layout, asset, or target. Keep the unaffected decisions.")
@@ -1696,13 +1825,11 @@ def context(repo, draft):
         if decision and decision.rejected:
             data.pop("_floor_images", None)
             data.pop("selected_geometry", None)
-    # An earlier experiment may describe a superseded shell. Let final review verify it
-    # against the built map instead of repeatedly routing detailing back to architecture.
-    if (site and draft.studio and draft.studio.reviews
-            and (stage == REVIEW or (stage == FURNISH and not draft.backtracks))):
+    # Verify earlier observations on the built map without prescribing a discarded edit.
+    if site and draft.studio and draft.studio.reviews and stage == REVIEW and not draft.baseline:
         last = draft.studio.reviews[-1]
         if last.outcome == "outstanding":
-            data["outstanding_architecture"] = [last.instruction, last.evidence]
+            data["outstanding_architecture"] = last.evidence
     if site and draft.functional_program and draft.functional_program.provisions:
         active = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
         data["provisions"] = building_details.progress(draft.functional_program, site, active)
@@ -1726,6 +1853,53 @@ def context(repo, draft):
 def correction_stage(findings):
     stages = (finding.stage for finding in findings if finding.severity != "limitation")
     return min(stages, key=STAGES.index, default=None)
+
+
+def apply_verdict(draft, site, verdict):
+    """Blockers take precedence. Optional trials need a validated fallback."""
+    draft.review_findings = verdict.findings
+    if isinstance(verdict, TrialVerdict):
+        adopt = (verdict.choice == "adopt_candidate" and not correction_stage(verdict.findings)
+                 and draft.construction_plan != draft.baseline.plan)
+        finish_trial(draft, adopt, verdict.comparison)
+        return
+
+    required = [f for f in verdict.findings if f.severity == "blocking"]
+    if not required:
+        for record in draft.revision_log:
+            if record.outcome in {"required", "attempted"}:
+                record.outcome = "resolved"
+    if required and isinstance(verdict, SiteVerdict):
+        draft.review_findings = required
+        for finding in required:
+            draft.revision_log.append(RevisionRecord(
+                stage=finding.stage, objective=finding.player_test or finding.issue,
+                outcome="required", evidence=finding.issue))
+
+    stage = correction_stage(draft.review_findings)
+    if not stage:
+        draft.stage = PRESENT
+        return
+    if (not required and isinstance(verdict, SiteVerdict) and draft.validated_data and draft.validated_output
+            and draft.native_capture_revision == draft.construction_revision):
+        target = next(f for f in verdict.findings if f.stage == stage and f.severity == "significant")
+        findings = [target if f is target else f.model_copy(update={"severity": "limitation"})
+                    for f in verdict.findings]
+        draft.baseline = Baseline(
+            plan=draft.construction_plan.model_copy(deep=True), program=draft.functional_program,
+            revision=draft.construction_revision, data_hash=draft.validated_data,
+            output_hash=draft.validated_output, evidence=draft.evidence,
+            bounds=floor_extents(site), findings=findings,
+        )
+        draft.review_findings = [target]
+    else:
+        outstanding = [f.issue for f in draft.review_findings if f.severity != "limitation"]
+        limit = MAX_REVIEW_CORRECTIONS + int(stage == SCENE and len(outstanding) == 1)
+        if draft.repairs >= limit:
+            raise SpatialError("construction_review", "Review still found unresolved design issues: "
+                               + "; ".join(outstanding))
+        draft.repairs += 1
+    draft.stage = stage
 
 
 def apply(repo, draft, proposal):
@@ -1791,13 +1965,26 @@ def apply(repo, draft, proposal):
         return
 
     if isinstance(proposal, RevisionRoute):
+        if draft.baseline:
+            finish_trial(draft, False, "Would reopen another stage: " + proposal.reason)
+            return
         if STAGES.index(proposal.stage) >= STAGES.index(stage):
             raise SpatialError("design", "Revisit is for earlier stages. Submit the current stage to continue forward.")
         if draft.backtracks >= MAX_BACKTRACKS:
             raise SpatialError("construction_review", "Development repeatedly revisited earlier stages. " + proposal.reason)
+        objective, evidence = proposal.reason, f"Requested from {stage}"
+        if isinstance(proposal, RequiredRevisit):
+            objective = proposal.requirement
+            evidence = f"{proposal.source}: {proposal.blocked_because}"
+            if any(record.stage == proposal.stage and record.objective == objective
+                   and record.evidence == evidence for record in draft.revision_log):
+                raise SpatialError("design", "That intervention was already attempted. Supply new evidence "
+                                   "of an unmet requirement or address the issue locally.")
         draft.backtracks += 1
+        draft.revision_log.append(RevisionRecord(stage=proposal.stage, objective=objective,
+                                                 outcome="attempted", evidence=evidence))
         draft.comparing = False
-        draft.revision_route = proposal.reason
+        draft.revision_route = objective + " — " + evidence if isinstance(proposal, RequiredRevisit) else objective
         draft.stage = proposal.stage
         return
 
@@ -1821,6 +2008,12 @@ def apply(repo, draft, proposal):
         studio.reviewed.append(order)
         studio.chosen = order[proposal.selected - 1]
         studio.reviews.append(ArchitecturalReview.model_validate(proposal.model_dump()))
+        if isinstance(proposal, Verification):
+            draft.revision_log.append(RevisionRecord(
+                stage=CRITIQUE, objective=studio.reviews[0].weakest_relationship or "Architectural study",
+                outcome="resolved" if proposal.outcome in {"resolved", "superseded"} else "retained",
+                evidence=proposal.evidence,
+            ))
         if tested:
             studio.layouts.append(tested)
             return
@@ -1832,18 +2025,7 @@ def apply(repo, draft, proposal):
         site = construct(repo, draft)
         if site.design_summary["missing"]:
             raise SpatialError("design", "; ".join(site.design_summary["missing"]))
-        draft.review_findings = proposal.findings
-        if correction := correction_stage(proposal.findings):
-            outstanding = [f.issue for f in proposal.findings if f.severity != "limitation"]
-            # A single local detail can be fixed without reopening geometry or replacing population.
-            limit = MAX_REVIEW_CORRECTIONS + int(correction == SCENE and len(outstanding) == 1)
-            if draft.repairs >= limit:
-                raise SpatialError("construction_review", "Review still found unresolved design issues: "
-                                   + "; ".join(outstanding))
-            draft.repairs += 1
-            draft.stage = correction
-            return
-        draft.stage = PRESENT
+        apply_verdict(draft, site, proposal)
         return
 
     program = draft.functional_program
@@ -2000,6 +2182,14 @@ def apply(repo, draft, proposal):
         draft.comparing = bool(not draft.studio and draft.pending_areas and plan.siting and not draft.revision and not draft.composition
                                and isinstance(proposal, ComposeArea) and proposal.compare)
         draft.pending_areas = []
+    if draft.baseline:
+        if plan == draft.baseline.plan:
+            finish_trial(draft, False, "No change to the validated plan.")
+            return site
+        draft.functional_program = program
+        draft.construction_plan = plan
+        draft.stage = "compile"
+        return site
     # Native validation and review require complete downstream contracts.
     review_stages = {finding.stage for finding in draft.review_findings if finding.severity != "limitation"}
     needs_initial_population = (stage == FURNISH and not draft.revision and getattr(proposal, "population", None) is None

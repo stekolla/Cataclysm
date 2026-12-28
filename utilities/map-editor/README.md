@@ -296,9 +296,22 @@ deletions. The optional `reshape` operations work before wall tracing.
 The reviewer can accept a plan, promote a checked trial, request a refinement or
 ask for a fresh organization. One additional study can compete with the preferred
 plan. If an alternative repeatedly fails, validated work survives. Verification
-checks the original finding against the actual built result. Outstanding issues
-carry into detailing and native review. The draft checkpoints alternatives,
-presentation order and review decisions across interruptions.
+checks the original finding against the built result. Trials report affected
+spaces, openings, arrangements and the count of changed terrain or furniture cells.
+An empty patch of floor alone does not require a revision.
+
+Detailing works within the selected architecture. Reopening an earlier stage
+requires an unmet brief, game requirement or construction error and a reason the
+current stage cannot address it. The draft records those objectives and outcomes
+across interruptions. Only final review receives an outstanding architectural
+observation for verification. Suggested coordinates do not become requirements.
+
+For rejected layouts the editor groups mask overlaps and misplaced approaches
+and identifies nearby cells inside the intended space. On parking and access
+errors it can test nearby row positions on copies of the study. Each suggested
+move passes construction independently. The designer decides whether to use it.
+Local architectural patches can also edit stocked plans while retaining unchanged
+arrangements and population.
 
 During furnishing the designer sees the trial map and local grids showing the fitted
 equipment, clear cells and protected passages. It can keep a space intact, add more
@@ -344,20 +357,21 @@ length separately. Neither route traces nor room approach distances simulate com
 or visibility.
 
 On the first generated sample review, a separate model call reads the floor images
-with the assumed surroundings, without the brief or frontage measurements. It
-identifies the least convincing area from visible evidence. The designer tests a
-concrete alternative there and weighs that impression against the brief, selected
-concept, frontage, generated floors, routes and sampled contents. It can accept tradeoffs or
-request a specific correction with an observable outcome. After changes it checks those
-outcomes and regressions on the newly validated map. The draft retains the last four
-detailed reviews for diagnosis.
+with the assumed surroundings, without the brief or frontage measurements. The
+reviewer weighs this first impression against the brief and the built location.
+It can accept the result without findings. The draft retains the last four
+detailed reviews and a revision history for diagnosis.
 
-Review can request changes to architecture, furnishings, population or environmental
-details. If a correction leaves the plan unchanged, the editor can reuse the sample
-after checking the game data and compiled output fingerprints. The designer has two
-correction rounds and can make one final scene edit if only one environmental detail
-remains. Unresolved significant or blocking issues stop the run. Resuming starts with
-the requested correction.
+- A blocking finding identifies an unmet explicit requirement. The designer must
+  address it and validate the result. The editor limits repeated corrections and
+  reports unresolved blockers for resumption.
+- A significant finding identifies a material improvement to a valid location.
+  The editor keeps the validated plan and native capture while the designer tries
+  one focused change in one stage. A second rejected submission, failed native
+  validation or exhausted run budget ends the experiment. The reviewer compares
+  the validated candidate with the original and keeps the original on a tie or
+  regression. The editor restores the matching capture without rerolling it.
+- A limitation records a tradeoff or minor weakness without reopening the design.
 
 Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
 **Mapped spaces**, the room overlay, and the cell inspector to review activities, access,

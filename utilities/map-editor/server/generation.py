@@ -160,6 +160,8 @@ class Draft(Start):
     native_repairs: int = 0
     review_findings: list[development.ReviewFinding] = Field(default_factory=list)
     revision_route: str | None = None
+    baseline: development.Baseline | None = None
+    revision_log: list[development.RevisionRecord] = Field(default_factory=list)
     rooms: list[planner.RoomProgram] = Field(default_factory=list)
     room_masks: dict[Name, list[XYZ]] = Field(default_factory=dict)
     pending_fit: list[Name] = Field(default_factory=list)
@@ -276,6 +278,7 @@ class Draft(Start):
             result["floor_survey"] = self.floor_survey
             if self.construction_workflow:
                 result["stage_usage"] = {stage: usage.model_dump() for stage, usage in self.stage_usage.items()}
+                result["revision_log"] = [row.model_dump() for row in self.revision_log]
                 result["review_findings"] = [finding.model_dump() for finding in self.review_findings]
         return result
 
@@ -1128,7 +1131,9 @@ class Generation:
     def store(self, draft):
         draft.version += 1
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        data = draft.model_dump(mode="json", exclude={"manual", "construction_plan", "studio"})
+        data = draft.model_dump(mode="json", exclude={"manual", "construction_plan", "studio", "baseline"})
+        if draft.baseline:
+            data["baseline"] = draft.baseline.model_dump(mode="json", by_alias=True)
         if draft.studio is not None:
             data["studio"] = draft.studio.model_dump(mode="json", by_alias=True, exclude_defaults=True)
         if draft.construction_plan is not None:
@@ -1373,6 +1378,8 @@ class Generation:
                 draft.stage = development.RESOLVE if not draft.functional_program else development.ARCHITECTURE
             draft.issues = []
             draft.review_findings = []
+            draft.revision_log = []
+            draft.baseline = None
             draft.revision_route = None
             draft.decision = None
             draft.native_repairs = draft.repairs = draft.backtracks = draft.attempts = 0
@@ -1633,6 +1640,9 @@ class Generation:
                 ]))
         return draft.content_id, buffer.getvalue()
 
+    def baseline_path(self, draft):
+        return self.directory / "native" / f"{draft.id}-{draft.baseline.revision}.json"
+
     def capture_path(self, draft):
         revision = draft.native_capture_revision
         if draft.construction_plan is not None and revision == draft.construction_revision:
@@ -1830,6 +1840,10 @@ class Generation:
                         except SpatialError as error:
                             recoverable = {"static_content", "native_content", "compile"}
                             if draft.construction_workflow:
+                                if draft.baseline and error.issue["code"] in recoverable:
+                                    development.finish_trial(draft, False, error.issue["message"])
+                                    usage(budget)
+                                    continue
                                 if (error.issue["code"] not in recoverable
                                         or draft.native_repairs >= development.MAX_REVIEW_CORRECTIONS):
                                     raise
@@ -1869,6 +1883,8 @@ class Generation:
                             draft.stage = "compile"
                             continue
                         has_view = any(event.view for event in draft.timeline)
+                        if draft.revision_log and draft.revision_log[-1].outcome == "abandoned":
+                            has_view = False
                         if draft is not checkpoint or not has_view:
                             view = await asyncio.to_thread(self.snapshot, draft, "Show validated changes")
                         else:
@@ -1975,6 +1991,16 @@ class Generation:
                                             raise InterruptedError("Generation cancelled.")
                                         run.update("Preparing the visual review", done="Rendered all occupied floors.")
                                     context["_floor_images"] = review_images
+                                    if draft.baseline:
+                                        path = self.baseline_path(draft)
+                                        original = json.loads(await asyncio.to_thread(path.read_bytes))
+                                        before = await asyncio.to_thread(
+                                            self.render_floors, draft, draft.baseline.bounds, budget=budget,
+                                            capture=path, origin=tuple(original["generation"]["origin"]),
+                                        )
+                                        for image in before:
+                                            image.source = "original validated"
+                                        context["_floor_images"] = [*review_images, *before]
                                     context["sampled_contents_by_space"] = await asyncio.to_thread(
                                         design_evidence.observed_contents, context["_site"], native,
                                     )
@@ -2051,6 +2077,8 @@ class Generation:
                         stop_retrying = draft.attempts >= 3
                         if draft.construction_workflow and stage != "conversation":
                             decision = draft.decision
+                            if draft.baseline:
+                                draft.baseline.attempts += 1
                             if isinstance(proposal, model):
                                 decision.rejected = proposal.model_dump(mode="json", by_alias=True, exclude_unset=True)
                             decision.issue = error.issue
@@ -2058,6 +2086,10 @@ class Generation:
                             decision.failures = [*decision.failures[-5:], message]
                             budget.decision_activity(failure=message)
                             stop_retrying = decision.failures.count(message) >= 3 or draft.attempts >= 6
+                        if draft.baseline and draft.baseline.attempts >= 2:
+                            development.finish_trial(draft, False, message)
+                            usage(budget)
+                            continue
                         if (stage == development.ARCHITECTURE and draft.studio and draft.studio.layouts
                                 and draft.construction_plan is None and stop_retrying):
                             # Preserve a validated option when experimentation stops making progress.
@@ -2080,7 +2112,14 @@ class Generation:
                         raise InterruptedError("Generation cancelled.")
                     if candidate.construction_workflow:
                         previous_capture = None
-                        if candidate.construction_plan != draft.construction_plan:
+                        if draft.baseline and not candidate.baseline:
+                            # The chosen plan already has a matching validated render. Never reroll it.
+                            if candidate.construction_revision != draft.construction_revision:
+                                previous_capture = self.capture_path(draft)
+                            elif candidate.construction_revision != draft.baseline.revision:
+                                previous_capture = self.baseline_path(draft)
+                            candidate.timeline.append(entry("activity", candidate.revision_log[-1].evidence))
+                        elif candidate.construction_plan != draft.construction_plan:
                             previous_capture = self.capture_path(draft)
                             candidate.construction_revision += 1
                             candidate.native_capture_revision = None
@@ -2094,6 +2133,8 @@ class Generation:
                                 development.POPULATE: "Accepted stock and population",
                                 development.SCENE: "Accepted environmental details",
                             }[stage]
+                            if candidate.baseline:
+                                label = "Preview optional revision"
                             focus = candidate.revision_focus
                             scope = (focus.z, focus.bounds) if focus else None
                             view = await asyncio.to_thread(self.snapshot, candidate, f"View {label.lower()}",
@@ -2110,7 +2151,7 @@ class Generation:
                         draft.attempts = 0
                         draft.issues = []
                         usage(budget)
-                        if previous_capture:
+                        if previous_capture and not draft.baseline:
                             previous_capture.unlink(missing_ok=True)
                         continue
                     if stage == "program" and candidate.stage == "fit_attention":
@@ -2181,6 +2222,14 @@ class Generation:
                 if draft is not checkpoint:
                     checkpoint.status, checkpoint.issues = draft.status, draft.issues
                     draft = checkpoint
+                if (draft.baseline and draft.status == "failed" and draft.issues
+                        and draft.issues[0]["code"] == "budget" and self.baseline_path(draft).is_file()
+                        and fingerprint(self.repo.root) == draft.baseline.data_hash):
+                    development.finish_trial(draft, False, "Optional revision exhausted the run budget.")
+                    draft.status, draft.stage = "ready", "done"
+                    draft.revision_focus = draft.construction_scope = draft.revision = None
+                    draft.timeline.append(entry("result", "Retained the validated original after the trial budget ran out.",
+                                                view=self.snapshot(draft, "Show retained original")))
                 if not answered and draft.status in {"paused", "failed"} and draft.issues:
                     issue = draft.issues[0]
                     try:
