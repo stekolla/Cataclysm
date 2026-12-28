@@ -660,7 +660,13 @@
     "type": "monstergroup",
     "default": "mon_null",
     "monsters": [ { "monster": "mon_zombie_swimmer", "freq": 500, "cost_multiplier": 0 } ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "recreational", "developed_recreation", "commercial", "residential", "mixed_use", "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "mapgen",

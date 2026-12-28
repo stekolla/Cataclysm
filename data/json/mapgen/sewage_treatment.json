@@ -159,7 +159,13 @@
       { "monster": "mon_albino_penguin", "freq": 5, "cost_multiplier": 5, "pack_size": [ 3, 9 ] },
       { "monster": "mon_gator", "freq": 40, "cost_multiplier": 2, "pack_size": [ 1, 2 ] }
     ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "water_treatment", "fluid_processing" ],
+      "contexts": [ "industrial", "sewer" ],
+      "minimum_difficulty": "high",
+      "placement": "restricted"
+    }
   },
   {
     "type": "mapgen",

@@ -33,7 +33,7 @@
     "monsters": [ { "monster": "mon_hazmatbot_haywire", "freq": 200, "cost_multiplier": 1 } ],
     "//design": {
       "uses": [ "occupant" ],
-      "activities": [ "janitorial", "waste_collection", "fluid_processing" ],
+      "activities": [ "janitorial", "waste_collection", "fluid_processing", "water_treatment" ],
       "contexts": [
         "residential",
         "commercial",

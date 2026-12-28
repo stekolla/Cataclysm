@@ -127,7 +127,12 @@
       { "monster": "mon_cat_chonker", "freq": 10, "cost_multiplier": 0 },
       { "monster": "mon_cat_chonker_kitten", "freq": 5, "cost_multiplier": 0 }
     ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "institutional", "commercial" ],
+      "placement": "normal"
+    }
   },
   {
     "name": "GROUP_ANIMALSHELTER_DOGS",
@@ -161,7 +166,13 @@
       { "monster": "mon_dog_auscattle", "freq": 50, "cost_multiplier": 0 },
       { "monster": "mon_dog_auscattle_pup", "freq": 5, "cost_multiplier": 0 }
     ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "institutional", "commercial" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
   },
   {
     "name": "GROUP_ANIMALSHELTER_OTHER",
@@ -171,7 +182,12 @@
       { "monster": "mon_chicken", "freq": 200, "cost_multiplier": 0 },
       { "monster": "mon_rabbit", "freq": 300, "cost_multiplier": 0 }
     ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "occupant" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "institutional", "commercial" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "mapgen",

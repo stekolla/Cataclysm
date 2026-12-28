@@ -10,7 +10,13 @@
       { "monster": "mon_zombie_fat", "freq": 30, "cost_multiplier": 7, "pack_size": [ 3, 5 ] },
       { "monster": "mon_zombie_cop", "freq": 20, "cost_multiplier": 6 }
     ],
-    "//design": { "uses": [ "background" ], "contexts": [ "commercial", "mixed_use" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "location_population" ],
+      "activities": [ "office" ],
+      "contexts": [ "commercial", "mixed_use" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "palette",

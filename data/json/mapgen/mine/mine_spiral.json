@@ -4,7 +4,13 @@
     "name": "GROUP_MINER",
     "default": "mon_zombie_miner",
     "monsters": [  ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "location_population", "encounter" ],
+      "activities": [ "mining" ],
+      "contexts": [ "industrial", "cave", "specialized" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "type": "mapgen",

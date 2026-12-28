@@ -50,7 +50,13 @@
       { "monster": "mon_zombie_runner", "freq": 150, "cost_multiplier": 1, "pack_size": [ 1, 1 ] },
       { "monster": "mon_zombie_fat", "freq": 100, "cost_multiplier": 1, "pack_size": [ 4, 6 ] }
     ],
-    "//design": { "uses": [ "scripted" ], "placement": "restricted" }
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "sports" ],
+      "contexts": [ "recreational", "developed_recreation", "institutional" ],
+      "minimum_difficulty": "moderate",
+      "placement": "normal"
+    }
   },
   {
     "method": "json",

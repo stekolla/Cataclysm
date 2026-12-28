@@ -893,7 +893,7 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "retail" ],
+      "activities": [ "adult_retail" ],
       "contexts": [ "commercial", "mixed_use" ],
       "minimum_difficulty": "high",
       "placement": "restricted"
@@ -913,7 +913,7 @@
     ],
     "//design": {
       "uses": [ "encounter" ],
-      "activities": [ "retail" ],
+      "activities": [ "adult_retail" ],
       "contexts": [ "commercial", "mixed_use" ],
       "minimum_difficulty": "moderate",
       "placement": "restricted"
@@ -929,7 +929,7 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "vehicle_service", "repair" ],
+      "activities": [ "vehicle_service", "repair", "firefighting" ],
       "contexts": [ "institutional" ],
       "minimum_difficulty": "moderate",
       "placement": "restricted"
@@ -1159,7 +1159,7 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "power_generation", "process_control" ],
+      "activities": [ "power_generation", "process_control", "reactor_operation" ],
       "contexts": [ "industrial", "specialized" ],
       "minimum_difficulty": "high",
       "placement": "restricted"
@@ -1172,7 +1172,7 @@
     "monsters": [ { "monster": "mon_zombie", "freq": 65, "cost_multiplier": 5 } ],
     "//design": {
       "uses": [ "encounter" ],
-      "activities": [ "beverage_service" ],
+      "activities": [ "coffee_service" ],
       "contexts": [ "commercial", "mixed_use" ],
       "minimum_difficulty": "moderate",
       "placement": "normal"

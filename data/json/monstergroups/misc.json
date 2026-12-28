@@ -462,7 +462,7 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "medical", "surgery" ],
+      "activities": [ "medical", "surgery", "bionics_research" ],
       "contexts": [ "specialized" ],
       "minimum_difficulty": "high",
       "placement": "restricted"
