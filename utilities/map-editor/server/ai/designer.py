@@ -740,7 +740,7 @@ CONSTRUCTION_GUIDANCE = (
 CONSTRUCTION_STAGES = {
     development.INFER: "Select a clearly appropriate function from available_functions or search the catalog. Otherwise "
                        "submit a null function and explain the unsupported or ambiguous use.",
-    development.DIRECTION: "Establish siting before drawing both alternatives. Use study_placement alongside "
+    development.DIRECTION: "Establish siting and design goals. Leave geometry open for full-scale architectural studies. Use study_placement alongside "
                            "study_sites for relevant examples. Choose owned OMT coordinates from (0,0), x east "
                            "y south, with location eligibility from world.locations. Use land for ordinary lots. "
                            "Only own shore/water parcels for explicit waterfront construction. For settlement "
@@ -763,20 +763,23 @@ CONSTRUCTION_STAGES = {
                            "place changed over time. Search study_sites with short terms for its type and an "
                            "analogous use. Look for thresholds, proportions, grouped fixtures, ways to shape "
                            "exterior space and opportunities for play. Learn from these examples without copying. "
-                           "Test contrasting figure and ground. In one sketch start from linked outdoor spaces "
-                           "and build inward. In the other start from a distinctive cluster of activities and "
-                           "grow outward. Compare what the player turns around or passes between. "
-                           "Start with the land: what neighbor, terrain, old use or traffic shaped it? Show how "
-                           "this constraint organizes both the building and the ground beyond its walls. "
-                           "If supplied a fixed reference use view_reference. Record concrete reference lessons, "
-                           "or acknowledge unavailable examples. Compare two structurally different proposals. "
-                           "Draw each whole property as a small rough plan, north up, one character per block "
-                           "of about 3x3 game cells. Include a legend, frontage, solid and open space, connections "
-                           "and terrain. Express the cost of each choice for the player. Change the organization "
-                           "and sequence of discovery, not just orientation. Choose 1 or 2. Consider what draws "
-                           "the player in, what is concealed, where a detour pays off, danger, escape and later "
-                           "reuse. Pick a distinctive gesture that can actually be built. Scale and combine real "
-                           "functions for the game. This sketch guides later decisions and assigns no actual cells.",
+                           "Identify two or three relationships observed in references worth exploring. Explain "
+                           "what shapes activity at the edge, what the player discovers and what motivates a detour. "
+                           "Keep the building footprint and room positions undecided.",
+    development.CRITIQUE: "You are the independent architectural reviewer before detailing. Judge the drawings "
+                          "and representative equipment on merit, without assuming future furnishing will fix "
+                          "poor architecture. Compare site and landscape, hierarchy, thresholds, daylight, internal "
+                          "and external room relationships, proportions, efficient use of floor area and how the "
+                          "player discovers the place. Identify exactly where competing uses shape one another. "
+                          "Which spaces could shrink without losing capacity? Trace an actual operation through them. "
+                          "A possible path or hypothetical queue alone cannot justify leftover floor. A simple "
+                          "envelope can be excellent. Avoid decorative jogs or clutter. Choose the strongest built "
+                          "study by number. Accept for convincing architecture. Refine for a concrete architectural "
+                          "gain, borrowing the other's better relationship if useful. Reconsider if neither is "
+                          "worth detailing: specify a new organizing principle, retaining the selected fallback. "
+                          "For changes give a buildable instruction anchored in named spaces and visible results. "
+                          "Ignore incidental missing props and stock. When final_selection is true select the better "
+                          "built solution and accept it. When only one is supplied evaluate it on its own merits.",
     "first_impression": "Read the generated map as a first-time visitor. Infer who used the place, what "
                         "they did, at what scale and what happened. Trace visible risks and discoveries. "
                         "In weak_areas locate the least convincing part of the property. Which visible objects "
@@ -807,7 +810,7 @@ CONSTRUCTION_STAGES = {
                          "Use the intended site relationships to "
                          "relate inside and outside, identity and player choices. In study record how people, goods "
                          "and waste moved and which physical evidence survives compression. Describe the chosen "
-                         "composition and how equipment and terrain make the approach and detour play differently. "
+                         "relationships and shared thresholds. Keep them adaptable to different building forms. "
                          "Group every space once in study.areas. Develop related rooms, thresholds and their "
                          "adjacent exterior together, typically in 1-3 groups. "
                          "In use_of_land budget the full property in cells (24x24 per tile). Locate distinct "
@@ -1227,7 +1230,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         else:
             impression = decision.impression
         context["first_impression"] = impression.model_dump()
-    if stage == "first_impression":
+    if stage in {"first_impression", development.CRITIQUE}:
         handlers = {"submit_design": handlers["submit_design"]}
     elif construction:
         if not context.get("current_plan") and not context.get("read_only_checkpoint"):
@@ -1250,7 +1253,15 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 development.StationCorrection, "Resubmit the program replacing only the named space drawings. "
                 "Keep all other spaces and decisions.", None,
             )
-        if model == development.FirstLayout:
+        if model == development.FirstLayout and (context.get("selected_geometry") or context.get("rejected_proposal")):
+            handlers["patch_study"] = (
+                development.StudyPatch, "Submit a partial architectural revision to rejected_proposal if present, "
+                "otherwise selected_geometry. Replace complete records by zero-based index. Null value deletes, "
+                "omit index to append. All indices before deletions. Set z for floor records. Shifts replace "
+                "offsets by station or space name, null removes a shift. Supply complete redraw and "
+                "compact_spaces lists if changing them.", None,
+            )
+        if model == development.FirstLayout and context.get("study_task") in (None, "first"):
             handlers["rethink_fit"] = (
                 development.Replan, "Return to the program to change patterns if no good layout can fit them.", None,
             )
@@ -1311,6 +1322,22 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             tool["parameters"] = response_schema(tool["parameters"])
     instructions = (f"{CONSTRUCTION_GUIDANCE}\n{CONSTRUCTION_STAGES[stage]}" if construction else
                     f"{GUIDANCE}\nCurrent stage: {stage}. {STAGE_GUIDANCE[stage]}")
+    if task := context.get("study_task"):
+        instructions += (
+            " Architectural study in game cells. Work on related indoor and outdoor spaces together. "
+            "Use stations as movable equipment, not room templates. Resolve shared walls, window outlook, "
+            "thresholds, storage recesses, partial enclosure, entrances and how an arrival unfolds. Look for "
+            "two uses that can shape each other, e.g. a room projecting into another defines a working alcove. "
+            "Use offsets, shared openings, compact drawings and polygons when they improve use. "
+            "Include representative equipment and major exterior works. Detail later. "
+        ) + {
+            "first": "Start at the land, outdoor uses and arrival. Build inward around their edges.",
+            "contrast": "The panels show a validated alternative. Create a genuinely competing organization "
+                        "from the inside out. Change which activities adjoin and the spatial sequence or relationship "
+                        "of building to grounds. Avoid merely rotating, resizing or restyling. Keep the same brief.",
+            "refine": "Implement change_requested in selected_geometry. Prefer patch_study. Keep successful work.",
+            "reconsider": "Build a fresh organization from change_requested. The previous plan is safely retained.",
+        }[task]
     if model == development.ComposeArea:
         instructions = CONSTRUCTION_GUIDANCE + (
             " Compose this area at full game scale. The image shows a provisional fit. Draw each active "
@@ -1319,8 +1346,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "onto existing work. Stations use tiny local rows and at=[x,y] from space NW, dot transparent, "
             "optional mirror then clockwise turn, repeat and stride. Each add has its own legend. Use drawings "
             "only to replace ALL furnishings in a room. Retain unchanged spaces by name. "
-            "On the last area, request compare=true only for a genuinely unresolved spatial tradeoff "
-            "requiring another trial before stocking. Otherwise finish directly. "
+            "Keep the selected architecture. Do not request a further comparison. "
             "Build complete settings for the people, their possessions and work, beyond basic equipment. "
             "Design at one tile per step. Put your main clusters where the player will encounter them, "
             "not out of the way. Link them with compact passages. Give deep spaces distinct subareas "
@@ -1359,7 +1385,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "or null to keep the original. If the envelope itself makes the brief unworkable revisit architecture. "
             "Review spatial quality only. Stock and scene details come later."
         )
-    if stage in {"first_impression", development.REVIEW}:
+    if stage in {"first_impression", development.CRITIQUE, development.REVIEW}:
         instructions = CONSTRUCTION_STAGES[stage]
     if context.get("unseen_companions"):
         instructions += (
@@ -1453,7 +1479,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         # The full review already has floor images, routes and sampled item sites. Other
         # construction decisions get one parallel discovery batch after the initial study.
         lookup_limit = {
-            "first_impression": 0, development.INFER: 1, development.DIRECTION: 2, development.PROGRAM: 1,
+            "first_impression": 0, development.CRITIQUE: 0, development.INFER: 1, development.DIRECTION: 2, development.PROGRAM: 1,
             development.ARCHITECTURE: 1, development.FURNISH: 1, development.POPULATE: 1,
             development.SCENE: 1, development.REVIEW: 0 if issubclass(model, development.SiteReview) else 2,
         }.get(stage, 2)
@@ -1476,7 +1502,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     if construction and active_model == DEFAULT_MODEL:
         options["reasoning"] = {"effort": "medium" if stage in {
             development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
-            development.FURNISH, development.SCENE, development.REVIEW,
+            development.FURNISH, development.SCENE, development.CRITIQUE, development.REVIEW,
         } else "low"}
     output_limit = 12_000 if construction and stage in {
         development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.POPULATE, development.SCENE,
@@ -1548,7 +1574,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             detail = code or reason or response.status
             message = f"The model did not complete the {stage} stage ({detail})."
             # Discard partial tool arguments. Only the prior accepted state and reads can be reused.
-            if construction and not retried_response and detail in {"server_error", "timeout", "incomplete"}:
+            if construction and not retried_response and detail in {"server_error", "timeout", "incomplete", "max_messages"}:
                 retried_response = True
                 budget.decision_activity(failure=message)
                 budget.progress("Retrying an unfinished response")
@@ -1585,6 +1611,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 payload = schema.model_validate_json(call.arguments, strict=True)
                 arguments = payload.model_dump(mode="json")
                 if handler is None:
+                    if isinstance(payload, development.StudyPatch):
+                        return payload.apply(context.get("rejected_proposal") or context["selected_geometry"])
                     if isinstance(payload, development.StationCorrection):
                         return payload.apply(context["rejected_proposal"])
                     if isinstance(payload, development.AssetCorrection):

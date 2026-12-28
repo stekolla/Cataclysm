@@ -1887,7 +1887,7 @@ def test_wall_corners_preserve_diagonally_adjacent_hall(construction):
     assert cells[4, 7, 0].terrain == cells[5, 8, 0].terrain == "t_wall"
 
 
-@pytest.mark.parametrize("reason, calls", [("server_error", 2), ("content_filter", 1)])
+@pytest.mark.parametrize("reason, calls", [("server_error", 2), ("max_messages", 2), ("content_filter", 1)])
 def test_unfinished_decision_is_bounded_and_charged(reason, calls):
     @asynccontextmanager
     async def stream():
@@ -2932,3 +2932,78 @@ def test_structural_search_deduplicates_overlapping_sources(construction):
     result = browse(schema(family="security", query="locked"))["matches"]["t_locked"]
     assert result["previews"] == 1
     assert result["adjacent_terrain"] == [("t_wall", 1)]
+
+
+@pytest.mark.parametrize("decision", ["refine", "reconsider"])
+def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(designed_site, decision):
+    repo, geometry = designed_site
+    repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
+    geometry["access"] = [{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    draft = Draft(id="1" + "0" * 31, provider_consent=True, stage=development.PROGRAM,
+                  location_function="test_site", difficulty="test_difficulty", construction_workflow=True,
+                  direction=development.SiteBrief(
+                      siting=siting.SiteIntent(setting="edge", placement="independent", neighbors=[],
+                                              parcels=[{"omt": [0, 0], "location": "lot"}],
+                                              setback_and_orientation="face trail"),
+                      reference_lessons="reference", history_and_identity="designer argument",
+                      approach_and_reveal="entry", risk_reward_and_retreat="back"))
+    program = development.Program(
+        title="Test", identity="Service", occupants="Workers", player_experience="Explore",
+        loot="Tools", threats="Threats", site="Lot",
+        spaces=[development.Purpose(name=row["name"], purpose="Equipment", activities=row.get("activities", []),
+                                    capacity="Two", relationships="Adjacent", access="service", requirements="Work")
+                for row in geometry["spaces"]],
+        study=development.Study(operation="Service", compression="Work", visible_evidence="Desk",
+                                route_choices="Entry", areas=[["front", "inside", "isolated"]],
+                                patterns=[development.Pattern(name="desk", space="inside", anchors=[(0, 1)],
+                                                              parts=[{"asset": "f_desk", "at": [0, 0]}])]),
+    )
+    development.apply(repo, draft, program)
+    first = development.FirstLayout(**geometry)
+    extension = development.StudyPatch(
+        edits=[{"collection": "spaces", "value": {"name": "porch", "rect": [18, 18, 22, 22], "approach": [19, 19]}}],
+        redraw=[development.Drawing(space="porch", rows=["C"], legend={"C": "f_chair"})],
+        shifts={"obsolete": None},
+    ).apply(dict(first.model_dump(by_alias=True), shifts={"obsolete": [0, 1]}))
+    trial, site = development.build_study(repo, draft, extension)
+    assert site.sketch.cells[18, 18, 0].furniture == "f_chair"
+    assert "porch" in trial.pending_areas[-1] and not draft.pending_areas
+    replacement = development.StudyPatch(
+        redraw=[development.Drawing(space="inside", rows=[".", "D"], legend={"D": "f_desk"})],
+    ).apply(dict(first.model_dump(by_alias=True), shifts={"desk": [1, 0]}))
+    _, site = development.build_study(repo, draft, replacement)
+    assert site.sketch.cells[3, 7, 0].furniture == "f_desk"
+    development.apply(repo, draft, first)
+    engine = Generation(repo)
+    engine.store(draft)
+    draft = engine.load(draft.id)
+    assert draft.stage == development.ARCHITECTURE and draft.construction_plan is None
+    assert draft.studio.layouts == [first]
+    with pytest.raises(SpatialError, match="unchanged"):
+        development.apply(repo, draft.model_copy(deep=True), first)
+
+    def alter(right):
+        space = dict(geometry["spaces"][1], rect=[3, 6, right, 10])
+        return development.StudyPatch(edits=[{"collection": "spaces", "index": 1, "value": space}],
+                                      shifts={"desk": [1, 0]}).apply(first.model_dump(by_alias=True))
+
+    development.apply(repo, draft, alter(10))
+    assert draft.stage == development.CRITIQUE
+    _, context = development.context(repo, draft)
+    prompt = construction_prompt(draft.stage, context)
+    assert len(prompt["studies"]) == 2 and "designer argument" not in json.dumps(prompt)
+    assert all(images[0].png.startswith(PNG_HEADER) for _, _, _, images in context["_render_studies"])
+    note = dict(comparison="Room", weakest_relationship="Door", selected=1)
+    development.apply(repo, draft, development.ArchitecturalReview(**note, decision=decision, instruction="Resize"))
+    assert draft.studio.chosen == 1 and draft.construction_plan is None
+    assert draft.studio.reviewed == [[1, 0]]
+    engine.store(draft)
+    draft = engine.load(draft.id)
+    _, context = development.context(repo, draft)
+    assert context["study_task"] == decision and ("selected_geometry" in context) == (decision == "refine")
+    development.apply(repo, draft, alter(9))
+    assert development.submission_model(draft) is development.Selection
+    development.apply(repo, draft, development.Selection(**note, decision="accept"))
+    assert draft.stage == development.FURNISH and draft.construction_plan.spaces[1].rect == (3, 6, 9, 10)
+    assert draft.construction_plan.arrangements[0].anchors == [(4, 7)]
+    assert draft.studio.layouts[0].spaces[1].rect == (3, 6, 8, 10)

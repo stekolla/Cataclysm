@@ -192,13 +192,11 @@ same provider. Keep sensitive information out of the brief.
 
 The designer studies how the place worked, how it changed over time and what to preserve
 at game scale. It can compare compact floor plans from the map catalog, including ordinary
-buildings outside fixed locations. It sketches two ways to organize the property and chooses
-one based on what players can discover, risk and gain. The draft retains both sketches.
-Planning carries forward the chosen tradeoff, history and player experience. The
-sketch proportions are provisional. Only the
-[construction plan](#explicit-construction) assigns actual cells.
+buildings outside fixed locations. The initial brief records site constraints,
+history and the intended player experience. The building layout stays open until
+the designer has measured the principal equipment.
 
-For new drafts, the selected concept includes a site plan. Describe the setting in the
+For new drafts, the designer starts with the site. Describe the setting in the
 brief or environmental notes. For example, specify a downtown storefront, a suburban
 store with customer parking or a lakeside lot with no guaranteed road. The designer can
 look up neighborhood profiles, forms, catalog variants and fixed specials. It records
@@ -250,6 +248,29 @@ drawing with a compact version that collapses consecutive empty rows and columns
 single aisles. The designer chooses which spaces to compact or redraw. Construction
 checks the resulting fit.
 
+For new autonomous locations the designer constructs two full-scale architectural
+studies before detailed furnishing. One starts with the land and approach, the other
+with relationships among activities and their equipment. Both use ordinary
+[construction plans](#explicit-construction) and the same mechanical checks.
+The second designer call sees the first layout so it can explore a different
+organization. It can compact or redraw equipment independently.
+
+A separate architectural review receives the brief, required uses, neighbors,
+physical evidence and game renders. It sees three aligned views of each floor.
+The first shows building mass and open ground, the second shows partitions, glazing,
+thresholds and fixtures, and the third shows named spaces with equipment. The review
+omits the designer's rationale. Presentation order stays stable on resume.
+The reviewer can accept one layout, refine a chosen layout or request a fresh
+organization. A single additional study can compete with the preferred plan.
+The final decision selects a validated layout for detailing. If a competing
+layout repeatedly fails construction, the review proceeds with the viable work.
+The draft retains the validated studies and review decisions through interruption.
+
+The designer can patch a selected or rejected study by replacing, adding or removing
+records, moving equipment groups or changing room finishes. Indices are zero-based
+within each collection and floor, before deletions. A changed room origin moves
+its relative equipment. Construction rechecks the entire proposal before adoption.
+
 During furnishing the designer sees the trial map and local grids showing the fitted
 equipment, clear cells and protected passages. It can keep a space intact, add more
 groups, paint ground or redraw the furnishings of a space. Oversized spaces
@@ -283,12 +304,6 @@ directly, or adapt them to the occupants and the setting. Repeated parallel runs
 a common surface also supply examples of spacing. Counts describe the sampled
 maps. Adjacent objects may merge into one run, and random placements can differ.
 Construction still checks required working access, entrances and routes.
-
-If the last area leaves a meaningful tradeoff unresolved, the designer can request
-a separate comparison before stocking. It sees the brief, surroundings and furnished
-map without the earlier design arguments. Construction checks alternatives on copies
-of the plan and returns the affected grids. The designer can keep the original, adopt
-a checked change or reopen architecture. Stock and encounters use the accepted plan.
 
 Before native generation the designer sees the assembled property. It can move whole
 fixture groups with their stock, add ground treatments and physical clues, or revisit

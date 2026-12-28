@@ -150,7 +150,8 @@ class Draft(Start):
     comparing: bool = False
     composition: development.SpatialChoice | None = None
     pending_areas: list[list[Name]] = Field(default_factory=list)
-    direction: development.Direction | None = None
+    direction: development.Direction | development.SiteBrief | None = None
+    studio: development.Studio | None = None
     study_sources: list[str] = Field(default_factory=list, max_length=6)
     functional_program: development.Program | None = None
     decision: development.DecisionState | None = None
@@ -1127,7 +1128,9 @@ class Generation:
     def store(self, draft):
         draft.version += 1
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        data = draft.model_dump(mode="json", exclude={"manual", "construction_plan"})
+        data = draft.model_dump(mode="json", exclude={"manual", "construction_plan", "studio"})
+        if draft.studio is not None:
+            data["studio"] = draft.studio.model_dump(mode="json", by_alias=True, exclude_defaults=True)
         if draft.construction_plan is not None:
             data["construction_plan"] = draft.construction_plan.model_dump(mode="json", by_alias=True)
         data["manual"] = [change.model_dump(mode="json", exclude_unset=True) for change in draft.manual]
@@ -1364,6 +1367,9 @@ class Generation:
                     draft.construction_scope = development.construction_scope(site, focus)
                 draft.stage = development.REVISE
             else:
+                # A changed brief invalidates candidates from the previous comparison.
+                if draft.studio is not None:
+                    draft.studio = development.Studio()
                 draft.stage = development.RESOLVE if not draft.functional_program else development.ARCHITECTURE
             draft.issues = []
             draft.review_findings = []
@@ -1929,6 +1935,14 @@ class Generation:
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,
                                     remaining=budget.remaining, crop=(z, extent),
                                 )[0]
+                            if stage == development.CRITIQUE:
+                                run.update("Rendering architectural studies")
+                                for number, trial, bounds, images in context.pop("_render_studies"):
+                                    context["_floor_images"].extend(images)
+                                    rendered = await asyncio.to_thread(self.render_floors, trial, bounds, budget=budget)
+                                    for image in rendered:
+                                        image.source = f"study {number} game rendering"
+                                    context["_floor_images"].extend(rendered)
                             if stage == development.SCENE or (
                                 stage == development.FURNISH and draft.functional_program
                                 and draft.functional_program.study
@@ -2044,6 +2058,17 @@ class Generation:
                             decision.failures = [*decision.failures[-5:], message]
                             budget.decision_activity(failure=message)
                             stop_retrying = decision.failures.count(message) >= 3 or draft.attempts >= 6
+                        if (stage == development.ARCHITECTURE and draft.studio and draft.studio.layouts
+                                and draft.construction_plan is None and draft.attempts >= 3):
+                            # Preserve a validated option when experimentation stops making progress.
+                            draft.studio.discarded.append(error.issue["message"])
+                            draft.stage = development.CRITIQUE
+                            draft.decision = None
+                            draft.attempts = 0
+                            draft.issues = []
+                            run.update("Reviewing the viable studies after unsuccessful alternatives")
+                            usage(budget)
+                            continue
                         if draft is checkpoint:
                             usage(budget)
                         if stop_retrying:
@@ -2064,6 +2089,7 @@ class Generation:
                             review_images = None
                             label = {
                                 development.ARCHITECTURE: "Accepted architecture",
+                                development.CRITIQUE: "Selected architecture",
                                 development.FURNISH: "Compared layouts" if draft.comparing else "Accepted furnishings",
                                 development.POPULATE: "Accepted stock and population",
                                 development.SCENE: "Accepted environmental details",
