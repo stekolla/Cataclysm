@@ -19,7 +19,8 @@ FURNISH = "construct_furnishings"
 POPULATE = "construct_population"
 REVIEW = "construction_review"
 REVISE = "construction_revision"
-STAGES = (RESOLVE, PROGRAM, ARCHITECTURE, FURNISH, POPULATE, REVIEW, "compile")
+PRESENT = "finish_construction"
+STAGES = (RESOLVE, PROGRAM, ARCHITECTURE, FURNISH, POPULATE, "compile", REVIEW)
 ACTIONS = {
     RESOLVE: "Resolving the location contract",
     INFER: "Identifying the location function",
@@ -65,8 +66,17 @@ class Program(Model):
     spaces: list[Purpose] = Field(min_length=1, max_length=36)
 
 
+class ArchitecturalSubmission(PlanGeometry):
+    program: Program | None = None
+
+
+class ArchitecturalRevision(Plan, ArchitecturalSubmission):
+    """An architectural submission with optional replacements for its dependencies."""
+
+
 class Furnishings(Model):
     arrangements: list[FurnishingArrangement] = Field(max_length=OMT_SIZE**2)
+    population: ConstructionPopulation | None = None
 
 
 class ReviewFinding(Model):
@@ -88,7 +98,7 @@ class RevisionRoute(Model):
 MODELS = {
     INFER: FunctionChoice,
     PROGRAM: Program,
-    ARCHITECTURE: PlanGeometry,
+    ARCHITECTURE: ArchitecturalSubmission,
     FURNISH: Furnishings,
     POPULATE: ConstructionPopulation,
     REVIEW: Review,
@@ -175,15 +185,28 @@ def construct(repo, draft, *, final=False):
     return site
 
 
+def floor_extents(site):
+    extents = {}
+    for floor in site.architecture.floors:
+        xs, ys = zip(*floor.occupied_tiles())
+        extents[floor.z] = (min(xs) * OMT_SIZE, min(ys) * OMT_SIZE,
+                            (max(xs) + 1) * OMT_SIZE - 1, (max(ys) + 1) * OMT_SIZE - 1)
+    return extents
+
+
 def context(repo, draft):
     site = construct(repo, draft) if draft.construction_plan else None
     focus = draft.turn.focus if draft.turn else draft.revision_focus
     issue = next((item for item in draft.issues if item["code"] not in {"budget", "cancelled", "interrupted"}), None)
+    review_correction = draft.review_findings and draft.stage in {ARCHITECTURE, FURNISH, POPULATE}
+    if review_correction and issue and issue["code"] == "construction_review":
+        issue = None
     data = {
         "construction_workflow": True, "brief": draft.brief, "references": draft.references,
         "content_id": draft.content_id, "difficulty": draft.difficulty,
         "site_constraints": draft.site_constraints, "issue": issue,
-        "revision": draft.revision, "revision_reason": draft.revision_route, "map_focus": focus, "revision_scope": draft.construction_scope,
+        "revision": draft.revision, "revision_reason": None if review_correction else draft.revision_route,
+        "map_focus": focus, "revision_scope": draft.construction_scope,
         "message": draft.turn.message if draft.turn else None,
     }
     if draft.location_function:
@@ -200,15 +223,13 @@ def context(repo, draft):
         data["current_plan"] = site.plan.model_dump(
             mode="json", by_alias=True, exclude_defaults=True, exclude_none=True,
         )
-        extents = {}
-        for floor in site.architecture.floors:
-            xs, ys = zip(*floor.occupied_tiles())
-            extents[floor.z] = (min(xs) * OMT_SIZE, min(ys) * OMT_SIZE,
-                                (max(xs) + 1) * OMT_SIZE - 1, (max(ys) + 1) * OMT_SIZE - 1)
-        data["floors_to_inspect"] = extents
+        data["floor_bounds"] = floor_extents(site)
         data["outstanding_requirements"] = site.design_summary["missing"][:24]
     if draft.review_findings:
-        data["review_findings"] = [finding.model_dump(mode="json") for finding in draft.review_findings]
+        data["review_findings"] = [
+            finding.model_dump(mode="json") for finding in draft.review_findings
+            if draft.stage not in {ARCHITECTURE, FURNISH, POPULATE} or draft.stage == finding.stage
+        ]
     return site.sketch if site else Sketch(repo), {
         name: value.model_dump(mode="json") if isinstance(value, Model) else value for name, value in data.items()
     }
@@ -238,7 +259,9 @@ def apply(repo, draft, proposal):
         return
 
     if isinstance(proposal, RevisionRoute):
-        if STAGES.index(proposal.stage) >= STAGES.index(stage) or draft.repairs >= 2:
+        if STAGES.index(proposal.stage) >= STAGES.index(stage):
+            raise SpatialError("design", "Revisit is for earlier stages. Submit the current stage to continue forward.")
+        if draft.repairs >= 2:
             raise SpatialError("construction_review", proposal.reason)
         draft.repairs += 1
         draft.revision_route = proposal.reason
@@ -261,30 +284,40 @@ def apply(repo, draft, proposal):
             else:
                 draft.stage = min((finding.stage for finding in corrections), key=STAGES.index)
                 return
-        draft.stage = "compile"
+        draft.stage = PRESENT
         return
 
+    program = draft.functional_program
     if stage == ARCHITECTURE:
         if ((proposal.location_function is not None and proposal.location_function != draft.location_function)
                 or (proposal.difficulty is not None and proposal.difficulty != draft.difficulty)):
             raise SpatialError("design", "Keep the requested location function and difficulty.")
-        # An architectural revision may explicitly change dependencies that no longer fit.
-        updates = {"location_function": draft.location_function, "difficulty": draft.difficulty}
+        submitted = proposal.model_dump(mode="json", by_alias=True, exclude_unset=True, exclude={"program"})
         if current:
             for field in ("arrangements", "population"):
                 if field not in proposal.model_fields_set:
-                    updates[field] = getattr(current, field)
-            plan = proposal.model_copy(update=updates)
-        else:
-            geometry = proposal.model_dump(mode="json", by_alias=True, exclude={"arrangements", "population"})
-            plan = Plan.model_validate({**geometry, **updates})
+                    submitted[field] = getattr(current, field)
+        plan = Plan.model_validate({
+            **submitted, "location_function": draft.location_function, "difficulty": draft.difficulty,
+        })
         spaces = [space for _, level in plan.levels() for space in level.spaces]
         check_activities(contract, {act for space in spaces for act in space.activities},
                          {act for space in spaces for act in space.supports})
+        if updated := getattr(proposal, "program", None):
+            names = {space.name for space in updated.spaces}
+            if len(names) != len(updated.spaces):
+                raise SpatialError("design", "Give each functional program space a distinct name.")
+            if unmatched := names - {space.name for space in spaces}:
+                raise SpatialError("design", "Updated functional intent must refer to constructed spaces: "
+                                   + ", ".join(sorted(unmatched)) + ".")
+            program = updated
         if not plan.access:
             raise SpatialError("access", "Declare at least one property entrance and its approach.")
     elif stage == FURNISH:
-        plan = current.model_copy(update={"arrangements": proposal.arrangements})
+        updates = {"arrangements": proposal.arrangements}
+        if proposal.population is not None:
+            updates["population"] = proposal.population
+        plan = current.model_copy(update=updates)
     else:
         plan = current.model_copy(update={"population": proposal})
 
@@ -294,11 +327,17 @@ def apply(repo, draft, proposal):
     deficits = physical_deficits(site)
     if stage == FURNISH and deficits:
         raise SpatialError("physical_requirements", "; ".join(deficits))
-    # Review only after dependent contracts are complete, even for a localized edit.
-    draft.stage = (FURNISH if deficits or stage == ARCHITECTURE and current is None
-                   else POPULATE if site.design_summary["missing"] or stage == FURNISH and not draft.revision
-                   else REVIEW)
+    # Native validation and review require complete downstream contracts.
+    review_stages = {finding.stage for finding in draft.review_findings if finding.severity != "limitation"}
+    needs_initial_population = (stage == FURNISH and not draft.revision and proposal.population is None
+                                and current.population == ConstructionPopulation())
+    draft.stage = (FURNISH if deficits or stage == ARCHITECTURE and (current is None or FURNISH in review_stages)
+                   else POPULATE if (site.design_summary["missing"] or needs_initial_population
+                                     or stage != POPULATE and POPULATE in review_stages)
+                   else "compile")
+    draft.functional_program = program
     draft.construction_plan = plan
+    draft.revision_route = None
 
 
 def spaces(plan):

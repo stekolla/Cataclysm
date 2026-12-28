@@ -66,10 +66,10 @@ class AssistantRequest(MapEdit):
     image: str | None = Field(default=None, max_length=4_000_000)
 
 
-def create_app(root=None):
+def create_app(root=None, *, render_port=None):
     repo = Repository(root)
     atlases = Tilesets(repo.root)
-    generation = Generation(repo)
+    generation = Generation(repo, render_port=render_port)
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -225,6 +225,11 @@ def create_app(root=None):
     @app.get("/api/generation/{ident}/floor")
     def generation_floor(ident: str, z: int, checkpoint: str | None = None):
         return generation.floor(ident, z, checkpoint)
+
+    @app.get("/api/generation/{ident}/native")
+    def generation_native(ident: str, revision: int):
+        return Response(generation.native_capture(ident, revision), media_type="application/json",
+                        headers={"Cache-Control": "no-store"})
 
     @app.post("/api/generation/{ident}/message")
     async def generation_message(ident: str, payload: DesignMessage):

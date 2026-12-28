@@ -1,7 +1,9 @@
-import type { Bounds, Point } from "./api";
+import type { Bounds, Floor as MapFloor, MapDocument, Point } from "./api";
 import { entityKinds, type Floor, type GeneratedMap, inBounds, key, OMT_SIZE } from "./generated";
 import type { Change, MapView } from "./generated-comparison";
-import { Renderer } from "./renderer";
+import { Renderer, renderPNG } from "./renderer";
+
+const reviewPixels = 1280;
 
 export const overlayOptions = {
     monsters: "Monsters & spawns (M / S)",
@@ -215,13 +217,51 @@ export function screenshotExtent(bounds: Bounds, crop?: Bounds): Bounds {
     return crop;
 }
 
-export type Screenshot = { floor?: number; crop?: Bounds; overlays?: string[]; view?: MapView };
+export type Screenshot = { floor?: number; crop?: Bounds; overlays?: string[]; view?: MapView; review?: boolean };
+
+function occupiedExtent(floor: Floor): Bounds {
+    if (!floor.tiles.size) throw new Error("The requested floor has no generated cells.");
+    const bounds: Bounds = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const { position: [x, y] } of floor.tiles.values()) {
+        bounds[0] = Math.min(bounds[0], x);
+        bounds[1] = Math.min(bounds[1], y);
+        bounds[2] = Math.max(bounds[2], x);
+        bounds[3] = Math.max(bounds[3], y);
+    }
+    return bounds;
+}
+
+export async function renderConstructionPNG(
+    { segments, docs }: MapFloor & { docs: MapDocument[] },
+    renderer: Renderer,
+    crop?: Bounds,
+): Promise<string> {
+    if (!segments.length) throw new Error("The requested floor has no constructed cells.");
+    const docsByKey = new Map(docs.map(doc => [doc.key, doc]));
+    const byOrigin = new Map(segments.map(segment => [key(segment.x, segment.y), docsByKey.get(segment.key)]));
+    const xs = segments.map(segment => segment.x);
+    const ys = segments.map(segment => segment.y);
+    const [left, top, right, bottom] = screenshotExtent([
+        Math.min(...xs),
+        Math.min(...ys),
+        Math.max(...xs) + OMT_SIZE - 1,
+        Math.max(...ys) + OMT_SIZE - 1,
+    ], crop);
+    await renderer.definitions.loadCells(docs.flatMap(doc => doc.cells.flat()));
+    return renderPNG(renderer, right - left + 1, bottom - top + 1, ({ x, y }) => {
+        const ax = x + left;
+        const ay = y + top;
+        const sx = Math.floor(ax / OMT_SIZE) * OMT_SIZE;
+        const sy = Math.floor(ay / OMT_SIZE) * OMT_SIZE;
+        return byOrigin.get(key(sx, sy))?.cells[ay - sy]?.[ax - sx];
+    }, reviewPixels);
+}
 
 export function renderGeneratedPNG(
     map: Pick<GeneratedMap, "bounds" | "floors">,
     z: number,
     renderer: Renderer,
-    { floor: requested = z, crop, overlays = [] }: Screenshot,
+    { floor: requested = z, crop, overlays = [], review = false }: Screenshot,
     changes?: ReadonlyMap<string, Change[]>,
 ): string {
     const floor = map.floors.get(requested);
@@ -231,11 +271,12 @@ export function renderGeneratedPNG(
         if (!Object.hasOwn(overlayOptions, name)) throw new Error(`Unknown overlay: ${name}`);
         active.add(name as Overlay);
     }
-    const extent = screenshotExtent(map.bounds, crop);
+    const extent = screenshotExtent(review ? occupiedExtent(floor) : map.bounds, crop);
     const [x, y, x1, y1] = extent;
     const w = (x1 - x + 1) * renderer.width;
     const h = (y1 - y + 1) * renderer.height;
-    const scale = Math.min(Math.max(1, Math.ceil(renderer.scale)), 4096 / w, 4096 / h);
+    const limit = review ? reviewPixels : 4096;
+    const scale = Math.min(Math.max(1, Math.ceil(renderer.scale)), limit / w, limit / h);
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.floor(w * scale));
     canvas.height = Math.max(1, Math.floor(h * scale));

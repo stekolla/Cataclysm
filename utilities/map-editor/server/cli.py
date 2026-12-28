@@ -9,12 +9,16 @@ import subprocess
 import sys
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[3]
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 HOST = "127.0.0.1"
+PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 RENDER_SCRIPT = """
 const { chromium } = require('@playwright/test');
 const [url, key, tileset] = process.argv.slice(1);
@@ -135,10 +139,86 @@ def _render(root, key, tileset, output):
     if not result.stdout.startswith(prefix):
         raise RuntimeError("The browser renderer did not return PNG data.")
     png = base64.b64decode(result.stdout[len(prefix) :], validate=True)
-    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+    if not png.startswith(PNG_HEADER):
         raise RuntimeError("The browser renderer returned invalid PNG data.")
     output.write_bytes(png)
     return {"output": str(output)}
+
+
+@dataclass
+class FloorImage:
+    z: int
+    bounds: tuple[int, int, int, int]
+    source: str
+    png: bytes
+
+
+def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), crop=None, remaining=None):
+    """Render construction floor previews or a native capture with the existing viewer and tileset."""
+    from .design import OMT_SIZE, SpatialError
+
+    if not (FRONTEND / "dist/generated.html").is_file():
+        raise SpatialError("rendering", "The map editor frontend is missing. Build it before resuming visual review.")
+    native = isinstance(source, Path)
+    kind = "generated" if native else "constructed"
+    ox, oy, oz = origin
+    browser = nullcontext(f"http://{HOST}:{port}/") if port is not None else _render_server(root)
+    env = dict(os.environ)
+    env.pop("OPENAI_API_KEY", None)
+    try:
+        with TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            if native:
+                path = source.resolve()
+            else:
+                path = output / "construction.json"
+                path.write_text(json.dumps(source), encoding="utf-8")
+            args = ["node", "render-generated.mjs", "--input", str(path)]
+            if native:
+                args += ["--review", "--overlays", "items,monsters,vehicles"]
+            else:
+                args += ["--constructed"]
+            if crop is None:
+                args += ["--all-floors", "--output", str(output)]
+                paths = {z: output / f"{kind}-z{z + oz}.png" for z in bounds}
+            else:
+                z, extent = crop
+                left, top, right, bottom = bounds[z]
+                x, y, x1, y1 = extent
+                if not (left <= x <= x1 <= right and top <= y <= y1 <= bottom):
+                    raise SpatialError("query", "The crop must be within the selected floor's bounds.")
+                captured = x + ox * OMT_SIZE, y + oy * OMT_SIZE, x1 + ox * OMT_SIZE, y1 + oy * OMT_SIZE
+                path = output / "crop.png"
+                args += ["--floor", str(z + oz), "--crop", ",".join(map(str, captured)), "--output", str(path)]
+                paths, bounds = {z: path}, {z: extent}
+            with browser as url:
+                time_left = min(45, remaining()) if remaining else 45
+                if time_left <= 0:
+                    raise TimeoutError
+                subprocess.run(
+                    [*args, "--port", str(urlsplit(url).port)], cwd=FRONTEND, env=env,
+                    capture_output=True, check=True, text=True, timeout=time_left,
+                )
+            images = []
+            for z, path in sorted(paths.items()):
+                png = path.read_bytes()
+                if not png.startswith(PNG_HEADER) or len(png) < 24:
+                    raise RuntimeError(f"The browser renderer returned invalid PNG data for floor {z}.")
+                images.append(FloorImage(z, bounds[z], "native generated" if native else kind, png))
+            return images
+    except FileNotFoundError as error:
+        detail = "Node.js is required for visual review." if error.filename == "node" else str(error)
+        raise SpatialError("rendering", detail) from error
+    except subprocess.CalledProcessError as error:
+        raise SpatialError("rendering", f"Browser rendering failed: {error.stderr.strip()[:1800]}") from error
+    except subprocess.TimeoutExpired as error:
+        if remaining and remaining() <= 0:
+            raise TimeoutError from error
+        raise SpatialError("rendering", "The browser renderer timed out.") from error
+    except (RuntimeError, OSError) as error:
+        if isinstance(error, TimeoutError):
+            raise
+        raise SpatialError("rendering", str(error)) from error
 
 
 def _apply(repo, key, doc, path, write):
@@ -231,7 +311,7 @@ def _run(args):
 
         from .app import create_app
 
-        uvicorn.run(create_app(args.root), host=HOST, port=args.port)
+        uvicorn.run(create_app(args.root, render_port=args.port), host=HOST, port=args.port)
         return None
 
     from .repository import Repository

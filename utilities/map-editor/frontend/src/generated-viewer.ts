@@ -21,6 +21,7 @@ import {
     drawGenerated,
     type Overlay,
     overlayOptions,
+    renderConstructionPNG,
     renderGeneratedPNG,
     type Screenshot,
 } from "./generated-render";
@@ -354,10 +355,11 @@ function refresh(resetFloor: boolean) {
     syncControls();
 }
 
-async function openFile(file: File, side: "a" | "b") {
+async function openFile(file: File | Promise<File>, side: "a" | "b") {
     const request = ++fileRequest[side];
     text("notice", "Reading export…");
     try {
+        file = await file;
         if (file.size > MAX_EXPORT_BYTES) throw new Error("Export exceeds 32 MiB.");
         const source = await file.text();
         if (request !== fileRequest[side]) return;
@@ -431,9 +433,18 @@ async function screenshot(options: Screenshot = { overlays: [...overlays] }) {
 declare global {
     interface Window {
         renderGeneratedPNG: typeof screenshot;
+        renderReviewPNG: typeof screenshot;
+        renderConstructionPNG: (floor: Parameters<typeof renderConstructionPNG>[0], crop?: Bounds) => Promise<string>;
     }
 }
 window.renderGeneratedPNG = screenshot;
+window.renderReviewPNG = options => screenshot({ ...options, review: true });
+window.renderConstructionPNG = async (floor, crop) => {
+    await tilesetsReady;
+    const warning = el("asset-warning").textContent;
+    if (warning) throw new Error(warning);
+    return renderConstructionPNG(floor, renderer, crop);
+};
 
 for (const [name, label] of Object.entries(overlayOptions)) {
     const node = create("label");
@@ -590,4 +601,18 @@ canvas.addEventListener("keydown", event => {
     inspect();
 });
 
-void loadTilesets();
+const tilesetsReady = loadTilesets();
+const draft = new URLSearchParams(location.search).get("draft");
+const revision = new URLSearchParams(location.search).get("revision");
+if (draft && /^[0-9a-f]{32}$/.test(draft) && revision && /^\d+$/.test(revision)) {
+    void openFile(
+        fetch(`/api/generation/${draft}/native?revision=${revision}`).then(async response => {
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail);
+            }
+            return new File([await response.blob()], "Native validation capture");
+        }),
+        "a",
+    );
+}

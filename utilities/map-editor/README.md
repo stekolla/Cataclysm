@@ -186,18 +186,23 @@ infer a matching function. Expand **Site constraints and references** to specify
 ground footprint, frontage, environmental notes, reference location IDs, or a content ID.
 
 After [configuring AI on the server](#configure-ai-on-the-server), selecting **Generate** sends
-the request and relevant game-data summaries to OpenAI. Revisions use the same provider. Do not
-include sensitive information. The designer develops the functional program, builds the geometry,
-arranges furnishings, sets stock and populations, reviews the built cells, and validates the
-native mapgen. It uses the same [construction plan](#explicit-construction) as manual authoring.
+the request and relevant game-data summaries to OpenAI. Visual review also sends rendered images
+of the generated location. Revisions use the same provider. Keep sensitive information out of the
+brief. The designer develops the functional program, builds the geometry, arranges furnishings,
+and sets stock and populations. It then
+validates the native mapgen and reviews an image of every occupied floor. Changes made during
+review go through native validation and visual review again. The designer uses the same
+[construction plan](#explicit-construction) as manual authoring.
 
 Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
 **Mapped spaces**, the room overlay, and the cell inspector to review activities, access,
 furniture, and placement markers. Choose a space or select an area before requesting a local
 change. With no selection, use **Map focus** to make the request about the whole site or the
-open floor. Use **Back to current map** to revise after looking at an older
-checkpoint. Construction changes go through the conversation. To edit the plan by hand, export
-it and use the [manual construction commands](#construct-and-revise-an-architectural-draft).
+open floor. A change to the automatic population allocation may require selecting the full
+affected overmap tile, even when the encounter itself fits inside a smaller selection.
+Use **Back to current map** to revise after looking at an older checkpoint. Construction changes
+go through the conversation. To edit the plan by hand, export it and use the
+[manual construction commands](#construct-and-revise-an-architectural-draft).
 
 **Stop** keeps accepted work. **Resume** continues at the incomplete stage. Development uses up
 to 100 model calls, 400,000 tokens, and ten minutes by default. If a run reaches its limit, resume
@@ -205,11 +210,16 @@ from the checkpoint with a fresh allowance. The activity panel identifies the li
 and shows the calls, tokens, and time used. The editor stores conversations and checkpoints
 under the checkout's ignored `out/location-drafts` directory and lists them under **Designs**.
 
-**Export validated bundle** downloads the construction plan, native development definitions,
-and validation evidence. Validation uses a temporary data snapshot and a current
+After native validation, **Inspect native map** opens the captured generation in the
+[generated-map viewer](#inspect-a-generated-map). **Export validated bundle** downloads the
+construction plan, native development definitions, capture, and validation evidence.
+Validation uses a temporary data snapshot and a current
 [Linux game inspector](../../docs/en/game-inspect.md#run-the-inspector). The editor uses the
-existing inspector and never starts a build. If validation is incomplete, you can export the
-editable plan by itself. A change to game data or compiler output requires revalidation before
+existing inspector and never starts a build. Visual review requires a built editor frontend,
+working tileset, and [Playwright Chromium](#cli-and-screenshots). If rendering fails, the
+draft reports the problem and keeps the accepted plan. **Resume** retries visual review after
+the dependency is fixed. You can export the editable plan while validation or review is incomplete.
+A change to game data or compiler output requires revalidation before
 exporting the native bundle. Use [production integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 to register a production location, including family membership and placement rules.
 

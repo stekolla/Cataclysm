@@ -96,6 +96,7 @@ export type LocationDraft = {
     protected_edits: number;
     target: boolean;
     construction?: boolean;
+    native_capture_revision?: number | null;
     location_function?: string | null;
     difficulty?: string | null;
     has_layout: boolean;
@@ -906,12 +907,12 @@ export class GenerationPanel {
             description = "Written to game data.";
         } else {
             label = draft?.construction
-                ? "Ready for review and export"
+                ? "Ready to inspect and export"
                 : this.editor.dirty()
                 ? "Edits need validation"
                 : "Ready to save";
             description = draft?.construction
-                ? "Native mapgen validation passed."
+                ? "Native validation is complete."
                 : "Nothing has been written to game data.";
         }
         el("generation-work").dataset.state = state ?? "running";
@@ -1000,6 +1001,7 @@ export class GenerationPanel {
         const available = !running && !saved && !this.busy && !this.editor.blocked();
         const mutable = available && !historical;
         const clarification = draft?.issues.some(issue => issue.code === "brief");
+        const requiresWiderScope = draft?.issues.some(issue => issue.code === "population_scope");
         const validating = draft && ["compile", "done"].includes(draft.stage);
         const fitting = draft?.stage === "fit_existing";
         const fixtureChoice = !!draft?.fixture_choices?.length;
@@ -1076,7 +1078,7 @@ export class GenerationPanel {
         );
         show(
             "generation-resume",
-            !!draft && !running && !saved && !historical && !clarification
+            !!draft && !running && !saved && !historical && !clarification && !requiresWiderScope
                 && (fixtureChoice || (!!draft.construction && draft.status === "ready")
                     || draft.stage !== "fit_attention"
                         && (dirty || draft.status === "paused"
@@ -1093,12 +1095,18 @@ export class GenerationPanel {
                 draft.status === "ready" ? "Export validated bundle" : "Export construction plan",
             );
         }
+        const nativeLink = el<HTMLAnchorElement>("generation-native");
+        const captureRevision = draft?.native_capture_revision;
+        show("generation-native", !!draft && captureRevision != null && !historical && !running);
+        if (draft && captureRevision != null) {
+            nativeLink.href = `/generated.html?draft=${draft.id}&revision=${captureRevision}`;
+        }
         show("generation-discard", !!draft && !running && !saved);
         show("generation-unlock", !historical && !saved && (draft?.protected_edits ?? 0) > 0);
         enabled("generation-send", available && provider === true && composer.value.trim().length >= 3);
         enabled(
             "generation-resume",
-            mutable && (!fixtureChoice || !dirty) && (provider === true || !!validating)
+            mutable && (!fixtureChoice || !dirty) && (provider === true || (!!validating && !draft?.construction))
                 && !draft?.spaces?.some(space => space.choices?.length),
         );
         text(

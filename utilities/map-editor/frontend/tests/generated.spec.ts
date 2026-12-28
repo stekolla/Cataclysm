@@ -24,11 +24,16 @@ const raw = {
     items: [{ position: [-24, 12, 0], id: "object" }],
 };
 
-async function serve(page: Page) {
+const nativeDraft = "00000000000000000000000000000000";
+
+async function serve(page: Page, url = "/generated.html") {
     const requests: { method: string; url: string }[] = [];
     page.on("request", request => requests.push({ method: request.method(), url: request.url() }));
     await page.route("**/api/**", route => {
-        const path = new URL(route.request().url()).pathname;
+        const { pathname: path, searchParams } = new URL(route.request().url());
+        if (path === `/api/generation/${nativeDraft}/native` && searchParams.get("revision") === "4") {
+            return route.fulfill({ json: raw });
+        }
         if (path === "/api/tilesets") return route.fulfill({ json: [{ id: "set", name: "Fixture atlas" }] });
         if (path === "/api/tileset") {
             return route.fulfill({
@@ -44,7 +49,7 @@ async function serve(page: Page) {
         if (path === "/api/atlas") return route.fulfill({ body: atlas, contentType: "image/svg+xml" });
         return route.fulfill({ json: [] });
     });
-    await page.goto("/generated.html");
+    await page.goto(url);
     return requests;
 }
 
@@ -110,6 +115,39 @@ test("changes floors, inspects sparse cells by keyboard, and retains the last va
     await upload(page, { ...raw, format_version: 2 });
     await expect(page.locator("#notice")).toContainText("only version 1 is supported");
     await expect(floors).toHaveValue("-1");
+});
+
+test("opens a validated draft capture and renders offset floors and stitched construction previews", async ({ page }) => {
+    await serve(page, `/generated.html?draft=${nativeDraft}&revision=4`);
+    await expect(page.locator("#notice")).toContainText("Native validation capture as Map A · 2 floors");
+    await expect(page.getByRole("button", { name: "Download floor PNG" })).toBeEnabled();
+    expect((await pixels(page, { floor: -1, review: true })).size).toEqual([16, 16]);
+
+    const size = await page.evaluate(async () => {
+        const terrain = { terrain: "t_floor", furniture: null, symbol: "", warnings: [], placements: [] };
+        const tiles = Array.from({ length: 24 }, () => Array.from({ length: 24 }, () => terrain));
+        const docs = ["west", "east"].map(key => ({
+            key,
+            cells: tiles,
+            id: key,
+            ids: [key],
+            kind: "draft",
+            file: "",
+            index: 0,
+            revision: "0",
+            warnings: [],
+            placements: [],
+            metadata: {},
+            width: 24,
+            height: 24,
+        }));
+        const segments = [{ key: "west", x: 24, y: 0, label: "West" }, { key: "east", x: 48, y: 0, label: "East" }];
+        const image = new Image();
+        image.src = await window.renderConstructionPNG({ segments, docs, warnings: [] });
+        await image.decode();
+        return [image.width, image.height];
+    });
+    expect(size).toEqual([48 * 16, 24 * 16]);
 });
 
 test("compares sparse exports, shares floor and selection across views, and captures difference PNGs", async ({ page }) => {

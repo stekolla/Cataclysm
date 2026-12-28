@@ -395,11 +395,21 @@ export async function renderMapPNG(key: string, tileset?: string): Promise<strin
     return renderPNG(renderer, width, height, ({ x, y }) => cells[y]?.[x]);
 }
 
-export function renderPNG(renderer: Renderer, width: number, height: number, read: CellReader): string {
+export function renderPNG(
+    renderer: Renderer,
+    width: number,
+    height: number,
+    read: CellReader,
+    maxPixels = Infinity,
+): string {
     const canvas = document.createElement("canvas");
-    const scale = Math.max(1, Math.ceil(renderer.scale));
-    canvas.width = width * renderer.width * scale;
-    canvas.height = height * renderer.height * scale;
+    const scale = Math.min(
+        Math.max(1, Math.ceil(renderer.scale)),
+        maxPixels / (width * renderer.width),
+        maxPixels / (height * renderer.height),
+    );
+    canvas.width = Math.max(1, Math.floor(width * renderer.width * scale));
+    canvas.height = Math.max(1, Math.floor(height * renderer.height * scale));
     const ctx = canvas.getContext("2d")!;
     ctx.imageSmoothingEnabled = false;
     ctx.scale(scale, scale);

@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-import { stat, writeFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -14,6 +14,8 @@ const help = `Usage: node render-generated.mjs --input EXPORT.json --output MAP.
   --crop X,Y,X,Y   Crop to inclusive map-square bounds (in Map A coordinates when aligned)
   --overlays LIST  Comma-separated overlay names, e.g. segments,doors,walkability
   --tileset ID     Select an alternate game tileset
+  --constructed    Input is a JSON object of construction floor previews keyed by z level
+  --review         Frame each generated floor to its occupied cells and require a working tileset
   --port PORT      Running map editor port (default: 8765)
   --help           Show this message`;
 
@@ -38,6 +40,8 @@ async function main() {
             crop: { type: "string" },
             overlays: { type: "string" },
             tileset: { type: "string" },
+            constructed: { type: "boolean" },
+            review: { type: "boolean" },
             port: { type: "string", default: "8765" },
             help: { type: "boolean" },
         },
@@ -54,6 +58,9 @@ async function main() {
     }
     if (!args.compare && (view !== "a" || args.alignment === "relative")) {
         throw new Error("A comparison view or relative alignment requires --compare.");
+    }
+    if (args.constructed && (args.compare || args.overlays)) {
+        throw new Error("Constructed previews support terrain and furniture rendering.");
     }
     if (args["all-floors"] && args.floor !== undefined) throw new Error("Choose --floor or --all-floors, not both.");
     if (args["all-floors"]) {
@@ -77,6 +84,47 @@ async function main() {
         const page = await browser.newPage();
         const response = await page.goto(`http://127.0.0.1:${port}/generated.html`);
         if (!response?.ok()) throw new Error("Could not open the generated viewer; start ./map-editor first.");
+        if (
+            (args.constructed || args.review)
+            && !await page.evaluate(() => typeof window.renderReviewPNG === "function")
+        ) {
+            throw new Error(
+                "The built map editor does not support floor review. Rebuild the frontend before retrying.",
+            );
+        }
+        async function writePNG(data, floor) {
+            const prefix = "data:image/png;base64,";
+            if (!data.startsWith(prefix)) throw new Error("Browser did not return PNG data.");
+            const source = args.constructed ? "constructed" : "generated";
+            const output = args["all-floors"]
+                ? join(args.output, `${source}-${args.compare ? `${view}-` : ""}z${floor}.png`)
+                : args.output;
+            await writeFile(output, Buffer.from(data.slice(prefix.length), "base64"), { flag: "wx" });
+            console.log(output);
+        }
+        if (args.constructed) {
+            await page.waitForFunction(() => typeof window.renderConstructionPNG === "function");
+            if (args.tileset !== undefined) {
+                await page.locator("#tileset").selectOption(args.tileset, { timeout: 5000 });
+                await page.waitForFunction(() =>
+                    !document.querySelector("#asset-warning").textContent.startsWith("Loading tileset")
+                );
+            }
+            const floors = JSON.parse(await readFile(args.input, "utf8"));
+            const levels = Object.keys(floors).map(Number).sort((a, b) => b - a);
+            if (!levels.length) throw new Error("No construction floors to render.");
+            for (const floor of args["all-floors"] ? levels : [selected ?? (levels.includes(0) ? 0 : levels[0])]) {
+                if (!Object.hasOwn(floors, floor)) throw new Error(`No construction floor at z ${floor}.`);
+                await writePNG(
+                    await page.evaluate(([data, bounds]) => window.renderConstructionPNG(data, bounds), [
+                        floors[floor],
+                        crop,
+                    ]),
+                    floor,
+                );
+            }
+            return;
+        }
         await page.locator("#export-file").setInputFiles(args.input);
         await page.waitForFunction(() => {
             const status = document.querySelector("#notice").textContent;
@@ -107,6 +155,7 @@ async function main() {
             await ready();
         }
         const warning = await page.locator("#asset-warning").textContent();
+        if (args.review && warning) throw new Error(warning);
         if (warning) console.error(`map-editor: ${warning}`);
         const levels = args["all-floors"]
             ? await page.locator("#floor option").evaluateAll(options => options.map(option => Number(option.value)))
@@ -117,19 +166,11 @@ async function main() {
                 }),
             ];
         for (const floor of levels) {
-            const data = await page.evaluate(options => window.renderGeneratedPNG(options), {
-                floor,
-                crop,
-                overlays,
-                view,
-            });
-            const prefix = "data:image/png;base64,";
-            if (!data.startsWith(prefix)) throw new Error("Browser did not return PNG data.");
-            const output = args["all-floors"]
-                ? join(args.output, `generated-${args.compare ? `${view}-` : ""}z${floor}.png`)
-                : args.output;
-            await writeFile(output, Buffer.from(data.slice(prefix.length), "base64"), { flag: "wx" });
-            console.log(output);
+            const data = await page.evaluate(({ review, ...options }) => {
+                const render = review ? window.renderReviewPNG : window.renderGeneratedPNG;
+                return render(options);
+            }, { floor, crop, overlays, view, review: args.review });
+            await writePNG(data, floor);
         }
     } finally {
         await browser.close();

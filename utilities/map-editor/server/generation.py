@@ -17,6 +17,7 @@ from pydantic import Field
 
 from . import development, planner, shells
 from .ai import designer
+from .cli import render_floor_images
 from .construction import ConstructionScope, Plan
 from .design import (
     Architecture, Composition, Concept, Damage, Entity, Finding, Furnishing, Model, Name, Population,
@@ -139,6 +140,8 @@ class Draft(Start):
     semantic: bool = False
     construction_workflow: bool = False
     construction_plan: Plan | None = None
+    construction_revision: int = 0
+    native_capture_revision: int | None = None
     functional_program: development.Program | None = None
     construction_scope: ConstructionScope | None = None
     review_findings: list[development.ReviewFinding] = Field(default_factory=list)
@@ -233,6 +236,7 @@ class Draft(Start):
         result = {
             "id": self.id, "content_id": content_id,
             "construction": self.construction_workflow,
+            "native_capture_revision": self.native_capture_revision,
             "location_function": self.location_function, "difficulty": self.difficulty,
             "title": (self.construction_plan.title if self.construction_plan else
                       self.functional_program.title if self.functional_program else
@@ -248,7 +252,7 @@ class Draft(Start):
             "shell_source": self.shell_source,
             "scope": self.target.model_dump() if self.target else None,
             "completed": list(stages[:stages.index(active_stage)]) if active_stage in stages else
-            (list(stages) if self.status in {"ready", "saved"} else []),
+            (list(stages) if self.status in {"ready", "saved"} or self.stage == development.PRESENT else []),
         }
         if conversation:
             result["timeline"] = [item.model_dump(mode="json") for item in self.timeline]
@@ -1060,13 +1064,14 @@ def resolve_source(repo, content_id, target, references, *, whole_floor=False):
 
 
 class Generation:
-    def __init__(self, repo, *, provider=designer.provider, decide=designer.decide, validate=None):
+    def __init__(self, repo, *, provider=designer.provider, decide=designer.decide, validate=None, render_port=None):
         self.repo = repo
         self.directory = repo.root / "out/location-drafts"
         self.views = Views(self.directory / "views")
         self.provider = provider
         self.decide = decide
         self.validate = validate
+        self.render_port = render_port
         self.runs = {}
 
     def path(self, ident):
@@ -1183,6 +1188,8 @@ class Generation:
 
     def resume(self, ident, request):
         draft = self.check(ident, request.version)
+        if scope_issue := next((issue for issue in draft.issues if issue["code"] == "population_scope"), None):
+            raise SpatialError("population_scope", scope_issue["message"])
         if draft.construction_workflow and any(issue["code"] == "budget" for issue in draft.issues):
             self.reset_budget(draft)
         if draft.stage == "fit_existing" and draft.room_choices:
@@ -1201,7 +1208,8 @@ class Generation:
             draft.timeline.append(entry("user", f"Try compact furnishings for {', '.join(rooms)}."))
         elif draft.stage == "fit_attention":
             raise SpatialError("arrangement", "Reassign or revise the rooms that did not fit, or approve a compact alternative if offered.")
-        if draft.status == "ready":
+        revalidating = draft.status == "ready"
+        if revalidating:
             draft.stage = "compile"
             draft.validated_data = None
             draft.evidence = []
@@ -1214,7 +1222,8 @@ class Generation:
             draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds,
                                    draft.unreported_tokens)
         draft.attempts = 0
-        draft.repairs = 0
+        if not draft.construction_workflow or revalidating:
+            draft.repairs = 0
         return self.launch(draft)
 
     def pin_room(self, ident, request):
@@ -1324,8 +1333,7 @@ class Generation:
                 draft.stage = development.REVISE
             else:
                 draft.stage = development.RESOLVE if not draft.functional_program else development.ARCHITECTURE
-            draft.validated_data = draft.validated_output = None
-            draft.issues = draft.evidence = []
+            draft.issues = []
             draft.review_findings = []
             draft.revision_route = None
             draft.repairs = draft.attempts = 0
@@ -1461,6 +1469,8 @@ class Generation:
         draft = self.check(ident, version)
         self.views.discard(draft)
         self.path(ident).unlink()
+        if capture := self.capture_path(draft):
+            capture.unlink(missing_ok=True)
         return {"discarded": True}
 
     def view(self, draft, checkpoint):
@@ -1576,10 +1586,52 @@ class Generation:
                         raise ConflictError("The compiler no longer produces the validated files. Revalidate before exporting.")
                 for path, (_, data) in outputs.items():
                     bundle.writestr(path.name, data)
+                if capture := self.capture_path(draft):
+                    bundle.write(capture, "native-capture.json")
                 bundle.writestr("validation.txt", "\n".join([
                     "Evaluation bundle. Production placement requires separate integration.", *draft.evidence, "",
                 ]))
         return draft.content_id, buffer.getvalue()
+
+    def capture_path(self, draft):
+        revision = draft.native_capture_revision
+        if draft.construction_plan is not None and revision == draft.construction_revision:
+            return self.directory / "native" / f"{draft.id}-{revision}.json"
+        return None
+
+    def native_capture(self, ident, revision):
+        draft = self.load(ident)
+        capture = self.capture_path(draft)
+        if capture is None or revision != draft.native_capture_revision:
+            raise ValueError("This construction revision has no current native capture.")
+        try:
+            return capture.read_bytes()
+        except FileNotFoundError as error:
+            raise ValueError("The native capture is missing. Revalidate the construction to regenerate it.") from error
+
+    def store_capture(self, draft, result):
+        if result is None:
+            raise SpatialError("native_content", "Native validation returned no generated map capture.")
+        revision = draft.construction_revision
+        path = self.directory / "native" / f"{draft.id}-{revision}.json"
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        staged = _stage(path, json.dumps(result, ensure_ascii=False).encode())
+        try:
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
+        draft.native_capture_revision = revision
+
+    def render_floors(self, draft, bounds, *, budget, capture=None, origin=(0, 0, 0), crop=None):
+        if capture is None:
+            with self.repo.lock:
+                site = development.construct(self.repo, draft)
+                levels = bounds if crop is None else (crop[0],)
+                source = {z: development.floor_preview(site, draft, z) for z in levels}
+        else:
+            source = capture
+        return render_floor_images(self.repo.root, source, bounds, port=self.render_port, origin=origin,
+                                   crop=crop, remaining=budget.remaining)
 
     def validate_construction(self, draft, cancelled, budget, run):
         with self.repo.lock:
@@ -1588,16 +1640,16 @@ class Generation:
             outputs = site.compile(draft.content_id)
         run.update("Checking the isolated evaluation location", done="Compiled the construction plan.")
         if self.validate:
-            validated, evidence = self.validate(self.repo, draft, outputs, cancelled)
+            validated, evidence, capture = self.validate(self.repo, draft, outputs, cancelled)
             if validated != data_hash:
                 raise ConflictError("Game data changed after compilation. Revalidate the draft.")
         else:
-            evidence, _ = site.validate_native(
+            evidence, capture = site.validate_native(
                 draft.content_id, outputs, cancelled=cancelled, remaining=budget.remaining, progress=run.update,
             )
         if fingerprint(self.repo.root) != data_hash:
             raise ConflictError("Game data changed after compilation. Revalidate the draft.")
-        return outputs, data_hash, evidence
+        return outputs, data_hash, evidence, capture
 
     def save(self, ident, request):
         draft = self.check(ident, request.version)
@@ -1668,6 +1720,7 @@ class Generation:
                 model_client = None
                 rejected = None
                 rejected_layout = None
+                review_images = None
                 while True:
                     budget.stage = draft.stage
                     if cancelled():
@@ -1713,7 +1766,7 @@ class Generation:
                             run.update("Compiling a candidate without writing game data", stage="compile")
                             stopped = lambda: cancelled() or budget.remaining() <= 0
                             if draft.construction_workflow:
-                                outputs, data_hash, evidence = await asyncio.to_thread(
+                                outputs, data_hash, evidence, capture = await asyncio.to_thread(
                                     self.validate_construction, draft, stopped, budget, run,
                                 )
                             else:
@@ -1749,6 +1802,20 @@ class Generation:
                             raise InterruptedError("Generation cancelled.")
                         if budget.remaining() <= 0:
                             raise TimeoutError
+                        if draft.construction_workflow:
+                            await asyncio.to_thread(self.store_capture, draft, capture)
+                            draft.validated_data, draft.evidence = data_hash, evidence
+                            draft.validated_output = output_fingerprint(self.repo.root, outputs)
+                            draft.stage = development.REVIEW
+                            review_images = None
+                            draft.issues = []
+                            usage(budget)
+                            continue
+                    if draft.stage in {"compile", development.PRESENT}:
+                        capture = self.capture_path(draft)
+                        if draft.construction_workflow and not (capture and capture.is_file()):
+                            draft.stage = "compile"
+                            continue
                         has_view = any(event.view for event in draft.timeline)
                         if draft is not checkpoint or not has_view:
                             view = await asyncio.to_thread(self.snapshot, draft, "Show validated changes")
@@ -1764,8 +1831,9 @@ class Generation:
                             draft.construction_scope = None
                             draft.revision = None
                             draft.revision_route = None
-                        draft.validated_data, draft.evidence = data_hash, evidence
-                        draft.validated_output = output_fingerprint(self.repo.root, outputs)
+                        else:
+                            draft.validated_data, draft.evidence = data_hash, evidence
+                            draft.validated_output = output_fingerprint(self.repo.root, outputs)
                         draft.issues = []
                         if draft is not checkpoint:
                             names = sorted({room.name for room in draft.rooms if
@@ -1777,15 +1845,19 @@ class Generation:
                                 label = "Assigned and furnished" if set(names) <= added else "Updated workspaces in"
                                 draft.timeline.append(entry("activity", f"{label}: {', '.join(names)}.", view=view))
                                 view = None
-                        result = ("The location passed native validation and is ready for review and export."
+                        result = ("Native validation and visual review are complete. The location is ready to export."
                                   if draft.construction_workflow else
                                   "The draft passed validation. Nothing has been saved to the game.")
-                        details = [*evidence, *(finding.issue for finding in draft.review_findings)]
+                        details = [*draft.evidence, *(finding.issue for finding in draft.review_findings)]
                         draft.timeline.append(entry("result", result, view=view, details=details))
                         run.update("Validation passed", done="Validated the candidate without saving to game data.")
                         checkpoint = draft
                         break
                     stage = draft.stage
+                    capture = self.capture_path(draft)
+                    if stage == development.REVIEW and not (capture and capture.is_file()):
+                        draft.stage = "compile"
+                        continue
                     run.update(development.ACTIONS.get(stage, "Reading the construction draft") if draft.construction_workflow else
                                "Checking where authored room templates fit" if stage == "redevelop" else
                                "Surveying existing floor plates and doors" if draft.target and not (
@@ -1802,6 +1874,28 @@ class Generation:
                                 context["construction_workflow"] = True
                         elif draft.construction_workflow:
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
+                            if stage in {development.REVIEW, "conversation"} and draft.construction_plan:
+                                bounds = context["floor_bounds"]
+                                native = None
+                                if capture and capture.is_file():
+                                    native = json.loads(await asyncio.to_thread(capture.read_bytes))
+                                    context["_native_capture"] = native
+                                origin = tuple(native["generation"]["origin"]) if native else (0, 0, 0)
+                                render = lambda crop=None: self.render_floors(
+                                    draft, bounds, budget=budget, capture=capture if native else None,
+                                    origin=origin, crop=crop,
+                                )
+                                context["_render_floors"] = render
+                                if stage == development.REVIEW:
+                                    if review_images is None:
+                                        run.update("Rendering every generated floor for visual review")
+                                        review_images = await asyncio.to_thread(render)
+                                        if {image.z: image.bounds for image in review_images} != bounds:
+                                            raise SpatialError("rendering", "The renderer did not return every complete floor.")
+                                        if cancelled():
+                                            raise InterruptedError("Generation cancelled.")
+                                        run.update("Preparing the visual review", done="Rendered all occupied floors.")
+                                    context["_floor_images"] = review_images
                         else:
                             sketch, context = await asyncio.to_thread(prompt_context, self.repo, draft,
                                                                        lambda: cancelled() or budget.remaining() <= 0)
@@ -1823,7 +1917,8 @@ class Generation:
                             else:
                                 context["describe_area_reads"] = "rejected_layout"
                         model = (Reply if stage == "conversation" else Scope if stage == "revision"
-                                 else Plan if stage == development.ARCHITECTURE and draft.construction_plan
+                                 else development.ArchitecturalRevision
+                                 if stage == development.ARCHITECTURE and draft.construction_plan
                                  else development.MODELS[stage] if draft.construction_workflow
                                  else SEMANTIC_MODELS.get(stage) or MODELS[stage])
                         run.update("Waiting for the designer")
@@ -1845,7 +1940,8 @@ class Generation:
                                                     lambda: cancelled() or budget.remaining() <= 0)
                     except SpatialError as error:
                         code = error.issue["code"]
-                        if code in {"budget", "provider", "brief", "tradeoff", "review", "construction_review"} or (
+                        if code in {"budget", "provider", "brief", "tradeoff", "review", "construction_review",
+                                    "rendering", "population_scope"} or (
                             stage == "program" and code in planner.LAYOUT_BLOCKERS | planner.INCOMPLETE_FIT
                         ):
                             raise
@@ -1866,7 +1962,14 @@ class Generation:
                     if cancelled():
                         raise InterruptedError("Generation cancelled.")
                     if candidate.construction_workflow:
+                        previous_capture = None
                         if candidate.construction_plan != draft.construction_plan:
+                            previous_capture = self.capture_path(draft)
+                            candidate.construction_revision += 1
+                            candidate.native_capture_revision = None
+                            candidate.validated_data = candidate.validated_output = None
+                            candidate.evidence = []
+                            review_images = None
                             label = {
                                 development.ARCHITECTURE: "Accepted architecture",
                                 development.FURNISH: "Accepted furnishings",
@@ -1886,6 +1989,8 @@ class Generation:
                         draft.attempts = 0
                         draft.issues = []
                         usage(budget)
+                        if previous_capture:
+                            previous_capture.unlink(missing_ok=True)
                         continue
                     if stage == "program" and candidate.stage == "fit_attention":
                         draft = checkpoint = candidate

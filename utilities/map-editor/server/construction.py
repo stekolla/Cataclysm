@@ -239,6 +239,14 @@ def placement_key(record):
     return source, origin, kind, json.dumps(data, sort_keys=True)
 
 
+def authored_placement_key(record):
+    label, source, (origin, kind, data) = record
+    # The compiler derives this offset from earlier encounters on the same tile.
+    return placement_key((label, source, (origin, kind, {
+        name: value for name, value in data.items() if name != "reserved_population"
+    })))
+
+
 class Construction:
     def __init__(self, repo, plan: Plan, *, revision: tuple["Construction", ConstructionScope] | None = None,
                  final=False):
@@ -844,19 +852,40 @@ class Construction:
 
         before, after = baseline.placement_records(), self.placement_records()
         for current, other in ((before, after), (after, before)):
-            for label, _, operation in removed(current, other, placement_key):
+            for label, _, operation in removed(current, other, authored_placement_key):
                 check(label, placement_cells(operation))
 
         def outside_operations(records):
             return [record for record in records if denied_position(placement_cells(record[2])) is not None]
 
         for old, new in zip(outside_operations(before), outside_operations(after), strict=True):
-            if placement_key(old) != placement_key(new):
+            if authored_placement_key(old) != authored_placement_key(new):
                 check(f"order of {old[0]}", placement_cells(old[2]))
 
         for point, tile in baseline.sketch.cells.items():
             if tile != self.sketch.cells[point]:
                 check("terrain or furniture change", (point,))
+
+        for current, other in ((baseline, self), (self, baseline)):
+            before = [("automatic additional population", None, operation)
+                      for operation in current.additional_population]
+            after = [("automatic additional population", None, operation)
+                     for operation in other.additional_population]
+            for label, _, operation in removed(before, after, placement_key):
+                cells = placement_cells(operation)
+                if protected := cells & guard.protected:
+                    scope.reject(label, "affects a protected cell", min(protected))
+                if (point := denied_position(cells)) is None:
+                    continue
+                (x, y, z), _, _ = operation
+                omt = (x // SIZE, y // SIZE)
+                raise SpatialError(
+                    "population_scope",
+                    f"This change alters the automatic population allocation for overmap tile {omt} on floor {z}. "
+                    "The selection does not cover that allocation. Select the entire affected tile, "
+                    "floor, or location and resubmit the revision.",
+                    position=point, omt=(*omt, z), bounds=(x, y, x + SIZE - 1, y + SIZE - 1),
+                )
 
     def check_declaration_changes(self, other, scope, check):
         def differences(old, new):
@@ -935,8 +964,6 @@ class Construction:
             result.append((label, spec.model_dump_json(), operation))
         for operation in self.furnishings.native_objects():
             result.append((f"native fixture {operation[1]!r}", None, operation))
-        for operation in self.additional_population:
-            result.append(("automatic additional population", None, operation))
         return result
 
     def summary(self):

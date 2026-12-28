@@ -1,17 +1,22 @@
 """Bounded Responses API design stages with read-only tools and typed submissions."""
 
 import asyncio
+import base64
 import logging
 import os
 from collections import Counter
 from contextlib import asynccontextmanager
+from math import ceil
+from struct import unpack_from
 from typing import Literal
 
 from pydantic import Field, ValidationError
 
 from .. import development, planner
+from ..cli import FloorImage
 from ..construction import Construction, Plan
 from ..design import Model, Name, Sketch, SpatialError, Tile
+from ..generation_content import native_tiles
 from ..repository import mapgen_reuse
 from ..locations import location, locations
 from .assistant import DEFAULT_MODEL, _api_error, _encode
@@ -216,6 +221,11 @@ class ReferenceArea(Area):
     id: Name
 
 
+class ImageCrop(Model):
+    z: int
+    bounds: tuple[int, int, int, int]
+
+
 class LocationQuery(Model):
     query: str = Field(min_length=2, max_length=80)
 
@@ -249,6 +259,39 @@ def explain_area(sketch, area):
     return {"origin": [x1, y1, area.z], "step": area.step, "entryway": entryway,
             "legend_columns": ["terrain", "furniture", "walkable", "protected", "reserved", "reachable_from_entry"],
             "legend": legend, "rows": rows}
+
+
+def native_area(capture, query):
+    x1, y1, x2, y2 = query.bounds
+    if not (0 <= x2 - x1 < 8 and 0 <= y2 - y1 < 8):
+        raise SpatialError("query", "Use ordered native inspection bounds of at most 8 by 8 cells.")
+    selected = {tuple(tile["position"]): p for p, tile in native_tiles(capture).items()
+                if p[2] == query.z and x1 <= p[0] <= x2 and y1 <= p[1] <= y2}
+    tiles = [{**tile, "position": selected[tuple(tile["position"])]}
+             for floor in capture["floors"] for tile in floor["tiles"] if tuple(tile["position"]) in selected]
+    entities = {}
+    for kind in ("items", "monsters", "deferred_spawns", "vehicles", "npcs", "fields", "traps"):
+        if records := [{**item, "position": selected[tuple(item["position"])]}
+                       for item in capture.get(kind, []) if tuple(item["position"]) in selected]:
+            entities[kind] = records
+    return {"tiles": tiles, **entities}
+
+
+def image_input(image):
+    label = f"{image.source.capitalize()} content, floor {image.z}, inclusive x/y bounds {image.bounds} (north up)."
+    if image.source == "native generated":
+        label += " I marks items, M marks monsters, S marks deferred spawns, and V marks vehicles."
+    return [
+        {"type": "input_text", "text": label},
+        {"type": "input_image", "detail": "high",
+         "image_url": "data:image/png;base64," + base64.b64encode(image.png).decode("ascii")},
+    ]
+
+
+def image_tokens(image):
+    width, height = unpack_from(">II", image.png, 16)
+    # Reserve for image patches with room for model-specific overhead. Reconcile with reported usage.
+    return 256 + 3 * ceil(width / 32) * ceil(height / 32)
 
 
 def search_assets(repo, query):
@@ -513,7 +556,23 @@ def construction_tools(repo, stage, context, selected):
         eligible.update(("find_classified_assets", "inspect_asset"))
     if context.get("current_plan"):
         eligible.add("review_construction")
-    return {name: definition for name, definition in discovery.items() if name in eligible}
+    tools = {name: definition for name, definition in discovery.items() if name in eligible}
+    if render := context.get("_render_floors"):
+        def inspect_image(query):
+            x, y, x1, y1 = query.bounds
+            if query.z not in context["floor_bounds"] or not (0 <= x1 - x < 24 and 0 <= y1 - y < 24):
+                raise SpatialError("query", "Select an occupied floor and a crop of at most 24 by 24 cells.")
+            return render((query.z, query.bounds))[0]
+
+        tools["inspect_floor_image"] = (
+            ImageCrop, "Render a detailed image of a small area using location-relative coordinates.", inspect_image,
+        )
+    if capture := context.get("_native_capture"):
+        tools["inspect_native_area"] = (
+            ImageCrop, "Read actual generated tiles and entities in up to 8 by 8 location-relative cells.",
+            lambda query: native_area(capture, query),
+        )
+    return tools
 
 
 CONSTRUCTION_GUIDANCE = (
@@ -525,7 +584,9 @@ CONSTRUCTION_GUIDANCE = (
     "When revising, preserve unrelated work "
     "and respect the supplied selection. Site notes and the user's revision describe additional constraints. "
     "Resolve independent asset lookups together in one response. Keep discovery focused and submit once you have "
-    "the IDs and information you need. Submit a design or revision request on its own. "
+    "the IDs and information you need. Submit a design or revision request on its own. Use earlier stages only "
+    "for corrections supported by their schemas. When a suggestion needs unavailable capabilities, complete the "
+    "achievable corrections and leave the unsupported part for review as a limitation. "
     "Submit typed decisions only. Never write native mapgen or executable code."
 )
 CONSTRUCTION_STAGES = {
@@ -545,33 +606,65 @@ CONSTRUCTION_STAGES = {
                              "overmap tile or explicit floors with tiles for other footprints. Name each space uniquely "
                              "across floors. Include ground property access and routes, and declared stair links for "
                              "additional levels. Openings replace segments of a boundary; axis is the crossing axis. "
+                             "Each opening connects distinct sides. Use the exact names of the spaces directly "
+                             "adjacent to its two faces, with null for an unassigned side. When partitioning a space "
+                             "with an internal door, name the distinct spaces on each side and update affected routes. "
                              "An exterior door can connect a named exterior space and an interior space. Property access "
-                             "can start at the map edge and reach an exterior space inside the site. Geometry first. "
-                             "For revisions, omitting furnishings or population preserves those declarations; explicitly "
-                             "update affected dependencies if they would otherwise become invalid.",
+                             "can start at the map edge and reach an exterior space inside the site. In the first "
+                             "architecture submission, establish geometry and leave furnishings and population for later. "
+                             "Keep program names where spaces correspond. If you reorganize spaces or change capacity, "
+                             "submit an updated program with intent keyed to the actual space names. The plan's space "
+                             "activities are authoritative. Omitting arrangements or population preserves them. Stock "
+                             "and encounters may refer to specific furnishings, spaces or terrain. Submit coordinated "
+                             "replacements for affected dependencies and include unaffected declarations in any replacement. "
+                             "Focus review corrections here on layout. If geometry invalidates a stock or encounter "
+                             "placement, you can remove it and resolve the resulting requirement in population.",
     development.FURNISH: "Use distinct named arrangements anchored within their spaces. Select eligible assets by "
                          "activity and physical roles, realizing one viable alternative where the contract allows. "
                          "Anchors are floor coordinates. Part coordinates and working approaches are offsets from each anchor, "
                          "before rotation. For furniture at offset [0,0], an adjacent working approach could be [0,1]. "
                          "Preserve routes. Choose storage that can accept required "
-                         "stock; coordinate furniture and terrain with the contract. Use authored arrangements with "
-                         "purposeful groups, not scatter. Submit the complete arrangements list including unchanged ones. "
-                         "If architecture prevents a satisfactory fit, request the earlier architecture stage.",
+                         "stock; coordinate furniture and terrain with the contract. Use purposeful arrangements and "
+                         "quantities suited to each space's function and intended capacity. Submit all arrangements, "
+                         "including unchanged ones. If replacing furnishings or changing their storage invalidates stock "
+                         "or other population declarations, include a replacement population with both the affected "
+                         "updates and unaffected entries. Leave unrelated stock review findings and any newly unresolved "
+                         "stock to the population stage. If the furnishings already make the achievable corrections, "
+                         "resubmit the accepted arrangements so development can proceed. "
+                         "Request architecture only if the site prevents a satisfactory fit.",
     development.POPULATE: "Use classified compatible stock, meaningful stack/roll quantities and a primary reward "
                           "matching the required tier and local activity. Use supports declarations for shared "
-                          "location-scoped stock. Inspect the accepted storage and terrain before placing stock. Use "
+                          "location-scoped stock. Match stock and threats to the spaces' purpose and capacity and the "
+                          "site's former occupants. Inspect the accepted storage and terrain before placing stock. "
                           "For furnishing stock, omit target to stock all matching parts. With an explicit target rectangle "
                           "set each to false and give inclusive offsets from that arrangement's anchor, before rotation. "
                           "Every selected offset must match the named furniture asset. Terrain stock uses floor coordinates. "
                           "Use automatic authorized population where suitable. Explicit encounters consume part of the same "
                           "allowance; automatic population can use the remainder. Respect use, context and restrictions. "
+                          "Automatic population applies to the whole overmap tile. Keep its allocation unless there is "
+                          "an authored reason to add an explicit encounter. Treat room-specific exclusions for automatic "
+                          "spawns as a limitation of the current plan schema. "
+                          "Use available items and fixtures to suggest scenes. Custom readable sign or item text is "
+                          "outside the plan schema. Complete representable changes when a review suggests custom text. "
                           "Submit the complete population including unaffected placements. Request an earlier stage if "
-                          "storage, access or activity assignment must change.",
-    development.REVIEW: "Inspect actual constructed cells across every occupied floor using describe_area and check "
-                        "coverage and realized population with review_construction. Evaluate layout, access, furnishings, "
-                        "stock, threats and reward opportunities against the request. Report only meaningful findings "
-                        "with concrete corrections and the earliest affected stage. Mark a known nonblocking limitation "
-                        "as a limitation. Submit an empty list if no change is warranted.",
+                          "storage, access or activity assignment blocks a mandatory contract.",
+    development.REVIEW: "Review the supplied images of every occupied floor, including the exterior. Compare the "
+                        "realized location with the functional program and the request. Look for believable proportions, "
+                        "coherent geometry and purposeful space; activity areas and furniture groups that visibly "
+                        "support their intended work and capacity; clear entrances, circulation and working approaches; "
+                        "a coherent property around the building; and a deliberate distribution of exploration, "
+                        "threats and rewards. Check that the site conveys its former use and post-Cataclysm condition. "
+                        "Use inspect_floor_image for detail and describe_area or review_construction to check cells, "
+                        "access, stock and authored population. Use inspect_native_area for concrete generated contents. "
+                        "Reassess previous findings using the current images. Automatic population is allocated per "
+                        "overmap tile. Distinguish its sampled spawn positions from authored encounters. "
+                        "Report meaningful deficiencies "
+                        "with concrete corrections and the earliest affected stage. Treat preexisting issues outside a "
+                        "scoped revision as limitations. Judge what the game tiles and supported items communicate. "
+                        "The construction schema has no custom sign text or item annotations. Classify a desired "
+                        "improvement that requires those as a limitation instead of routing it to a correction stage. "
+                        "Another reasonable design is not a reason to require changes. "
+                        "Submit an empty list if no change is warranted.",
     development.REVISE: "Route the user's revision to the earliest stage it requires. Use construction inspection "
                         "to choose the smallest necessary change. Honor floor and selection boundaries.",
     "conversation": "Answer a map question using the accepted design and actual map, or return a concrete change "
@@ -582,7 +675,7 @@ CONSTRUCTION_STAGES = {
 
 def construction_prompt(stage, context):
     """Project the accepted state for the next decision; tools retain the full inputs."""
-    prompt = {key: value for key, value in context.items() if value is not None and value != ""}
+    prompt = {key: value for key, value in context.items() if value is not None and value != "" and not key.startswith("_")}
     contract = context.get("contract")
     plan = context.get("current_plan")
     levels = Plan.model_validate(plan).levels() if plan else []
@@ -608,17 +701,26 @@ def construction_prompt(stage, context):
                 if performed is None or stage == development.ARCHITECTURE or activity["id"] in performed
             ],
         }
-    if stage not in {development.ARCHITECTURE, development.PROGRAM}:
-        if program := prompt.get("program"):
-            prompt["program"] = {key: value for key, value in program.items() if key != "spaces"}
     if plan and stage != development.ARCHITECTURE:
+        program = prompt.get("program", {})
+        intent = {
+            entry["name"]: {key: entry[key] for key in ("purpose", "capacity", "relationships", "access", "requirements")}
+            for entry in program.get("spaces", [])
+        }
+        if program:
+            prompt["program"] = {key: value for key, value in program.items() if key != "spaces"}
         prompt.pop("current_plan")
         prompt["working_spaces"] = [
             {"name": space.name, "z": z, "bounds": development.outline_bounds(space.outline()),
-             "approach": space.approach, "activities": space.activities, "supports": space.supports}
+             "approach": space.approach, "activities": space.activities, "supports": space.supports,
+             **({"intent": intent.pop(space.name)} if space.name in intent else {})}
             for z, level in levels for space in level.spaces
         ]
-        if stage in {development.FURNISH, development.POPULATE}:
+        if intent:
+            prompt["program"]["unmatched_space_intent"] = intent
+        if stage in {development.FURNISH, development.POPULATE} and (
+            not context.get("review_findings") or context.get("outstanding_requirements")
+        ):
             prompt["arrangements"] = plan.get("arrangements", [])
             if "population" in plan:
                 prompt["population"] = plan["population"]
@@ -687,7 +789,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         handlers.update(construction_tools(repo, stage, context, selected))
         if stage in {development.FURNISH, development.POPULATE}:
             handlers["revisit_stage"] = (
-                development.RevisionRoute, "Request an earlier construction stage to resolve a dependency.", None,
+                development.RevisionRoute, "Request an earlier construction stage for a fix it can express.", None,
             )
     if stage == "intent":
         hint = context.get("context_hint")
@@ -737,13 +839,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     prompt = construction_prompt(stage, context) if construction else context
     overhead = len(instructions.encode()) + len(_encode(tools).encode()) + 512 if budget.semantic or construction else 0
     lookups = []
-    examined_floors = set()
+    images = context.get("_floor_images", [])
+    detail_images = []
     lookup_issue = None
     for remaining in range(lookup_limit, -1, -1):
         # Carry forward only explicit lookup results, not the model's opaque reasoning history.
         content = _encode({**prompt, "tool_results": lookups, "remaining_lookups": remaining})
         context_size = len(content.encode()) + overhead
-        maximum = budget.request(context_size // 3 if construction else context_size)
+        floor_images = [*images, *detail_images]
+        image_cost = sum(image_tokens(item) for item in floor_images)
+        maximum = budget.request(context_size // 3 + image_cost if construction else context_size)
+        if floor_images:
+            content = [{"type": "input_text", "text": content},
+                       *(part for item in floor_images for part in image_input(item))]
         tool_choice = "required" if remaining else {"type": "function", "name": "submit_design"}
         budget.progress("Waiting for the designer")
         try:
@@ -754,8 +862,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 parallel_tool_calls=construction and bool(remaining), max_output_tokens=maximum, stream=True, store=False,
             )
             response = None
-            async with stream:
-                async for event in stream:
+            async with stream as events:
+                async for event in events:
                     if event.type in {"response.completed", "response.incomplete", "response.failed"}:
                         response = event.response
                     if event.type == "error":
@@ -775,6 +883,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         if submitting and len(calls) != 1:
             lookups.append({"error": "Make discovery calls together, then submit the design in its own response."})
             continue
+        crops = []
         for call in calls:
             schema, _, handler = handlers[call.name]
             if len(call.arguments) > 64_000:
@@ -788,10 +897,6 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                         chosen = set(payload.references) | ({payload.target.id} if payload.target else set())
                         if not chosen <= selected:
                             raise SpatialError("intent", "Discover or open each chosen location before using it.")
-                    if stage == development.REVIEW:
-                        floors = {int(z) for z in context["floors_to_inspect"]}
-                        if missing := floors - examined_floors:
-                            raise SpatialError("review_coverage", f"Inspect the constructed cells on floors {sorted(missing)}.")
                     return payload
                 action, done = LOOKUP_ACTIONS.get(
                     call.name, ("Checking design requirements", "Checked design requirements."),
@@ -799,10 +904,10 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 budget.progress(action)
                 output = await asyncio.to_thread(handler, payload)
                 budget.progress(action, done=done)
-                if stage == development.REVIEW and call.name == "describe_area" and any(
-                    row[0] is not None for row in output["legend"]
-                ):
-                    examined_floors.add(payload.z)
+                if isinstance(output, FloorImage):
+                    crops.append(output)
+                    output = {"source": output.source, "floor": output.z, "bounds": output.bounds,
+                              "image": "Attached after this lookup."}
             except ValidationError as error:
                 if construction:
                     findings = error.errors(include_input=False, include_url=False, include_context=False)
@@ -813,11 +918,16 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                     lookup_issue = str(error)[:1000]
                 output = {"error": lookup_issue}
             except ValueError as error:
+                if (isinstance(error, SpatialError) and error.issue["code"] == "rendering"
+                        and stage == development.REVIEW):
+                    raise
                 lookup_issue = str(error)[:1000]
                 output = {"error": lookup_issue}
             if len(_encode(output)) > 12_000:
                 output = {"error": "Result too large; narrow your query."}
             lookups.append({"tool": call.name, "arguments": arguments, "result": output})
+        if crops:
+            detail_images = crops
         if construction:
             while len(lookups) > 1 and len(_encode(lookups)) > 14_000:
                 lookups.pop(0)
