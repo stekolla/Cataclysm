@@ -115,7 +115,7 @@
   {
     "type": "furniture",
     "id": "f_statue",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [ "decoration" ], "activities": [ "exhibition" ], "placement": "normal" },
     "name": "statue",
     "description": "A carved statue made of stone.",
     "symbol": "S",

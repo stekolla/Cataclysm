@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bookcase",
-    "//design": { "roles": [ "bookcase" ], "activities": [ "records", "reference_collection" ], "placement": "normal" },
+    "//design": { "roles": [ "bookcase" ], "activities": [ "records", "reference_collection", "book_retail" ], "placement": "normal" },
     "name": "bookcase",
     "symbol": "{",
     "description": "Stores books.  Y'know, those things.  Who reads books anymore?",
@@ -938,7 +938,7 @@
     "id": "f_wood_keg",
     "//design": {
       "roles": [ "liquid_storage" ],
-      "activities": [ "brewing", "beverage_service", "fluid_processing" ],
+      "activities": [ "brewing", "beverage_service", "fluid_processing", "bar_service", "distilling" ],
       "placement": "normal"
     },
     "name": "wooden keg",

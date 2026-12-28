@@ -294,7 +294,7 @@
     ],
     "//design": {
       "roles": [ "equipment_stock", "protective_equipment", "fixture_contents" ],
-      "activities": [ "sports", "sporting_retail" ],
+      "activities": [ "sports", "sporting_retail", "diving" ],
       "storage_roles": [ "locker", "utility_shelf" ],
       "placement": "normal",
       "reward_tier": "specialist"

@@ -220,7 +220,8 @@ python3 scripts/data_query.py design assets --placement variant --search fridge
 python3 scripts/data_query.py design assets --kind item_group --activity food_retail --storage-role refrigerated_display
 python3 scripts/data_query.py design assets --kind item_group --role waste --terrain-role floor
 python3 scripts/data_query.py design assets --kind item_group --placement component --search nested
-python3 scripts/data_query.py design stock f_workbench --activity repair --tier useful
+python3 scripts/data_query.py design stock f_workbench --activity repair --role tool_stock --function equipment_workshop
+python3 scripts/data_query.py design stock --terrain t_floor --activity lounging --role clutter
 python3 scripts/data_query.py design monsters --use location_population --function grocery --activity food_retail --difficulty moderate
 python3 scripts/data_query.py design monsters --use encounter --function outpatient_clinic --activity medical --difficulty high
 python3 scripts/data_query.py design monsters --use occupant --context institutional --activity medical
@@ -246,22 +247,33 @@ activity if an existing one cannot express the requirement. Use the regional pop
 context and, for settlement sites, reference the existing catalog role. The function is not a
 placement entry. Do not specify layouts here or duplicate settlement placement rules.
 
+`design activities` shows effective physical and stock contracts. `requirements` lists
+physical roles that must all be present; each `alternative_requirements` entry lists roles
+that can satisfy its minimum together. One tile counts once per requirement. Physical
+requirements apply in every space performing the activity. `furniture_activity` inherits
+physical requirements and extends suitable physical roles; child physical requirements replace
+the parent's. Stock and encounter associations do not inherit.
+
+Each `required_stock_roles` entry gives `any_of` stock roles and a `scope`: `space` requires
+stock in each performing space, while `location` allows shared stock in a performing or
+supporting space. `design resolve` includes the function's additive
+`activity_stock_requirements`. `suitable_stock_roles` helps discovery; actual group
+classification determines eligibility. Requirements count authored rolls, not guaranteed items.
+
 Asset annotations live in `//design` on native definitions. A furniture annotation has
 `roles`, `activities`, and `placement`. Use `normal` for an intact ordinary choice,
 `variant` for a deliberate alternate state, `restricted` for specialized or exceptional
 placements, and `internal` for implementation details. Use an empty activity list for
-generic furniture and explicit activities for specialized furniture. In an activity-only
-query, generic furniture must provide a required or `suitable_roles` role for that activity;
-when a role is specified, the requested role is the filter instead. `suitable_roles`
-adds discovery matches without making that equipment mandatory in construction plans.
+generic terrain and furniture and explicit activities for specialized assets. In an activity-only
+query, generic assets must provide a required, alternative, or suitable physical role for that
+activity. Use `--role` to filter by a specific role. `suitable_roles` adds discovery matches
+without making those assets mandatory in construction plans.
 
 Furniture state variants must list only the capabilities they retain. An unusable variant
 can have no roles. Internal furniture has only the `internal` role and no activities.
-Unclassified furniture does not match an activity or role. An activity may declare a
-`furniture_activity` to reuse another activity's physical requirements and eligible
-furniture. This does not inherit stock suitability: `retail` does not match specialized
-merchandise. Context-only activities may have empty physical requirements, but cannot be
-required by a location function.
+Unclassified furniture does not match an activity or role. Generic `retail` does not match
+specialized merchandise. Context-only activities may supplement concrete activities, but
+cannot be required by a location function or establish additional population on their own.
 
 Each named base-game item group declares `roles`, `activities`, and `placement`. Use
 `normal` for independently selectable stock and `restricted` for stock that requires
@@ -273,11 +285,13 @@ and give each declaration of an ID the same classification.
 Filter group purpose with `--role` and compatibility with `--storage-role` (furniture)
 or `--terrain-role` (terrain). Independently selectable groups declare at least one such
 target. Only incidental clutter, waste, and fixture contents can be ordinary stock
-without an explicit activity. Use `design stock FURNITURE --activity ACTIVITY` to verify
-stock against an actual furnishing. Add `--placement restricted` to discover deliberate
-choices and `--function FUNCTION` where a group declares `location_functions`. Terrain
-roles support discovery only; construction plans do not scatter item groups on terrain.
-The stock activity describes the space, while the target role describes the furniture:
+without an explicit activity. Use `design stock FURNITURE --activity ACTIVITY` or
+`design stock --terrain TERRAIN --activity ACTIVITY` to verify stock against a native target.
+Add `--role` to search for a particular required or suitable stock role. Restricted stock
+requires both `--placement restricted` and a `--function FUNCTION` explicitly listed by
+the group; construction requires the same authorization and `allow_restricted: true`.
+The stock activity describes what the space performs or supplies, while the target role
+describes the furniture or terrain:
 a glass freezer can hold compatible stock in a space assigned an appropriate activity
 without the freezer itself being tagged with that stock activity.
 

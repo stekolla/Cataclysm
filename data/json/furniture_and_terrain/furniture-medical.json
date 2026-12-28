@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_autodoc",
-    "//design": { "roles": [ "surgical_equipment" ], "activities": [ "surgery" ], "placement": "normal" },
+    "//design": { "roles": [ "surgical_equipment" ], "activities": [ "surgery", "bionics_research" ], "placement": "normal" },
     "name": "Autodoc Mk. XI",
     "symbol": "&",
     "description": "A surgical apparatus used for installation and removal of bionics.  It's only as skilled as its operator.",
@@ -47,7 +47,7 @@
   {
     "type": "furniture",
     "id": "f_autodoc_couch",
-    "//design": { "roles": [ "surgical_support" ], "activities": [ "surgery" ], "placement": "normal" },
+    "//design": { "roles": [ "surgical_support" ], "activities": [ "surgery", "bionics_research" ], "placement": "normal" },
     "name": "Autodoc operation couch",
     "symbol": "H",
     "looks_like": "f_sofa",
@@ -170,7 +170,7 @@
     "id": "f_lab_bench",
     "//design": {
       "roles": [ "lab_bench", "work_surface" ],
-      "activities": [ "chemical_research", "biological_research" ],
+      "activities": [ "chemical_research", "biological_research", "bionics_research" ],
       "placement": "normal"
     },
     "name": "lab workbench",
@@ -972,7 +972,7 @@
   {
     "type": "furniture",
     "id": "f_surgical_laser",
-    "//design": { "roles": [ "surgical_equipment" ], "activities": [ "surgery" ], "placement": "normal" },
+    "//design": { "roles": [ "surgical_equipment" ], "activities": [ "surgery", "bionics_research" ], "placement": "normal" },
     "name": "surgical laser",
     "looks_like": "t_machinery_light",
     "description": "This is a large box with a handheld stylus connected to it with a flexible tube.  With power and a trained operator, it could cut and cauterize tissue using focused light.  You can take it apart for electronics.",

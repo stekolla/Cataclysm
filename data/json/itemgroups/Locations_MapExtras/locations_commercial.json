@@ -2258,7 +2258,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "consumable_stock" ],
-      "activities": [ "animal_husbandry", "medical_retail" ],
+      "activities": [ "animal_husbandry", "medical_retail", "animal_care" ],
       "placement": "normal",
       "storage_roles": [ "cabinet", "display_rack" ],
       "reward_tier": "useful"
@@ -2305,7 +2305,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "food_stock" ],
-      "activities": [ "animal_husbandry", "pet_retail" ],
+      "activities": [ "animal_husbandry", "pet_retail", "animal_care" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "display_rack" ],
       "reward_tier": "useful"
@@ -2335,7 +2335,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "consumable_stock", "work_supplies" ],
-      "activities": [ "animal_husbandry", "pharmacy_dispensing" ],
+      "activities": [ "animal_husbandry", "pharmacy_dispensing", "animal_care" ],
       "placement": "restricted",
       "storage_roles": [ "cabinet", "secure_storage" ],
       "reward_tier": "specialist"

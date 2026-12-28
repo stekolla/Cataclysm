@@ -209,7 +209,7 @@
   {
     "type": "terrain",
     "id": "t_rock_floor",
-    "//design": { "activities": [  ], "roles": [ "floor", "natural_feature" ] },
+    "//design": { "activities": [ "cave_exploration" ], "roles": [ "floor", "natural_feature" ] },
     "name": "rock floor",
     "description": "A relatively flat area of rock and stone.  Looks stable enough to be mined with the proper mining gear.",
     "symbol": ".",

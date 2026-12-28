@@ -84,9 +84,11 @@ class DataQueryTests(unittest.TestCase):
         self.write("design.json", [
             {"type": "location_role", "id": "surface", "purpose": "Support packing work."},
             {"type": "location_activity", "id": "packing",
-             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}},
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "location_activity", "id": "sorting",
-             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}},
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "abstract": "packing_surface", "flags": ["PLACE_ITEM"],
              "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
             {"type": "furniture", "id": "f_station", "copy-from": "packing_surface"},
@@ -117,11 +119,18 @@ class DataQueryTests(unittest.TestCase):
             {"type": "location_role", "id": role, "purpose": role}
             for role in ("surface", "floor", "equipment_stock", "clutter")
         ] + [
-            {"type": "location_activity", "id": "sorting", "requirements": requirement},
-            {"type": "location_activity", "id": "packing", "requirements": {}},
-            {"type": "location_activity", "id": "specialized_sorting", "furniture_activity": "sorting"},
+            {"type": "location_activity", "id": "sorting", "requirements": {},
+             "alternative_requirements": [{"any_of": ["surface", "floor"], "minimum": 1, "working_access": 1}],
+             "required_stock_roles": [{"any_of": ["equipment_stock"], "scope": "space"}],
+             "suitable_stock_roles": ["clutter"]},
+            {"type": "location_activity", "id": "packing", "requirements": requirement,
+             "required_stock_roles": [], "suitable_stock_roles": []},
+            {"type": "location_activity", "id": "specialized_sorting", "furniture_activity": "sorting",
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_station",
              "//design": {"roles": ["surface"], "activities": ["sorting"], "placement": "normal"}},
+            {"type": "terrain", "id": "t_floor", "//design": {"roles": ["floor"], "activities": []}},
+            {"type": "terrain", "id": "t_special", "//design": {"roles": ["floor"], "activities": ["packing"]}},
             {"type": "location_function", "id": "warehouse"},
         ] + [
             {"type": "item_group", "id": ident, "//design": metadata}
@@ -131,11 +140,14 @@ class DataQueryTests(unittest.TestCase):
                 ("spill", {"roles": ["clutter"], "activities": [], "terrain_roles": ["floor"], "placement": "normal"}),
                 ("special", {"roles": ["equipment_stock"], "activities": ["packing"], "storage_roles": ["surface"],
                              "placement": "restricted", "location_functions": ["warehouse"]}),
+                ("unauthorized", {"roles": ["equipment_stock"], "activities": ["packing"],
+                                  "storage_roles": ["surface"], "placement": "restricted"}),
                 ("nested", {"roles": ["equipment_stock"], "activities": ["packing"], "placement": "component"}),
             )
         ])
         for filters, expected in (
             (("assets", "--kind", "furniture", "--activity", "specialized_sorting"), ["f_station"]),
+            (("assets", "--kind", "terrain", "--activity", "specialized_sorting"), ["t_floor"]),
             (("assets", "--kind", "item_group"), ["parts", "spill"]),
             (("assets", "--role", "equipment_stock", "--storage-role", "surface"), ["parts"]),
             (("assets", "--terrain-role", "floor", "--activity", "sorting"), ["spill"]),
@@ -146,10 +158,16 @@ class DataQueryTests(unittest.TestCase):
             (("stock", "f_station", "--activity", "packing", "--placement", "restricted"), []),
             (("stock", "f_station", "--activity", "packing", "--placement", "restricted",
               "--function", "warehouse"), ["special"]),
+            (("stock", "--terrain", "t_floor", "--activity", "sorting", "--role", "clutter"), ["spill"]),
+            (("stock", "--terrain", "t_floor", "--activity", "sorting", "--role", "equipment_stock"), []),
         ):
             with self.subTest(filters=filters):
                 rows, _ = self.query("design", *filters)
                 self.assertEqual([row["id"] for row in rows], expected)
+        rows, _ = self.query("design", "activities")
+        child = next(row["definition"] for row in rows if row["definition"]["id"] == "specialized_sorting")
+        self.assertEqual(child["alternative_requirements"][0]["any_of"], ["surface", "floor"])
+        self.assertFalse(child["required_stock_roles"] or child["suitable_stock_roles"])
 
     def test_design_furniture_discovery_respects_activity_and_placement(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
@@ -157,8 +175,10 @@ class DataQueryTests(unittest.TestCase):
             {"type": "location_role", "id": role, "purpose": role}
             for role in ("surface", "seat", "internal")
         ] + [
-            {"type": "location_activity", "id": "packing", "requirements": requirement, "suitable_roles": ["seat"]},
-            {"type": "location_activity", "id": "sorting", "requirements": requirement},
+            {"type": "location_activity", "id": "packing", "requirements": requirement, "suitable_roles": ["seat"],
+             "required_stock_roles": [], "suitable_stock_roles": []},
+            {"type": "location_activity", "id": "sorting", "requirements": requirement,
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_seat",
              "//design": {"roles": ["seat"], "activities": [], "placement": "normal"}},
             {"type": "furniture", "id": "f_upended", "copy-from": "f_seat",
@@ -189,7 +209,8 @@ class DataQueryTests(unittest.TestCase):
         self.write("design.json", [
             {"type": "region_settings", "id": "default", "omt_population": {"contexts": {"industrial": {}}}},
             {"type": "location_role", "id": "surface", "purpose": "Support work."},
-            *({"type": "location_activity", "id": ident, "requirements": requirement}
+            *({"type": "location_activity", "id": ident, "requirements": requirement,
+               "required_stock_roles": [], "suitable_stock_roles": []}
               for ident in ("packing", "sorting")),
             {"type": "location_function", "id": "warehouse", "purpose": "Pack orders.",
              "required_activities": ["packing", "sorting"], "optional_activities": [],
@@ -244,9 +265,11 @@ class DataQueryTests(unittest.TestCase):
         self.write("design.json", [
             {"type": "location_role", "id": "surface", "purpose": "Support packing work."},
             {"type": "location_activity", "id": "packing",
-             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}},
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "location_activity", "id": "invalid",
-             "requirements": {"typo": {"minimum": 1, "working_access": 1}}},
+             "requirements": {"typo": {"minimum": 1, "working_access": 1}},
+             "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_table",
              "//design": {"roles": ["typo"], "activities": [], "placement": "normal"}},
             {"type": "item_group", "id": "stock",

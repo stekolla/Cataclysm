@@ -526,7 +526,16 @@
     "id": "f_glass_fridge",
     "//design": {
       "roles": [ "refrigerator", "refrigerated_display", "cold_storage", "display" ],
-      "activities": [ "retail", "kitchen", "food_storage" ],
+      "activities": [
+        "retail",
+        "kitchen",
+        "food_storage",
+        "bar_service",
+        "diner_service",
+        "bakery_service",
+        "coffee_service",
+        "fast_food_service"
+      ],
       "placement": "normal"
     },
     "name": "glass door fridge",
@@ -592,7 +601,17 @@
     "id": "f_glass_freezer",
     "//design": {
       "roles": [ "freezer", "freezer_display", "cold_storage", "display" ],
-      "activities": [ "retail", "kitchen", "food_storage", "food_preservation" ],
+      "activities": [
+        "retail",
+        "kitchen",
+        "food_storage",
+        "food_preservation",
+        "bar_service",
+        "diner_service",
+        "bakery_service",
+        "coffee_service",
+        "fast_food_service"
+      ],
       "placement": "normal"
     },
     "name": "glass door freezer",
@@ -728,7 +747,11 @@
   {
     "type": "furniture",
     "id": "f_oven",
-    "//design": { "roles": [ "cooking_appliance", "oven" ], "activities": [ "kitchen", "food_service" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "cooking_appliance", "oven" ],
+      "activities": [ "kitchen", "food_service", "pizza_service", "bakery_service" ],
+      "placement": "normal"
+    },
     "name": "oven",
     "symbol": "#",
     "description": "Used for heating and cooking food with electricity.  Might still work, if you manage to power it.  It's safe to light a fire inside of it.",
@@ -1869,7 +1892,7 @@
   {
     "type": "furniture",
     "id": "f_gridkiln",
-    "//design": { "roles": [ "kiln" ], "activities": [ "ceramics" ], "placement": "normal" },
+    "//design": { "roles": [ "kiln" ], "activities": [ "ceramics", "glassworking" ], "placement": "normal" },
     "looks_like": "kiln",
     "name": "grid kiln",
     "symbol": "U",
@@ -1955,7 +1978,7 @@
   {
     "type": "furniture",
     "id": "f_gridcoffeemaker",
-    "//design": { "roles": [ "beverage_equipment" ], "activities": [ "beverage_service" ], "placement": "normal" },
+    "//design": { "roles": [ "beverage_equipment" ], "activities": [ "beverage_service", "coffee_service" ], "placement": "normal" },
     "looks_like": "coffeemaker",
     "name": "grid coffeemaker",
     "symbol": "=",
@@ -2225,7 +2248,11 @@
   {
     "type": "furniture",
     "id": "f_gridsolderingiron",
-    "//design": { "roles": [ "electronics_workstation" ], "activities": [ "electronics_repair" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "electronics_workstation" ],
+      "activities": [ "electronics_repair", "robotics_research", "robotics_repair" ],
+      "placement": "normal"
+    },
     "looks_like": "soldering_iron",
     "name": "grid soldering iron",
     "symbol": "=",
@@ -2297,7 +2324,11 @@
   {
     "type": "furniture",
     "id": "f_fridge",
-    "//design": { "roles": [ "refrigerator", "cold_storage" ], "activities": [ "kitchen", "food_storage" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "refrigerator", "cold_storage" ],
+      "activities": [ "kitchen", "food_storage", "bar_service", "diner_service", "bakery_service", "coffee_service", "fast_food_service" ],
+      "placement": "normal"
+    },
     "name": "refrigerator",
     "copy-from": "f_fridge_base",
     "symbol": "{",
@@ -2353,7 +2384,16 @@
     "id": "f_freezer",
     "//design": {
       "roles": [ "freezer", "cold_storage" ],
-      "activities": [ "kitchen", "food_storage", "food_preservation" ],
+      "activities": [
+        "kitchen",
+        "food_storage",
+        "food_preservation",
+        "bar_service",
+        "diner_service",
+        "bakery_service",
+        "coffee_service",
+        "fast_food_service"
+      ],
       "placement": "normal"
     },
     "name": "freezer",
@@ -2398,7 +2438,16 @@
     "id": "f_freezer_industrial",
     "//design": {
       "roles": [ "freezer", "cold_storage" ],
-      "activities": [ "kitchen", "food_storage", "food_preservation" ],
+      "activities": [
+        "kitchen",
+        "food_storage",
+        "food_preservation",
+        "bar_service",
+        "diner_service",
+        "bakery_service",
+        "coffee_service",
+        "fast_food_service"
+      ],
       "placement": "normal"
     },
     "name": "industrial freezer",
@@ -2535,7 +2584,11 @@
   {
     "type": "furniture",
     "id": "f_minifridge",
-    "//design": { "roles": [ "refrigerator", "cold_storage" ], "activities": [ "kitchen", "food_storage" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "refrigerator", "cold_storage" ],
+      "activities": [ "kitchen", "food_storage", "bar_service", "diner_service", "bakery_service", "coffee_service", "fast_food_service" ],
+      "placement": "normal"
+    },
     "name": "grid minifridge",
     "copy-from": "f_minifridge_base",
     "symbol": "H",
@@ -2624,7 +2677,16 @@
     "id": "f_minifreezer",
     "//design": {
       "roles": [ "freezer", "cold_storage" ],
-      "activities": [ "kitchen", "food_storage", "food_preservation" ],
+      "activities": [
+        "kitchen",
+        "food_storage",
+        "food_preservation",
+        "bar_service",
+        "diner_service",
+        "bakery_service",
+        "coffee_service",
+        "fast_food_service"
+      ],
       "placement": "normal"
     },
     "name": "minifreezer",

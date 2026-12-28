@@ -835,7 +835,7 @@
     "id": "vet_clinic_books",
     "//design": {
       "roles": [ "reference_material" ],
-      "activities": [ "animal_husbandry", "reference_collection" ],
+      "activities": [ "animal_husbandry", "reference_collection", "animal_care" ],
       "placement": "normal",
       "storage_roles": [ "bookcase" ],
       "reward_tier": "useful"

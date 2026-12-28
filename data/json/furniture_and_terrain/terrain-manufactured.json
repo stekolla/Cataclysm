@@ -58,6 +58,7 @@
   {
     "type": "terrain",
     "id": "t_gas_tank",
+    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fuel_storage" ] },
     "name": "fuel tank",
     "description": "A tank filled with gasoline.",
     "looks_like": "f_standing_tank",

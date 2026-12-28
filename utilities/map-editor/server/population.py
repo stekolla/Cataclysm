@@ -14,21 +14,37 @@ CreatureCount = Annotated[StrictInt, Field(ge=0, le=2_147_483_647)]
 Rect = tuple[StrictInt, StrictInt, StrictInt, StrictInt]
 
 
-class Stock(Model):
-    furnishing: Name
-    asset: Name
+class GroupStock(Model):
     item_group: Name
     chance: Chance = 100
     repeat: StrictInt = Field(default=1, ge=1, le=2_147_483_647)
-    each: StrictBool = True
-    target: Rect | None = None
     primary_reward: StrictBool = False
     allow_restricted: StrictBool = False
+
+
+class Stock(GroupStock):
+    furnishing: Name
+    asset: Name
+    each: StrictBool = True
+    target: Rect | None = None
 
     @model_validator(mode="after")
     def validate_target(self):
         if self.target is not None and self.each:
             raise ValueError("An explicit stock target is only for per-instance stocking (each: false).")
+        return self
+
+
+class TerrainStock(GroupStock):
+    space: Name
+    at: Position | None = None
+    rect: Rect | None = None
+    each: StrictBool = False
+
+    @model_validator(mode="after")
+    def validate_choice(self):
+        if (self.at is None) == (self.rect is None):
+            raise ValueError("Supply exactly one at or rect for terrain stock.")
         return self
 
 
@@ -66,6 +82,7 @@ class Encounter(Model):
 
 class ConstructionPopulation(Model):
     stock: list[Stock] = Field(default_factory=list, max_length=576)
+    terrain_stock: list[TerrainStock] = Field(default_factory=list, max_length=576)
     items: list[ExactItem] = Field(default_factory=list, max_length=576)
     encounters: list[Encounter] = Field(default_factory=list, max_length=576)
 
@@ -109,6 +126,18 @@ def exact_item_tile(sketch, p):
     )
 
 
+def stock_operations(stock, targets, claimed):
+    if overlap := targets & claimed:
+        point = min(overlap)
+        raise SpatialError("population", f"Duplicate stock claim at {point[:2]}.", position=point)
+    claimed.update(targets)
+    for cells in ({p} for p in sorted(targets)) if stock.each else (targets,):
+        origin, coords = native_region(cells)
+        yield stock, (origin, "place_items", {
+            **coords, "item": stock.item_group, "chance": stock.chance, "repeat": stock.repeat,
+        })
+
+
 def resolve_population(site):
     population = site.plan.population
     sketch = site.sketch
@@ -140,15 +169,27 @@ def resolve_population(site):
             for p in sorted(targets):
                 if p in site.furnishings.native or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p):
                     raise SpatialError("population", f"{stock.furnishing} cannot be stocked at {p[:2]}.", position=p)
-                if p in claimed_stock:
-                    raise SpatialError("population", f"Duplicate stock claim at {p[:2]}.", position=p)
-            claimed_stock.update(targets)
-            regions = ({p} for p in sorted(targets)) if stock.each else (targets,)
-            for cells in regions:
-                origin, coords = native_region(cells)
-                yield stock, (origin, "place_items", {
-                    **coords, "item": stock.item_group, "chance": stock.chance, "repeat": stock.repeat,
-                })
+            yield from stock_operations(stock, targets, claimed_stock)
+
+    for stock in population.terrain_stock:
+        if stock.item_group not in assets["item_group"]:
+            raise SpatialError("asset", f"Unknown stocking item group: {stock.item_group}.")
+        if stock.space not in sketch.regions:
+            raise SpatialError("population", f"Unknown terrain stock space: {stock.space}.")
+        z = site.approaches[stock.space][2]
+        targets = {(*stock.at, z)} if stock.rect is None else rectangle(stock.rect, z)
+        index = sketch.repo.design
+        roles = index.metadata("item_group", stock.item_group).get("terrain_roles", ())
+        for p in sorted(targets):
+            if p not in sketch.regions[stock.space] or p not in sketch.cells:
+                raise SpatialError("population", f"Terrain stock at {p[:2]} is outside space {stock.space!r}.",
+                                   position=p)
+            tile = sketch.cells[p]
+            if (tile.furniture is not None or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p)
+                    or not any(index.suitable("terrain", tile.terrain, role=role) for role in roles)):
+                raise SpatialError("population", f"{stock.item_group} cannot stock terrain {tile.terrain} at {p[:2]}; "
+                                   "choose an empty tile with a compatible terrain role.", position=p)
+        yield from stock_operations(stock, targets, claimed_stock)
 
     for item in population.items:
         if item.item not in assets["item"]:
@@ -192,6 +233,107 @@ def resolve_population(site):
             yield encounter, (origin, "place_monster", {
                 **coords, "monster": ident, "chance": encounter.chance, "one_or_none": True,
             })
+
+
+def stock_coverage(requirements, placements):
+    """Assign opportunities to roles, sharing a roll only for the same role across activities."""
+    options = [[] for _ in requirements]
+    sources = {}
+    for source, placement in enumerate(sorted(placements, key=lambda p: (p["space"], p["at"], p["item_group"]))):
+        candidates = []
+        for request, (activity, space, rule) in enumerate(requirements):
+            if activity in placement["activities"] and (space is None or space == placement["space"]):
+                roles = sorted(set(rule["any_of"]).intersection(placement["roles"]))
+                if roles:
+                    candidates.append((request, roles))
+        for roll in range(min(placement["repeat"], len(candidates))):
+            opportunity = source, roll
+            sources[opportunity] = placement
+            for request, roles in candidates:
+                options[request].extend((opportunity, role) for role in roles)
+
+    order = sorted((i for i, choices in enumerate(options) if choices), key=lambda i: (len(options[i]), i))
+    owners = {}
+
+    def augment(request, seen):
+        for opportunity, role in options[request]:
+            if opportunity in seen:
+                continue
+            seen.add(opportunity)
+            if opportunity not in owners or augment(owners[opportunity][0], seen):
+                owners[opportunity] = request, role
+                return True
+        return False
+
+    for request in order:
+        augment(request, set())
+    best = {request: (opportunity, role) for opportunity, (request, role) in owners.items()}
+    if len(best) < len(order):
+        requests_by_source = {}
+        sources_by_request = {}
+        for request in order:
+            sources_by_request[request] = {opportunity[0] for opportunity, _ in options[request]}
+            for source in sources_by_request[request]:
+                requests_by_source.setdefault(source, set()).add(request)
+        visited = set()
+        for start in order:
+            if start in best or start in visited:
+                continue
+            # Only reassign requests that compete for rolls with an unsatisfied request.
+            component, component_sources, pending = {start}, set(), [start]
+            while pending:
+                request = pending.pop()
+                for source in sources_by_request[request] - component_sources:
+                    component_sources.add(source)
+                    pending.extend(requests_by_source[source] - component)
+                    component.update(requests_by_source[source])
+            visited.update(component)
+            local_order = [i for i in order if i in component]
+            sharing = {}
+            for request in local_order:
+                for choice in options[request]:
+                    sharing.setdefault(choice, set()).add(requirements[request][0])
+            if not any(len(activities) > 1 for activities in sharing.values()):
+                continue
+            local_best = {request: best[request] for request in local_order if request in best}
+            assigned, used = {}, {}
+
+            def search(depth):
+                nonlocal local_best
+                if len(assigned) > len(local_best):
+                    local_best = dict(assigned)
+                if len(assigned) + len(local_order) - depth <= len(local_best):
+                    return
+                request = local_order[depth]
+                activity = requirements[request][0]
+                equivalent = set()
+                for opportunity, role in options[request]:
+                    current, activities = used.get(opportunity, (role, frozenset()))
+                    state = opportunity[0], role, activities
+                    if current != role or activity in activities or state in equivalent:
+                        continue
+                    equivalent.add(state)
+                    used[opportunity] = role, activities | {activity}
+                    assigned[request] = opportunity, role
+                    search(depth + 1)
+                    del assigned[request]
+                    if activities:
+                        used[opportunity] = role, activities
+                    else:
+                        del used[opportunity]
+                    if len(assigned) + len(local_order) - depth <= len(local_best):
+                        return
+                search(depth + 1)
+
+            search(0)
+            for request in local_order:
+                best.pop(request, None)
+            best.update(local_best)
+    return {
+        request: {"source_space": sources[opportunity]["space"], "at": sources[opportunity]["at"],
+                  "item_group": sources[opportunity]["item_group"], "role": role}
+        for request, (opportunity, role) in best.items()
+    }
 
 
 def site_population(site, eligible, activities):

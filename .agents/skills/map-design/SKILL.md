@@ -21,7 +21,8 @@ Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing
    infer a footprint from the function. See [design discovery](../../../docs/en/data-query.md#discover-location-design-content).
 2. **Discover activity requirements and assets.** Use `design activities`, `design assets`,
    `design stock`, `design monsters`, and `nested --activity` to find the requirements,
-   verified matches, and reusable arrangements. Establish the site's role in the world. Read the
+   verified matches, and reusable arrangements. Resolve physical alternatives and stock scopes
+   before laying out work and supply spaces. Establish the site's role in the world. Read the
    relevant lore, actual asset definitions, and mechanics for equipment, items, and
    encounters; names and appearances do not establish behavior. Compare the gameplay
    offered by related locations, not their layouts. Identify what makes this visit
@@ -42,7 +43,9 @@ Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing
    not whole layouts by default. Check [reusable nests](../../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates)
    for fit and side effects before using them in native mapgen.
    Review activities, capacity, working approaches, and purposeful open space.
-   Tie items to real surfaces and storage. Mark primary rewards explicitly. Place encounters where
+   Tie stock to compatible terrain or furniture. Use `supports` for shared location-scoped
+   supplies; stock space-scoped requirements in each performing room. Mark primary rewards explicitly.
+   Place encounters where
    sightlines, doors, and alternate approaches support the visit; use distinctive scenes
    and damage rather than repeating clutter.
    Review reward access, encounter difficulty, and environmental storytelling. Use the

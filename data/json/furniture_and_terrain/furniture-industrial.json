@@ -176,7 +176,11 @@
   {
     "type": "furniture",
     "id": "f_control_station",
-    "//design": { "roles": [ "control_station" ], "activities": [ "process_control", "computing" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "control_station" ],
+      "activities": [ "process_control", "computing", "reactor_operation" ],
+      "placement": "normal"
+    },
     "name": "control station",
     "description": "Assorted electronic interfaces and screens.  You could scavenge it for parts, or get power going and use it to practice Electronics.",
     "symbol": "$",

@@ -1,6 +1,7 @@
 """Shared location-design queries over declarations already read by the caller."""
 
 from collections import defaultdict
+from itertools import chain
 
 TYPES = ("location_function", "location_activity", "location_difficulty", "location_role")
 PLACEMENTS = ("normal", "variant", "restricted", "internal")
@@ -34,6 +35,12 @@ def context_independent_stock(data):
     roles = data.get("roles", ())
     return (data.get("placement") == "normal" and data.get("activities") == []
             and "merchandise" not in roles and bool(CONTEXT_INDEPENDENT_STOCK_ROLES.intersection(roles)))
+
+
+def physical_requirements(definition):
+    for role, rule in definition["requirements"].items():
+        yield {"any_of": [role], **rule}
+    yield from definition["alternative_requirements"]
 
 
 class DesignIndex:
@@ -81,21 +88,69 @@ class DesignIndex:
             parent = self.require("location_activity", parent_id)["definition"]
             if "furniture_activity" in parent:
                 raise ValueError(f"Furniture activity {parent_id!r} cannot itself have a furniture activity.")
-            data = {field: parent[field] for field in ("requirements", "suitable_roles") if field in parent} | data
-            row = {**row, "definition": data}
-        requirements = data.get("requirements")
-        if not isinstance(requirements, dict) or any(
-            not isinstance(rule, dict) or type(rule.get("minimum")) is not int or rule["minimum"] < 1
-            or type(rule.get("working_access")) is not int or not 0 <= rule["working_access"] <= 4
-            for rule in requirements.values()
-        ):
+            own_physical = "requirements" in data or "alternative_requirements" in data
+            inherited = {} if own_physical else {
+                field: parent.get(field, default)
+                for field, default in (("requirements", {}), ("alternative_requirements", []))
+            }
+            suitable = data.get("suitable_roles", [])
+            parent_suitable = parent.get("suitable_roles", [])
+            if not distinct_names(suitable) or not distinct_names(parent_suitable):
+                raise ValueError(f"Invalid suitable roles for location activity {ident!r}.")
+            data = inherited | data | {"suitable_roles": list(dict.fromkeys(parent_suitable + suitable))}
+        requirements = data.get("requirements", {} if "alternative_requirements" in data else None)
+        alternatives = data.get("alternative_requirements", [])
+        if not isinstance(requirements, dict) or not isinstance(alternatives, list):
             raise ValueError(f"Invalid requirements for location activity {ident!r}.")
+        for rule, alternative in chain(((rule, False) for rule in requirements.values()),
+                                       ((rule, True) for rule in alternatives)):
+            fields = {"minimum", "working_access", "arrangement"} | ({"any_of"} if alternative else set())
+            if (not isinstance(rule, dict) or rule.keys() - fields
+                    or type(rule.get("minimum")) is not int or rule["minimum"] < 1
+                    or type(rule.get("working_access")) is not int or not 0 <= rule["working_access"] <= 4
+                    or ("arrangement" in rule and rule["arrangement"] not in ("enclosed", "contiguous", "shelter"))
+                    or (alternative and (not distinct_names(rule.get("any_of")) or len(rule["any_of"]) < 2))):
+                raise ValueError(f"Invalid physical requirement for location activity {ident!r}: {rule!r}.")
         suitable = data.get("suitable_roles", [])
         if not distinct_names(suitable):
             raise ValueError(f"Invalid suitable roles for location activity {ident!r}.")
-        for role in (*requirements, *suitable):
+        stock = data.get("suitable_stock_roles")
+        if not distinct_names(stock):
+            raise ValueError(f"Invalid suitable stock roles for location activity {ident!r}.")
+        required_stock = data.get("required_stock_roles")
+        self.validate_stock_requirements(required_stock, ident)
+        for role in (*requirements, *suitable, *stock, *(role for rule in alternatives for role in rule["any_of"])):
             self.role(role)
-        return row
+        return {**row, "definition": {
+            **data, "requirements": requirements, "alternative_requirements": alternatives, "suitable_roles": suitable,
+            "required_stock_roles": required_stock, "suitable_stock_roles": stock,
+        }}
+
+    def validate_stock_requirements(self, rules, owner):
+        if not isinstance(rules, list):
+            raise ValueError(f"Expected a list of stock requirements for {owner!r}.")
+        for rule in rules:
+            if (not isinstance(rule, dict) or rule.keys() - {"any_of", "scope", "unless_physical_role"}
+                    or not distinct_names(rule.get("any_of")) or not rule["any_of"]
+                    or rule.get("scope") not in ("space", "location")
+                    or ("unless_physical_role" in rule and (
+                        rule["scope"] != "space" or not isinstance(rule["unless_physical_role"], str)
+                    ))):
+                raise ValueError(f"Invalid stock requirement for {owner!r}: {rule!r}.")
+            for role in rule["any_of"]:
+                self.role(role)
+            if "unless_physical_role" in rule:
+                self.role(rule["unless_physical_role"])
+
+    def function_stock_requirements(self, function):
+        data = self.require("location_function", function)["definition"]
+        extra_stock = data.get("activity_stock_requirements", {})
+        declared = set(names(data.get("required_activities")) + names(data.get("optional_activities")))
+        if not isinstance(extra_stock, dict) or extra_stock.keys() - declared:
+            raise ValueError(f"Invalid activity stock requirements for {function!r}: expected declared activities.")
+        for activity, rules in extra_stock.items():
+            self.validate_stock_requirements(rules, f"{function}/{activity}")
+        return extra_stock
 
     def role(self, ident):
         row = self.require("location_role", ident)
@@ -169,9 +224,11 @@ class DesignIndex:
                 return False
             if placement == "internal" and (activity or not placements):
                 return False
+        if kind == "terrain" and meta.get("placement", "normal") not in (placements or ("normal", "restricted")):
+            return False
         if not activity or activity in meta.get("activities", ()):
             return True
-        if kind != "furniture":
+        if kind not in {"furniture", "terrain"}:
             return False
         definition = self.activity(activity)["definition"]
         if definition.get("furniture_activity") in meta.get("activities", ()):
@@ -180,8 +237,8 @@ class DesignIndex:
             return False
         if role:
             return True
-        return bool(set(roles).intersection(definition["requirements"])
-                    or set(roles).intersection(definition.get("suitable_roles", ())))
+        return (bool(set(roles).intersection(definition["suitable_roles"]))
+                or any(set(roles).intersection(rule["any_of"]) for rule in physical_requirements(definition)))
 
     def stock_matches(self, ident, *, activity=None, role=None, storage_role=None, terrain_role=None,
                       placements=("normal",), tier=None):
@@ -195,16 +252,20 @@ class DesignIndex:
             and (not activity or activity in data.get("activities", ()) or context_independent_stock(data))
         )
 
-    def compatible(self, furniture, group, activities, *, function=None, allow_restricted=False):
+    def stock_eligible(self, group, activities, *, function=None, allow_restricted=False):
         stock = self.metadata("item_group", group)
         eligible = SELECTABLE_STOCK if allow_restricted else ("normal",)
         if stock.get("placement") not in eligible:
             return False
-        if "location_functions" in stock and function not in stock["location_functions"]:
+        functions = stock.get("location_functions")
+        if ((functions is not None or stock["placement"] == "restricted") and function not in (functions or ())):
             return False
-        applicable = context_independent_stock(stock) or set(activities).intersection(stock.get("activities", ()))
-        return bool(applicable) and any(
-            self.suitable("furniture", furniture, role=role) for role in stock.get("storage_roles", ())
+        return context_independent_stock(stock) or bool(set(activities).intersection(stock.get("activities", ())))
+
+    def compatible(self, target, group, activities, *, kind="furniture", function=None, allow_restricted=False):
+        field = "storage_roles" if kind == "furniture" else "terrain_roles"
+        return self.stock_eligible(group, activities, function=function, allow_restricted=allow_restricted) and any(
+            self.suitable(kind, target, role=role) for role in self.metadata("item_group", group).get(field, ())
         )
 
     def matches_name(self, kind, ident, search):
@@ -245,7 +306,14 @@ class DesignIndex:
                                     function=function):
             raise ValueError(f"Default population group {group!r} is not classified for {context!r} in {function!r}.")
         activities = [self.activity(ident) for ident in (*required, *optional)]
-        if any(not activity["definition"]["requirements"] for activity in activities[:len(required)]):
+        extra_stock = self.function_stock_requirements(function)
+        for row in activities:
+            definition = row["definition"]
+            if definition["id"] in extra_stock:
+                row["definition"] = {**definition, "required_stock_roles": [
+                    *definition["required_stock_roles"], *extra_stock[definition["id"]],
+                ]}
+        if any(not any(physical_requirements(row["definition"])) for row in activities[:len(required)]):
             raise ValueError(f"Required activities must have physical requirements for {function!r}.")
         preset = self.difficulty(difficulty) if difficulty else None
         if (preset and preset["definition"]["additional_population"][1] > 0

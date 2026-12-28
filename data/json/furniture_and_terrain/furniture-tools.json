@@ -54,7 +54,11 @@
   {
     "type": "furniture",
     "id": "f_console_table",
-    "//design": { "roles": [ "control_station" ], "activities": [ "process_control", "computing" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "control_station" ],
+      "activities": [ "process_control", "computing", "reactor_operation" ],
+      "placement": "normal"
+    },
     "name": "computer console",
     "looks_like": "t_console",
     "description": "This is a standalone computer terminal.  It can be used to view contents and perform any allowed functions.  It might even be possible to hack it, given the skills.",

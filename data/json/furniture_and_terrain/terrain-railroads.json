@@ -2,7 +2,7 @@
   {
     "id": "t_railroad_rubble",
     "type": "terrain",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground", "debris" ] },
+    "//design": { "activities": [ "salvage_recovery" ], "roles": [ "outdoor_ground", "debris" ] },
     "name": "gravel",
     "description": "A small mallet that a judge uses to call - er, wait.  Oh, gravel!  Gravel is a collection of small stones often used for roads, as railroad ballast, and in many other applications.",
     "symbol": ",",

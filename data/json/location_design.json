@@ -1026,24 +1026,38 @@
     "purpose": "Represent corpses or other biological remains."
   },
   {
+    "type": "location_role",
+    "id": "reactor_equipment",
+    "purpose": "Provide installed nuclear reactor equipment for reactor operation."
+  },
+  {
     "type": "location_activity",
     "id": "bedroom",
     "purpose": "Sleep and keep personal belongings.",
     "requirements": { "bed": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "bunk", "mattress", "personal_storage" ]
+    "suitable_roles": [ "bunk", "mattress", "personal_storage" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "clothing_stock", "fixture_contents", "household_goods" ]
   },
   {
     "type": "location_activity",
     "id": "lounging",
     "purpose": "Relax, read, and spend time in a sitting area.",
     "requirements": { "lounge_seat": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "low_table", "entertainment_equipment", "fireplace", "media_storage" ]
+    "suitable_roles": [ "low_table", "entertainment_equipment", "fireplace", "media_storage" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "reading_material", "household_goods", "personal_effects", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "dining",
     "purpose": "Eat meals seated at a shared surface.",
-    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "household_goods", "food_stock", "beverage_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
@@ -1054,171 +1068,245 @@
       "work_surface": { "minimum": 1, "working_access": 1 },
       "cold_storage": { "minimum": 1, "working_access": 1 }
     },
-    "suitable_roles": [ "food_processing_equipment", "dishwasher", "counter" ]
+    "suitable_roles": [ "food_processing_equipment", "dishwasher", "counter" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" }, { "any_of": [ "equipment_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "beverage_stock", "household_goods", "tool_stock", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "food_storage",
     "purpose": "Keep dry and perishable food before use.",
-    "requirements": { "cabinet": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "utility_shelf", "refrigerator", "freezer" ]
+    "requirements": {  },
+    "suitable_roles": [ "utility_shelf", "refrigerator", "freezer" ],
+    "alternative_requirements": [ { "any_of": [ "stock_storage", "cold_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "beverage_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "food_service",
     "purpose": "Prepare and serve food to customers.",
     "requirements": { "service_counter": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "cooking_appliance", "food_preservation_equipment" ]
+    "suitable_roles": [ "cooking_appliance", "food_preservation_equipment" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "beverage_stock", "household_goods", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "beverage_service",
     "purpose": "Prepare or dispense drinks at a service point.",
-    "requirements": { "beverage_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "liquid_storage", "counter" ]
+    "requirements": {  },
+    "suitable_roles": [ "liquid_storage", "counter" ],
+    "alternative_requirements": [ { "any_of": [ "beverage_equipment", "liquid_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock", "household_goods", "food_stock" ]
   },
   {
     "type": "location_activity",
     "id": "food_preservation",
     "purpose": "Process food for longer keeping.",
     "requirements": { "food_preservation_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "freezer" ]
+    "suitable_roles": [ "freezer" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "material_stock", "tool_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "butchery",
     "purpose": "Dress carcasses and portion meat.",
-    "requirements": { "butchering_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "butchering_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "food_stock" ]
   },
   {
     "type": "location_activity",
     "id": "brewing",
     "purpose": "Ferment, distill, and hold beverages.",
     "requirements": { "fermentation_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "liquid_storage" ]
+    "suitable_roles": [ "liquid_storage" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "bathroom",
     "purpose": "Provide a toilet and handwashing.",
-    "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "consumable_stock", "household_goods", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "bathing",
     "purpose": "Wash the body in a dedicated bathing area.",
-    "requirements": { "bath": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "shower" ]
+    "requirements": {  },
+    "suitable_roles": [ "shower" ],
+    "alternative_requirements": [ { "any_of": [ "bath", "shower" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "household_goods", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "laundry",
     "purpose": "Wash clothes and provide space for drying.",
     "requirements": { "washing_machine": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "dryer", "clothesline" ]
+    "suitable_roles": [ "dryer", "clothesline" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "household_goods", "clothing_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "changing",
     "purpose": "Change clothes and stow belongings.",
-    "requirements": { "locker": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "personal_storage", "bench" ]
+    "requirements": {  },
+    "suitable_roles": [ "personal_storage", "bench" ],
+    "alternative_requirements": [ { "any_of": [ "locker", "personal_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "clothing_stock", "personal_effects", "equipment_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "office",
     "purpose": "Handle administrative work and records.",
-    "requirements": { "desk": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "work_surface", "filing_cabinet", "computing_equipment", "seat" ]
+    "requirements": { "desk": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "work_surface", "filing_cabinet", "computing_equipment", "seat" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "records", "work_supplies" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "digital_media", "reference_material", "personal_effects", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "meeting",
     "purpose": "Gather people around a shared surface for discussion.",
-    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 2, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "clutter" ]
   },
   {
     "type": "location_activity",
     "id": "reception",
     "purpose": "Receive visitors and direct them to services.",
-    "requirements": { "service_counter": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "desk", "seat" ]
+    "requirements": {  },
+    "suitable_roles": [ "desk", "seat" ],
+    "alternative_requirements": [ { "any_of": [ "service_counter", "desk" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "records", "reading_material", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "records",
     "purpose": "File and retrieve administrative records.",
-    "requirements": { "filing_cabinet": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "bookcase" ]
+    "requirements": {  },
+    "suitable_roles": [ "bookcase" ],
+    "alternative_requirements": [ { "any_of": [ "filing_cabinet", "bookcase" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "records" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "reference_collection",
     "purpose": "Store and consult reference material.",
     "requirements": { "bookcase": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "desk", "table" ]
+    "suitable_roles": [ "desk", "table" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "reference_material", "reading_material" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "teaching",
     "purpose": "Provide a place for instruction and seated study.",
     "requirements": { "desk": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "notice_board", "table" ]
+    "suitable_roles": [ "notice_board", "table" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "reference_material", "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "reading_material", "equipment_stock", "personal_effects" ]
   },
   {
     "type": "location_activity",
     "id": "retail",
     "purpose": "Display merchandise and complete sales.",
     "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "refrigerated_display", "freezer_display", "vending_machine" ]
+    "suitable_roles": [ "refrigerated_display", "freezer_display", "vending_machine" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "currency", "records", "fixture_contents", "vending_stock" ]
   },
   {
     "type": "location_activity",
     "id": "storage",
     "purpose": "Keep supplies accessible and out of circulation.",
-    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "freight_storage",
     "purpose": "Stage bulky or palletized goods for shipment.",
-    "requirements": { "warehouse_shelf": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "crate" ]
+    "requirements": {  },
+    "suitable_roles": [ "crate" ],
+    "alternative_requirements": [ { "any_of": [ "warehouse_shelf", "crate" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "household_goods", "clothing_stock", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "janitorial",
     "purpose": "Keep custodial supplies and cleaning equipment.",
-    "requirements": { "utility_shelf": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "locker", "cabinet" ]
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "locker", "cabinet" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies", "tool_stock", "consumable_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "waste_collection",
     "purpose": "Collect refuse for removal.",
-    "requirements": { "waste_bin": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "dumpster" ]
+    "requirements": {  },
+    "suitable_roles": [ "dumpster" ],
+    "alternative_requirements": [ { "any_of": [ "waste_bin", "dumpster" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "waste" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "salvage" ]
   },
   {
     "type": "location_activity",
     "id": "recycling",
     "purpose": "Collect or compact materials for recycling.",
-    "requirements": { "recycling_bin": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "recycling_equipment" ]
+    "requirements": {  },
+    "suitable_roles": [ "recycling_equipment" ],
+    "alternative_requirements": [ { "any_of": [ "recycling_bin", "recycling_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "salvage", "waste" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "material_stock", "component_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "medical",
     "purpose": "Examine and treat patients with supplies close at hand.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "washbasin" ]
+    "suitable_roles": [ "washbasin" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "consumable_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "patient_care",
     "purpose": "Support and monitor a patient at the bedside.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "infusion_support", "privacy_screen", "life_support" ]
+    "suitable_roles": [ "infusion_support", "privacy_screen", "life_support" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "household_goods", "personal_effects", "fixture_contents" ]
   },
   {
     "type": "location_activity",
@@ -1228,448 +1316,653 @@
       "surgical_equipment": { "minimum": 1, "working_access": 1 },
       "surgical_support": { "minimum": 1, "working_access": 1 }
     },
-    "suitable_roles": [ "anesthesia_equipment" ]
+    "suitable_roles": [ "anesthesia_equipment" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "consumable_stock", "digital_media" ]
   },
   {
     "type": "location_activity",
     "id": "medical_imaging",
     "purpose": "Acquire diagnostic images of a patient.",
     "requirements": { "medical_imaging": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "imaging_support" ]
+    "suitable_roles": [ "imaging_support" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "sterilization",
     "purpose": "Sterilize instruments and other reusable equipment.",
-    "requirements": { "sterilization_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "sterilization_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "chemical_research",
     "purpose": "Prepare and analyze reagents and chemical samples.",
     "requirements": { "lab_bench": { "minimum": 1, "working_access": 1 }, "chemical_analysis": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "chemical_processing", "fume_extraction", "emergency_wash" ]
+    "suitable_roles": [ "chemical_processing", "fume_extraction", "emergency_wash" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" }, { "any_of": [ "equipment_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "tool_stock", "protective_equipment", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "biological_research",
     "purpose": "Prepare and study biological samples.",
     "requirements": { "lab_bench": { "minimum": 1, "working_access": 1 }, "sample_processing": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "microscopy" ]
+    "suitable_roles": [ "microscopy" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "sample_stock" ], "scope": "location" }, { "any_of": [ "equipment_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "tool_stock" ]
   },
   {
     "type": "location_activity",
     "id": "sample_storage",
     "purpose": "Keep research samples in dedicated cold storage.",
-    "requirements": { "sample_freezer": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "sample_freezer": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "sample_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "genetic_research",
     "purpose": "Study or manipulate genetic material.",
-    "requirements": { "genetic_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "genetic_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "sample_stock", "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "consumable_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "artifact_research",
     "purpose": "Analyze anomalous artifacts.",
-    "requirements": { "artifact_analysis": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "artifact_analysis": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "work_supplies", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "computing",
     "purpose": "Run computation and maintain data systems.",
     "requirements": { "computing_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "control_station" ]
+    "suitable_roles": [ "control_station" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "digital_media", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "repair",
     "purpose": "Maintain and repair tools or equipment.",
     "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ]
+    "suitable_roles": [ "workbench" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "material_stock", "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "woodworking",
     "purpose": "Cut and shape wood with dedicated machinery.",
     "requirements": { "woodworking_machine": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ]
+    "suitable_roles": [ "workbench" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "fuel_stock" ]
   },
   {
     "type": "location_activity",
     "id": "metalworking",
     "purpose": "Heat and form metal stock.",
-    "requirements": { "forging_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "furnace", "smelter" ]
+    "requirements": {  },
+    "suitable_roles": [ "furnace", "smelter" ],
+    "alternative_requirements": [ { "any_of": [ "forging_equipment", "furnace" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" }, { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "machining",
     "purpose": "Machine material to controlled shapes or dimensions.",
     "requirements": { "machine_tool": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ]
+    "suitable_roles": [ "workbench" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "protective_equipment", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "welding",
     "purpose": "Join metal with dedicated welding equipment.",
     "requirements": { "welding_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ]
+    "suitable_roles": [ "workbench" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "protective_equipment", "fuel_stock" ]
   },
   {
     "type": "location_activity",
     "id": "electronics_repair",
     "purpose": "Service circuitry and electronic components.",
     "requirements": { "electronics_workstation": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ]
+    "suitable_roles": [ "workbench" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "consumable_stock", "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "mechanical_assembly",
     "purpose": "Assemble components with bench-mounted or powered tools.",
     "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "press", "compressor" ]
+    "suitable_roles": [ "press", "compressor" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" }, { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "vehicle_service",
     "purpose": "Service vehicle parts and assemblies.",
     "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "compressor", "press" ]
+    "suitable_roles": [ "compressor", "press" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" }, { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "fuel_stock", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "weapon_maintenance",
     "purpose": "Maintain weapons and prepare ammunition.",
-    "requirements": { "weapon_maintenance_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "reloading_equipment" ]
+    "requirements": {  },
+    "suitable_roles": [ "reloading_equipment" ],
+    "alternative_requirements": [ { "any_of": [ "weapon_maintenance_equipment", "reloading_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock", "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "component_stock", "weapon_accessory_stock", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "ceramics",
     "purpose": "Fire clay and ceramic articles.",
-    "requirements": { "kiln": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "kiln": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "fabrication",
     "purpose": "Build parts or assemblies at a work station.",
     "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "machine_tool", "industrial_processing_equipment" ]
+    "suitable_roles": [ "machine_tool", "industrial_processing_equipment" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "protective_equipment", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "additive_manufacturing",
     "purpose": "Build objects by controlled deposition or additive fabrication.",
-    "requirements": { "additive_manufacturing_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "additive_manufacturing_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "precision_fabrication",
     "purpose": "Make accurately cut or machined parts.",
     "requirements": { "precision_cutting_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "machine_tool" ]
+    "suitable_roles": [ "machine_tool" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "valuables" ]
   },
   {
     "type": "location_activity",
     "id": "automated_production",
     "purpose": "Perform repetitive assembly with automated equipment.",
-    "requirements": { "automated_assembly_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "automated_assembly_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "material_processing",
     "purpose": "Transform bulk material by mixing, shredding, milling, or firing.",
-    "requirements": { "industrial_processing_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "milling_equipment", "kiln" ]
+    "requirements": {  },
+    "suitable_roles": [ "milling_equipment", "kiln" ],
+    "alternative_requirements": [ { "any_of": [ "industrial_processing_equipment", "milling_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "process_control",
     "purpose": "Monitor and direct a facility process.",
-    "requirements": { "control_station": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "control_station": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "power_generation",
     "purpose": "Generate electricity for a local or regional grid.",
-    "requirements": { "power_generator": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "power_generator": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "fuel_stock" ]
   },
   {
     "type": "location_activity",
     "id": "power_storage",
     "purpose": "Buffer electricity for later use.",
-    "requirements": { "power_storage": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "power_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "component_stock" ]
   },
   {
     "type": "location_activity",
     "id": "electrical_distribution",
     "purpose": "Route electrical power between connected points.",
     "requirements": { "electrical_distribution": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "utility_support" ]
+    "suitable_roles": [ "utility_support" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "component_stock" ]
   },
   {
     "type": "location_activity",
     "id": "pumping",
     "purpose": "Move water into or through a distribution system.",
-    "requirements": { "pumping": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "pumping": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "water_collection",
     "purpose": "Collect water for local use.",
-    "requirements": { "water_collection": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "water_collection": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "beverage_stock" ]
   },
   {
     "type": "location_activity",
     "id": "fluid_processing",
     "purpose": "Treat water or hold liquid during processing.",
-    "requirements": { "water_treatment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "liquid_storage" ]
+    "requirements": {  },
+    "suitable_roles": [ "liquid_storage" ],
+    "alternative_requirements": [ { "any_of": [ "water_treatment", "liquid_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "heating",
     "purpose": "Provide space heating or hot water.",
-    "requirements": { "heating": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "water_heating", "fireplace" ]
+    "requirements": {  },
+    "suitable_roles": [ "water_heating", "fireplace" ],
+    "alternative_requirements": [ { "any_of": [ "heating", "water_heating" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "fuel_stock", "material_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "cooling",
     "purpose": "Remove heat from an occupied or refrigerated space.",
-    "requirements": { "cooling": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "cooling": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "ventilation",
     "purpose": "Exchange, exhaust, or filter indoor air.",
-    "requirements": { "ventilation": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "ventilation": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "communications",
     "purpose": "Transmit or receive communications signals.",
     "requirements": { "communications": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "utility_support" ]
+    "suitable_roles": [ "utility_support" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "cultivation",
     "purpose": "Raise crops or seedlings with access for planting and tending.",
     "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } },
-    "suitable_roles": [ "cultivation_equipment", "cultivated_plant" ]
+    "suitable_roles": [ "cultivation_equipment", "cultivated_plant" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "seed_stock", "tool_stock", "consumable_stock", "work_supplies", "food_stock" ]
   },
   {
     "type": "location_activity",
     "id": "beekeeping",
     "purpose": "House and tend a bee colony.",
-    "requirements": { "beehive": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "beehive": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "food_stock", "tool_stock", "protective_equipment", "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "exercise",
     "purpose": "Train strength, endurance, or physical technique.",
-    "requirements": { "exercise_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "exercise_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "clothing_stock", "beverage_stock" ]
   },
   {
     "type": "location_activity",
     "id": "sports",
     "purpose": "Practice a sport with dedicated equipment.",
-    "requirements": { "sports_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "target" ]
+    "requirements": {  },
+    "suitable_roles": [ "target" ],
+    "alternative_requirements": [ { "any_of": [ "sports_equipment", "target" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "protective_equipment", "clothing_stock", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "recreation",
     "purpose": "Provide play and amusement.",
-    "requirements": { "game_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "entertainment_equipment" ]
+    "requirements": {  },
+    "suitable_roles": [ "entertainment_equipment" ],
+    "alternative_requirements": [ { "any_of": [ "game_equipment", "entertainment_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "household_goods", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "music_performance",
     "purpose": "Play music for practice or an audience.",
-    "requirements": { "music_equipment": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "music_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "exhibit" ]
   },
   {
     "type": "location_activity",
     "id": "camping",
-    "purpose": "Provide a temporary outdoor place to take shelter.",
-    "requirements": { "temporary_shelter": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "fire_pit", "outdoor_seating", "ground_covering" ]
+    "purpose": "Provide a temporary outdoor place to take shelter. Use a complete lean-to or a tent arrangement with an accessible sheltered interior, not an isolated component.",
+    "requirements": { "temporary_shelter": { "minimum": 1, "working_access": 1, "arrangement": "shelter" } },
+    "suitable_roles": [ "fire_pit", "outdoor_seating", "ground_covering" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "tool_stock", "food_stock", "personal_effects", "household_goods" ]
   },
   {
     "type": "location_activity",
     "id": "exhibition",
     "purpose": "Present artifacts, objects, or artwork for viewing.",
-    "requirements": { "display_case": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "decoration" ]
+    "requirements": {  },
+    "suitable_roles": [ "decoration" ],
+    "alternative_requirements": [ { "any_of": [ "display_case", "display", "decoration" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "exhibit" ], "scope": "space", "unless_physical_role": "decoration" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "security",
     "purpose": "Protect access to an area or its contents.",
-    "requirements": { "barrier": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "secure_storage", "fortification", "restraint" ]
+    "requirements": {  },
+    "suitable_roles": [ "secure_storage", "fortification", "restraint" ],
+    "alternative_requirements": [ { "any_of": [ "barrier", "fortification", "secure_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "protective_equipment", "work_supplies", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "burial",
     "purpose": "Inter and commemorate the dead.",
-    "requirements": { "burial_container": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "memorial" ]
+    "requirements": {  },
+    "suitable_roles": [ "memorial" ],
+    "alternative_requirements": [ { "any_of": [ "burial_container", "memorial" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "exhibit", "remains" ]
   },
   {
     "type": "location_activity",
     "id": "food_retail",
     "purpose": "Sell groceries and staple foods.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "refrigerated_display", "freezer_display", "display_rack" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "beverage_stock", "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "clothing_retail",
     "purpose": "Sell clothing and footwear.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "clothing_display", "mannequin", "display_rack" ],
+    "required_stock_roles": [ { "any_of": [ "clothing_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock", "merchandise", "exhibit" ]
   },
   {
     "type": "location_activity",
     "id": "electronics_retail",
     "purpose": "Sell electronics and accessories.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_case", "display_rack" ],
+    "required_stock_roles": [ { "any_of": [ "equipment_stock", "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "component_stock", "digital_media", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "hardware_retail",
     "purpose": "Sell tools, hardware, and building supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_rack", "warehouse_shelf" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock", "work_supplies" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "component_stock", "material_stock", "protective_equipment", "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "medical_retail",
     "purpose": "Sell medicines and health supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise", "clothing_stock" ]
   },
   {
     "type": "location_activity",
     "id": "book_retail",
     "purpose": "Sell books and periodicals.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "bookcase", "display_rack" ],
+    "required_stock_roles": [ { "any_of": [ "reading_material", "reference_material" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "sporting_retail",
     "purpose": "Sell sports and outdoor equipment.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "equipment_stock", "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "clothing_stock", "protective_equipment", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "housewares_retail",
     "purpose": "Sell appliances and household goods.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "household_goods" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock", "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "pet_retail",
     "purpose": "Sell pet food and care supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "food_stock", "equipment_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "music_retail",
     "purpose": "Sell instruments and music supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "equipment_stock", "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "exhibit" ]
   },
   {
     "type": "location_activity",
     "id": "jewelry_retail",
     "purpose": "Sell jewelry and accessories.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_case", "secure_storage" ],
+    "required_stock_roles": [ { "any_of": [ "valuables" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "antique_retail",
     "purpose": "Sell antiques, collectibles, and art.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_case", "display_rack" ],
+    "required_stock_roles": [ { "any_of": [ "merchandise", "exhibit" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "valuables", "clothing_stock" ]
   },
   {
     "type": "location_activity",
     "id": "floral_retail",
     "purpose": "Sell flowers and arrangements.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "seed_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "toy_retail",
     "purpose": "Sell toys and games.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "beauty_retail",
     "purpose": "Sell cosmetic and personal-care supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "personal_effects", "reading_material" ]
   },
   {
     "type": "location_activity",
     "id": "liquor_retail",
     "purpose": "Sell beer, wine, and spirits.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_rack", "refrigerated_display" ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "tobacco_retail",
     "purpose": "Sell tobacco and related merchandise.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "vehicle_retail",
     "purpose": "Sell vehicles and accessories.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_rack", "stock_storage" ],
+    "required_stock_roles": [ { "any_of": [ "component_stock", "equipment_stock", "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "tool_stock" ]
   },
   {
     "type": "location_activity",
     "id": "garden_retail",
     "purpose": "Sell seeds, plants, and growing supplies.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "seed_stock", "tool_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "consumable_stock", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "weapon_retail",
     "purpose": "Sell civilian weapon merchandise.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "suitable_roles": [ "display_case", "secure_storage" ],
+    "required_stock_roles": [ { "any_of": [ "weapon_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "ammunition_stock", "weapon_accessory_stock", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "pizza_service",
     "purpose": "Prepare and serve pizza.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "oven", "cold_storage", "work_surface" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "beverage_stock", "household_goods" ]
   },
   {
     "type": "location_activity",
     "id": "coffee_service",
     "purpose": "Prepare and serve coffee and cafe goods.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "requirements": {
+      "service_counter": { "minimum": 1, "working_access": 1 },
+      "beverage_equipment": { "minimum": 1, "working_access": 1 }
+    },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "counter", "cold_storage" ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock", "food_stock", "household_goods", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "tea_service",
     "purpose": "Prepare and serve tea.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "cooking_appliance", "work_surface" ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "household_goods", "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "bar_service",
     "purpose": "Prepare and serve drinks at a bar.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "liquid_storage", "cold_storage" ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "food_stock", "household_goods", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "fast_food_service",
     "purpose": "Prepare and serve quick-service meals.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "cooking_appliance", "cold_storage" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "beverage_stock", "work_supplies", "household_goods" ]
   },
   {
     "type": "location_activity",
@@ -1677,38 +1970,58 @@
     "purpose": "Listen to recordings, watch media, or play electronic games.",
     "furniture_activity": "lounging",
     "requirements": { "entertainment_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "entertainment_center", "media_storage" ]
+    "suitable_roles": [ "entertainment_center", "media_storage" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "household_goods", "fixture_contents", "reading_material" ]
   },
   {
     "type": "location_activity",
     "id": "sewing",
     "purpose": "Cut, sew, and repair fabric goods.",
     "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "cabinet", "workbench", "utility_shelf" ]
+    "suitable_roles": [ "cabinet", "workbench", "utility_shelf" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "reference_material", "clothing_stock" ]
   },
   {
     "type": "location_activity",
     "id": "plumbing",
     "purpose": "Fit or repair plumbing and piping.",
-    "furniture_activity": "repair"
+    "furniture_activity": "repair",
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "protective_equipment", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "construction",
     "purpose": "Assemble, renovate, or repair structures.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "workbench", "crate", "warehouse_shelf", "bulk_material" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "protective_equipment", "equipment_stock", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "earthworking",
     "purpose": "Dig, grade, or move soil.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "utility_shelf", "warehouse_shelf", "bulk_material" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "forestry",
     "purpose": "Manage or harvest trees and timber.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "workbench", "utility_shelf", "bulk_material" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
@@ -1716,37 +2029,60 @@
     "purpose": "Keep and dispense medications at a service point.",
     "furniture_activity": "medical",
     "requirements": { "service_counter": { "minimum": 1, "working_access": 1 }, "stock_storage": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "cabinet", "secure_storage", "display_rack" ]
+    "suitable_roles": [ "cabinet", "secure_storage", "display_rack" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "emergency_care",
     "purpose": "Provide urgent or stabilization care.",
-    "furniture_activity": "medical"
+    "furniture_activity": "medical",
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" }, { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "tool_stock" ]
   },
   {
     "type": "location_activity",
     "id": "bionics_research",
     "purpose": "Study advanced bionic equipment.",
-    "furniture_activity": "surgery"
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "lab_bench", "surgical_support" ], "minimum": 1, "working_access": 1 } ],
+    "suitable_roles": [ "surgical_equipment", "electronics_workstation", "workbench" ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "digital_media", "consumable_stock" ]
   },
   {
     "type": "location_activity",
     "id": "robotics_research",
     "purpose": "Develop and evaluate robotic assemblies.",
-    "furniture_activity": "automated_production"
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "workbench", "electronics_workstation" ], "minimum": 1, "working_access": 1 } ],
+    "suitable_roles": [ "automated_assembly_equipment", "computing_equipment", "lab_bench" ],
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "tool_stock", "equipment_stock", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "robotics_repair",
     "purpose": "Maintain and repair robotic equipment.",
-    "furniture_activity": "repair"
+    "furniture_activity": "repair",
+    "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "electronics_workstation", "utility_shelf" ],
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "salvage" ]
   },
   {
     "type": "location_activity",
     "id": "jewelry_manufacturing",
     "purpose": "Fabricate and finish jewelry.",
-    "furniture_activity": "precision_fabrication"
+    "furniture_activity": "precision_fabrication",
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "workbench", "precision_cutting_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "suitable_roles": [ "cabinet", "secure_storage" ],
+    "required_stock_roles": [ { "any_of": [ "material_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "valuables", "work_supplies" ]
   },
   {
     "type": "location_activity",
@@ -1754,245 +2090,383 @@
     "purpose": "Keep controlled equipment and ammunition in an armory.",
     "furniture_activity": "security",
     "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "locker", "crate", "warehouse_shelf" ]
+    "suitable_roles": [ "locker", "crate", "warehouse_shelf" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "weapon_stock" ], "scope": "location" }, { "any_of": [ "ammunition_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "weapon_accessory_stock", "protective_equipment", "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "evidence_storage",
     "purpose": "Secure confiscated goods, samples, and evidence.",
     "furniture_activity": "security",
-    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "personal_effects", "consumable_stock", "weapon_accessory_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "clutter" ]
   },
   {
     "type": "location_activity",
     "id": "firefighting",
     "purpose": "Stage equipment for firefighting and rescue.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "locker", "cabinet", "utility_shelf", "warehouse_shelf" ],
+    "required_stock_roles": [
+      { "any_of": [ "protective_equipment" ], "scope": "location" },
+      { "any_of": [ "work_supplies" ], "scope": "location" }
+    ],
+    "suitable_stock_roles": [ "clothing_stock", "reference_material", "tool_stock" ]
   },
   {
     "type": "location_activity",
     "id": "fishing",
     "purpose": "Fish or stage angling equipment.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "outdoor_seating", "mooring_equipment" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "equipment_stock", "tool_stock", "protective_equipment", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "hunting",
     "purpose": "Hunt or stage hunting equipment.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "temporary_shelter", "outdoor_seating" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "work_supplies", "tool_stock", "reference_material", "clothing_stock" ]
   },
   {
     "type": "location_activity",
     "id": "foraging",
     "purpose": "Gather uncultivated food or other natural supplies.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "natural_vegetation", "natural_feature" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "material_stock", "clutter", "salvage" ]
   },
   {
     "type": "location_activity",
     "id": "animal_husbandry",
     "purpose": "House, feed, and raise animals.",
-    "requirements": { "animal_enclosure": { "minimum": 4, "working_access": 0 } },
-    "suitable_roles": [ "bulk_material", "water_dispensing", "stock_storage" ]
+    "requirements": { "animal_enclosure": { "minimum": 4, "working_access": 0, "arrangement": "enclosed" } },
+    "suitable_roles": [ "bulk_material", "water_dispensing", "stock_storage" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "consumable_stock", "reference_material", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "worship",
     "purpose": "Gather for worship or keep devotional materials.",
     "requirements": { "seat": { "minimum": 2, "working_access": 1 } },
-    "suitable_roles": [ "bench", "decoration", "music_equipment", "table" ]
+    "suitable_roles": [ "bench", "decoration", "music_equipment", "table" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "reading_material", "records", "fixture_contents", "personal_effects" ]
   },
   {
     "type": "location_activity",
     "id": "mining",
     "purpose": "Stage and operate equipment for mineral extraction.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "crate", "warehouse_shelf", "climbing_line", "bulk_material" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "material_stock", "equipment_stock", "protective_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "fuel_storage",
     "purpose": "Store and stage fuels for transport or use.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "liquid_storage", "stock_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "fuel_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "reactor_operation",
     "purpose": "Operate and service nuclear generating equipment.",
-    "furniture_activity": "power_generation"
+    "requirements": { "reactor_equipment": { "minimum": 1, "working_access": 1 }, "control_station": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "protective_equipment" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies", "consumable_stock", "fuel_stock" ]
   },
   {
     "type": "location_activity",
     "id": "water_treatment",
     "purpose": "Treat water or wastewater.",
-    "furniture_activity": "fluid_processing"
+    "furniture_activity": "fluid_processing",
+    "requirements": { "water_treatment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "tool_stock", "protective_equipment", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "adult_retail",
     "purpose": "Sell adult novelty merchandise.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "clothing_stock", "equipment_stock", "reading_material" ]
   },
   {
     "type": "location_activity",
     "id": "cannabis_retail",
     "purpose": "Sell dispensary merchandise.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "pawn_retail",
     "purpose": "Trade in second-hand collateral and valuables.",
-    "furniture_activity": "retail"
+    "furniture_activity": "retail",
+    "required_stock_roles": [ { "any_of": [ "merchandise" ], "scope": "space" } ],
+    "suitable_stock_roles": [ "equipment_stock", "valuables" ]
   },
   {
     "type": "location_activity",
     "id": "bakery_service",
     "purpose": "Bake and sell prepared baked goods.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "oven", "display" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "merchandise" ]
   },
   {
     "type": "location_activity",
     "id": "diner_service",
     "purpose": "Prepare and serve a diner's range of meals.",
-    "furniture_activity": "food_service"
+    "furniture_activity": "food_service",
+    "suitable_roles": [ "cooking_appliance", "cold_storage" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "distilling",
     "purpose": "Keep stock for a dedicated distillery.",
-    "furniture_activity": "brewing"
+    "furniture_activity": "brewing",
+    "suitable_roles": [ "liquid_storage", "chemical_processing" ],
+    "required_stock_roles": [ { "any_of": [ "beverage_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "food_irradiation",
     "purpose": "Stage packaged food at an irradiation facility.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "warehouse_shelf", "crate" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "glassworking",
     "purpose": "Shape and finish glass goods.",
-    "furniture_activity": "fabrication"
+    "requirements": { "workbench": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "kiln", "furnace", "utility_shelf" ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "advanced_materials_research",
     "purpose": "Study exceptional materials in a specialist lab.",
-    "furniture_activity": "chemical_research"
+    "furniture_activity": "chemical_research",
+    "required_stock_roles": [ { "any_of": [ "material_stock", "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock", "fuel_stock" ]
   },
   {
     "type": "location_activity",
     "id": "aviation",
     "purpose": "Operate or support aircraft and their passengers.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "seat", "service_counter", "stock_storage", "control_station" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "aviation_maintenance",
     "purpose": "Maintain aircraft with aviation-specific parts and equipment.",
-    "furniture_activity": "vehicle_service"
+    "furniture_activity": "vehicle_service",
+    "required_stock_roles": [ { "any_of": [ "component_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "transit",
     "purpose": "Stage movement, stopping points, and passenger transport.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "bench", "seat", "signage", "outdoor_lighting" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "clutter", "waste" ]
   },
   {
     "type": "location_activity",
     "id": "radiation_safety",
     "purpose": "Keep protective, monitoring, and decontamination supplies.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "locker", "cabinet", "emergency_wash" ],
+    "required_stock_roles": [ { "any_of": [ "protective_equipment" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "emergency_sheltering",
     "purpose": "Stage provisions and equipment for emergency shelters and evacuation.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "bed", "temporary_shelter" ], "minimum": 1, "working_access": 1 } ],
+    "suitable_roles": [ "bunk", "ground_covering", "stock_storage", "water_dispensing" ],
+    "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "location" }, { "any_of": [ "beverage_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "household_goods", "personal_effects", "work_supplies" ]
   },
   {
     "type": "location_activity",
     "id": "survival_stockpiling",
     "purpose": "Stage improvised supplies for post-disaster survival.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "stock_storage", "secure_storage" ], "minimum": 1, "working_access": 1 } ],
+    "required_stock_roles": [
+      { "any_of": [ "food_stock" ], "scope": "location" },
+      { "any_of": [ "beverage_stock", "work_supplies" ], "scope": "location" }
+    ],
+    "suitable_stock_roles": [ "tool_stock", "material_stock", "occupant_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "crime_scene",
     "purpose": "Represent scene-specific traces and remains after a crime or violent incident.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "debris" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "remains", "clutter", "occupant_equipment" ]
   },
   {
     "type": "location_activity",
     "id": "contraband_storage",
     "purpose": "Conceal specialist illicit stock rather than ordinary merchandise.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "secure_asset_storage",
     "purpose": "Secure high-value goods and currency in safes or vaults.",
-    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } }
+    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "valuables", "currency" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "salvage_recovery",
     "purpose": "Recover materials from wreckage and structural debris.",
-    "requirements": {  }
+    "requirements": { "debris": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "stock_storage", "bulk_material" ],
+    "required_stock_roles": [ { "any_of": [ "salvage" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "submerged_salvage",
     "purpose": "Recover items from submerged wreckage and deposits.",
-    "requirements": {  }
+    "requirements": { "submerged_ground": { "minimum": 1, "working_access": 0 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "salvage" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "material_stock", "waste" ]
   },
   {
     "type": "location_activity",
     "id": "creature_lair",
     "purpose": "Represent stock and remains accumulated in nests or lairs.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "nest", "natural_feature", "anomalous_vegetation" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "remains", "sample_stock", "salvage", "personal_effects" ]
   },
   {
     "type": "location_activity",
     "id": "alien_lair",
     "purpose": "Represent materials or remains found in alien lairs.",
-    "requirements": {  }
+    "requirements": {  },
+    "alternative_requirements": [ { "any_of": [ "alien_structure", "alien_equipment" ], "minimum": 1, "working_access": 1 } ],
+    "suitable_roles": [ "alien_structure", "alien_equipment", "portal", "environmental_hazard" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "remains", "sample_stock", "equipment_stock", "salvage" ]
   },
   {
     "type": "location_activity",
     "id": "cave_exploration",
     "purpose": "Explore caves and account for deposits or traces of earlier visitors.",
-    "requirements": {  }
+    "requirements": { "natural_feature": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "climbing_line" ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "material_stock", "tool_stock", "salvage" ]
   },
   {
     "type": "location_activity",
     "id": "archaeology",
     "purpose": "Stage equipment for archaeological work and excavation.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "suitable_roles": [ "crate", "utility_shelf", "work_surface" ],
+    "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "child_care",
     "purpose": "Care for children and keep age-appropriate supplies.",
-    "requirements": {  }
+    "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "work_supplies", "household_goods" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "reading_material", "food_stock", "beverage_stock", "fixture_contents" ]
   },
   {
     "type": "location_activity",
     "id": "adult_entertainment",
     "purpose": "Supply venues specializing in adult entertainment.",
-    "requirements": {  }
+    "requirements": { "entertainment_equipment": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "personal_effects", "clothing_stock", "equipment_stock" ]
   },
   {
     "type": "location_activity",
     "id": "swimming",
     "purpose": "Provide a dedicated swimming area.",
-    "requirements": { "swimming_water": { "minimum": 4, "working_access": 0 } },
-    "suitable_roles": [ "sports_equipment", "outdoor_seating" ]
+    "requirements": { "swimming_water": { "minimum": 4, "working_access": 0, "arrangement": "contiguous" } },
+    "suitable_roles": [ "sports_equipment", "outdoor_seating" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [ "clothing_stock", "personal_effects", "clutter" ]
   },
   {
     "type": "location_activity",
     "id": "diving",
     "purpose": "Stage underwater diving equipment and references.",
-    "requirements": {  }
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "equipment_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "protective_equipment", "fixture_contents" ]
   },
   {
     "type": "location_role",
@@ -2019,35 +2493,50 @@
     "id": "animal_care",
     "purpose": "Examine, treat, and care for animals.",
     "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "washbasin", "stock_storage", "animal_enclosure" ]
+    "suitable_roles": [ "washbasin", "stock_storage", "animal_enclosure" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" }, { "any_of": [ "equipment_stock" ], "scope": "location" } ],
+    "suitable_stock_roles": [ "food_stock", "reference_material" ]
   },
   {
     "type": "location_activity",
     "id": "detention",
     "purpose": "Confine people within controlled spaces.",
-    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0 } },
-    "suitable_roles": [ "bed", "toilet", "restraint" ]
+    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0, "arrangement": "enclosed" } },
+    "suitable_roles": [ "bed", "toilet", "restraint" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "dancing",
     "purpose": "Provide space and equipment for dancing.",
     "requirements": { "entertainment_equipment": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "music_equipment", "lighting", "seat" ]
+    "suitable_roles": [ "music_equipment", "lighting", "seat" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "freight_handling",
     "purpose": "Receive, stage, and transfer cargo.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "crate", "warehouse_shelf", "bulk_material" ]
+    "suitable_roles": [ "crate", "warehouse_shelf", "bulk_material" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_activity",
     "id": "specimen_containment",
     "purpose": "Secure and maintain live research specimens.",
-    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0 } },
-    "suitable_roles": [ "restraint", "control_station", "life_support" ]
+    "requirements": { "containment_barrier": { "minimum": 1, "working_access": 0, "arrangement": "enclosed" } },
+    "suitable_roles": [ "restraint", "control_station", "life_support" ],
+    "alternative_requirements": [  ],
+    "required_stock_roles": [  ],
+    "suitable_stock_roles": [  ]
   },
   {
     "type": "location_function",
@@ -2101,6 +2590,9 @@
     "optional_activities": [ "office", "bathroom", "retail", "garden_retail" ],
     "population_activities": [ "cultivation" ],
     "placement_context": "agricultural",
-    "default_encounter_group": "GROUP_OMT_RURAL"
+    "default_encounter_group": "GROUP_OMT_RURAL",
+    "activity_stock_requirements": {
+      "cultivation": [ { "any_of": [ "seed_stock" ], "scope": "location" }, { "any_of": [ "tool_stock" ], "scope": "location" } ]
+    }
   }
 ]

@@ -605,7 +605,7 @@ def design_query(args, entries):
             rows = [index.difficulty(ident) for ident in sorted(index.public["location_difficulty"])]
         else:
             if args.activity:
-                index.activity(args.activity)
+                activity = index.activity(args.activity)["definition"]
             placement_filter = None
             if args.design_command == "assets":
                 for role in (args.role, args.storage_role, args.terrain_role):
@@ -624,10 +624,16 @@ def design_query(args, entries):
                 kinds = (kind,) if kind else DESIGN_ASSETS
             elif args.design_command == "stock":
                 placement_filter = args.placement
-                if args.furniture not in index.public["furniture"]:
-                    raise ValueError(f"Unknown furniture {args.furniture!r}.")
+                if (args.furniture is None) == (args.terrain is None):
+                    raise ValueError("Supply either a furniture ID or --terrain ID.")
+                target_kind, target = ("terrain", args.terrain) if args.terrain else ("furniture", args.furniture)
+                if target not in index.public[target_kind]:
+                    raise ValueError(f"Unknown {target_kind} {target!r}.")
+                if args.role:
+                    index.role(args.role)
                 if args.function:
-                    index.require("location_function", args.function)
+                    extra_stock = index.function_stock_requirements(args.function).get(args.activity, [])
+                    activity = {**activity, "required_stock_roles": [*activity["required_stock_roles"], *extra_stock]}
                 kinds = ("item_group",)
             else:
                 context = args.context
@@ -645,6 +651,10 @@ def design_query(args, entries):
                     index.difficulty(args.difficulty)
                 kinds = ("monstergroup",)
             matches = []
+            desired_stock = set()
+            if args.activity and args.design_command != "monsters":
+                desired_stock.update(activity["suitable_stock_roles"])
+                desired_stock.update(role for rule in activity["required_stock_roles"] for role in rule["any_of"])
             for kind in kinds:
                 for ident in sorted(index.public[kind]):
                     if args.search and not index.matches_name(kind, ident, args.search):
@@ -653,9 +663,9 @@ def design_query(args, entries):
                     priority = 0
                     if args.design_command == "stock":
                         verified = index.stock_matches(
-                            ident, placements=placement_filter or ("normal",), tier=args.tier
+                            ident, role=args.role, placements=placement_filter or ("normal",), tier=args.tier
                         ) and index.compatible(
-                            args.furniture, ident, [args.activity], function=args.function,
+                            target, ident, [args.activity], kind=target_kind, function=args.function,
                             allow_restricted="restricted" in (placement_filter or ()),
                         )
                     elif args.design_command == "monsters":
@@ -674,6 +684,8 @@ def design_query(args, entries):
                         verified = index.suitable(kind, ident, activity=args.activity, role=args.role,
                                                   placements=placement_filter or ("normal",))
                         verified = verified and (not args.tier or args.tier == meta.get("reward_tier"))
+                    if kind == "item_group" and desired_stock:
+                        priority = int(not desired_stock.intersection(meta.get("roles", ())))
                     if verified or (kind != "monstergroup" and args.include_unclassified
                                     and not meta and not placement_filter):
                         matches.append((not verified, priority, kind, ident))
@@ -801,8 +813,10 @@ def parser():
                                help="furniture or item group placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "stock":
-            query.add_argument("furniture")
+            query.add_argument("furniture", nargs="?")
+            query.add_argument("--terrain", help="compatible native terrain ID instead of furniture")
             query.add_argument("--activity", required=True)
+            query.add_argument("--role", help="filter by item group stock role")
             query.add_argument("--function", help="location function for stock with function restrictions")
             query.add_argument("--placement", action="append", choices=SELECTABLE_STOCK,
                                help="stock placement to include (repeatable; default: normal)")

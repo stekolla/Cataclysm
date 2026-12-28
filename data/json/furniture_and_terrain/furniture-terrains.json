@@ -740,7 +740,7 @@
   {
     "type": "furniture",
     "id": "f_rubble",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
     "name": "pile of rubble",
     "symbol": "^",
     "description": "Pile of various metals, bricks, and other building materials.  You could clear it with a shovel.",
@@ -776,7 +776,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_rock",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
     "name": "pile of rocky rubble",
     "description": "Pile of rocks.  Useless?",
     "symbol": "^",
@@ -808,7 +808,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_landfill",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
     "name": "pile of trashy rubble",
     "description": "Trash topped with dirt and grass, it smells gross, but another man's trash…",
     "symbol": "#",
@@ -840,7 +840,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_water",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
     "name": "pile of floating trash",
     "looks_like": "f_rubble_landfill",
     "description": "Trash floating in the water. I guess it really does all end up here...",
@@ -876,7 +876,7 @@
   {
     "type": "furniture",
     "id": "f_wreckage",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
     "name": "metal wreckage",
     "description": "Pile of various bent and twisted metals.",
     "symbol": "#",

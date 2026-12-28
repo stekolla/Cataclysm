@@ -340,7 +340,9 @@ to register the resulting native definitions.
 Use `architecture` to lay out a location directly, without running a model, the room planner,
 or the furnishing planner. [Resolve the function and difficulty and find assets](../../docs/en/data-query.md#discover-location-design-content)
 before fitting the defining activities. Set `location_function` and `difficulty` on the plan,
-and list activity IDs in the `activities` field of each space that performs them.
+and list activity IDs in the `activities` field of each space that performs them. Use
+`supports` on a supply space to stock an activity performed elsewhere, without adding that
+activity's physical requirements or encounters to the supply space.
 From the repository root, create `out/` if needed. For a single
 24×24 ground floor, save a plan such as `out/site.plan.json`:
 
@@ -428,12 +430,18 @@ it unlockable or traversable. Vehicular access does not check maneuvering.
   --mapgen-output out/site.mapgen.json --validate-native --generated-map out/site.generated.json
 ```
 
-`--draft` allows missing activities, roles, and primary rewards and reports them in the
-summary. Remove it for final validation. Each assigned activity must meet its role minima
-within that space; working access counts adjacent clear squares reachable from its approach.
-Furniture can count through an explicit activity or through a required role if the furniture
-is generic. Deliberately placed variants only count for roles they retain; internal furniture
-never counts.
+`--draft` allows missing activities, physical requirements, stock, and primary rewards and
+reports them in the summary. Remove it for final validation. Each assigned activity must
+meet its ordinary and alternative physical requirements within that space. Working access
+counts adjacent clear squares reachable from its approach. Generic terrain and furniture
+can count through a matching role; specialized assets must match the activity. Variants
+only count for roles they retain, and internal furniture never counts.
+
+Use declared walls and controlled openings around animal, detention, and specimen
+enclosures; specialized barriers count on the adjoining boundary, not just inside the
+space. Provide one connected swimming area with a reachable approach. For camping, use
+a complete lean-to or a tent arrangement with reachable floor and enclosing components;
+an isolated groundsheet or tent component does not make a shelter.
 Use the existing named routes and explicit working approaches for routes that need to be
 documented and checked independently. Exported draft definitions are for review only.
 
@@ -667,14 +675,21 @@ adding the workbench to the workshop, use:
   the arrangement, and every selected cell must belong to the requested asset. Stock
   requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
   The group must share a storage role with suitable furniture and, unless it is generic
-  incidental stock or fixture contents, support an assigned space activity. Normal stock
+  incidental stock or fixture contents, match a performed or supported space activity. Normal stock
   is eligible by default. Set `allow_restricted: true` on deliberately selected restricted
-  stock (including native vending fixtures); activity and location-function restrictions
-  still apply. Component, non-location, and internal groups are not independent stock.
+  stock (including native vending fixtures); the group must explicitly authorize the location
+  function. Component, non-location, and internal groups are not independent stock.
   Mark the intended reward using `primary_reward: true` on stock or an exact item. Its
-  activity and declared tier must match the space and difficulty. Untiered groups cannot
-  fill this requirement; other loot need not match the primary tier. Terrain compatibility
-  is discoverable but does not enable terrain stock operations.
+  activity and declared tier must match the space and difficulty. Group rewards can match a
+  supported activity. Untiered groups cannot fill this requirement; other loot need not match
+  the primary tier.
+- **Terrain stock:** Add an entry under `population.terrain_stock` with a `space`, `item_group`,
+  and absolute `at: [x, y]` or inclusive `rect: [left, top, right, bottom]` on that space's level.
+  All cells must belong to the space, be free of furniture, and have compatible terrain
+  that accepts items. `each: false` (default) rolls on the region once per `repeat`; `each: true`
+  uses a separate roll for every cell. Chance, repeat, primary reward, and restricted selection
+  use the same rules as furniture stock. Classified submerged tiles can hold underwater stock;
+  the space still needs an approach supported by the construction tool.
 - **Exact items:** `at` is an absolute square, not an arrangement-relative offset. Use `[x, y, z]`
   off the ground floor. Use it for
   a deliberate object on suitable terrain or furniture. It does not claim that square for
@@ -700,8 +715,14 @@ The allowance is in pre-density spawn
 requests. No extra roll is added for a second room in the same OMT. Refer to the preset
 with `design difficulties` instead of copying its values into a plan.
 
-Per-tile stock follows furniture across seams. An encounter region or per-instance random
-stock rectangle must stay inside one overmap tile. Use a smaller encounter region or an
+Space-scoped stock must be in each room performing an activity. Location-scoped stock can
+be shared across rooms and floors: put the group in a performing space or list the supplied
+activity under `supports` in a storeroom. One item-group roll can supply one category and
+can serve multiple activities legitimately sharing that category. Exact items do not count
+toward mandatory stock. The design summary identifies the stock source or missing category.
+
+Per-tile stock can cross seams. An encounter region or a random furniture or terrain stock
+rectangle must stay inside one overmap tile. Use a smaller encounter or terrain region, or an
 explicit stock `target` on the intended side of the seam. The editor will not split a random
 roll into multiple rolls. Stock and encounter coordinates use the level of their named space.
 
@@ -725,8 +746,9 @@ to inspect actual items and deferred creature spawns.
 on each run, ignored when reopening a draft or baseline, and not written to native mapgen.
 `location` covers all owned squares across all floors, `spaces` groups results by named
 space with its elevation, and `unassigned` covers squares and placements outside those spaces.
-`design` reports coverage and missing roles, primary and incidental reward classifications,
-and the authored and automatic shares of each eligible OMT's additional population.
+`design` reports physical and stock coverage, missing requirements, primary and incidental
+reward classifications, and the authored and automatic shares of each eligible OMT's
+additional population.
 
 - `squares` uses construction's clear-floor rules, not visual coverage or in-game
   maneuverability. Usable floor before furnishing is the sum of furnished and remaining
@@ -736,10 +758,10 @@ and the authored and automatic shares of each eligible OMT's additional populati
   Working approaches show their route, purpose, position, and whether encounters exclude
   that position; an approach does not automatically reserve a cell.
 - `population.exact_items` gives positions and authored percentages; `guaranteed` means
-  a 100% exact-item declaration. `stock` gives the group, the stocking mode, the number of
+  a 100% exact-item declaration. `stock` and `terrain_stock` give the group, mode, number of
   resolved targets, and expected successful group rolls at the default rate:
   `targets × repeat × chance / 100`. Targets are matching cells for per-cell stock or
-  matching arrangement instances for per-instance stock. This is not an expected item
+  matching arrangement instances or terrain regions for region stock. This is not an expected item
   quantity. Native fixture stock, such as vending, lists the group with a `null` roll
   expectation because its stocking behavior is delegated to mapgen.
 - `background_population` indicates that ordinary population is determined at

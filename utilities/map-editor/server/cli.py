@@ -70,7 +70,7 @@ def _parser():
     architecture = command("architecture", "preview and compile an explicit location construction plan")
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
-    architecture.add_argument("--draft", action="store_true", help="allow missing activities, roles and rewards")
+    architecture.add_argument("--draft", action="store_true", help="allow missing activities, roles, stock and rewards")
     architecture.add_argument("--baseline", type=Path, help="approved architecture draft JSON (requires --scope)")
     architecture.add_argument("--scope", type=Path, help="editable regions and protected cells JSON (requires --baseline)")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")

@@ -9,12 +9,17 @@ from pydantic import Field, StrictInt, model_validator
 
 from .design import (
     MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
-    Sketch, SpatialError, Surface, Tile, nearby, points,
+    Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
 )
 from .furnishing import FurnishingArrangement, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
-from .population import ConstructionPopulation, Encounter, ExactItem, Stock, resolve_population, site_population
+from .population import (
+    ConstructionPopulation, Encounter, ExactItem, GroupStock, Stock, TerrainStock, resolve_population,
+    site_population, stock_coverage,
+)
 from .repository import mapgen_reuse
+
+from location_design import physical_requirements
 
 SIZE = OMT_SIZE
 Axis = Literal["ns", "ew"]
@@ -105,6 +110,14 @@ class Space(Footprint):
     name: Name
     approach: Position
     activities: list[Name] = Field(default_factory=list)
+    supports: list[Name] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_activities(self):
+        names = self.activities + self.supports
+        if len(set(names)) != len(names):
+            raise ValueError(f"{self.name}: duplicate activity in activities or supports.")
+        return self
 
 
 class Fixture(Model):
@@ -319,7 +332,6 @@ class Construction:
         self.check_access_and_openings()
         if revision is None:
             self.check_routes()
-        self.population_operations = list(resolve_population(self))
         self.design_summary, self.additional_population = self.review_design()
         if revision is not None:
             self.check_revision(*revision)
@@ -332,21 +344,29 @@ class Construction:
         return [operation for _, operation in self.population_operations] + list(self.additional_population)
 
     def review_design(self):
+        index = self.sketch.repo.design
+        spaces = {s.name: s for _, level in self.plan.levels() for s in level.spaces}
+        activities = {name: tuple(spec.activities) for name, spec in spaces.items()}
+        performed = set().union(*activities.values())
+        definitions = {ident: index.activity(ident)["definition"] for ident in sorted(performed)}
+        for space, spec in spaces.items():
+            for activity in spec.supports:
+                index.activity(activity)
+                if activity not in performed:
+                    raise SpatialError("design", f"{space} supports {activity}, but no space performs it.")
         if self.contract is None:
+            self.population_operations = list(resolve_population(self))
             for spec, (point, _, _) in self.population_operations:
                 if isinstance(spec, Encounter) and spec.group is not None:
                     raise SpatialError("population", "A group encounter needs a location function and difficulty.",
                                        position=point)
             return None, ()
-        index = self.sketch.repo.design
+        definitions.update((row["definition"]["id"], row["definition"]) for row in self.contract["activities"])
         function = self.contract["function"]["definition"]
         required = set(function["required_activities"])
         defining = set(function["population_activities"])
-        covered, eligible, missing, coverage, rewards = set(), set(), [], {}, []
-        activities = {
-            s.name: tuple(dict.fromkeys(s.activities))
-            for _, level in self.plan.levels() for s in level.spaces
-        }
+        eligible, missing, coverage, rewards, placements = set(), [], {}, [], []
+        supplied = {space: (*assigned, *spaces[space].supports) for space, assigned in activities.items()}
 
         def omt(point):
             x, y, z = point
@@ -355,36 +375,37 @@ class Construction:
         for space, assigned in activities.items():
             coverage[space] = {}
             for activity in assigned:
-                definition = index.activity(activity)["definition"]
-                needed = definition["requirements"]
-                counts = Counter()
-                for point in self.sketch.regions[space]:
-                    tile = self.sketch.cells[point]
-                    roles = set()
-                    for kind, ident in (("terrain", tile.terrain), ("furniture", tile.furniture)):
-                        if ident is None:
-                            continue
-                        roles.update(role for role in needed if index.suitable(kind, ident, activity=activity, role=role))
-                    for role in roles:
-                        minimum_access = needed[role]["working_access"]
-                        if sum(p in self.approach_cells[space] for p in nearby(point)) < minimum_access:
-                            continue
-                        counts[role] += 1
-                        if activity in defining:
-                            eligible.add(omt(point))
-                unmet = {role: rule["minimum"] - counts[role] for role, rule in definition["requirements"].items()
-                         if counts[role] < rule["minimum"]}
-                coverage[space][activity] = {"roles": dict(counts), "missing_roles": unmet}
-                covered.add(activity)
-                for role, deficit in unmet.items():
-                    missing.append(f"{space}: {activity} needs {deficit} more {role} with working access")
+                counts, unmet, alternatives = {}, {}, []
+                for rule in physical_requirements(definitions[activity]):
+                    matches = self.physical_coverage(space, activity, rule)
+                    if activity in defining:
+                        eligible.update(map(omt, matches))
+                    deficit = max(0, rule["minimum"] - len(matches))
+                    roles = rule["any_of"]
+                    if len(roles) == 1:
+                        if matches:
+                            counts[roles[0]] = len(matches)
+                        if deficit:
+                            unmet[roles[0]] = deficit
+                    else:
+                        alternatives.append({**rule, "count": len(matches), "missing": deficit})
+                    if deficit:
+                        arrangement = {"enclosed": " in a closed enclosure",
+                                       "contiguous": " in one contiguous area with an accessible approach",
+                                       "shelter": " in a usable shelter arrangement"}.get(rule.get("arrangement"), "")
+                        missing.append(f"{space}: {activity} needs {deficit} more {' or '.join(roles)}"
+                                       f"{arrangement} with working access")
+                coverage[space][activity] = {"roles": counts, "missing_roles": unmet, "alternatives": alternatives,
+                                             "required_stock": []}
 
-        missing.extend(f"Missing required activity: {activity}" for activity in sorted(required - covered))
+        missing.extend(f"Missing required activity: {activity}" for activity in sorted(required - performed))
+        if "retail" in performed and not any(definitions[a].get("furniture_activity") == "retail" for a in performed):
+            missing.append("Retail needs a specialized retail activity to identify its merchandise.")
         target_tier = self.contract["difficulty"]["definition"]["primary_reward_tier"]
 
         def reward(kind, ident, point, primary=False):
             space = self.space_at.get(point)
-            assigned = activities.get(space, ())
+            assigned = (supplied if kind == "item_group" else activities).get(space, ())
             meta = index.metadata(kind, ident)
             tier = meta.get("reward_tier")
             if primary:
@@ -396,27 +417,35 @@ class Construction:
             rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
                             "tier": tier, "status": "verified" if meta else "unclassified"})
 
-        def stock(furniture, group, point, *, primary=False, allow_restricted=False):
+        def stock(kind, target, group, point, *, primary=False, allow_restricted=False, repeat=1):
             space = self.space_at.get(point)
-            if not index.compatible(furniture, group, activities.get(space, ()),
+            if not index.compatible(target, group, supplied.get(space, ()), kind=kind,
                                     function=self.plan.location_function, allow_restricted=allow_restricted):
-                raise SpatialError("design", f"Incompatible stock {group} on {furniture} in {space!r}; "
-                                   "check its placement eligibility, activities, storage roles, and location function. "
-                                   "Restricted stock needs allow_restricted: true.",
+                raise SpatialError("design", f"Incompatible stock {group} on {target} in {space!r}; check "
+                                   "its placement eligibility, activities, target roles, and location function. "
+                                   "Restricted stock needs allow_restricted: true and explicit function authorization.",
                                    position=point)
+            meta = index.metadata("item_group", group)
+            placements.append({"space": space, "at": point, "item_group": group,
+                               "activities": set(supplied.get(space, ())).intersection(meta["activities"]),
+                               "roles": meta["roles"], "repeat": repeat})
             reward("item_group", group, point, primary)
 
+        self.population_operations = list(resolve_population(self))
         for spec, operation in self.population_operations:
             point = operation[0]
-            if isinstance(spec, Stock):
-                stock(spec.asset, spec.item_group, point, primary=spec.primary_reward,
-                      allow_restricted=spec.allow_restricted)
+            if isinstance(spec, GroupStock):
+                kind, target = (("furniture", spec.asset) if isinstance(spec, Stock)
+                                else ("terrain", self.sketch.cells[point].terrain))
+                stock(kind, target, spec.item_group, point, primary=spec.primary_reward,
+                      allow_restricted=spec.allow_restricted, repeat=spec.repeat)
             elif isinstance(spec, ExactItem):
                 reward("item", spec.item, point, spec.primary_reward)
         for point, fixture in self.furnishings.native.items():
             if isinstance(fixture, Vending):
-                stock(self.sketch.cells[point].furniture, fixture.item_group, point,
+                stock("furniture", self.sketch.cells[point].furniture, fixture.item_group, point,
                       allow_restricted=fixture.allow_restricted)
+        location_stock = self.review_stock(coverage, definitions, performed, placements, missing)
         if not any(row["primary"] for row in rewards):
             missing.append(f"Missing primary reward of tier {target_tier!r}")
         populations, operations = site_population(self, eligible, activities)
@@ -424,8 +453,129 @@ class Construction:
             "function": self.plan.location_function, "difficulty": self.plan.difficulty,
             "placement_context": function["placement_context"], "required_activities": sorted(required),
             "activity_coverage": coverage, "missing": missing, "primary_reward_tier": target_tier,
-            "rewards": rewards, "additional_population": populations,
+            "location_stock_coverage": location_stock, "rewards": rewards, "additional_population": populations,
         }, operations
+
+    def physical_coverage(self, space, activity, rule):
+        index = self.sketch.repo.design
+        region = self.sketch.regions[space]
+        access = self.approach_cells[space]
+        arrangement = rule.get("arrangement")
+        candidates = region
+        if arrangement == "enclosed":
+            interior = region - self.boundaries.keys()
+            if reachable_points(self.approaches[space], interior.__contains__, {}) != interior:
+                return set()
+            # Include corners to prevent diagonal gaps, but count specialized tiles on the actual faces.
+            adjacent = {p for point in interior for p in nearby(point)} - interior
+            perimeter = {(x + dx, y + dy, z) for x, y, z in interior
+                         for dx in (-1, 0, 1) for dy in (-1, 0, 1)} - interior
+            if not interior or not perimeter <= self.boundaries.keys():
+                return set()
+            for point in perimeter & self.thresholds:
+                terrain = self.sketch.asset("terrain", self.sketch.cells[point].terrain)
+                if not doors(terrain) or not (barrier(terrain) or terrain.get("open")):
+                    return set()
+            candidates = adjacent
+
+        matches = set()
+        for point in candidates:
+            if arrangement != "shelter" and sum(p in access for p in nearby(point)) < rule["working_access"]:
+                continue
+            tile = self.sketch.cells[point]
+            assets = (("terrain", tile.terrain),)
+            if arrangement != "enclosed" and tile.furniture is not None:
+                assets += (("furniture", tile.furniture),)
+            if any(index.suitable(kind, ident, activity=activity, role=role)
+                   for kind, ident in assets for role in rule["any_of"]):
+                matches.add(point)
+        if arrangement == "contiguous":
+            remaining, best = matches.copy(), set()
+            while remaining:
+                component = reachable_points(min(remaining), remaining.__contains__, {})
+                remaining.difference_update(component)
+                if len(component) > len(best) and any(p in access or any(n in access for n in nearby(p))
+                                                       for p in component):
+                    best = component
+            return best
+        if arrangement == "shelter":
+            return self.shelter_coverage(matches, access, rule["working_access"], index)
+        return matches
+
+    def shelter_coverage(self, matches, access, working_access, index):
+        def furniture(point):
+            tile = self.sketch.cells.get(point)
+            return self.sketch.asset("furniture", tile.furniture) if tile and tile.furniture else {}
+
+        floor = set()
+        usable = set()
+        for point in matches:
+            data = furniture(point)
+            if not data:
+                continue
+            ident = self.sketch.cells[point].furniture
+            if index.suitable("furniture", ident, role="ground_covering"):
+                if self.sketch.passable(point, allow_open=False):
+                    floor.add(point)
+            elif (data.get("move_cost_mod", 0) >= 0 and not doors(data)
+                  and "ALLOW_ON_OPEN_AIR" not in data.get("flags", ())
+                  and sum(p in access for p in nearby(point)) >= working_access):
+                usable.add(point)
+        while floor:
+            inside = reachable_points(min(floor), floor.__contains__, {})
+            floor.difference_update(inside)
+            edge = {p for point in inside for p in nearby(point)} - inside
+            entries = set()
+            for point in edge:
+                data = furniture(point)
+                if doors(data) and self.sketch.passable(point):
+                    entries.update(p for p in nearby(point) if p in access)
+                elif "BLOCK_WIND" not in data.get("flags", ()):
+                    break
+            else:
+                if entries and len(entries) >= working_access:
+                    usable.update(inside)
+        return usable
+
+    def review_stock(self, coverage, definitions, performed, placements, missing):
+        requests, reports = [], []
+        location = {}
+        index = self.sketch.repo.design
+
+        def add(activity, space, rule, output):
+            report = dict(rule)
+            output.append(report)
+            if role := rule.get("unless_physical_role"):
+                for point in sorted(self.sketch.regions[space]):
+                    ident = self.sketch.cells[point].furniture
+                    meta = index.metadata("furniture", ident) if ident is not None else {}
+                    if role in meta.get("roles", ()) and activity in meta.get("activities", ()):
+                        report.update(status="installed", source_space=space, at=point)
+                        return
+            requests.append((activity, space, rule))
+            reports.append(report)
+
+        for activity in sorted(performed):
+            for rule in definitions[activity]["required_stock_roles"]:
+                if rule["scope"] == "location":
+                    add(activity, None, rule, location.setdefault(activity, []))
+                else:
+                    for space, assigned in sorted(coverage.items()):
+                        if activity in assigned:
+                            add(activity, space, rule, assigned[activity]["required_stock"])
+        assigned = stock_coverage(requests, placements)
+        for i, ((activity, space, rule), report) in enumerate(zip(requests, reports, strict=True)):
+            if i in assigned:
+                report.update(status="satisfied", **assigned[i])
+            else:
+                report["status"] = "missing"
+                roles = " or ".join(rule["any_of"])
+                if space is None:
+                    missing.append(f"{activity}: location-scoped {roles} is missing. Provide compatible stock "
+                                   f"in a space performing or supporting {activity}.")
+                else:
+                    missing.append(f"{space}: {activity} needs space-scoped {roles} in this space.")
+        return location
 
     def require_owned(self, point):
         if point not in self.sketch.cells:
@@ -773,6 +923,8 @@ class Construction:
         for spec, operation in self.population_operations:
             if isinstance(spec, Stock):
                 label = f"stock for {spec.furnishing!r}"
+            elif isinstance(spec, TerrainStock):
+                label = f"terrain stock in {spec.space!r}"
             elif isinstance(spec, ExactItem):
                 label = f"exact item {spec.item!r}"
             else:
@@ -802,7 +954,8 @@ class Construction:
                 "squares": {key: len(points if cells is None else points & cells) for key, points in counts.items()},
                 "arrangements": [],
                 "working_approaches": [],
-                "population": {"exact_items": [], "stock": [], "encounters": [], "native_fixture_stock": []},
+                "population": {"exact_items": [], "stock": [], "terrain_stock": [], "encounters": [],
+                               "native_fixture_stock": []},
             }
 
         location = section(None)
@@ -827,9 +980,9 @@ class Construction:
         for _, operations in groupby(self.population_operations, key=lambda entry: id(entry[0])):
             spec, operation = next(operations)
             point, _, properties = operation
-            if isinstance(spec, Stock):
+            if isinstance(spec, GroupStock):
                 targets = 1 + sum(1 for _ in operations)
-                add(self.space_at[point], "stock", {
+                add(self.space_at[point], "terrain_stock" if isinstance(spec, TerrainStock) else "stock", {
                     **spec.model_dump(exclude_none=True), "targets": targets,
                     "expected_successful_rolls_at_default_rate": targets * spec.repeat * spec.chance / 100,
                 }, population=True)

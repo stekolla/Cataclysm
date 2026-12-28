@@ -89,9 +89,11 @@ def designed_site(construction):
         {"type": "location_role", "id": "surface", "purpose": "Support servicing equipment."},
         {"type": "location_role", "id": "locker", "purpose": "Store equipment in a locker."},
         {"type": "location_activity", "id": "test_service", "purpose": "Test a work surface.",
-         "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+         "requirements": {"surface": {"minimum": 1, "working_access": 1}},
+         "required_stock_roles": [], "suitable_stock_roles": []},
         {"type": "location_activity", "id": "test_support", "purpose": "Test a supporting work surface.",
-         "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+         "requirements": {"surface": {"minimum": 1, "working_access": 1}},
+         "required_stock_roles": [], "suitable_stock_roles": []},
         {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 4],
          "primary_reward_tier": "useful", "guaranteed_hostiles": False, "encounter_types": ["group", "exact"]},
         {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
@@ -202,6 +204,178 @@ def test_design_reports_incomplete_draft_and_enforces_final_requirements(designe
         Construction(repo, Plan.model_validate(plan), final=True)
 
 
+@pytest.fixture
+def activity_contract(designed_site):
+    repo, plan = designed_site
+    path = repo.root / "data/json/design.json"
+    definitions = json.loads(path.read_text())
+    service = next(d for d in definitions if d.get("id") == "test_service")
+    service.update(
+        requirements={},
+        alternative_requirements=[{"any_of": ["locker", "surface"], "minimum": 1, "working_access": 1}],
+        required_stock_roles=[{"any_of": ["equipment_stock"], "scope": "space"},
+                              {"any_of": ["equipment_stock"], "scope": "location"}],
+    )
+    function = next(d for d in definitions if d.get("id") == "test_site")
+    function["activity_stock_requirements"] = {"test_service": [{"any_of": ["parts"], "scope": "location"}]}
+    definitions.extend([
+        *({"type": "location_role", "id": role, "purpose": role} for role in ("parts", "equipment_stock", "floor")),
+        {"type": "terrain", "id": "t_stock_floor", "move_cost": 2,
+         "//design": {"activities": [], "roles": ["floor"]}},
+        {"type": "furniture", "id": "f_multi_surface", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
+         "//design": {"activities": [], "roles": ["surface", "locker"], "placement": "normal"}},
+        {"type": "item_group", "id": "multi_stock", "//design": {
+            "roles": ["equipment_stock", "parts"], "activities": ["test_service"], "terrain_roles": ["floor"],
+            "placement": "normal", "reward_tier": "useful"}},
+        {"type": "item_group", "id": "unauthorized_stock", "//design": {
+            "roles": ["parts"], "activities": ["test_service"], "terrain_roles": ["floor"],
+            "placement": "restricted", "reward_tier": "useful"}},
+    ])
+    path.write_text(json.dumps(definitions))
+    repo.refresh()
+    plan["spaces"][0]["supports"] = ["test_service"]
+    plan["spaces"][2]["activities"] = ["test_service"]
+    plan["arrangements"] = [
+        {"name": name, "space": name, "anchors": [anchor], "parts": [{"asset": "f_multi_surface", "at": [0, 0]}]}
+        for name, anchor in (("inside", [6, 8]), ("isolated", [14, 14]), ("front", [5, 2]))
+    ]
+    plan["areas"].append({"terrain": "t_stock_floor", "rect": [4, 3, 6, 4]})
+    plan["population"] = {
+        "stock": [{"furnishing": name, "asset": "f_multi_surface", "item_group": "test_stock"}
+                  for name in ("inside", "isolated", "front")],
+        "terrain_stock": [{"space": "front", "rect": [4, 3, 5, 3], "item_group": "multi_stock",
+                           "primary_reward": True}],
+    }
+    return repo, plan
+
+
+def test_activity_contract_uses_alternatives_and_independent_stock_across_spaces(activity_contract):
+    repo, plan = activity_contract
+    site = Construction(repo, Plan.model_validate(plan), final=True)
+    design = site.design_summary
+    inside = design["activity_coverage"]["inside"]["test_service"]
+    assert inside["alternatives"][0]["count"] == 1
+    assert inside["required_stock"][0]["source_space"] == "inside"
+    assert set(design["activity_coverage"]["front"]) == {"test_support"}
+    equipment, parts = design["location_stock_coverage"]["test_service"]
+    assert (equipment["item_group"], parts["item_group"], parts["source_space"]) == (
+        "test_stock", "multi_stock", "front",
+    )
+    assert [r["space"] for r in design["rewards"] if r["primary"]] == ["front"]
+    native = json.loads(next(iter(site.compile("test_site_export").values()))[1])[-1]["object"]
+    placement, = [p for p in native["place_items"] if p["item"] == "multi_stock"]
+    assert (placement["x"], placement["y"], placement["repeat"]) == ([4, 5], 3, 1)
+    terrain_stock, = site.summary()["spaces"]["front"]["population"]["terrain_stock"]
+    assert (terrain_stock["targets"], terrain_stock["expected_successful_rolls_at_default_rate"]) == (1, 1)
+
+    plan["population"]["stock"].pop()
+    incomplete = Construction(repo, Plan.model_validate(plan))
+    assert len(incomplete.design_summary["missing"]) == 1
+    with pytest.raises(SpatialError, match="location-scoped"):
+        Construction(repo, Plan.model_validate(plan), final=True)
+    plan["population"]["terrain_stock"][0]["repeat"] = 2
+    Construction(repo, Plan.model_validate(plan), final=True)
+    plan["population"]["stock"].pop(0)
+    with pytest.raises(SpatialError, match="inside.*space-scoped"):
+        Construction(repo, Plan.model_validate(plan), final=True)
+
+
+def test_stock_roll_can_supply_the_same_role_to_two_activities(activity_contract):
+    repo, plan = activity_contract
+    path = repo.root / "data/json/design.json"
+    definitions = json.loads(path.read_text())
+    support = next(d for d in definitions if d.get("id") == "test_support")
+    support["required_stock_roles"] = [{"any_of": ["equipment_stock"], "scope": "location"}]
+    multi_stock = next(d for d in definitions if d.get("id") == "multi_stock")
+    multi_stock["//design"]["activities"].append("test_support")
+    path.write_text(json.dumps(definitions))
+    repo.refresh()
+    plan["population"]["stock"].pop()
+    plan["population"]["terrain_stock"][0]["repeat"] = 2
+    site = Construction(repo, Plan.model_validate(plan), final=True)
+    shared, = site.design_summary["location_stock_coverage"]["test_support"]
+    assert shared["source_space"] == "front" and shared["item_group"] == "multi_stock"
+
+
+@pytest.mark.parametrize("arrangement", ["enclosed", "contiguous", "shelter"])
+def test_physical_arrangements_need_coherent_placement(designed_site, arrangement):
+    repo, plan = designed_site
+    path = repo.root / "data/json/design.json"
+    definitions = json.loads(path.read_text())
+    service = next(d for d in definitions if d.get("id") == "test_service")
+    service["requirements"]["surface"] = {
+        "minimum": 1 if arrangement == "shelter" else 4,
+        "working_access": 1 if arrangement == "shelter" else 0,
+        "arrangement": arrangement,
+    }
+    definitions.extend([
+        {"type": "terrain", "id": "t_feature", "move_cost": 0,
+         "//design": {"activities": ["test_service"], "roles": ["surface"]}},
+        {"type": "furniture", "id": "f_groundsheet", "move_cost_mod": 0,
+         "//design": {"activities": [], "roles": ["surface", "ground_covering"], "placement": "normal"}},
+        {"type": "furniture", "id": "f_tent_wall", "move_cost_mod": -1, "flags": ["BLOCK_WIND"]},
+        {"type": "furniture", "id": "f_tent_door", "move_cost_mod": 0, "close": "f_tent_wall"},
+    ])
+    path.write_text(json.dumps(definitions))
+    repo.refresh()
+    plan["spaces"][2]["activities"] = ["test_service"]
+    incomplete = deepcopy(plan)
+    if arrangement == "enclosed":
+        outline = [
+            {"terrain": "t_feature", "from": [11, 11], "to": [16, 11]},
+            {"terrain": "t_wall", "from": [11, 16], "to": [16, 16]},
+            {"terrain": "t_wall", "from": [11, 12], "to": [11, 15]},
+            {"terrain": "t_wall", "from": [16, 12], "to": [16, 15]},
+        ]
+        plan["boundaries"].extend(outline)
+        incomplete["boundaries"].extend(outline[:-1])
+    elif arrangement == "contiguous":
+        wells = [{"terrain": "t_feature", "at": p} for p in ([13, 14], [14, 14], [13, 15], [14, 15])]
+        plan["fixtures"] = wells
+        incomplete["fixtures"] = [*wells[:3], {"terrain": "t_feature", "at": [15, 12]}]
+    else:
+        tent = {"name": "tent", "space": "isolated", "anchors": [[14, 14]],
+                "parts": [{"asset": "f_groundsheet", "at": [0, 0]}]}
+        incomplete["arrangements"] = [deepcopy(tent)]
+        tent["parts"].extend([{"asset": "f_tent_door", "at": [-1, 0]},
+                              *({"asset": "f_tent_wall", "at": p} for p in ([1, 0], [0, 1], [0, -1]))])
+        plan["arrangements"] = [tent]
+    for candidate, complete in ((incomplete, False), (plan, True)):
+        site = Construction(repo, Plan.model_validate(candidate))
+        review = site.design_summary["activity_coverage"]["isolated"]["test_service"]
+        assert (not review["missing_roles"]) == complete
+
+
+@pytest.mark.parametrize(("problem", "diagnostic"), [
+    ("encounter", "not eligible as an encounter in 'front'"),
+    ("restricted", "explicit function authorization"),
+    ("footprint", "outside space 'front'"),
+    ("overlap", "Duplicate stock claim"),
+    ("incompatible terrain", "cannot stock terrain t_paving at"),
+    ("absent support", "no space performs it"),
+])
+def test_terrain_stock_and_support_keep_existing_restrictions(activity_contract, problem, diagnostic):
+    repo, plan = activity_contract
+    population = plan["population"]
+    terrain_stock = population["terrain_stock"][0]
+    if problem == "encounter":
+        population["encounters"] = [{"space": "front", "group": "GROUP_TEST", "at": [6, 2], "chance": 50}]
+    elif problem == "restricted":
+        terrain_stock.update(item_group="unauthorized_stock", allow_restricted=True)
+    elif problem == "footprint":
+        terrain_stock["rect"] = [4, 3, 8, 3]
+        plan["areas"][-1]["rect"] = [4, 3, 9, 4]
+    elif problem == "overlap":
+        population["terrain_stock"].append({**terrain_stock})
+    elif problem == "incompatible terrain":
+        plan["areas"][-1]["rect"] = [4, 3, 5, 4]
+    else:
+        plan["spaces"][1]["activities"] = []
+        plan["spaces"][2]["activities"] = []
+    with pytest.raises(SpatialError, match=diagnostic):
+        Construction(repo, Plan.model_validate(plan))
+
+
 @pytest.mark.parametrize("variant", ["complete", "incompatible", "restricted", "excessive", "wrong_space", "supplement"])
 def test_design_stock_and_encounters_share_the_omt_contract(designed_site, variant):
     repo, plan = designed_site
@@ -264,6 +438,7 @@ def test_supporting_activity_does_not_qualify_an_omt_for_population(designed_sit
         "z": 0, "tiles": [[0, 0], [1, 0]], "base": plan.pop("base"),
         "spaces": [*plan.pop("spaces"), {
             "name": "annex", "rect": [26, 3, 32, 9], "approach": [28, 4], "activities": ["test_support"],
+            "supports": ["test_service"],
         }],
         "fixtures": [{"terrain": "t_paving", "at": [29, 6]}],
         **{field: plan.pop(field) for field in ("areas", "boundaries", "openings")},
