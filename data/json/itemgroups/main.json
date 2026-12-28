@@ -88,6 +88,7 @@
   {
     "type": "item_group",
     "id": "nanofab_template_robotics",
+    "//design": { "activities": [ "repair" ], "storage_roles": [ "stock_storage", "work_surface" ], "reward_tier": "progression" },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",

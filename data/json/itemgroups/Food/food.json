@@ -179,6 +179,11 @@
   {
     "type": "item_group",
     "id": "cannedfood",
+    "//design": {
+      "activities": [ "retail", "kitchen", "storage" ],
+      "storage_roles": [ "display", "work_surface", "stock_storage" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "can_beans", "prob": 40 },

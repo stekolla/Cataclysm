@@ -46,6 +46,7 @@
   {
     "type": "furniture",
     "id": "f_autodoc_couch",
+    "//design": { "activities": [ "medical" ], "roles": [ "patient_bed" ] },
     "name": "Autodoc operation couch",
     "symbol": "H",
     "looks_like": "f_sofa",
@@ -164,6 +165,7 @@
   {
     "type": "furniture",
     "id": "f_lab_bench",
+    "//design": { "activities": [ "medical" ], "roles": [ "work_surface" ] },
     "name": "lab workbench",
     "description": "A metal storage cabinet topped by a durable resin countertop resistant to most chemical spills and burns.  It has wired in electrical and gas fittings.",
     "symbol": "0",
@@ -662,6 +664,7 @@
   {
     "type": "furniture",
     "id": "f_scan_bed",
+    "//design": { "activities": [ "medical" ], "roles": [ "patient_bed" ] },
     "name": "scanner bed",
     "description": "This is a narrow, uncomfortable bed for putting someone into an imaging machine or other small hole.",
     "symbol": "I",

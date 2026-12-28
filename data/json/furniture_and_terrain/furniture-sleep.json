@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bed",
+    "//design": { "activities": [ "bedroom", "medical" ], "roles": [ "bed", "patient_bed" ] },
     "name": "bed",
     "symbol": "#",
     "description": "This is a bed.  A luxury in these times.  Quite comfortable to sleep in.",
@@ -179,6 +180,7 @@
   {
     "type": "furniture",
     "id": "f_makeshift_bed",
+    "//design": { "activities": [ "bedroom" ], "roles": [ "bed" ] },
     "name": "makeshift bed",
     "symbol": "#",
     "description": "Not as comfortable as a real bed, but it will suffice.",

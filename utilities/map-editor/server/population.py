@@ -1,5 +1,6 @@
 """Resolve construction population against the finished sketch, then emit native mapgen operations."""
 
+from collections import Counter
 from typing import Annotated
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
@@ -21,6 +22,7 @@ class Stock(Model):
     repeat: StrictInt = Field(default=1, ge=1, le=2_147_483_647)
     each: StrictBool = True
     target: Rect | None = None
+    primary_reward: StrictBool = False
 
     @model_validator(mode="after")
     def validate_target(self):
@@ -33,6 +35,7 @@ class ExactItem(Model):
     item: Name
     at: Position | Position3
     chance: Chance = 100
+    primary_reward: StrictBool = False
 
 
 class Encounter(Model):
@@ -188,3 +191,49 @@ def resolve_population(site):
             yield encounter, (origin, "place_monster", {
                 **coords, "monster": ident, "chance": encounter.chance, "one_or_none": True,
             })
+
+
+def site_population(site, eligible):
+    function = site.contract["function"]["definition"]
+    preset = site.contract["difficulty"]["definition"]
+    context = function["placement_context"]
+    default_group = function["default_encounter_group"]
+    index = site.sketch.repo.design
+    minimum, maximum = preset["additional_population"]
+    requested = Counter()
+    for spec, (point, _, properties) in site.population_operations:
+        if not isinstance(spec, Encounter):
+            continue
+        x, y, z = point
+        omt = x // OMT_SIZE, y // OMT_SIZE, z
+        mode = "group" if spec.group is not None else "exact"
+        if mode not in preset["encounter_types"]:
+            raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} does not permit {mode} encounters.",
+                               position=point)
+        if spec.group and not index.monster_matches(spec.group, context, site.plan.difficulty):
+            raise SpatialError("population", f"Group {spec.group} is not classified for {context} at "
+                               f"{site.plan.difficulty} difficulty.", position=point)
+        guaranteed = spec.chance == 100 and (spec.population is None or spec.population[0] > 0)
+        if guaranteed and not preset["guaranteed_hostiles"]:
+            raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} forbids guaranteed encounters.",
+                               position=point)
+        properties.update(location_difficulty=site.plan.difficulty, reserved_population=requested[omt])
+        requested[omt] += spec.population[1] if spec.population is not None else 1
+        if requested[omt] > maximum:
+            raise SpatialError("population", f"OMT {omt} exceeds its additional population allowance of {maximum}.",
+                               position=point)
+        if omt not in eligible:
+            raise SpatialError("population", f"OMT {omt} has no defining activity or primary reward.", position=point)
+
+    summary, operations = [], []
+    for tx, ty, z in sorted(eligible):
+        used = requested[tx, ty, z]
+        remaining = max(0, minimum - used), maximum - used
+        summary.append({"omt": (tx, ty, z), "allowance": (minimum, maximum), "authored_maximum": used,
+                        "automatic_group": default_group, "automatic_range": remaining})
+        x, y = tx * OMT_SIZE, ty * OMT_SIZE
+        operations.append(((x, y, z), "place_monsters", {
+            "x": [x, x + OMT_SIZE - 1], "y": [y, y + OMT_SIZE - 1], "monster": default_group,
+            "location_difficulty": site.plan.difficulty, "reserved_population": used,
+        }))
+    return summary, operations

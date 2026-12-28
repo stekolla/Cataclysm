@@ -22,6 +22,11 @@ Previously generated submaps keep their existing spawns.
 
 ## Add a location-specific population
 
+For new constructed locations, use the [location design contract](data-query.md#discover-location-design-content).
+The compiler points the optional OMT population at the shared difficulty by ID, reserving
+capacity for authored encounters. Tuning the preset changes the native roll without
+regenerating or editing each location's mapgen. Background populations still run separately.
+
 Use `place_monsters` for a bounded encounter within a native mapgen recipe:
 
 ```json

@@ -526,6 +526,7 @@ void call_mapgen_function(std::string name, mapgendata& dat, bool nested, const 
  * "duplex" ] )
  */
 void load_mapgen(const JsonObject& jo);
+void load_location_difficulty(const JsonObject& jo);
 void reset_mapgens();
 /**
  * Attempts to register the build-in function @p key as mapgen for the overmap terrain @p key.

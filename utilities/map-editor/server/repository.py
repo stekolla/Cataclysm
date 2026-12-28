@@ -18,6 +18,7 @@ from .validation import changes_for, connectivity, encode_cells
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cata_json import json_paths  # noqa: E402
+from location_design import ITEM_TYPES, DesignIndex  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
@@ -34,8 +35,6 @@ PLACEMENT_TYPES = {
     "place_vehicles": ("vehicle", "vehicle_group"),
     "place_fields": ("field_type",),
 }
-ITEM_TYPES = set("AMMO ARMOR BATTERY BIONIC BOOK COMESTIBLE ENGINE GENERIC GUN GUNMOD MAGAZINE "
-                 "PET_ARMOR TOOL TOOLMOD TOOL_ARMOR WHEEL".split())
 PLACEMENT_INDEX_TYPES = {kind for group in PLACEMENT_TYPES.values() for kind in group}
 COMMON_PROPERTIES = {"x", "y"}
 PLACEMENT_PROPERTIES = {
@@ -120,6 +119,7 @@ class Repository:
             maps_by_id = defaultdict(list)
             reuse_entries = []
             warnings = []
+            design = DesignIndex()
             for path in json_paths([self.root / "data/json"], include_special=True):
                 file = path.relative_to(self.root).as_posix()
                 try:
@@ -133,6 +133,7 @@ class Repository:
                     kind = entry.get("type")
                     if not isinstance(kind, str):
                         continue
+                    design.add({"file": file, "index": index}, entry)
                     if ("reuse" in entry or "nested_mapgen_id" in entry
                             or kind in {"palette", "terrain", "furniture", "region_settings"}):
                         reuse_entries.append((f"{file}#{index}", entry))
@@ -187,6 +188,7 @@ class Repository:
             self.map_index = maps
             self.maps_by_id = maps_by_id
             self.reuse = mapgen_reuse.Index(reuse_entries)
+            self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
             self.map_locations = self._map_locations()
@@ -450,6 +452,8 @@ class Repository:
                         or not 0 <= index < len(existing) or index in replacements[kind]):
                     raise ValueError(f"Invalid or repeated placement index: {kind}[{index}].")
                 original = existing[index]
+                if isinstance(original, dict) and "location_difficulty" in original:
+                    raise ValueError("Revise difficulty-controlled encounters in the construction plan.")
                 if (not isinstance(original, dict) or type(original.get("x")) is not int
                         or type(original.get("y")) is not int or original.get("mission_target")
                         or original.get("target")):

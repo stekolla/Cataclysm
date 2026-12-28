@@ -13,7 +13,7 @@ from .design import (
 )
 from .furnishing import FurnishingArrangement, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
-from .population import ConstructionPopulation, ExactItem, Stock, resolve_population
+from .population import ConstructionPopulation, ExactItem, Stock, resolve_population, site_population
 from .repository import mapgen_reuse
 
 SIZE = OMT_SIZE
@@ -104,6 +104,7 @@ class Opening(Boundary):
 class Space(Footprint):
     name: Name
     approach: Position
+    activities: list[Name] = Field(default_factory=list)
 
 
 class Fixture(Model):
@@ -165,6 +166,8 @@ class Level(Planar):
 
 class Plan(Planar):
     title: Name
+    location_function: Name | None = None
+    difficulty: Name | None = None
     base: Name | None = None
     floors: list[Level] | None = Field(default=None, min_length=1, max_length=5)
     stairs: list[Stair] = Field(default_factory=list, max_length=12)
@@ -221,8 +224,14 @@ def placement_key(record):
 
 
 class Construction:
-    def __init__(self, repo, plan: Plan, *, revision: tuple["Construction", ConstructionScope] | None = None):
+    def __init__(self, repo, plan: Plan, *, revision: tuple["Construction", ConstructionScope] | None = None,
+                 final=False):
         self.plan = plan
+        self.contract = None
+        if plan.location_function and plan.difficulty:
+            self.contract = repo.design.resolve(plan.location_function, plan.difficulty)
+        elif final or plan.location_function or plan.difficulty:
+            raise SpatialError("design", "A construction plan needs both location_function and difficulty.")
         levels = plan.levels()
         floors = ([Floor(z=0, rows=1, columns=1, base=plan.base)] if plan.floors is None
                   else [level.floor() for level in plan.floors])
@@ -311,13 +320,105 @@ class Construction:
         if revision is None:
             self.check_routes()
         self.population_operations = list(resolve_population(self))
+        self.design_summary, self.additional_population = self.review_design()
         if revision is not None:
             self.check_revision(*revision)
             self.check_routes()
+        if final and self.design_summary["missing"]:
+            raise SpatialError("design", "; ".join(self.design_summary["missing"]))
 
     @property
     def population_objects(self):
-        return [operation for _, operation in self.population_operations]
+        return [operation for _, operation in self.population_operations] + list(self.additional_population)
+
+    def review_design(self):
+        if self.contract is None:
+            return None, ()
+        index = self.sketch.repo.design
+        function = self.contract["function"]["definition"]
+        required = set(function["required_activities"])
+        covered, eligible, missing, coverage, rewards = set(), set(), [], {}, []
+        activities = {
+            s.name: tuple(dict.fromkeys(s.activities))
+            for _, level in self.plan.levels() for s in level.spaces
+        }
+
+        def omt(point):
+            x, y, z = point
+            return x // SIZE, y // SIZE, z
+
+        for space, assigned in activities.items():
+            coverage[space] = {}
+            for activity in assigned:
+                definition = index.activity(activity)["definition"]
+                needed = definition["requirements"]
+                counts = Counter()
+                for point in self.sketch.regions[space]:
+                    tile = self.sketch.cells[point]
+                    roles = set()
+                    for kind, ident in (("terrain", tile.terrain), ("furniture", tile.furniture)):
+                        if ident is None:
+                            continue
+                        meta = index.metadata(kind, ident)
+                        if activity in meta.get("activities", ()):
+                            roles.update(meta.get("roles", ()))
+                    for role in roles & needed.keys():
+                        minimum_access = needed[role]["working_access"]
+                        if sum(p in self.approach_cells[space] for p in nearby(point)) < minimum_access:
+                            continue
+                        counts[role] += 1
+                        if activity in required:
+                            eligible.add(omt(point))
+                unmet = {role: rule["minimum"] - counts[role] for role, rule in definition["requirements"].items()
+                         if counts[role] < rule["minimum"]}
+                coverage[space][activity] = {"roles": dict(counts), "missing_roles": unmet}
+                covered.add(activity)
+                for role, deficit in unmet.items():
+                    missing.append(f"{space}: {activity} needs {deficit} more {role} with working access")
+
+        missing.extend(f"Missing required activity: {activity}" for activity in sorted(required - covered))
+        target_tier = self.contract["difficulty"]["definition"]["primary_reward_tier"]
+
+        def reward(kind, ident, point, primary=False):
+            space = self.space_at.get(point)
+            assigned = activities.get(space, ())
+            meta = index.metadata(kind, ident)
+            tier = meta.get("reward_tier")
+            if primary:
+                if tier != target_tier or not set(assigned).intersection(meta.get("activities", ())):
+                    raise SpatialError("design", f"Primary reward {ident} in {space!r} must match a space activity "
+                                       f"and reward tier {target_tier!r}; found {tier or 'unclassified'}.",
+                                       position=point)
+                eligible.add(omt(point))
+            rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
+                            "tier": tier, "status": "verified" if meta else "unclassified"})
+
+        def stock(furniture, group, point, primary=False):
+            space = self.space_at.get(point)
+            if not index.compatible(furniture, group, activities.get(space, ())):
+                raise SpatialError("design", f"Incompatible stock {group} on {furniture} in {space!r}; "
+                                   "stock and furniture must share a space activity and a storage role.",
+                                   position=point)
+            reward("item_group", group, point, primary)
+
+        for spec, operation in self.population_operations:
+            point = operation[0]
+            if isinstance(spec, Stock):
+                stock(spec.asset, spec.item_group, point, spec.primary_reward)
+            elif isinstance(spec, ExactItem):
+                reward("item", spec.item, point, spec.primary_reward)
+        for point, fixture in self.furnishings.native.items():
+            if isinstance(fixture, Vending):
+                stock(self.sketch.cells[point].furniture, fixture.item_group, point)
+        if not any(row["primary"] for row in rewards):
+            missing.append(f"Missing primary reward of tier {target_tier!r}")
+        populations, operations = site_population(self, eligible)
+        return {
+            "function": self.plan.location_function, "difficulty": self.plan.difficulty,
+            "placement_context": function["placement_context"], "required_activities": sorted(required),
+            "activity_coverage": coverage, "missing": missing, "primary_reward_tier": target_tier,
+            "rewards": rewards, "additional_population": populations,
+        }, operations
 
     def require_owned(self, point):
         if point not in self.sketch.cells:
@@ -559,6 +660,9 @@ class Construction:
             scope.reject("occupied overmap tile", "cannot be added or removed in a scoped revision", min(delta))
         if baseline.plan.title != self.plan.title:
             scope.reject("the location title", "can only be changed in an unrestricted revision")
+        if (baseline.plan.location_function, baseline.plan.difficulty) != (self.plan.location_function,
+                                                                        self.plan.difficulty):
+            scope.reject("the design contract", "can only be changed in an unrestricted revision")
         guard = scope.guard(baseline.sketch)
 
         def denied_position(cells):
@@ -669,6 +773,8 @@ class Construction:
             result.append((label, spec.model_dump_json(), operation))
         for operation in self.furnishings.native_objects():
             result.append((f"native fixture {operation[1]!r}", None, operation))
+        for operation in self.additional_population:
+            result.append(("automatic additional population", None, operation))
         return result
 
     def summary(self):
@@ -739,7 +845,8 @@ class Construction:
                     "at": point, "item_group": fixture.item_group, "expected_successful_rolls_at_default_rate": None,
                 }, population=True)
         return {"background_population": "automatic_from_overmap_terrain_and_neighborhood",
-                "location": location, "spaces": spaces, "unassigned": unassigned}
+                "location": location, "spaces": spaces, "unassigned": unassigned,
+                **({"design": self.design_summary} if self.design_summary else {})}
 
     def preview(self):
         draft = {
@@ -766,9 +873,12 @@ class Construction:
         return draft
 
     def compile(self, content_id):
+        placement = self.contract["function"]["definition"] if self.contract else {}
         return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, self.sketch,
                                  objects=self.population_objects, access_openings=self.access_openings,
-                                 native_furniture=self.furnishings.native_objects())
+                                 native_furniture=self.furnishings.native_objects(),
+                                 population_context=placement.get("placement_context"),
+                                 settlement_role=placement.get("settlement_role"))
 
     def validate_native(self, content_id, outputs):
         repo = self.sketch.repo

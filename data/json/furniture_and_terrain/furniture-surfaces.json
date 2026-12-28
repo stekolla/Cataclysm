@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_counter",
+    "//design": { "activities": [ "retail", "kitchen" ], "roles": [ "service_counter", "work_surface" ] },
     "name": "counter",
     "description": "Affixed to the wall or found in kitchens or stores.",
     "symbol": "#",
@@ -115,6 +116,7 @@
   {
     "type": "furniture",
     "id": "f_desk",
+    "//design": { "activities": [ "office" ], "roles": [ "desk" ] },
     "name": "desk",
     "symbol": "#",
     "description": "Sit down at it or work on it.",
@@ -143,6 +145,7 @@
   {
     "type": "furniture",
     "id": "f_workbench",
+    "//design": { "activities": [ "repair" ], "roles": [ "work_surface" ] },
     "name": "workbench",
     "description": "A sturdy workbench built out of metal.  It is perfect for crafting large and heavy things.",
     "symbol": "#",

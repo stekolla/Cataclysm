@@ -27,6 +27,11 @@
   {
     "type": "item_group",
     "id": "robotics_service_parts",
+    "//design": {
+      "activities": [ "repair", "storage" ],
+      "storage_roles": [ "stock_storage", "work_surface" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "robotics_electronic_components", "prob": 65 },

@@ -75,11 +75,39 @@ def construction(tmp_path):
     return repo, plan
 
 
-def test_architecture_draft_can_be_revised_without_painting_space_masks(construction, tmp_path, capsys):
+@pytest.fixture
+def designed_site(construction):
     repo, plan = construction
+    (repo.root / "data/json/design.json").write_text(json.dumps([
+        {"type": "region_settings", "id": "default", "omt_population": {"contexts": {"industrial": {}}}},
+        {"type": "location_function", "id": "test_site", "purpose": "Test equipment servicing.",
+         "required_activities": ["test_service"], "optional_activities": [],
+         "placement_context": "industrial", "default_encounter_group": "GROUP_TEST"},
+        {"type": "location_activity", "id": "test_service", "purpose": "Test a work surface.",
+         "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+        {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 2],
+         "primary_reward_tier": "useful", "guaranteed_hostiles": False, "encounter_types": ["group", "exact"]},
+        {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
+         "//design": {"activities": ["test_service"], "roles": ["surface"]}},
+        {"type": "item_group", "id": "test_stock", "//design": {
+            "activities": ["test_service"], "storage_roles": ["surface"], "reward_tier": "useful"}},
+        {"type": "item_group", "id": "incompatible_stock", "//design": {
+            "activities": ["test_service"], "storage_roles": ["locker"], "reward_tier": "useful"}},
+        {"type": "monstergroup", "name": "GROUP_TEST", "//design": {
+            "purpose": "location_encounter", "contexts": ["industrial"], "minimum_difficulty": "test_difficulty"}},
+        {"type": "MONSTER", "id": "mon_test"},
+    ]))
+    repo.refresh()
+    plan.update(location_function="test_site", difficulty="test_difficulty")
+    plan["spaces"][1]["activities"] = ["test_service"]
+    return repo, plan
+
+
+def test_architecture_draft_can_be_revised_without_painting_space_masks(designed_site, tmp_path, capsys):
+    repo, plan = designed_site
     source, native = tmp_path / "plan.json", tmp_path / "compiled.json"
     source.write_text(json.dumps(plan))
-    args = ["architecture", "--root", str(repo.root), "--id", "test_construction", "--plan", str(source)]
+    args = ["architecture", "--draft", "--root", str(repo.root), "--id", "test_construction", "--plan", str(source)]
     assert main([*args, "--mapgen-output", str(native)]) == 0
     draft = json.loads(capsys.readouterr().out)
     mapgen = json.loads(native.read_text())[-1]["object"]
@@ -115,8 +143,8 @@ def test_architecture_summary_requires_authored_construction(construction, tmp_p
     assert not result.out
 
 
-def test_scoped_cli_rejects_route_deletion_before_export_or_native(construction, tmp_path, capsys, monkeypatch):
-    repo, plan = construction
+def test_scoped_cli_rejects_route_deletion_before_export_or_native(designed_site, tmp_path, capsys, monkeypatch):
+    repo, plan = designed_site
     baseline, candidate, scope, native, capture = (tmp_path / f"{name}.json" for name in
                                                   ("baseline", "candidate", "scope", "native", "capture"))
     approved = Construction(repo, Plan.model_validate(plan)).preview()
@@ -124,7 +152,7 @@ def test_scoped_cli_rejects_route_deletion_before_export_or_native(construction,
     scope.write_text(json.dumps({"name": "Interior", "regions": [{"z": 0, "rect": [3, 6, 8, 10]}]}))
     plan["routes"].clear()
     candidate.write_text(json.dumps(plan))
-    args = ["architecture", "--root", str(repo.root), "--id", "test_scoped_site", "--plan", str(candidate)]
+    args = ["architecture", "--draft", "--root", str(repo.root), "--id", "test_scoped_site", "--plan", str(candidate)]
     assert main(args) == 0
     assert json.loads(capsys.readouterr().out)["terrain"] == approved["terrain"]
     assert main([*args, "--scope", str(scope)]) == 1
@@ -140,6 +168,61 @@ def test_scoped_cli_rejects_route_deletion_before_export_or_native(construction,
     result = capsys.readouterr()
     assert "Scope 'Interior': route 'front' to 'inside'" in result.err
     assert not result.out and not native.exists() and not capture.exists()
+
+
+@pytest.mark.parametrize("obstructed_fixture", [False, True])
+def test_design_reports_incomplete_draft_and_enforces_final_requirements(designed_site, obstructed_fixture):
+    repo, plan = designed_site
+    if obstructed_fixture:
+        plan["arrangements"] = [
+            {"name": "bench", "space": "inside", "anchors": [[6, 8]],
+             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]},
+        ]
+        plan["boundaries"].extend(
+            {"terrain": "t_wall", "from": point, "to": point}
+            for point in ([5, 8], [6, 7], [6, 9], [7, 8])
+        )
+    draft = Construction(repo, Plan.model_validate(plan))
+    assert draft.summary()["design"]["activity_coverage"]["inside"]["test_service"]["missing_roles"] == {"surface": 1}
+    with pytest.raises(SpatialError, match="needs 1 more surface with working access"):
+        Construction(repo, Plan.model_validate(plan), final=True)
+
+
+@pytest.mark.parametrize("variant", ["complete", "incompatible", "excessive"])
+def test_design_stock_and_encounters_share_the_omt_contract(designed_site, variant):
+    repo, plan = designed_site
+    plan["spaces"][2]["activities"] = ["test_service"]
+    plan["arrangements"] = [
+        {"name": "bench", "space": "inside", "anchors": [[6, 8]],
+         "parts": [{"asset": "f_test_bench", "at": [0, 0]}]},
+        {"name": "second", "space": "isolated", "anchors": [[14, 14]],
+         "parts": [{"asset": "f_test_bench", "at": [0, 0]}]},
+    ]
+    plan["population"] = {
+        "stock": [{"furnishing": "bench", "asset": "f_test_bench", "item_group": "test_stock", "primary_reward": True}],
+        "encounters": [{"space": "inside", "monster": "mon_test", "at": [7, 8], "chance": 60}],
+    }
+    if variant == "incompatible":
+        plan["population"]["stock"][0]["item_group"] = "incompatible_stock"
+        with pytest.raises(SpatialError, match="Incompatible stock"):
+            Construction(repo, Plan.model_validate(plan), final=True)
+        return
+    if variant == "excessive":
+        plan["population"]["encounters"].append({
+            "space": "isolated", "group": "GROUP_TEST", "at": [12, 12], "population": [0, 2],
+        })
+        with pytest.raises(SpatialError, match="exceeds its additional population allowance"):
+            Construction(repo, Plan.model_validate(plan), final=True)
+        return
+    site = Construction(repo, Plan.model_validate(plan), final=True)
+    summary, = site.summary()["design"]["additional_population"]
+    assert summary["authored_maximum"] == 1
+    assert summary["automatic_range"] == (0, 1)
+    native = json.loads(next(iter(site.compile("test_site_export").values()))[1])[-1]["object"]
+    additional, = native["place_monsters"]
+    assert additional["location_difficulty"] == "test_difficulty"
+    assert additional["reserved_population"] == 1
+    assert "population" not in additional
 
 
 @pytest.mark.parametrize(("edit", "label", "position"), [

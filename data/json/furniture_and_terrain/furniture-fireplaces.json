@@ -25,6 +25,7 @@
   {
     "type": "furniture",
     "id": "f_woodstove",
+    "//design": { "activities": [ "kitchen" ], "roles": [ "cooking_appliance" ] },
     "name": "wood stove",
     "symbol": "#",
     "bgcolor": "red",

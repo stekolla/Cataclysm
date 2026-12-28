@@ -41,19 +41,15 @@ which rewards are accessible immediately or require more effort.
 Describe the primary reason to visit and a relevant survivor baseline, including equipment
 or capabilities the design may assume. Record the primary reward, anticipated obstacles,
 and significant exceptions such as an optional locked cache or an unusually dangerous roll.
-If a difficulty label helps the review, choose one for that primary visit:
-
-| Target   | Intended experience                                                                 |
-| -------- | ----------------------------------------------------------------------------------- |
-| Low      | Useful scavenging with little preparation and credible retreat opportunities.       |
-| Moderate | Meaningful decisions about routes, equipment, encounters, or commitment.            |
-| High     | Substantial preparation, specialized capabilities, or sustained exposure to danger. |
+Choose a [shared difficulty preset](data-query.md#discover-location-design-content) for
+that primary visit. `design difficulties` returns the authoritative encounter allowances
+and expected primary reward tiers.
 
 Judge the actual route to the reward: exposure and ways to avoid it, tools and time needed,
 whether the player can get out, and what the reward enables. Realistic occupancy helps make
 a location recognizable; it does not set gameplay difficulty. Assess location availability
-separately from difficulty once found. The target belongs in the brief, not in runtime
-metadata, numerical threat scores, fixed monster budgets, or reward scaling rules.
+separately from difficulty once found. The preset checks the authored plan, but does not
+predict the difficulty of every generated visit.
 
 ## Plan the footprint and routes
 

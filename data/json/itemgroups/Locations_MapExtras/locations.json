@@ -138,6 +138,7 @@
   {
     "type": "item_group",
     "id": "hospital_medical_items",
+    "//design": { "activities": [ "medical" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "useful" },
     "items": [
       { "group": "surgery", "prob": 80 },
       { "group": "drugs_emergency", "prob": 40 },
@@ -2085,6 +2086,7 @@
   {
     "type": "item_group",
     "id": "office",
+    "//design": { "activities": [ "office" ], "storage_roles": [ "desk" ], "reward_tier": "common" },
     "ammo": 75,
     "magazine": 100,
     "items": [

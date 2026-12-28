@@ -1,0 +1,145 @@
+[
+  {
+    "type": "location_difficulty",
+    "id": "low",
+    "rank": 0,
+    "additional_population": [ 0, 0 ],
+    "encounter_types": [  ],
+    "primary_reward_tier": "common",
+    "guaranteed_hostiles": false
+  },
+  {
+    "type": "location_difficulty",
+    "id": "moderate",
+    "rank": 1,
+    "additional_population": [ 0, 4 ],
+    "encounter_types": [ "group", "exact" ],
+    "primary_reward_tier": "useful",
+    "guaranteed_hostiles": false
+  },
+  {
+    "type": "location_difficulty",
+    "id": "high",
+    "rank": 2,
+    "additional_population": [ 0, 8 ],
+    "encounter_types": [ "group", "exact" ],
+    "primary_reward_tier": "specialist",
+    "guaranteed_hostiles": true
+  },
+  {
+    "type": "location_difficulty",
+    "id": "exceptional",
+    "rank": 3,
+    "additional_population": [ 0, 12 ],
+    "encounter_types": [ "group", "exact" ],
+    "primary_reward_tier": "progression",
+    "guaranteed_hostiles": true
+  },
+  {
+    "type": "location_activity",
+    "id": "retail",
+    "purpose": "Display merchandise and complete sales.",
+    "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "bedroom",
+    "purpose": "Sleep and keep personal belongings.",
+    "requirements": { "bed": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "kitchen",
+    "purpose": "Store, prepare, and cook food.",
+    "requirements": {
+      "cooking_appliance": { "minimum": 1, "working_access": 1 },
+      "work_surface": { "minimum": 1, "working_access": 1 },
+      "cold_storage": { "minimum": 1, "working_access": 1 }
+    }
+  },
+  {
+    "type": "location_activity",
+    "id": "bathroom",
+    "purpose": "Provide a toilet and handwashing.",
+    "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "storage",
+    "purpose": "Keep supplies accessible and out of circulation.",
+    "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "office",
+    "purpose": "Handle administrative work and records.",
+    "requirements": { "desk": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "medical",
+    "purpose": "Examine and treat patients with supplies close at hand.",
+    "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "repair",
+    "purpose": "Maintain and repair tools or equipment.",
+    "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "cultivation",
+    "purpose": "Raise crops or seedlings with access for planting and tending.",
+    "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } }
+  },
+  {
+    "type": "location_function",
+    "id": "grocery",
+    "purpose": "Sell packaged food and everyday staples to walk-in customers.",
+    "required_activities": [ "retail" ],
+    "optional_activities": [ "storage", "office", "bathroom" ],
+    "placement_context": "commercial",
+    "settlement_role": "commercial",
+    "default_encounter_group": "GROUP_GROCERY"
+  },
+  {
+    "type": "location_function",
+    "id": "dwelling",
+    "purpose": "House residents and provide basic living amenities.",
+    "required_activities": [ "bedroom", "kitchen", "bathroom" ],
+    "optional_activities": [ "storage", "office" ],
+    "placement_context": "residential",
+    "settlement_role": "residential",
+    "default_encounter_group": "GROUP_OMT_HOUSE_MODEST"
+  },
+  {
+    "type": "location_function",
+    "id": "outpatient_clinic",
+    "purpose": "Provide local examination, treatment, and patient administration.",
+    "required_activities": [ "medical", "office", "bathroom" ],
+    "optional_activities": [ "storage" ],
+    "placement_context": "institutional",
+    "settlement_role": "institutional",
+    "default_encounter_group": "GROUP_HOSPITAL"
+  },
+  {
+    "type": "location_function",
+    "id": "equipment_workshop",
+    "purpose": "Service equipment and keep parts and tools accessible.",
+    "required_activities": [ "repair", "storage" ],
+    "optional_activities": [ "office", "bathroom" ],
+    "placement_context": "industrial",
+    "settlement_role": "industrial",
+    "default_encounter_group": "GROUP_INDUSTRIAL_CENTER"
+  },
+  {
+    "type": "location_function",
+    "id": "plant_nursery",
+    "purpose": "Propagate plants, stage agricultural supplies, and maintain the equipment used on site.",
+    "required_activities": [ "cultivation", "storage", "repair" ],
+    "optional_activities": [ "office", "bathroom", "retail" ],
+    "placement_context": "agricultural",
+    "default_encounter_group": "GROUP_OMT_RURAL"
+  }
+]

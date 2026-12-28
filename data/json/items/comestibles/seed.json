@@ -626,6 +626,7 @@
   },
   {
     "id": "seed_wheat",
+    "//design": { "activities": [ "cultivation", "storage", "retail" ], "reward_tier": "common" },
     "copy-from": "seed",
     "type": "COMESTIBLE",
     "name": { "str_sp": "wheat seeds" },

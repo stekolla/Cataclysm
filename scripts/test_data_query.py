@@ -80,6 +80,31 @@ class DataQueryTests(unittest.TestCase):
         relative_path = self.root.relative_to(SCRIPT.parents[1]) / "nested/default.json"
         self.assertEqual(rows[-1]["source"], {"file": relative_path.as_posix(), "index": 0})
 
+    def test_design_stock_preserves_native_inheritance_and_nested_conditions(self):
+        self.write("design.json", [
+            {"type": "location_activity", "id": "packing",
+             "requirements": {"surface": {"minimum": 1, "working_access": 1}}},
+            {"type": "furniture", "abstract": "packing_surface", "flags": ["PLACE_ITEM"],
+             "//design": {"activities": ["packing"], "roles": ["surface"]}},
+            {"type": "furniture", "id": "f_station", "copy-from": "packing_surface"},
+            {"type": "item_group", "id": "stock", "subtype": "collection",
+             "//design": {"activities": ["packing"], "storage_roles": ["surface"], "reward_tier": "useful"},
+             "entries": [{"group": "nested_stock", "prob": 20}]},
+            {"type": "item_group", "id": "nested_stock", "items": [["box", 100]]},
+            {"type": "GENERIC", "id": "box", "name": {"str": "cardboard box"}, "volume": "250 ml"},
+            {"type": "item_group", "id": "unclassified_stock"},
+        ])
+        rows, _ = self.query("design", "stock", "f_station", "--activity", "packing", "--include-unclassified")
+        self.assertEqual([(row["id"], row["status"]) for row in rows],
+                         [("stock", "verified"), ("nested_stock", "unclassified"),
+                          ("unclassified_stock", "unclassified")])
+        self.assertEqual(rows[0]["declarations"][0]["definition"]["entries"][0]["prob"], 20)
+        self.assertEqual([(entry["id"], entry["declarations"][0]["source"]["index"])
+                          for entry in rows[0]["contents"]], [("nested_stock", 4), ("box", 5)])
+        rows, _ = self.query("design", "assets", "--kind", "item", "--search", "cardboard",
+                             "--include-unclassified")
+        self.assertEqual([(row["id"], row["status"]) for row in rows], [("box", "unclassified")])
+
     def test_get_preserves_raw_data_and_reports_duplicates(self):
         rows, stderr = self.query("get", "--type", "trait", "--id", "alpha", "--id", "alias")
         self.assertEqual(len(rows), 2)

@@ -519,6 +519,7 @@
   {
     "type": "item_group",
     "id": "kitchen",
+    "//design": { "activities": [ "kitchen" ], "storage_roles": [ "work_surface" ], "reward_tier": "common" },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -1109,6 +1110,7 @@
   {
     "type": "item_group",
     "id": "cleaning",
+    "//design": { "activities": [ "bathroom", "storage" ], "storage_roles": [ "stock_storage" ], "reward_tier": "common" },
     "subtype": "distribution",
     "entries": [
       { "group": "supplies_household_cleaning", "prob": 250 },

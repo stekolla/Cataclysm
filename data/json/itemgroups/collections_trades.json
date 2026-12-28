@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "hardware",
+    "//design": { "activities": [ "repair", "retail" ], "storage_roles": [ "stock_storage", "display" ], "reward_tier": "useful" },
     "//": "A general hardware group for retail, workshops, etc.",
     "items": [
       { "group": "tools_general", "prob": 50 },

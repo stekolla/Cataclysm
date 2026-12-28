@@ -680,6 +680,7 @@
   {
     "type": "furniture",
     "id": "f_oven",
+    "//design": { "activities": [ "kitchen" ], "roles": [ "cooking_appliance" ] },
     "name": "oven",
     "symbol": "#",
     "description": "Used for heating and cooking food with electricity.  Might still work, if you manage to power it.  It's safe to light a fire inside of it.",
@@ -2179,6 +2180,7 @@
   {
     "type": "furniture",
     "id": "f_fridge",
+    "//design": { "activities": [ "kitchen", "retail" ], "roles": [ "cold_storage" ] },
     "name": "refrigerator",
     "copy-from": "f_fridge_base",
     "symbol": "{",

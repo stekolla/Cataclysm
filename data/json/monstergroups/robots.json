@@ -29,6 +29,7 @@
   {
     "type": "monstergroup",
     "name": "GROUP_ROBOT_MEDICAL",
+    "//design": { "purpose": "location_encounter", "contexts": [ "institutional" ], "minimum_difficulty": "high" },
     "default": "mon_nursebot",
     "monsters": [ { "monster": "mon_nursebot_defective", "freq": 200, "cost_multiplier": 1 } ]
   },

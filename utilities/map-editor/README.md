@@ -338,12 +338,17 @@ to register the resulting native definitions.
 ### Construct and revise an architectural draft
 
 Use `architecture` to lay out a location directly, without running a model, the room planner,
-or the furnishing planner. From the repository root, create `out/` if needed. For a single
+or the furnishing planner. [Resolve the function and difficulty and find assets](../../docs/en/data-query.md#discover-location-design-content)
+before fitting the defining activities. Set `location_function` and `difficulty` on the plan,
+and list activity IDs in the `activities` field of each space that performs them.
+From the repository root, create `out/` if needed. For a single
 24×24 ground floor, save a plan such as `out/site.plan.json`:
 
 ```json
 {
   "title": "Workshop entrance sketch",
+  "location_function": "equipment_workshop",
+  "difficulty": "low",
   "base": "t_grass",
   "areas": [
     { "rect": [3, 0, 9, 5], "terrain": "t_sidewalk" },
@@ -363,7 +368,7 @@ or the furnishing planner. From the repository root, create `out/` if needed. Fo
   "fixtures": [{ "at": [8, 8], "terrain": "t_little_column" }],
   "spaces": [
     { "name": "frontage", "rect": [3, 0, 9, 5], "approach": [5, 4] },
-    { "name": "workshop", "rect": [3, 6, 9, 10], "approach": [5, 7] }
+    { "name": "workshop", "rect": [3, 6, 9, 10], "approach": [5, 7], "activities": [ "repair" ] }
   ],
   "access": [{ "id": "entry_walk", "mode": "pedestrian", "span": [4, 6], "space": "frontage", "opening": "entry" }],
   "routes": [{ "connects": ["frontage", "workshop"] }]
@@ -418,10 +423,16 @@ are geometric checks: a locked door can connect spaces geometrically, but that d
 it unlockable or traversable. Vehicular access does not check maneuvering.
 
 ```sh
-./map-editor architecture --id architecture_workshop --plan out/site.plan.json > out/site.draft.json
-./map-editor architecture --id architecture_workshop --plan out/site.draft.json \
+./map-editor architecture --draft --id architecture_workshop --plan out/site.plan.json > out/site.draft.json
+./map-editor architecture --draft --id architecture_workshop --plan out/site.draft.json \
   --mapgen-output out/site.mapgen.json --validate-native --generated-map out/site.generated.json
 ```
+
+`--draft` allows missing activities, roles, and primary rewards and reports them in the
+summary. Remove it for final validation. Each assigned activity must meet its role minima
+within that space; working access counts adjacent clear squares reachable from its approach.
+Use the existing named routes and explicit working approaches for routes that need to be
+documented and checked independently. Exported draft definitions are for review only.
 
 The output contains the editable `plan` and the compiled terrain and furniture preview.
 To revise a draft, edit `plan` and pass the draft back to `--plan`; the preview is recomputed.
@@ -462,12 +473,14 @@ location. Roofs without a navigable space need no stairs or routes.
 ```json
 {
   "title": "Wide shop with an offset cellar",
+  "location_function": "grocery",
+  "difficulty": "low",
   "floors": [
     {
       "z": 0,
       "base": "t_floor",
       "tiles": [[0, 0], [1, 0]],
-      "spaces": [{ "name": "shop", "rect": [0, 0, 48, 24], "approach": [21, 3] }]
+      "spaces": [{ "name": "shop", "rect": [0, 0, 48, 24], "approach": [21, 3], "activities": [ "retail" ] }]
     },
     {
       "z": -1,
@@ -552,7 +565,7 @@ be inside a region. Scopes are not named spaces: they can cover multiple rooms, 
 walls and thresholds, and unfinished space on several levels.
 
 ```sh
-./map-editor architecture --id architecture_yard --plan out/yard.edited.plan.json \
+./map-editor architecture --draft --id architecture_yard --plan out/yard.edited.plan.json \
   --baseline out/yard.accepted.draft.json --scope out/repair.scope.json \
   > out/yard.checked.draft.json
 ```
@@ -632,14 +645,14 @@ adding the workbench to the workshop, use:
       {
         "furnishing": "workbench and stool",
         "asset": "f_workbench",
-        "item_group": "tools_general",
+        "item_group": "tools_common",
+        "primary_reward": true,
         "each": false,
         "chance": 60,
         "repeat": 2
       }
     ],
-    "items": [{ "item": "hammer", "at": [7, 7] }],
-    "encounters": [{ "space": "workshop", "group": "GROUP_ZOMBIE_COP", "rect": [3, 7, 4, 8], "chance": 45, "population": [1, 2] }]
+    "items": [{ "item": "hammer", "at": [7, 7] }]
   }
 }
 ```
@@ -650,6 +663,10 @@ adding the workbench to the workshop, use:
   `target: [left, top, right, bottom]` relative to the anchor. It rotates and repeats with
   the arrangement, and every selected cell must belong to the requested asset. Stock
   requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
+  Group and furniture must also share an activity assigned to the space and a compatible
+  storage role. Mark the intended reward using `primary_reward: true` on stock or an exact
+  item. The declared tier must match the difficulty's primary tier; incidental loot need
+  not match it. A group tier describes intended value, not every roll.
   Native fixtures such as vending machines keep their own stocking operations.
 - **Exact items:** `at` is an absolute square, not an arrangement-relative offset. Use `[x, y, z]`
   off the ground floor. Use it for
@@ -662,6 +679,14 @@ adding the workbench to the workshop, use:
   spawn candidates. Encounter regions cannot overlap. A group can declare an inclusive
   `population: [min, max]` (default `[1, 1]`). These are location-specific additions:
   ordinary background comes from overmap terrain and neighborhood, not the draft.
+
+Each occupied OMT with defining activity roles or a primary reward has one additional
+population allowance. Authored encounters reserve their maximum from that allowance;
+the function's default group can use the remainder on eligible native tiles across that OMT.
+Explicit encounter exclusion zones apply to authored placements, not to automatic population.
+The allowance is in pre-density spawn
+requests. No extra roll is added for a second room in the same OMT. Refer to the preset
+with `design difficulties` instead of copying its values into a plan.
 
 Per-tile stock follows furniture across seams. An encounter region or per-instance random
 stock rectangle must stay inside one overmap tile. Use a smaller encounter region or an
@@ -688,6 +713,8 @@ to inspect actual items and deferred creature spawns.
 on each run, ignored when reopening a draft or baseline, and not written to native mapgen.
 `location` covers all owned squares across all floors, `spaces` groups results by named
 space with its elevation, and `unassigned` covers squares and placements outside those spaces.
+`design` reports coverage and missing roles, primary and incidental reward classifications,
+and the authored and automatic shares of each eligible OMT's additional population.
 
 - `squares` uses construction's clear-floor rules, not visual coverage or in-game
   maneuverability. Usable floor before furnishing is the sum of furnished and remaining

@@ -2,6 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bookcase",
+    "//design": { "activities": [ "storage", "office" ], "roles": [ "stock_storage" ] },
     "name": "bookcase",
     "symbol": "{",
     "description": "Stores books.  Y'know, those things.  Who reads books anymore?",
@@ -145,6 +146,7 @@
   {
     "type": "furniture",
     "id": "f_crate_c",
+    "//design": { "activities": [ "storage" ], "roles": [ "stock_storage" ] },
     "name": "crate",
     "description": "What's inside?  Pry it open to find out!  Or just smash it, but you might break the contents.",
     "symbol": "X",
@@ -475,6 +477,7 @@
   {
     "type": "furniture",
     "id": "f_locker",
+    "//design": { "activities": [ "storage", "bathroom", "repair" ], "roles": [ "stock_storage" ] },
     "name": "locker",
     "symbol": "{",
     "description": "Usually used for storing equipment or items.",
@@ -562,6 +565,7 @@
   {
     "type": "furniture",
     "id": "f_rack",
+    "//design": { "activities": [ "retail", "storage", "repair", "medical" ], "roles": [ "display", "stock_storage" ] },
     "name": "display rack",
     "description": "Display your items.",
     "symbol": "{",

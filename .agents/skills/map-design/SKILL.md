@@ -15,43 +15,41 @@ Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing
 
 ## Authoring workflow
 
-1. **Investigate the location.** Establish its role in the existing game world. Read the
+1. **Resolve the location function and difficulty.** Start with `python3 scripts/data_query.py
+   design functions` and `design resolve FUNCTION --difficulty DIFFICULTY`. If no function
+   fits, compose one from existing activities or add a reusable activity in JSON; do not
+   infer a footprint from the function. See [design discovery](../../../docs/en/data-query.md#discover-location-design-content).
+2. **Discover activity requirements and assets.** Use `design activities`, `design assets`,
+   `design stock`, `design monsters`, and `nested --activity` to find the requirements,
+   verified matches, and reusable arrangements. Establish the site's role in the world. Read the
    relevant lore, actual asset definitions, and mechanics for equipment, items, and
    encounters; names and appearances do not establish behavior. Compare the gameplay
    offered by related locations, not their layouts. Identify what makes this visit
    distinctive, the activities that convey it, and the intended difficulty and reward access.
    Carry the findings into the [design brief](../../../docs/en/add-a-building-layout.md#investigate-the-location).
-2. **Write the brief.** Establish the site's original purpose, provisional footprint by elevation,
-   neighborhood context, and required activities, capacities, and approaches. Requirements
-   guide the design; they do not prescribe a fixed layout or an existing shell.
-   State the intended visit, a relevant survivor baseline, the primary reward, expected
-   obstacles, and significant exceptions. If using a difficulty target, choose one:
-   **Low** for useful scavenging with little preparation and credible retreat;
-   **Moderate** for meaningful decisions about routes, equipment, encounters, or commitment;
-   **High** for substantial preparation, specialized capabilities, or sustained exposure
-   to danger. These are [authoring targets](../../../docs/en/add-a-building-layout.md#set-a-gameplay-target),
-   not runtime ratings. Judge gameplay costs separately from realism and location availability.
-3. **Fit defining activities and construct the architecture.** Before fixing the shell,
+3. **Fit defining activities and establish the footprint.** Before fixing the shell,
    trial-fit the arrangements that drive its size or circulation. Use furniture, working
    approaches, and reservations to test capacity and paths, and revise architecture and
    furnishings together when the fit warrants it. Ordinary rooms can wait until the shell
    is ready; the same functional requirements need not produce the same layout.
+4. **Construct the architecture and access.**
    Set surfaces, boundaries, openings, and named spaces.
    Declare frontage and trace public, service, and vertical routes. Overmap tiles are spatial
    units, not rooms. Keep one draft for [a staged compound](../../../utilities/map-editor/README.md#stage-a-multi-building-draft).
    Review composition, frontage, circulation, access, and retreat before furnishing.
-4. **Furnish for the activity.** Group work surfaces, equipment, storage, and amenities
+5. **Furnish and populate.** Group work surfaces, equipment, storage, and amenities
    around clear working approaches. Reuse terrain, furniture, and suitable arrangements,
    not whole layouts by default. Check [reusable nests](../../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates)
    for fit and side effects before using them in native mapgen.
    Review activities, capacity, working approaches, and purposeful open space.
-5. **Populate with intent.** Tie items to real surfaces and storage. Place encounters where
+   Tie items to real surfaces and storage. Mark primary rewards explicitly. Place encounters where
    sightlines, doors, and alternate approaches support the visit; use distinctive scenes
    and damage rather than repeating clutter.
    Review reward access, encounter difficulty, and environmental storytelling. Use the
    [construction summary](../../../utilities/map-editor/README.md#read-the-construction-summary)
    for authored expectations, not as a substitute for generated observations.
-6. **Review the visit and revise.** Compare the overall experience with the brief and related
+6. **Validate, review, and revise.** Use `architecture --draft` during staging and remove
+   `--draft` to enforce the complete contract before integration. Compare the overall experience with the brief and related
    locations. Accept the draft, revise affected stages, or reconsider the brief.
    Keep the last accepted draft as the baseline for
    [scoped revisions](../../../utilities/map-editor/README.md#guard-a-scoped-revision).

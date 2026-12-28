@@ -148,6 +148,7 @@
   {
     "type": "terrain",
     "id": "t_dirtmound",
+    "//design": { "activities": [ "cultivation" ], "roles": [ "planting_bed" ] },
     "name": "mound of dirt",
     "description": "An area of heaped dirt, not easily traversable.  If examined more closely, it's quite favorable for planting seeds and the like.",
     "symbol": "#",

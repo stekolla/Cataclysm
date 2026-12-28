@@ -61,6 +61,7 @@
   {
     "type": "furniture",
     "id": "f_sink",
+    "//design": { "activities": [ "bathroom" ], "roles": [ "washbasin" ] },
     "name": "sink",
     "symbol": "&",
     "description": "A basin with a faucet, set in a countertop. If you can get the plumbing working, it might work as a water source.",
@@ -89,6 +90,7 @@
   {
     "type": "furniture",
     "id": "f_toilet",
+    "//design": { "activities": [ "bathroom" ], "roles": [ "toilet" ] },
     "name": "toilet",
     "symbol": "&",
     "color": "white",

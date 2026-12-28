@@ -443,6 +443,9 @@ void DynamicDataLoader::initialize() {
     add("construction", &constructions::load);
     add("mapgen_color_palette", &MapgenColorPalette::load_palette);
     add("mapgen", &load_mapgen);
+    add("location_difficulty", &load_location_difficulty);
+    add("location_function", +[](const JsonObject& jo) { jo.allow_omitted_members(); });
+    add("location_activity", +[](const JsonObject& jo) { jo.allow_omitted_members(); });
     add("overmap_connection", &overmap_connections::load);
     add("overmap_location", &overmap_locations::load);
     add("overmap_special", &overmap_specials::load);

@@ -142,6 +142,7 @@
   {
     "type": "item_group",
     "id": "bionics_medical_commercial",
+    "//design": { "activities": [ "medical" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "specialist" },
     "subtype": "distribution",
     "//": "Clinical implant inventory.",
     "items": [
@@ -164,6 +165,7 @@
   {
     "type": "item_group",
     "id": "bionics_medical_advanced",
+    "//design": { "activities": [ "medical" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "progression" },
     "subtype": "distribution",
     "//": "Restricted trauma care and surgical equipment.",
     "items": [ [ "bio_nanobots", 2 ], [ "bio_surgical_razor", 3 ], [ "bio_radscrubber", 1 ] ]

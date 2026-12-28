@@ -130,7 +130,8 @@ def native_objects(draft):
         yield entity.at, kind, data
 
 
-def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture):
+def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture,
+                   population_context=None, settlement_role=None):
     floor_maps, terrain_ids, special_tiles = [], {}, []
     # Nested effects are for previews and checks; native mapgen still applies the original nest.
     if nested_cells:
@@ -195,6 +196,10 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
         "type": "overmap_terrain", "copy-from": "generic_city_building",
         "name": title, "sym": "R", "color": "light_gray",
     }
+    if settlement_role is not None:
+        overmap["land_use"] = settlement_role
+    if population_context is not None and population_context != settlement_role:
+        overmap["population_context"] = population_context
     frontage = access_openings or {}
     ordinary = [ident for point, ident in terrain_ids.items() if point not in frontage]
     overmaps = [{**overmap, "id": ordinary}] if ordinary else []
@@ -227,11 +232,12 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
 
 
 def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=None,
-                      native_furniture=()):
+                      native_furniture=(), population_context=None, settlement_role=None):
     path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
     if path.exists() or content_id in repo.definitions["overmap_special"]:
         raise ConflictError(f"Location ID already exists: {content_id}.")
-    raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture)
+    raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture,
+                         population_context, settlement_role)
     return {path: (None, (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode())}
 
 

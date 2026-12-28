@@ -834,7 +834,31 @@ void load_mapgen(const JsonObject& jo) {
     }
 }
 
+static std::map<std::string, std::pair<int, int>> location_population_presets;
+
+void load_location_difficulty(const JsonObject& jo) {
+    const std::string id = jo.get_string("id");
+    const JsonArray bounds = jo.get_array("additional_population");
+    if (bounds.size() != 2) {
+        jo.throw_error("Expected two population bounds", "additional_population");
+    }
+    const int minimum = bounds.get_int(0);
+    const int maximum = bounds.get_int(1);
+    const bool guaranteed = jo.get_bool("guaranteed_hostiles");
+    if (minimum < 0 || maximum < minimum || (minimum > 0 && !guaranteed)) {
+        jo.throw_error("Expected ordered nonnegative population bounds", "additional_population");
+    }
+    if (!location_population_presets.emplace(id, std::pair{minimum, maximum}).second) {
+        jo.throw_error("Duplicate location difficulty", "id");
+    }
+    // These properties are enforced by the construction validator.
+    jo.get_int("rank");
+    jo.get_string("primary_reward_tier");
+    jo.get_array("encounter_types");
+}
+
 void reset_mapgens() {
+    location_population_presets.clear();
     oter_mapgen.reset();
     nested_mapgen.clear();
     update_mapgen.clear();
@@ -2119,11 +2143,44 @@ private:
     item_group_id group;
 };
 
+struct location_population_budget {
+    std::string difficulty;
+    int reserved;
+
+    explicit location_population_budget(const JsonObject& jo)
+        : difficulty(jo.get_string("location_difficulty", "")),
+          reserved(jo.get_int("reserved_population", 0)) {
+        if (reserved < 0 || (jo.has_member("location_difficulty") && difficulty.empty())
+            || (difficulty.empty() && jo.has_member("reserved_population"))) {
+            jo.throw_error("Expected a location difficulty and nonnegative population reservation");
+        }
+    }
+
+    auto remaining() const -> std::pair<int, int> {
+        const auto preset = location_population_presets.find(difficulty);
+        if (preset == location_population_presets.end()) {
+            debugmsg("Unknown location difficulty '%s'", difficulty);
+            return {0, 0};
+        }
+        return {std::max(0, preset->second.first - reserved),
+                std::max(0, preset->second.second - reserved)};
+    }
+
+    void check(const std::string& oter_name) const {
+        if (!difficulty.empty() && !location_population_presets.contains(difficulty)) {
+            debugmsg("Unknown location difficulty '%s' in %s", difficulty, oter_name);
+        }
+    }
+};
+
 /**
  * Place spawn points for a monster group (actual monster spawning is done later).
  * "monster": id of the monster group.
  * "chance": percent occurrence
  * "population": inclusive range of individuals before global density scaling
+ * "location_difficulty": optional shared allowance; caps an explicit range or supplies
+ *                        the range if no "population" is given.
+ * "reserved_population": budget already allocated to earlier placements in this OMT.
  * "target": if true, monsters are tagged with the mission id for MGOAL_KILL_MONSTERS
  */
 class jmapgen_monster_group: public jmapgen_piece {
@@ -2132,11 +2189,18 @@ public:
     jmapgen_int population;
     int chance;
     bool target;
+    location_population_budget budget;
+    bool explicit_population;
     jmapgen_monster_group(const JsonObject& jsi)
         : id(jsi.get_member("monster")),
-          population(jsi, "population"),
+          population(jsi, "population", 0, 0),
           chance(jsi.get_int("chance", 100)),
-          target(jsi.get_bool("target", false)) {
+          target(jsi.get_bool("target", false)),
+          budget(jsi),
+          explicit_population(jsi.has_member("population")) {
+        if (budget.difficulty.empty() && !explicit_population) {
+            jsi.throw_error("Expected population or a location difficulty");
+        }
         if (population.val < 0 || population.valmax < population.val || chance < 0
             || chance > 100) {
             jsi.throw_error("Expected percent chance and an ordered nonnegative population range");
@@ -2147,13 +2211,20 @@ public:
         if (chosen_id.is_null()) { return; }
         int mission_id = -1;
         if (dat.mission() && target) { mission_id = dat.mission()->get_id(); }
+        int minimum = population.val;
+        int maximum = population.valmax;
+        if (!budget.difficulty.empty()) {
+            const auto [remaining_min, remaining_max] = budget.remaining();
+            maximum = explicit_population ? std::min(maximum, remaining_max) : remaining_max;
+            minimum = explicit_population ? std::min(minimum, maximum) : remaining_min;
+        }
         dat.m.place_population(
-            chosen_id, population.val, population.valmax, chance, {x.val, y.val},
-            {x.valmax, y.valmax}, mission_id);
+            chosen_id, minimum, maximum, chance, {x.val, y.val}, {x.valmax, y.valmax}, mission_id);
     }
 
     void check(const std::string& oter_name, const mapgen_parameters& parameters) const override {
         id.check(oter_name, parameters);
+        budget.check(oter_name);
     }
 };
 /**
@@ -2180,6 +2251,7 @@ public:
     std::string mission_target;
     bool target;
     bool use_pack_size;
+    location_population_budget budget;
     jmapgen_monster(const JsonObject& jsi)
         : chance(jsi, "chance", 100, 100),
           pack_size(jsi, "pack_size", 1, 1),
@@ -2189,7 +2261,13 @@ public:
           name(jsi.get_string("name", "NONE")),
           mission_target(jsi.get_string("mission_target", "")),
           target(jsi.get_bool("target", false)),
-          use_pack_size(jsi.get_bool("use_pack_size", false)) {
+          use_pack_size(jsi.get_bool("use_pack_size", false)),
+          budget(jsi) {
+        if (!budget.difficulty.empty()
+            && (!one_or_none || use_pack_size || jsi.has_member("repeat")
+                || jsi.has_member("group"))) {
+            jsi.throw_error("A budgeted exact encounter must be a single individual");
+        }
         if (!mission_target.empty()
             && (chance.val != 100 || chance.valmax != 100 || jsi.has_member("repeat")
                 || jsi.has_member("pack_size") || jsi.has_member("group")
@@ -2212,9 +2290,11 @@ public:
             id.obj.check(oter_name, parameters);
         }
         m_id.check(oter_name, parameters);
+        budget.check(oter_name);
     }
 
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
+        if (!budget.difficulty.empty() && budget.remaining().second == 0) { return; }
         if (!mission_target.empty() && dat.mission()) {
             const auto chosen_type = ids.pick()->get(dat);
             if (!chosen_type.is_null() && dat.mission()->register_creature(mission_target)) {

@@ -64,6 +64,7 @@
   },
   {
     "id": "tools_common",
+    "//design": { "activities": [ "repair", "storage" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "common" },
     "type": "item_group",
     "//": "Common household tools",
     "items": [
@@ -531,6 +532,7 @@
   {
     "type": "item_group",
     "id": "tools_robotics",
+    "//design": { "activities": [ "repair" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "specialist" },
     "//": "tools and equipment you might find on robotics laboratories.",
     "items": [
       [ "recipe_lab_elec", 4 ],

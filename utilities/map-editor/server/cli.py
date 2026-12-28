@@ -70,6 +70,7 @@ def _parser():
     architecture = command("architecture", "preview and compile an explicit location construction plan")
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
+    architecture.add_argument("--draft", action="store_true", help="allow missing activities, roles and rewards")
     architecture.add_argument("--baseline", type=Path, help="approved architecture draft JSON (requires --scope)")
     architecture.add_argument("--scope", type=Path, help="editable regions and protected cells JSON (requires --baseline)")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
@@ -202,7 +203,10 @@ def _construction(repo, args):
             raise ValueError("--baseline must be an approved architecture draft, not a bare plan.")
         scope = ConstructionScope.model_validate_json(args.scope.read_text(encoding="utf-8"))
         revision = Construction(repo, Plan.model_validate(baseline["plan"])), scope
-    construction = Construction(repo, Plan.model_validate(source), revision=revision)
+    plan = Plan.model_validate(source)
+    if not plan.location_function or not plan.difficulty:
+        raise ValueError("A construction plan needs both location_function and difficulty.")
+    construction = Construction(repo, plan, revision=revision, final=not args.draft)
     outputs = construction.compile(content_id)
     result = {"content_id": content_id, **construction.preview()}
     if args.validate_native:

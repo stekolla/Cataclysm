@@ -341,6 +341,7 @@
   },
   {
     "id": "hammer",
+    "//design": { "activities": [ "repair", "retail", "storage" ], "reward_tier": "common" },
     "type": "GENERIC",
     "category": "tools_workshop",
     "weapon_category": [ "1H_HAMMERS" ],
@@ -1033,6 +1034,7 @@
   },
   {
     "id": "soldering_iron",
+    "//design": { "activities": [ "repair", "storage" ], "reward_tier": "useful" },
     "type": "TOOL",
     "category": "tools_workshop",
     "weapon_category": [ "STILETTOS" ],

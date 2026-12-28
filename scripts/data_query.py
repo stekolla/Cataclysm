@@ -12,6 +12,7 @@ from pathlib import Path
 
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
+from location_design import ASSETS as DESIGN_ASSETS, TIERS, DesignIndex
 from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -579,6 +580,64 @@ def nested_query(args, entries):
     return int(args.check and any(row["status"] not in {"verified", "reference_only"} for row in rows))
 
 
+def design_query(args, entries):
+    index = DesignIndex()
+    for entry in entries:
+        index.add(entry.source, entry.data)
+    try:
+        if args.design_command == "validate":
+            findings = index.findings()
+            emit(args, findings)
+            return int(bool(findings))
+        if args.design_command == "resolve":
+            rows = [index.resolve(args.function, args.difficulty)]
+        elif args.design_command == "functions":
+            rows = [index.resolve(ident)["function"] for ident in sorted(index.public["location_function"])]
+        elif args.design_command == "activities":
+            rows = [index.activity(ident) for ident in sorted(index.public["location_activity"])]
+        elif args.design_command == "difficulties":
+            rows = [index.difficulty(ident) for ident in sorted(index.public["location_difficulty"])]
+        else:
+            if args.activity:
+                index.activity(args.activity)
+            if args.design_command == "stock" and args.furniture not in index.public["furniture"]:
+                raise ValueError(f"Unknown furniture {args.furniture!r}.")
+            if args.design_command == "monsters":
+                index.difficulty(args.difficulty)
+                index.context(args.context)
+            kinds = {
+                "assets": (args.kind,) if getattr(args, "kind", None) else DESIGN_ASSETS,
+                "stock": ("item_group",), "monsters": ("monstergroup",),
+            }[args.design_command]
+            matches = []
+            for kind in kinds:
+                for ident in sorted(index.public[kind]):
+                    if args.search and not index.matches_name(kind, ident, args.search):
+                        continue
+                    meta = index.metadata(kind, ident)
+                    verified = bool(meta)
+                    if args.design_command == "stock":
+                        verified = index.compatible(args.furniture, ident, [args.activity]) and (
+                            not args.tier or args.tier == meta.get("reward_tier")
+                        )
+                    elif args.design_command == "monsters":
+                        verified = index.monster_matches(ident, args.context, args.difficulty)
+                    else:
+                        verified &= not args.activity or args.activity in meta.get("activities", ())
+                        verified &= not args.role or args.role in (*meta.get("roles", ()), *meta.get("storage_roles", ()))
+                        verified &= not args.tier or args.tier == meta.get("reward_tier")
+                    if verified or (args.include_unclassified and not meta):
+                        matches.append((not verified, kind, ident))
+            rows = [
+                {"status": "unclassified" if unclassified else "verified", **index.describe(kind, ident)}
+                for unclassified, kind, ident in sorted(matches)[args.offset:args.offset + args.limit]
+            ]
+    except (KeyError, ValueError) as error:
+        diagnostic(str(error))
+        return 1
+    emit(args, rows)
+
+
 def parser():
     root = argparse.ArgumentParser(
         description=__doc__,
@@ -668,6 +727,33 @@ def parser():
     nested.add_argument("--path", action="append", type=Path)
     nested.add_argument("--format", choices=("table", "json", "jsonl"), default="table")
     nested.add_argument("--check", action="store_true", help="fail for invalid catalog entries or placement contracts")
+    design = commands.add_parser("design", help="discover location design contracts and suitable native assets")
+    queries = design.add_subparsers(dest="design_command", required=True)
+    for name in ("functions", "activities", "difficulties", "resolve", "assets", "stock", "monsters", "validate"):
+        query = queries.add_parser(name)
+        query.set_defaults(handler=design_query, activity=None)
+        query.add_argument("--path", action="append", type=Path)
+        query.add_argument("--format", choices=("json", "jsonl"), default="json")
+        if name == "resolve":
+            query.add_argument("function")
+            query.add_argument("--difficulty")
+        if name in {"assets", "stock", "monsters"}:
+            query.add_argument("--search", help="filter by asset ID or native display name substring")
+            query.add_argument("--include-unclassified", action="store_true")
+            query.add_argument("--limit", type=nonnegative, default=25)
+            query.add_argument("--offset", type=nonnegative, default=0)
+        if name == "assets":
+            query.add_argument("--kind", choices=DESIGN_ASSETS)
+            query.add_argument("--activity")
+            query.add_argument("--role")
+            query.add_argument("--tier", choices=TIERS)
+        elif name == "stock":
+            query.add_argument("furniture")
+            query.add_argument("--activity", required=True)
+            query.add_argument("--tier", choices=TIERS)
+        elif name == "monsters":
+            query.add_argument("--context", required=True)
+            query.add_argument("--difficulty", required=True)
     return root
 
 
@@ -691,7 +777,7 @@ def main(argv=None):
             ]
         elif args.command == "inheritance":
             entries = [entry for entry in entries if entry.type == args.type]
-        elif args.command not in {"location", "nested"}:
+        elif args.command not in {"location", "nested", "design"}:
             entries = selected(entries, args)
         return args.handler(args, entries) or 0
     return 0

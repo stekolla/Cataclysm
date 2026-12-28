@@ -2,12 +2,14 @@
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_RURAL",
+    "//design": { "purpose": "location_encounter", "contexts": [ "agricultural", "farmland" ], "minimum_difficulty": "moderate" },
     "default": "mon_zombie",
     "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_HOUSE", "weight": 250 } ]
   },
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_HOUSE_MODEST",
+    "//design": { "purpose": "location_encounter", "contexts": [ "residential" ], "minimum_difficulty": "moderate" },
     "default": "mon_zombie",
     "monsters": [
       { "monster_group": "GROUP_HOUSE", "weight": 700 },
@@ -50,6 +52,7 @@
   {
     "type": "monstergroup",
     "name": "GROUP_OMT_RETAIL",
+    "//design": { "purpose": "background", "contexts": [ "commercial" ], "minimum_difficulty": "low" },
     "default": "mon_zombie",
     "monsters": [ { "monster_group": "GROUP_MALL", "weight": 650 }, { "monster_group": "GROUP_VANILLA", "weight": 300 } ]
   },

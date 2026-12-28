@@ -308,6 +308,7 @@
   {
     "type": "monstergroup",
     "name": "GROUP_GROCERY",
+    "//design": { "purpose": "location_encounter", "contexts": [ "commercial" ], "minimum_difficulty": "moderate" },
     "//": "+15% fat",
     "default": "mon_zombie",
     "monsters": [
@@ -517,6 +518,7 @@
   {
     "type": "monstergroup",
     "name": "GROUP_HOSPITAL",
+    "//design": { "purpose": "location_encounter", "contexts": [ "institutional" ], "minimum_difficulty": "moderate" },
     "default": "mon_null",
     "//": "Hospital monster spawns. Same as GROUP_ZOMBIE, but without Z-dogs.",
     "monsters": [
@@ -687,6 +689,7 @@
   {
     "type": "monstergroup",
     "name": "GROUP_INDUSTRIAL_CENTER",
+    "//design": { "purpose": "location_encounter", "contexts": [ "industrial" ], "minimum_difficulty": "moderate" },
     "default": "mon_zombie_tough",
     "monsters": [
       { "monster": "mon_zombie", "freq": 250, "cost_multiplier": 5 },

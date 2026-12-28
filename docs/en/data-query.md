@@ -203,3 +203,44 @@ options; missing dependencies are judged within that scope. The query does not r
 infer every parameterized reference, evaluate placement constraints, check stair alignment,
 or prove that a palette symbol is used. Check [overmap placement](place-a-location-on-the-overmap.md)
 and [building layouts](add-a-building-layout.md) for runtime verification.
+
+## Discover location design content
+
+Use the `design` subcommands from the repository root. Results are JSON (or
+`--format jsonl`), with checkout-relative source paths and zero-based definition indexes.
+
+```sh
+python3 scripts/data_query.py design functions
+python3 scripts/data_query.py design resolve grocery --difficulty low
+python3 scripts/data_query.py design activities
+python3 scripts/data_query.py design difficulties
+python3 scripts/data_query.py design assets --kind furniture --activity repair --role work_surface
+python3 scripts/data_query.py design assets --kind item_group --activity retail --tier common
+python3 scripts/data_query.py design stock f_workbench --activity repair --tier useful
+python3 scripts/data_query.py design monsters --context industrial --difficulty moderate
+python3 scripts/data_query.py nested --activity repair --format json
+python3 scripts/data_query.py design validate
+```
+
+Use `--search` with a native name or ID substring when looking for a particular asset. Add
+`--include-unclassified` to see unannotated candidates after verified results; those
+candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
+Group results include reachable group and member declarations, retaining the original
+weights and conditions. Declarations include `copy-from` ancestry and native directives;
+they are not a simulation of the native loader or its random selections.
+
+Edit the `location_function`, `location_activity`, and `location_difficulty` declarations in
+[location_design.json](../../data/json/location_design.json). Add a new function when
+no existing function describes the site. Compose it from existing activities; only add an
+activity if an existing one cannot express the requirement. Use the regional population
+context and, for settlement sites, reference the existing catalog role. The function is not a
+placement entry. Do not specify layouts here or duplicate settlement placement rules.
+
+Asset annotations live in `//design` on native definitions. `activities` names supported
+activities; `roles` names what terrain and furniture provide. Item groups declare
+`storage_roles` and a `reward_tier`; items may declare `reward_tier` where appropriate.
+Monster groups declare `purpose`, `contexts`, and `minimum_difficulty`. A child can replace
+an inherited annotation as a whole. These annotations do not change native asset mechanics.
+`design validate` checks definitions and annotation references without a game build.
+See [explicit construction](../../utilities/map-editor/README.md#explicit-construction)
+to apply the contract to a plan.
