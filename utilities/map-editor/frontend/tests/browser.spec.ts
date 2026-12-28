@@ -428,7 +428,7 @@ test("the location designer develops a catalog function without a brief", async 
                         content_id: null,
                         title: brief,
                         status: stopped ? "failed" : "running",
-                        stage: stopped ? "construct_furnishings" : "functional_program",
+                        stage: stopped ? "construct_furnishings" : "site_concept",
                         version: stopped ? 2 : 1,
                         floors: [],
                         completed: [],
@@ -473,7 +473,7 @@ test("the location designer develops a catalog function without a brief", async 
     await page.screenshot({ path: info.outputPath("construction-request-narrow.png") });
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
-    await expect(page.getByRole("status").filter({ hasText: "Developing the functional program" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Comparing site concepts" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeEnabled();
     stopped = true;
     const activity = page.getByRole("region", { name: "Design activity" });

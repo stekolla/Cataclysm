@@ -44,10 +44,73 @@ def access(site):
     }
 
 
+def tile_grid(cells):
+    """Show fixtures together with terrain and thresholds. Rare symbols share a fallback."""
+    tiles = Counter(c["furniture"] or c["terrain"] for row in cells for c in row)
+    tiles.pop(None, None)
+    symbols = ".:#=+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    legend = {asset: symbol for symbol, (asset, _) in zip(symbols, tiles.most_common(36))}
+    rows = ["".join(legend.get(c["furniture"] or c["terrain"], "?") for c in row) for row in cells]
+    return {"legend": {v: k for k, v in legend.items()}, "rows": rows}
+
+
+def study_sites(repo, queries):
+    """Read authored mapgen, including ordinary buildings outside fixed overmap specials."""
+    examples = []
+    used = set()
+    for query in queries:
+        for entry in repo.maps(query, 40):
+            if entry["kind"] != "overmap" or entry["key"] in used:
+                continue
+            if entry["id"].endswith(("_roof", "_basement")) and not query.endswith(("roof", "basement")):
+                continue
+            try:
+                doc = repo.document(entry["key"])
+            except ValueError:
+                # An unsupported static preview should not obscure later matches.
+                continue
+            if not (8 <= doc["width"] <= 48 and 8 <= doc["height"] <= 48):
+                continue
+            grid = tile_grid(doc["cells"])
+            if len(grid["legend"]) < 4:
+                continue
+            examples.append({"query": query, "id": entry["id"], "source": entry["key"], **grid,
+                             "placements": Counter(p["kind"] for p in doc["placements"]).most_common(6)})
+            used.add(entry["key"])
+            break
+    return examples
+
+
 def furnishing_scale(cells, occupied):
     """Compare the composition of workspaces without prescribing density or aisle widths."""
     interior = {p for p in occupied if all(q in cells for q in nearby(p))}
     return {"cells": len(cells), "furnished": len(occupied), "away_from_edges": len(interior)}
+
+
+def studied_group(repo, sources, physical, fixtures):
+    """Return one local comparison from the actual properties studied during concept design."""
+    assets = {asset for roles in physical.values() for ids in roles.values() for asset in ids}
+    best = None
+    result = None
+    for key in sources:
+        try:
+            doc = repo.document(key)
+        except (ValueError, FileNotFoundError):
+            continue
+        # Overlapping crops keep nearby walls, doors and aisles in context.
+        for y in range(0, doc["height"] - 5, 5):
+            for x in range(0, doc["width"] - 5, 5):
+                rows = [row[x:x + 10] for row in doc["cells"][y:y + 10]]
+                furniture = {c["furniture"] for row in rows for c in row if c["furniture"]}
+                shared = furniture & (assets | fixtures)
+                if not shared:
+                    continue
+                score = len(furniture & fixtures), len(shared), len(furniture)
+                if best is not None and score <= best:
+                    continue
+                best = score
+                result = {"reference": doc["id"], "shared_fixtures": sorted(shared), **tile_grid(rows)}
+    return result
 
 
 def authored_groups(repo, physical, activities, fixtures=()):
@@ -73,7 +136,7 @@ def authored_groups(repo, physical, activities, fixtures=()):
         shared = assets & furniture
         same_use = set(activities).intersection(layout.activities)
         same_fixture = furniture.intersection(fixtures)
-        if not furniture or not (same_use or shared or same_fixture):
+        if not furniture or not same_use:
             continue
         score = (len(same_use), len(same_fixture), len(shared), len(furniture))
         legend = {asset: chr(65 + i) for i, asset in enumerate(sorted(furniture))}
@@ -113,17 +176,18 @@ def open_rectangle(cells):
     return rect
 
 
-def approach_distances(site, *, through_locks):
+def approach_paths(site, starts, *, through_locks=False, avoid=()):
     """Cardinal travel on clear floor through declared openings. No climbing or smashing."""
     stairs = defaultdict(list)
     for lower, upper in site.architecture.stairs:
         stairs[lower].append(upper)
         stairs[upper].append(lower)
-    blocked = set()
+    blocked = set(avoid)
     if not through_locks:
-        blocked = {p for p in site.thresholds
-                   if "LOCKED" in site.sketch.repo.tile_catalog[site.sketch.cells[p].terrain].get("flags", ())}
-    distance = {p: 0 for access in site.plan.access for p in site.access_starts(access) if p not in blocked}
+        blocked.update(p for p in site.thresholds
+                       if "LOCKED" in site.sketch.repo.tile_catalog[site.sketch.cells[p].terrain].get("flags", ()))
+    distance = {p: 0 for p in starts if p not in blocked}
+    previous = {}
     queue = deque(distance)
     while queue:
         p = queue.popleft()
@@ -131,14 +195,101 @@ def approach_distances(site, *, through_locks):
             if q in distance or q in blocked or not (q in site.thresholds or site.walkable(q)):
                 continue
             distance[q] = distance[p] + 1
+            previous[q] = p
             queue.append(q)
-    return distance
+    return distance, previous
+
+
+def reward_paths(site):
+    """Compare a clear approach and a detour. These can share later chokepoints."""
+    targets = list(dict.fromkeys(r["at"] for r in site.design_summary["rewards"] if r["primary"]))[:3]
+    openings = {p: name for name, cells in site.openings.items() for p in cells}
+
+    def pickup(target, distance, previous):
+        choices = [p for p in (target, *nearby(target)) if p in distance and site.walkable(p)]
+        if not choices:
+            return {"steps": None}
+        p = min(choices, key=distance.get)
+        steps = distance[p]
+        crossed = []
+        while p is not None:
+            if p in openings:
+                crossed.append(openings[p])
+            p = previous.get(p)
+        return {"steps": steps, "via": list(dict.fromkeys(reversed(crossed)))}
+
+    paths = []
+    for access in site.plan.access[:4]:
+        starts = site.access_starts(access)
+        searches = {}
+
+        def trace(target, avoid=None):
+            for unlock in (False, True):
+                key = avoid, unlock
+                if key not in searches:
+                    searches[key] = approach_paths(site, starts, avoid=site.openings.get(avoid, ()),
+                                                   through_locks=unlock)
+                result = pickup(target, *searches[key])
+                if result["steps"] is not None:
+                    if unlock:
+                        result["steps_if_unlocked"] = result["steps"]
+                        result["steps"] = None
+                    return result
+            return {"steps": None}
+
+        for target in targets:
+            route = {"access": access.id, "target": target, **trace(target)}
+            if route.get("via"):
+                route["avoiding_first_opening"] = trace(target, route["via"][0])
+            paths.append(route)
+    return paths
+
+
+def circulation_margin(site, name):
+    """Show a possible furniture footprint beside a connected set of working paths."""
+    cells = site.sketch.regions[name]
+    start = site.approaches[name]
+    reachable = site.approach_cells[name]
+    distance = {start: 0}
+    parent = {}
+    queue = deque([start])
+    while queue:
+        p = queue.popleft()
+        for q in nearby(p):
+            if q not in distance and q in reachable:
+                parent[q] = p
+                distance[q] = distance[p] + 1
+                queue.append(q)
+
+    terminals = (site.sketch.reserved | site.access_points) & cells
+    for sides in site.faces.values():
+        terminals.update(sides.get(name, ()))
+    # Open-plan neighbors have no declared threshold. Keep a crossing per neighbor.
+    neighbors = defaultdict(list)
+    for p in sorted(cells):
+        if site.sketch.cells[p].furniture:
+            choices = [q for q in nearby(p) if q in distance]
+            if choices:
+                terminals.add(min(choices, key=distance.get))
+        if p in distance:
+            for q in nearby(p):
+                other = site.space_at.get(q)
+                if other and other != name and q in site.approach_cells[other]:
+                    neighbors[other].append(p)
+    terminals.update(min(group, key=distance.get) for group in neighbors.values())
+    paths = {start}
+    for p in terminals:
+        while p in parent and p not in paths:
+            paths.add(p)
+            p = parent[p]
+    return open_rectangle(reachable - paths - terminals)
 
 
 def spatial_evidence(site):
     result = {}
-    direct = approach_distances(site, through_locks=False)
-    through_locks = approach_distances(site, through_locks=True)
+    starts = [p for access in site.plan.access for p in site.access_starts(access)]
+    direct, _ = approach_paths(site, starts)
+    through_locks, _ = approach_paths(site, starts, through_locks=True)
     for name, cells in site.sketch.regions.items():
         reachable = site.approach_cells[name]
         furniture = {p: site.sketch.cells[p].furniture for p in sorted(cells) if site.sketch.cells[p].furniture}
@@ -151,6 +302,7 @@ def spatial_evidence(site):
                 distance += 1
             runs.append(distance)
         result[name] = {
+            "off_path_xyxy": circulation_margin(site, name),
             "cells": len(cells), "reachable": len(reachable), "furniture": Counter(furniture.values()).most_common(16),
             "clear_steps_from_frontage": direct.get(site.approaches[name]),
             "steps_if_unlocked": through_locks.get(site.approaches[name]),

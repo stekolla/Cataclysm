@@ -1838,28 +1838,53 @@ def test_design_conversation_answers_without_editing_and_reopens_older_map_check
     asyncio.run(check())
 
 
-def test_scope_check_only_reclassifies_identified_findings(monkeypatch):
-    state = development.DecisionState(stage=development.REVIEW)
-    context = {"brief": "Test", "_decision": state, "first_impression": "Independent read"}
-    findings = [development.ActionableFinding(
-        severity="significant", stage=stage, player_test="Outcome", issue=issue, correction="Edit",
-    ) for stage, issue in [(development.FURNISH, "Sparse"), (development.SCENE, "Extra event")]]
+def site_direction():
+    return development.Direction(
+        reference_lessons="Two approaches", history_and_identity="Extended", selected=2,
+        options=[development.SiteOption(diagram=rows, legend="A and B", tradeoff="Route")
+                 for rows in (["AA", "BB"], ["AB", "AB"])],
+        rationale="Separate routes", approach_and_reveal="Visible entrance", risk_reward_and_retreat="Rear exit",
+    )
 
-    async def decide(client, repo, stage, model, inputs, sketch, budget):
-        if stage == development.REVIEW:
-            return development.SiteVerdict(
-                brief_and_observable_evidence="Evidence", massing_and_approach="Approach",
-                largest_voids_and_working_scale="Scale", response_to_blind_read="Response", findings=findings,
-            )
-        assert stage == "review_scope"
-        assert inputs["brief"] == "Test" and "first_impression" not in inputs
-        return designer.ScopeCheck(invented_story_requirements=[designer.ExtraDemand(index=1, reason="Extra")])
 
-    monkeypatch.setattr(designer, "_decide", decide)
-    verdict = asyncio.run(designer.decide(None, None, development.REVIEW, development.SiteVerdict, context, None, None))
-    assert [f.severity for f in verdict.findings] == ["significant", "limitation"]
-    assert development.correction_stage(verdict.findings) == development.FURNISH
-    assert state.scope_notes == ["Finding 1 (significant): Extra"]
+def test_site_study_keeps_floor_context_and_skips_duplicate_references():
+    row = [{"terrain": "t_floor", "furniture": ident} for ident in (None, "a", "b", "c")] * 2
+    repo = SimpleNamespace(
+        maps=lambda query, limit: [{"kind": "overmap", "key": "shop", "id": "shop"}],
+        document=lambda key: {"id": "shop", "width": 8, "height": 8, "cells": [row] * 8, "placements": [{"kind": "items"}]},
+    )
+    example, = design_evidence.study_sites(repo, ["shop", "store"])
+    assert [example["legend"][c] for c in example["rows"][0]] == ["t_floor", "a", "b", "c"] * 2
+    assert example["placements"] == [("items", 1)]
+    group = design_evidence.studied_group(repo, ["shop"], {}, {"b"})
+    assert group["reference"] == "shop" and group["shared_fixtures"] == ["b"]
+    assert design_evidence.studied_group(repo, ["shop"], {}, {"missing"}) is None
+
+
+def test_rejected_scene_can_replace_ids_without_rewriting_or_renaming_groups():
+    rejected = {"items": [{"at": [1, 2], "item": "old"}], "arrangements": [
+        {"name": "old", "space": "front", "anchors": [[2, 2]], "parts": [{"at": [0, 0], "asset": "f_old"}]},
+    ]}
+    edit = development.AssetCorrection(replacements={"old": "new", "f_old": "f_desk"})
+    scene = edit.apply(development.Scene, rejected)
+    assert scene.items[0].item == "new" and scene.items[0].at == (1, 2)
+    assert scene.arrangements[0].name == "old" and scene.arrangements[0].parts[0].asset == "f_desk"
+    assert rejected["items"][0]["item"] == "old"
+    with pytest.raises(SpatialError, match="not found"):
+        edit.apply(development.Scene, scene.model_dump())
+
+
+def test_direction_is_durable_but_alternatives_are_isolated(designed_site):
+    repo, _ = designed_site
+    draft = Draft(id="test", provider_consent=True, stage=development.DIRECTION, location_function="test_site",
+                  difficulty="test_difficulty", construction_workflow=True)
+    direction = site_direction()
+    development.apply(repo, draft, direction)
+    restored = Draft.model_validate_json(draft.model_dump_json())
+    assert restored.stage == development.PROGRAM and restored.direction == direction
+    _, context = development.context(repo, restored)
+    assert context["direction"]["site"] == direction.options[1].model_dump()
+    assert "options" not in context["direction"]
 
 
 def test_drawings_and_traced_walls_use_plan_cells(construction):
@@ -1882,7 +1907,7 @@ def test_drawings_and_traced_walls_use_plan_cells(construction):
     assert cells[5, 8, 0].terrain == cells[3, 9, 0].terrain == "t_floor"
 
 
-def test_trial_patterns_and_area_checkpoint(designed_site):
+def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     repo, geometry = designed_site
     geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
     draft = Draft(id="test", provider_consent=True, stage=development.PROGRAM, location_function="test_site",
@@ -1907,6 +1932,21 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
     development.apply(repo, draft, program)
     _, context = development.context(repo, draft)
     assert context["trial_fit"]["inside"] == {"minimum_wh": [3, 2], "furniture_cells": 2}
+    trial = draft.model_copy(deep=True)
+    changed = development.Drawing(space="inside", rows=["....", "DD.."], legend={"D": "f_desk"})
+    development.apply(repo, trial, development.FirstLayout(**geometry, redraw=[changed]))
+    assert trial.construction_plan.arrangements[0].anchors == [(3, 7), (4, 7)]
+    assert trial.functional_program.study.drawings == [changed] and not trial.functional_program.study.patterns
+    assert not draft.functional_program.study.drawings
+    trial = draft.model_copy(deep=True)
+    spaced = development.Drawing(space="inside", rows=[".....", ".....", "D...D"], legend={"D": "f_desk"})
+    trial.functional_program.study.patterns = []
+    trial.functional_program.study.drawings = [spaced]
+    fit = development.trial_fit(repo, trial.functional_program)["inside"]
+    assert fit["compact_wh"] == (3, 2) and fit["compact_rows"] == ["...", "D.D"]
+    development.apply(repo, trial, development.FirstLayout(**geometry, compact_spaces=["inside"]))
+    assert trial.construction_plan.arrangements[0].anchors == [(3, 7), (5, 7)]
+    assert spaced.rows == [".....", ".....", "D...D"]
     layout = development.submission_model(draft)(**geometry, shifts={"stations": (1, 1)})
     development.apply(repo, draft, layout)
     assert draft.construction_plan.arrangements[0].anchors == [(4, 8), (6, 8)]
@@ -1919,6 +1959,21 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
     resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
     assert resumed.pending_areas == [["inside"]] and resumed.stage == development.FURNISH
     extra = development.Drawing(space="inside", rows=["..c"], legend={"c": "f_chair"})
+    area = resumed.model_copy(deep=True)
+    area.direction = site_direction()
+    assert development.submission_model(area) is development.ComposeArea
+    with pytest.raises(SpatialError, match="active space"):
+        development.apply(repo, area, development.ComposeArea(drawings=[], retain=["front"]))
+    outside = development.Drawing(space="inside", rows=[".....p"], legend={"p": "t_paving"})
+    with pytest.raises(SpatialError, match="outside"):
+        development.apply(repo, area, development.ComposeArea(drawings=[outside]))
+    assert area.construction_plan == resumed.construction_plan
+    pavement = development.Drawing(space="inside", rows=[".....", "DD.pp"], legend={"D": "f_desk", "p": "t_paving"})
+    replacement = development.apply(repo, area, development.ComposeArea(drawings=[pavement]))
+    assert [a.anchors for a in replacement.plan.arrangements] == [[(3, 7), (4, 7)]]
+    assert replacement.plan.areas[-1].rect == (6, 7, 8, 8)
+    assert replacement.sketch.cells[7, 7, 0].terrain == "t_paving"
+    assert area.stage == development.POPULATE
     amended = development.edit_submission(resumed, development.FurnishingFitEdit(overlays=[extra]))
     assert [a.anchors for a in amended.arrangements] == [[(4, 8), (6, 8)], [(5, 6)]]
     assert len(resumed.construction_plan.arrangements) == 1
@@ -1932,6 +1987,12 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
     lot = context["lot_evidence"]
     assert lot["ground_cells"] == 576 and lot["unnamed_base_cells"] == 576 - 20 - 20 - 16 - 7
     assert context["spatial_evidence"]["inside"]["largest_clear_xyxy"] == (3, 6, 7, 7)
+    left, top, right, bottom = context["spatial_evidence"]["inside"]["off_path_xyxy"]
+    patch_cells = {(x, y, 0) for x in range(left, right + 1) for y in range(top, bottom + 1)}
+    assert patch_cells and not patch_cells.intersection({(4, 6, 0), (5, 6, 0), (4, 8, 0), (6, 8, 0)})
+    reached = site.sketch.reachable((4, 6, 0), lambda p: p in site.approach_cells["inside"] - patch_cells)
+    assert (5, 6, 0) in reached
+    assert all(any(q in reached for q in design_evidence.nearby(p)) for p in [(4, 8, 0), (6, 8, 0)])
     assert context["spatial_evidence"]["front"]["clear_steps_from_frontage"] == 3
     assert context["spatial_evidence"]["inside"]["steps_if_unlocked"] == 6
 
@@ -1939,6 +2000,23 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
         {"furnishing": "stations", "asset": "f_desk", "at": [4, 8], "item_group": "test_stock", "primary_reward": True},
     ]})
     development.apply(repo, resumed, population)
+    assert resumed.stage == development.SCENE
+    _, context = development.context(repo, resumed)
+    path, = context["reward_paths"]
+    assert path["via"] == [] and path["steps"] > 7  # Detour around the locked opening.
+    with monkeypatch.context() as patch:
+        enclosed = development.construct(repo, resumed)
+        walkable = enclosed.walkable
+        patch.setattr(enclosed, "walkable", lambda p: 3 <= p[0] <= 7 and walkable(p))
+        locked, = design_evidence.reward_paths(enclosed)
+        assert locked["steps"] is None and locked["steps_if_unlocked"] == 7
+        assert locked["via"] == ["entry"] and locked["avoiding_first_opening"] == {"steps": None}
+        patch.setattr(resumed.construction_plan.openings[0], "terrain", "t_floor")
+        shortcut, = design_evidence.reward_paths(development.construct(repo, resumed))
+        assert shortcut["via"] == ["entry"] and shortcut["steps"] == 7
+        assert shortcut["avoiding_first_opening"] == {"steps": path["steps"], "via": []}
+    development.apply(repo, resumed, development.RevisionRoute(stage=development.FURNISH, reason="Adjust workstations"))
+    development.apply(repo, resumed, development.Furnishings(arrangements=resumed.construction_plan.arrangements))
     assert resumed.stage == development.SCENE
     original = resumed.construction_plan
     scene = development.Scene.model_validate({
@@ -1966,6 +2044,9 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
     moved = development.develop_scene(placed, development.Scene.model_validate({
         "remove_items": [0], "items": [{"at": [4, 8], "item": "a"}],
     }))
+    shifted = development.develop_scene(moved, development.Scene(shifts={"stations": (1, 0)}))
+    assert shifted.arrangements[0].anchors == [(5, 8), (7, 8)]
+    assert shifted.population.stock[0].at == shifted.population.items[0].at == (5, 8)
     assert placed.population.items[0].at == (5, 8)
     assert len(moved.population.items) == 1 and moved.population.items[0].at == (4, 8)
     with pytest.raises(SpatialError, match="indices"):
@@ -1982,7 +2063,11 @@ def test_trial_patterns_and_area_checkpoint(designed_site):
     _, context = development.context(repo, resumed)
     assert "review_findings" not in context
     assert context["verify_after_changes"] == ["The bench is accessible"]
-    assert "program" not in construction_prompt(resumed.stage, context)
+    context["direction"] = site_direction().intent()
+    review_prompt = construction_prompt(resumed.stage, context)
+    assert review_prompt["program"]["identity"] == program.identity
+    assert not {"loot", "threats"}.intersection(review_prompt["program"])
+    assert "risk_reward_and_retreat" not in review_prompt["direction"]
     resumed.status = "failed"
     resumed.issues = [{"code": "construction_review", "message": "Unresolved"}]
     engine = Generation(repo)
@@ -2151,7 +2236,7 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
                 assert "test_site" not in content[0]["text"] and "Workshop" not in content[0]["text"]
                 return stream(development.FirstImpression(function_and_scale="Uncertain", apparent_events="None",
                                                           routes_risks_and_rewards="Unknown", weak_areas="Sparse"))
-            assert "Uncertain" in content[0]["text"]
+            assert ("Uncertain" in content[0]["text"]) == ("verify_after_changes" not in context)
             return stream(model(findings=findings))
 
         return await designer.decide(SimpleNamespace(responses=SimpleNamespace(create=create)),
@@ -2186,6 +2271,8 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
                 return await check_review(_repo, model, context, sketch, budget, calls.count(stage) == 1)
             budget.request(100)
             budget.record(100, 20)
+            if stage == development.DIRECTION:
+                return site_direction()
             if stage == development.PROGRAM and calls.count(stage) == 1:
                 return program.model_copy(update={"spaces": program.spaces[1:]})
             if stage == development.ARCHITECTURE:
@@ -2283,6 +2370,9 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
         interrupted_review = engine.load(ident)
         assert (interrupted_review.status, interrupted_review.stage) == ("failed", development.REVIEW)
         assert interrupted_review.repairs == 1
+        run = SimpleNamespace(update=lambda *args, **kwargs: None)
+        assert engine.validate_construction(interrupted_review, lambda: False, None, run)[3] == capture
+        assert len(validated) == 2
         engine.resume(ident, Resume(version=interrupted_review.version))
         await engine.runs[ident].task
         ready = engine.load(ident)

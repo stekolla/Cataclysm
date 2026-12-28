@@ -148,6 +148,8 @@ class Draft(Start):
     construction_revision: int = 0
     native_capture_revision: int | None = None
     pending_areas: list[list[Name]] = Field(default_factory=list)
+    direction: development.Direction | None = None
+    study_sources: list[str] = Field(default_factory=list, max_length=6)
     functional_program: development.Program | None = None
     decision: development.DecisionState | None = None
     construction_scope: ConstructionScope | None = None
@@ -1668,6 +1670,13 @@ class Generation:
             data_hash = fingerprint(self.repo.root)
             site = development.construct(self.repo, draft, final=True)
             outputs = site.compile(draft.content_id)
+        # Reconsidering a finding without editing the plan should not reroll the sample.
+        capture_path = self.capture_path(draft)
+        if (draft.review_findings and capture_path and capture_path.is_file()
+                and draft.validated_data == data_hash
+                and draft.validated_output == output_fingerprint(self.repo.root, outputs)):
+            run.update("Reusing the validated sample for the unchanged construction")
+            return outputs, data_hash, draft.evidence, json.loads(capture_path.read_bytes())
         run.update("Checking the isolated evaluation location", done="Compiled the construction plan.")
         if self.validate:
             validated, evidence, capture = self.validate(self.repo, draft, outputs, cancelled)
@@ -1765,7 +1774,7 @@ class Generation:
                         run.update(development.ACTIONS[draft.stage], stage=draft.stage)
                         if draft.location_function:
                             self.repo.design.resolve(draft.location_function, draft.difficulty)
-                            draft.stage = development.PROGRAM
+                            draft.stage = development.DIRECTION
                         else:
                             draft.stage = development.INFER
                         usage(budget)
@@ -1912,7 +1921,7 @@ class Generation:
                             if stage != "conversation" and (draft.decision is None or draft.decision.stage != stage):
                                 draft.decision = development.DecisionState(stage=stage)
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
-                            if stage in {development.PROGRAM, development.ARCHITECTURE,
+                            if stage in {development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
                                          development.FURNISH, development.SCENE}:
                                 context["_render_reference"] = lambda z, floor, extent: render_floor_images(
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,

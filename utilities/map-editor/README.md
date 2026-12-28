@@ -190,35 +190,58 @@ the request and relevant game-data summaries to OpenAI. The designer can also se
 images of game tiles, reference locations and the generated draft for visual review. Revisions use the
 same provider. Keep sensitive information out of the brief.
 
-The designer studies how the place worked and chooses which activities, equipment and traces
-of use will make it recognizable at game scale. It can search game definitions by description
-and inspect authored examples. It compares footprints, accounts for the land across all
-tiles and sketches workspaces on a local grid. The first layout can trace walls around
-irregular rooms, fit openings and translate sketches into ordinary arrangements in the
-[construction plan](#explicit-construction) and checks them together with walls and routes.
+The designer studies how the place worked, how it changed over time and what to preserve
+at game scale. It can compare compact floor plans from the map catalog, including ordinary
+buildings outside fixed locations. It sketches two ways to organize the property and chooses
+one based on what players can discover, risk and gain. The draft retains both sketches.
+The selected sketch and its rationale guide planning and architecture. Finishing and
+review retain the intended experience without repeating the case for the layout. Only the
+[construction plan](#explicit-construction) assigns actual cells.
 
-The designer develops related spaces together. It sees the assembled map and can compare
-the scale and placement of fixtures with authored workspaces. Each accepted area becomes
-a checkpoint. The designer can add fixtures to an area without replacing existing groups.
-The editor keeps the other areas intact and checks the combined layout. Stock and encounters
-use the resulting furniture, circulation and available rewards. The designer inspects the assembled
-property and can add ground treatments, equipment groups and physical clues together before
-native generation. After generation, a separate model call reads the floor images without
-the brief on every review pass. The designer compares that impression with the intended
-visit, the shape of the property, untouched ground outside named spaces, open floor,
-reachable equipment and sampled contents. The reviewer sees where items appeared and
-which surfaces held them. Before requesting corrections, a separate model call checks
-whether any finding only asks for an extra story the brief never required. The draft
-records those findings as limitations and keeps the reasons for inspection.
-Builders receive the diagnosis and suggested correction. The
-next reviewer gets only the observable outcomes to verify on the new map. Approach distances
-count clear cardinal steps from the nearest frontage and distinguish routes that require
-unlocking a door.
+The designer groups related spaces, draws equipment at playable scale and fits rooms,
+openings and circulation around them. Before placing walls, it can compare an original
+drawing with a compact version that collapses consecutive empty rows and columns to
+single aisles. The designer chooses which spaces to compact or redraw. Construction
+checks the resulting fit.
+
+During initial furnishing the designer sees the
+trial map, clear working grids and a fixture inventory. It can draw complete groups of
+furniture and terrain together or keep a successful space intact. Oversized spaces
+can use explicit arrangements. When available, a crop from a studied reference shows
+how similar fixtures relate to nearby doors and aisles. The editor checks the combined
+layout and checkpoints each accepted area.
+
+To test whether empty floor is needed for circulation, the editor traces local paths
+from the room approach to doors, adjacent spaces, reserved points and reachable working
+positions beside furniture. It shows the designer a clear rectangle outside those paths
+to consider for an alternative arrangement. These paths illustrate one way to move
+through the space. The designer decides where openness matters, and construction checks
+the actual edits. If an asset ID fails validation in a workspace sketch or finishing edit,
+the designer can correct the ID while preserving the rest of the proposal. Stock and
+encounters use the resulting furniture and circulation.
+
+Before native generation the designer sees the assembled property. It can move whole
+fixture groups with their stock, add ground treatments and physical clues, or revisit
+earlier work. For up to three primary stock positions and four property accesses, the
+editor traces a shortest clear cardinal walk into pickup range. It tries again with
+the first crossed opening blocked to reveal detours and shared thresholds. These paths
+prefer unlocked routes. If a walk requires unlocking doors, the editor reports its
+length separately. Neither route traces nor room approach distances simulate combat
+or visibility.
+
+On the first generated sample review, a separate model call reads the floor images
+without the brief. The designer weighs that impression against the brief, selected
+concept, generated floors, routes and sampled contents. It can accept tradeoffs or
+request a specific correction with an observable outcome. After changes it checks those
+outcomes and regressions on the newly validated map. The draft retains the last four
+detailed reviews for diagnosis.
+
 Review can request changes to architecture, furnishings, population or environmental
-details. Each correction goes through validation and a fresh review. The designer has two
+details. If a correction leaves the plan unchanged, the editor can reuse the sample
+after checking the game data and compiled output fingerprints. The designer has two
 correction rounds and can make one final scene edit if only one environmental detail
 remains. Unresolved significant or blocking issues stop the run. Resuming starts with
-the requested correction. The draft retains the last four detailed reviews for diagnosis.
+the requested correction.
 
 Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
 **Mapped spaces**, the room overlay, and the cell inspector to review activities, access,
