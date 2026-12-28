@@ -7,14 +7,17 @@ import os
 import re
 import threading
 import time
+from io import BytesIO
+from zipfile import ZIP_DEFLATED, ZipFile
 from contextlib import AsyncExitStack
 from typing import Literal
 from uuid import uuid4
 
 from pydantic import Field
 
-from . import planner, shells
+from . import development, planner, shells
 from .ai import designer
+from .construction import ConstructionScope, Plan
 from .design import (
     Architecture, Composition, Concept, Damage, Entity, Finding, Furnishing, Model, Name, Population,
     Review, Scope, Sketch, SpatialError, XYZ, footprint, nested_effect, points, resolve_regions,
@@ -67,13 +70,22 @@ SEMANTIC_MODELS = {
 
 
 class Limits(Model):
-    calls: int = Field(default=36, ge=7, le=80)
+    calls: int = Field(default=36, ge=7, le=100)
     tokens: int = Field(default=120_000, ge=8000, le=400_000)
     seconds: int = Field(default=600, ge=60, le=1800)
 
 
+class ConstructionLimits(Limits):
+    calls: int = Field(default=100, ge=7, le=100)
+    tokens: int = Field(default=400_000, ge=8000, le=400_000)
+
+
 class Start(Model):
-    brief: str = Field(min_length=3, max_length=5000)
+    brief: str = Field(default="", max_length=5000)
+    location_function: Name | None = None
+    difficulty: Name | None = None
+    site_constraints: development.SiteConstraints | None = None
+    mode: Literal["develop", "redevelop"] | None = None
     content_id: ContentID | None = None
     references: list[Name] = Field(default_factory=list, max_length=3)
     target: Target | None = None
@@ -111,6 +123,12 @@ class WorkReport(Model):
     stopping: bool = False
 
 
+class StageUsage(Model):
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
 class Draft(Start):
     id: str
     schema_version: Literal[1] = 1
@@ -119,6 +137,12 @@ class Draft(Start):
     stage: str = "concept"
     sources: list[Source] = Field(default_factory=list)
     semantic: bool = False
+    construction_workflow: bool = False
+    construction_plan: Plan | None = None
+    functional_program: development.Program | None = None
+    construction_scope: ConstructionScope | None = None
+    review_findings: list[development.ReviewFinding] = Field(default_factory=list)
+    revision_route: str | None = None
     rooms: list[planner.RoomProgram] = Field(default_factory=list)
     room_masks: dict[Name, list[XYZ]] = Field(default_factory=dict)
     pending_fit: list[Name] = Field(default_factory=list)
@@ -157,6 +181,7 @@ class Draft(Start):
     input_tokens: int = 0
     output_tokens: int = 0
     unreported_tokens: int = 0
+    stage_usage: dict[str, StageUsage] = Field(default_factory=dict)
     calls: int = 0
     seconds: float = 0
     timeline: list[Entry] = Field(default_factory=list)
@@ -164,11 +189,15 @@ class Draft(Start):
     last_work: WorkReport | None = None
 
     def levels(self):
+        if self.construction_plan:
+            return sorted(z for z, _ in self.construction_plan.levels())
         if self.sources:
             return sorted({source.z for source in self.sources})
         return sorted(floor.z for floor in self.architecture.floors) if self.architecture else []
 
     def spaces(self):
+        if self.construction_plan:
+            return development.spaces(self.construction_plan)
         if not self.architecture:
             return []
         parts = {}
@@ -199,27 +228,36 @@ class Draft(Start):
 
     def summary(self, *, conversation=True):
         content_id = self.target.id if self.target else self.content_id
+        stages = development.STAGES if self.construction_workflow else STAGES
+        active_stage = development.RESOLVE if self.stage == development.INFER else self.stage
         result = {
             "id": self.id, "content_id": content_id,
-            "title": self.concept.title if self.concept else (content_id or self.brief[:72]),
+            "construction": self.construction_workflow,
+            "location_function": self.location_function, "difficulty": self.difficulty,
+            "title": (self.construction_plan.title if self.construction_plan else
+                      self.functional_program.title if self.functional_program else
+                      self.concept.title if self.concept else (content_id or self.brief[:72])),
             "status": self.status, "stage": self.stage, "version": self.version, "floors": self.levels(),
             "issues": self.issues, "findings": [finding.model_dump() for finding in self.findings],
             "fixture_choices": self.fixture_choices(),
             "evidence": self.evidence, "input_tokens": self.input_tokens, "output_tokens": self.output_tokens,
             "calls": self.calls, "seconds": round(self.seconds, 1), "target": self.target is not None,
-            "protected_edits": len(self.protected_manual), "has_layout": self.architecture is not None,
+            "protected_edits": len(self.protected_manual), "has_layout": self.architecture is not None or self.construction_plan is not None,
             "pinned_rooms": list(self.room_pins),
             "approach": self.approach, "references": self.references,
             "shell_source": self.shell_source,
             "scope": self.target.model_dump() if self.target else None,
-            "completed": list(STAGES[:STAGES.index(self.stage)]) if self.stage in STAGES else
-            (list(STAGES) if self.status in {"ready", "saved"} else []),
+            "completed": list(stages[:stages.index(active_stage)]) if active_stage in stages else
+            (list(stages) if self.status in {"ready", "saved"} else []),
         }
         if conversation:
             result["timeline"] = [item.model_dump(mode="json") for item in self.timeline]
             result["spaces"] = [space.model_dump(mode="json") for space in self.spaces()]
             result["work"] = self.last_work.model_dump() if self.last_work else None
             result["floor_survey"] = self.floor_survey
+            if self.construction_workflow:
+                result["stage_usage"] = {stage: usage.model_dump() for stage, usage in self.stage_usage.items()}
+                result["review_findings"] = [finding.model_dump() for finding in self.review_findings]
         return result
 
     def fixture_choices(self):
@@ -263,13 +301,16 @@ class Acceptance(Version):
 
 
 class Budget:
-    def __init__(self, limits, publish, spent=(0, 0, 0, 0, 0), *, semantic=False, progress=None):
+    def __init__(self, limits, publish, spent=(0, 0, 0, 0, 0), *, semantic=False, construction=False, progress=None):
         self.limits = limits
         self.started = time.monotonic()
         self.calls = self.input = self.output = 0
         self.publish = publish
         self.spent = spent
         self.semantic = semantic
+        self.track_reservations = semantic or construction
+        self.stage_usage = {}
+        self.stage = ""
         self.unreported = self.in_flight = 0
         self.progress_callback = progress
 
@@ -280,15 +321,32 @@ class Budget:
     def remaining(self):
         return self.limits.seconds - self.spent[3] - (time.monotonic() - self.started)
 
-    def request(self, context_chars):
+    def exhausted(self, limit, *, needed_tokens=None):
+        messages = {"calls": "Model call limit reached", "tokens": "Token budget reached", "time": "Time limit reached"}
+        return SpatialError(
+            "budget", f"{messages[limit]} for this run.",
+            limit=limit, stage=self.stage,
+            calls=self.spent[0] + self.calls, call_limit=self.limits.calls,
+            input_tokens=self.spent[1] + self.input, output_tokens=self.spent[2] + self.output,
+            reserved_tokens=self.spent[4] + self.unreported, token_limit=self.limits.tokens,
+            seconds=round(max(0, self.limits.seconds - self.remaining()), 1), time_limit=self.limits.seconds,
+            needed_tokens=needed_tokens,
+        )
+
+    def request(self, estimated_input):
         remaining = self.limits.tokens - sum(self.spent[i] for i in (1, 2, 4))
         remaining -= self.input + self.output + self.unreported
-        if self.calls + self.spent[0] >= self.limits.calls or self.remaining() <= 0 or remaining < 1024 + context_chars:
-            raise SpatialError("budget", "The generation run reached its configured execution budget.")
+        if self.remaining() <= 0:
+            raise self.exhausted("time")
+        if self.calls + self.spent[0] >= self.limits.calls:
+            raise self.exhausted("calls")
+        if remaining < 1024 + estimated_input:
+            raise self.exhausted("tokens", needed_tokens=1024 + estimated_input)
         self.calls += 1
-        output = min(6000, remaining - context_chars)
-        if self.semantic:
-            self.in_flight = context_chars + output
+        self.stage_usage.setdefault(self.stage, StageUsage()).calls += 1
+        output = min(6000, remaining - estimated_input)
+        if self.track_reservations:
+            self.in_flight = estimated_input + output
             self.unreported += self.in_flight
         self.publish(self)
         return output
@@ -296,11 +354,14 @@ class Budget:
     def record(self, input_tokens, output_tokens):
         self.input += input_tokens
         self.output += output_tokens
+        usage = self.stage_usage.setdefault(self.stage, StageUsage())
+        usage.input_tokens += input_tokens
+        usage.output_tokens += output_tokens
         self.unreported -= self.in_flight
         self.in_flight = 0
         self.publish(self)
         if sum(self.spent[i] for i in (1, 2, 4)) + self.input + self.output + self.unreported > self.limits.tokens:
-            raise SpatialError("budget", "The model reported usage beyond the configured token budget.")
+            raise self.exhausted("tokens")
 
 
 class Run:
@@ -802,6 +863,8 @@ def stage_result(repo, draft, model, cancelled):
     if stage == "intent":
         if model.clarification:
             raise SpatialError("brief", model.clarification)
+        if draft.mode == "redevelop" and not model.target:
+            raise SpatialError("brief", "Choose an existing location to redevelop, or start a new construction.")
         if bool(model.target) == bool(model.content_id):
             raise SpatialError("intent", "Specify either a new content ID or one existing location to edit.")
         try:
@@ -1036,7 +1099,9 @@ class Generation:
     def store(self, draft):
         draft.version += 1
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-        data = draft.model_dump(mode="json", exclude={"manual"})
+        data = draft.model_dump(mode="json", exclude={"manual", "construction_plan"})
+        if draft.construction_plan is not None:
+            data["construction_plan"] = draft.construction_plan.model_dump(mode="json", by_alias=True)
         data["manual"] = [change.model_dump(mode="json", exclude_unset=True) for change in draft.manual]
         staged = _stage(self.path(draft.id), json.dumps(data, ensure_ascii=False).encode())
         try:
@@ -1065,6 +1130,32 @@ class Generation:
             target = target_from_map(self.repo, selected.key, selected.bounds)
             options = options.model_copy(update={"target": target, "map_selection": None})
         _, sources = resolve_source(self.repo, options.content_id, options.target, options.references)
+        source_workflow = options.target is not None or options.mode == "redevelop"
+        if options.target and options.mode == "develop":
+            raise ValueError("A new construction cannot edit a source-map selection.")
+        if source_workflow and (options.location_function or options.difficulty or options.site_constraints):
+            raise ValueError("Use construction options when developing a new location.")
+        if semantic and not source_workflow:
+            if not options.difficulty:
+                raise ValueError("Select a location difficulty.")
+            if not options.location_function and len(options.brief.strip()) < 3:
+                raise ValueError("Select a location function or describe the location to develop.")
+            self.repo.design.difficulty(options.difficulty)
+            if options.location_function:
+                self.repo.design.resolve(options.location_function, options.difficulty)
+            ident = uuid4().hex
+            if not options.content_id:
+                stem = re.sub(r"[^a-z0-9_]", "_", (options.location_function or "site").lower())[:25]
+                options = options.model_copy(update={"content_id": f"draft_{stem}_{ident[:8]}"})
+            values = options.model_dump()
+            values["limits"] = ConstructionLimits(**options.limits.model_dump(exclude_unset=True)).model_dump()
+            draft = Draft(**values, id=ident, construction_workflow=True, stage=development.RESOLVE)
+            label = options.location_function or "Infer location function"
+            message = f"Develop {label.replace('_', ' ')} · {options.difficulty.replace('_', ' ')}"
+            draft.timeline.append(entry("user", f"{message}\n{options.brief}" if options.brief else message))
+            return self.launch(draft)
+        if len(options.brief.strip()) < 3:
+            raise ValueError("Describe the existing location and the changes you want.")
         if semantic and options.target and not options.target.preserve_architecture:
             raise SpatialError("tradeoff", "This planner cannot safely replace an imported building's architecture.")
         stage = ("redevelop" if options.target else "program") if semantic else "concept"
@@ -1092,6 +1183,8 @@ class Generation:
 
     def resume(self, ident, request):
         draft = self.check(ident, request.version)
+        if draft.construction_workflow and any(issue["code"] == "budget" for issue in draft.issues):
+            self.reset_budget(draft)
         if draft.stage == "fit_existing" and draft.room_choices:
             raise SpatialError("scope", "Choose an area for each room with alternatives before fitting furnishings.")
         if request.accept_fixtures:
@@ -1113,7 +1206,8 @@ class Generation:
             draft.validated_data = None
             draft.evidence = []
         if request.limits:
-            draft.limits = request.limits
+            draft.limits = (Limits(**(draft.limits.model_dump() | request.limits.model_dump(exclude_unset=True)))
+                            if draft.construction_workflow else request.limits)
         if draft.stage == "fit_existing" and (
             not draft.issues or draft.issues[0]["code"] in {"budget", "manual"}
         ):
@@ -1125,6 +1219,8 @@ class Generation:
 
     def pin_room(self, ident, request):
         draft = self.check(ident, request.version)
+        if draft.construction_workflow:
+            raise SpatialError("scope", "Use the construction conversation to revise space boundaries.")
         if not draft.target or not draft.semantic or not draft.architecture or not request.focus.bounds:
             raise ValueError("Select an area in an existing building draft before assigning a room.")
         room = next((room for room in draft.rooms if room.name == request.room), None)
@@ -1193,7 +1289,8 @@ class Generation:
                 x1, y1, x2, y2 = focus.bounds
                 context += f" / {x2 - x1 + 1} x {y2 - y1 + 1} selection"
         draft.timeline.append(entry("user", message, context=context))
-        if request.checkpoint is None and draft.stage == "intent" and any(issue["code"] == "brief" for issue in draft.issues):
+        if (request.checkpoint is None and draft.stage in {"intent", development.INFER}
+                and any(issue["code"] == "brief" for issue in draft.issues)):
             self.prepare_revision(draft, message)
         else:
             if draft.turn is None:
@@ -1204,12 +1301,35 @@ class Generation:
                 draft.turn.focus = focus
                 draft.turn.checkpoint = request.checkpoint
             draft.stage = "conversation"
-            if draft.semantic:
-                draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
-                                       draft.seconds, draft.unreported_tokens)
+            if draft.semantic or draft.construction_workflow:
+                self.reset_budget(draft)
         return self.launch(draft)
 
+    @staticmethod
+    def reset_budget(draft):
+        draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
+                               draft.seconds, draft.unreported_tokens)
+
     def prepare_revision(self, draft, instructions, *, reset_budget=True, focus=None):
+        if draft.construction_workflow:
+            if reset_budget:
+                self.reset_budget(draft)
+            draft.revision = instructions
+            draft.revision_focus = focus
+            draft.construction_scope = None
+            if draft.construction_plan:
+                if focus:
+                    site = development.construct(self.repo, draft)
+                    draft.construction_scope = development.construction_scope(site, focus)
+                draft.stage = development.REVISE
+            else:
+                draft.stage = development.RESOLVE if not draft.functional_program else development.ARCHITECTURE
+            draft.validated_data = draft.validated_output = None
+            draft.issues = draft.evidence = []
+            draft.review_findings = []
+            draft.revision_route = None
+            draft.repairs = draft.attempts = 0
+            return
         draft.pending_program = None
         draft.fixture_rooms = []
         if draft.architecture is None:
@@ -1260,8 +1380,12 @@ class Generation:
         if not levels:
             return None
         with self.repo.lock:
-            sketch, _ = source_scene(self.repo, draft, use_revision=False)
-            floors = {str(z): draft_floor(self.repo, draft, sketch, z) for z in levels}
+            if draft.construction_workflow:
+                site = development.construct(self.repo, draft)
+                floors = {str(z): development.floor_preview(site, draft, z) for z in levels}
+            else:
+                sketch, _ = source_scene(self.repo, draft, use_revision=False)
+                floors = {str(z): draft_floor(self.repo, draft, sketch, z) for z in levels}
         return self.views.add(draft, floors, label, scope=scope)
 
     def stage_entry(self, draft, stage):
@@ -1367,11 +1491,19 @@ class Generation:
             if z not in view.floors:
                 raise ValueError("This map checkpoint has no preview for the selected floor.")
             return {**self.views.read(draft, view)[str(z)], "version": draft.version}
+        if draft.construction_workflow:
+            if draft.construction_plan is None:
+                raise ValueError("No construction floor has been accepted yet.")
+            with self.repo.lock:
+                floor = development.floor_preview(development.construct(self.repo, draft), draft, z)
+            return {**floor, "version": draft.version}
         sketch, _ = source_scene(self.repo, draft, use_revision=False)
         return {**draft_floor(self.repo, draft, sketch, z), "version": draft.version}
 
     def manual(self, ident, request):
         draft = self.check(ident, request.version)
+        if draft.construction_workflow:
+            raise SpatialError("manual", "Use the design conversation to revise a construction plan.")
         sketch, _ = source_scene(self.repo, draft, use_revision=False)
         nested = {p for comp in draft.compositions for obj in comp.placed if obj.kind == "nested" for p, _ in obj.effect}
         for change in request.changes:
@@ -1427,8 +1559,50 @@ class Generation:
             check_population(self.repo, draft, sketch, (*draft.storytelling, *draft.gameplay), editable=False)
             return compile_draft(self.repo, draft, sketch, owners)
 
+    def export(self, ident, version):
+        draft = self.check(ident, version)
+        if not draft.construction_plan:
+            raise ValueError("This draft has no construction plan to export.")
+        buffer = BytesIO()
+        with ZipFile(buffer, "w", compression=ZIP_DEFLATED) as bundle:
+            bundle.writestr("construction-plan.json", draft.construction_plan.model_dump_json(by_alias=True, indent=2))
+            if draft.status == "ready":
+                with self.repo.lock:
+                    if not draft.validated_data or fingerprint(self.repo.root) != draft.validated_data:
+                        raise ConflictError("Game data changed since validation. Revalidate before exporting.")
+                    site = development.construct(self.repo, draft, final=True)
+                    outputs = site.compile(draft.content_id)
+                    if output_fingerprint(self.repo.root, outputs) != draft.validated_output:
+                        raise ConflictError("The compiler no longer produces the validated files. Revalidate before exporting.")
+                for path, (_, data) in outputs.items():
+                    bundle.writestr(path.name, data)
+                bundle.writestr("validation.txt", "\n".join([
+                    "Evaluation bundle. Production placement requires separate integration.", *draft.evidence, "",
+                ]))
+        return draft.content_id, buffer.getvalue()
+
+    def validate_construction(self, draft, cancelled, budget, run):
+        with self.repo.lock:
+            data_hash = fingerprint(self.repo.root)
+            site = development.construct(self.repo, draft, final=True)
+            outputs = site.compile(draft.content_id)
+        run.update("Checking the isolated evaluation location", done="Compiled the construction plan.")
+        if self.validate:
+            validated, evidence = self.validate(self.repo, draft, outputs, cancelled)
+            if validated != data_hash:
+                raise ConflictError("Game data changed after compilation. Revalidate the draft.")
+        else:
+            evidence, _ = site.validate_native(
+                draft.content_id, outputs, cancelled=cancelled, remaining=budget.remaining, progress=run.update,
+            )
+        if fingerprint(self.repo.root) != data_hash:
+            raise ConflictError("Game data changed after compilation. Revalidate the draft.")
+        return outputs, data_hash, evidence
+
     def save(self, ident, request):
         draft = self.check(ident, request.version)
+        if draft.construction_workflow:
+            raise ValueError("Export the construction bundle. Production registration is a separate step.")
         if draft.status != "ready" or not draft.validated_data:
             raise ValueError("Run isolated static and native validation successfully before saving.")
         if draft.target and not request.confirm_source:
@@ -1458,6 +1632,7 @@ class Generation:
         cancelled = run.cancelled.is_set
         totals = draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds, draft.unreported_tokens
         checkpoint = draft
+        stage_totals = draft.stage_usage.copy()
 
         def usage(budget):
             checkpoint.calls = totals[0] + budget.calls
@@ -1465,6 +1640,15 @@ class Generation:
             checkpoint.output_tokens = totals[2] + budget.output
             checkpoint.seconds = totals[3] + time.monotonic() - budget.started
             checkpoint.unreported_tokens = totals[4] + budget.unreported
+            if draft.construction_workflow:
+                checkpoint.stage_usage = stage_totals.copy()
+                for stage, current in budget.stage_usage.items():
+                    previous = stage_totals.get(stage, StageUsage())
+                    checkpoint.stage_usage[stage] = StageUsage(
+                        calls=previous.calls + current.calls,
+                        input_tokens=previous.input_tokens + current.input_tokens,
+                        output_tokens=previous.output_tokens + current.output_tokens,
+                    )
             self.store(checkpoint)
             draft.version = checkpoint.version
 
@@ -1474,7 +1658,10 @@ class Generation:
             limits = Limits(calls=min(limits.calls, 8), tokens=min(limits.tokens, 30_000),
                             seconds=min(limits.seconds, 300))
             spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
-        budget = Budget(limits, usage, spent, semantic=draft.semantic, progress=run.update)
+        elif draft.construction_workflow:
+            spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
+        budget = Budget(limits, usage, spent, semantic=draft.semantic,
+                        construction=draft.construction_workflow, progress=run.update)
         answered = False
         try:
             async with AsyncExitStack() as stack:
@@ -1482,10 +1669,20 @@ class Generation:
                 rejected = None
                 rejected_layout = None
                 while True:
+                    budget.stage = draft.stage
                     if cancelled():
                         raise InterruptedError("Generation cancelled.")
                     if budget.remaining() <= 0:
-                        raise SpatialError("budget", "The generation run reached its time limit.")
+                        raise budget.exhausted("time")
+                    if draft.stage == development.RESOLVE:
+                        run.update(development.ACTIONS[draft.stage], stage=draft.stage)
+                        if draft.location_function:
+                            self.repo.design.resolve(draft.location_function, draft.difficulty)
+                            draft.stage = development.PROGRAM
+                        else:
+                            draft.stage = development.INFER
+                        usage(budget)
+                        continue
                     if draft.stage in {"fit_existing", "fit_program"}:
                         fitting = draft.stage
                         run.update("Fitting rooms to the approved layout", stage=fitting)
@@ -1514,15 +1711,32 @@ class Generation:
                     if draft.stage == "compile":
                         try:
                             run.update("Compiling a candidate without writing game data", stage="compile")
-                            outputs = await asyncio.to_thread(self.prepare, draft)
-                            check = self.validate or validate_draft
-                            run.update("Checking the compiled candidate", done="Compiled the candidate map.")
-                            options = {} if self.validate else {"remaining": budget.remaining, "progress": run.update}
-                            data_hash, evidence = await asyncio.to_thread(
-                                check, self.repo, draft, outputs, lambda: cancelled() or budget.remaining() <= 0,
-                                **options)
+                            stopped = lambda: cancelled() or budget.remaining() <= 0
+                            if draft.construction_workflow:
+                                outputs, data_hash, evidence = await asyncio.to_thread(
+                                    self.validate_construction, draft, stopped, budget, run,
+                                )
+                            else:
+                                outputs = await asyncio.to_thread(self.prepare, draft)
+                                check = self.validate or validate_draft
+                                run.update("Checking the compiled candidate", done="Compiled the candidate map.")
+                                options = {} if self.validate else {"remaining": budget.remaining, "progress": run.update}
+                                data_hash, evidence = await asyncio.to_thread(check, self.repo, draft, outputs, stopped,
+                                                                             **options)
                         except SpatialError as error:
                             recoverable = {"static_content", "native_content", "compile"}
+                            if draft.construction_workflow:
+                                if error.issue["code"] not in recoverable or draft.repairs >= 2:
+                                    raise
+                                draft.issues = [error.issue]
+                                draft.timeline.append(entry(
+                                    "activity", "Native validation found an issue.", details=[error.issue["message"]],
+                                ))
+                                draft.repairs += 1
+                                draft.stage = (development.FURNISH if error.issue["code"] == "compile"
+                                               else development.ARCHITECTURE)
+                                usage(budget)
+                                continue
                             if (draft.semantic or draft.repairs >= 2 or error.issue["code"] not in recoverable
                                     or (model_client is None and not os.environ.get("OPENAI_API_KEY"))):
                                 raise
@@ -1546,6 +1760,10 @@ class Generation:
                             raise TimeoutError
                         draft.status, draft.stage = "ready", "done"
                         draft.revision_focus = None
+                        if draft.construction_workflow:
+                            draft.construction_scope = None
+                            draft.revision = None
+                            draft.revision_route = None
                         draft.validated_data, draft.evidence = data_hash, evidence
                         draft.validated_output = output_fingerprint(self.repo.root, outputs)
                         draft.issues = []
@@ -1559,13 +1777,17 @@ class Generation:
                                 label = "Assigned and furnished" if set(names) <= added else "Updated workspaces in"
                                 draft.timeline.append(entry("activity", f"{label}: {', '.join(names)}.", view=view))
                                 view = None
-                        draft.timeline.append(entry("result", "The draft passed validation. Nothing has been saved to the game.",
-                                                    view=view, details=evidence))
+                        result = ("The location passed native validation and is ready for review and export."
+                                  if draft.construction_workflow else
+                                  "The draft passed validation. Nothing has been saved to the game.")
+                        details = [*evidence, *(finding.issue for finding in draft.review_findings)]
+                        draft.timeline.append(entry("result", result, view=view, details=details))
                         run.update("Validation passed", done="Validated the candidate without saving to game data.")
                         checkpoint = draft
                         break
                     stage = draft.stage
-                    run.update("Checking where authored room templates fit" if stage == "redevelop" else
+                    run.update(development.ACTIONS.get(stage, "Reading the construction draft") if draft.construction_workflow else
+                               "Checking where authored room templates fit" if stage == "redevelop" else
                                "Surveying existing floor plates and doors" if draft.target and not (
                                    draft.turn and draft.turn.checkpoint) else "Reading the map and design constraints",
                                stage=stage)
@@ -1576,6 +1798,10 @@ class Generation:
                     try:
                         if stage == "conversation" and draft.turn and draft.turn.checkpoint:
                             sketch, context = await asyncio.to_thread(self.checkpoint_context, draft)
+                            if draft.construction_workflow:
+                                context["construction_workflow"] = True
+                        elif draft.construction_workflow:
+                            sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
                         else:
                             sketch, context = await asyncio.to_thread(prompt_context, self.repo, draft,
                                                                        lambda: cancelled() or budget.remaining() <= 0)
@@ -1586,7 +1812,9 @@ class Generation:
                             if draft is checkpoint:
                                 self.store(draft)
                         if rejected is not None:
-                            context["rejected_proposal"] = rejected.model_dump(mode="json")
+                            context["rejected_proposal"] = rejected.model_dump(
+                                mode="json", by_alias=True, exclude_unset=draft.construction_workflow,
+                            )
                         if rejected_layout is not None:
                             try:
                                 sketch, _ = await asyncio.to_thread(source_scene, self.repo, rejected_layout)
@@ -1595,6 +1823,8 @@ class Generation:
                             else:
                                 context["describe_area_reads"] = "rejected_layout"
                         model = (Reply if stage == "conversation" else Scope if stage == "revision"
+                                 else Plan if stage == development.ARCHITECTURE and draft.construction_plan
+                                 else development.MODELS[stage] if draft.construction_workflow
                                  else SEMANTIC_MODELS.get(stage) or MODELS[stage])
                         run.update("Waiting for the designer")
                         run.request = asyncio.create_task(
@@ -1608,12 +1838,14 @@ class Generation:
                                    else "Testing the proposal against the map")
                         if stage == "conversation":
                             self.answer(candidate, proposal)
+                        elif draft.construction_workflow:
+                            await asyncio.to_thread(development.apply, self.repo, candidate, proposal)
                         else:
                             await asyncio.to_thread(stage_result, self.repo, candidate, proposal,
                                                     lambda: cancelled() or budget.remaining() <= 0)
                     except SpatialError as error:
                         code = error.issue["code"]
-                        if code in {"budget", "provider", "brief", "tradeoff", "review"} or (
+                        if code in {"budget", "provider", "brief", "tradeoff", "review", "construction_review"} or (
                             stage == "program" and code in planner.LAYOUT_BLOCKERS | planner.INCOMPLETE_FIT
                         ):
                             raise
@@ -1633,6 +1865,28 @@ class Generation:
                         continue
                     if cancelled():
                         raise InterruptedError("Generation cancelled.")
+                    if candidate.construction_workflow:
+                        if candidate.construction_plan != draft.construction_plan:
+                            label = {
+                                development.ARCHITECTURE: "Accepted architecture",
+                                development.FURNISH: "Accepted furnishings",
+                                development.POPULATE: "Accepted stock and population",
+                            }[stage]
+                            focus = candidate.revision_focus
+                            scope = (focus.z, focus.bounds) if focus else None
+                            view = await asyncio.to_thread(self.snapshot, candidate, f"View {label.lower()}", scope=scope)
+                            candidate.timeline.append(entry("activity", label, view=view))
+                        if cancelled():
+                            raise InterruptedError("Generation cancelled.")
+                        draft = checkpoint = candidate
+                        if stage == "conversation" and draft.status != "running":
+                            answered = True
+                            break
+                        rejected = None
+                        draft.attempts = 0
+                        draft.issues = []
+                        usage(budget)
+                        continue
                     if stage == "program" and candidate.stage == "fit_attention":
                         draft = checkpoint = candidate
                         break
@@ -1679,13 +1933,18 @@ class Generation:
                 draft.issues = [{"code": "cancelled", "message": "Cancelled. Resume from the last completed checkpoint."}]
             else:
                 draft.status = "failed"
-                draft.issues = [{"code": "budget", "message": "The run exceeded its configured time limit."}]
+                draft.issues = [budget.exhausted("time").issue if budget.remaining() <= 0 else
+                                {"code": "interrupted", "message": "Execution stopped before this stage was complete."}]
         except TimeoutError:
             draft.status = "failed"
-            draft.issues = [{"code": "budget", "message": "The run exceeded its configured time limit."}]
+            prior = [issue for issue in draft.issues if issue["code"] not in {"budget", "cancelled", "interrupted"}]
+            draft.issues = [budget.exhausted("time").issue,
+                            *(prior[:1] if draft.construction_workflow else [])]
         except (ValueError, OSError) as error:
             draft.status = "failed"
-            draft.issues = [error.issue if isinstance(error, SpatialError) else {"code": "draft", "message": str(error)}]
+            issue = error.issue if isinstance(error, SpatialError) else {"code": "draft", "message": str(error)}
+            prior = [item for item in draft.issues if item["code"] not in {"budget", "cancelled", "interrupted"}]
+            draft.issues = [issue, *(prior[:1] if draft.construction_workflow and issue["code"] == "budget" else [])]
         except Exception:
             LOG.exception("Unexpected location draft error for %s", draft.id)
             draft.status = "failed"
@@ -1706,6 +1965,16 @@ class Generation:
                     details = []
                     if issue["code"] == "cancelled":
                         message = "I stopped at the last completed checkpoint."
+                    elif issue["code"] == "budget" and issue.get("limit"):
+                        details = [
+                            f"{issue['calls']:,} of {issue['call_limit']:,} model calls",
+                            f"{issue['input_tokens'] + issue['output_tokens']:,} of {issue['token_limit']:,} tokens reported",
+                            f"{issue['seconds']:g} of {issue['time_limit']:g} seconds elapsed",
+                        ]
+                        if issue.get("needed_tokens"):
+                            details.append(f"The next request needs about {issue['needed_tokens']:,} tokens.")
+                        if issue.get("reserved_tokens"):
+                            details.append(f"{issue['reserved_tokens']:,} tokens reserved for unreported requests.")
                     elif issue["code"] in {"tradeoff", "review"}:
                         details = [message]
                         message = ("The requested layout is incomplete." if draft.architecture

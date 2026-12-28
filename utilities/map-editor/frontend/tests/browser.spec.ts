@@ -395,23 +395,58 @@ test(
     },
 );
 
-test("the default workspace starts from a brief without manual setup", async ({ page }) => {
-    const brief = "Furnish the existing warehouse without changing its architecture.";
+test("the location designer develops a catalog function without a brief", async ({ page }, info) => {
+    const brief = "Develop equipment workshop · moderate";
+    let stopped = false;
     const { errors } = await serve(page, {
         generation: async route => {
-            if (route.request().method() === "POST") {
-                expect(route.request().postDataJSON()).toEqual({ brief, provider_consent: true });
+            if (new URL(route.request().url()).pathname.endsWith("/catalog")) {
                 return route.fulfill({
                     json: {
-                        id: "prompt_only",
+                        functions: [{ id: "equipment_workshop", purpose: "Service equipment." }],
+                        difficulties: [{ id: "moderate", rank: 1 }],
+                    },
+                });
+            }
+            const starting = route.request().method() === "POST";
+            if (starting || new URL(route.request().url()).pathname.endsWith("/workshop_design")) {
+                if (starting) {
+                    expect(route.request().postDataJSON()).toEqual({
+                        brief: "",
+                        mode: "develop",
+                        location_function: "equipment_workshop",
+                        difficulty: "moderate",
+                        references: [],
+                        site_constraints: {},
+                        provider_consent: true,
+                    });
+                }
+                return route.fulfill({
+                    json: {
+                        id: "workshop_design",
+                        construction: true,
                         content_id: null,
                         title: brief,
-                        status: "running",
-                        stage: "intent",
-                        version: 1,
+                        status: stopped ? "failed" : "running",
+                        stage: stopped ? "construct_furnishings" : "functional_program",
+                        version: stopped ? 2 : 1,
                         floors: [],
                         completed: [],
-                        issues: [],
+                        issues: stopped
+                            ? [{
+                                code: "budget",
+                                message: "Token budget reached for this run.",
+                                limit: "tokens",
+                                stage: "construct_furnishings",
+                                calls: 24,
+                                call_limit: 36,
+                                input_tokens: 228_000,
+                                output_tokens: 7_000,
+                                token_limit: 240_000,
+                                seconds: 103,
+                                time_limit: 600,
+                            }]
+                            : [],
                         findings: [],
                         evidence: [],
                         input_tokens: 0,
@@ -428,15 +463,23 @@ test("the default workspace starts from a brief without manual setup", async ({ 
             return route.fulfill({ json: [] });
         },
     });
-    await expect(page.getByLabel("Message designer")).toBeVisible();
-    await expect(page.getByText(/OpenAI|sensitive information/i)).toBeHidden();
+    await expect(page.getByLabel("Design brief")).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Map browser" })).toBeHidden();
-    await expect(page.locator("#generation-form input, #generation-form select")).toHaveCount(0);
-    await page.getByLabel("Message designer").fill(brief);
-    await page.locator("#generation-form").getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByLabel("Location function").selectOption("equipment_workshop");
+    await expect(page.getByText("Service equipment.")).toBeVisible();
+    await page.screenshot({ path: info.outputPath("construction-request.png") });
+    await page.setViewportSize({ width: 520, height: 820 });
+    await expect(page.getByRole("button", { name: "Generate", exact: true })).toBeEnabled();
+    await page.screenshot({ path: info.outputPath("construction-request-narrow.png") });
+    await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
-    await expect(page.getByRole("status").filter({ hasText: "Finding the relevant locations" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Developing the functional program" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeEnabled();
+    stopped = true;
+    const activity = page.getByRole("region", { name: "Design activity" });
+    await expect(activity).toContainText("Token budget reached");
+    await expect(activity).toContainText("Arranging the furnishings · 24/36 calls · 235,000/240,000 tokens · 103/600s");
+    await expect(page.getByRole("button", { name: "Resume", exact: true })).toBeEnabled();
     expect(errors).toEqual([]);
 });
 
@@ -527,7 +570,12 @@ for (const origin of ["map selection", "location selection", "location without a
                         : selected
                         ? { target: { id: "Compound", z: 0, bounds: scope.bounds } }
                         : { context_hint: { id: "Compound", z: 0, bounds: null } };
-                    expect(route.request().postDataJSON()).toEqual({ brief, ...context, provider_consent: true });
+                    expect(route.request().postDataJSON()).toEqual({
+                        brief,
+                        mode: "redevelop",
+                        ...context,
+                        provider_consent: true,
+                    });
                 } else if (pathname === "/api/generation") return route.fulfill({ json: stored ? [stored] : [] });
                 const draft: LocationDraft = {
                     id: "office-draft",

@@ -7,13 +7,20 @@ description: >-
 
 # Map design
 
-Use [explicit construction](../../../utilities/map-editor/README.md#explicit-construction)
-for new locations and substantial architectural redesigns. It takes a plan you author,
-not an AI room program or a native mapgen import. For local source edits or refurnishing
-an existing shell, use the [existing-location workflows](../../../docs/en/add-a-building-layout.md#choose-an-editing-workflow).
-Follow the [game-data skill](../game-data/SKILL.md) for JSON inspection, editing, and validation.
+For new locations, use the [independent location designer in the map editor](../../../utilities/map-editor/README.md#develop-a-new-location).
+Select the location function and difficulty, then add any distinguishing design or site constraints.
+The designer resolves the contract and develops, checks, and revises a construction plan without
+intermediate approvals. Inspect the resulting floors, request revisions, and export the validated
+bundle. Use the [overmap integration guide](../../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+when the location is ready for production registration.
 
-## Authoring workflow
+Use the [existing-location workflows](../../../docs/en/add-a-building-layout.md#choose-an-editing-workflow)
+for direct source edits and shell-preserving redevelopment. Use
+[explicit construction](../../../utilities/map-editor/README.md#explicit-construction) to author
+a plan by hand or reproduce a construction problem. Follow the [game-data skill](../game-data/SKILL.md)
+for JSON inspection, editing, and validation.
+
+## Manual authoring and diagnosis
 
 1. **Resolve the location function and difficulty.** Start with `python3 scripts/data_query.py
    design functions` and `design resolve FUNCTION --difficulty DIFFICULTY`. If no function

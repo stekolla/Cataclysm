@@ -147,8 +147,7 @@
           </div>
           <div id="generation-thread" class="design-thread" tabindex="0" aria-label="Design conversation">
             <div id="generation-welcome" class="design-welcome">
-              <h3>What should we build?</h3>
-              <p>Describe a new location or tell me what to change in an existing one. We can refine it together on the map.</p>
+              <p>Develop a new location or refurnish an existing map. Review each floor and request changes in the conversation.</p>
               <p id="generation-availability" role="status" hidden>AI design is unavailable.</p>
             </div>
             <ol id="generation-timeline" role="log" aria-label="Messages and map updates"></ol>
@@ -186,13 +185,54 @@
             <div class="design-actions controls">
               <button id="generation-resume" type="button" hidden>Resume</button>
               <button id="generation-save" type="button" class="primary" hidden>Save to game</button>
+              <a id="generation-export" hidden download>Export</a>
             </div>
             <form id="generation-form" class="design-composer">
               <p id="generation-context" class="composer-context" hidden></p>
-              <label for="generation-message" class="sr-only">Message designer</label>
+              <label id="generation-revision-scope" class="composer-context" hidden>Map focus
+                <select id="generation-focus">
+                  <option value="site">Whole location</option>
+                  <option value="floor">This floor</option>
+                </select>
+              </label>
+              <div id="generation-request" class="design-request" hidden>
+                <label>Design task
+                  <select id="generation-mode">
+                    <option value="develop">Develop a new location</option>
+                    <option value="redevelop">Redevelop an existing location</option>
+                  </select>
+                </label>
+                <div id="generation-construction-options" class="design-request">
+                  <label>Location function
+                    <select id="generation-function"><option value="">Infer from brief</option></select>
+                  </label>
+                  <p id="generation-function-purpose" class="composer-context" hidden></p>
+                  <label>Difficulty <select id="generation-difficulty"></select></label>
+                  <details>
+                    <summary>Site constraints and references</summary>
+                    <div class="design-request">
+                      <label>Maximum ground overmap tiles <input id="generation-footprint" type="number" min="1" max="25"></label>
+                      <label>Required frontage
+                        <select id="generation-frontage">
+                          <option value="">Any side</option>
+                          <option value="north">North</option>
+                          <option value="east">East</option>
+                          <option value="south">South</option>
+                          <option value="west">West</option>
+                        </select>
+                      </label>
+                      <label>Site notes <input id="generation-site-notes" maxlength="600"></label>
+                      <label>Reference location IDs <input id="generation-references" placeholder="Up to three, comma-separated"></label>
+                      <label>Content ID <input id="generation-content-id" maxlength="44" pattern="[a-z][a-z0-9_]{2,43}"></label>
+                    </div>
+                  </details>
+                </div>
+              </div>
+              <label id="generation-message-label" for="generation-message" class="sr-only">Message designer</label>
               <div class="composer-actions">
-                <textarea id="generation-message" aria-describedby="generation-context" required minlength="3" maxlength="4000" rows="1"
+                <textarea id="generation-message" aria-describedby="generation-context" minlength="3" maxlength="4000" rows="1"
                   placeholder="Describe a place to build or change…"></textarea>
+                <button id="generation-generate" class="primary" hidden>Generate</button>
                 <button id="generation-send" class="icon-button primary" aria-label="Send" title="Send (Enter)" disabled>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
                 </button>

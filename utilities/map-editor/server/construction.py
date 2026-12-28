@@ -177,7 +177,7 @@ class Level(Planar):
                      columns=max(xs) - min(xs) + 1, rows=max(ys) - min(ys) + 1)
 
 
-class Plan(Planar):
+class PlanGeometry(Planar):
     title: Name
     location_function: Name | None = None
     difficulty: Name | None = None
@@ -186,8 +186,6 @@ class Plan(Planar):
     stairs: list[Stair] = Field(default_factory=list, max_length=12)
     access: list[Access] = Field(default_factory=list, max_length=4 * SIZE)
     routes: list[Route | NamedRoute] = Field(default_factory=list, max_length=128)
-    arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
-    population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
     def levels(self):
         return [(0, self)] if self.floors is None else [(level.z, level) for level in self.floors]
@@ -202,6 +200,11 @@ class Plan(Planar):
         elif not any(level.z == 0 for level in self.floors):
             raise ValueError("A location needs a ground floor (z: 0).")
         return self
+
+
+class Plan(PlanGeometry):
+    arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
+    population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
 
 def barrier(terrain):
@@ -1040,7 +1043,7 @@ class Construction:
                                  population_context=placement.get("placement_context"),
                                  settlement_role=placement.get("settlement_role"))
 
-    def validate_native(self, content_id, outputs):
+    def validate_native(self, content_id, outputs, *, cancelled=lambda: False, remaining=None, progress=None):
         repo = self.sketch.repo
         regional = repo.definitions["region_settings"].get("default", {}).get(
             "terrain_and_furniture", {},
@@ -1086,6 +1089,7 @@ class Construction:
                 capture = result
 
         _, evidence = validate_content(
-            repo, content_id, outputs, lambda: False, verify, find_naturally=False, suppress_map_extras=True,
+            repo, content_id, outputs, cancelled, verify, find_naturally=False, suppress_map_extras=True,
+            remaining=remaining, progress=progress,
         )
         return evidence, capture

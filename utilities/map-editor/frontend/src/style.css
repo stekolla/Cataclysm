@@ -147,7 +147,6 @@ dialog::backdrop { background: #080e14b8; }
 .design-picker #generation-discard { color: var(--alert); }
 .design-thread { min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: .65rem .65rem .7rem; }
 .design-welcome { max-width: 28ch; margin-block: 2.4rem 1rem; }
-.design-welcome h3 { margin: 0 0 .45rem; font-size: 1.2rem; font-weight: 650; }
 .design-welcome p { color: var(--muted); }
 #generation-timeline { list-style: none; display: grid; gap: .65rem; padding: 0; margin: 0; }
 #generation-timeline:empty { display: none; }
@@ -175,7 +174,7 @@ dialog::backdrop { background: #080e14b8; }
 .space-evidence button { margin: 0 .25rem .2rem 0; max-width: 100%; overflow-wrap: anywhere; }
 #generation-survey { margin-block-start: .4rem; font-size: .82rem; }
 .design-footer { padding: .35rem .6rem .5rem; border-top: 1px solid var(--edge); }
-.design-footer #generation-error:empty, .design-actions:not(:has(button:not([hidden]))), .design-footer:not(:has(button:not([hidden]), #generation-error:not(:empty), .design-work:not([hidden]))) { display: none; }
+.design-footer #generation-error:empty, .design-actions:not(:has(:is(button, a):not([hidden]))), .design-footer:not(:has(:is(button, a):not([hidden]), #generation-error:not(:empty), .design-work:not([hidden]))) { display: none; }
 .design-work { margin: 0 0 .35rem; }
 .work-row { display: flex; align-items: center; gap: .4rem; }
 .work-status { flex: 1; min-width: 0; }
@@ -196,6 +195,14 @@ dialog::backdrop { background: #080e14b8; }
 .pin-room { margin-block-end: .35rem; }
 .pin-room select { flex: 1; min-width: 0; }
 .design-composer { border: 1px solid var(--edge); border-radius: .55rem; background: var(--surface); padding: .2rem; }
+.composer-context select { margin-inline-start: .3rem; }
+.design-request { display: grid; gap: .45rem; padding: .25rem .38rem; }
+.design-request label { display: grid; gap: .15rem; color: var(--muted); }
+.design-request select, .design-request input { width: 100%; min-width: 0; }
+.design-request details .design-request { padding-inline: 0; }
+#generation-request { max-height: 42vh; overflow-y: auto; }
+.design-request p { margin: 0; }
+.design-actions:has(#generation-export:not([hidden])) { align-items: center; }
 .design-composer:focus-within { border-color: #659d89; }
 .design-composer textarea { display: block; flex: 1; min-width: 0; min-height: 2rem; max-height: 5.5rem; field-sizing: content; padding: .25rem .38rem; border: 0; background: transparent; resize: none; line-height: 1.4; }
 .design-composer textarea:focus-visible { outline: none; }

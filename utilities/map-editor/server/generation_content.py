@@ -303,7 +303,11 @@ def command_json(args, root, timeout):
     except subprocess.TimeoutExpired as error:
         raise SpatialError("validation", "Draft validation timed out.") from error
     if result.returncode:
-        detail = (result.stderr or result.stdout).strip()[-1800:]
+        report = (result.stderr or result.stdout).strip()
+        if inspector := next((line for line in report.splitlines()
+                              if line.startswith("game-inspect: warning: native inspector is ")), None):
+            raise SpatialError("validator", f"{inspector}. Rebuild the inspector before validating the draft.")
+        detail = report[-1800:]
         code = "validator"
         if "worker exited with status" in detail:
             code = "native_content"

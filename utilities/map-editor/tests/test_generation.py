@@ -6,8 +6,8 @@ from copy import deepcopy
 import httpx
 import pytest
 
-from server import planner, shells
-from server.ai.designer import response_schema
+from server import development, planner, shells
+from server.ai.designer import construction_prompt, response_schema
 from server.app import create_app
 from server.cli import main
 from server.construction import Construction, ConstructionScope, Plan
@@ -16,7 +16,7 @@ from server.design import (
     Scope, Sketch, SpatialError, Tile, polygon,
 )
 from server.generation import (
-    Acceptance, Budget, Generation, Intent, Limits, Manual, ManualCell, MapFocus, MapSelection, Message, Reply, Resume,
+    Acceptance, Budget, Draft, Generation, Intent, Limits, Manual, ManualCell, MapFocus, MapSelection, Message, Reply, Resume,
     Revision, Start, fingerprint, source_scene,
 )
 from server.generation_content import Target
@@ -1339,7 +1339,16 @@ def test_room_program_connects_required_neighbors_and_clear_workstations(tmp_pat
     assert all(comp.clearances for comp in composed)
 
 
-def test_new_program_reuses_proposal_after_each_room_approval(tmp_path):
+def resume_legacy_program(engine, content_id):
+    draft = Draft(
+        id="a" * 32, brief="Plan a depot.", content_id=content_id, provider_consent=True,
+        semantic=True, stage="program",
+    )
+    engine.store(draft)
+    return engine.resume(draft.id, Resume(version=draft.version))["id"]
+
+
+def test_saved_legacy_program_reuses_proposal_after_each_room_approval(tmp_path):
     async def check():
         repo = planning_repo(tmp_path)
         stock = stock_program()
@@ -1355,7 +1364,7 @@ def test_new_program_reuses_proposal_after_each_room_approval(tmp_path):
                               validate=lambda *_: (fingerprint(repo.root), ["Test validation evidence."]))
 
         engine = open_engine()
-        key = engine.start(Start(brief="Plan a depot.", content_id="choice_depot", provider_consent=True))["id"]
+        key = resume_legacy_program(engine, "choice_depot")
         await engine.runs[key].task
         offered = []
         for _ in program.rooms:
@@ -1570,7 +1579,7 @@ def test_local_edit_keeps_last_layout_when_native_validation_rejects_patch(tmp_p
             return fingerprint(repo.root), ["Test validation evidence."]
 
         engine = Generation(repo, provider=provider, decide=decide, validate=validate)
-        key = engine.start(Start(brief="Plan a depot.", content_id="test_depot", provider_consent=True))["id"]
+        key = resume_legacy_program(engine, "test_depot")
         await engine.runs[key].task
         original = engine.load(key)
         assert original.status == "ready", original.issues
@@ -1597,9 +1606,30 @@ def test_resumed_semantic_budget_cannot_spend_previous_allowance_twice():
     assert budget.unreported == 5_000
     budget.record(2_000, 3_000)
     assert budget.unreported == 0
-    with pytest.raises(SpatialError, match="execution budget"):
+    with pytest.raises(SpatialError, match="Model call limit reached") as stopped:
         budget.request(2_000)
+    assert stopped.value.issue["limit"] == "calls"
+    assert stopped.value.issue["calls"] == 8
     assert len(published) == 2
+
+
+@pytest.mark.parametrize(("spent", "limit"), [
+    ((3, 6_800, 200, 11, 0), "tokens"),
+    ((3, 500, 200, 60, 0), "time"),
+])
+def test_budget_distinguishes_token_and_time_limits(spent, limit):
+    budget = Budget(Limits(tokens=8_000, seconds=60), lambda _: None, spent, construction=True)
+    budget.stage = development.FURNISH
+    with pytest.raises(SpatialError) as stopped:
+        budget.request(400)
+    issue = stopped.value.issue
+    assert (issue["limit"], issue["stage"], issue["calls"]) == (limit, development.FURNISH, 3)
+    assert issue["input_tokens"] == spent[1]
+    assert issue["output_tokens"] == spent[2]
+    if limit == "tokens":
+        assert issue["needed_tokens"] > issue["token_limit"] - sum(spent[1:3])
+    else:
+        assert issue["seconds"] >= issue["time_limit"]
 
 
 def test_design_conversation_answers_without_editing_and_reopens_older_map_checkpoints(tmp_path, monkeypatch):
@@ -1645,7 +1675,7 @@ def test_design_conversation_answers_without_editing_and_reopens_older_map_check
             return fingerprint(repo.root), ["Test validation evidence."]
 
         engine = Generation(repo, provider=provider, decide=decide, validate=validate)
-        key = engine.start(Start(brief="Plan a depot.", content_id="test_depot", provider_consent=True))["id"]
+        key = resume_legacy_program(engine, "test_depot")
         await engine.runs[key].task
         original = engine.load(key)
         initial = next(item.view for item in original.timeline if item.view)
@@ -1727,5 +1757,148 @@ def test_design_conversation_answers_without_editing_and_reopens_older_map_check
         assert len(validation_runs) == 2
         assert engine.floor(key, 0)["docs"][0]["cells"] == new_cells
         assert not (tmp_path / "data/json/mapgen/generated_test_depot.json").exists()
+
+    asyncio.run(check())
+
+
+def test_construction_development_resumes_and_validates_scoped_revisions(designed_site):
+    repo, geometry = designed_site
+    geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    geometry["spaces"][0]["supports"] = ["test_service"]
+    architecture = Plan.model_validate(geometry)
+    program = development.Program(
+        title="Service shop", identity="A neighborhood service shop.", occupants="Two mechanics.",
+        player_experience="Explore from the front to the bench.", loot="Spare equipment.",
+        threats="Occasional encounters.", site="A modest lot.",
+        spaces=[
+            development.Purpose(
+                name=space["name"], purpose="Work and storage", activities=space.get("activities", []),
+                supports=space.get("supports", []), capacity="One worker", relationships="Near other shop spaces",
+                access="service", requirements="Keep the approach clear",
+            ) for space in geometry["spaces"]
+        ],
+    )
+    furnishings = development.Furnishings.model_validate({"arrangements": [
+        {"name": "bench", "space": "inside", "anchors": [[6, 8]],
+         "parts": [{"asset": "f_desk", "at": [0, 0]}]},
+    ]})
+    population = development.ConstructionPopulation.model_validate({"stock": [
+        {"furnishing": "bench", "asset": "f_desk", "item_group": "test_stock", "primary_reward": True},
+    ]})
+
+    async def check():
+        reached_furnishing = asyncio.Event()
+        calls = []
+        validated = []
+
+        async def decide(_client, _repo, stage, model, context, sketch, budget):
+            assert context["construction_workflow"]
+            budget.request(100)
+            budget.record(100, 20)
+            calls.append(stage)
+            if stage == development.PROGRAM and calls.count(stage) == 1:
+                return program.model_copy(update={"spaces": program.spaces[1:]})
+            if stage == development.ARCHITECTURE:
+                assert "Missing required activities" not in str(context["issue"])
+                return architecture
+            if stage == development.FURNISH:
+                if calls.count(stage) == 1:
+                    reached_furnishing.set()
+                    await asyncio.Future()
+                if calls.count(stage) == 2:
+                    return development.Furnishings(arrangements=[])
+                assert "needs" in context["issue"]["message"]
+            if stage == development.POPULATE and not context["revision"]:
+                if calls.count(stage) == 1:
+                    return population.model_copy(update={"encounters": [
+                        development.ConstructionPopulation.model_validate({"encounters": [
+                            {"space": "inside", "group": "GROUP_MISSING", "at": [5, 8]},
+                        ]}).encounters[0],
+                    ]})
+                if calls.count(stage) == 2:
+                    return development.ConstructionPopulation()
+            if stage == development.REVIEW:
+                assert sketch.cells[6, 8, 0].furniture == "f_desk"
+                prompt = construction_prompt(stage, context)
+                assert "current_plan" not in prompt and "spaces" not in prompt["program"]
+                assert any(space["name"] == "inside" for space in prompt["working_spaces"])
+                assert prompt["contract"]["activities"][0].keys() == {"id", "purpose"}
+                if calls.count(stage) == 1:
+                    return model(findings=[development.ReviewFinding(
+                        severity="significant", issue="The primary stock appears too consistently.",
+                        correction="Reduce the chance of the bench stock.", stage=development.POPULATE,
+                    )])
+            if stage == "conversation":
+                return Reply(answer=None, change="Reduce the stock chance for the selected bench.")
+            if stage == development.REVISE:
+                assert context["revision_scope"]["regions"] == [{"z": 0, "rect": [6, 8, 7, 9], "polygon": None}]
+                return model(stage=development.POPULATE, reason="Only the bench stock needs to change.")
+            if stage == development.POPULATE and (context["revision"] or context.get("review_findings")):
+                chance = 60 if context["revision"] else 80
+                return population.model_copy(update={
+                    "stock": [population.stock[0].model_copy(update={"chance": chance})],
+                })
+            return {
+                development.PROGRAM: program, development.FURNISH: furnishings,
+                development.POPULATE: population, development.REVIEW: development.Review(findings=[]),
+            }[stage]
+
+        def validate(repo, draft, outputs, _cancelled):
+            path, (old, native) = next(iter(outputs.items()))
+            assert old is None and not path.exists()
+            assert any(definition["type"] == "mapgen" for definition in json.loads(native))
+            validated.append(draft.construction_plan)
+            return fingerprint(repo.root), ["Test validation evidence."]
+
+        engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+        started = engine.start(Start(
+            location_function="test_site", difficulty="test_difficulty", provider_consent=True,
+        ))
+        ident = started["id"]
+        await asyncio.wait_for(reached_furnishing.wait(), 5)
+        task = engine.runs[ident].task
+        engine.stop(ident)
+        await task
+        engine = Generation(repo, provider=provider, decide=decide, validate=validate)
+        stopped = engine.load(ident)
+        assert (stopped.status, stopped.stage) == ("paused", development.FURNISH)
+        assert stopped.construction_plan == architecture
+        assert stopped.functional_program == program and stopped.architecture is None
+        assert (stopped.limits.calls, stopped.limits.tokens, stopped.limits.seconds) == (100, 400_000, 600)
+        assert engine.floor(ident, 0)["docs"][0]["cells"][8][6]["furniture"] is None
+
+        engine.resume(ident, Resume(version=stopped.version))
+        await engine.runs[ident].task
+        ready = engine.load(ident)
+        assert ready.status == "ready", ready.issues
+        assert ready.construction_plan.population.stock[0].chance == 80
+        assert ready.validated_output and len(validated) == 1
+        assert ready.stage_usage[development.FURNISH].calls == 3
+        assert sum(stage.input_tokens for stage in ready.stage_usage.values()) == ready.input_tokens
+        baseline = engine.floor(ident, 0)["docs"][0]["cells"]
+
+        engine.send(ident, Message(version=ready.version, message="Reduce stock here.",
+                                   focus=MapFocus(z=0, bounds=(6, 8, 6, 8))))
+        await engine.runs[ident].task
+        revised = engine.load(ident)
+        assert revised.status == "ready", revised.issues
+        assert revised.construction_plan.population.stock[0].chance == 60
+        assert len(validated) == 2
+        after = engine.floor(ident, 0)["docs"][0]["cells"]
+        assert {(x, y) for y, row in enumerate(after) for x, cell in enumerate(row) if cell != baseline[y][x]} == {(6, 8)}
+        assert revised.construction_plan.arrangements == ready.construction_plan.arrangements
+
+        from io import BytesIO
+        from zipfile import ZipFile
+
+        name, bundle = engine.export(ident, revised.version)
+        with ZipFile(BytesIO(bundle)) as exported:
+            assert Plan.model_validate_json(exported.read("construction-plan.json")) == revised.construction_plan
+            assert exported.getinfo(f"generated_{name}.json").file_size > 0
+        with pytest.raises(ValueError, match="Production registration"):
+            engine.save(ident, Acceptance(version=revised.version))
+        (repo.root / "data/json/changed.json").write_text("[]")
+        with pytest.raises(ConflictError, match="changed since validation"):
+            engine.export(ident, revised.version)
 
     asyncio.run(check())

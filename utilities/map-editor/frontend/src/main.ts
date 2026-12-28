@@ -127,7 +127,7 @@ const showingSourcePreview = () => !!generation?.current && activeLocation?.id !
 const frozen = () => {
     const draft = generation?.current;
     return busy || !!generation?.pending || !!updatePreview || !!generation?.historical
-        || showingSourcePreview() || draft?.status === "running" || draft?.status === "saved";
+        || showingSourcePreview() || draft?.construction || draft?.status === "running" || draft?.status === "saved";
 };
 const draftMapStatus = () =>
     generation?.historical

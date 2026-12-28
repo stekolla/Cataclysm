@@ -9,11 +9,12 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .development import catalog
 from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, Version
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
@@ -203,6 +204,19 @@ def create_app(root=None):
             logging.getLogger(__name__).warning("Location design request blocked: OPENAI_API_KEY is not set.")
             return JSONResponse({"detail": "AI design is unavailable."}, status_code=503)
         return generation.start(payload)
+
+    @app.get("/api/generation/catalog")
+    def generation_catalog():
+        with repo.lock:
+            return catalog(repo.design)
+
+    @app.get("/api/generation/{ident}/export")
+    def generation_export(ident: str, version: int):
+        content_id, data = generation.export(ident, version)
+        return Response(data, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="{content_id}.zip"',
+            "Cache-Control": "no-store",
+        })
 
     @app.get("/api/generation/{ident}")
     def generation_status(ident: str):

@@ -32,6 +32,8 @@ export type MapSpace = {
     z: number;
     bounds: Bounds;
     workgroups: number;
+    activities?: string[];
+    supports?: string[];
     templates?: string[];
     fallback_groups?: number;
     fit?: "pending" | "failed" | null;
@@ -62,6 +64,17 @@ type TimelineEntry = {
     context?: string | null;
 };
 type ManualCell = Omit<CellChange, "x" | "y"> & { at: [number, number, number] };
+type RunLimit = {
+    limit: "calls" | "tokens" | "time";
+    stage: string;
+    calls: number;
+    call_limit: number;
+    input_tokens: number;
+    output_tokens: number;
+    token_limit: number;
+    seconds: number;
+    time_limit: number;
+};
 type WorkReport = { stage: string; action: string; elapsed: number; steps: string[]; stopping: boolean };
 export type LocationDraft = {
     id: string;
@@ -72,7 +85,7 @@ export type LocationDraft = {
     version: number;
     floors: number[];
     completed: string[];
-    issues: { code: string; message: string }[];
+    issues: ({ code: string; message: string } & Partial<RunLimit>)[];
     fixture_choices?: string[];
     findings: { region: string; problem: string; blocking: boolean }[];
     evidence: string[];
@@ -82,6 +95,9 @@ export type LocationDraft = {
     seconds: number;
     protected_edits: number;
     target: boolean;
+    construction?: boolean;
+    location_function?: string | null;
+    difficulty?: string | null;
     has_layout: boolean;
     timeline?: TimelineEntry[];
     spaces?: MapSpace[];
@@ -109,7 +125,20 @@ type EditorConnection = {
     saved: (draft: LocationDraft) => Promise<void>;
 };
 
+type DesignCatalog = { functions: { id: string; purpose: string }[]; difficulties: { id: string; rank: number }[] };
+
+const displayID = (id: string) => id.replaceAll("_", " ");
+const designSelect = (id: string) => el<HTMLSelectElement>(`generation-${id}`);
+
 const stageLabels: Record<string, string> = {
+    resolve_contract: "Resolving the location contract",
+    infer_function: "Identifying the location function",
+    functional_program: "Developing the functional program",
+    construct_architecture: "Designing the architecture",
+    construct_furnishings: "Arranging the furnishings",
+    construct_population: "Developing stock and populations",
+    construction_review: "Reviewing and correcting the location",
+    construction_revision: "Planning the requested revision",
     intent: "Finding the relevant locations and editing scope",
     program: "Planning and fitting the location",
     redevelop: "Mapping rooms and approaches in the existing shell",
@@ -156,6 +185,8 @@ export class GenerationPanel {
     private workSteps = "";
     private renderedSpaces = "";
     private pinOptions = "";
+    private catalog?: DesignCatalog;
+    private explicitMode = false;
 
     get pending() {
         return this.busy;
@@ -164,11 +195,19 @@ export class GenerationPanel {
     constructor(private editor: EditorConnection) {
         onInput("generation-draft-query", () => this.render());
         onInput("generation-message", () => this.renderControls());
+        designSelect("mode").addEventListener("change", () => {
+            this.explicitMode = true;
+            this.renderControls();
+        });
+        for (const id of ["function", "difficulty"]) {
+            designSelect(id).addEventListener("change", () => this.renderControls());
+        }
         onSubmit("generation-form", () => this.run(() => this.send()));
         area("generation-message").addEventListener("keydown", event => {
             if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
             event.preventDefault();
-            if (!el<HTMLButtonElement>("generation-send").disabled) this.run(() => this.send());
+            const submit = el<HTMLButtonElement>(this.current ? "generation-send" : "generation-generate");
+            if (!submit.disabled) el<HTMLFormElement>("generation-form").requestSubmit(submit);
         });
         el("generation-thread").addEventListener("scroll", () => this.updateScrollButton());
         click("generation-scroll-latest", () => this.scrollToLatest());
@@ -217,7 +256,23 @@ export class GenerationPanel {
 
     initialize() {
         this.run(async () => {
-            await this.refresh();
+            const loadingCatalog = get<DesignCatalog>("generation/catalog").then(catalog => {
+                if (!Array.isArray(catalog.functions) || !Array.isArray(catalog.difficulties)) return;
+                this.catalog = catalog;
+                designSelect("function").replaceChildren(
+                    new Option("Infer from brief", ""),
+                    ...catalog.functions.map(({ id }) => new Option(displayID(id), id)),
+                );
+                designSelect("difficulty").replaceChildren(
+                    ...catalog.difficulties.map(({ id }) => new Option(displayID(id), id)),
+                );
+                const preferred = catalog.difficulties.find(({ id }) => id === "moderate");
+                if (preferred) designSelect("difficulty").value = preferred.id;
+                this.renderControls();
+            }).catch(() => {
+                text("generation-error", "The location function and difficulty catalog is unavailable.");
+            });
+            await Promise.all([this.refresh(), loadingCatalog]);
             const id = rememberedDesign();
             if (id && this.drafts.some(draft => draft.id === id)) {
                 await this.set(await get<LocationDraft>(`generation/${id}`));
@@ -267,26 +322,51 @@ export class GenerationPanel {
     private async sendMessage() {
         const composer = area("generation-message");
         const message = composer.value.trim();
-        if (message.length < 3 || this.editor.blocked()) return;
+        if (this.editor.blocked()) return;
         const hint = this.editor.contextHint();
         if (this.current) {
+            if (message.length < 3) return;
             if (this.editor.dirty()) await this.checkpoint();
             const floors = this.historical?.view.floors ?? this.current.floors;
-            const focus = hint && floors.includes(hint.z) ? { z: hint.z, bounds: hint.bounds } : undefined;
+            const useFloor = !this.current.construction || !!this.historical || designSelect("focus").value === "floor";
+            const focus = hint && floors.includes(hint.z) && (hint.bounds || useFloor)
+                ? { z: hint.z, bounds: hint.bounds }
+                : undefined;
             await this.action("message", { message, focus, checkpoint: this.historical?.view.id });
         } else {
             if (this.editor.dirty()) throw new Error("Save or undo the source map edits before starting a design.");
             if (!this.editor.canLeave()) return;
-            const selected = this.editor.sourceSelection();
+            const mode = designSelect("mode").value;
+            const develop = mode === "develop";
+            const selected = develop ? undefined : this.editor.sourceSelection();
             if (selected?.key === null) {
                 throw new Error("Open the location containing these segments before designing an area.");
             }
+            const locationFunction = designSelect("function").value;
+            if ((!develop || !locationFunction) && message.length < 3) return;
+            const references = input("generation-references").value.split(",").map(id => id.trim()).filter(Boolean);
+            const footprint = input("generation-footprint").valueAsNumber;
             await this.set(
                 await post<LocationDraft>("generation", {
                     brief: message,
-                    target: hint?.bounds ? hint : undefined,
-                    context_hint: hint?.bounds ? undefined : hint,
-                    map_selection: selected ? { key: selected.key, bounds: selected.bounds } : undefined,
+                    mode,
+                    ...(develop
+                        ? {
+                            location_function: locationFunction || undefined,
+                            difficulty: designSelect("difficulty").value,
+                            content_id: input("generation-content-id").value.trim() || undefined,
+                            site_constraints: {
+                                max_ground_tiles: Number.isFinite(footprint) ? footprint : undefined,
+                                frontage: designSelect("frontage").value || undefined,
+                                notes: input("generation-site-notes").value.trim() || undefined,
+                            },
+                            references,
+                        }
+                        : {
+                            target: hint?.bounds ? hint : undefined,
+                            context_hint: hint?.bounds ? undefined : hint,
+                            map_selection: selected ? { key: selected.key, bounds: selected.bounds } : undefined,
+                        }),
                     provider_consent: true,
                 }),
                 false,
@@ -412,7 +492,10 @@ export class GenerationPanel {
 
     saveCurrent() {
         this.run(async () => {
-            if (this.historical || this.editor.blocked() || this.current?.status === "running") return;
+            if (
+                this.historical || this.editor.blocked() || this.current?.construction
+                || this.current?.status === "running"
+            ) return;
             if (this.editor.dirty()) {
                 await this.resume();
                 return;
@@ -522,6 +605,7 @@ export class GenerationPanel {
                     `Floor ${space.z}`,
                     space.fit === "pending" ? "Awaiting furnishing" : "",
                     space.fit === "failed" ? "Could not furnish" : "",
+                    ...((space.supports ?? []).map(activity => `supports ${displayID(activity)}`)),
                     ...(space.templates ?? []),
                     space.fallback_groups ? `${space.fallback_groups} compact fixture group(s)` : "",
                 ].filter(Boolean).join(" · ");
@@ -626,6 +710,12 @@ export class GenerationPanel {
         const overlay = this.editor.roomPlanVisible();
         show("generation-room-plan", overlay !== undefined);
         el("generation-room-plan").setAttribute("aria-pressed", String(overlay === true));
+        text(
+            "generation-room-legend",
+            this.current?.construction
+                ? "Space outlines · Amber: access and reserved approaches"
+                : "Room outlines · Amber: protected approaches · Dashed: trial nest",
+        );
         show("generation-room-legend", overlay === true);
     }
 
@@ -661,7 +751,7 @@ export class GenerationPanel {
                 const detail =
                     ({
                         failed: "Needs attention",
-                        ready: "Ready to save",
+                        ready: item.construction ? "Ready to export" : "Ready to save",
                         saved: "Saved",
                         running: "Working",
                         paused: "Paused",
@@ -738,7 +828,8 @@ export class GenerationPanel {
         }
         const work = draft?.work;
         const stage = stageLabels[work?.stage ?? draft?.stage ?? ""] ?? "Preparing the draft";
-        const issue = draft?.issues[0]?.code;
+        const finding = draft?.issues[0];
+        const issue = finding?.code;
         const running = draft?.status === "running";
         const fixtureChoice = !!draft?.fixture_choices?.length;
         const stopping = running && (this.stopping || !!work?.stopping);
@@ -781,6 +872,18 @@ export class GenerationPanel {
                 : draft.has_layout
                 ? "The last draft is still available."
                 : "Nothing was saved to the game.";
+        } else if (draft?.status === "failed" && issue === "budget" && finding?.limit) {
+            label =
+                {
+                    calls: "Model call limit reached",
+                    tokens: "Token budget reached",
+                    time: "Time limit reached",
+                }[finding.limit];
+            const used = (finding.input_tokens ?? 0) + (finding.output_tokens ?? 0);
+            const stoppedStage = stageLabels[finding.stage ?? ""] ?? stage;
+            description = `${stoppedStage} · ${finding.calls}/${finding.call_limit} calls · `
+                + `${used.toLocaleString()}/${finding.token_limit?.toLocaleString()} tokens · `
+                + `${Math.floor(finding.seconds ?? 0)}/${finding.time_limit}s`;
         } else if (draft?.status === "failed") {
             label = draft.stage === "fit_attention"
                 ? "Some rooms need a new plan"
@@ -802,8 +905,14 @@ export class GenerationPanel {
             label = "Saved";
             description = "Written to game data.";
         } else {
-            label = this.editor.dirty() ? "Edits need validation" : "Ready to save";
-            description = "Nothing has been written to game data.";
+            label = draft?.construction
+                ? "Ready for review and export"
+                : this.editor.dirty()
+                ? "Edits need validation"
+                : "Ready to save";
+            description = draft?.construction
+                ? "Native mapgen validation passed."
+                : "Nothing has been written to game data.";
         }
         el("generation-work").dataset.state = state ?? "running";
         for (const [id, value] of [["generation-state", label], ["generation-progress", description]]) {
@@ -901,7 +1010,18 @@ export class GenerationPanel {
         show("generation-form", provider !== false && !saved);
         const hint = this.editor.contextHint();
         const selected = !draft ? this.editor.sourceSelection() : undefined;
-        const b = hint?.bounds ?? selected?.bounds;
+        if (!draft && !this.explicitMode) {
+            designSelect("mode").value = hint || selected ? "redevelop" : "develop";
+        }
+        const develop = !draft && designSelect("mode").value === "develop";
+        const selectedFunction = designSelect("function").value;
+        const purpose = this.catalog?.functions.find(item => item.id === selectedFunction)?.purpose;
+        show("generation-request", !draft);
+        show("generation-construction-options", develop);
+        show("generation-function-purpose", develop && !!purpose);
+        text("generation-function-purpose", purpose ?? "");
+        const contextHint = develop ? undefined : hint;
+        const b = contextHint?.bounds ?? (develop ? undefined : selected?.bounds);
         const space = this.selectedSpace();
         const scope = draft?.scope;
         const selection = hint?.bounds;
@@ -921,13 +1041,17 @@ export class GenerationPanel {
         show("generation-pin", !!rooms.length);
         pin.disabled = !mutable;
         enabled("generation-pin-apply", mutable && !!rooms.length && !!pin.value);
+        show("generation-revision-scope", !!draft?.construction && !!hint && !selection && !historical);
         const context = [
             historical ? "Read-only checkpoint" : draft?.has_layout ? "Working draft" : "Source map",
-            hint ? `${!draft ? `${hint.id} · ` : ""}Floor ${hint.z}` : selected?.id,
+            contextHint ? `${!draft ? `${contextHint.id} · ` : ""}Floor ${contextHint.z}` : develop ? "" : selected?.id,
+            draft?.construction
+                ? [draft.location_function, draft.difficulty].filter(Boolean).map(id => displayID(id!)).join(" · ")
+                : "",
             space ? spaceLabel(space) : b ? `Selection · ${b[2] - b[0] + 1} × ${b[3] - b[1] + 1} cells` : "",
         ].filter(Boolean).join(" · ");
         text("generation-context", context);
-        show("generation-context", !!hint || !!selected || !!draft);
+        show("generation-context", !!contextHint || (!develop && !!selected) || !!draft);
         const composer = area("generation-message");
         composer.placeholder = historical
             ? "Ask about this checkpoint…"
@@ -937,16 +1061,38 @@ export class GenerationPanel {
                 : draft.status === "failed"
                 ? "Ask what’s missing or describe a change…"
                 : "Ask about this map or describe a change…"
-            : "Describe a place to build or change…";
+            : develop
+            ? selectedFunction ? "Optional design brief…" : "Describe the location to develop…"
+            : "Describe what to change in the existing location…";
+        text("generation-message-label", develop ? "Design brief" : "Message designer");
+        composer.required = !develop || !selectedFunction;
+        show("generation-send", !!draft);
+        show("generation-generate", !draft);
+        enabled(
+            "generation-generate",
+            available && provider === true && (develop
+                ? !!designSelect("difficulty").value && (!!selectedFunction || composer.value.trim().length >= 3)
+                : composer.value.trim().length >= 3),
+        );
         show(
             "generation-resume",
             !!draft && !running && !saved && !historical && !clarification
-                && (fixtureChoice
+                && (fixtureChoice || (!!draft.construction && draft.status === "ready")
                     || draft.stage !== "fit_attention"
                         && (dirty || draft.status === "paused"
-                            || draft.status === "failed" && (!!validating || fitting))),
+                            || draft.status === "failed" && (!!validating || fitting || !!draft.construction))),
         );
-        show("generation-save", draft?.status === "ready" && !historical && !dirty);
+        show("generation-save", !draft?.construction && draft?.status === "ready" && !historical && !dirty);
+        const exportLink = el<HTMLAnchorElement>("generation-export");
+        const canExport = !!draft?.construction && draft.has_layout && !running && !historical;
+        show("generation-export", canExport);
+        if (canExport) {
+            exportLink.href = `/api/generation/${draft.id}/export?version=${draft.version}`;
+            text(
+                "generation-export",
+                draft.status === "ready" ? "Export validated bundle" : "Export construction plan",
+            );
+        }
         show("generation-discard", !!draft && !running && !saved);
         show("generation-unlock", !historical && !saved && (draft?.protected_edits ?? 0) > 0);
         enabled("generation-send", available && provider === true && composer.value.trim().length >= 3);
@@ -962,7 +1108,7 @@ export class GenerationPanel {
                 : fitting
                 ? "Fit furnishings"
                 : validating
-                ? "Validate draft"
+                ? draft?.status === "ready" ? "Revalidate" : "Validate draft"
                 : "Resume",
         );
         enabled("generation-unlock", mutable && !!draft?.protected_edits && !dirty);

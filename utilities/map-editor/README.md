@@ -177,116 +177,61 @@ Set `OPENAI_API_KEY` in the server environment before starting the editor, optio
 
 ## Generate or redevelop a location
 
-This is the optional AI workflow, separate from [explicit construction](#explicit-construction).
-It uses the design conversation and a planner, not an editable construction plan. Use it
-for supported shell-preserving redevelopment; use explicit construction to redesign an
-existing building's structure.
+### Develop a new location
 
-Describe what to build or change in the design conversation. For example: “Furnish the military
-technology development center warehouse. Keep its walls and loading access intact.” The
-editor finds the relevant location, floor, edit scope, and references from the brief.
-For a new site it chooses a content ID. Existing architecture is preserved unless the
-brief requests a structural change, which the planner currently reports as a trade-off rather
-than attempting. Selecting an area in an open location uses that exact floor and rectangle.
-An area selected in a source map works when the map resolves to one placement in a supported
-fixed location; if it has multiple placements, open the intended location to select the area.
-With no selection, the editor infers the scope from the brief and can ask for clarification.
-The source stays visible while the designer works.
-Unsupported existing mapgen effects and source placements remain protected.
+In **Location designer**, choose **Develop a new location**, then select a function and difficulty
+from the game catalog. For example, choose **equipment workshop** and **moderate**. The brief is
+optional when you select a function. You can also describe the location and let the designer
+infer a matching function. Expand **Site constraints and references** to specify a maximum
+ground footprint, frontage, environmental notes, reference location IDs, or a content ID.
 
-After [configuring AI on the server](#configure-ai-on-the-server), submitting a brief or a
-revision sends it and relevant game-data summaries to OpenAI. Do not include sensitive information.
-Use the same message box to ask about the current design or request a change. The composer shows
-the current floor or selection when it provides context; revisions on a draft stay within that
-selection. Questions do not edit the draft or require revalidation. A map link opens the corresponding
-read-only checkpoint, highlighting its scope or the cells changed since the preceding map.
-**Mapped spaces** locates the spaces the designer identified on the open map. Clicking one frames
-it and attaches its bounds to the next message. Questions about a checkpoint use its recorded
-floor, not the working draft. Use **Back to current map** to make changes.
+After [configuring AI on the server](#configure-ai-on-the-server), selecting **Generate** sends
+the request and relevant game-data summaries to OpenAI. Revisions use the same provider. Do not
+include sensitive information. The designer develops the functional program, builds the geometry,
+arranges furnishings, sets stock and populations, reviews the built cells, and validates the
+native mapgen. It uses the same [construction plan](#explicit-construction) as manual authoring.
 
-The activity strip names the design step and keeps **Stop** available while you look at the map
-or read earlier messages. **Work details** shows the current operation and completed checks.
-An incomplete design keeps the last available map, and review evidence is folded into the
-conversation instead of shown as instructions to the editor user. A rejected revision is not
-applied. Losing contact with the server does not stop the run: the strip marks the status as
-unavailable until the editor reconnects.
+Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
+**Mapped spaces**, the room overlay, and the cell inspector to review activities, access,
+furniture, and placement markers. Choose a space or select an area before requesting a local
+change. With no selection, use **Map focus** to make the request about the whole site or the
+open floor. Use **Back to current map** to revise after looking at an older
+checkpoint. Construction changes go through the conversation. To edit the plan by hand, export
+it and use the [manual construction commands](#construct-and-revise-an-architectural-draft).
 
-For an existing building, the editor keeps the source shell. With no explicit selection, it
-surveys the resolved floor rather than a guessed rectangle; an explicit selection remains the
-edit boundary. **Floor survey** links to measured areas and shows doorway cells, open
-connections, existing furniture, and one-group fits. At **Review room assignments**, the canvas
-shows room boundaries and protected approaches, and the panel explains each assignment.
-If the designer reports two plausible areas for a room, locate both and choose one before fitting.
-To correct a location, select the intended area,
-choose the room, and click **Pin here**. This keeps the room's function, moves its assignment,
-and preserves unrelated rooms and direct edits. Revisions can also assign a previously unused
-room or a bounded part of shared open space. The overlay shows reserved thresholds and
-approaches; it does not label a door public or staff.
+**Stop** keeps accepted work. **Resume** continues at the incomplete stage. Development uses up
+to 100 model calls, 400,000 tokens, and ten minutes by default. If a run reaches its limit, resume
+from the checkpoint with a fresh allowance. The activity panel identifies the limit and stage
+and shows the calls, tokens, and time used. The editor stores conversations and checkpoints
+under the checkout's ignored `out/location-drafts` directory and lists them under **Designs**.
 
-Choose **Fit furnishings** when the room plan is right. The fitter prefers native
-[nested mapgen templates](../../docs/en/add-a-building-layout.md#find-and-place-reusable-templates),
-and checks the rotated footprint and required approaches across the authored variants.
-It distinguishes no catalog result, reference-only layouts, and contracted layouts that
-do not fit. Where a compact alternative is available, **Try compact furnishings** must
-be approved for the listed rooms. This never overrides required capacity or approach
-roles, or treats an incomplete search or unverified candidate as a definitive failure. Before assignment, each
-surveyed plate lists activities for which the fitter found a one-station placement. Those
-placements are alternatives, not a promise that multiple stations will fit together. The room-plan checkpoint
-reports a trial fit before approval: locate the authored template's dashed footprint on the
-canvas, see its position and rotation in the panel, or read why a fallback was proposed. The
-editor recomputes the fit against the working map when you approve it. If some rooms cannot be furnished, the editor keeps
-the successful rooms, identifies what did not fit, and blocks saving until those rooms are
-resolved. For a new build, approval retries the same room program without asking the designer
-to invent a new one. The model reviews the furnished draft against the brief before native validation.
+**Export validated bundle** downloads the construction plan, native development definitions,
+and validation evidence. Validation uses a temporary data snapshot and a current
+[Linux game inspector](../../docs/en/game-inspect.md#run-the-inspector). The editor uses the
+existing inspector and never starts a build. If validation is incomplete, you can export the
+editable plan by itself. A change to game data or compiler output requires revalidation before
+exporting the native bundle. Use [production integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+to register a production location, including family membership and placement rules.
 
-For new sites, the planner tries existing fixed sites with authored approaches before
-generating a shell. Reuse copies the shell's declared terrain floors, including a supported
-roof, but not its furniture, loot, or encounters. Weighted terrain placeholders stay
-unresolved and are not used as evidence for room fit or required routes. Room outlines retain simple
-right-angled recesses rather than filling their bounding rectangles. Unsupported source
-geometry is reported, not guessed. When generating,
-the planner sizes rooms against reusable nests, lays out public and staff circulation,
-and reserves an aligned stair core between contiguous occupied floors. Freight openings
-are ground-floor only. Existing renovations still do not move walls.
+### Redevelop an existing location
 
-The AI searches the [authored layout catalog](../../docs/en/add-a-building-layout.md#catalog-a-layout)
-by kind and activity instead of searching every nested recipe. Results include recipe sources,
-authored footprints, and whether a placement contract exists. Reference-only layouts can
-inform a design but cannot be placed automatically. The manual browser still exposes raw recipes.
+Choose **Redevelop an existing location** or select an area of an open source map. Describe the
+desired changes, for example “Furnish the warehouse and keep its walls and loading access.”
+A selection sets the exact floor and rectangle. With no selection, the editor resolves and
+surveys the named floor. If a source map has multiple placements, open the intended location
+before selecting an area. Existing architecture and unsupported source placements stay
+protected.
 
-The fit step separately checks [placement contracts](../../docs/en/add-a-building-layout.md#declare-a-reuse-contract)
-against the host. It distinguishes reference-only layouts, incompatible hosts, unverified
-effects, no fit, and search limits. Ports with access roles must reach
-a corresponding [site anchor](../../docs/en/place-a-location-on-the-overmap.md#name-important-places-inside-a-site).
-Generated-map inspection checks fitted ports and aligned stairs using the actual tiles;
-a fit in the editor is not proof of a live route.
+Use **Floor survey** to inspect the measured areas. At **Review room assignments**, check the
+proposed rooms and use **Pin here** or choose among fit options when needed. Select
+**Fit furnishings** to check the authored templates against the host. The editor asks before
+using any offered compact furnishing alternative. A failed fit preserves successful rooms.
+Use the conversation to ask about the map or request a revision and use the direct tools for
+manual terrain or furniture edits. Manual edits are protected until you choose
+**More → Unlock direct edits**.
 
-A new semantic draft has at most eight model calls, 30,000 reported tokens, and five minutes
-of active execution. Approving a room plan starts a separate fitting allowance; resuming after
-a stop uses the remaining allowance. An explicit follow-up message starts
-a bounded turn; a read-only reply does not replace a paused run's budget. Validation evidence
-is available under the result in the conversation.
-
-Conversations and map checkpoints live in the checkout's ignored `out/location-drafts`
-directory. Close the browser without writing to the game and reopen the conversation through
-**Designs**. Earlier drafts retain their available map, but do not have a reconstructed
-activity history. Edit terrain and furniture directly on the current draft. You can undo staged
-strokes before they are checkpointed. The editor keeps direct edits in the local draft before
-sending a message, validating, changing floors, or inspecting an older checkpoint. Later
-revisions preserve those cells unless you choose **More → Unlock direct edits**. Room plan
-checkpoints are local drafts, not validated game data. An ordinary local furnishing patch is
-applied only after review and native validation; a rejected patch leaves the previous layout
-intact. A manual edit requires revalidation.
-
-Validation uses a temporary data snapshot, [static location checks](../../docs/en/data-query.md#trace-and-validate-locations),
-and the [native inspector](../../docs/en/game-inspect.md#run-the-inspector). Docker and an
-up-to-date Linux inspector are required; the editor never starts a build. New sites must
-generate at representative seeds and rotations and be found by bounded natural-placement
-sampling. Passing these checks does not establish design quality. Inspect the floors before
-choosing **Save to game**. New sites are written as fixed specials with native terrain and
-mapgen definitions; redevelopment requires confirmation before writing back to its original
-source. A changed checkout invalidates the validation. The game does not need the draft or the
-model to load accepted content.
+After isolated validation passes, **Save to game** asks for confirmation before writing back to
+the source definitions. Earlier saved generation drafts remain available through **Designs**.
 
 ## CLI and screenshots
 
@@ -326,7 +271,7 @@ source edits. Remove `--write` to validate without writing:
 
 ## Explicit construction
 
-Start with the [building layout guide](../../docs/en/add-a-building-layout.md#plan-the-footprint-and-routes)
+For manual authoring and diagnosis, start with the [building layout guide](../../docs/en/add-a-building-layout.md#plan-the-footprint-and-routes)
 to decide what the location must support and how it should meet its surroundings. This
 reference covers authoring the draft, [larger footprints](#plan-a-multi-tile-or-multi-story-location),
 [staged compounds](#stage-a-multi-building-draft), [scoped revisions](#guard-a-scoped-revision),

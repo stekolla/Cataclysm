@@ -30,6 +30,8 @@ class MapSpace(Model):
     z: int
     bounds: tuple[int, int, int, int]
     workgroups: int
+    activities: list[str] = Field(default_factory=list)
+    supports: list[str] = Field(default_factory=list)
     templates: list[str] = Field(default_factory=list)
     fallback_groups: int = 0
     fit: Literal["pending", "failed"] | None = None
