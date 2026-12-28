@@ -79,7 +79,8 @@
     "looks_like": "office_doctor",
     "sym": "H",
     "color": "light_cyan",
-    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
+    "extend": { "flags": [ "SOURCE_MEDICINE" ] },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -89,7 +90,8 @@
     "name": "biomedical research institute roof",
     "looks_like": "warehouse_roof",
     "sym": "H",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -104,7 +106,8 @@
     "name": "biomedical research institute roof",
     "looks_like": "warehouse_roof",
     "sym": "H",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -139,7 +142,8 @@
     "copy-from": "warehouse",
     "land_use": "institutional",
     "name": "advanced materials laboratory basement",
-    "looks_like": "warehouse"
+    "looks_like": "warehouse",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -179,7 +183,8 @@
     "copy-from": "warehouse",
     "land_use": "institutional",
     "name": "advanced materials laboratory roof",
-    "looks_like": "warehouse_roof"
+    "looks_like": "warehouse_roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -249,7 +254,8 @@
     "name": "precision electronics and photonics plant roof",
     "looks_like": "warehouse_roof",
     "sym": "P",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -279,7 +285,8 @@
     "name": "precision electronics and photonics plant basement",
     "looks_like": "warehouse",
     "sym": "P",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -373,7 +380,8 @@
     "name": "military technology development center roof",
     "looks_like": "warehouse_roof",
     "sym": "D",
-    "color": "green"
+    "color": "green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -408,7 +416,8 @@
     "name": "military technology development center basement",
     "looks_like": "warehouse",
     "sym": "D",
-    "color": "green"
+    "color": "green",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -507,7 +516,8 @@
     "name": "applied physics research campus roof",
     "looks_like": "warehouse_roof",
     "sym": "P",
-    "color": "magenta"
+    "color": "magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -541,6 +551,7 @@
     "name": "applied physics research campus basement",
     "looks_like": "warehouse",
     "sym": "P",
-    "color": "magenta"
+    "color": "magenta",
+    "population_context": "basement"
   }
 ]

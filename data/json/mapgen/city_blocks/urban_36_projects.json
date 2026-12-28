@@ -50,8 +50,7 @@
         "X": { "item": "self_storage", "chance": 90 },
         "c": { "item": "hardware_plumbing", "chance": 30 },
         "r": { "item": "hardware_plumbing", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -88,8 +87,7 @@
         "i%%%%%%%%%%%%%%%%%%%%%%%"
       ],
       "palettes": [ "acidia_commercial_destroyed_palette" ],
-      "items": { " ": { "item": "trash_cart", "chance": 2 }, "X": { "item": "self_storage", "chance": 90 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      "items": { " ": { "item": "trash_cart", "chance": 2 }, "X": { "item": "self_storage", "chance": 90 } }
     }
   },
   {
@@ -133,8 +131,7 @@
         "L": { "item": "cleaning", "chance": 60 },
         "W": { "item": "allclothes", "chance": 70 },
         "X": { "item": "self_storage", "chance": 90 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -171,8 +168,7 @@
         "%%%%%%%%%%%%%%%%%%%%%%%%"
       ],
       "palettes": [ "acidia_commercial_destroyed_palette" ],
-      "items": { " ": { "item": "trash_cart", "chance": 2 }, "X": { "item": "self_storage", "chance": 90 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      "items": { " ": { "item": "trash_cart", "chance": 2 }, "X": { "item": "self_storage", "chance": 90 } }
     }
   },
   {
@@ -229,8 +225,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -290,8 +285,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -349,8 +343,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -410,8 +403,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -470,8 +462,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -530,8 +521,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -590,8 +580,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -650,8 +639,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -710,8 +698,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -770,8 +757,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -830,8 +816,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -890,8 +875,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -950,8 +934,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1010,8 +993,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1070,8 +1052,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1130,8 +1111,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1190,8 +1170,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1250,8 +1229,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1310,8 +1288,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1370,8 +1347,7 @@
         "r": { "item": "home_hw", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1412,8 +1388,7 @@
         " ": { "item": "trash", "chance": 2 },
         "3": { "item": "building_rubble", "chance": 60 },
         "R": { "item": "trash_cart", "chance": 2 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1454,8 +1429,7 @@
         " ": { "item": "trash", "chance": 2 },
         "3": { "item": "building_rubble", "chance": 60 },
         "R": { "item": "trash_cart", "chance": 2 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1496,8 +1470,7 @@
         " ": { "item": "trash", "chance": 2 },
         "3": { "item": "building_rubble", "chance": 60 },
         "R": { "item": "trash_cart", "chance": 2 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -1538,8 +1511,7 @@
         " ": { "item": "trash", "chance": 2 },
         "3": { "item": "building_rubble", "chance": 60 },
         "R": { "item": "trash_cart", "chance": 2 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      }
     }
   },
   {

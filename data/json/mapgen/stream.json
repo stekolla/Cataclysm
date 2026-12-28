@@ -33,7 +33,7 @@
         "      22211~~11222      "
       ],
       "palettes": [ "stream_palette" ],
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -112,7 +112,7 @@
         { "chunks": [ [ "null", 500 ], [ "stream_8x8_ll_01", 20 ], [ "stream_8x8_ll_02", 100 ] ], "x": 8, "y": 2 }
       ],
       "palettes": [ "stream_palette" ],
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -149,7 +149,7 @@
       ],
       "palettes": [ "stream_palette" ],
       "terrain": { "-": "t_water_sh" },
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -186,7 +186,7 @@
         "                        "
       ],
       "palettes": [ "stream_palette" ],
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -223,7 +223,7 @@
         "                        "
       ],
       "palettes": [ "stream_palette" ],
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -260,7 +260,7 @@
         "                        "
       ],
       "palettes": [ "stream_palette" ],
-      "place_monster": [ { "group": "GROUP_STREAM", "x": 10, "y": 10, "chance": 25 } ]
+      "place_monsters": [ { "x": 10, "y": 10, "monster": "GROUP_STREAM", "chance": 25, "population": [ 1, 1 ] } ]
     }
   }
 ]

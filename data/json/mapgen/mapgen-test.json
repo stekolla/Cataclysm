@@ -20,8 +20,7 @@
     "name": "noname",
     "//": "Its contents make no sense, it is supposed to use all the available mapgen possibilities.",
     "sym": "%",
-    "color": "white",
-    "mondensity": 1
+    "color": "white"
   },
   {
     "type": "ter_furn_transform",
@@ -101,12 +100,12 @@
       "npcs": { "T": { "class": "guard" } },
       "place_npcs": [ { "class": "arsonist", "x": 9, "y": 1 } ],
       "monsters": {
-        "B": { "monster": "GROUP_BEE", "chance": 4, "density": 1 },
-        "S": { "monster": "GROUP_ANT", "chance": 1, "density": 0.1 }
+        "B": { "monster": "GROUP_BEE", "chance": 25, "population": [ 10, 30 ] },
+        "S": { "monster": "GROUP_ANT", "chance": 100, "population": [ 1, 4 ] }
       },
       "place_monsters": [
-        { "monster": "GROUP_BEE", "x": 5, "y": 1, "chance": 4, "density": 1 },
-        { "monster": "GROUP_ANT", "x": 7, "y": 1, "chance": 1, "density": 0.1 }
+        { "monster": "GROUP_BEE", "x": 5, "y": 1, "chance": 25, "population": [ 10, 30 ] },
+        { "monster": "GROUP_ANT", "x": 7, "y": 1, "chance": 100, "population": [ 1, 4 ] }
       ],
       "monster": { "Y": { "monster": "mon_deer", "friendly": true, "name": "THE DEER" } },
       "place_monster": [ { "monster": "mon_deer", "x": 13, "y": 3, "friendly": true, "name": "THE OTHER DEER" } ],

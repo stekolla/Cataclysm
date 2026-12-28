@@ -238,13 +238,13 @@
         "!": { "monster": "mon_hazmatbot", "chance": 5 }
       },
       "monsters": {
-        "h": { "monster": "GROUP_ZOMBIE", "chance": 50 },
-        "o": { "monster": "GROUP_ZOMBIE", "chance": 50 },
-        "#": { "monster": "GROUP_ZOMBIE", "chance": 50 },
-        "_": { "monster": "GROUP_ZOMBIE", "chance": 99 },
-        " ": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 50 },
-        "%": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 50 },
-        "g": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 50 }
+        "h": { "monster": "GROUP_ZOMBIE", "chance": 2, "population": [ 1, 1 ] },
+        "o": { "monster": "GROUP_ZOMBIE", "chance": 2, "population": [ 1, 1 ] },
+        "#": { "monster": "GROUP_ZOMBIE", "chance": 2, "population": [ 1, 1 ] },
+        "_": { "monster": "GROUP_ZOMBIE", "chance": 1, "population": [ 1, 1 ] },
+        " ": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 2, "population": [ 1, 1 ] },
+        "%": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 2, "population": [ 1, 1 ] },
+        "g": { "monster": "GROUP_ZOMBIE_NUCLEAR_INDUSTRY", "chance": 2, "population": [ 1, 1 ] }
       },
       "place_item": [ { "item": "cobalt_60", "x": [ 57, 61 ], "y": [ 6, 7 ], "amount": [ 1, 5 ], "chance": 50, "repeat": [ 1, 15 ] } ],
       "place_graffiti": [

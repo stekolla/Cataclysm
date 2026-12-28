@@ -404,7 +404,8 @@ def population(construction):
         "stock": [{"furnishing": "paired desks", "asset": "f_desk", "item_group": "test_stock",
                    "chance": 70, "repeat": 2, "each": False}],
         "items": [{"item": "test_note", "at": [13, 14]}],
-        "encounters": [{"space": "inside", "rect": [6, 8, 7, 9], "chance": 60, "group": "GROUP_TEST"},
+        "encounters": [{"space": "inside", "rect": [6, 8, 7, 9], "chance": 60, "group": "GROUP_TEST",
+                        "population": [1, 4]},
                        {"space": "isolated", "at": [12, 12], "monster": "mon_test"}],
     }
     return repo, plan
@@ -424,11 +425,11 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     ]
     assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
     assert obj["place_monster"] == [
-        {"group": "GROUP_TEST", "x": [6, 7], "y": [8, 9], "chance": 60,
-         "one_or_none": True, "use_pack_size": False},
         {"monster": "mon_test", "x": 12, "y": 12, "chance": 100, "one_or_none": True},
     ]
-    assert "place_monsters" not in obj
+    assert obj["place_monsters"] == [
+        {"monster": "GROUP_TEST", "x": [6, 7], "y": [8, 9], "chance": 60, "population": [1, 4]},
+    ]
 
     preview["plan"]["arrangements"][0]["anchors"][0] = [12, 12]
     preview["plan"]["population"]["stock"][0]["each"] = True
@@ -473,7 +474,7 @@ def test_construction_summary_partitions_resolved_population(population, each, t
     assert len(summary["location"]["population"]["exact_items"]) == 2
     group, direct = summary["location"]["population"]["encounters"]
     assert group == {"group": "GROUP_TEST", "chance": 60, "x": [6, 7], "y": [8, 9], "z": 0,
-                     "expected_group_selection_attempts_at_default_density": 0.6}
+                     "population": (1, 4), "expected_spawn_requests_at_default_density": 1.5}
     assert direct == {"monster": "mon_test", "chance": 100, "x": 12, "y": 12, "z": 0,
                       "expected_spawn_requests_at_default_density": 1}
 

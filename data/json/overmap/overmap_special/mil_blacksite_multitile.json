@@ -468,7 +468,6 @@
     "sym": "M",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -492,7 +491,17 @@
       "mil_blacksite_z2_1_2",
       "mil_blacksite_z2_2_0",
       "mil_blacksite_z2_2_1",
-      "mil_blacksite_z2_2_2",
+      "mil_blacksite_z2_2_2"
+    ],
+    "name": "military blacksite",
+    "land_use": "institutional",
+    "sym": "M",
+    "color": "dark_gray",
+    "see_cost": 5
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "mil_blacksite_zm1_0_0",
       "mil_blacksite_zm1_0_1",
       "mil_blacksite_zm1_0_2",
@@ -508,7 +517,7 @@
     "sym": "M",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -518,7 +527,6 @@
     "sym": "M",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   }
 ]

@@ -55,7 +55,6 @@ template <> inline auto extract_variant_value<std::string>(const cata_variant& v
 class mapgendata {
 private:
     oter_id terrain_type_;
-    float density_;
     time_point when_;
     ::mission* mission_;
     mapgen_arguments mapgen_args_;
@@ -95,7 +94,7 @@ public:
     mapgendata(mapgen_constructor&, dummy_settings_t);
 
     mapgendata(
-        const tripoint_abs_omt& over, mapgen_constructor& m, float density, const time_point& when,
+        const tripoint_abs_omt& over, mapgen_constructor& m, const time_point& when,
         ::mission* miss, overmapbuffer& omap);
 
     /**
@@ -123,7 +122,6 @@ public:
     mapgendata(const mapgendata& other, const mapgen_arguments&, const std::set<flag_id>&);
 
     auto terrain_type() const -> const oter_id& { return terrain_type_; }
-    auto monster_density() const -> float { return density_; }
     auto when() const -> const time_point& { return when_; }
     auto mission() const -> ::mission* { return mission_; }
     auto zlevel() const -> int { return pos.z(); }

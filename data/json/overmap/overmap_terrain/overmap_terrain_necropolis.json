@@ -5,7 +5,6 @@
     "name": "city building",
     "sym": "^",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -15,9 +14,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -27,7 +26,6 @@
     "sym": "v",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -38,9 +36,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -49,9 +47,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -61,7 +59,6 @@
     "sym": ">",
     "color": "h_dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -72,12 +69,12 @@
     "color": "dark_gray",
     "sym": "│",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [
       { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
       { "side": "north", "range": [ 20, 21 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -87,7 +84,6 @@
     "sym": "P",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "KNOWN_DOWN" ],
     "access_openings": [  ]
   },
@@ -99,7 +95,6 @@
     "sym": "P",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "KNOWN_DOWN", "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -110,9 +105,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -122,7 +117,6 @@
     "sym": ">",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -134,9 +128,9 @@
     "color": "dark_gray",
     "sym": "│",
     "see_cost": 5,
-    "mondensity": 2,
     "extras": "road",
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -146,7 +140,6 @@
     "sym": "<",
     "color": "light_green_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -157,7 +150,6 @@
     "sym": "S",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -167,18 +159,18 @@
     "sym": "O",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_a_15",
     "name": "road",
     "land_use": "transportation",
-    "mondensity": 2,
     "see_cost": 5,
     "sym": "│",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -189,7 +181,6 @@
     "sym": "<",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -201,7 +192,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -211,9 +201,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -223,9 +213,9 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -235,8 +225,8 @@
     "sym": "└",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -246,8 +236,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -257,8 +247,8 @@
     "sym": "┬",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -268,8 +258,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -279,8 +269,8 @@
     "sym": "┴",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -290,8 +280,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -301,8 +291,8 @@
     "sym": "┐",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -311,9 +301,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -340,8 +330,8 @@
     "sym": "O",
     "color": "green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -351,8 +341,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -362,7 +352,6 @@
     "sym": "C",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -373,7 +362,6 @@
     "sym": "C",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -391,8 +379,8 @@
     "sym": "O",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -401,9 +389,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -413,7 +401,6 @@
     "sym": ">",
     "color": "i_brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -424,8 +411,8 @@
     "sym": "O",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -435,8 +422,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -446,8 +433,8 @@
     "sym": "┴",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -457,9 +444,9 @@
     "sym": "┬",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "map_label": "Necropolis"
+    "map_label": "Necropolis",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -469,8 +456,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -480,8 +467,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -491,8 +478,8 @@
     "sym": "┤",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -501,9 +488,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -513,7 +500,6 @@
     "sym": ">",
     "color": "blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -525,8 +511,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -536,7 +522,6 @@
     "sym": "m",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -547,7 +532,6 @@
     "sym": "m",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -558,8 +542,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -569,7 +553,6 @@
     "sym": "<",
     "color": "pink",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -580,7 +563,6 @@
     "sym": "$",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -591,8 +573,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -602,7 +584,6 @@
     "sym": "<",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -614,7 +595,6 @@
     "sym": "m",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -626,8 +606,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -637,7 +617,6 @@
     "sym": "m",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -648,8 +627,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -659,8 +638,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -670,8 +649,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -681,8 +660,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -692,8 +671,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -703,7 +682,6 @@
     "sym": "<",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -715,8 +693,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "access_openings": [ { "side": "west", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "west", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -726,8 +704,8 @@
     "sym": "┴",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -737,8 +715,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -748,8 +726,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -759,8 +737,8 @@
     "sym": "┼",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -770,8 +748,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -781,8 +759,8 @@
     "sym": "─",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -792,8 +770,8 @@
     "sym": "┘",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -802,9 +780,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -813,9 +791,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -843,9 +821,9 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -855,11 +833,11 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [
       { "side": "south", "range": [ 4, 19 ], "mode": "vehicular" },
       { "side": "south", "range": [ 20, 21 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -878,7 +856,6 @@
     "sym": "O",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -889,9 +866,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -900,9 +877,9 @@
     "sym": ".",
     "color": "brown",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "//": "xxx Bookmark for necropolis sewers",
@@ -912,29 +889,27 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_2",
     "name": "basement",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_3",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "│",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -943,51 +918,47 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_5",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_6",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_7",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_8",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -996,40 +967,37 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_10",
     "name": "basement",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_11",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_12",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1038,7 +1006,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1047,18 +1015,17 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_15",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1067,18 +1034,17 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_17",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1087,7 +1053,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1096,84 +1062,77 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_20",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_21",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_22",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_23",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_24",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_25",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_26",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1182,7 +1141,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1191,7 +1150,7 @@
     "sym": "0",
     "color": "light_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1201,7 +1160,7 @@
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1210,18 +1169,17 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_31",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1230,7 +1188,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1239,29 +1197,27 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_34",
     "name": "basement",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_35",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1270,7 +1226,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1279,84 +1235,77 @@
     "sym": "0",
     "color": "light_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_38",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_39",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_40",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_41",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_42",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_43",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_44",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1365,73 +1314,67 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_46",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_47",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_48",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_49",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_50",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_51",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1440,29 +1383,27 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_53",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_54",
     "name": "basement",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1471,51 +1412,47 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_56",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_57",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_58",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_59",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1524,7 +1461,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1533,117 +1470,107 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_62",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_63",
     "name": "basement",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_64",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_65",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_66",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_67",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_68",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_69",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_70",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_71",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1652,7 +1579,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1661,18 +1588,17 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_74",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "│",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1681,7 +1607,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1690,40 +1616,37 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_77",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_78",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
     "id": "necropolis_b_79",
     "name": "sewer",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "sym": "┼",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -1732,7 +1655,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1741,7 +1664,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1751,7 +1674,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1761,7 +1684,7 @@
     "sym": "A",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1771,7 +1694,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1781,7 +1704,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1791,7 +1714,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1801,7 +1724,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1811,7 +1734,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1821,7 +1744,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1831,7 +1754,7 @@
     "sym": "J",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1841,7 +1764,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1851,7 +1774,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1861,7 +1784,7 @@
     "sym": "B",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1871,7 +1794,7 @@
     "sym": "O",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1881,7 +1804,7 @@
     "sym": "O",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1891,7 +1814,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1901,7 +1824,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1911,7 +1834,7 @@
     "sym": "P",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1921,7 +1844,7 @@
     "sym": "P",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1930,7 +1853,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1940,7 +1863,7 @@
     "sym": "E",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1950,7 +1873,7 @@
     "sym": "U",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1960,7 +1883,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1970,7 +1893,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1980,7 +1903,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1990,7 +1913,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2000,7 +1923,7 @@
     "sym": "P",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2010,7 +1933,7 @@
     "sym": "P",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2020,7 +1943,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2030,7 +1953,7 @@
     "sym": "E",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2040,7 +1963,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2050,7 +1973,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2060,7 +1983,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2070,7 +1993,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2080,7 +2003,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2090,7 +2013,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2100,7 +2023,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2110,7 +2033,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2120,7 +2043,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2130,7 +2053,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2140,7 +2063,7 @@
     "sym": "V",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2150,7 +2073,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2160,7 +2083,7 @@
     "sym": "X",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2170,7 +2093,7 @@
     "sym": "X",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2180,7 +2103,7 @@
     "sym": "X",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2190,7 +2113,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2199,7 +2122,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2209,7 +2132,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2219,7 +2142,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2229,7 +2152,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2239,7 +2162,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2249,7 +2172,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2259,7 +2182,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2269,7 +2192,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2279,7 +2202,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2289,7 +2212,7 @@
     "sym": "E",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2299,7 +2222,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2309,7 +2232,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2319,7 +2242,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2329,7 +2252,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2339,7 +2262,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2349,7 +2272,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2359,7 +2282,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2369,7 +2292,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2379,7 +2302,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2389,7 +2312,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2399,7 +2322,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2409,7 +2332,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2419,7 +2342,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2429,7 +2352,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2439,7 +2362,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2449,7 +2372,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2459,7 +2382,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2468,7 +2391,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2478,7 +2401,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2488,7 +2411,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2498,7 +2421,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2508,7 +2431,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2518,7 +2441,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2528,7 +2451,7 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2538,7 +2461,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2548,7 +2471,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2558,7 +2481,7 @@
     "sym": "R",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2568,7 +2491,7 @@
     "sym": "R",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2578,7 +2501,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2588,7 +2511,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2598,7 +2521,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2608,7 +2531,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2618,7 +2541,7 @@
     "sym": "H",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2627,7 +2550,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2637,7 +2560,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2646,7 +2569,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2656,7 +2579,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2666,7 +2589,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2676,7 +2599,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2686,7 +2609,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2696,7 +2619,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2706,7 +2629,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2716,7 +2639,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2726,7 +2649,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2736,7 +2659,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2746,7 +2669,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2756,7 +2679,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2766,7 +2689,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2776,7 +2699,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2786,7 +2709,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2796,7 +2719,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2806,7 +2729,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2816,7 +2739,7 @@
     "sym": "T",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2826,7 +2749,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2836,7 +2759,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2846,7 +2769,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2856,7 +2779,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2866,7 +2789,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2876,7 +2799,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2886,7 +2809,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2896,7 +2819,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2906,7 +2829,7 @@
     "sym": "T",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2915,7 +2838,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2925,7 +2848,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2935,7 +2858,7 @@
     "sym": "M",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2945,7 +2868,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2955,7 +2878,7 @@
     "sym": "Q",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2965,7 +2888,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2975,7 +2898,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2985,7 +2908,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -2995,7 +2918,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3005,7 +2928,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3015,7 +2938,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3025,7 +2948,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3035,7 +2958,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3045,7 +2968,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3055,7 +2978,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3065,7 +2988,7 @@
     "sym": "K",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3075,7 +2998,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3085,7 +3008,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3095,7 +3018,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3105,7 +3028,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3115,7 +3038,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3125,7 +3048,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3135,7 +3058,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3145,7 +3068,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3155,7 +3078,7 @@
     "sym": "C",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3165,7 +3088,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3175,7 +3098,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3185,7 +3108,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3195,7 +3118,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3205,7 +3128,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3215,7 +3138,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3225,7 +3148,7 @@
     "sym": "h",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3235,7 +3158,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3245,7 +3168,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3255,7 +3178,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3265,7 +3188,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3274,7 +3197,7 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3284,7 +3207,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3294,7 +3217,7 @@
     "sym": "L",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3304,7 +3227,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3314,7 +3237,7 @@
     "sym": "I",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3324,7 +3247,7 @@
     "sym": "I",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3334,7 +3257,7 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3344,7 +3267,7 @@
     "sym": "G",
     "color": "yellow",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -3354,6 +3277,6 @@
     "sym": "┼",
     "color": "white",
     "see_cost": 999,
-    "mondensity": 2
+    "population_context": "specialized"
   }
 ]

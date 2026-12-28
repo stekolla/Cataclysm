@@ -79,11 +79,11 @@
       },
       "toilets": { "&": {  }, "2": {  } },
       "monster": {
-        " ": { "group": "GROUP_MAYBE_MIL", "chance": 20 },
         "1": { "monster": "mon_turret_searchlight" },
         "2": { "monster": "mon_feral_soldier_lmg" },
         "3": { "monster": "mon_feral_soldier_shotgun" }
-      }
+      },
+      "monsters": { " ": [ { "monster": "GROUP_MAYBE_MIL", "chance": 20, "population": [ 1, 1 ] } ] }
     }
   },
   {
@@ -169,11 +169,8 @@
       },
       "furniture": { "S": "f_sandbag_half", "s": "f_sandbag_half" },
       "vehicles": { "À": { "vehicle": "military_vehicles", "chance": 75, "rotation": 270 } },
-      "monster": {
-        "_": { "group": "GROUP_MAYBE_MIL", "chance": 5 },
-        "1": { "monster": "mon_turret_searchlight" },
-        "2": { "monster": "mon_feral_soldier_rifle" }
-      }
+      "monster": { "1": { "monster": "mon_turret_searchlight" }, "2": { "monster": "mon_feral_soldier_rifle" } },
+      "monsters": { "_": [ { "monster": "GROUP_MAYBE_MIL", "chance": 5, "population": [ 1, 1 ] } ] }
     }
   },
   {

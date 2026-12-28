@@ -647,8 +647,24 @@ void overmap_spawns::deserialize(const JsonObject& jo) {
 }
 
 void overmap_static_spawns::deserialize(const JsonObject& jo) {
-    overmap_spawns::deserialize(jo);
-    mandatory(jo, false, "chance", chance);
+    mandatory(jo, false, "group", group);
+    const JsonArray range = jo.get_array("population");
+    if (range.size() != 2) { jo.throw_error("Expected [min, max] population", "population"); }
+    population = {range.get_int(0), range.get_int(1)};
+    chance = jo.get_int("chance", 100);
+    if (chance < 0 || chance > 100 || population.min < 0 || population.max < population.min) {
+        jo.throw_error("Expected percent chance and an ordered nonnegative population range");
+    }
+}
+
+auto oter_type_t::resolved_population_context() const -> std::string {
+    if (!population_context.empty()) { return population_context; }
+    if (land_use == oter_land_use::none) { return "uninhabitable"; }
+    return io::enum_to_string(land_use);
+}
+
+auto oter_type_t::counts_as_developed() const -> bool {
+    return population_context.empty() && land_use != oter_land_use::none;
 }
 
 void overmap_special_spawns::deserialize(const JsonObject& jo) {
@@ -882,7 +898,7 @@ void oter_type_t::load(const JsonObject& jo, const std::string& src) {
     assign(jo, "see_cost", see_cost, strict);
     assign(jo, "travel_cost", travel_cost, strict);
     assign(jo, "extras", extras, strict);
-    assign(jo, "mondensity", mondensity, strict);
+    assign(jo, "population_context", population_context, strict);
     assign(jo, "zombie_evolution_head_start_days", zombie_evolution_head_start_days, strict, 0);
     assign(jo, "spawns", static_spawns, strict);
     assign(jo, "color", color, strict);
@@ -1149,8 +1165,13 @@ void overmap_terrains::load(const JsonObject& jo, const std::string& src) {
 }
 
 void overmap_terrains::check_consistency() {
+    const auto& contexts = get_mapgen_settings().population_contexts;
     for (const auto& elem : terrain_types.get_all()) {
         elem.check();
+        if (!contexts.contains(elem.resolved_population_context())) {
+            debugmsg("Invalid population context \"%s\" in overmap terrain \"%s\".",
+                     elem.resolved_population_context(), elem.id.str());
+        }
         if (elem.static_spawns.group && !elem.static_spawns.group.is_valid()) {
             debugmsg("Invalid monster group \"%s\" in spawns of \"%s\".",
                      elem.static_spawns.group.c_str(), elem.id.c_str());

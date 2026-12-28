@@ -98,8 +98,7 @@
         { "chance": 25, "item": "trash_cart", "x": 10, "y": 7 },
         { "chance": 25, "item": "trash_cart", "x": 5, "y": 3 },
         { "chance": 45, "item": "cannedfood", "x": 18, "y": 20 }
-      ],
-      "place_monsters": [ { "chance": 15, "density": 0.02, "monster": "GROUP_ZOMBIE", "x": 12, "y": 9 } ]
+      ]
     }
   },
   {

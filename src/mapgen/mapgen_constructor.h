@@ -156,6 +156,9 @@ public:
         const mongroup_id& group, int chance, const point_omt_ms& p1, const point_omt_ms& p2,
         float density, bool individual = false, bool friendly = false,
         const std::string& name = "NONE", int mission_id = -1) -> void;
+    auto place_population(
+        const mongroup_id& group, int minimum, int maximum, int chance, const point_omt_ms& p1,
+        const point_omt_ms& p2, int mission_id = -1) -> void;
     auto place_gas_pump(const point_omt_ms& p, int charges, const itype_id& fuel_type) -> void;
     auto place_gas_pump(const point_omt_ms& p, int charges) -> void;
     auto place_toilet(const point_omt_ms& p, int charges = 6 * 4) -> void;

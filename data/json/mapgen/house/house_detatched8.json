@@ -55,8 +55,7 @@
         { "chance": 75, "item": "garden_shed", "x": 8, "y": 20 },
         { "chance": 65, "item": "tools_earthworking", "x": 9, "y": 20 },
         { "chance": 55, "item": "book_survival", "x": 12, "y": 6 }
-      ],
-      "place_monsters": [ { "chance": 6, "density": 1, "monster": "GROUP_HOUSE", "x": 12, "y": 10 } ]
+      ]
     }
   },
   {

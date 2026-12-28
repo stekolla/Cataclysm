@@ -61,7 +61,7 @@ protected:
 };
 
 struct overmap_static_spawns: public overmap_spawns {
-    int chance = 0;
+    int chance = 100;
 
     auto operator==(const overmap_static_spawns& rhs) const -> bool {
         return overmap_spawns::operator==(rhs) && chance == rhs.chance;
@@ -136,7 +136,9 @@ public:
     unsigned char see_cost = 0;    // Affects how far the player can see in the overmap
     unsigned char travel_cost = 5; // Affects the pathfinding and travel times
     std::string extras = "none";
-    int mondensity = 0;
+    std::string population_context;
+    auto resolved_population_context() const -> std::string;
+    auto counts_as_developed() const -> bool;
     int zombie_evolution_head_start_days = 0;
     // Spawns are added to the submaps *once* upon mapgen of the submaps
     overmap_static_spawns static_spawns;
@@ -217,7 +219,6 @@ public:
 
     auto get_extras() const -> const std::string& { return type->extras; }
 
-    auto get_mondensity() const -> int { return type->mondensity; }
 
     auto get_zombie_evolution_head_start_days() const -> int {
         return type->zombie_evolution_head_start_days;

@@ -6,9 +6,10 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_MICROLAB", "population": [ 20, 40 ], "chance": 50 },
+    "spawns": { "group": "GROUP_MICROLAB", "population": [ 9, 17 ], "chance": 50 },
     "see_cost": 5,
-    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -18,7 +19,8 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 5,
-    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -42,9 +44,10 @@
     "land_use": "transportation",
     "sym": "S",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 12, 25 ], "chance": 80 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 4, 9 ], "chance": 80 },
     "see_cost": 5,
-    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -67,10 +70,20 @@
       "microlab_generic_hallway",
       "microlab_generic_stairs_down",
       "microlab_generic_isolated_stairs_odd",
-      "microlab_generic_isolated_stairs_even",
       "microlab_generic_isolated_stairs_up",
       "microlab_generic_isolated_elevator_pit"
     ],
+    "name": "science lab",
+    "land_use": "institutional",
+    "sym": "L",
+    "color": "cyan",
+    "see_cost": 5,
+    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "microlab_generic_isolated_stairs_even" ],
     "name": "science lab",
     "land_use": "institutional",
     "sym": "L",
@@ -91,12 +104,14 @@
   {
     "type": "overmap_terrain",
     "id": "microlab_generic_surface_roof",
-    "copy-from": "microlab_generic_surface"
+    "copy-from": "microlab_generic_surface",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "microlab_under_connector",
-    "copy-from": "empty_rock"
+    "copy-from": "empty_rock",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -105,8 +120,9 @@
     "land_use": "institutional",
     "color": "pink",
     "sym": "L",
-    "spawns": { "group": "GROUP_SUSPENDED_SHADE", "population": [ 20, 40 ], "chance": 50 },
-    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "spawns": { "group": "GROUP_SUSPENDED_SHADE", "population": [ 10, 20 ], "chance": 50 },
+    "flags": [ "NO_ROTATE", "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -115,7 +131,8 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -124,8 +141,9 @@
     "land_use": "institutional",
     "color": "light_red",
     "sym": "L",
-    "spawns": { "group": "GROUP_SUSPENDED_SHADE", "population": [ 20, 40 ], "chance": 50 },
-    "see_cost": 5
+    "spawns": { "group": "GROUP_SUSPENDED_SHADE", "population": [ 10, 20 ], "chance": 50 },
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -134,7 +152,8 @@
     "land_use": "institutional",
     "color": "light_red",
     "sym": "L",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -142,14 +161,24 @@
       "microlab_portal_elevator_nether_glass",
       "microlab_nether_glass_entrance",
       "microlab_nether_glass_hallway",
-      "microlab_nether_glass_end",
-      "microlab_nether_glass_roof"
+      "microlab_nether_glass_end"
     ],
     "name": "lost level",
     "land_use": "institutional",
     "color": "black",
     "sym": " ",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "microlab_nether_glass_roof" ],
+    "name": "lost level",
+    "land_use": "institutional",
+    "color": "black",
+    "sym": " ",
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -170,6 +199,7 @@
     "sym": "L",
     "color": "red",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   }
 ]

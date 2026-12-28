@@ -6,7 +6,8 @@
     "copy-from": "generic_transportation",
     "color": "dark_gray",
     "see_cost": 2,
-    "looks_like": "road"
+    "looks_like": "road",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -18,7 +19,8 @@
     "see_cost": 2,
     "extras": "road",
     "mapgen": [ { "method": "builtin", "name": "highway" } ],
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -30,7 +32,8 @@
     "see_cost": 2,
     "extras": "road",
     "mapgen": [ { "method": "builtin", "name": "highway" } ],
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -46,7 +49,8 @@
     "mapgen_end": [ { "method": "builtin", "name": "road_end" } ],
     "mapgen_tee": [ { "method": "builtin", "name": "road_tee" } ],
     "mapgen_four_way": [ { "method": "builtin", "name": "road_four_way" } ],
-    "flags": [ "LINEAR", "IGNORE_ROTATION_FOR_ADJACENCY" ]
+    "flags": [ "LINEAR", "IGNORE_ROTATION_FOR_ADJACENCY" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -58,7 +62,8 @@
     "see_cost": 2,
     "extras": "road",
     "mapgen": [ { "method": "builtin", "name": "road_four_way" } ],
-    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ]
+    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -68,7 +73,8 @@
     "name": "road",
     "sym": "┼",
     "color": "light_gray",
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -78,7 +84,8 @@
     "sym": "│",
     "color": "white",
     "see_cost": 2,
-    "flags": [ "IS_BRIDGE" ]
+    "flags": [ "IS_BRIDGE" ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -124,7 +131,6 @@
     "land_use": "transportation",
     "sym": "^",
     "color": "light_blue",
-    "mondensity": 2,
     "access_openings": [
       { "side": "north", "range": [ 7, 10 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 13, 16 ], "mode": "pedestrian" }
@@ -137,7 +143,7 @@
     "land_use": "transportation",
     "sym": "^",
     "color": "light_blue",
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -146,7 +152,6 @@
     "land_use": "transportation",
     "sym": "^",
     "color": "light_blue",
-    "mondensity": 2,
     "access_openings": [
       { "side": "north", "range": [ 6, 9 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 14, 17 ], "mode": "pedestrian" }
@@ -159,7 +164,7 @@
     "land_use": "transportation",
     "sym": "^",
     "color": "light_blue",
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -168,7 +173,6 @@
     "land_use": "commercial",
     "sym": "^",
     "color": "magenta",
-    "mondensity": 2,
     "access_openings": [ { "side": "north", "range": [ 3, 20 ], "mode": "shared" } ]
   },
   {
@@ -178,7 +182,7 @@
     "land_use": "commercial",
     "sym": "^",
     "color": "magenta",
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -187,7 +191,8 @@
     "land_use": "transportation",
     "name": "dirt road",
     "sym": "#",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -201,7 +206,8 @@
     "mapgen_end": [ { "method": "builtin", "name": "railroad_end" } ],
     "mapgen_tee": [ { "method": "builtin", "name": "railroad_tee" } ],
     "mapgen_four_way": [ { "method": "builtin", "name": "railroad_four_way" } ],
-    "flags": [ "LINEAR" ]
+    "flags": [ "LINEAR" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -212,7 +218,8 @@
     "color": "light_cyan",
     "see_cost": 2,
     "mapgen": [ { "method": "builtin", "name": "railroad_bridge" } ],
-    "flags": [ "RIVER" ]
+    "flags": [ "RIVER" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -222,7 +229,8 @@
     "sym": "┼",
     "color": "red",
     "see_cost": 2,
-    "extras": "road"
+    "extras": "road",
+    "population_context": "road"
   },
   {
     "abstract": "generic_railroad_station",
@@ -237,7 +245,8 @@
     "abstract": "generic_railroad_station_under",
     "type": "overmap_terrain",
     "copy-from": "generic_railroad_station",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "subway"
   },
   {
     "abstract": "generic_railroad_station_parking_lot",
@@ -245,7 +254,8 @@
     "name": "railroad station parking lot",
     "copy-from": "generic_railroad_station",
     "sym": "O",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -293,7 +303,8 @@
       "railroad_station_under_1_2",
       "railroad_station_under_1_3"
     ],
-    "copy-from": "generic_railroad_station_under"
+    "copy-from": "generic_railroad_station_under",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -306,7 +317,8 @@
     "mapgen_end": [ { "method": "builtin", "name": "forest_trail_straight" } ],
     "mapgen_tee": [ { "method": "builtin", "name": "forest_trail_tee" } ],
     "mapgen_four_way": [ { "method": "builtin", "name": "forest_trail_four_way" } ],
-    "flags": [ "LINEAR", "WOODED", "SOUND_ABSORPTION_FOREST" ]
+    "flags": [ "LINEAR", "WOODED", "SOUND_ABSORPTION_FOREST" ],
+    "population_context": "forest"
   },
   {
     "type": "overmap_terrain",
@@ -324,7 +336,8 @@
     "type": "overmap_terrain",
     "id": [ "trailhead_shack_z1", "trailhead_outhouse_z1" ],
     "copy-from": "trailhead",
-    "name": "trailhead roof"
+    "name": "trailhead roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -335,7 +348,8 @@
     "sym": "#",
     "color": "light_blue",
     "extend": { "flags": [ "GENERIC_LOOT" ] },
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -346,14 +360,16 @@
     "sym": "#",
     "color": "light_blue",
     "extend": { "flags": [ "GENERIC_LOOT" ] },
-    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
     "id": [ "rv_park_roof_1", "rv_park_roof_2" ],
     "copy-from": "rv_park_1",
     "name": "RV park roof",
-    "delete": { "flags": [ "GENERIC_LOOT" ] }
+    "delete": { "flags": [ "GENERIC_LOOT" ] },
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -364,7 +380,6 @@
     "color": "yellow",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "flags": [ "KNOWN_DOWN", "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -382,8 +397,8 @@
     "color": "yellow",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
-    "flags": [ "KNOWN_DOWN", "SIDEWALK" ]
+    "flags": [ "KNOWN_DOWN", "SIDEWALK" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -393,9 +408,9 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
     "extras": "subway",
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN" ],
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -406,8 +421,8 @@
     "color": "yellow",
     "see_cost": 5,
     "extras": "subway",
-    "spawns": { "group": "GROUP_SUBWAY", "population": [ 1, 6 ], "chance": 30 },
-    "flags": [ "KNOWN_UP" ]
+    "flags": [ "KNOWN_UP" ],
+    "population_context": "subway"
   },
   {
     "type": "overmap_terrain",
@@ -422,8 +437,8 @@
     "mapgen_end": [ { "method": "builtin", "name": "subway_end" } ],
     "mapgen_tee": [ { "method": "builtin", "name": "subway_tee" } ],
     "mapgen_four_way": [ { "method": "builtin", "name": "subway_four_way" } ],
-    "spawns": { "group": "GROUP_SUBWAY", "population": [ 1, 6 ], "chance": 30 },
-    "flags": [ "LINEAR" ]
+    "flags": [ "LINEAR" ],
+    "population_context": "subway"
   },
   {
     "type": "overmap_terrain",
@@ -452,7 +467,8 @@
     "land_use": "commercial",
     "name": "rest area roof",
     "sym": "#",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -465,7 +481,8 @@
     "access_openings": [
       { "side": "north", "range": [ 4, 11 ], "mode": "shared" },
       { "side": "west", "range": [ 11, 23 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -478,7 +495,8 @@
     "access_openings": [
       { "side": "north", "range": [ 12, 19 ], "mode": "shared" },
       { "side": "east", "range": [ 11, 23 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -509,7 +527,8 @@
     "sym": "X",
     "color": "i_light_gray",
     "see_cost": 5,
-    "extras": "road"
+    "extras": "road",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -519,7 +538,8 @@
     "sym": "─",
     "color": "light_gray",
     "see_cost": 5,
-    "extras": "road"
+    "extras": "road",
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -530,7 +550,8 @@
     "color": "light_gray",
     "see_cost": 5,
     "extras": "road",
-    "flags": [ "SOURCE_FUEL" ]
+    "flags": [ "SOURCE_FUEL" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -552,7 +573,8 @@
     "sym": ".",
     "color": "dark_gray",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -563,7 +585,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -578,7 +601,8 @@
       { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
       { "side": "north", "range": [ 20, 23 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -599,7 +623,8 @@
     "sym": "O",
     "color": "white",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -620,7 +645,8 @@
     "sym": "<",
     "color": "i_light_cyan",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -654,7 +680,8 @@
     "sym": "B",
     "color": "i_light_cyan",
     "see_cost": 2,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -664,17 +691,26 @@
       "parking_garage_1_0",
       "parking_garage_1_1",
       "parking_garage_2_0",
-      "parking_garage_2_1",
-      "parking_garage_roof_0",
-      "parking_garage_roof_1",
-      "parking_garage_roof_top"
+      "parking_garage_2_1"
     ],
     "name": "parking garage",
     "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "parking"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "parking_garage_roof_0", "parking_garage_roof_1", "parking_garage_roof_top" ],
+    "name": "parking garage",
+    "land_use": "transportation",
+    "sym": "O",
+    "color": "dark_gray",
+    "see_cost": 5,
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -685,7 +721,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -696,7 +733,8 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "access_openings": [ { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",

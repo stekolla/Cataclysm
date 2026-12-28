@@ -129,7 +129,18 @@
       "nuclear_plant_15_4_-1",
       "nuclear_plant_15_5_-1",
       "nuclear_plant_15_6_-1",
-      "nuclear_plant_15_7_-1",
+      "nuclear_plant_15_7_-1"
+    ],
+    "name": "nuclear plant",
+    "land_use": "industrial",
+    "sym": "N",
+    "color": "red",
+    "see_cost": 5,
+    "population_context": "basement"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "nuclear_plant_1_0_0",
       "nuclear_plant_1_1_0",
       "nuclear_plant_1_2_0",

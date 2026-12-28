@@ -7,7 +7,6 @@
     "sym": "O",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -19,7 +18,6 @@
     "sym": "w",
     "color": "pink",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -31,7 +29,7 @@
     "sym": "O",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "id": "municipal_reactor_b",
@@ -41,7 +39,7 @@
     "sym": "O",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "id": "municipal_reactor_b2",
@@ -51,7 +49,7 @@
     "sym": "O",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "id": "municipal_reactor_b3",
@@ -61,14 +59,14 @@
     "sym": "O",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "afs_augmentation_clinic_n1",
     "name": "augmentation clinic",
     "land_use": "institutional",
-    "spawns": { "group": "AFS_GROUP_AUG_CLINIC", "population": [ 4, 10 ], "chance": 80 },
+    "spawns": { "group": "AFS_GROUP_AUG_CLINIC", "population": [ 2, 5 ], "chance": 80 },
     "sym": "A",
     "color": "yellow",
     "see_cost": 3,
@@ -80,7 +78,7 @@
     "id": [ "afs_augmentation_clinic_n2", "afs_augmentation_clinic_n3", "afs_augmentation_clinic_n4" ],
     "name": "augmentation clinic",
     "land_use": "institutional",
-    "spawns": { "group": "AFS_GROUP_AUG_CLINIC", "population": [ 4, 10 ], "chance": 80 },
+    "spawns": { "group": "AFS_GROUP_AUG_CLINIC", "population": [ 2, 5 ], "chance": 80 },
     "sym": "A",
     "color": "yellow",
     "see_cost": 3,

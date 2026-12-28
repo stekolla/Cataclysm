@@ -182,10 +182,6 @@
         "fffffffffffffffffff....."
       ],
       "palettes": [ "homeless_palette" ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 4, 23 ], "density": 0.1 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 24, 47 ], "density": 0.1 }
-      ],
       "place_loot": [
         { "item": "tin_plate", "repeat": [ 7, 15 ], "x": [ 15, 17 ], "y": 32 },
         { "item": "glass_bowl", "repeat": [ 7, 15 ], "x": [ 12, 14 ], "y": 32 },
@@ -251,10 +247,6 @@
         "************************"
       ],
       "palettes": [ "homeless_palette" ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 4, 23 ], "density": 0.1 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 24, 41 ], "density": 0.1 }
-      ],
       "place_loot": [ { "item": "television", "x": [ 3, 4 ], "y": 10 } ]
     }
   },
@@ -316,10 +308,6 @@
         "************************"
       ],
       "palettes": [ "homeless_palette" ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 4, 23 ], "density": 0.1 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 0, 23 ], "y": [ 24, 41 ], "density": 0.1 }
-      ],
       "place_loot": [
         { "item": "bleach", "repeat": [ 1, 3 ], "x": [ 19, 21 ], "y": 29 },
         { "item": "basket_laundry", "repeat": [ 1, 2 ], "x": [ 19, 21 ], "y": 26 },

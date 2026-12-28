@@ -6,7 +6,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
   },
@@ -17,7 +17,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "looks_like": "lab",
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
@@ -30,7 +30,7 @@
     "sym": "L",
     "color": "blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "KNOWN_DOWN", "NO_ROTATE", "RISK_HIGH" ]
   },
   {
@@ -40,7 +40,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
   },
@@ -62,7 +62,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "looks_like": "lab",
     "flags": [ "NO_ROTATE" ]
@@ -74,9 +74,10 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
-    "flags": [ "NO_ROTATE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -86,8 +87,9 @@
     "sym": "L",
     "color": "blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
-    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ]
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
+    "flags": [ "KNOWN_DOWN", "NO_ROTATE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -97,7 +99,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "cyan",
-    "spawns": { "group": "GROUP_LAB", "population": [ 4, 12 ], "chance": 90 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 4 ], "chance": 90 },
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ]
   },
@@ -108,7 +110,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "looks_like": "lab",
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
@@ -120,7 +122,7 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "looks_like": "lab",
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
@@ -134,7 +136,7 @@
     "color": "blue",
     "see_cost": 5,
     "looks_like": "lab_stairs",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "KNOWN_DOWN", "NO_ROTATE" ]
   },
   {
@@ -145,7 +147,7 @@
     "sym": "L",
     "color": "light_blue",
     "looks_like": "lab_core",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ]
   },
@@ -158,7 +160,7 @@
     "sym": "L",
     "color": "cyan",
     "looks_like": "lab_finale",
-    "spawns": { "group": "GROUP_LAB", "population": [ 4, 12 ], "chance": 90 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 4 ], "chance": 90 },
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ]
   },
@@ -170,7 +172,7 @@
     "sym": "L",
     "color": "light_blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
   },
   {
@@ -181,7 +183,7 @@
     "sym": "L",
     "color": "light_blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
   },
   {
@@ -192,7 +194,7 @@
     "sym": "L",
     "color": "blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "NO_ROTATE" ]
   },
   {
@@ -215,7 +217,7 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "subway",
-    "spawns": { "group": "GROUP_LAB", "population": [ 1, 10 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB", "population": [ 1, 3 ], "chance": 50 },
     "flags": [ "NO_ROTATE", "RISK_HIGH" ]
   },
   {
@@ -223,7 +225,8 @@
     "id": "central_lab_train_depot",
     "name": "central train depot",
     "copy-from": "lab_train_depot",
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -235,7 +238,8 @@
     "looks_like": "forest",
     "see_cost": 3,
     "flags": [ "NO_ROTATE", "RISK_HIGH" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -245,7 +249,8 @@
     "sym": "0",
     "color": "light_gray",
     "see_cost": 5,
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -255,7 +260,8 @@
     "sym": "L",
     "color": "blue",
     "looks_like": "central_lab",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -266,7 +272,7 @@
     "color": "cyan",
     "see_cost": 5,
     "flags": [ "RISK_HIGH" ],
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 }
   },
   {
     "type": "overmap_terrain",
@@ -277,7 +283,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ],
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -288,7 +295,8 @@
     "sym": "┐",
     "looks_like": "mil_base_minefield_end",
     "see_cost": 5,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -298,7 +306,8 @@
     "color": "dark_gray",
     "sym": "┐",
     "looks_like": "mil_base_minefield_end",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -323,7 +332,8 @@
     "color": "dark_gray",
     "sym": "u",
     "looks_like": "pwr_sub_s",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -342,7 +352,8 @@
     "color": "i_dark_gray",
     "sym": "s",
     "looks_like": "bunker",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -361,7 +372,8 @@
     "sym": "+",
     "see_cost": 5,
     "looks_like": "s_lightindustry_00",
-    "access_openings": [ { "side": "west", "range": [ 5, 18 ], "mode": "vehicular" } ]
+    "access_openings": [ { "side": "west", "range": [ 5, 18 ], "mode": "vehicular" } ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -371,7 +383,8 @@
     "color": "light_blue",
     "sym": "+",
     "see_cost": 5,
-    "looks_like": "s_lightindustry_00"
+    "looks_like": "s_lightindustry_00",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -381,7 +394,8 @@
     "color": "light_red",
     "sym": "<",
     "see_cost": 5,
-    "looks_like": "office_doctor"
+    "looks_like": "office_doctor",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -396,7 +410,8 @@
       { "side": "south", "range": [ 2, 10 ], "mode": "vehicular" },
       { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" },
       { "side": "south", "range": [ 13, 21 ], "mode": "vehicular" }
-    ]
+    ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -406,7 +421,8 @@
     "color": "light_blue",
     "sym": "+",
     "see_cost": 5,
-    "looks_like": "mil_base_road_entrance"
+    "looks_like": "mil_base_road_entrance",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -416,7 +432,8 @@
     "color": "light_blue",
     "sym": "w",
     "see_cost": 5,
-    "looks_like": "warehouse"
+    "looks_like": "warehouse",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -426,7 +443,8 @@
     "color": "dark_gray",
     "sym": "O",
     "see_cost": 1,
-    "looks_like": "s_lot"
+    "looks_like": "s_lot",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -436,7 +454,8 @@
     "color": "green",
     "sym": "O",
     "see_cost": 2,
-    "looks_like": "park"
+    "looks_like": "park",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -446,7 +465,8 @@
     "color": "i_light_blue",
     "sym": "c",
     "see_cost": 5,
-    "looks_like": "mall_a_29"
+    "looks_like": "mall_a_29",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -456,7 +476,8 @@
     "color": "i_blue",
     "sym": "+",
     "see_cost": 5,
-    "looks_like": "generic_city_building"
+    "looks_like": "generic_city_building",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -466,7 +487,8 @@
     "color": "i_light_gray",
     "sym": "o",
     "see_cost": 5,
-    "looks_like": "small_office"
+    "looks_like": "small_office",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -484,7 +506,8 @@
     "color": "cyan",
     "looks_like": "central_lab",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -553,7 +576,8 @@
     "sym": "L",
     "color": "red",
     "looks_like": "central_lab_endgame",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -564,7 +588,8 @@
     "sym": "L",
     "color": "red",
     "see_cost": 5,
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -573,9 +598,9 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "white",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 1, 5 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 1, 2 ], "chance": 50 },
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -591,11 +616,11 @@
     "land_use": "transportation",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 5, 20 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 2, 8 ], "chance": 50 },
     "extras": "research_facility_lot",
     "see_cost": 5,
-    "mondensity": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -604,10 +629,10 @@
     "land_use": "transportation",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 5, 20 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 2, 8 ], "chance": 50 },
     "extras": "research_facility_lot",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -616,11 +641,11 @@
     "land_use": "transportation",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 5, 20 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 2, 8 ], "chance": 50 },
     "extras": "research_facility_lot",
     "see_cost": 5,
-    "mondensity": 2,
-    "access_openings": [ { "side": "north", "range": [ 10, 17 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 10, 17 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -639,10 +664,9 @@
     "land_use": "institutional",
     "sym": "l",
     "color": "light_gray",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 10, 25 ], "chance": 60 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 4, 10 ], "chance": 60 },
     "extras": "research_facility_interior",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -652,10 +676,9 @@
     "land_use": "institutional",
     "sym": "l",
     "color": "light_gray",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 10, 25 ], "chance": 60 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 4, 10 ], "chance": 60 },
     "extras": "research_facility_interior",
-    "see_cost": 5,
-    "mondensity": 2
+    "see_cost": 5
   },
   {
     "type": "overmap_terrain",
@@ -664,10 +687,9 @@
     "land_use": "institutional",
     "sym": "L",
     "color": "white",
-    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 8, 25 ], "chance": 50 },
+    "spawns": { "group": "GROUP_LAB_SURFACE", "population": [ 3, 10 ], "chance": 50 },
     "extras": "research_facility_interior",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ]
   },
   {
@@ -721,7 +743,8 @@
     "name": "open air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -808,7 +831,8 @@
     "land_use": "institutional",
     "sym": "l",
     "color": "dark_gray",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -818,7 +842,8 @@
     "sym": "C",
     "color": "i_green",
     "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
-    "access_openings": [ { "side": "west", "range": [ 9, 9 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "west", "range": [ 9, 9 ], "mode": "pedestrian" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -827,7 +852,8 @@
     "land_use": "institutional",
     "sym": "C",
     "color": "i_green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -846,10 +872,9 @@
     "//": "parking lot attached to modular mutagen lab.",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 5, 20 ], "chance": 30 },
     "see_cost": 5,
-    "mondensity": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -859,10 +884,9 @@
     "//": "parking lot attached to modular mutagen lab.",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 5, 20 ], "chance": 30 },
     "see_cost": 5,
-    "mondensity": 2,
-    "access_openings": [ { "side": "north", "range": [ 10, 17 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 10, 17 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -872,9 +896,8 @@
     "//": "parking lot attached to modular mutagen lab.",
     "sym": "_",
     "color": "dark_gray",
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 5, 20 ], "chance": 30 },
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -893,7 +916,8 @@
     "sym": "L",
     "color": "light_blue",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -903,7 +927,8 @@
     "sym": "X",
     "color": "white",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -921,8 +946,9 @@
     "//": "6 underground levels for a modular security tower.",
     "color": "yellow",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 1, 4 ], "chance": 30 },
-    "flags": [ "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 1, 2 ], "chance": 30 },
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -946,8 +972,9 @@
     "sym": "C",
     "color": "white",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 3, 15 ], "chance": 70 },
-    "flags": [ "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 1, 7 ], "chance": 70 },
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -958,8 +985,9 @@
     "looks_like": "microlab_sub_station",
     "color": "light_blue",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 3, 15 ], "chance": 70 },
-    "flags": [ "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 1, 7 ], "chance": 70 },
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -984,7 +1012,8 @@
     "sym": "R",
     "color": "green",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1003,7 +1032,7 @@
     "//": "Front/Fake company entrance for a lab. Includes main and auxiliary entrances including the start of the security tower.",
     "color": "light_gray",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 5, 15 ], "chance": 30 },
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 2, 7 ], "chance": 30 },
     "flags": [ "RISK_HIGH" ],
     "access_openings": [  ]
   },
@@ -1023,7 +1052,7 @@
     "//": "Front/Fake company entrance for a lab. Includes main and auxiliary entrances including the start of the security tower.",
     "color": "light_gray",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 5, 15 ], "chance": 30 },
+    "spawns": { "group": "GROUP_VANILLA", "population": [ 2, 7 ], "chance": 30 },
     "flags": [ "RISK_HIGH" ]
   },
   {
@@ -1034,7 +1063,8 @@
     "sym": "F",
     "color": "light_gray",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1044,8 +1074,9 @@
     "sym": "M",
     "color": "red",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_HOSPITAL", "population": [ 7, 15 ], "chance": 100 },
-    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "spawns": { "group": "GROUP_HOSPITAL", "population": [ 2, 5 ], "chance": 100 },
+    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1055,7 +1086,8 @@
     "sym": "M",
     "color": "red",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ]
+    "flags": [ "RISK_HIGH", "SOURCE_CHEMISTRY", "SOURCE_MEDICINE" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1065,7 +1097,8 @@
     "sym": "M",
     "color": "cyan",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_LAB_FEMA", "population": [ 5, 10 ], "chance": 100 },
-    "flags": [ "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_LAB_FEMA", "population": [ 2, 4 ], "chance": 100 },
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "specialized"
   }
 ]

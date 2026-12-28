@@ -49,7 +49,8 @@
     "name": "retirement home roof",
     "land_use": "residential",
     "sym": "v",
-    "color": "light_green"
+    "color": "light_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -73,7 +74,8 @@
     "see_cost": 5,
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -96,7 +98,8 @@
     "name": "basement",
     "land_use": "residential",
     "sym": "O",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -124,7 +127,8 @@
     "name": "retirement home roof",
     "land_use": "residential",
     "sym": ">",
-    "color": "light_green"
+    "color": "light_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -141,7 +145,8 @@
     "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
-    "sym": "│"
+    "sym": "│",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -194,7 +199,8 @@
     "name": "retirement home roof",
     "land_use": "residential",
     "sym": "<",
-    "color": "light_green"
+    "color": "light_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -204,7 +210,8 @@
     "land_use": "transportation",
     "sym": "O",
     "color": "dark_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -220,7 +227,8 @@
     "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
-    "sym": "─"
+    "sym": "─",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -230,7 +238,8 @@
     "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
-    "sym": "┬"
+    "sym": "┬",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -240,7 +249,8 @@
     "land_use": "transportation",
     "color": "dark_gray",
     "looks_like": "road",
-    "sym": "┴"
+    "sym": "┴",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -287,7 +297,8 @@
     "name": "administration building basement",
     "land_use": "institutional",
     "sym": "A",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -296,7 +307,8 @@
     "name": "community building roof",
     "land_use": "institutional",
     "sym": "C",
-    "color": "pink"
+    "color": "pink",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -305,7 +317,8 @@
     "name": "administration building roof",
     "land_use": "institutional",
     "sym": "A",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -324,7 +337,8 @@
     "name": "retirement community park",
     "land_use": "recreational",
     "sym": "┼",
-    "color": "green"
+    "color": "green",
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -332,7 +346,8 @@
     "see_cost": 5,
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -351,7 +366,8 @@
     "name": "retirement community park underground",
     "land_use": "recreational",
     "sym": "┼",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -360,7 +376,8 @@
     "name": "sewer",
     "land_use": "industrial",
     "sym": "┐",
-    "color": "green"
+    "color": "green",
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",

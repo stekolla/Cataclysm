@@ -33,8 +33,7 @@
       ],
       "palettes": [ "standard_domestic_palette", "standard_domestic_lino_bathroom", "standard_domestic_landscaping_palette" ],
       "terrain": { "#": "t_wall_wood", "0": "t_region_shrub_decorative" },
-      "furniture": { "?": "f_bulletin" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 2, 21 ], "y": [ 2, 21 ], "repeat": [ 1, 2 ] } ]
+      "furniture": { "?": "f_bulletin" }
     }
   },
   {
@@ -328,8 +327,7 @@
         { "vehicle": "parking_garage", "x": 13, "y": 11, "chance": 20, "rotation": 90 },
         { "vehicle": "parking_garage", "x": 18, "y": 11, "chance": 20, "rotation": 90 }
       ],
-      "liquids": { "g": { "liquid": "water_clean", "amount": [ 0, 100 ] } },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 24, 34 ], "y": [ 0, 15 ], "repeat": [ 2, 5 ] } ]
+      "liquids": { "g": { "liquid": "water_clean", "amount": [ 0, 100 ] } }
     }
   },
   {

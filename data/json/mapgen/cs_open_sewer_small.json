@@ -55,7 +55,7 @@
         { "vehicle": "os_work_vehicles", "chance": 30, "x": 13, "y": 17 },
         { "vehicle": "os_work_vehicles", "chance": 30, "x": 6, "y": 7 }
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_SEWER", "x": 13, "y": 12 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_SEWER", "x": 13, "y": 12, "chance": 100, "population": [ 1, 3 ] } ],
       "place_signs": [ { "signage": "Caution: Work in Progress", "x": 11, "y": 1 } ]
     }
   }

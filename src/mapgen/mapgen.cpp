@@ -119,10 +119,8 @@ static const mongroup_id GROUP_BREATHER_HUB("GROUP_BREATHER_HUB");
 static const mongroup_id GROUP_DOG_THING("GROUP_DOG_THING");
 static const mongroup_id GROUP_FUNGI_FUNGALOID("GROUP_FUNGI_FUNGALOID");
 static const mongroup_id GROUP_HAZMATBOT("GROUP_HAZMATBOT");
-static const mongroup_id GROUP_PLAIN("GROUP_PLAIN");
 static const mongroup_id GROUP_SEWER("GROUP_SEWER");
 static const mongroup_id GROUP_TURRET("GROUP_TURRET");
-static const mongroup_id GROUP_ZOMBIE("GROUP_ZOMBIE");
 static const mongroup_id GROUP_ZOMBIE_COP("GROUP_ZOMBIE_COP");
 
 static const trait_id trait_NPC_STATIC_NPC("NPC_STATIC_NPC");
@@ -130,6 +128,64 @@ static const trait_id trait_NPC_STATIC_NPC("NPC_STATIC_NPC");
 #define dbg(x) DebugLogFL((x), DC::MapGen)
 
 static constexpr int MON_RADIUS = 3;
+
+namespace {
+void populate_omt(mapgendata& dat, const oter_id& terrain, const std::string& mapgen_id) {
+    const auto& settings = get_mapgen_settings();
+    const auto context_id = terrain->get_type_id()->resolved_population_context();
+    const auto found_context = settings.population_contexts.find(context_id);
+    const auto place = [&](const overmap_static_spawns& population, std::string_view operation) {
+        const mapgen_trace::source_scope trace({.operation = operation, .id = mapgen_id});
+        dat.m.place_population(
+            population.group, population.population.min, population.population.max,
+            population.chance, point_omt_ms::zero(), {SEEX * 2 - 1, SEEY * 2 - 1});
+    };
+    if (found_context == settings.population_contexts.end()) {
+        debugmsg("Unknown OMT population context '%s' for '%s'", context_id, terrain.id().str());
+    } else {
+        const auto& context = found_context->second;
+        auto background = context.background;
+        auto& omap = dat.get_overmapbuffer();
+        const auto* neighborhood =
+            context.use_neighborhood_group ? omap.neighborhood_at(dat.pos) : nullptr;
+        int developed = 0;
+        if (dat.zlevel() == 0 && context.proximity && background.group) {
+            // Streets may sit between the lots recorded in the neighborhood metadata.
+            const bool seek_neighborhood =
+                !neighborhood && context.use_neighborhood_group && !context.use_neighborhood_count;
+            int closest = MON_RADIUS * MON_RADIUS * 2 + 1;
+            for (int x = -MON_RADIUS; x <= MON_RADIUS; ++x) {
+                for (int y = -MON_RADIUS; y <= MON_RADIUS; ++y) {
+                    if (x == 0 && y == 0) { continue; }
+                    const auto neighbor = dat.pos + point_rel_omt(x, y);
+                    if (omap.ter(neighbor)->get_type_id()->counts_as_developed()) { ++developed; }
+                    const int distance = x * x + y * y;
+                    if (seek_neighborhood && distance < closest) {
+                        if (const auto* nearby = omap.neighborhood_at(neighbor)) {
+                            neighborhood = nearby;
+                            closest = distance;
+                        }
+                    }
+                }
+            }
+        }
+        if (neighborhood) {
+            const auto profile = settings.neighborhood_populations.find(neighborhood->profile);
+            if (profile != settings.neighborhood_populations.end()) {
+                if (context.use_neighborhood_count) {
+                    background = profile->second;
+                } else {
+                    background.group = profile->second.group;
+                }
+            }
+        }
+        background.population.max += (developed + 5) / 10;
+        place(background, "background_population");
+        place(context.wildlife, "wildlife_population");
+    }
+    place(terrain->get_static_spawns(), "terrain_population");
+}
+} // namespace
 
 auto mapgen_constructor::generate(
     const tripoint_abs_omt& omt_pos, const time_point& when, const mapgen_generate_options& options)
@@ -173,20 +229,7 @@ auto mapgen_constructor::generate(
 
     if (!ensure_omt_submaps(when)) { return {}; }
 
-    // This attempts to scale density of zombies inversely with distance from the nearest city.
-    // In other words, make city centers dense and perimeters sparse.
-    auto density = 0.0f;
-    {
-        ZoneScopedN("generate_density");
-        for (int i = -MON_RADIUS; i <= MON_RADIUS; i++) {
-            for (int j = -MON_RADIUS; j <= MON_RADIUS; j++) {
-                density += omap.ter(omt_pos + point_rel_omt(i, j))->get_mondensity();
-            }
-        }
-        density = density / 100;
-    }
-
-    mapgendata dat(omt_pos, *this, density, when, nullptr, omap);
+    mapgendata dat(omt_pos, *this, when, nullptr, omap);
     {
         ZoneScopedN("generate_draw_map");
         const auto draw_result = draw_map(dat, draw_options);
@@ -211,46 +254,7 @@ auto mapgen_constructor::generate(
         }
     }
 
-    const auto& spawns = terrain_type->get_static_spawns();
-
-    float spawn_density = 1.0f;
-    if (MonsterGroupManager::is_animal(spawns.group)) {
-        spawn_density = get_option<float>("SPAWN_ANIMAL_DENSITY");
-    } else {
-        spawn_density = get_option<float>("SPAWN_DENSITY");
-    }
-
-    // Apply a multiplier to the number of monsters for really high densities.
-    float odds_after_density = spawns.chance * spawn_density;
-    const float max_odds = 100 - (100 - spawns.chance) / 2.0;
-    float density_multiplier = 1.0f;
-    if (odds_after_density > max_odds) {
-        density_multiplier = 1.0f * odds_after_density / max_odds;
-        odds_after_density = max_odds;
-    }
-    const int spawn_count = roll_remainder(density_multiplier);
-
-    {
-        ZoneScopedN("generate_static_spawns");
-        if (spawns.group && x_in_y(odds_after_density, 100)) {
-            const mapgen_trace::source_scope trace(
-                {.operation = "static_spawn", .id = function_key, .group = spawns.group.str()});
-            int pop = spawn_count * rng(spawns.population.min, spawns.population.max);
-            for (; pop > 0; pop--) {
-                std::vector<MonsterGroupResult> spawn_details_vec =
-                    MonsterGroupManager::GetResultFromGroup(spawns.group, &pop);
-                for (MonsterGroupResult& spawn_details : spawn_details_vec) {
-                    if (!spawn_details.name) { continue; }
-                    if (const std::optional<point_omt_ms> pt =
-                            random_point(*this, [this](const point_omt_ms& n) {
-                                return passable(n);
-                            })) {
-                        add_spawn(spawn_details.name, spawn_details.pack_size, *pt);
-                    }
-                }
-            }
-        }
-    }
+    populate_omt(dat, terrain_type, function_key);
 
     if (!commit_generated_submaps()) { return {}; }
 
@@ -2118,29 +2122,34 @@ private:
 /**
  * Place spawn points for a monster group (actual monster spawning is done later).
  * "monster": id of the monster group.
- * "chance": see @ref map::place_spawns
- * "density": see @ref map::place_spawns
+ * "chance": percent occurrence
+ * "population": inclusive range of individuals before global density scaling
  * "target": if true, monsters are tagged with the mission id for MGOAL_KILL_MONSTERS
  */
 class jmapgen_monster_group: public jmapgen_piece {
 public:
     mapgen_value<mongroup_id> id;
-    float density;
-    jmapgen_int chance;
+    jmapgen_int population;
+    int chance;
     bool target;
     jmapgen_monster_group(const JsonObject& jsi)
         : id(jsi.get_member("monster")),
-          density(jsi.get_float("density", -1.0f)),
-          chance(jsi, "chance", 1, 1),
-          target(jsi.get_bool("target", false)) {}
+          population(jsi, "population"),
+          chance(jsi.get_int("chance", 100)),
+          target(jsi.get_bool("target", false)) {
+        if (population.val < 0 || population.valmax < population.val || chance < 0
+            || chance > 100) {
+            jsi.throw_error("Expected percent chance and an ordered nonnegative population range");
+        }
+    }
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         mongroup_id chosen_id = id.get(dat);
         if (chosen_id.is_null()) { return; }
         int mission_id = -1;
         if (dat.mission() && target) { mission_id = dat.mission()->get_id(); }
-        dat.m.place_spawns(
-            chosen_id, chance.get(), point_omt_ms(x.val, y.val), point_omt_ms(x.valmax, y.valmax),
-            density == -1.0f ? dat.monster_density() : density, false, false, "NONE", mission_id);
+        dat.m.place_population(
+            chosen_id, population.val, population.valmax, chance, {x.val, y.val},
+            {x.valmax, y.valmax}, mission_id);
     }
 
     void check(const std::string& oter_name, const mapgen_parameters& parameters) const override {
@@ -4572,14 +4581,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                     calendar::start_of_cataclysm);
         place_items(item_group_id("office"), 75, point_omt_ms(12, 8), point_omt_ms(14, 8), false,
                     calendar::start_of_cataclysm);
-        if (dat.monster_density() > 1) {
-            place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(), point_omt_ms(12, 3),
-                         dat.monster_density());
-        } else {
-            place_spawns(GROUP_PLAIN, 2, point_omt_ms(15, 1), point_omt_ms(22, 7), 1, true);
-            place_spawns(GROUP_PLAIN, 2, point_omt_ms(15, 1), point_omt_ms(22, 7), 0.15);
-            place_spawns(GROUP_ZOMBIE_COP, 2, point_omt_ms(10, 10), point_omt_ms(14, 10), 0.1);
-        }
+        place_population(GROUP_ZOMBIE_COP, 1, 2, 30, {10, 10}, {14, 10});
         place_office_chairs();
         rotate(turns);
     } else if (!basement) {
@@ -4613,12 +4615,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 "ss%|----|...|.R>|EEE|...\n"
                 "ss%|rrrr|...|.R.|EEED...\n",
                 ter_key, fur_key);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(), point_omt_ms(2, 8),
-                             dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms(5, 7), point_omt_ms(15, 20), 0.1);
-            }
             place_items(item_group_id("office"), 75, point_omt_ms(4, 23), point_omt_ms(7, 23),
                         false, calendar::start_of_cataclysm);
             place_items(item_group_id("office"), 75, point_omt_ms(4, 19), point_omt_ms(7, 19),
@@ -4682,13 +4678,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                         point_omt_ms(19, 7), false, calendar::start_of_cataclysm);
             place_items(item_group_id("cleaning"), 80, point_omt_ms(1, 7), point_omt_ms(2, 7),
                         false, calendar::start_of_cataclysm);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(), point_omt_ms(14, 10),
-                             dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms(10, 10), point_omt_ms(14, 10), 0.15);
-                place_spawns(GROUP_ZOMBIE_COP, 2, point_omt_ms(10, 10), point_omt_ms(14, 10), 0.1);
-            }
+            place_population(GROUP_ZOMBIE_COP, 1, 2, 30, {10, 10}, {14, 10});
             place_office_chairs();
         } else {
             mapf::formatted_set_simple(
@@ -4735,12 +4725,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                         false, calendar::start_of_cataclysm);
             place_items(item_group_id("cleaning"), 75, point_omt_ms(8, 20), point_omt_ms(10, 20),
                         false, calendar::start_of_cataclysm);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(), point_omt_ms(9, 15),
-                             dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(), point_omt_ms(9, 15), 0.1);
-            }
             place_office_chairs();
         }
         rotate(turns);
@@ -4773,13 +4757,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
             "ssssssssssssssssssssssss\n"
             "ssssssssssssssssssssssss\n",
             ter_key, fur_key);
-        if (dat.monster_density() > 1) {
-            place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(), point_omt_ms(EAST_EDGE, SOUTH_EDGE),
-                         dat.monster_density());
-        } else {
-            place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(), point_omt_ms(EAST_EDGE, SOUTH_EDGE),
-                         0.1);
-        }
         rotate(turns);
     } else {
         // Init to grass & dirt;
@@ -4812,13 +4789,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 "sss|........|.R<|EEE|___\n"
                 "sss|........|.R.|EEED___\n",
                 b_ter_key, b_fur_key);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
-            }
             if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) {
@@ -4898,13 +4868,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 "ssssssssssssssssssssssss\n"
                 "ssssssssssssssssssssssss\n",
                 b_ter_key, b_fur_key);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
-            }
             if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) { add_vehicle(vproto_id("car"), point_omt_ms(8, 15), 0_degrees); }
@@ -4979,13 +4942,6 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 "___|xEE|.R<|........|sss\n"
                 "___DEEE|.R.|...,,...|sss\n",
                 b_ter_key, b_fur_key);
-            if (dat.monster_density() > 1) {
-                place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), dat.monster_density());
-            } else {
-                place_spawns(GROUP_PLAIN, 1, point_omt_ms::zero(),
-                             point_omt_ms(EAST_EDGE, SOUTH_EDGE), 0.1);
-            }
             if (turns == 1) {
                 rotate(1);
                 if (x_in_y(1, 5)) {
@@ -6479,7 +6435,7 @@ auto update_mapgen_function_json::update_map(
     update_tmap.load(omt_pos);
 
     mapgendata
-        md(omt_pos, update_tmap, 0.0f, calendar::start_of_cataclysm, miss,
+        md(omt_pos, update_tmap, calendar::start_of_cataclysm, miss,
            get_overmapbuffer(update_tmap.get_bound_dimension()));
 
     return update_map(md, offset.xy(), verify);

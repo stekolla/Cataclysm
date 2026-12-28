@@ -1,0 +1,79 @@
+[
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_RURAL",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_HOUSE", "weight": 250 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_HOUSE_MODEST",
+    "default": "mon_zombie",
+    "monsters": [
+      { "monster_group": "GROUP_HOUSE", "weight": 700 },
+      { "monster": "mon_zombie_child", "weight": 150 },
+      { "monster": "mon_zombie_dog", "weight": 50 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_HOUSE_UPSCALE",
+    "default": "mon_zombie",
+    "monsters": [
+      { "monster_group": "GROUP_HOUSE", "weight": 700 },
+      { "monster": "mon_zombie_child", "weight": 100 },
+      { "monster": "mon_zombie_dog", "weight": 100 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_HOUSE_DENSE",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 550 }, { "monster_group": "GROUP_VANILLA_NO_DOG_CHILD", "weight": 350 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_TOWN_CENTER",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_VANILLA", "weight": 650 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 300 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_SERVICE",
+    "default": "mon_zombie",
+    "monsters": [
+      { "monster_group": "GROUP_PUBLICWORKERS", "weight": 500 },
+      { "monster_group": "GROUP_INDUSTRIAL_CENTER", "weight": 250 },
+      { "monster_group": "GROUP_VANILLA", "weight": 200 }
+    ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_RETAIL",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_MALL", "weight": 650 }, { "monster_group": "GROUP_VANILLA", "weight": 300 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_RETAIL_DENSE",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_MALL", "weight": 800 }, { "monster_group": "GROUP_PUBLICWORKERS", "weight": 150 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_MIXED_USE",
+    "default": "mon_zombie",
+    "monsters": [ { "monster_group": "GROUP_HOUSE", "weight": 500 }, { "monster_group": "GROUP_OMT_RETAIL", "weight": 450 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_OMT_OPEN_COUNTRY",
+    "default": "mon_rabbit",
+    "is_animal": true,
+    "monsters": [
+      { "monster_group": "GROUP_DEERS", "freq": 200, "conditions": [ "DAWN", "DUSK" ] },
+      { "monster": "mon_turkey", "freq": 100, "conditions": [ "SPRING", "SUMMER", "AUTUMN" ] },
+      { "monster": "mon_crow", "freq": 300, "conditions": [ "DAY" ] }
+    ]
+  }
+]

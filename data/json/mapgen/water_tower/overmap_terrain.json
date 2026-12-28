@@ -73,7 +73,8 @@
     "looks_like": "sewer",
     "sym": "87",
     "color": "i_yellow",
-    "see_cost": 99
+    "see_cost": 99,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -85,7 +86,8 @@
     "color": "i_yellow",
     "extras": "subway",
     "see_cost": 99,
-    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 10, 19 ], "chance": 50 }
+    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 2, 4 ], "chance": 50 },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -97,7 +99,8 @@
     "color": "i_yellow",
     "extras": "subway",
     "see_cost": 99,
-    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 1, 9 ], "chance": 50 }
+    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 1, 2 ], "chance": 50 },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -109,6 +112,7 @@
     "color": "i_yellow",
     "extras": "subway",
     "see_cost": 99,
-    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 1, 9 ], "chance": 50 }
+    "spawns": { "group": "GROUP_WATER_TOWER_TANK", "population": [ 1, 2 ], "chance": 50 },
+    "population_context": "basement"
   }
 ]

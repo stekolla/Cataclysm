@@ -87,11 +87,35 @@
       ],
       "monster": { "M": { "monster": "mon_zombie_crushed_giant" } },
       "place_monsters": [
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 0, 23 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 24, 47 ], "y": [ 0, 23 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 48, 71 ], "y": [ 0, 23 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 24, 47 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 24, 35 ], "y": [ 24, 47 ], "density": 2.5 }
+        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 0, 23 ], "chance": 100, "population": [ 7, 30 ] },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 24, 47 ],
+          "y": [ 0, 23 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 48, 71 ],
+          "y": [ 0, 23 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 0, 23 ],
+          "y": [ 24, 47 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 24, 35 ],
+          "y": [ 24, 47 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        }
       ]
     }
   },
@@ -189,12 +213,42 @@
       "place_monster": [ { "monster": "mon_talon_m202a1", "x": [ 12, 13 ], "y": [ 20, 23 ] } ],
       "monster": { " ": { "monster": "mon_zombie_living_wall", "chance": 20 } },
       "place_monsters": [
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 0, 15 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 24, 47 ], "y": [ 0, 23 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 48, 71 ], "y": [ 0, 23 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 37, 47 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 24, 47 ], "y": [ 24, 47 ], "density": 2.5 },
-        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 48, 71 ], "y": [ 24, 47 ], "density": 2.5 }
+        { "monster": "GROUP_COLLAPSED_TOWER", "x": [ 0, 23 ], "y": [ 0, 15 ], "chance": 100, "population": [ 7, 30 ] },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 24, 47 ],
+          "y": [ 0, 23 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 48, 71 ],
+          "y": [ 0, 23 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 0, 23 ],
+          "y": [ 37, 47 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 24, 47 ],
+          "y": [ 24, 47 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        },
+        {
+          "monster": "GROUP_COLLAPSED_TOWER",
+          "x": [ 48, 71 ],
+          "y": [ 24, 47 ],
+          "chance": 100,
+          "population": [ 7, 30 ]
+        }
       ]
     }
   }

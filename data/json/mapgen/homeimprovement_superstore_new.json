@@ -192,11 +192,6 @@
           { "item": "hardware_clothing", "chance": 55, "repeat": [ 1, 8 ] }
         ]
       },
-      "place_monsters": [
-        { "monster": "GROUP_MALL", "x": [ 24, 45 ], "y": [ 2, 23 ] },
-        { "monster": "GROUP_MALL", "x": [ 24, 45 ], "y": [ 24, 47 ] },
-        { "monster": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 30, 47 ] }
-      ],
       "place_vehicles": [
         { "vehicle": "warehouse_vehicles", "x": [ 5, 12 ], "y": [ 42, 45 ], "chance": 100 },
         { "vehicle": "shopping_cart", "x": [ 37, 46 ], "y": [ 56, 57 ], "chance": 35, "repeat": 8 },

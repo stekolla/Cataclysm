@@ -129,6 +129,14 @@ for exceptions, such as a building that combines apartments with shops.
 Check the classification with **Toggle Land Use** on the text overmap. It supplies the
 default catalog role; it does not make a site eligible or change terrain mechanics.
 
+For [automatic background populations](control-monster-spawns.md#automatic-omt-populations),
+ordinary buildings also use `land_use` as the fallback outside a neighborhood. Set
+`population_context` on a shared terrain family when the land-use label does not describe
+habitation: for example, an agricultural field or orchard uses `farmland`, a residential roof
+uses `roof`, and underground transit uses `subway`. Use `protected` for an established NPC
+area and `specialized` for an environment driven by its own encounters. Reuse an existing
+context from the regional configuration; do not set a background count per location.
+
 ## Match an overmap terrain
 
 Check whether the caller needs an exact ID, a type, or a prefix. For `OtMatchType.PREFIX` or

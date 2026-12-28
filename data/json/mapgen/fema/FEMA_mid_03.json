@@ -42,7 +42,7 @@
         "X": { "item": "hospital_lab", "chance": 75, "repeat": 2 }
       },
       "item": { "B": { "item": "rag_bloody", "amount": [ 0, 5 ] } },
-      "monsters": { ",": { "monster": "GROUP_LAB_FEMA", "chance": 1, "density": 0.002 } }
+      "monsters": { ",": { "monster": "GROUP_LAB_FEMA", "chance": 6, "population": [ 1, 1 ] } }
     }
   }
 ]

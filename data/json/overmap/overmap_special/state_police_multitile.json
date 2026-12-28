@@ -90,7 +90,7 @@
         { "vehicle": "police_pileup", "x": 20, "y": 36, "chance": 25, "rotation": 0 },
         { "vehicle": "police_pileup", "x": 20, "y": 41, "chance": 25, "rotation": 0 }
       ],
-      "monsters": { " ": { "monster": "GROUP_POLICE", "chance": 1, "density": 0.002 } }
+      "monsters": { " ": { "monster": "GROUP_POLICE", "chance": 6, "population": [ 1, 1 ] } }
     }
   },
   {
@@ -170,7 +170,7 @@
         "ξ": { "item": "SUS_office_filing_cabinet", "chance": 100 },
         "u": { "item": "SUS_janitors_closet", "chance": 100 }
       },
-      "monsters": { " ": { "monster": "GROUP_POLICE", "chance": 1, "density": 0.002 } }
+      "monsters": { " ": { "monster": "GROUP_POLICE", "chance": 6, "population": [ 1, 1 ] } }
     }
   },
   {
@@ -242,7 +242,6 @@
     "color": "blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "looks_like": "police_1",
     "access_openings": [  ]
   },
@@ -255,7 +254,6 @@
     "color": "blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "looks_like": "police_1"
   },
   {
@@ -267,7 +265,6 @@
     "color": "blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "looks_like": "s_lot",
     "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
   },
@@ -280,7 +277,6 @@
     "color": "blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "looks_like": "s_lot"
   }
 ]

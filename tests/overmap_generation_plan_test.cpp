@@ -316,7 +316,7 @@ TEST_CASE("rural mapgen joins only consecutive eligible bends", "[integration][m
             const auto pos = project_combine(area, path[index]);
             scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
             const auto seed = scoped_rng(99);
-            auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+            auto dat = mapgendata(pos, scratch, calendar::turn, nullptr, roads);
             mapgen_road(dat);
             std::array<int, 24> result{};
             for (int y = 0; y < 24; ++y) {
@@ -416,7 +416,7 @@ TEST_CASE("urban street profiles meet the rural approach", "[integration][mapgen
     const auto generate = [&](tripoint_om_omt tile) {
         const auto p = absolute(tile);
         scratch.reset_scratch_omt(p, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(p, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(p, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
     };
     const auto at = [&](int x, int y) { return scratch.ter(point_omt_ms{x, y}); };
@@ -558,7 +558,7 @@ TEST_CASE(
     const auto build = [&](int i) {
         const auto pos = project_combine(areas[i], sides[i]);
         scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(pos, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
         std::array<ter_id, 24> result{};
         for (int y = 0; y < 24; ++y) { result[y] = scratch.ter(point_omt_ms(i == 0 ? 23 : 0, y)); }
@@ -587,7 +587,7 @@ TEST_CASE(
     if (branch >= 0 && !major_branch) {
         const auto pos = project_combine(areas[branch], sides[branch] + tripoint_north);
         scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(pos, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
         for (int x = 0; x < 24; ++x) {
             CAPTURE(x);
@@ -622,7 +622,7 @@ TEST_CASE(
         om.ter_set(property, oter_id(place));
         const auto p = project_combine(area, street);
         scratch.reset_scratch_omt(p, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(p, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(p, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
     };
     const auto at = [&](int x, int y) { return scratch.ter(point_omt_ms(x, y)); };
@@ -653,7 +653,7 @@ TEST_CASE(
         }
         const auto adjacent = project_combine(area, street + tripoint_east);
         scratch.reset_scratch_omt(adjacent, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(adjacent, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(adjacent, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
         CHECK(at(0, 0) == t_pavement);
         CHECK(at(0, 23) == t_pavement);
@@ -1861,7 +1861,7 @@ TEST_CASE(
     const auto build = [&](const tripoint_om_omt& tile) {
         const auto pos = project_combine(area, tile);
         scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
-        auto dat = mapgendata(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+        auto dat = mapgendata(pos, scratch, calendar::turn, nullptr, roads);
         mapgen_road(dat);
     };
     const auto paved = [](const ter_id& id) { return id == t_pavement || id == t_pavement_y; };
@@ -2007,7 +2007,7 @@ TEST_CASE(
         const auto draw_property = [&] {
             const auto pos = project_combine(area, property);
             scratch.reset_scratch_omt(pos, ter_id("t_dirt"), f_null, tr_null);
-            mapgendata dat(pos, scratch, 0.0f, calendar::turn, nullptr, roads);
+            mapgendata dat(pos, scratch, calendar::turn, nullptr, roads);
             REQUIRE(run_mapgen_func(dat.terrain_type()->get_mapgen_id(), dat));
         };
         if (property_first) { draw_property(); }

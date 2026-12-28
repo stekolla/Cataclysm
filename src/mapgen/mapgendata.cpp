@@ -26,8 +26,7 @@ void mapgen_arguments::serialize(JsonOut& jo) const { jo.write(map); }
 void mapgen_arguments::deserialize(JsonIn& ji) { ji.read(map, true); }
 
 mapgendata::mapgendata(mapgen_constructor& mp, dummy_settings_t)
-    : density_(0),
-      when_(calendar::turn),
+    : when_(calendar::turn),
       mission_(nullptr),
       omapbuf_(get_primary_overmapbuffer()),
       pos(tripoint_zero),
@@ -38,10 +37,9 @@ mapgendata::mapgendata(mapgen_constructor& mp, dummy_settings_t)
 }
 
 mapgendata::mapgendata(
-    const tripoint_abs_omt& over, mapgen_constructor& mp, const float density,
-    const time_point& when, ::mission* const miss, overmapbuffer& omap)
+    const tripoint_abs_omt& over, mapgen_constructor& mp, const time_point& when,
+    ::mission* const miss, overmapbuffer& omap)
     : terrain_type_(omap.ter(over)),
-      density_(density),
       when_(when),
       mission_(miss),
       omapbuf_(omap),

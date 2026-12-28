@@ -126,21 +126,126 @@
         { "group": "mil_base_hmg", "x": 67, "y": 57, "chance": 10, "magazine": 100 }
       ],
       "place_monsters": [
-        { "monster": "GROUP_ZOMBIE_SCORCHED", "x": [ 9, 23 ], "y": [ 4, 22 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_ZOMBIE_SCORCHED", "x": [ 35, 47 ], "y": [ 4, 15 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_CIVILIAN", "x": [ 72, 95 ], "y": [ 24, 47 ], "repeat": [ 2, 3 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 89 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 89 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 89 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 }
+        {
+          "monster": "GROUP_ZOMBIE_SCORCHED",
+          "x": [ 9, 23 ],
+          "y": [ 4, 22 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 5 ]
+        },
+        {
+          "monster": "GROUP_ZOMBIE_SCORCHED",
+          "x": [ 35, 47 ],
+          "y": [ 4, 15 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 5 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_CIVILIAN",
+          "x": [ 72, 95 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 2, 3 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 89 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 89 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 89 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 93, "y": 13, "chance": 100, "status": 1, "rotation": 90 },
@@ -276,21 +381,126 @@
       },
       "place_loot": [ { "group": "mil_base_hmg", "x": 73, "y": 43, "chance": 10, "magazine": 100 } ],
       "place_monsters": [
-        { "monster": "GROUP_MIL_BASE_CIVILIAN", "x": [ 0, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_CIVILIAN", "x": [ 24, 47 ], "y": [ 1, 23 ], "repeat": [ 6, 8 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_CIVILIAN", "x": [ 48, 71 ], "y": [ 1, 23 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 72, 95 ], "repeat": [ 0, 1 ], "density": 0.1 }
+        {
+          "monster": "GROUP_MIL_BASE_CIVILIAN",
+          "x": [ 0, 23 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_CIVILIAN",
+          "x": [ 24, 47 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 6, 8 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_CIVILIAN",
+          "x": [ 48, 71 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 72, 95 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 69, "y": 20, "chance": 100, "rotation": 90 },
@@ -454,14 +664,70 @@
         { "group": "GROUP_ROBOTS_MIL", "x": [ 48, 64 ], "y": [ 48, 70 ] }
       ],
       "place_monsters": [
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 0, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 0, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 0, 19 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 95 ], "y": [ 0, 23 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 24, 45 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 95 ], "y": [ 24, 45 ], "repeat": [ 6, 8 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 74, 95 ], "y": [ 48, 71 ], "repeat": [ 4, 5 ], "density": 0.1 }
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 0, 19 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 95 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 24, 45 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 95 ],
+          "y": [ 24, 45 ],
+          "repeat": [ 6, 8 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 74, 95 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "military_vehicles", "x": 79, "y": 42, "chance": 25, "status": 1, "rotation": 90 },
@@ -625,16 +891,63 @@
         { "group": "book_military", "x": 30, "y": [ 9, 12 ], "chance": 75, "repeat": 20 },
         { "group": "mil_base_tent_medical_thrash", "x": [ 52, 64 ], "y": [ 54, 71 ], "chance": 25, "repeat": 15 }
       ],
-      "place_monster": [
-        { "group": "GROUP_ROBOTS_MIL", "x": [ 9, 23 ], "y": [ 10, 21 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_ROBOTS_MIL", "x": [ 1, 23 ], "y": [ 51, 60 ], "repeat": [ 3, 6 ] }
-      ],
       "place_monsters": [
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 26, 47 ], "repeat": [ 6, 8 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 26, 47 ], "repeat": [ 1, 2 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 24, 47 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 48, 71 ], "y": [ 48, 71 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 72, 95 ], "y": [ 48, 71 ], "repeat": [ 4, 5 ], "density": 0.1 }
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 26, 47 ],
+          "repeat": [ 6, 8 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 26, 47 ],
+          "repeat": [ 1, 2 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 24, 47 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 48, 71 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 72, 95 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "x": [ 9, 23 ],
+          "y": [ 10, 21 ],
+          "repeat": [ 2, 5 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 23 ],
+          "y": [ 51, 60 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "military_vehicles", "x": 61, "y": 30, "chance": 50 },
@@ -773,22 +1086,134 @@
         { "group": "mil_base_hmg", "x": 88, "y": 72, "chance": 100, "magazine": 10 }
       ],
       "place_monsters": [
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 2, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 2, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 2, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 2, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 4, 23 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 72, 91 ], "repeat": [ 4, 5 ], "density": 0.1 }
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 2, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 2, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 2, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 2, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 4, 23 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "military_vehicles", "x": 85, "y": 8, "chance": 25, "rotation": 270, "status": 1 },
@@ -1000,22 +1425,134 @@
         { "item": "55gal_drum", "x": 72, "y": [ 41, 47 ], "chance": 50, "repeat": [ 5, 15 ] }
       ],
       "place_monsters": [
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 24, 47 ], "y": [ 0, 23 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 48, 71 ], "y": [ 0, 23 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 72, 91 ], "y": [ 0, 23 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 0, 23 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 24, 47 ], "y": [ 24, 47 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 48, 71 ], "y": [ 24, 47 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE_HOSPITAL", "x": [ 72, 91 ], "y": [ 24, 47 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 48, 71 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 0, 23 ], "y": [ 72, 91 ], "repeat": [ 4, 5 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 24, 47 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 48, 71 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 },
-        { "monster": "GROUP_MIL_BASE", "x": [ 72, 91 ], "y": [ 72, 91 ], "repeat": [ 0, 1 ], "density": 0.1 }
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 0, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 24, 47 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 48, 71 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 72, 91 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 0, 23 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 24, 47 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 48, 71 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE_HOSPITAL",
+          "x": [ 72, 91 ],
+          "y": [ 24, 47 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 48, 71 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 0, 23 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 24, 47 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 48, 71 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        },
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 72, 91 ],
+          "y": [ 72, 91 ],
+          "repeat": [ 0, 1 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
       ],
       "place_vehicles": [
         { "vehicle": "ambulance", "x": 37, "y": 18, "chance": 80, "rotation": 180 },
@@ -1069,7 +1606,16 @@
         "    _______yy_______    "
       ],
       "palettes": [ "mil_base_palette" ],
-      "place_monsters": [ { "monster": "GROUP_MIL_BASE_CIVILIAN", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 4, 5 ], "density": 0.1 } ],
+      "place_monsters": [
+        {
+          "monster": "GROUP_MIL_BASE_CIVILIAN",
+          "x": [ 0, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
+      ],
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 8, "y": 21, "chance": 100, "rotation": 90 },
         { "vehicle": "parkinglotbasic", "x": 9, "y": 11, "chance": 100, "rotation": 90 },

@@ -34,7 +34,8 @@
     "land_use": "commercial",
     "name": "robotics service center roof",
     "color": "cyan",
-    "looks_like": "s_garage_roof"
+    "looks_like": "s_garage_roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -43,7 +44,8 @@
     "land_use": "commercial",
     "name": "robotics showroom roof",
     "color": "yellow",
-    "looks_like": "s_electronics_roof"
+    "looks_like": "s_electronics_roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",

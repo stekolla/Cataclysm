@@ -45,7 +45,16 @@
         "|..      ..|"
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -69,7 +78,16 @@
         "|.|.  ||| .|"
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -93,7 +111,16 @@
         "|..      ..|"
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -117,7 +144,16 @@
         "  ||| . |   "
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -141,7 +177,16 @@
         " ||         "
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -165,7 +210,16 @@
         "|.|.        "
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -189,7 +243,16 @@
         "|           "
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -213,7 +276,16 @@
         "|         .."
       ],
       "palettes": [ "microlab_distorted_chunk" ],
-      "place_monster": [ { "group": "GROUP_SUSPENDED_SHADE", "x": [ 0, 11 ], "y": [ 0, 11 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 11 ],
+          "y": [ 0, 11 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_SUSPENDED_SHADE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   }
 ]

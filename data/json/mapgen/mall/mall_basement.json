@@ -56,8 +56,7 @@
         "F": "t_linoleum_gray"
       },
       "furniture": { "{": "f_bench", "}": "f_bench", "Y": "f_trashcan" },
-      "vendingmachines": { "(": { "item_group": "vending_drink" }, ")": { "item_group": "vending_food" } },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 72, 95 ], "y": [ 8, 23 ], "repeat": [ 8, 12 ] } ]
+      "vendingmachines": { "(": { "item_group": "vending_drink" }, ")": { "item_group": "vending_food" } }
     }
   },
   {
@@ -116,8 +115,7 @@
       "place_vehicles": [
         { "vehicle": "food_cart", "x": 75, "y": 3, "chance": 100, "rotation": 270 },
         { "vehicle": "ice_cream_cart", "x": 93, "y": 3, "chance": 100, "rotation": 180 }
-      ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 72, 95 ], "y": [ 0, 9 ], "repeat": [ 8, 12 ] } ]
+      ]
     }
   },
   {
@@ -168,8 +166,7 @@
         ")": "t_linoleum_gray"
       },
       "furniture": { "{": "f_bench", "}": "f_bench", "Y": "f_trashcan" },
-      "vendingmachines": { "(": { "item_group": "vending_drink" }, ")": { "item_group": "vending_food" } },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 24, 47 ], "y": [ 10, 23 ], "repeat": [ 4, 8 ] } ]
+      "vendingmachines": { "(": { "item_group": "vending_drink" }, ")": { "item_group": "vending_food" } }
     }
   }
 ]

@@ -259,7 +259,8 @@
     "looks_like": "road",
     "sym": "│",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -269,7 +270,8 @@
     "name": "road",
     "looks_like": "road",
     "sym": "│",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -280,7 +282,8 @@
     "looks_like": "road",
     "sym": "│",
     "color": "light_gray",
-    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -290,7 +293,8 @@
     "name": "road",
     "looks_like": "road",
     "sym": "─",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -301,7 +305,8 @@
     "looks_like": "road",
     "sym": "─",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -312,7 +317,8 @@
     "looks_like": "road",
     "sym": "┘",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -323,7 +329,8 @@
     "looks_like": "road",
     "sym": "┐",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -333,7 +340,8 @@
     "name": "road",
     "looks_like": "road",
     "sym": "┤",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -344,7 +352,8 @@
     "looks_like": "road",
     "sym": "┤",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -354,7 +363,8 @@
     "name": "road",
     "looks_like": "road",
     "sym": "├",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -365,7 +375,8 @@
     "looks_like": "megastore_parking",
     "sym": "O",
     "color": "dark_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -375,7 +386,8 @@
     "name": "parking lot",
     "looks_like": "megastore_parking",
     "sym": "O",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",

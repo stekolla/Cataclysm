@@ -4,20 +4,23 @@
     "abstract": "generic_forest",
     "name": "generic_forest",
     "connect_group": "forest",
-    "flags": [ "WOODED", "SOUND_ABSORPTION_FOREST" ]
+    "flags": [ "WOODED", "SOUND_ABSORPTION_FOREST" ],
+    "population_context": "forest"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_open_land",
     "name": "generic_open_land",
-    "flags": [ "SOUND_ABSORPTION_OPEN" ]
+    "flags": [ "SOUND_ABSORPTION_OPEN" ],
+    "population_context": "open_country"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_recreation_water",
     "name": "generic_recreation_water",
     "land_use": "recreational",
-    "flags": [ "SOUND_ABSORPTION_OPEN" ]
+    "flags": [ "SOUND_ABSORPTION_OPEN" ],
+    "population_context": "water"
   },
   {
     "type": "overmap_terrain",
@@ -29,19 +32,22 @@
     "type": "overmap_terrain",
     "abstract": "generic_road",
     "name": "generic_road",
-    "land_use": "transportation"
+    "land_use": "transportation",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_parking",
     "name": "parking",
-    "land_use": "transportation"
+    "land_use": "transportation",
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_water",
     "name": "generic_water",
-    "flags": [ "SOUND_ABSORPTION_OPEN" ]
+    "flags": [ "SOUND_ABSORPTION_OPEN" ],
+    "population_context": "water"
   },
   {
     "type": "overmap_terrain",
@@ -51,13 +57,14 @@
     "sym": "n",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SOUND_ABSORPTION_LIGHT_VEGETATION" ]
+    "flags": [ "SOUND_ABSORPTION_LIGHT_VEGETATION" ],
+    "population_context": "cemetery"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_wetland_forest",
     "name": "generic_wetland_forest",
-    "flags": [ "WOODED", "SOUND_ABSORPTION_FOREST" ]
+    "flags": [ "WOODED", "SOUND_ABSORPTION_FOREST" ],
+    "population_context": "wetland"
   }
 ]

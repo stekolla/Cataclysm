@@ -62,7 +62,6 @@
         { "chance": 35, "item": "trash", "x": 8, "y": 5 },
         { "chance": 75, "item": "camping", "x": 11, "y": 21 }
       ],
-      "place_monsters": [ { "chance": 3, "density": 1, "monster": "GROUP_ZOMBIE", "x": 8, "y": 18 } ],
       "place_toilets": [ { "x": 15, "y": 12 } ],
       "place_traps": [ { "trap": "tr_nailboard", "x": 9, "y": 4 } ]
     }

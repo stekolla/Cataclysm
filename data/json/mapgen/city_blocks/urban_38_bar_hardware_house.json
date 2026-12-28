@@ -39,8 +39,7 @@
         "C": { "item": "cleaning", "chance": 30 },
         "D": { "item": "allclothes", "chance": 60 },
         "W": { "item": "allclothes", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 17, 22 ], "y": [ 6, 18 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -82,8 +81,7 @@
         ":": { "item": "home_hw", "chance": 1 },
         "D": { "item": "allclothes", "chance": 60 },
         "r": { "item": "cleaning", "chance": 30 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 6 ], "y": [ 6, 18 ], "density": 0.06 } ]
+      }
     }
   },
   {
@@ -142,8 +140,7 @@
         "p": { "item": "pool_table", "chance": 30 },
         "r": { "item": "home_hw", "chance": 70 },
         "t": { "item": "trash_cart", "chance": 20 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.45 } ]
+      }
     }
   },
   {
@@ -199,8 +196,7 @@
         "q": { "item": "trash_cart", "chance": 70 },
         "r": { "item": "tools_home", "chance": 70 },
         "t": { "item": "coffee_table", "chance": 25 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.35 } ]
+      }
     }
   },
   {
@@ -253,11 +249,7 @@
         "r": { "item": "dresser", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 14 ], "y": [ 4, 19 ], "density": 0.15 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 5, 22 ], "y": [ 6, 19 ], "density": 0.1 }
-      ]
+      }
     }
   },
   {
@@ -309,8 +301,7 @@
         "f": { "item": "fridge", "chance": 70 },
         "r": { "item": "bedroom", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 6, 19 ], "density": 0.2 } ]
+      }
     }
   },
   {
@@ -364,11 +355,7 @@
         "r": { "item": "bedroom", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 14 ], "y": [ 4, 19 ], "density": 0.15 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 5, 22 ], "y": [ 6, 19 ], "density": 0.1 }
-      ]
+      }
     }
   },
   {
@@ -418,8 +405,7 @@
         "r": { "item": "bedroom", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cleaning", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 8, 16 ], "density": 0.2 } ]
+      }
     }
   },
   {
@@ -476,8 +462,7 @@
         "r": { "item": "bedroom", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 14 ], "y": [ 4, 19 ], "density": 0.15 } ]
+      }
     }
   },
   {
@@ -514,8 +499,7 @@
         "........................"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { " ": { "item": "livingroom", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      "items": { " ": { "item": "livingroom", "chance": 1 } }
     }
   },
   {
@@ -552,8 +536,7 @@
         "........................"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { " ": { "item": "livingroom", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      "items": { " ": { "item": "livingroom", "chance": 1 } }
     }
   },
   {
@@ -590,8 +573,7 @@
         "........................"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { " ": { "item": "livingroom", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.06 } ]
+      "items": { " ": { "item": "livingroom", "chance": 1 } }
     }
   }
 ]

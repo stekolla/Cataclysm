@@ -128,7 +128,7 @@
     "sym": "A",
     "color": "red",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_AIRCRAFT_CARRIER", "population": [ 20, 40 ], "chance": 100 },
+    "spawns": { "group": "GROUP_AIRCRAFT_CARRIER", "population": [ 7, 15 ], "chance": 100 },
     "flags": [ "RISK_HIGH", "LAKE" ]
   },
   {
@@ -180,7 +180,8 @@
     "sym": "A",
     "color": "red",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_AIRCRAFT_CARRIER_TECHNICIANS", "population": [ 20, 35 ], "chance": 100 },
-    "flags": [ "RISK_HIGH", "LAKE" ]
+    "spawns": { "group": "GROUP_AIRCRAFT_CARRIER_TECHNICIANS", "population": [ 10, 18 ], "chance": 100 },
+    "flags": [ "RISK_HIGH", "LAKE" ],
+    "population_context": "basement"
   }
 ]

@@ -137,11 +137,11 @@
     "object": {
       "mapgensize": [ 1, 1 ],
       "place_monster": [
-        { "group": "GROUP_MIL_STRONG", "chance": 100, "x": 0, "y": 0, "repeat": [ 1, 2 ] },
         { "monster": "mon_zombie_supply_sergeant", "chance": 100, "x": 0, "y": 0 },
         { "monster": "mon_feral_soldier", "chance": 100, "x": 0, "y": 0, "repeat": [ 1, 2 ] },
         { "monster": "mon_feral_soldier_shotgun", "chance": 100, "x": 0, "y": 0 }
-      ]
+      ],
+      "place_monsters": [ { "x": 0, "y": 0, "repeat": [ 1, 2 ], "monster": "GROUP_MIL_STRONG", "chance": 100, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -217,7 +217,7 @@
     "nested_mapgen_id": "lost_survivors_chunk_zombies",
     "object": {
       "mapgensize": [ 1, 1 ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE_UPGRADE", "chance": 100, "x": 0, "y": 0, "repeat": [ 8, 12 ] } ]
+      "place_monsters": [ { "x": 0, "y": 0, "repeat": [ 8, 12 ], "monster": "GROUP_ZOMBIE_UPGRADE", "chance": 100, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -226,7 +226,7 @@
     "nested_mapgen_id": "lost_survivors_chunk_migo",
     "object": {
       "mapgensize": [ 1, 1 ],
-      "place_monster": [ { "group": "GROUP_MI-GO_CAMP_OM", "chance": 100, "x": 0, "y": 0, "repeat": [ 2, 3 ] } ]
+      "place_monsters": [ { "x": 0, "y": 0, "repeat": [ 2, 3 ], "monster": "GROUP_MI-GO_CAMP_OM", "chance": 100, "population": [ 1, 1 ] } ]
     }
   },
   {

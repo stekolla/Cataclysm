@@ -124,7 +124,7 @@
         "..........######o####..."
       ],
       "palettes": [ "standard_building_palette", "library_palette" ],
-      "place_monsters": [ { "monster": "GROUP_MAYBE_ZOMBIE", "x": [ 16, 21 ], "y": [ 5, 7 ], "density": 1 } ]
+      "place_monsters": [ { "monster": "GROUP_MAYBE_ZOMBIE", "x": [ 16, 21 ], "y": [ 5, 7 ], "chance": 100, "population": [ 10, 30 ] } ]
     }
   },
   {
@@ -220,8 +220,7 @@
       ],
       "palettes": [ "standard_building_palette", "library_palette" ],
       "nested": { "G": { "chunks": [ "roof_6x6_garden_1" ] } },
-      "terrain": { "G": "t_grass" },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 0, 0 ], "y": [ 23, 23 ], "chance": 2, "repeat": [ 2, 3 ] } ]
+      "terrain": { "G": "t_grass" }
     }
   },
   {

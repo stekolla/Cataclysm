@@ -86,19 +86,82 @@
       ],
       "palettes": [ "school_palette" ],
       "place_items": [  ],
-      "place_monster": [
-        { "monster": [ "mon_nursebot", "mon_nursebot_defective" ], "x": [ 27, 33 ], "y": [ 20, 23 ], "chance": 50 },
-        { "group": "GROUP_SCHOOL", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 49, 70 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 49, 70 ], "repeat": [ 5, 10 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 49, 70 ], "repeat": [ 5, 10 ] }
-      ],
-      "place_vehicles": [ { "vehicle": "school_vehicles", "x": 9, "y": 7, "chance": 25, "rotation": 0 } ]
+      "place_monster": [ { "monster": [ "mon_nursebot", "mon_nursebot_defective" ], "x": [ 27, 33 ], "y": [ 20, 23 ], "chance": 50 } ],
+      "place_vehicles": [ { "vehicle": "school_vehicles", "x": 9, "y": 7, "chance": 25, "rotation": 0 } ],
+      "place_monsters": [
+        {
+          "x": [ 0, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 5, 10 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -188,13 +251,55 @@
       ],
       "palettes": [ "school_palette" ],
       "place_items": [  ],
-      "place_monster": [
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 49, 70 ], "repeat": [ 2, 6 ] }
+      "place_monsters": [
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -285,13 +390,55 @@
       ],
       "palettes": [ "school_palette" ],
       "place_items": [  ],
-      "place_monster": [
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 49, 70 ], "repeat": [ 2, 6 ] }
+      "place_monsters": [
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_SCHOOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },

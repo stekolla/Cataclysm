@@ -235,9 +235,9 @@
         { "x": 7, "y": 16, "monster": "mon_zombie", "one_or_none": true },
         { "x": 17, "y": 5, "monster": "mon_zombie", "chance": 70, "one_or_none": true },
         { "x": 16, "y": 16, "monster": "mon_zombie_technician", "one_or_none": true },
-        { "x": 9, "y": 9, "group": "GROUP_ROBOT_HAULER", "one_or_none": true },
-        { "x": 10, "y": 18, "group": "GROUP_ROBOT_HAULER", "chance": 50, "one_or_none": true }
-      ]
+        { "x": 9, "y": 9, "group": "GROUP_ROBOT_HAULER", "one_or_none": true }
+      ],
+      "place_monsters": [ { "x": 10, "y": 18, "monster": "GROUP_ROBOT_HAULER", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -640,10 +640,10 @@
       ],
       "place_monster": [
         { "x": 7, "y": 8, "monster": "mon_zombie_technician", "one_or_none": true },
-        { "x": 17, "y": 15, "monster": "mon_zombie_technician", "chance": 70, "one_or_none": true },
-        { "x": 20, "y": 8, "group": "GROUP_ROBOT_CLEANER", "chance": 35, "one_or_none": true }
+        { "x": 17, "y": 15, "monster": "mon_zombie_technician", "chance": 70, "one_or_none": true }
       ],
-      "terrain": { ".": "t_thconc_floor" }
+      "terrain": { ".": "t_thconc_floor" },
+      "place_monsters": [ { "x": 20, "y": 8, "monster": "GROUP_ROBOT_CLEANER", "chance": 35, "population": [ 1, 1 ] } ]
     }
   },
   {

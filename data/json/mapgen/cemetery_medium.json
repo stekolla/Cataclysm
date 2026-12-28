@@ -112,10 +112,6 @@
         "s": "f_null",
         "|": "f_null"
       },
-      "place_monsters": [
-        { "chance": 2, "density": 1, "monster": "GROUP_ZOMBIE", "x": 9, "y": 12 },
-        { "chance": 4, "density": 2, "monster": "GROUP_ZOMBIE", "x": 4, "y": 17 }
-      ],
       "rows": [
         "ssssssssssssssssssssssss",
         "|||||||||||||||||||||||.",

@@ -6,7 +6,8 @@
     "sym": "%",
     "color": "brown",
     "see_cost": 2,
-    "flags": [ "KNOWN_DOWN", "RISK_HIGH" ]
+    "flags": [ "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -22,7 +23,8 @@
     "sym": "O",
     "color": "green",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_ANT", "population": [ 6, 10 ], "chance": 100 }
+    "spawns": { "group": "GROUP_ANT", "population": [ 3, 4 ], "chance": 100 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -31,7 +33,8 @@
     "sym": "O",
     "color": "green",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_ANT_ACID", "population": [ 6, 10 ], "chance": 100 }
+    "spawns": { "group": "GROUP_ANT_ACID", "population": [ 2, 4 ], "chance": 100 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -67,8 +70,9 @@
     "name": "ant tunnel",
     "color": "brown",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_ANT", "population": [ 4, 6 ], "chance": 100 },
-    "flags": [ "LINEAR" ]
+    "spawns": { "group": "GROUP_ANT", "population": [ 2, 3 ], "chance": 100 },
+    "flags": [ "LINEAR" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -76,7 +80,8 @@
     "name": "ant tunnel",
     "color": "brown",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_ANT_ACID", "population": [ 4, 6 ], "chance": 100 },
-    "flags": [ "LINEAR" ]
+    "spawns": { "group": "GROUP_ANT_ACID", "population": [ 2, 2 ], "chance": 100 },
+    "flags": [ "LINEAR" ],
+    "population_context": "specialized"
   }
 ]

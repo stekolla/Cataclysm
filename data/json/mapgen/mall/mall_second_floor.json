@@ -72,11 +72,7 @@
           { "item": "tools_mechanic", "chance": 30, "repeat": [ 1, 2 ] },
           { "item": "tools_carpentry", "chance": 10, "repeat": [ 1, 2 ] }
         ]
-      },
-      "place_monsters": [
-        { "monster": "GROUP_MALL", "x": [ 37, 47 ], "y": [ 2, 23 ], "density": 0.4 },
-        { "monster": "GROUP_MALL", "x": [ 50, 62 ], "y": [ 13, 23 ], "density": 0.4 }
-      ]
+      }
     }
   },
   {
@@ -117,8 +113,7 @@
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
         "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 17, 23 ], "y": [ 5, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -162,8 +157,7 @@
         "P": { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] },
         "B": [ { "item": "bags", "chance": 5 }, { "item": "snacks", "chance": 20 }, { "item": "vending_food_items", "chance": 10 } ],
         "Q": [ { "item": "bags", "chance": 20 }, { "item": "shoestore_shoes", "chance": 30 } ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 10, 23 ], "y": [ 2, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -239,8 +233,7 @@
           { "item": "bags", "chance": 30 },
           { "item": "winter", "chance": 30 }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -299,8 +292,7 @@
           { "item": "shoestore_shoes", "chance": 100 }
         ],
         "Y": { "item": "floor_trash", "chance": 100, "repeat": [ 1, 2 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -337,7 +329,6 @@
         "yFFy.,,,,,yH            "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 13 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "%": "t_carpet_purple",
         "T": "t_carpet_purple",
@@ -415,7 +406,6 @@
         "                        "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 17, 23 ], "y": [ 1, 12 ], "repeat": [ 4, 6 ] } ],
       "terrain": { "Y": "t_thconc_floor" },
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
@@ -456,7 +446,6 @@
         "                 H,.,#  "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 12 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "t": "t_thconc_floor",
         "j": "t_thconc_floor",
@@ -509,7 +498,6 @@
         "                     #,."
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "A": "t_carpet_yellow",
         "B": "t_carpet_yellow",
@@ -625,7 +613,6 @@
       ],
       "palettes": [ "mall_palette_2" ],
       "terrain": { "K": "t_linoleum_white", "M": "t_linoleum_white", "A": "t_linoleum_white" },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "items": {
         "K": { "item": "cell_shop", "chance": 50 },
         "M": { "item": "jewelry_accessories", "chance": 50 },
@@ -685,8 +672,7 @@
         "0": { "item": "smoke_shop", "chance": 50, "repeat": [ 1, 2 ] },
         "V": { "item": "misc_smoking", "chance": 50, "repeat": [ 1, 2 ] },
         "z": { "item": "smoke_shop", "chance": 50, "repeat": [ 4, 8 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -733,8 +719,7 @@
         "T": { "item": "hatstore_accessories", "chance": 30, "repeat": [ 1, 2 ] },
         "Q": [ { "item": "pants", "chance": 30, "repeat": [ 2, 4 ] }, { "item": "suits", "chance": 30, "repeat": [ 2, 4 ] } ],
         "d": [ { "item": "jackets", "chance": 40 }, { "item": "pants", "chance": 100 }, { "item": "shirts", "chance": 100 } ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -789,8 +774,7 @@
         "S": { "item": "office_paper", "chance": 30, "repeat": [ 1, 2 ] },
         "Q": [ { "item": "pants", "chance": 30, "repeat": [ 2, 4 ] }, { "item": "suits", "chance": 30, "repeat": [ 2, 4 ] } ],
         "d": [ { "item": "jackets", "chance": 40 }, { "item": "pants", "chance": 100 }, { "item": "shirts", "chance": 100 } ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -827,7 +811,6 @@
       ],
       "palettes": [ "mall_palette_2" ],
       "terrain": { ".": "t_floor", "z": "t_thconc_floor" },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 9 ], "repeat": [ 7, 9 ] } ],
       "items": {
         "Q": { "item": "allclothes", "chance": 20, "repeat": [ 1, 2 ] },
         "y": { "item": "trash", "chance": 10 },
@@ -868,7 +851,6 @@
         "           HJA^^^^^^^^AJ"
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 18, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": { "!": "t_carpet_red" },
       "furniture": { "%": "f_pool_table", "!": "f_counter" },
       "items": {
@@ -943,8 +925,7 @@
         "P": [ { "item": "jackets", "chance": 10 }, { "item": "bags", "chance": 10 } ],
         "U": { "item": "beauty", "chance": 60, "repeat": [ 2, 4 ] },
         "%": { "item": "candy_shop", "chance": 60, "repeat": [ 2, 4 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 2, 23 ], "y": [ 16, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1010,8 +991,7 @@
         "P": [ { "item": "jackets", "chance": 10 }, { "item": "bags", "chance": 10 } ],
         "M": { "item": "knife_shop", "chance": 40, "repeat": [ 2, 4 ] },
         "z": { "item": "softdrugs", "chance": 40, "repeat": [ 2, 4 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 4, 8 ] } ]
+      }
     }
   },
   {
@@ -1094,8 +1074,7 @@
           { "item": "shirts", "chance": 50 },
           { "item": "leather_shop_accessories", "chance": 100 }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1157,8 +1136,7 @@
           { "item": "hatstore_accessories", "chance": 100 },
           { "item": "bags", "chance": 100 }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1242,8 +1220,7 @@
         ")": { "item": "keg_wine_intact", "chance": 100 },
         "z": { "item": "crate_wine", "chance": 30 },
         "K": [ { "item": "table_wine", "chance": 30 }, { "item": "wines_worthy", "chance": 30 } ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1279,7 +1256,6 @@
         "||||__|___|             "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 1, 9 ], "y": [ 1, 23 ], "repeat": [ 4, 6 ] } ],
       "terrain": { "<": "t_stairs_up", "t": "t_thconc_floor", "Y": "t_thconc_floor", "z": "t_thconc_floor" },
       "items": {
         "Y": { "item": "trash", "chance": 30, "repeat": [ 2, 4 ] },
@@ -1325,7 +1301,6 @@
         "           |.,.|V9999999"
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 12, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "F": "t_linoleum_gray",
         "y": "t_linoleum_white",
@@ -1447,8 +1422,7 @@
         "K": { "item": "candy_shop", "chance": 20, "repeat": [ 3, 5 ] },
         "Ŧ": { "item": "vitamin_shop", "chance": 20, "repeat": [ 3, 5 ] },
         "Q": { "item": "softdrugs", "chance": 20, "repeat": [ 3, 5 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 4, 8 ] } ]
+      }
     }
   },
   {
@@ -1521,8 +1495,7 @@
           { "item": "hatstore_accessories", "chance": 100 },
           { "item": "shoestore_shoes", "chance": 100 }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 13, 23 ], "repeat": [ 4, 8 ] } ]
+      }
     }
   },
   {
@@ -1558,7 +1531,6 @@
         "F,F%F,F%F,F%F,F%F,F%F,F%"
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": { "F": "t_linoleum_gray", "Y": "t_linoleum_gray", "%": "t_linoleum_white" },
       "furniture": { "%": "f_table" },
       "items": {
@@ -1624,8 +1596,7 @@
           { "item": "hatstore_accessories", "chance": 100 },
           { "item": "bags", "chance": 100 }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 4, 8 ] } ]
+      }
     }
   },
   {
@@ -1692,8 +1663,7 @@
         "V": { "item": "mussto_stringinst", "chance": 20, "repeat": [ 1, 3 ] },
         "*": { "item": "musicstore_showpiece", "chance": 20, "repeat": [ 1, 3 ] },
         "M": { "item": "mussto_windinst", "chance": 20, "repeat": [ 1, 3 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1729,7 +1699,6 @@
         "99.|_PP|__|             "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 8 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": { "d": "t_floor", "K": "t_carpet_yellow", "V": "t_linoleum_gray" },
       "items": {
         "Y": { "item": "trash", "chance": 30, "repeat": [ 2, 4 ] },
@@ -1783,7 +1752,6 @@
         "           |__|zz_z|88J8"
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 11, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "I": "t_carpet_yellow",
         "M": "t_carpet_yellow",
@@ -1875,8 +1843,7 @@
         "Q": { "item": "fast_kitchen", "chance": 20, "repeat": [ 2, 4 ] },
         "3": { "item": "costume_accessories", "chance": 30 },
         "0": { "item": "costume_weapons", "chance": 30 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -1946,8 +1913,7 @@
         "z": { "item": "butcher_meat", "chance": 20, "repeat": [ 2, 4 ] },
         "m": { "item": "butcher_raw_meat", "chance": 20, "repeat": [ 2, 4 ] },
         "U": { "item": "groce_ingredient", "chance": 20, "repeat": [ 2, 4 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 4, 8 ] } ]
+      }
     }
   },
   {
@@ -1999,8 +1965,7 @@
       "items": {
         "u": { "item": "default_vending_machine", "chance": 50, "repeat": [ 2, 8 ] },
         "K": { "item": "pizza_table", "chance": 20 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2060,8 +2025,7 @@
         "3": { "item": "farming_seeds", "chance": 30, "repeat": [ 1, 2 ] },
         "I": { "item": "office", "chance": 30 },
         "S": { "item": "office_paper", "chance": 30 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 8, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2115,8 +2079,7 @@
         "3": { "item": "farming_seeds", "chance": 50 },
         "R": { "item": "novels", "chance": 50 },
         "4": { "item": "manuals", "chance": 50 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 8, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2152,7 +2115,6 @@
         "R9RR9^:|__|             "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 9 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": { "K": "t_carpet_yellow", "4": "t_floor", "R": "t_carpet_yellow", "A": "t_floor", ":": "t_floor" },
       "furniture": { "4": "f_table", ":": "f_bookcase" },
       "items": {
@@ -2197,7 +2159,6 @@
         "         |b^%^^^^^^^^^^^"
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 11, 23 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "S": "t_thconc_floor",
         "I": "t_thconc_floor",
@@ -2294,8 +2255,7 @@
         "Y": { "item": "trash", "chance": 20, "repeat": [ 2, 4 ] },
         "P": [ { "item": "jackets", "chance": 10 }, { "item": "bags", "chance": 10 } ]
       },
-      "sealed_item": { "1": { "item": { "item": "seed_rose" }, "furniture": "f_planter_harvest" } },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      "sealed_item": { "1": { "item": { "item": "seed_rose" }, "furniture": "f_planter_harvest" } }
     }
   },
   {
@@ -2363,8 +2323,7 @@
         "*": { "item": "glass_shop", "chance": 20, "repeat": [ 1, 2 ] },
         "3": { "item": "glass_shop", "chance": 20, "repeat": [ 1, 2 ] },
         "4": { "item": "glass_shop", "chance": 20, "repeat": [ 1, 2 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2409,7 +2368,6 @@
         "4": { "item": "glass_shop", "chance": 30 },
         "3": { "item": "glass_shop", "chance": 30 }
       },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 8, 23 ], "repeat": [ 7, 9 ] } ],
       "place_nested": [ { "chunks": [ [ "robots_grocery_mall", 50 ], [ "null", 50 ] ], "x": 8, "y": 7 } ]
     }
   },
@@ -2462,8 +2420,7 @@
         "M": { "item": "consumer_electronics", "chance": 30 },
         "K": { "item": "elecsto_diy", "chance": 30 },
         "4": { "item": "office", "chance": 30 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2514,8 +2471,7 @@
           { "item": "mil_surplus", "chance": 20, "repeat": [ 1, 2 ] },
           { "item": "mil_food_nodrugs", "chance": 20, "repeat": [ 1, 2 ] }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 23 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2551,7 +2507,6 @@
         "|YB_3_i|__|             "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 9 ], "y": [ 1, 23 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "!": "t_floor",
         "Y": "t_thconc_floor",
@@ -2622,7 +2577,6 @@
         "                        "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 10, 23 ], "y": [ 1, 11 ], "repeat": [ 7, 9 ] } ],
       "terrain": {
         "K": "t_carpet_green",
         "j": "t_thconc_floor",
@@ -2708,8 +2662,7 @@
         "Y": { "item": "trash", "chance": 20, "repeat": [ 2, 4 ] },
         "P": { "item": "cleaning", "chance": 20, "repeat": [ 2, 4 ] },
         "3": { "item": "underwear", "chance": 20, "repeat": [ 2, 4 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 12 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2760,8 +2713,7 @@
         "S": { "item": "office_paper", "chance": 50 },
         "V": { "item": "glass_shop", "chance": 10, "repeat": [ 2, 4 ] },
         "K": { "item": "glass_shop", "chance": 10, "repeat": [ 2, 4 ] }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 10 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2797,7 +2749,6 @@
         "                        "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 1, 10 ], "repeat": [ 7, 9 ] } ],
       "terrain": { "A": "t_linoleum_white", "Y": "t_linoleum_gray", "F": "t_linoleum_gray" },
       "items": {
         "K": [
@@ -2870,8 +2821,7 @@
           { "item": "dollar_clothes", "chance": 20, "repeat": [ 1, 2 ] }
         ],
         "I": { "item": "office", "chance": 30 }
-      },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 10 ], "repeat": [ 7, 9 ] } ]
+      }
     }
   },
   {
@@ -2907,8 +2857,7 @@
         "                        "
       ],
       "palettes": [ "mall_palette_2" ],
-      "items": { "K": [ { "item": "restaur_table", "chance": 20 }, { "item": "table_wine", "chance": 10 } ] },
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 23 ], "y": [ 3, 10 ], "repeat": [ 4, 8 ] } ]
+      "items": { "K": [ { "item": "restaur_table", "chance": 20 }, { "item": "table_wine", "chance": 10 } ] }
     }
   },
   {
@@ -2944,7 +2893,6 @@
         "                        "
       ],
       "palettes": [ "mall_palette_2" ],
-      "place_monster": [ { "group": "GROUP_MALL", "x": [ 3, 10 ], "y": [ 1, 10 ], "repeat": [ 7, 9 ] } ],
       "items": {
         "U": [
           { "item": "groce_bread", "chance": 50, "repeat": [ 1, 2 ] },

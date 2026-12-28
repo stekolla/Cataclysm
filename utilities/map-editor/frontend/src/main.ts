@@ -630,7 +630,7 @@ function toCanvas(changes: CellChange[]): CellChange[] {
 const placementKinds = {
     place_npcs: ["NPC", { class: "" }],
     place_monster: ["Monster", { monster: "" }],
-    place_monsters: ["Monster group", { monster: "", chance: 100 }],
+    place_monsters: ["Monster group", { monster: "", chance: 100, population: [1, 1] }],
     place_item: ["Item", { item: "" }],
     place_items: ["Item group", { item: "", chance: 100 }],
     place_traps: ["Trap", { trap: "" }],

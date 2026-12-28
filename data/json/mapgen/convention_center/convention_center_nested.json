@@ -26,7 +26,7 @@
         "     n h * h n     ",
         "     n  X*   n     "
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "density": 0.1 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "chance": 100, "population": [ 1, 3 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],
@@ -62,7 +62,7 @@
         "                   ",
         "                   "
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "density": 0.1 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "chance": 100, "population": [ 1, 3 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],
@@ -103,7 +103,7 @@
         "│││││     n   * h n     ",
         "│││││     **  *  **     "
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 23 ], "y": [ 0, 23 ], "density": 0.2 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 23 ], "y": [ 0, 23 ], "chance": 100, "population": [ 1, 5 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],
@@ -144,7 +144,7 @@
         " nnnnnn      n h   │││││",
         "             ***   │││││"
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 23 ], "y": [ 0, 23 ], "density": 0.2 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 23 ], "y": [ 0, 23 ], "chance": 100, "population": [ 1, 5 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],
@@ -180,7 +180,7 @@
         "                   ",
         "                   "
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "density": 0.1 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "chance": 100, "population": [ 1, 3 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],
@@ -216,7 +216,7 @@
         "                   ",
         "               X XX"
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "density": 0.1 } ],
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 0, 19 ], "y": [ 0, 19 ], "chance": 100, "population": [ 1, 3 ] } ],
       "furniture": { "X": "f_crate_c" },
       "items": {
         "n": [ { "item": "guns_common", "chance": 20 }, { "item": "gunmod_common", "chance": 20 } ],

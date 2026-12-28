@@ -362,7 +362,16 @@
         { "chunks": [ "central_lab_surface_utility_6x6" ], "x": 3, "y": 17 },
         { "chunks": [ "central_lab_surface_utility_6x6" ], "x": 12, "y": 17 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -403,7 +412,16 @@
         { "chunks": [ "central_lab_surface_security_center_22x5" ], "x": 1, "y": 3 },
         { "chunks": [ "central_lab_surface_security_center_22x5" ], "x": 1, "y": 16 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -455,7 +473,16 @@
           "neighbors": { "south": [ "central_lab_surface_cafeteria" ] }
         }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -511,7 +538,16 @@
           "neighbors": { "south": [ "central_lab_surface_security_edge" ] }
         }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -810,7 +846,16 @@
         { "vehicle": "military_cargo_truck", "x": [ 7, 10 ], "y": 7, "chance": 50, "rotation": 0 },
         { "vehicle": "forklift", "x": [ 9, 12 ], "y": [ 15, 17 ], "chance": 75, "rotation": 180 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 3, 20 ], "y": [ 3, 20 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 3, 20 ],
+          "y": [ 3, 20 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -955,7 +1000,16 @@
       "palettes": [ "central_lab_surface_palette" ],
       "terrain": { "|": "t_strconc_wall", "_": "t_strconc_floor_no_roof", "G": "t_chainfence" },
       "place_vehicles": [ { "vehicle": "forklift", "x": [ 10, 14 ], "y": [ 10, 14 ], "chance": 75, "rotation": 270 } ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1053,7 +1107,16 @@
         "b": "t_region_groundcover_barren"
       },
       "place_nested": [ { "chunks": [ "central_lab_surface_plaza_16x16" ], "x": 4, "y": 4 } ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1095,7 +1158,16 @@
         { "chunks": [ "central_lab_surface_office_17x6" ], "x": 3, "y": 2 },
         { "chunks": [ "central_lab_surface_office_17x6" ], "x": 3, "y": 16 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1138,7 +1210,16 @@
         { "chunks": [ "central_lab_surface_office_17x6" ], "x": 3, "y": 2 },
         { "chunks": [ "central_lab_surface_office_17x6" ], "x": 3, "y": 16 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 4, 19 ], "y": [ 4, 19 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 19 ],
+          "y": [ 4, 19 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1253,7 +1334,16 @@
         { "chunks": [ "central_lab_surface_medcenter_h_3x3" ], "x": 18, "y": 14 },
         { "chunks": [ "central_lab_surface_medcenter_h_3x3" ], "x": 18, "y": 18 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1361,7 +1451,16 @@
         "L": { "item": "cleaning", "chance": 50, "repeat": 4 },
         "s": { "item": "restaur_sink", "chance": 75, "repeat": 5 }
       },
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1468,7 +1567,16 @@
         { "chunks": [ "central_lab_surface_dorm_17x6" ], "x": 3, "y": 9 },
         { "chunks": [ "central_lab_surface_dorm_17x6" ], "x": 3, "y": 16 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1511,7 +1619,16 @@
         { "chunks": [ "central_lab_surface_dorm_17x6" ], "x": 3, "y": 9 },
         { "chunks": [ "central_lab_surface_dorm_17x6" ], "x": 3, "y": 16 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 4, 19 ], "y": [ 4, 19 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 19 ],
+          "y": [ 4, 19 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1622,7 +1739,16 @@
         { "vehicle": "parkinglotbasic", "x": 15, "y": 20, "chance": 50, "rotation": 90 },
         { "vehicle": "parkinglotbasic", "x": 21, "y": 20, "chance": 50, "rotation": 90 }
       ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1659,7 +1785,16 @@
       ],
       "palettes": [ "central_lab_surface_palette" ],
       "place_vehicles": [ { "vehicle": "military_vehicles", "x": [ 10, 12 ], "y": 3, "chance": 50, "rotation": 0 } ],
-      "place_monster": [ { "group": "GROUP_LAB_SURFACE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_LAB_SURFACE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   }
 ]

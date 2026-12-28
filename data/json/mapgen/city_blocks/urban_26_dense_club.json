@@ -38,8 +38,7 @@
         "'": { "item": "stash_drugs", "chance": 2 },
         "b": { "item": "bed", "chance": 60 },
         "r": { "item": "alcohol", "chance": 20 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 4, 22 ], "y": [ 2, 20 ], "density": 0.15 } ]
+      }
     }
   },
   {
@@ -154,11 +153,7 @@
         "e": { "item": "dresser", "chance": 80 },
         "r": { "item": "cleaning", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 25 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 8 ], "y": [ 2, 20 ], "density": 0.15 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 11, 21 ], "y": [ 6, 18 ], "density": 0.09 }
-      ]
+      }
     }
   },
   {
@@ -200,8 +195,7 @@
         "'": { "item": "stash_drugs", "chance": 1 },
         "3": { "item": "stash_drugs", "chance": 1 },
         "r": { "item": "alcohol", "chance": 7 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.35 } ]
+      }
     }
   },
   {
@@ -256,11 +250,7 @@
         "r": { "item": "cleaning", "chance": 60 },
         "t": { "item": "dining", "chance": 25 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 8 ], "y": [ 1, 22 ], "density": 0.35 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 11, 22 ], "y": [ 1, 22 ], "density": 0.2 }
-      ]
+      }
     }
   },
   {
@@ -298,11 +288,7 @@
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
       "toilets": { "T": {  } },
-      "items": { "'": { "item": "stash_drugs", "chance": 1 }, "e": { "item": "allclothes", "chance": 60 } },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 10 ], "y": [ 1, 20 ], "density": 0.25 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 11, 22 ], "y": [ 1, 5 ], "density": 0.25 }
-      ]
+      "items": { "'": { "item": "stash_drugs", "chance": 1 }, "e": { "item": "allclothes", "chance": 60 } }
     }
   },
   {
@@ -350,11 +336,7 @@
         "b": { "item": "bed", "chance": 60 },
         "e": { "item": "dresser", "chance": 60 },
         "r": { "item": "bedroom", "chance": 60 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 8 ], "y": [ 1, 20 ], "density": 0.25 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 11, 22 ], "y": [ 6, 18 ], "density": 0.09 }
-      ]
+      }
     }
   },
   {
@@ -398,11 +380,7 @@
         "O": { "item": "office", "chance": 50 },
         "d": { "item": "office", "chance": 30 },
         "r": { "item": "stash_drugs", "chance": 50 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 6, 22 ], "y": [ 1, 5 ], "density": 0.25 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 6, 22 ], "y": [ 17, 20 ], "density": 0.12 }
-      ]
+      }
     }
   },
   {
@@ -453,12 +431,7 @@
         "e": { "item": "dresser", "chance": 60 },
         "r": { "item": "bedroom", "chance": 60 },
         "t": { "item": "coffee_table", "chance": 20 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 8 ], "y": [ 1, 5 ], "density": 0.25 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 8 ], "y": [ 17, 20 ], "density": 0.12 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 11, 22 ], "y": [ 6, 18 ], "density": 0.09 }
-      ]
+      }
     }
   },
   {
@@ -494,8 +467,7 @@
         "........................",
         "........................"
       ],
-      "palettes": [ "acidia_residential_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 6, 22 ], "y": [ 2, 19 ], "density": 0.03 } ]
+      "palettes": [ "acidia_residential_commercial_palette" ]
     }
   },
   {
@@ -531,8 +503,7 @@
         "........................",
         "........................"
       ],
-      "palettes": [ "acidia_residential_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 6, 18 ], "density": 0.03 } ]
+      "palettes": [ "acidia_residential_commercial_palette" ]
     }
   },
   {

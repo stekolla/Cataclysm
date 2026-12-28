@@ -323,6 +323,26 @@ void load_mapgen_settings(const JsonObject& jo) {
         jo.get_member("overmap_forest_settings").get_object(), config.overmap_forest);
     load_overmap_lake(jo.get_member("overmap_lake_settings").get_object(), config.overmap_lake);
     load_city(jo.get_member("city").get_object(), config.city_spec);
+    const JsonObject population = jo.get_object("omt_population");
+    for (const JsonMember entry : population.get_object("contexts")) {
+        if (entry.is_comment()) { continue; }
+        const JsonObject definition = entry.get_object();
+        auto& context = config.population_contexts[entry.name()];
+        if (definition.has_object("background")) {
+            context.background.deserialize(definition.get_object("background"));
+        }
+        if (definition.has_object("wildlife")) {
+            context.wildlife.deserialize(definition.get_object("wildlife"));
+        }
+        context.proximity = definition.get_bool("proximity", false);
+        context.use_neighborhood_group = definition.get_bool("neighborhood_group", false);
+        context.use_neighborhood_count = definition.get_bool("neighborhood_count", false);
+    }
+    for (const JsonMember entry : population.get_object("neighborhoods")) {
+        if (!entry.is_comment()) {
+            config.neighborhood_populations[entry.name()].deserialize(entry.get_object());
+        }
+    }
     if (jo.has_object("isolated_city")) {
         load_isolated_city_settings(jo.get_object("isolated_city"), config.isolated_city);
     }
@@ -714,6 +734,26 @@ void building_bin::finalize() {
 void check_mapgen_settings() {
     const auto& settings = get_mapgen_settings();
     consistency_report rep;
+    const auto check_population = [&](const std::string& id, const overmap_static_spawns& pop) {
+        if (pop.group && !pop.group.is_valid()) {
+            rep.warn("population '%s' uses unknown monster group '%s'", id, pop.group);
+        }
+    };
+    for (const auto& [id, context] : settings.population_contexts) {
+        check_population(id, context.background);
+        check_population(id, context.wildlife);
+    }
+    for (const auto& [id, population] : settings.neighborhood_populations) {
+        check_population(id, population);
+        if (!settings.city_spec.neighborhoods.profiles.contains(id)) {
+            rep.warn("population '%s' has no settlement neighborhood profile", id);
+        }
+    }
+    for (const auto& [id, profile] : settings.city_spec.neighborhoods.profiles) {
+        if (!settings.neighborhood_populations.contains(id)) {
+            rep.warn("settlement neighborhood '%s' has no population profile", id);
+        }
+    }
     for (const auto& [extras_group, extras] : settings.extras) {
         for (const auto& [extra_id, extra_weight] : extras.values) {
             string_id<map_extra> id(extra_id);

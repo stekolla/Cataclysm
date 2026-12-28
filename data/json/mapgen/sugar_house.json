@@ -95,10 +95,6 @@
         { "group": "kitchen", "x": 2, "y": 12, "chance": 60, "repeat": [ 1, 2 ] },
         { "group": "kitchen", "x": 2, "y": 13, "chance": 60, "repeat": [ 1, 2 ] },
         { "group": "kitchen", "x": 2, "y": 14, "chance": 60, "repeat": [ 1, 2 ] }
-      ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 9, 20 ], "y": [ 2, 14 ], "repeat": [ 2, 5 ] },
-        { "monster": "GROUP_ZOMBIE_MID", "x": [ 2, 19 ], "y": [ 16, 21 ], "repeat": [ 2, 3 ] }
       ]
     }
   },

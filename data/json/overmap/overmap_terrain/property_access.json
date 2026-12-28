@@ -724,7 +724,8 @@
     "type": "overmap_terrain",
     "id": [ "office_tower_b_entry", "office_tower_b_lobby", "office_tower_b_offices", "office_tower_b_rear" ],
     "copy-from": "office_tower_b",
-    "delete": { "flags": [ "NO_ROTATE" ] }
+    "delete": { "flags": [ "NO_ROTATE" ] },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",

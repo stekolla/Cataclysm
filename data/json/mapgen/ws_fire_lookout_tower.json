@@ -58,7 +58,6 @@
         "R": { "item": "mechanics", "chance": 70, "repeat": [ 1, 5 ] },
         "r": { "item": "fireman_cabinet", "chance": 70, "repeat": [ 1, 5 ] }
       },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": 12, "y": 9, "repeat": [ 1, 4 ], "chance": 10 } ],
       "liquids": { "0": { "liquid": "water", "amount": [ 10, 900 ] } },
       "toilets": { "T": {  } }
     }
@@ -225,7 +224,6 @@
       ],
       "palettes": [ "standard_domestic_palette" ],
       "terrain": { "#": "t_wall_wood", ".": "t_open_air", "-": "t_railing", ">": "t_wood_stairs_down" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 12, 22 ], "y": [ 1, 11 ], "repeat": [ 1, 2 ] } ],
       "item": {
         "∞": [
           { "item": "binoculars", "chance": 80 },

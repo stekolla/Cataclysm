@@ -16,7 +16,8 @@
     "name": "open air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -25,7 +26,8 @@
     "land_use": "industrial",
     "sym": "P",
     "color": "red",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -45,7 +47,8 @@
     "land_use": "industrial",
     "sym": "O",
     "color": "blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -63,7 +66,8 @@
     "color": "green",
     "see_cost": 5,
     "extras": "build",
-    "flags": [ "KNOWN_UP" ]
+    "flags": [ "KNOWN_UP" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -86,7 +90,8 @@
     "land_use": "industrial",
     "sym": "D",
     "color": "pink",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -118,7 +123,8 @@
     "sym": "X",
     "color": "pink",
     "see_cost": 5,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -127,7 +133,8 @@
     "land_use": "industrial",
     "sym": "X",
     "color": "pink",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -137,8 +144,8 @@
     "color": "green",
     "see_cost": 5,
     "extras": "sewer",
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 },
-    "flags": [ "LINEAR" ]
+    "flags": [ "LINEAR" ],
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -163,7 +170,8 @@
     "name": "pump station roof",
     "sym": "P",
     "color": "red",
-    "flags": [ "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_DOWN" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -184,8 +192,7 @@
     "sym": "│",
     "color": "green",
     "see_cost": 999,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_SEWER", "population": [ 1, 6 ], "chance": 30 }
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -238,7 +245,8 @@
     "land_use": "industrial",
     "name": "recycle center roof",
     "sym": "R",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -268,7 +276,8 @@
     "name": "junkyard",
     "sym": "J",
     "color": "i_brown",
-    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] }
+    "extend": { "flags": [ "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION", "SOURCE_VEHICLES" ] },
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -304,9 +313,16 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "ws_regional_dump_2_0", "ws_biker_dump_2_0" ],
+    "id": [ "ws_regional_dump_2_0" ],
     "copy-from": "generic_regional_dump",
     "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ws_biker_dump_2_0" ],
+    "copy-from": "generic_regional_dump",
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -319,7 +335,14 @@
       "ws_regional_dump_0_3",
       "ws_regional_dump_1_3",
       "ws_regional_dump_2_3",
-      "ws_regional_dump_3_3",
+      "ws_regional_dump_3_3"
+    ],
+    "copy-from": "generic_regional_dump",
+    "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "ws_biker_dump_3_0",
       "ws_biker_dump_0_1",
       "ws_biker_dump_3_1",
@@ -331,29 +354,34 @@
       "ws_biker_dump_3_3"
     ],
     "copy-from": "generic_regional_dump",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "ws_regional_dump_1_1",
-      "ws_regional_dump_2_1",
-      "ws_regional_dump_1_2",
-      "ws_regional_dump_2_2",
-      "ws_biker_dump_1_1",
-      "ws_biker_dump_2_1",
-      "ws_biker_dump_1_2",
-      "ws_biker_dump_2_2",
-      "ws_biker_dump_2_2_roof"
-    ],
+    "id": [ "ws_regional_dump_1_1", "ws_regional_dump_2_1", "ws_regional_dump_1_2", "ws_regional_dump_2_2" ],
     "copy-from": "generic_regional_dump"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "ws_regional_dump_0_0", "ws_regional_dump_1_0", "ws_biker_dump_0_0", "ws_biker_dump_1_0" ],
+    "id": [ "ws_biker_dump_1_1", "ws_biker_dump_2_1", "ws_biker_dump_1_2", "ws_biker_dump_2_2", "ws_biker_dump_2_2_roof" ],
+    "copy-from": "generic_regional_dump",
+    "population_context": "protected"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ws_regional_dump_0_0", "ws_regional_dump_1_0" ],
     "copy-from": "generic_regional_dump",
     "looks_like": "s_lot",
     "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "ws_biker_dump_0_0", "ws_biker_dump_1_0" ],
+    "copy-from": "generic_regional_dump",
+    "looks_like": "s_lot",
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -362,7 +390,8 @@
     "land_use": "industrial",
     "name": "regional dump",
     "sym": "d",
-    "color": "i_brown"
+    "color": "i_brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -382,7 +411,8 @@
     "name": "open sewer",
     "sym": "s",
     "color": "i_light_blue",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "sewer"
   },
   {
     "type": "overmap_terrain",
@@ -444,6 +474,7 @@
     "sym": "s",
     "color": "red",
     "flags": [ "SOURCE_PEOPLE" ],
-    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ],
+    "population_context": "protected"
   }
 ]

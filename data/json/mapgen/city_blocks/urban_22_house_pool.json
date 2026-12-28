@@ -43,8 +43,7 @@
         "g": { "item": "SUS_fridge", "chance": 70 },
         "r": { "item": "produce", "chance": 60 },
         "u": { "item": "cannedfood", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.09 } ]
+      }
     }
   },
   {
@@ -93,8 +92,7 @@
         "e": { "item": "dresser", "chance": 60 },
         "q": { "item": "trash", "chance": 50 },
         "t": { "item": "dining", "chance": 25 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.09 } ]
+      }
     }
   },
   {

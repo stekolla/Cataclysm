@@ -7,7 +7,6 @@
     "sym": "p",
     "color": "yellow",
     "see_cost": 5,
-    "mondensity": 1,
     "flags": [ "RISK_HIGH", "SOURCE_DRINK", "SOURCE_LUXURY" ]
   },
   {
@@ -22,9 +21,13 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "p_resort_0nw", "p_resort_0se" ],
+    "copy-from": "generic_private_resort",
+    "population_context": "basement"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "p_resort_0nw",
-      "p_resort_0se",
       "p_resort_1mm",
       "p_resort_1ss",
       "p_resort_2ee",

@@ -1,5 +1,21 @@
 [
   {
+    "type": "monstergroup",
+    "name": "GROUP_TEST_OMT_POPULATION",
+    "monsters": [ { "monster_group": "GROUP_TEST_OMT_POPULATION_PACK", "weight": 1, "pack_size": [ 3, 3 ] } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_TEST_OMT_POPULATION_PACK",
+    "monsters": [ { "monster": "debug_mon", "weight": 1, "pack_size": [ 4, 4 ], "cost_multiplier": 20 } ]
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_TEST_OMT_WILDLIFE",
+    "is_animal": true,
+    "monsters": [ { "monster_group": "GROUP_TEST_OMT_POPULATION_PACK", "weight": 1 } ]
+  },
+  {
     "id": "mon_test_evolution_start",
     "copy-from": "debug_mon",
     "type": "MONSTER",

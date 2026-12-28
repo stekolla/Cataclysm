@@ -5,7 +5,6 @@
     "name": "mall",
     "land_use": "commercial",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_FOOD", "SOURCE_DRINK", "SOURCE_MEDICINE", "SOURCE_FABRICATION" ]
   },
   {
@@ -13,7 +12,6 @@
     "abstract": "generic_mall_parking",
     "name": "mall parking",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_FOOD", "SOURCE_DRINK", "SOURCE_MEDICINE", "SOURCE_FABRICATION" ],
     "copy-from": "generic_parking"
   },
@@ -23,14 +21,14 @@
     "name": "mall",
     "land_use": "commercial",
     "color": "dark_gray",
-    "sym": "0"
+    "sym": "0",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_mall_road",
     "name": "mall road",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_FOOD", "SOURCE_DRINK", "SOURCE_MEDICINE", "SOURCE_FABRICATION" ],
     "copy-from": "generic_road"
   },
@@ -77,7 +75,8 @@
     "name": "mall - loading bay roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -85,7 +84,8 @@
     "name": "mall - loading bay roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -102,7 +102,8 @@
     "name": "mall - loading bay roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -118,7 +119,8 @@
     "name": "mall - utilities roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -143,7 +145,8 @@
     "name": "mall - utilities roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -201,7 +204,8 @@
     "name": "road",
     "copy-from": "generic_mall",
     "sym": "│",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -209,7 +213,8 @@
     "name": "open air",
     "copy-from": "generic_mall",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -230,7 +235,8 @@
     "id": "mall_a_11_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -251,14 +257,16 @@
     "id": "mall_a_12_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_12",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -272,7 +280,8 @@
     "id": "mall_upper_roof_13",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -286,7 +295,8 @@
     "id": "mall_a_13_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -310,7 +320,8 @@
     "name": "mall - entrance",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -365,7 +376,8 @@
     "name": "road",
     "copy-from": "generic_mall",
     "sym": "│",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -373,7 +385,8 @@
     "name": "open air",
     "copy-from": "generic_mall",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -389,7 +402,8 @@
     "name": "mall - food court roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -397,7 +411,8 @@
     "name": "mall - food court roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -418,7 +433,8 @@
     "id": "mall_a_21_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -439,7 +455,8 @@
     "id": "mall_a_22_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -460,7 +477,8 @@
     "id": "mall_a_23_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -481,7 +499,8 @@
     "id": "mall_a_24_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -502,7 +521,8 @@
     "id": "mall_a_25_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -523,7 +543,8 @@
     "id": "mall_a_26_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -567,7 +588,8 @@
     "name": "mall - food court roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -588,7 +610,8 @@
     "id": "mall_a_30_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -609,7 +632,8 @@
     "id": "mall_a_31_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -630,7 +654,8 @@
     "id": "mall_a_32_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -651,7 +676,8 @@
     "id": "mall_a_33_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -672,14 +698,16 @@
     "id": "mall_a_34_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_34",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -700,14 +728,16 @@
     "id": "mall_a_35_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_35",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -748,7 +778,8 @@
     "id": "mall_a_38_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -769,7 +800,8 @@
     "id": "mall_a_39_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -790,7 +822,8 @@
     "id": "mall_a_40_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -811,7 +844,8 @@
     "id": "mall_a_41_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -832,7 +866,8 @@
     "id": "mall_a_42_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -853,7 +888,8 @@
     "id": "mall_a_43_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -874,7 +910,8 @@
     "id": "mall_a_44_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -918,7 +955,8 @@
     "name": "mall - entrance",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -939,14 +977,16 @@
     "id": "mall_a_48_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_48",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -967,14 +1007,16 @@
     "id": "mall_a_49_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_49",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -995,14 +1037,16 @@
     "id": "mall_a_50_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_50",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1023,14 +1067,16 @@
     "id": "mall_a_51_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "mall_upper_roof_51",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1051,7 +1097,8 @@
     "id": "mall_a_52_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1075,7 +1122,8 @@
     "name": "mall - entrance",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1116,7 +1164,8 @@
     "id": "mall_a_56_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1137,7 +1186,8 @@
     "id": "mall_a_57_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1158,7 +1208,8 @@
     "id": "mall_a_58_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1179,7 +1230,8 @@
     "id": "mall_a_59_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1200,7 +1252,8 @@
     "id": "mall_a_60_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1221,7 +1274,8 @@
     "id": "mall_a_61_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1242,7 +1296,8 @@
     "id": "mall_a_62_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1283,7 +1338,8 @@
     "id": "mall_a_65_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1304,7 +1360,8 @@
     "id": "mall_a_66_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1325,7 +1382,8 @@
     "id": "mall_a_67_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1349,7 +1407,8 @@
     "name": "mall - entrance",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1370,7 +1429,8 @@
     "id": "mall_a_69_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1391,7 +1451,8 @@
     "id": "mall_a_70_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1412,7 +1473,8 @@
     "id": "mall_a_71_roof",
     "copy-from": "generic_mall",
     "sym": "M",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1540,6 +1602,7 @@
     "name": "mall - subway station",
     "color": "yellow",
     "sym": "S",
-    "extras": "subway"
+    "extras": "subway",
+    "population_context": "basement"
   }
 ]

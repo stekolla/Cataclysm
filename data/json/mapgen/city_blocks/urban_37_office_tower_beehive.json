@@ -71,7 +71,6 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "'": "t_sidewalk", ".": "t_pavement_y" },
       "items": { "'": { "item": "trash_cart", "chance": 1 }, "_": { "item": "trash_cart", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 } ],
       "place_vehicles": [ { "vehicle": "suburban_home", "x": 9, "y": 12, "chance": 60, "rotation": 90 } ]
     }
   },
@@ -120,7 +119,6 @@
         "t": { "item": "home_hw", "chance": 60 },
         "u": { "item": "hardware_plumbing", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.16 } ],
       "place_vehicles": [
         { "vehicle": "suburban_home", "x": 4, "y": 21, "chance": 30, "rotation": 270 },
         { "vehicle": "suburban_home", "x": 11, "y": 21, "chance": 30, "rotation": 270 },
@@ -168,7 +166,6 @@
         "Q": { "item": "trash_dumpster", "chance": 80 },
         "_": { "item": "trash_cart", "chance": 1 }
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 } ],
       "place_vehicles": [
         { "vehicle": "suburban_home", "x": 4, "y": 14, "chance": 30, "rotation": 270 },
         { "vehicle": "suburban_home", "x": 11, "y": 14, "chance": 30, "rotation": 270 },
@@ -212,7 +209,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "'": "t_sidewalk", ".": "t_pavement_y" },
       "items": { "'": { "item": "trash_cart", "chance": 1 }, "_": { "item": "trash_cart", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_ROACH", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 1.0 } ],
+      "place_monsters": [ { "monster": "GROUP_ROACH", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 10, 30 ] } ],
       "place_vehicles": [
         { "vehicle": "suburban_home", "x": 4, "y": 14, "chance": 10, "rotation": 270 },
         { "vehicle": "suburban_home", "x": 11, "y": 14, "chance": 10, "rotation": 270 },
@@ -260,7 +257,6 @@
         "L": { "item": "mechanics", "chance": 60 },
         "c": { "item": "office", "chance": 15 }
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.36 } ],
       "place_vehicles": [ { "vehicle": "suburban_home", "x": 17, "y": 8, "chance": 50, "rotation": 270 } ]
     }
   },
@@ -306,8 +302,7 @@
         "O": { "item": "winter", "chance": 60 },
         "r": { "item": "winter", "chance": 60 },
         "u": { "item": "cleaning", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.56 } ]
+      }
     }
   },
   {
@@ -352,8 +347,7 @@
         "d": { "item": "office", "chance": 40 },
         "g": { "item": "vending_drink", "chance": 60 },
         "r": { "item": "magazines", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -399,8 +393,7 @@
         "g": { "item": "vending_drink", "chance": 60 },
         "r": { "item": "snacks_fancy", "chance": 60 },
         "t": { "item": "trash_cart", "chance": 20 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -444,8 +437,7 @@
         "]": { "item": "bookstore_misc", "chance": 70 },
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 } ]
+      }
     }
   },
   {
@@ -489,8 +481,7 @@
         "]": { "item": "bookstore_misc", "chance": 70 },
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "bookstore_misc", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 } ]
+      }
     }
   },
   {
@@ -537,8 +528,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 } ]
+      }
     }
   },
   {
@@ -582,8 +572,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 } ]
+      }
     }
   },
   {
@@ -629,10 +618,7 @@
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -679,10 +665,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -728,10 +711,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -778,10 +758,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.3 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -828,10 +805,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.1 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -878,10 +852,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.1 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -930,10 +901,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.1 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -980,10 +948,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.1 },
-        { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.4 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -1030,7 +995,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -1078,7 +1043,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -1125,7 +1090,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -1173,7 +1138,7 @@
         "d": { "item": "office", "chance": 40 },
         "r": { "item": "cleaning", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -1212,7 +1177,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive_destructive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.75 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 8, 30 ] } ]
     }
   },
   {
@@ -1251,7 +1216,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive_destructive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.75 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 8, 30 ] } ]
     }
   },
   {
@@ -1290,7 +1255,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive_destructive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.75 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 8, 30 ] } ]
     }
   },
   {
@@ -1329,7 +1294,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive_destructive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.75 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 8, 30 ] } ]
     }
   },
   {
@@ -1368,7 +1333,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.55 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 28 ] } ]
     }
   },
   {
@@ -1407,7 +1372,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
       "items": { ":": { "item": "hive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.55 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 28 ] } ]
     }
   },
   {
@@ -1446,7 +1411,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "#": "t_floor_wax", ":": "t_floor_wax", "M": "t_wax" },
       "items": { "#": { "item": "hive_center", "chance": 25 }, ":": { "item": "hive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.55 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 28 ] } ]
     }
   },
   {
@@ -1485,7 +1450,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "#": "t_floor_wax", ":": "t_floor_wax", "M": "t_wax" },
       "items": { "#": { "item": "hive_center", "chance": 25 }, ":": { "item": "hive", "chance": 3 } },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.55 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 28 ] } ]
     }
   },
   {
@@ -1523,7 +1488,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -1561,7 +1526,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -1599,7 +1564,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   },
   {
@@ -1637,7 +1602,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { ":": "t_floor_wax", "M": "t_wax" },
-      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.2 } ]
+      "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
   }
 ]

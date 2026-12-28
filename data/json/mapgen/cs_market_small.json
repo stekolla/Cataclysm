@@ -204,8 +204,7 @@
       "place_items": [
         { "item": "m_merch_vending", "x": 16, "y": 18, "chance": 80, "repeat": [ 3, 7 ] },
         { "item": "m_merch_vending", "x": 17, "y": 18, "chance": 80, "repeat": [ 3, 7 ] }
-      ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 15, 19 ], "y": [ 19, 22 ], "repeat": [ 1, 2 ], "chance": 30 } ]
+      ]
     }
   }
 ]

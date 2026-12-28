@@ -639,7 +639,7 @@ adding the workbench to the workshop, use:
       }
     ],
     "items": [{ "item": "hammer", "at": [7, 7] }],
-    "encounters": [{ "space": "workshop", "monster": "mon_zombie", "rect": [3, 7, 4, 8], "chance": 45 }]
+    "encounters": [{ "space": "workshop", "group": "GROUP_ZOMBIE_COP", "rect": [3, 7, 4, 8], "chance": 45, "population": [1, 2] }]
   }
 }
 ```
@@ -659,7 +659,9 @@ adding the workbench to the workshop, use:
   `at` or an **inclusive** `rect`. Every candidate must be clear and passable inside the
   space. Doorways, declared reserves, space approaches, named route origins, and reserved
   exterior access are excluded. Add a reserve to keep a particular working position free of
-  spawn candidates. Encounter regions cannot overlap.
+  spawn candidates. Encounter regions cannot overlap. A group can declare an inclusive
+  `population: [min, max]` (default `[1, 1]`). These are location-specific additions:
+  ordinary background comes from overmap terrain and neighborhood, not the draft.
 
 Per-tile stock follows furniture across seams. An encounter region or per-instance random
 stock rectangle must stay inside one overmap tile. Use a smaller encounter region or an
@@ -670,10 +672,10 @@ Stock compiles to `place_items`: each repetition reruns the native chance with t
 spawn rate. The chosen group and category settings can yield zero or multiple items, and native
 item placement can overflow from a full tile. Exact
 `place_item` does not scale a 100% chance by the global item spawn rate. Localized `place_monster`
-uses a percent chance before spawn-density scaling (100% requests a guaranteed attempt).
-It suppresses density-driven packs; a specific monster requests at most one spawn, but groups
-can return multiple results through nested groups and can also return none. In contrast,
-the existing broad `place_monsters` uses one-in-N chance and regional or explicit density.
+is used for a single explicitly selected monster. Group encounters compile to
+[`place_monsters`](../../docs/en/control-monster-spawns.md#add-a-location-specific-population):
+roll the percentage once, roll the number of individuals, then scale that count once by
+the appropriate global density setting. Nested groups do not multiply the count.
 These are initial spawn requests, not limits on where creatures may move in play.
 
 Rerun `architecture` to resolve these operations against the current draft. The preview
@@ -701,11 +703,13 @@ space with its elevation, and `unassigned` covers squares and placements outside
   matching arrangement instances for per-instance stock. This is not an expected item
   quantity. Native fixture stock, such as vending, lists the group with a `null` roll
   expectation because its stocking behavior is delegated to mapgen.
-- `population.encounters` lists each direct monster or group, its candidate bounds and
-  percentage. At default density, `chance / 100` is the expected direct spawn request
-  count or, for a group, the expected number of group selections. A selected group can
-  produce zero or several results; the summary does not expand nested groups or predict
-  live creatures. No native sampling is needed to compute the summary.
+- `background_population` indicates that ordinary population is determined at
+  generation time, separately from authored encounters.
+- `population.encounters` lists location-specific additions with candidate bounds,
+  percentage, and any group range. For groups, the expected spawn request count at default
+  density is `chance / 100 × (min + max) / 2`. Requests are not guaranteed placements:
+  the summary does not expand nested groups, evaluate tile suitability or predict live
+  creatures.
 
 Legacy native recipes and generated captures lack this authoring information and are not
 construction inputs. Use [native sampling with `--trace-groups`](../../docs/en/game-inspect.md#sample-across-seeds-and-rotations)

@@ -212,34 +212,11 @@
   {
     "type": "monstergroup",
     "name": "GROUP_HOUSE",
-    "//": "+15% child",
     "default": "mon_zombie",
     "monsters": [
-      { "monster": "mon_zombie_fat", "freq": 130, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_tough", "freq": 50, "cost_multiplier": 3 },
-      { "monster": "mon_zombie_rot", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_crawler", "freq": 5, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_child", "freq": 150, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_cop", "freq": 20, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_swat", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_hazmat", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_fireman", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_dog", "freq": 40, "cost_multiplier": 2 },
-      { "monster": "mon_dog_zombie_cop", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_dog_zombie_rot", "freq": 10, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_swimmer", "freq": 20, "cost_multiplier": 2 },
-      { "monster": "mon_zombie_static", "freq": 30, "cost_multiplier": 5 },
-      { "monster": "mon_zombie_survivor", "freq": 1, "cost_multiplier": 25 },
-      { "monster": "mon_zombie_survivor_elite", "freq": 1, "cost_multiplier": 25, "starts": 720 },
-      { "monster": "mon_zombie_darkfield", "freq": 4, "cost_multiplier": 20, "starts": 500 },
-      { "monster": "mon_skeleton_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
-      { "monster": "mon_skeleton_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
-      { "monster": "mon_zombie_necro", "freq": 4, "cost_multiplier": 20, "starts": 500 },
-      { "monster": "mon_zombie_master", "freq": 1, "cost_multiplier": 25, "starts": 1000 },
-      { "monster": "mon_feral_survivalist", "starts": 250, "freq": 4, "cost_multiplier": 2 },
-      { "monster": "mon_feral_prepper", "starts": 500, "freq": 4, "cost_multiplier": 2 },
-      { "monster": "mon_feral_militia", "starts": 500, "freq": 1, "cost_multiplier": 2 },
-      { "monster": "mon_feral_jackboot", "starts": 500, "freq": 2, "cost_multiplier": 5 }
+      { "monster_group": "GROUP_VANILLA", "weight": 650 },
+      { "monster": "mon_zombie_child", "weight": 140 },
+      { "monster": "mon_zombie_dog", "weight": 60 }
     ]
   },
   {

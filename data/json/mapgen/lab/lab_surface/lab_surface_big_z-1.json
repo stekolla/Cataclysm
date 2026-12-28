@@ -69,7 +69,10 @@
           { "item": "ammo_pistol_rare", "chance": 20, "repeat": [ 5, 10 ] }
         ]
       },
-      "monsters": { "s": { "monster": "GROUP_LAB_SECURITY", "chance": 50 }, ".": { "monster": "GROUP_LAB_SECURITY", "chance": 15 } }
+      "monsters": {
+        "s": { "monster": "GROUP_LAB_SECURITY", "chance": 2, "population": [ 1, 1 ] },
+        ".": { "monster": "GROUP_LAB_SECURITY", "chance": 7, "population": [ 1, 1 ] }
+      }
     }
   }
 ]

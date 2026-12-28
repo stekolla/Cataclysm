@@ -91,7 +91,7 @@
         { "vehicle": "policecar", "x": 12, "y": 2, "rotation": 180, "chance": 20 },
         { "vehicle": "car", "x": 19, "y": 2, "rotation": 0, "chance": 10 }
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE_SEXSHOP_A", "x": 12, "y": 14 } ]
+      "place_monsters": [ { "monster": "GROUP_ZOMBIE_SEXSHOP_A", "x": 12, "y": 14, "chance": 100, "population": [ 1, 3 ] } ]
     }
   },
   {

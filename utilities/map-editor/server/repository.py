@@ -41,7 +41,7 @@ COMMON_PROPERTIES = {"x", "y"}
 PLACEMENT_PROPERTIES = {
     "place_npcs": {"class"},
     "place_monster": {"monster", "chance", "friendly", "name"},
-    "place_monsters": {"monster", "chance", "density"},
+    "place_monsters": {"monster", "chance", "population", "repeat", "target"},
     "place_item": {"item", "amount", "chance", "repeat", "active"},
     "place_items": {"item", "chance", "repeat"},
     "place_traps": {"trap"},
@@ -419,8 +419,15 @@ class Repository:
         for field in ("signage", "snippet", "name", "access_denied"):
             if field in data and data[field] != original.get(field) and not isinstance(data[field], str):
                 raise ValueError(f"Expected text for {field}.")
-        if "density" in data and data["density"] != original.get("density") and type(data["density"]) not in (int, float):
-            raise ValueError("Expected a numeric density.")
+        if kind == "place_monsters":
+            population = data.get("population")
+            bounds = [population, population] if type(population) is int else population
+            if (not isinstance(bounds, list) or len(bounds) != 2
+                    or any(type(value) is not int for value in bounds)
+                    or not 0 <= bounds[0] <= bounds[1] <= 2_147_483_647):
+                raise ValueError("Expected an ordered nonnegative monster population range.")
+            if not 0 <= data.get("chance", 100) <= 100:
+                raise ValueError("Expected a monster group chance from 0 through 100.")
 
     def _placements(self, obj, operations, doc):
         if not isinstance(operations, (list, tuple)) or len(operations) > 2048:

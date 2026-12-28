@@ -3,6 +3,7 @@
 #include "enums.h"
 #include "map/mapdata.h"
 #include "overmap/city_neighborhood.h"
+#include "overmap/omdata.h"
 #include "string_id.h"
 #include "type_id.h"
 #include "weather/weather_gen.h"
@@ -249,6 +250,14 @@ struct mapgen_asset_distributions {
 };
 
 /// Shared environmental and settlement configuration for map generation.
+struct omt_population_context {
+    overmap_static_spawns background;
+    overmap_static_spawns wildlife;
+    bool proximity = false;
+    bool use_neighborhood_group = false;
+    bool use_neighborhood_count = false;
+};
+
 struct mapgen_settings {
     oter_str_id default_oter;
     double river_scale = 1;
@@ -271,6 +280,8 @@ struct mapgen_settings {
     mapgen_asset_distributions assets;
 
     std::unordered_map<std::string, map_extras> extras;
+    std::map<std::string, omt_population_context> population_contexts;
+    std::map<std::string, overmap_static_spawns> neighborhood_populations;
 
     void finalize();
 };

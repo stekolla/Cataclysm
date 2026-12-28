@@ -103,7 +103,8 @@ void set_evolved_montype(const MonsterGroup& group, mtype_id& montype) {
 
 // Quantity is adjusted directly as a side effect of this function
 std::vector<MonsterGroupResult> MonsterGroupManager::GetResultFromGroup(
-    const mongroup_id& group_name, int* quantity, bool use_pack_size, bool from_subgroup) {
+    const mongroup_id& group_name, int* quantity, bool use_pack_size, bool from_subgroup,
+    bool individual_only) {
     auto& group = GetUpgradedMonsterGroup(group_name);
     int spawn_chance = rng(1, group.freq_total); // Default 1000 unless specified
     // Our spawn details specify, by default, a single instance of the default monster
@@ -173,7 +174,9 @@ std::vector<MonsterGroupResult> MonsterGroupManager::GetResultFromGroup(
         if (season_limited && !season_matched) { valid_entry = false; }
 
         const int pack_size =
-            use_pack_size || it->pack_maximum > 1 ? rng(it->pack_minimum, it->pack_maximum) : 1;
+            !individual_only && (use_pack_size || it->pack_maximum > 1)
+                ? rng(it->pack_minimum, it->pack_maximum)
+                : 1;
         // If the entry was valid, check to see if we actually spawn it
         if (valid_entry) {
             // If the monsters frequency is greater than the spawn_chance, select this spawn rule
@@ -192,8 +195,8 @@ std::vector<MonsterGroupResult> MonsterGroupManager::GetResultFromGroup(
                     monster_found = true;
                 } else {
                     for (int i = 0; i < pack_size; i++) {
-                        std::vector<MonsterGroupResult> tmp_grp =
-                            GetResultFromGroup(it->monster_group, quantity, false, true);
+                        std::vector<MonsterGroupResult> tmp_grp = GetResultFromGroup(
+                            it->monster_group, quantity, false, true, individual_only);
                         spawn_details.insert(spawn_details.end(), tmp_grp.begin(), tmp_grp.end());
                     }
                     monster_found = true;
@@ -215,6 +218,11 @@ std::vector<MonsterGroupResult> MonsterGroupManager::GetResultFromGroup(
     }
 
     return spawn_details;
+}
+
+auto MonsterGroupManager::GetIndividualFromGroup(const mongroup_id& group) -> mtype_id {
+    const auto result = GetResultFromGroup(group, nullptr, false, false, true);
+    return result.empty() ? mtype_id::NULL_ID() : result.front().name;
 }
 
 bool MonsterGroup::IsMonsterInGroup(const mtype_id& mtypeid) const {

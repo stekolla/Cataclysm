@@ -25,6 +25,7 @@
 #include "mapgen_trace.h"
 #include "mapgendata.h"
 #include "mongroup.h"
+#include "mtype.h"
 #include "npc.h"
 #include "options.h"
 #include "overmap/omdata.h"
@@ -956,6 +957,49 @@ auto mapgen_constructor::place_spawns(
             add_spawn(spawn_details.name, spawn_details.pack_size, p, friendly, -1, mission_id,
                       name);
         }
+    }
+}
+
+auto mapgen_constructor::place_population(
+    const mongroup_id& group, const int minimum, const int maximum, const int chance,
+    const point_omt_ms& p1, const point_omt_ms& p2, const int mission_id) -> void {
+    if (group.is_null() || maximum == 0 || chance == 0) { return; }
+    if (!group.is_valid()) {
+        debugmsg("Invalid mapgen population group '%s' at %s", group.str(),
+                 get_abs_omt().to_string());
+        return;
+    }
+    if (!x_in_y(chance, 100)) { return; }
+    const float density =
+        MonsterGroupManager::is_animal(group)
+            ? get_option<float>("SPAWN_ANIMAL_DENSITY")
+            : get_option<float>("SPAWN_DENSITY");
+    const int count = roll_remainder(rng(minimum, maximum) * density);
+    const point_omt_ms low(std::max(p1.x(), 0), std::max(p1.y(), 0));
+    const point_omt_ms high(std::min(p2.x(), SEEX * 2 - 1), std::min(p2.y(), SEEY * 2 - 1));
+    if (low.x() > high.x() || low.y() > high.y()) { return; }
+    const point_range<point_omt_ms> region(low, high);
+    const mapgen_trace::source_scope trace({.group = group.str()});
+    for (int i = 0; i < count; ++i) {
+        const mtype_id type = MonsterGroupManager::GetIndividualFromGroup(group);
+        if (type.is_null()) { continue; }
+        const auto place = random_point(region, [&](const point_omt_ms& p) {
+            const bool burrowable = has_flag("BURROWABLE", p);
+            const bool digs = type->has_flag(MF_DIGS);
+            const bool flies = type->has_flag(MF_FLIES);
+            const bool aquatic = type->has_flag(MF_AQUATIC);
+            const bool submerges =
+                !type->has_flag(MF_ELECTRONIC)
+                && (aquatic || type->has_flag(MF_SWIMS) || type->has_flag(MF_NO_BREATHE));
+            return (passable(p) || (digs && burrowable))
+                && (!digs || burrowable || ter(p)->is_diggable())
+                && (flies || !has_flag(TFLAG_NO_FLOOR, p))
+                && (flies || submerges || !has_flag(TFLAG_DEEP_WATER, p))
+                && (!aquatic
+                    || (has_flag("SWIMMABLE", p) && !veh_at(p).part_with_feature("BOARDABLE", true)))
+                && (type->size <= creature_size::medium || !has_flag(TFLAG_SMALL_PASSAGE, p));
+        });
+        if (place) { add_spawn(type, 1, *place, false, -1, mission_id); }
     }
 }
 

@@ -78,7 +78,6 @@
         { "chance": 65, "item": "barbecue", "x": 1, "y": [ 13, 14 ] },
         { "chance": 55, "item": "hand_tools", "x": 3, "y": 5 }
       ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "!sssssssssssssssssssssss",
         "__________----__________",
@@ -184,10 +183,6 @@
         { "chance": 45, "item": "trash", "x": 1, "y": 7 },
         { "chance": 45, "item": "trash", "x": 11, "y": 2 }
       ],
-      "place_monster": [
-        { "group": "GROUP_MALL", "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ] },
-        { "group": "GROUP_FOOTBALL", "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ] }
-      ],
       "rows": [
         "-.....|...|#_#_#_r_GGggg",
         "-....{|...|#_#_#_r_Ggggg",
@@ -235,7 +230,18 @@
         "w": "t_wall_glass",
         "{": "t_thconc_floor",
         "|": "t_wall"
-      }
+      },
+      "place_monsters": [
+        { "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ], "monster": "GROUP_MALL", "chance": 100, "population": [ 1, 1 ] },
+        {
+          "x": [ 4, 20 ],
+          "y": [ 4, 20 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_FOOTBALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_0_2",
     "type": "mapgen",
@@ -371,11 +377,7 @@
         { "chance": 45, "item": "hardware", "x": [ 16, 19 ], "y": 22 },
         { "chance": 45, "item": "hardware", "x": 1, "y": [ 13, 14 ] }
       ],
-      "place_monster": [
-        { "monster": "mon_zombie_technician", "x": 13, "y": 15 },
-        { "group": "GROUP_MALL", "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ] },
-        { "group": "GROUP_MALL", "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ] }
-      ],
+      "place_monster": [ { "monster": "mon_zombie_technician", "x": 13, "y": 15 } ],
       "rows": [
         "-.........|#_#_#_r_GGggg",
         "-&...bb...|#_#_#_r_Ggggg",
@@ -424,7 +426,18 @@
         "w": "t_wall_glass",
         "{": "t_thconc_floor",
         "|": "t_wall"
-      }
+      },
+      "place_monsters": [
+        { "x": [ 4, 20 ], "y": [ 4, 20 ], "repeat": [ 4, 10 ], "monster": "GROUP_MALL", "chance": 100, "population": [ 1, 1 ] },
+        {
+          "x": [ 4, 20 ],
+          "y": [ 4, 20 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_MALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_0_4",
     "type": "mapgen",
@@ -513,7 +526,6 @@
         { "chance": 65, "item": "vending_food", "x": 18, "y": 10 },
         { "chance": 65, "item": "vending_drink", "x": 19, "y": 10 }
       ],
-      "place_monster": [ { "chance": 2, "group": "GROUP_FOOTBALL", "x": 12, "y": 19, "repeat": [ 4, 10 ] } ],
       "rows": [
         "ssssssssssssssssssssssss",
         ".........bb.....ssssssss",
@@ -557,7 +569,8 @@
         "t": "t_thconc_floor",
         "{": "t_thconc_floor",
         "|": "t_wall"
-      }
+      },
+      "place_monsters": [ { "x": 12, "y": 19, "repeat": [ 4, 10 ], "monster": "GROUP_FOOTBALL", "chance": 2, "population": [ 1, 1 ] } ]
     },
     "om_terrain": "stadium_1_1",
     "type": "mapgen",
@@ -568,7 +581,6 @@
     "object": {
       "place_item": [ { "item": "cleats", "repeat": 1, "x": 16, "y": 17 } ],
       "furniture": { ".": "f_null" },
-      "place_monster": [ { "group": "GROUP_FOOTBALL", "x": 11, "y": 12, "repeat": [ 4, 10 ] } ],
       "rows": [
         "........................",
         "........................",
@@ -595,7 +607,8 @@
         "........................",
         "........................"
       ],
-      "terrain": { ".": "t_grass" }
+      "terrain": { ".": "t_grass" },
+      "place_monsters": [ { "x": 11, "y": 12, "repeat": [ 4, 10 ], "monster": "GROUP_FOOTBALL", "chance": 100, "population": [ 1, 1 ] } ]
     },
     "om_terrain": "stadium_1_2",
     "type": "mapgen",
@@ -606,7 +619,6 @@
     "object": {
       "place_item": [ { "item": "cleats", "repeat": 1, "x": 16, "y": 17 } ],
       "furniture": { ".": "f_null" },
-      "place_monster": [ { "group": "GROUP_FOOTBALL", "x": 11, "y": 12, "repeat": [ 4, 10 ] } ],
       "rows": [
         "........................",
         "........................",
@@ -633,7 +645,8 @@
         "........................",
         "........................"
       ],
-      "terrain": { ".": "t_grass" }
+      "terrain": { ".": "t_grass" },
+      "place_monsters": [ { "x": 11, "y": 12, "repeat": [ 4, 10 ], "monster": "GROUP_FOOTBALL", "chance": 100, "population": [ 1, 1 ] } ]
     },
     "om_terrain": "stadium_1_3",
     "type": "mapgen",
@@ -672,10 +685,6 @@
         { "chance": 45, "item": "sports", "x": 10, "y": 17 },
         { "chance": 45, "item": "sports", "x": 10, "y": 14 },
         { "chance": 5, "item": "guns_pistol_common", "x": 10, "y": 19 }
-      ],
-      "place_monster": [
-        { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] },
-        { "group": "GROUP_FOOTBALL", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] }
       ],
       "place_toilets": [ { "x": 2, "y": 22 }, { "x": 4, "y": 22 }, { "x": 6, "y": 22 }, { "x": 8, "y": 22 } ],
       "rows": [
@@ -722,7 +731,17 @@
         "t": "t_thconc_floor",
         "{": "t_thconc_floor",
         "|": "t_wall"
-      }
+      },
+      "place_monsters": [
+        {
+          "x": [ 1, 23 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_FOOTBALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_1_4",
     "type": "mapgen",
@@ -797,7 +816,6 @@
         { "chance": 65, "item": "trash", "x": 22, "y": 7 },
         { "chance": 65, "item": "trash", "x": 9, "y": 7 }
       ],
-      "place_monster": [ { "group": "GROUP_FOOTBALL", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "ssssssssssssssssssssssss",
         "ssssssss.BB.............",
@@ -838,7 +856,17 @@
         "s": "t_sidewalk",
         "t": "t_thconc_floor",
         "|": "t_brick_wall"
-      }
+      },
+      "place_monsters": [
+        {
+          "x": [ 1, 23 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_FOOTBALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_2_1",
     "type": "mapgen",
@@ -849,7 +877,6 @@
     "object": {
       "place_item": [ { "item": "cleats", "repeat": 1, "x": 16, "y": 17 } ],
       "furniture": { ".": "f_null" },
-      "place_monster": [ { "group": "GROUP_FOOTBALL", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "........................",
         "........................",
@@ -876,7 +903,17 @@
         "........................",
         "........................"
       ],
-      "terrain": { ".": "t_grass" }
+      "terrain": { ".": "t_grass" },
+      "place_monsters": [
+        {
+          "x": [ 1, 23 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_FOOTBALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_2_2",
     "type": "mapgen",
@@ -887,7 +924,6 @@
     "object": {
       "furniture": { ".": "f_null" },
       "place_items": [ { "chance": 45, "item": "trash", "x": 4, "y": 12 } ],
-      "place_monster": [ { "group": "GROUP_FOOTBALL", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "........................",
         "........................",
@@ -914,7 +950,17 @@
         "........................",
         "........................"
       ],
-      "terrain": { ".": "t_grass" }
+      "terrain": { ".": "t_grass" },
+      "place_monsters": [
+        {
+          "x": [ 1, 23 ],
+          "y": [ 1, 23 ],
+          "repeat": [ 4, 10 ],
+          "monster": "GROUP_FOOTBALL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": "stadium_2_3",
     "type": "mapgen",
@@ -948,7 +994,6 @@
         { "chance": 45, "item": "sports", "x": 3, "y": 19 },
         { "chance": 45, "item": "sports", "x": 4, "y": 17 }
       ],
-      "place_monster": [ { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "________________________",
         "________________________",
@@ -1071,7 +1116,6 @@
         { "chance": 55, "item": "bowling_food", "x": 22, "y": 15 },
         { "chance": 55, "item": "bowling_food", "x": 17, "y": 15 }
       ],
-      "place_monster": [ { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "place_toilets": [
         { "x": 5, "y": 4 },
         { "x": 7, "y": 4 },
@@ -1175,7 +1219,6 @@
         { "chance": 55, "item": "bowling_food", "x": 18, "y": 4 },
         { "chance": 65, "item": "bar_food", "x": 17, "y": 19 }
       ],
-      "place_monster": [ { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "ggggG_r_#_#_#|...|.....-",
         "gggGG_r_#_#_#|...|.....-",
@@ -1266,7 +1309,6 @@
         { "chance": 55, "item": "bowling_food", "x": 18, "y": 6 },
         { "chance": 55, "item": "bowling_food", "x": 18, "y": 4 }
       ],
-      "place_monster": [ { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "rows": [
         "ggggG_r_#_#_#R...|o..Ct-",
         "gggGG_r_#_#_#R{..|....t-",
@@ -1358,7 +1400,6 @@
         { "chance": 45, "item": "shoes", "x": 4, "y": 19 },
         { "chance": 45, "item": "shoes", "x": 4, "y": 15 }
       ],
-      "place_monster": [ { "group": "GROUP_HOUSE", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 4, 10 ] } ],
       "place_toilets": [ { "x": 18, "y": 2 }, { "x": 22, "y": 2 } ],
       "rows": [
         "ggggG_R_b_b_b|.........-",

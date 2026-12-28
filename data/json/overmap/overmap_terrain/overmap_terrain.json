@@ -22,8 +22,7 @@
     "name": "city building",
     "sym": "^",
     "see_cost": 5,
-    "extras": "build",
-    "mondensity": 2
+    "extras": "build"
   },
   {
     "type": "overmap_terrain",
@@ -35,7 +34,8 @@
     "type": "overmap_terrain",
     "abstract": "generic_city_building_roof",
     "copy-from": "generic_city_building_no_sidewalk",
-    "extend": { "flags": [ "SIDEWALK" ] }
+    "extend": { "flags": [ "SIDEWALK" ] },
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -46,8 +46,8 @@
     "color": "green",
     "see_cost": 2,
     "extras": "build",
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -82,7 +82,8 @@
     "land_use": "commercial",
     "name": "garage roof",
     "sym": "O",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -93,7 +94,6 @@
     "color": "white",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 1,
     "flags": [ "SOURCE_VEHICLES", "SOURCE_FABRICATION" ]
   },
   {
@@ -108,12 +108,22 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "lighthouse_z1", "lighthouse_z2", "lighthouse_z4", "lighthouse_z5", "lighthouse_roof" ],
+    "id": [ "lighthouse_z1", "lighthouse_z2", "lighthouse_z4", "lighthouse_z5" ],
     "name": "lighthouse",
     "land_use": "transportation",
     "sym": "0",
     "color": "yellow",
     "see_cost": 5
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "lighthouse_roof" ],
+    "name": "lighthouse",
+    "land_use": "transportation",
+    "sym": "0",
+    "color": "yellow",
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -132,7 +142,8 @@
     "sym": "0",
     "looks_like": "basement",
     "color": "yellow",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -141,7 +152,8 @@
     "sym": "%",
     "color": "light_gray",
     "looks_like": "empty_rock",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -149,7 +161,8 @@
     "name": "island",
     "sym": ".",
     "color": "yellow",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -158,7 +171,8 @@
     "sym": "F",
     "color": "green",
     "looks_like": "forest",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -168,7 +182,8 @@
     "color": "cyan",
     "looks_like": "forest_water",
     "see_cost": 1,
-    "flags": [ "SONAR_DETECTABLE" ]
+    "flags": [ "SONAR_DETECTABLE" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -177,7 +192,8 @@
     "sym": ".",
     "color": "brown",
     "looks_like": "field",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -197,9 +213,9 @@
     "color": "i_yellow",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 1,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -229,7 +245,8 @@
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -239,7 +256,8 @@
     "sym": "C",
     "color": "i_green",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -248,7 +266,8 @@
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -259,35 +278,58 @@
     "color": "i_green",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [ { "side": "south", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "cabin_1", "bandit_cabin" ],
+    "id": [ "cabin_1" ],
     "name": "cabin",
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "cabin_2", "cabin_3", "cabin_4", "cabin_5", "cabin_6", "cabin_7", "cabin_lapin" ],
+    "id": [ "bandit_cabin" ],
     "name": "cabin",
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ],
+    "population_context": "protected"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "cabin_2", "cabin_3", "cabin_4", "cabin_5", "cabin_6", "cabin_7" ],
+    "name": "cabin",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [  ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "cabin_lapin" ],
+    "name": "cabin",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -300,15 +342,26 @@
       "cabin_roof_5",
       "cabin_roof_6",
       "cabin_roof_7",
-      "cabin_roof_lapin",
-      "bandit_cabin_roof"
+      "cabin_roof_lapin"
     ],
     "name": "cabin roof",
     "land_use": "residential",
     "sym": "C",
     "color": "i_green",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "bandit_cabin_roof" ],
+    "name": "cabin roof",
+    "land_use": "residential",
+    "sym": "C",
+    "color": "i_green",
+    "see_cost": 5,
+    "extras": "build",
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -319,7 +372,6 @@
     "color": "light_green",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [
       { "side": "north", "range": [ 20, 20 ], "mode": "pedestrian" },
@@ -335,7 +387,6 @@
     "color": "light_green",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [ { "side": "south", "range": [ 5, 5 ], "mode": "pedestrian" } ]
   },
@@ -356,7 +407,8 @@
     "sym": "L",
     "color": "light_green",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -371,7 +423,8 @@
     "sym": "L",
     "color": "light_green",
     "see_cost": 5,
-    "extras": "build"
+    "extras": "build",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -379,7 +432,8 @@
     "name": "forest",
     "sym": "F",
     "color": "green",
-    "see_cost": 4
+    "see_cost": 4,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -387,7 +441,8 @@
     "name": "forest",
     "sym": "F",
     "color": "green",
-    "see_cost": 4
+    "see_cost": 4,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -416,17 +471,29 @@
     "name": "car corner",
     "sym": "F",
     "color": "green",
-    "see_cost": 4
+    "see_cost": 4,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "shipwreck_river_1", "shipwreck_river_2", "shipwreck_river_3", "shipwreck_river_4" ],
+    "id": [ "shipwreck_river_1", "shipwreck_river_2" ],
     "name": "shipwreck",
     "land_use": "transportation",
     "sym": "w",
     "color": "red",
     "see_cost": 4,
     "flags": [ "SONAR_DETECTABLE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "shipwreck_river_3", "shipwreck_river_4" ],
+    "name": "shipwreck",
+    "land_use": "transportation",
+    "sym": "w",
+    "color": "red",
+    "see_cost": 4,
+    "flags": [ "SONAR_DETECTABLE" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -437,8 +504,7 @@
     "color": "red",
     "see_cost": 5,
     "extras": "build",
-    "flags": [ "RIVER", "IGNORE_ROTATION_FOR_ADJACENCY", "LAKE" ],
-    "mondensity": 2
+    "flags": [ "RIVER", "IGNORE_ROTATION_FOR_ADJACENCY", "LAKE" ]
   },
   {
     "type": "overmap_terrain",
@@ -452,12 +518,22 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "radio_tower_even", "radio_tower_even_stair_only", "radio_tower_odd", "radio_tower_top", "radio_tower_roof_1" ],
+    "id": [ "radio_tower_even", "radio_tower_even_stair_only", "radio_tower_odd", "radio_tower_top" ],
     "name": "radio tower",
     "land_use": "industrial",
     "sym": "X",
     "color": "light_gray",
     "see_cost": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "radio_tower_roof_1" ],
+    "name": "radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "light_gray",
+    "see_cost": 2,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -477,8 +553,7 @@
     "sym": "X",
     "color": "yellow",
     "see_cost": 2,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 3, 8 ], "chance": 100 },
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 2, 4 ], "chance": 100 },
     "access_openings": [ { "side": "south", "range": [ 7, 8 ], "mode": "pedestrian" } ]
   },
   {
@@ -489,27 +564,29 @@
     "sym": "X",
     "color": "yellow",
     "see_cost": 2,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 3, 8 ], "chance": 100 },
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 2, 4 ], "chance": 100 },
     "access_openings": [ { "side": "north", "range": [ 2, 8 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "wasp_tower_roof_1",
-      "wasp_tower_odd_1",
-      "wasp_tower_odd_2",
-      "wasp_tower_even_1",
-      "wasp_tower_even_2",
-      "wasp_tower_top"
-    ],
+    "id": [ "wasp_tower_roof_1" ],
     "name": "wasp-infested radio tower",
     "land_use": "industrial",
     "sym": "X",
     "color": "yellow",
     "see_cost": 2,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 3, 8 ], "chance": 100 }
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 2, 4 ], "chance": 100 },
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "wasp_tower_odd_1", "wasp_tower_odd_2", "wasp_tower_even_1", "wasp_tower_even_2", "wasp_tower_top" ],
+    "name": "wasp-infested radio tower",
+    "land_use": "industrial",
+    "sym": "X",
+    "color": "yellow",
+    "see_cost": 2,
+    "spawns": { "group": "GROUP_WASP_GUARD", "population": [ 2, 4 ], "chance": 100 }
   },
   {
     "type": "overmap_terrain",
@@ -521,7 +598,8 @@
     "see_cost": 5,
     "//": "RISK_LOW due to risk and safety being based on NPCs perception of what the area may contain",
     "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -530,7 +608,8 @@
     "land_use": "institutional",
     "sym": "+",
     "color": "brown",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -545,22 +624,24 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "Bastion_Fort_2_NW",
-      "Bastion_Fort_2_NE",
-      "Bastion_Fort_2_SW",
-      "Bastion_Fort_2_SE",
-      "Bastion_Fort_roof_NW",
-      "Bastion_Fort_roof_NE",
-      "Bastion_Fort_roof_SW",
-      "Bastion_Fort_roof_SE"
-    ],
+    "id": [ "Bastion_Fort_2_NW", "Bastion_Fort_2_NE", "Bastion_Fort_2_SW", "Bastion_Fort_2_SE" ],
     "name": "bastion fort",
     "land_use": "institutional",
     "sym": "+",
     "color": "light_gray",
     "see_cost": 5,
     "flags": [ "SOURCE_SAFETY" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "Bastion_Fort_roof_NW", "Bastion_Fort_roof_NE", "Bastion_Fort_roof_SW", "Bastion_Fort_roof_SE" ],
+    "name": "bastion fort",
+    "land_use": "institutional",
+    "sym": "+",
+    "color": "light_gray",
+    "see_cost": 5,
+    "flags": [ "SOURCE_SAFETY" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -586,7 +667,6 @@
     "sym": "+",
     "color": "green",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [  ]
   },
@@ -598,7 +678,6 @@
     "sym": "+",
     "color": "light_green",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
     "flags": [ "RISK_LOW", "SOURCE_SAFETY" ],
     "access_openings": [  ]
   },
@@ -610,7 +689,6 @@
     "sym": "+",
     "color": "light_green",
     "see_cost": 5,
-    "spawns": { "group": "GROUP_FOREST", "population": [ 0, 1 ], "chance": 13 },
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
     "access_openings": [  ]
   },
@@ -621,7 +699,7 @@
     "sym": ".",
     "color": "blue",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "wetland"
   },
   {
     "type": "overmap_terrain",
@@ -630,7 +708,7 @@
     "sym": "F",
     "color": "blue",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "wetland"
   },
   {
     "type": "overmap_terrain",
@@ -639,7 +717,7 @@
     "sym": "F",
     "color": "blue",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "wetland"
   },
   {
     "type": "overmap_terrain",
@@ -648,7 +726,7 @@
     "sym": "~",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "wetland"
   },
   {
     "type": "overmap_terrain",
@@ -678,7 +756,8 @@
     "land_use": "recreational",
     "sym": "+",
     "color": "i_cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -688,9 +767,9 @@
     "sym": "+",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -700,18 +779,28 @@
     "sym": "+",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "campground_roof", "campground_roof_npc" ],
+    "id": [ "campground_roof" ],
     "name": "campground roof",
     "land_use": "recreational",
     "sym": "+",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "campground_roof_npc" ],
+    "name": "campground roof",
+    "land_use": "recreational",
+    "sym": "+",
+    "color": "i_green",
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -733,7 +822,8 @@
     "color": "white",
     "see_cost": 5,
     "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -742,7 +832,8 @@
     "land_use": "commercial",
     "sym": "O",
     "color": "white",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -750,7 +841,8 @@
     "name": "giant sinkhole",
     "copy-from": "generic_city_building_no_sidewalk",
     "sym": "O",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -758,7 +850,8 @@
     "copy-from": "generic_city_building_no_sidewalk",
     "name": "giant sinkhole base",
     "sym": "O",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -854,7 +947,8 @@
     "land_use": "industrial",
     "sym": "i",
     "color": "light_green",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -863,7 +957,8 @@
     "land_use": "industrial",
     "sym": "I",
     "color": "light_green",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -901,11 +996,12 @@
     "name": "field",
     "sym": ".",
     "color": "brown",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "airliner_2b", "airliner_2b_1", "airliner_2b_-1" ],
+    "id": [ "airliner_2b", "airliner_2b_1" ],
     "name": "crashed airliner",
     "land_use": "transportation",
     "sym": "A",
@@ -914,11 +1010,22 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "airliner_2b_-1" ],
+    "name": "crashed airliner",
+    "land_use": "transportation",
+    "sym": "A",
+    "color": "red",
+    "see_cost": 5,
+    "population_context": "basement"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [ "airliner_2a_1", "airliner_2c_1", "wasp_tower_roof" ],
     "name": "open air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -926,7 +1033,8 @@
     "name": "solid rock",
     "sym": "%",
     "color": "dark_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -937,7 +1045,8 @@
   {
     "type": "overmap_terrain",
     "id": "lab_subway_vent_shaft_roof",
-    "copy-from": "open_air"
+    "copy-from": "open_air",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -947,7 +1056,8 @@
     "sym": "%",
     "color": "dark_gray",
     "see_cost": 5,
-    "flags": [ "NO_ROTATE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "population_context": "subway"
   },
   {
     "type": "overmap_terrain",
@@ -978,7 +1088,8 @@
     "sym": "┼",
     "color": "green",
     "see_cost": 5,
-    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ]
+    "flags": [ "RISK_LOW", "SOURCE_SAFETY", "SOURCE_FOOD" ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -987,7 +1098,8 @@
     "sym": "S",
     "color": "white",
     "see_cost": 3,
-    "flags": [ "RISK_HIGH" ]
+    "flags": [ "RISK_HIGH" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -995,7 +1107,8 @@
     "name": "cavern",
     "sym": "0",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1004,15 +1117,26 @@
     "sym": "#",
     "color": "white",
     "flags": [ "NO_ROTATE" ],
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "nest_dermatik", "nest_dermatik_roof" ],
+    "id": [ "nest_dermatik" ],
     "name": "mound of dirt",
     "sym": "O",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "undeveloped"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "nest_dermatik_roof" ],
+    "name": "mound of dirt",
+    "sym": "O",
+    "color": "brown",
+    "see_cost": 2,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1036,9 +1160,10 @@
     "id": [ "wind_turbine_roof" ],
     "name": "wind turbine",
     "land_use": "industrial",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 3, 5 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 2, 2 ], "chance": 20 },
     "sym": "o",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1055,7 +1180,8 @@
     "name": "rocky outcropping",
     "sym": ".",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1064,7 +1190,8 @@
     "name": "mineral vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1072,7 +1199,8 @@
     "looks_like": "open_air",
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -1081,7 +1209,8 @@
     "name": "gold vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1090,7 +1219,8 @@
     "name": "silver vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1099,7 +1229,8 @@
     "name": "lead vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1108,7 +1239,8 @@
     "name": "copper vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1117,7 +1249,8 @@
     "name": "tin vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1126,7 +1259,8 @@
     "name": "iron vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1135,7 +1269,8 @@
     "name": "banded iron vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1144,7 +1279,8 @@
     "name": "tetrahedrite vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1153,7 +1289,8 @@
     "name": "chalcopyrite vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1162,7 +1299,8 @@
     "name": "galena vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1171,7 +1309,8 @@
     "name": "galenau vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1180,7 +1319,8 @@
     "name": "coppin vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1189,7 +1329,8 @@
     "name": "bronzium vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1198,7 +1339,8 @@
     "name": "electrumite vein",
     "sym": "%",
     "color": "light_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1207,6 +1349,7 @@
     "name": "lesser incursion",
     "sym": "N",
     "color": "light_red",
-    "extend": { "flags": [ "RISK_HIGH" ] }
+    "extend": { "flags": [ "RISK_HIGH" ] },
+    "population_context": "undeveloped"
   }
 ]

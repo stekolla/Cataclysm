@@ -46,9 +46,23 @@
         "_": { "chunks": [ [ "null", 75 ], [ "sunken_ship_wood_cargo", 25 ] ] },
         "T": { "chunks": [ [ "null", 90 ], [ "sunken_ship_cannon_spawn", 10 ] ] }
       },
-      "place_monster": [
-        { "group": "GROUP_UNDERWATER_PEST", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 2 ] },
-        { "group": "GROUP_UNDERWATER_PEST", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 2 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_UNDERWATER_PEST",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_UNDERWATER_PEST",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },

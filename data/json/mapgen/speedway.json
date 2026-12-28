@@ -415,14 +415,6 @@
         { "item": "mustard", "x": 167, "y": 19 },
         { "group": "fridgesnacks", "x": 167, "y": 20 },
         { "group": "softdrinks_canned", "x": 167, "y": 21, "repeat": [ 1, 10 ] }
-      ],
-      "place_monster": [
-        { "group": "GROUP_VANILLA", "x": [ 48, 71 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 72, 95 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 96, 119 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 120, 143 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 144, 167 ], "y": [ 2, 23 ], "repeat": [ 4, 7 ] },
-        { "group": "GROUP_VANILLA", "x": [ 168, 190 ], "y": [ 2, 23 ], "repeat": [ 4, 7 ] }
       ]
     }
   },
@@ -573,13 +565,7 @@
         "                                                                                                   .----------------.   "
       ],
       "palettes": [ "speedway_palette" ],
-      "place_loot": [ { "group": "trash_cart", "x": 112, "y": [ 6, 9 ] }, { "item": "radio", "x": [ 113, 114 ], "y": 9 } ],
-      "place_monster": [
-        { "group": "GROUP_VANILLA", "x": [ 48, 71 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 72, 95 ], "y": [ 2, 23 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 48, 71 ], "y": [ 24, 47 ], "repeat": [ 2, 5 ] },
-        { "group": "GROUP_VANILLA", "x": [ 72, 95 ], "y": [ 24, 47 ], "repeat": [ 2, 5 ] }
-      ]
+      "place_loot": [ { "group": "trash_cart", "x": 112, "y": [ 6, 9 ] }, { "item": "radio", "x": [ 113, 114 ], "y": 9 } ]
     }
   },
   {
@@ -788,8 +774,7 @@
       "palettes": [ "speedway_palette" ],
       "terrain": { " ": "t_open_air", "1": "t_metal_floor_no_roof", "2": "t_metal_floor_no_roof" },
       "furniture": { "2": "f_speaker_cabinet" },
-      "items": { "e": { "item": "SUS_fridge", "chance": 33 } },
-      "place_monster": [ { "group": "GROUP_VANILLA", "x": [ 3, 17 ], "y": [ 2, 6 ], "repeat": [ 0, 3 ] } ]
+      "items": { "e": { "item": "SUS_fridge", "chance": 33 } }
     }
   },
   {

@@ -130,8 +130,8 @@
       ],
       "palettes": [ "junkyard_palette" ],
       "place_monsters": [
-        { "chance": 65, "density": 1, "monster": "GROUP_DOGS", "x": 23, "y": [ 4, 6 ] },
-        { "chance": 65, "density": 1, "monster": "GROUP_DOGS", "x": 24, "y": [ 4, 6 ] }
+        { "monster": "GROUP_DOGS", "x": 23, "y": [ 4, 6 ], "chance": 2, "population": [ 10, 30 ] },
+        { "monster": "GROUP_DOGS", "x": 24, "y": [ 4, 6 ], "chance": 2, "population": [ 10, 30 ] }
       ],
       "place_vehicles": [
         { "chance": 75, "fuel": 0, "rotation": 90, "status": 1, "vehicle": "junkyard_vehicles", "x": 11, "y": 7 },

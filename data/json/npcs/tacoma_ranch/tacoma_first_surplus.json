@@ -8,7 +8,8 @@
     "sym": "W",
     "color": "light_gray",
     "see_cost": 2,
-    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" }, { "side": "south", "range": [ 9, 14 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" }, { "side": "south", "range": [ 9, 14 ], "mode": "shared" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_special",

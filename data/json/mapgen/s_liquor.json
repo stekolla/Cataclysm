@@ -78,8 +78,7 @@
         "{": { "item": "trash_dumpster", "chance": 80 },
         "t": { "item": "trash_cart", "chance": 50, "repeat": 3 }
       },
-      "toilets": { "T": {  } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 2, 21 ], "y": [ 20, 22 ], "chance": 2, "repeat": [ 2, 3 ] } ]
+      "toilets": { "T": {  } }
     }
   },
   {

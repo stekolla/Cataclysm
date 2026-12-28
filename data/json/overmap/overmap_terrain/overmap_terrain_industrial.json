@@ -7,7 +7,6 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
     "access_openings": [  ]
   },
@@ -19,7 +18,7 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -29,7 +28,6 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
     "access_openings": [  ]
   },
@@ -41,7 +39,7 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -51,7 +49,6 @@
     "sym": "W",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
     "access_openings": [  ]
   },
@@ -63,7 +60,7 @@
     "sym": "W",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -73,7 +70,6 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_VEHICLES", "SOURCE_FABRICATION", "SOURCE_CONSTRUCTION" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 3 ], "mode": "shared" },
@@ -88,7 +84,7 @@
     "sym": "w",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -124,7 +120,8 @@
     "type": "overmap_terrain",
     "id": [ "power_plant_small_2_roof", "power_plant_small_3_roof", "power_plant_small_4_roof" ],
     "copy-from": "power_plant_small_2",
-    "name": "local power plant roof"
+    "name": "local power plant roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -153,7 +150,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "light_cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -172,7 +170,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -191,7 +190,8 @@
     "land_use": "industrial",
     "sym": "H",
     "color": "cyan",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -233,7 +233,8 @@
     "land_use": "industrial",
     "name": "small warehouse roof",
     "sym": "w",
-    "color": "light_blue"
+    "color": "light_blue",
+    "population_context": "roof"
   },
   {
     "id": "small_storage_units",
@@ -252,7 +253,8 @@
     "land_use": "industrial",
     "name": "small storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "id": "small_storage_units_1",
@@ -271,7 +273,8 @@
     "land_use": "industrial",
     "name": "small storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -281,7 +284,7 @@
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 3 ], "chance": 10 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 10 },
     "extend": { "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ] },
     "access_openings": [  ]
   },
@@ -304,7 +307,8 @@
     "copy-from": "generic_city_building",
     "land_use": "industrial",
     "sym": "L",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -315,7 +319,7 @@
     "sym": "L",
     "color": "i_green",
     "extend": { "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ] },
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 3 ], "chance": 10 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 10 },
     "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "vehicular" } ]
   },
   {
@@ -337,7 +341,8 @@
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "industrial",
     "sym": "L",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -346,7 +351,8 @@
     "copy-from": "generic_city_building_no_sidewalk",
     "sym": "L",
     "color": "green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION" ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -357,7 +363,8 @@
     "sym": "L",
     "color": "i_green",
     "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
-    "access_openings": [ { "side": "north", "range": [ 19, 23 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 19, 23 ], "mode": "shared" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -368,7 +375,8 @@
     "sym": "L",
     "color": "i_green",
     "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -379,7 +387,8 @@
     "sym": "L",
     "color": "i_green",
     "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
-    "access_openings": [ { "side": "north", "range": [ 0, 4 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 0, 4 ], "mode": "shared" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -389,7 +398,8 @@
     "land_use": "industrial",
     "sym": "L",
     "color": "i_green",
-    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_CONSTRUCTION", "SOURCE_FABRICATION", "SOURCE_PEOPLE" ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -418,7 +428,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse roof",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -437,7 +448,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse roof",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -456,7 +468,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse roof",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -475,7 +488,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse roof",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -494,7 +508,8 @@
     "land_use": "industrial",
     "name": "abandoned warehouse roof",
     "sym": "w",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -513,7 +528,8 @@
     "land_use": "industrial",
     "name": "storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -536,7 +552,8 @@
     "land_use": "industrial",
     "name": "storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -555,7 +572,8 @@
     "land_use": "industrial",
     "name": "storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -574,7 +592,8 @@
     "land_use": "industrial",
     "name": "storage units roof",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -596,7 +615,8 @@
     "land_use": "industrial",
     "name": "storage units",
     "sym": "#",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1161,7 +1181,6 @@
     "color": "i_cyan",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [
       { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" },
       { "side": "south", "range": [ 8, 22 ], "mode": "shared" },
@@ -1171,14 +1190,24 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "s_air_hangars_roof", "s_air_term_roof", "s_air_atc_2", "s_air_atc_3" ],
+    "id": [ "s_air_hangars_roof", "s_air_term_roof" ],
     "name": "private airport",
     "land_use": "transportation",
     "sym": "A",
     "color": "i_cyan",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "s_air_atc_2", "s_air_atc_3" ],
+    "name": "private airport",
+    "land_use": "transportation",
+    "sym": "A",
+    "color": "i_cyan",
+    "see_cost": 5,
+    "extras": "build"
   },
   {
     "type": "overmap_terrain",
@@ -1189,7 +1218,6 @@
     "color": "i_cyan",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -1201,7 +1229,6 @@
     "color": "i_cyan",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [
       { "side": "south", "range": [ 2, 2 ], "mode": "pedestrian" },
       { "side": "south", "range": [ 3, 7 ], "mode": "vehicular" },
@@ -1217,7 +1244,7 @@
     "color": "blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1228,7 +1255,7 @@
     "color": "i_cyan",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1251,7 +1278,8 @@
     "type": "overmap_terrain",
     "id": [ "industrial_center_loading_bay_roof", "industrial_center_warehouse_roof" ],
     "copy-from": "industrial_center_warehouse",
-    "name": "warehouse roof"
+    "name": "warehouse roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1267,7 +1295,8 @@
     "type": "overmap_terrain",
     "id": "industrial_center_light_industry_roof",
     "copy-from": "industrial_center_light_industry",
-    "name": "light industry roof"
+    "name": "light industry roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1283,12 +1312,14 @@
     "type": "overmap_terrain",
     "id": "industrial_center_pump_station_roof",
     "copy-from": "industrial_center_pump_station",
-    "name": "pump station roof"
+    "name": "pump station roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "industrial_center_pump_station_basement",
-    "copy-from": "pump_station_3"
+    "copy-from": "pump_station_3",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1301,7 +1332,8 @@
     "type": "overmap_terrain",
     "id": "industrial_center_substation_roof",
     "copy-from": "industrial_center_substation",
-    "name": "power substation roof"
+    "name": "power substation roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1318,7 +1350,8 @@
     "type": "overmap_terrain",
     "id": "industrial_center_medical_center_roof",
     "copy-from": "industrial_center_medical_center",
-    "name": "medical center roof"
+    "name": "medical center roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1335,13 +1368,15 @@
     "type": "overmap_terrain",
     "id": "industrial_center_data_center_roof",
     "copy-from": "industrial_center_data_center",
-    "name": "data center roof"
+    "name": "data center roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "industrial_center_data_center_upper_roof",
     "copy-from": "industrial_center_data_center",
-    "name": "data center roof"
+    "name": "data center roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1357,7 +1392,8 @@
     "type": "overmap_terrain",
     "id": "industrial_center_admin_roof",
     "copy-from": "industrial_center_admin",
-    "name": "administration roof"
+    "name": "administration roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1416,7 +1452,8 @@
     "color": "magenta",
     "see_cost": 5,
     "flags": [ "KNOWN_DOWN" ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1425,13 +1462,15 @@
     "land_use": "industrial",
     "sym": "M",
     "color": "magenta",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
     "id": "mine_entrance_parking",
     "copy-from": "parking_2x1_0",
-    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 2, 21 ], "mode": "shared" } ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1441,7 +1480,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN" ]
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1451,7 +1491,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "flags": [ "KNOWN_UP" ]
+    "flags": [ "KNOWN_UP" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1460,7 +1501,8 @@
     "land_use": "transportation",
     "sym": "S",
     "color": "dark_gray",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1499,7 +1541,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "flags": [ "KNOWN_UP" ]
+    "flags": [ "KNOWN_UP" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -1510,7 +1553,6 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -1522,7 +1564,6 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [
       { "side": "east", "range": [ 0, 3 ], "mode": "pedestrian" },
       { "side": "east", "range": [ 4, 21 ], "mode": "vehicular" },
@@ -1538,7 +1579,6 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [ { "side": "south", "range": [ 7, 7 ], "mode": "pedestrian" } ]
   },
   {
@@ -1550,7 +1590,7 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1561,7 +1601,6 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [ { "side": "south", "range": [ 16, 20 ], "mode": "pedestrian" } ]
   },
   {
@@ -1573,7 +1612,6 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [ { "side": "west", "range": [ 10, 10 ], "mode": "pedestrian" } ]
   },
   {
@@ -1585,7 +1623,6 @@
     "color": "light_blue",
     "see_cost": 5,
     "extras": "build",
-    "mondensity": 2,
     "access_openings": [  ]
   }
 ]

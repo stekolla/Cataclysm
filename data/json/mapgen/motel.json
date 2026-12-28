@@ -143,8 +143,10 @@
         "         "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 7 ], "y": [ 1, 3 ], "chance": 20, "repeat": [ 1, 4 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 7 ], "y": [ 1, 3 ], "repeat": [ 1, 4 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -165,8 +167,10 @@
         "         "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 7 ], "y": [ 1, 3 ], "chance": 20, "repeat": [ 1, 2 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 7 ], "y": [ 1, 3 ], "repeat": [ 1, 2 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -187,8 +191,10 @@
         "         "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 7 ], "y": [ 1, 3 ], "chance": 20, "repeat": [ 1, 2 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 7 ], "y": [ 1, 3 ], "repeat": [ 1, 2 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -209,8 +215,10 @@
         "8'T''    "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 3 ], "y": [ 1, 7 ], "chance": 20, "repeat": [ 1, 4 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 3 ], "y": [ 1, 7 ], "repeat": [ 1, 4 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -231,8 +239,10 @@
         "8'T''    "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 3 ], "y": [ 1, 7 ], "chance": 20, "repeat": [ 1, 2 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 3 ], "y": [ 1, 7 ], "repeat": [ 1, 2 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -253,8 +263,10 @@
         "8'T''    "
       ],
       "palettes": [ "motel_rooms_palette" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 3 ], "y": [ 1, 7 ], "chance": 20, "repeat": [ 1, 2 ] } ],
-      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ]
+      "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
+      "place_monsters": [
+        { "x": [ 1, 3 ], "y": [ 1, 7 ], "repeat": [ 1, 2 ], "monster": "GROUP_ZOMBIE", "chance": 20, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -351,14 +363,19 @@
         "``````````````````````````````````````````````4`"
       ],
       "palettes": [ "motel_2x2_palette" ],
-      "place_monster": [
-        { "group": "GROUP_HOTEL_POOL", "x": [ 2, 15 ], "y": [ 2, 11 ], "chance": 60, "repeat": [ 0, 5 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 18, 23 ], "y": [ 2, 10 ], "chance": 60, "repeat": [ 1, 2 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 24, 28 ], "y": [ 2, 10 ], "chance": 60, "repeat": [ 1, 2 ] }
-      ],
       "place_nested": [
         { "chunks": [ "sub_t_stairs_up" ], "x": 46, "y": 35, "neighbors": { "above": [ "2fmotel_3_f2" ] } },
         { "chunks": [ "sub_t_stairs_up" ], "x": 12, "y": 13, "neighbors": { "above": [ "2fmotel_1_f2" ] } }
+      ],
+      "place_monsters": [
+        {
+          "x": [ 2, 15 ],
+          "y": [ 2, 11 ],
+          "repeat": [ 0, 5 ],
+          "monster": "GROUP_HOTEL_POOL",
+          "chance": 60,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -420,17 +437,22 @@
         "**********************************************4*"
       ],
       "palettes": [ "motel_2x2_palette" ],
-      "place_monster": [
-        { "group": "GROUP_HOTEL_POOL", "x": [ 2, 15 ], "y": [ 2, 11 ], "chance": 100, "repeat": [ 0, 3 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 18, 23 ], "y": [ 2, 10 ], "chance": 60, "repeat": [ 1, 2 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 24, 28 ], "y": [ 2, 10 ], "chance": 60, "repeat": [ 1, 2 ] }
-      ],
       "place_nested": [
         { "chunks": [ "sub_t_stairs_up" ], "x": 46, "y": 35, "neighbors": { "above": [ "2fmotel_3_f2" ] } },
         { "chunks": [ "sub_t_stairs_up" ], "x": 12, "y": 13, "neighbors": { "above": [ "2fmotel_1_f2" ] } },
         { "chunks": [ "10x10_road_crossing" ], "x": 37, "y": 13, "neighbors": { "east": [ "road" ] } },
         { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 13 },
         { "chunks": [ "2x2_sidewalk_right" ], "x": 46, "y": 34 }
+      ],
+      "place_monsters": [
+        {
+          "x": [ 2, 15 ],
+          "y": [ 2, 11 ],
+          "repeat": [ 0, 3 ],
+          "monster": "GROUP_HOTEL_POOL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -823,9 +845,11 @@
       ],
       "palettes": [ "motel_twd_overrun_palette" ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 6, 23 ], "y": [ 3, 10 ], "chance": 66, "repeat": [ 2, 3 ] } ],
       "place_item": [ { "item": "survivormap", "x": 3, "y": 4, "chance": 70 } ],
-      "place_signs": [ { "signage": "Travelier MOTEL", "x": 23, "y": 1 } ]
+      "place_signs": [ { "signage": "Travelier MOTEL", "x": 23, "y": 1 } ],
+      "place_monsters": [
+        { "x": [ 6, 23 ], "y": [ 3, 10 ], "repeat": [ 2, 3 ], "monster": "GROUP_ZOMBIE", "chance": 66, "population": [ 1, 1 ] }
+      ]
     }
   },
   {
@@ -863,11 +887,13 @@
       ],
       "palettes": [ "motel_twd_overrun_palette" ],
       "flags": [ "ERASE_ALL_BEFORE_PLACING_TERRAIN" ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 0, 16 ], "y": [ 3, 10 ], "chance": 66, "repeat": [ 2, 3 ] } ],
       "place_graffiti": [
         { "text": "A large pink smudged X is drawn in chalk", "x": 20, "y": 2 },
         { "text": "A hopscotch court is drawn in chalk", "x": 6, "y": 6 },
         { "text": "An orange sun and a yellow flower are drawn in chalk", "x": 16, "y": 5 }
+      ],
+      "place_monsters": [
+        { "x": [ 0, 16 ], "y": [ 3, 10 ], "repeat": [ 2, 3 ], "monster": "GROUP_ZOMBIE", "chance": 66, "population": [ 1, 1 ] }
       ]
     }
   },
@@ -904,18 +930,18 @@
     "object": {
       "mapgensize": [ 24, 24 ],
       "rotation": [ 0, 3 ],
-      "place_monster": [
-        { "group": "GROUP_ZOMBIE", "x": [ 6, 23 ], "y": [ 3, 10 ], "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 2, "y": 4, "chance": 40 },
-        { "group": "GROUP_ZOMBIE", "x": 2, "y": 15, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 8, "y": 20, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 15, "y": 20, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 22, "y": 20, "chance": 25 }
-      ],
       "place_items": [ { "item": "maps", "x": 3, "y": 4, "chance": 70 } ],
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 10, "y": 6, "chance": 25, "rotation": 180 },
         { "vehicle": "rv", "x": 13, "y": 10, "chance": 40, "rotation": 0 }
+      ],
+      "place_monsters": [
+        { "x": [ 6, 23 ], "y": [ 3, 10 ], "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 2, "y": 4, "monster": "GROUP_ZOMBIE", "chance": 40, "population": [ 1, 1 ] },
+        { "x": 2, "y": 15, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 8, "y": 20, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 15, "y": 20, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 22, "y": 20, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] }
       ]
     }
   },
@@ -926,15 +952,15 @@
     "object": {
       "mapgensize": [ 24, 24 ],
       "rotation": [ 0, 3 ],
-      "place_monster": [
-        { "group": "GROUP_ZOMBIE", "x": [ 0, 16 ], "y": [ 3, 10 ], "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 20, "y": 3, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 20, "y": 10, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 5, "y": 20, "chance": 25 }
-      ],
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 6, "y": 6, "chance": 25, "rotation": 180 },
         { "vehicle": "parkinglotbasic", "x": 6, "y": 11, "chance": 25, "rotation": 180 }
+      ],
+      "place_monsters": [
+        { "x": [ 0, 16 ], "y": [ 3, 10 ], "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 20, "y": 3, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 20, "y": 10, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 5, "y": 20, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] }
       ]
     }
   },
@@ -945,9 +971,9 @@
     "object": {
       "mapgensize": [ 24, 24 ],
       "rotation": [ 0, 3 ],
-      "place_monster": [
-        { "group": "GROUP_ZOMBIE", "x": 2, "y": 3, "chance": 25 },
-        { "group": "GROUP_ZOMBIE", "x": 2, "y": 15, "chance": 25 }
+      "place_monsters": [
+        { "x": 2, "y": 3, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] },
+        { "x": 2, "y": 15, "monster": "GROUP_ZOMBIE", "chance": 25, "population": [ 1, 1 ] }
       ]
     }
   },

@@ -50,7 +50,6 @@
     "name": "mobile home",
     "looks_like": "trailerparksmall0",
     "copy-from": "generic_city_house_no_sidewalk",
-    "spawns": { "group": "GROUP_NULL", "population": [ 1, 1 ], "chance": 100 },
     "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" } ]
   },
   {
@@ -139,7 +138,8 @@
     "land_use": "industrial",
     "name": "garbage collection point",
     "sym": "D",
-    "color": "i_brown"
+    "color": "i_brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",

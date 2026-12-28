@@ -126,19 +126,82 @@
         ]
       },
       "place_loot": [ { "group": "autodoc_installation_programs_basic", "x": 1, "y": [ 34, 37 ], "chance": 75, "repeat": 4 } ],
-      "place_monster": [
-        { "group": "GROUP_HOSPITAL", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 1, 22 ], "y": [ 49, 70 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 25, 46 ], "y": [ 49, 70 ], "repeat": [ 15, 20 ] },
-        { "group": "GROUP_HOSPITAL", "x": [ 49, 70 ], "y": [ 49, 70 ], "repeat": [ 15, 20 ] }
-      ],
       "place_nested": [ { "chunks": [ [ "robots_medical_ward", 80 ], [ "null", 20 ] ], "x": 24, "y": 12 } ],
-      "place_item": [ { "item": "broken_nursebot", "x": 24, "y": 50, "chance": 20, "amount": [ 1, 2 ] } ]
+      "place_item": [ { "item": "broken_nursebot", "x": 24, "y": 50, "chance": 20, "amount": [ 1, 2 ] } ],
+      "place_monsters": [
+        {
+          "x": [ 0, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 49, 70 ],
+          "repeat": [ 15, 20 ],
+          "monster": "GROUP_HOSPITAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {

@@ -59,7 +59,16 @@
         { "group": "guns_launcher_grenade", "x": 22, "y": [ 20, 22 ], "chance": 75, "repeat": 5 },
         { "group": "ammo_launcher_grenade", "x": 22, "y": [ 20, 22 ], "chance": 75, "repeat": 5 }
       ],
-      "place_monster": [ { "group": "GROUP_ROBOTS_MIL", "x": [ 11, 22 ], "y": [ 13, 21 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 11, 22 ],
+          "y": [ 13, 21 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -102,7 +111,16 @@
         { "group": "ammo_milspec", "x": 2, "y": [ 12, 15 ], "chance": 75, "repeat": 10 },
         { "group": "mags_milspec", "x": 2, "y": [ 12, 15 ], "chance": 75, "repeat": 5 }
       ],
-      "place_monster": [ { "group": "GROUP_ROBOTS_MIL", "x": [ 4, 5 ], "y": [ 14, 18 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 5 ],
+          "y": [ 14, 18 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -263,7 +281,16 @@
         "Y": [ { "item": "mil_base_coats", "chance": 25, "repeat": [ 1, 2 ] } ]
       },
       "monster": { "ω": { "monster": "mon_turret_medium" } },
-      "place_monsters": [ { "monster": "GROUP_MIL_BASE", "x": [ 7, 22 ], "y": [ 13, 23 ], "repeat": [ 4, 5 ], "density": 0.1 } ]
+      "place_monsters": [
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 7, 22 ],
+          "y": [ 13, 23 ],
+          "repeat": [ 4, 5 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
+      ]
     }
   },
   {
@@ -311,7 +338,16 @@
         { "group": "dinnerware", "x": 1, "y": 1, "chance": 2, "repeat": [ 5, 10 ] },
         { "group": "liquor_and_spirits", "x": 1, "y": 3, "chance": 50, "repeat": [ 3, 4 ] }
       ],
-      "place_monsters": [ { "monster": "GROUP_MIL_BASE", "x": [ 11, 19 ], "y": [ 0, 8 ], "repeat": [ 1, 2 ], "density": 0.1 } ]
+      "place_monsters": [
+        {
+          "monster": "GROUP_MIL_BASE",
+          "x": [ 11, 19 ],
+          "y": [ 0, 8 ],
+          "repeat": [ 1, 2 ],
+          "chance": 100,
+          "population": [ 1, 2 ]
+        }
+      ]
     }
   },
   {
@@ -471,9 +507,16 @@
       "palettes": [ "mil_base_palette" ],
       "monster": { "ω": { "monster": "mon_turret_medium" } },
       "place_loot": [ { "group": "steel_mill_storage", "x": [ 16, 17 ], "y": [ 18, 19 ], "chance": 100 } ],
-      "place_monster": [
-        { "monster": [ "mon_mech_combat", "mon_mech_recon" ], "x": 15, "y": [ 18, 19 ] },
-        { "group": "GROUP_ROBOTS_MIL", "x": [ 0, 8 ], "y": [ 12, 22 ], "repeat": [ 1, 2 ] }
+      "place_monster": [ { "monster": [ "mon_mech_combat", "mon_mech_recon" ], "x": 15, "y": [ 18, 19 ] } ],
+      "place_monsters": [
+        {
+          "x": [ 0, 8 ],
+          "y": [ 12, 22 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -519,7 +562,16 @@
         ],
         "u": [ { "item": "fuel_barrel", "chance": 75 } ]
       },
-      "place_monster": [ { "group": "GROUP_ROBOTS_MIL", "x": [ 0, 8 ], "y": [ 0, 13 ], "repeat": [ 2, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 8 ],
+          "y": [ 0, 13 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_ROBOTS_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {

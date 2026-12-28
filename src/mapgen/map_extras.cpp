@@ -2813,15 +2813,14 @@ void apply_function(
             break;
         }
         case map_extra_method::mapgen: {
-            mapgendata
-                dat(abs_omt, m, 0.0f, calendar::turn, nullptr,
-                    get_overmapbuffer(m.get_bound_dimension()));
+            mapgendata dat(
+                abs_omt, m, calendar::turn, nullptr, get_overmapbuffer(m.get_bound_dimension()));
             applied_successfully = run_mapgen_func(extra.generator_id, dat);
             break;
         }
         case map_extra_method::update_mapgen: {
             mapgendata
-                dat(abs_omt, m, 0.0f, calendar::start_of_cataclysm, nullptr,
+                dat(abs_omt, m, calendar::start_of_cataclysm, nullptr,
                     get_overmapbuffer(m.get_bound_dimension()));
             applied_successfully = run_mapgen_update_func(extra.generator_id, dat);
             break;

@@ -150,9 +150,9 @@
       "place_monster": [
         { "x": 5, "y": 9, "monster": "mon_zombie", "one_or_none": true },
         { "x": 10, "y": 13, "monster": "mon_zombie", "one_or_none": true },
-        { "x": 14, "y": 11, "monster": "mon_zombie_tough", "chance": 70, "one_or_none": true },
-        { "x": 20, "y": 10, "group": "GROUP_ROBOT_MEDICAL", "chance": 25, "one_or_none": true }
-      ]
+        { "x": 14, "y": 11, "monster": "mon_zombie_tough", "chance": 70, "one_or_none": true }
+      ],
+      "place_monsters": [ { "x": 20, "y": 10, "monster": "GROUP_ROBOT_MEDICAL", "chance": 25, "population": [ 1, 1 ] } ]
     }
   },
   {

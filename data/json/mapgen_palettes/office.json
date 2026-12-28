@@ -96,7 +96,6 @@
       ".": { "item": "office_mess", "chance": 1 }
     },
     "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
-    "monster": { "_": { "group": "GROUP_OFFICE_TOWER_2", "chance": 1 }, ".": { "group": "GROUP_OFFICE_TOWER_2", "chance": 1 } },
     "toilets": { "T": {  } },
     "vehicles": {
       "Á": { "vehicle": "parking_garage", "chance": 50, "rotation": 270 },
@@ -212,6 +211,10 @@
           [ "5x5_corridor_sofa_ne", 1 ]
         ]
       }
+    },
+    "monsters": {
+      "_": [ { "monster": "GROUP_OFFICE_TOWER_2", "chance": 1, "population": [ 1, 1 ] } ],
+      ".": [ { "monster": "GROUP_OFFICE_TOWER_2", "chance": 1, "population": [ 1, 1 ] } ]
     }
   },
   {

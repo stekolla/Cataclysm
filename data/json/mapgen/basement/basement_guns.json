@@ -83,8 +83,8 @@
       ],
       "items": { "X": { "item": "guns_safe", "chance": 100 } },
       "place_monsters": [
-        { "monster": "GROUP_PREPPER_HOUSE", "x": [ 3, 20 ], "y": [ 1, 8 ], "chance": 2 },
-        { "monster": "GROUP_PREPPER_HOUSE", "x": [ 14, 20 ], "y": [ 10, 13 ], "chance": 4 }
+        { "monster": "GROUP_PREPPER_HOUSE", "x": [ 3, 20 ], "y": [ 1, 8 ], "chance": 50, "population": [ 1, 3 ] },
+        { "monster": "GROUP_PREPPER_HOUSE", "x": [ 14, 20 ], "y": [ 10, 13 ], "chance": 25, "population": [ 1, 3 ] }
       ]
     }
   }

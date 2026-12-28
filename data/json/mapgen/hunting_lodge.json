@@ -32,7 +32,6 @@
         "......%###-###-###-##########+######%..........."
       ],
       "palettes": [ "lodge_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": 29, "y": 4 } ],
       "place_nested": [
         {
           "chunks": [ [ "lodge_pantry_15x15", 80 ], [ "lodge_cannibal_15x15", 20 ], [ "lodge_hunting_15x15", 50 ] ],
@@ -178,7 +177,6 @@
         "<": "t_wood_stairs_up",
         "+": "t_door_c"
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": 7, "y": 4 } ],
       "place_nested": [
         { "chunks": [ [ "lodge_game_6x6", 80 ], [ "lodge_dungeon_6x6", 20 ], [ "lodge_drug_6x6", 50 ] ], "x": 2, "y": 1 },
         { "chunks": [ [ "5x5_sauna_W", 30 ], [ "5x5_pool", 10 ], [ "5x5_gym_W", 60 ] ], "x": 24, "y": 1 },

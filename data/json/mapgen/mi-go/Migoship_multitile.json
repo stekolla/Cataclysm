@@ -114,15 +114,33 @@
         "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvpvvvvvvvvvvvvvvvv"
       ],
       "palettes": [ "mi-go_ship_palette" ],
-      "place_monster": [
-        { "chance": 50, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 3, 6 ], "x": [ 9, 15 ], "y": 41 },
-        { "chance": 60, "group": "GROUP_MI-GO_SCOUT_TOWER", "pack_size": [ 1, 8 ], "x": [ 20, 22 ], "y": [ 29, 35 ] },
-        { "chance": 80, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 1, 3 ], "x": [ 29, 30 ], "y": [ 26, 30 ] },
-        { "chance": 30, "group": "GROUP_MI-GO_BASE_CAPTORS", "x": [ 7, 11 ], "y": 20 },
-        { "chance": 20, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 5, 10 ], "x": [ 13, 17 ], "y": [ 12, 15 ] },
-        { "chance": 50, "group": "GROUP_MI-GO_BASE_CAPTORS", "pack_size": [ 2, 4 ], "x": [ 19, 23 ], "y": [ 24, 25 ] }
-      ],
-      "items": { "n": { "item": "migo_table_study", "chance": 100, "repeat": 1 } }
+      "items": { "n": { "item": "migo_table_study", "chance": 100, "repeat": 1 } },
+      "place_monsters": [
+        { "x": [ 9, 15 ], "y": 41, "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 50, "population": [ 3, 6 ] },
+        {
+          "x": [ 20, 22 ],
+          "y": [ 29, 35 ],
+          "monster": "GROUP_MI-GO_SCOUT_TOWER",
+          "chance": 60,
+          "population": [ 1, 8 ]
+        },
+        { "x": [ 29, 30 ], "y": [ 26, 30 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 80, "population": [ 1, 3 ] },
+        { "x": [ 7, 11 ], "y": 20, "monster": "GROUP_MI-GO_BASE_CAPTORS", "chance": 30, "population": [ 1, 1 ] },
+        {
+          "x": [ 13, 17 ],
+          "y": [ 12, 15 ],
+          "monster": "GROUP_MI-GO_BASE_BOSS",
+          "chance": 20,
+          "population": [ 5, 10 ]
+        },
+        {
+          "x": [ 19, 23 ],
+          "y": [ 24, 25 ],
+          "monster": "GROUP_MI-GO_BASE_CAPTORS",
+          "chance": 50,
+          "population": [ 2, 4 ]
+        }
+      ]
     }
   },
   {
@@ -211,18 +229,36 @@
         "vvvvvvvvvvvvvvvvppvvpvvppvvvpvpvvvvvvvvvvvvvvvvv"
       ],
       "palettes": [ "mi-go_ship_palette" ],
-      "place_monster": [
-        { "chance": 50, "group": "GROUP_MI-GO_BASE_COMMON", "pack_size": [ 4, 8 ], "x": [ 11, 14 ], "y": [ 28, 32 ] },
-        { "chance": 30, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 3, 4 ], "x": [ 13, 18 ], "y": [ 13, 14 ] },
-        { "chance": 60, "group": "GROUP_MI-GO_SCOUT_TOWER", "pack_size": [ 3, 9 ], "x": [ 12, 16 ], "y": [ 38, 39 ] },
-        { "chance": 40, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 1, 4 ], "x": [ 25, 28 ], "y": [ 10, 11 ] },
-        { "chance": 60, "group": "GROUP_MI-GO_BASE_CAPTORS", "x": [ 26, 29 ], "y": 13 },
-        { "chance": 30, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 4, 6 ], "x": [ 29, 30 ], "y": [ 8, 11 ] },
-        { "chance": 80, "group": "GROUP_MI-GO_SCOUT_TOWER", "pack_size": [ 1, 4 ], "x": 24, "y": [ 16, 21 ] },
-        { "chance": 70, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 3, 4 ], "x": 29, "y": [ 43, 45 ] },
-        { "chance": 60, "group": "GROUP_MI-GO_BASE_CAPTORS", "pack_size": [ 1, 4 ], "x": [ 31, 38 ], "y": [ 24, 25 ] },
-        { "chance": 60, "group": "GROUP_MI-GO_BASE_BOSS", "pack_size": [ 2, 5 ], "x": [ 31, 32 ], "y": [ 36, 39 ] },
-        { "chance": 60, "group": "GROUP_MI-GO_BASE_COMMON", "pack_size": [ 1, 4 ], "x": [ 32, 36 ], "y": [ 17, 19 ] }
+      "place_monsters": [
+        { "x": [ 11, 14 ], "y": [ 28, 32 ], "monster": "GROUP_MI-GO_BASE_COMMON", "chance": 50, "population": [ 4, 8 ] },
+        { "x": [ 13, 18 ], "y": [ 13, 14 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 30, "population": [ 3, 4 ] },
+        {
+          "x": [ 12, 16 ],
+          "y": [ 38, 39 ],
+          "monster": "GROUP_MI-GO_SCOUT_TOWER",
+          "chance": 60,
+          "population": [ 3, 9 ]
+        },
+        { "x": [ 25, 28 ], "y": [ 10, 11 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 40, "population": [ 1, 4 ] },
+        { "x": [ 26, 29 ], "y": 13, "monster": "GROUP_MI-GO_BASE_CAPTORS", "chance": 60, "population": [ 1, 1 ] },
+        { "x": [ 29, 30 ], "y": [ 8, 11 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 30, "population": [ 4, 6 ] },
+        { "x": 24, "y": [ 16, 21 ], "monster": "GROUP_MI-GO_SCOUT_TOWER", "chance": 80, "population": [ 1, 4 ] },
+        { "x": 29, "y": [ 43, 45 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 70, "population": [ 3, 4 ] },
+        {
+          "x": [ 31, 38 ],
+          "y": [ 24, 25 ],
+          "monster": "GROUP_MI-GO_BASE_CAPTORS",
+          "chance": 60,
+          "population": [ 1, 4 ]
+        },
+        { "x": [ 31, 32 ], "y": [ 36, 39 ], "monster": "GROUP_MI-GO_BASE_BOSS", "chance": 60, "population": [ 2, 5 ] },
+        {
+          "x": [ 32, 36 ],
+          "y": [ 17, 19 ],
+          "monster": "GROUP_MI-GO_BASE_COMMON",
+          "chance": 60,
+          "population": [ 1, 4 ]
+        }
       ]
     }
   },
@@ -312,7 +348,7 @@
         "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
       ],
       "palettes": [ "mi-go_ship_palette" ],
-      "place_monster": [ { "chance": 100, "group": "GROUP_MI-GO_BASE_CAPTORS", "pack_size": [ 5, 10 ], "x": [ 15, 23 ], "y": [ 9, 23 ] } ]
+      "place_monsters": [ { "x": [ 15, 23 ], "y": [ 9, 23 ], "monster": "GROUP_MI-GO_BASE_CAPTORS", "chance": 100, "population": [ 5, 10 ] } ]
     }
   },
   {
@@ -341,8 +377,8 @@
     "sym": "M",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "land_use": "transportation"
+    "land_use": "transportation",
+    "population_context": "specialized"
   },
   {
     "type": "palette",

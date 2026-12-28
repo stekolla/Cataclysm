@@ -97,8 +97,7 @@
         { "group": "vending_drink", "x": 11, "y": 20, "chance": 100 },
         { "group": "vending_food", "x": 12, "y": 20, "chance": 100 },
         { "item": "laptop", "x": 5, "y": 5, "chance": 60 }
-      ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 3, 20 ], "y": [ 6, 19 ], "repeat": [ 1, 5 ] } ]
+      ]
     }
   },
   {

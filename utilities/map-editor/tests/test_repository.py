@@ -175,7 +175,11 @@ def test_create_rectangular_nested_and_add_move_delete_placement(checkout):
     assert moved["cells"][1][1]["placements"][0]["data"]["chance"] == 50
     removed = repo.save(doc["key"], moved["revision"], [], [{"kind": "place_monster", "index": 0}])
     assert removed["placements"] == []
-    group = {"x": 1, "y": 0, "monster": "GROUP_TEST", "chance": 3, "density": 1.0}
+    group = {"x": 1, "y": 0, "monster": "GROUP_TEST", "chance": 30, "population": [1, 3]}
+    with pytest.raises(ValueError, match="population range"):
+        repo.save(doc["key"], removed["revision"], [], [
+            {"kind": "place_monsters", "data": {**group, "population": [3, 1]}},
+        ])
     added_group = repo.save(doc["key"], removed["revision"], [], [{"kind": "place_monsters", "data": group}])
     assert added_group["cells"][0][1]["placements"][0]["data"] == group
 

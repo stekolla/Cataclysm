@@ -102,7 +102,8 @@
       "central_lab_hq_8",
       "central_lab_hq_9"
     ],
-    "copy-from": "generic_central_lab"
+    "copy-from": "generic_central_lab",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -112,7 +113,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ],
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -122,7 +124,8 @@
     "color": "blue",
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ],
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -132,6 +135,7 @@
     "color": "cyan",
     "see_cost": 5,
     "flags": [ "NO_ROTATE" ],
-    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 10 ], "chance": 50 }
+    "spawns": { "group": "GROUP_CENTRAL_LAB", "population": [ 1, 4 ], "chance": 50 },
+    "population_context": "specialized"
   }
 ]

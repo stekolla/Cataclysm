@@ -5,14 +5,16 @@
     "name": "refugee center",
     "land_use": "institutional",
     "see_cost": 5,
-    "flags": [ "SOURCE_PEOPLE" ]
+    "flags": [ "SOURCE_PEOPLE" ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
     "abstract": "generic_fence",
     "name": "fence",
     "land_use": "institutional",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -21,7 +23,8 @@
     "land_use": "transportation",
     "looks_like": "road",
     "color": "dark_gray",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -64,7 +67,8 @@
     "land_use": "institutional",
     "sym": "┼",
     "color": "white",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -73,7 +77,8 @@
     "looks_like": "open_air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 1
+    "see_cost": 1,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -83,7 +88,8 @@
     "looks_like": "field",
     "sym": ",",
     "color": "brown",
-    "flags": [ "NO_ROTATE" ]
+    "flags": [ "NO_ROTATE" ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",

@@ -6,7 +6,8 @@
     "land_use": "institutional",
     "looks_like": "open_air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -22,7 +23,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -38,7 +40,8 @@
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -56,7 +59,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -74,7 +78,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -92,7 +97,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -110,7 +116,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -128,7 +135,8 @@
     "land_use": "institutional",
     "sym": "0",
     "color": "light_blue",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -139,7 +147,8 @@
     "color": "light_blue",
     "see_cost": 5,
     "map_label": "Hub 01",
-    "access_openings": [ { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -149,7 +158,8 @@
     "sym": "0",
     "color": "light_blue",
     "see_cost": 5,
-    "access_openings": [ { "side": "north", "range": [ 5, 19 ], "mode": "vehicular" } ]
+    "access_openings": [ { "side": "north", "range": [ 5, 19 ], "mode": "vehicular" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -162,6 +172,7 @@
     "access_openings": [
       { "side": "north", "range": [ 4, 19 ], "mode": "vehicular" },
       { "side": "north", "range": [ 20, 23 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "protected"
   }
 ]

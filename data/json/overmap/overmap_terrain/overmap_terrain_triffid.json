@@ -6,8 +6,8 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -16,9 +16,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -27,9 +27,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -38,9 +38,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -49,9 +49,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -60,9 +60,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -71,9 +71,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -82,9 +82,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -93,9 +93,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -104,9 +104,9 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID", "population": [ 40, 45 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID", "population": [ 8, 9 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -115,9 +115,9 @@
     "sym": "T",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_TRIFFID_HEARTGUARDS", "population": [ 50, 60 ], "chance": 80 },
-    "flags": [ "KNOWN_UP", "RISK_HIGH" ]
+    "spawns": { "group": "GROUP_TRIFFID_HEARTGUARDS", "population": [ 17, 21 ], "chance": 80 },
+    "flags": [ "KNOWN_UP", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -126,7 +126,8 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -135,7 +136,8 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ]
+    "flags": [ "KNOWN_UP", "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -144,7 +146,8 @@
     "sym": "T",
     "color": "light_red",
     "see_cost": 5,
-    "flags": [ "KNOWN_DOWN", "RISK_HIGH" ]
+    "flags": [ "KNOWN_DOWN", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -153,7 +156,7 @@
     "sym": ".",
     "color": "green",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -163,7 +166,8 @@
     "sym": "T",
     "color": "light_red",
     "looks_like": "triffid_grove",
-    "extend": { "flags": [ "KNOWN_DOWN", "RISK_HIGH" ] }
+    "extend": { "flags": [ "KNOWN_DOWN", "RISK_HIGH" ] },
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -173,6 +177,7 @@
     "sym": "T",
     "color": "red",
     "looks_like": "triffid_finale",
-    "extend": { "flags": [ "KNOWN_UP", "RISK_HIGH" ] }
+    "extend": { "flags": [ "KNOWN_UP", "RISK_HIGH" ] },
+    "population_context": "specialized"
   }
 ]

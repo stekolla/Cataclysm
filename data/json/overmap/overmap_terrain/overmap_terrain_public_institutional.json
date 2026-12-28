@@ -35,7 +35,8 @@
     "land_use": "institutional",
     "name": "church roof",
     "sym": "C",
-    "color": "light_red"
+    "color": "light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -62,7 +63,8 @@
     "land_use": "institutional",
     "name": "church steeple",
     "sym": "C",
-    "color": "light_red"
+    "color": "light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -72,7 +74,6 @@
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" },
@@ -87,7 +88,6 @@
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" },
@@ -102,7 +102,6 @@
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "west", "range": [ 7, 7 ], "mode": "pedestrian" } ]
   },
@@ -114,7 +113,6 @@
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "east", "range": [ 7, 7 ], "mode": "pedestrian" } ]
   },
@@ -135,7 +133,6 @@
     "sym": "C",
     "color": "i_light_red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -143,7 +140,8 @@
     "id": [ "cathedral_b_NW", "cathedral_b_NE", "cathedral_b_SW", "cathedral_b_SE" ],
     "copy-from": "cathedral_1_NW",
     "name": "cathedral basement",
-    "delete": { "flags": [ "SIDEWALK" ] }
+    "delete": { "flags": [ "SIDEWALK" ] },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -189,7 +187,8 @@
     "name": "library roof",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "color": "i_brown"
+    "color": "i_brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -234,7 +233,8 @@
     "name": "police station roof",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "color": "h_yellow"
+    "color": "h_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -286,8 +286,12 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "hospital_5" ],
+    "copy-from": "generic_hospital"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
-      "hospital_5",
       "hospital_1_roof",
       "hospital_2_roof",
       "hospital_3_roof",
@@ -298,7 +302,8 @@
       "hospital_8_roof",
       "hospital_9_roof"
     ],
-    "copy-from": "generic_hospital"
+    "copy-from": "generic_hospital",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -326,7 +331,6 @@
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
     "access_openings": [  ]
   },
@@ -338,7 +342,6 @@
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
     "access_openings": [ { "side": "north", "range": [ 8, 14 ], "mode": "shared" } ]
   },
@@ -350,7 +353,6 @@
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ]
   },
   {
@@ -361,7 +363,6 @@
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
     "access_openings": [ { "side": "south", "range": [ 12, 12 ], "mode": "pedestrian" } ]
   },
@@ -373,7 +374,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "RISK_HIGH", "SOURCE_BOOKS" ],
     "access_openings": [ { "side": "north", "range": [ 18, 19 ], "mode": "pedestrian" } ]
   },
@@ -413,7 +413,6 @@
     "sym": "s",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SOURCE_BOOKS", "RISK_HIGH" ]
   },
   {
@@ -460,6 +459,19 @@
       "prison_1_b_7",
       "prison_1_b_8",
       "prison_1_b_9",
+      "prison_1_b_7_hidden",
+      "prison_1_b_9_hidden"
+    ],
+    "name": "prison",
+    "land_use": "institutional",
+    "sym": "p",
+    "color": "i_light_blue",
+    "see_cost": 5,
+    "population_context": "basement"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "prison_1_2f_1",
       "prison_1_2f_2",
       "prison_1_2f_3",
@@ -477,16 +489,23 @@
       "prison_1_3f_6",
       "prison_1_3f_7",
       "prison_1_3f_8",
-      "prison_1_3f_9",
-      "prison_1_b_7_hidden",
-      "prison_1_b_8_hidden_lab_stairs",
-      "prison_1_b_9_hidden"
+      "prison_1_3f_9"
     ],
     "name": "prison",
     "land_use": "institutional",
     "sym": "p",
     "color": "i_light_blue",
     "see_cost": 5
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "prison_1_b_8_hidden_lab_stairs" ],
+    "name": "prison",
+    "land_use": "institutional",
+    "sym": "p",
+    "color": "i_light_blue",
+    "see_cost": 5,
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -550,7 +569,8 @@
     "name": "post office roof",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -560,7 +580,6 @@
     "land_use": "institutional",
     "sym": "M",
     "color": "i_blue",
-    "mondensity": 6,
     "access_openings": [
       { "side": "north", "range": [ 2, 6 ], "mode": "shared" },
       { "side": "north", "range": [ 17, 21 ], "mode": "shared" },
@@ -575,7 +594,7 @@
     "land_use": "institutional",
     "sym": "M",
     "color": "i_blue",
-    "mondensity": 6
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -606,7 +625,8 @@
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "sym": "F",
-    "color": "red"
+    "color": "red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -616,7 +636,6 @@
     "sym": "H",
     "color": "green",
     "see_cost": 2,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "north", "range": [ 2, 3 ], "mode": "pedestrian" } ]
   },
@@ -628,19 +647,27 @@
     "sym": "H",
     "color": "green",
     "see_cost": 2,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "east", "range": [ 14, 14 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": [ "homeless_0_0_1", "homeless_1_0_1", "homeless_0_0_2", "homeless_1_0_2", "homeless_0_0_roof", "homeless_1_0_roof" ],
+    "id": [ "homeless_0_0_1", "homeless_1_0_1", "homeless_0_0_2", "homeless_1_0_2" ],
+    "name": "homeless shelter",
+    "land_use": "institutional",
+    "sym": "H",
+    "color": "green",
+    "see_cost": 2
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "homeless_0_0_roof", "homeless_1_0_roof" ],
     "name": "homeless shelter",
     "land_use": "institutional",
     "sym": "H",
     "color": "green",
     "see_cost": 2,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -682,8 +709,7 @@
     "land_use": "institutional",
     "sym": "^",
     "color": "i_black",
-    "see_cost": 2,
-    "mondensity": 2
+    "see_cost": 2
   },
   {
     "type": "overmap_terrain",
@@ -693,24 +719,38 @@
     "sym": ".",
     "color": "light_blue",
     "see_cost": 2,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "sealab_small_roof",
-      "sealab_small_surface",
-      "sealab_small_-1",
-      "sealab_small_-2",
-      "sealab_small_-3",
-      "sealab_small_-4",
-      "sealab_small_-5"
-    ],
+    "id": [ "sealab_small_roof" ],
+    "name": "freshwater research station",
+    "land_use": "institutional",
+    "sym": "~",
+    "color": "yellow",
+    "see_cost": 1,
+    "flags": [ "SONAR_DETECTABLE" ],
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "sealab_small_surface" ],
     "name": "freshwater research station",
     "land_use": "institutional",
     "sym": "~",
     "color": "yellow",
     "see_cost": 1,
     "flags": [ "SONAR_DETECTABLE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "sealab_small_-1", "sealab_small_-2", "sealab_small_-3", "sealab_small_-4", "sealab_small_-5" ],
+    "name": "freshwater research station",
+    "land_use": "institutional",
+    "sym": "~",
+    "color": "yellow",
+    "see_cost": 1,
+    "flags": [ "SONAR_DETECTABLE" ],
+    "population_context": "specialized"
   }
 ]

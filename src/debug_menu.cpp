@@ -523,7 +523,7 @@ void spawn_nested_mapgen() {
         target_map.load(abs_omt);
         const auto local_ms = project_remain<coords::omt>(abs_ms).remainder;
         mapgendata
-            md(abs_omt, target_map, 0.0f, calendar::turn, nullptr,
+            md(abs_omt, target_map, calendar::turn, nullptr,
                get_overmapbuffer(target_map.get_bound_dimension()));
         const auto& ptr = nested_mapgen[nest_str[nest_choice]].pick();
         if (ptr == nullptr) { return; }

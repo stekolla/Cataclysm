@@ -82,8 +82,7 @@
         "T": [ { "item": "chem_home", "chance": 10 }, { "item": "electronics", "chance": 30 } ],
         "H": [ { "item": "magazines", "chance": 30, "repeat": [ 1, 2 ] }, { "item": "hardware_books", "chance": 30 } ]
       },
-      "toilets": { "&": {  } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 9, 16 ], "y": [ 9, 14 ], "chance": 4 } ]
+      "toilets": { "&": {  } }
     }
   },
   {
@@ -189,8 +188,7 @@
         "G": [ { "item": "office_paper", "chance": 30 } ],
         "H": [ { "item": "magazines", "chance": 40, "repeat": [ 1, 2 ] }, { "item": "lab_bookshelves", "chance": 20 } ]
       },
-      "toilets": { "&": {  } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 9, 16 ], "y": [ 9, 14 ] } ]
+      "toilets": { "&": {  } }
     }
   }
 ]

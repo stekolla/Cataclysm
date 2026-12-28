@@ -32,10 +32,6 @@
         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
       ],
-      "place_monster": [
-        { "group": "GROUP_UNDERWATER_PEST", "x": 2, "y": 14, "repeat": [ 2, 5 ] },
-        { "group": "GROUP_UNDERWATER_PEST", "x": 66, "y": 12, "repeat": [ 2, 5 ] }
-      ],
       "palettes": [ "lake_bed_palette" ],
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "toilets": { "t": {  } },
@@ -98,7 +94,18 @@
         "e": "t_stairs_down_underwater",
         "g": "t_metal_floor_underwater",
         "i": "t_bulkhead_floor_underwater"
-      }
+      },
+      "place_monsters": [
+        { "x": 2, "y": 14, "repeat": [ 2, 5 ], "monster": "GROUP_UNDERWATER_PEST", "chance": 100, "population": [ 1, 1 ] },
+        {
+          "x": 66,
+          "y": 12,
+          "repeat": [ 2, 5 ],
+          "monster": "GROUP_UNDERWATER_PEST",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -134,7 +141,6 @@
         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
         "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
       ],
-      "place_monster": [ { "group": "GROUP_UNDERWATER_PEST", "x": 66, "y": 12, "repeat": [ 2, 5 ] } ],
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "toilets": { "t": {  } },
       "gaspumps": { "!": {  } },
@@ -193,7 +199,8 @@
         "e": "t_stairs_down_underwater",
         "i": "t_door_metal_locked_underwater",
         "k": "t_door_metal_locked_o_underwater"
-      }
+      },
+      "place_monsters": [ { "x": 66, "y": 12, "repeat": [ 2, 5 ], "monster": "GROUP_UNDERWATER_PEST", "chance": 100, "population": [ 1, 1 ] } ]
     }
   },
   {

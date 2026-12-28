@@ -40,7 +40,7 @@
     "land_use": "industrial",
     "sym": "O",
     "color": "red",
-    "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 15, 20 ], "chance": 100 },
+    "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 7, 9 ], "chance": 100 },
     "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ]
   },
   {
@@ -58,7 +58,7 @@
     "land_use": "industrial",
     "sym": "O",
     "color": "red",
-    "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 25, 35 ], "chance": 100 },
+    "spawns": { "group": "GROUP_LAKE_INDUSTRIAL", "population": [ 11, 15 ], "chance": 100 },
     "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ]
   },
   {
@@ -133,7 +133,18 @@
       "oil_platform_3c_7",
       "oil_platform_4a_7",
       "oil_platform_4b_7",
-      "oil_platform_4c_7",
+      "oil_platform_4c_7"
+    ],
+    "name": "oil platform",
+    "land_use": "industrial",
+    "sym": "O",
+    "color": "red",
+    "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "//": "Open air, lower and underwater levels",
+    "id": [
       "oil_platform_1a_uw",
       "oil_platform_1b_uw",
       "oil_platform_1c_uw",
@@ -175,6 +186,7 @@
     "land_use": "industrial",
     "sym": "O",
     "color": "red",
-    "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ]
+    "flags": [ "RISK_HIGH", "LAKE", "SOURCE_FUEL", "GENERIC_LOOT" ],
+    "population_context": "basement"
   }
 ]

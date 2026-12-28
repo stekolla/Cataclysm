@@ -725,12 +725,12 @@ class Construction:
                     "item": spec.item, "at": point, "chance": spec.chance, "guaranteed": spec.chance == 100,
                 }, population=True)
             else:
-                expectation = ("expected_group_selection_attempts_at_default_density" if spec.group is not None
-                               else "expected_spawn_requests_at_default_density")
                 add(spec.space, "encounters", {
                     **spec.model_dump(exclude={"space", "at", "rect"}, exclude_none=True),
                     "x": properties["x"], "y": properties["y"], "z": point[2],
-                    expectation: spec.chance / 100,
+                    "expected_spawn_requests_at_default_density": (
+                        (sum(spec.population) / 2 if spec.population is not None else 1) * spec.chance / 100
+                    ),
                 }, population=True)
 
         for point, fixture in self.furnishings.native.items():
@@ -738,7 +738,8 @@ class Construction:
                 add(self.space_at[point], "native_fixture_stock", {
                     "at": point, "item_group": fixture.item_group, "expected_successful_rolls_at_default_rate": None,
                 }, population=True)
-        return {"location": location, "spaces": spaces, "unassigned": unassigned}
+        return {"background_population": "automatic_from_overmap_terrain_and_neighborhood",
+                "location": location, "spaces": spaces, "unassigned": unassigned}
 
     def preview(self):
         draft = {

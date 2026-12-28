@@ -132,9 +132,23 @@
         "c": { "item": "consumer_electronics", "chance": 40, "repeat": 2 },
         "n": { "item": "shelter", "chance": 50 }
       },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -207,12 +221,47 @@
         { "square": "radiation", "amount": [ 0, 1 ], "x": 24, "x2": 47, "y": 24, "y2": 47 },
         { "square": "radiation", "amount": [ 0, 1 ], "x": 48, "x2": 71, "y": 24, "y2": 47 }
       ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -282,11 +331,39 @@
         "c": { "item": "sewage_plant", "chance": 40, "repeat": 4 },
         "r": { "item": "cop_evidence", "chance": 40, "repeat": 4 }
       },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -380,15 +457,57 @@
         { "group": "cop_armory", "x": 51, "y": 24, "chance": 40, "repeat": 2 },
         { "group": "consumer_electronics", "x": 51, "y": [ 28, 29 ], "chance": 50, "repeat": 2 }
       ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_VAULT", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 5 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
-      ],
-      "place_vehicles": [ { "vehicle": "humvee", "x": 42, "y": 22, "chance": 100, "rotation": 270 } ]
+      "place_vehicles": [ { "vehicle": "humvee", "x": 42, "y": 22, "chance": 100, "rotation": 270 } ],
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 5 ],
+          "monster": "GROUP_NECROPOLIS_VAULT",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": [
       [ "necropolis_b_19", "necropolis_b_20", "necropolis_b_21" ],
@@ -453,13 +572,55 @@
       ],
       "palettes": [ "necropolis_b1" ],
       "items": { "n": { "item": "cathedral_archives", "chance": 50 } },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -533,11 +694,39 @@
         { "square": "radiation", "amount": [ 0, 1 ], "x": 48, "x2": 71, "y": 24, "y2": 47 }
       ],
       "items": { "r": { "item": "pawn", "chance": 50 } },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -611,15 +800,57 @@
         { "square": "radiation", "amount": [ 0, 1 ], "x": 48, "x2": 71, "y": 24, "y2": 47 }
       ],
       "items": { "Z": { "item": "cannedfood", "chance": 25, "repeat": 3 } },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_VAULT", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
-      ],
-      "place_vehicles": [ { "vehicle": "humvee", "x": 13, "y": 16, "chance": 100, "rotation": 270 } ]
+      "place_vehicles": [ { "vehicle": "humvee", "x": 13, "y": 16, "chance": 100, "rotation": 270 } ],
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_VAULT",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": [
       [ "necropolis_b_37", "necropolis_b_38", "necropolis_b_39" ],
@@ -683,13 +914,55 @@
         ".............33...........3 .......333.................................."
       ],
       "palettes": [ "necropolis_b1" ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 4 ] },
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 4 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 4 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 4 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -763,12 +1036,47 @@
         { "square": "radiation", "amount": [ 0, 1 ], "x": 48, "x2": 71, "y": 24, "y2": 47 }
       ],
       "items": { "z": { "item": "crate_parts", "chance": 60 }, "f": { "item": "alcohol", "chance": 50, "repeat": 2 } },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -833,14 +1141,49 @@
         "................................3..............................33......."
       ],
       "palettes": [ "necropolis_b1" ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
-      ],
-      "items": { "r": { "item": "alcohol", "chance": 50 } }
+      "items": { "r": { "item": "alcohol", "chance": 50 } },
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     },
     "om_terrain": [
       [ "necropolis_b_55", "necropolis_b_56", "necropolis_b_57" ],
@@ -904,13 +1247,55 @@
         "...................................33x........................   3355333"
       ],
       "palettes": [ "necropolis_b1" ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 49, 70 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 49, 70 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 49, 70 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -980,11 +1365,39 @@
         "r": { "item": "tools_survival", "chance": 50 },
         "z": { "item": "crate_parts", "chance": 60 }
       },
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 13, 18 ], "y": [ 2, 10 ], "repeat": [ 3, 6 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 1, 22 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 25, 46 ], "repeat": [ 1, 3 ] }
+      "place_monsters": [
+        {
+          "x": [ 13, 18 ],
+          "y": [ 2, 10 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 1, 22 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 46 ],
+          "y": [ 25, 46 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [
@@ -1061,9 +1474,23 @@
         "........................................................................"
       ],
       "palettes": [ "necropolis_b1" ],
-      "place_monster": [
-        { "group": "GROUP_NECROPOLIS_SEWERS", "x": [ 25, 46 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] },
-        { "group": "GROUP_NECROPOLIS_SWIMMING", "x": [ 66, 71 ], "y": [ 0, 5 ], "repeat": [ 2, 4 ] }
+      "place_monsters": [
+        {
+          "x": [ 25, 46 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_NECROPOLIS_SEWERS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 66, 71 ],
+          "y": [ 0, 5 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_NECROPOLIS_SWIMMING",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     },
     "om_terrain": [ [ "necropolis_b_76", "necropolis_b_77", "necropolis_b_78" ] ],

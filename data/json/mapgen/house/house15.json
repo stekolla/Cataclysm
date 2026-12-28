@@ -34,8 +34,7 @@
       ],
       "palettes": [ "standard_domestic_palette", "standard_domestic_landscaping_palette" ],
       "furniture": { "$": "f_treadmill" },
-      "place_loot": [ { "group": "livingroom", "x": [ 7, 16 ], "y": [ 7, 9 ], "chance": 90, "repeat": [ 1, 6 ] } ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 2, 21 ], "chance": 5 } ]
+      "place_loot": [ { "group": "livingroom", "x": [ 7, 16 ], "y": [ 7, 9 ], "chance": 90, "repeat": [ 1, 6 ] } ]
     }
   },
   {

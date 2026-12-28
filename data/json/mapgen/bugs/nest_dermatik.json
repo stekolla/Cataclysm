@@ -39,7 +39,6 @@
         ".": [ "t_mud_underground", [ "t_floor_paper", 2 ] ],
         "0": [ "t_pit_shallow" ]
       },
-      "monster": { "0": { "group": "GROUP_DERMATIK_INCUB", "chance": 70 } },
       "place_fields": [
         { "field": "fd_blood", "x": [ 3, 19 ], "y": [ 4, 20 ], "repeat": [ 30, 50 ] },
         { "field": "fd_blood_insect", "x": [ 3, 19 ], "y": [ 4, 20 ], "repeat": [ 20, 30 ] }
@@ -48,7 +47,8 @@
         { "monster": "mon_dermatik_larva", "x": [ 8, 16 ], "y": [ 8, 16 ], "repeat": [ 2, 3 ] },
         { "monster": "mon_dermatik_midwife", "x": [ 10, 12 ], "y": [ 14, 17 ], "repeat": [ 1, 2 ] },
         { "monster": "mon_dermatik", "x": [ 0, 23 ], "y": [ 0, 23 ], "repeat": [ 4, 6 ] }
-      ]
+      ],
+      "monsters": { "0": [ { "monster": "GROUP_DERMATIK_INCUB", "chance": 70, "population": [ 1, 1 ] } ] }
     }
   },
   {

@@ -211,15 +211,57 @@
         { "group": "elecsto_diy", "chance": 60, "repeat": 4, "x": [ 34, 39 ], "y": [ 12, 14 ] },
         { "group": "elecsto_diy", "chance": 60, "repeat": 4, "x": [ 34, 37 ], "y": [ 4, 5 ] }
       ],
-      "place_monster": [
-        { "group": "GROUP_VANILLA_NO_DOG_CHILD", "x": [ 2, 22 ], "y": [ 7, 14 ], "chance": 75, "repeat": [ 6, 12 ] },
-        { "group": "GROUP_VANILLA_NO_DOG_CHILD", "x": [ 25, 42 ], "y": [ 7, 14 ], "chance": 35, "repeat": [ 2, 6 ] },
-        { "group": "GROUP_VANILLA_NO_DOG_CHILD", "x": [ 2, 22 ], "y": [ 60, 71 ], "chance": 75, "repeat": [ 6, 12 ] },
-        { "group": "GROUP_VANILLA_NO_DOG_CHILD", "x": [ 25, 42 ], "y": [ 60, 71 ], "chance": 35, "repeat": [ 2, 6 ] },
-        { "group": "GROUP_SMALL_STATION", "x": [ 25, 42 ], "y": [ 7, 14 ], "chance": 75, "repeat": [ 3, 6 ] },
-        { "group": "GROUP_SMALL_STATION", "x": [ 25, 42 ], "y": [ 60, 71 ], "chance": 75, "repeat": [ 3, 6 ] }
-      ],
-      "place_vehicles": [ { "vehicle": "cube_van", "x": 31, "y": 50, "chance": 70, "rotation": 270 } ]
+      "place_vehicles": [ { "vehicle": "cube_van", "x": 31, "y": 50, "chance": 70, "rotation": 270 } ],
+      "place_monsters": [
+        {
+          "x": [ 2, 22 ],
+          "y": [ 7, 14 ],
+          "repeat": [ 6, 12 ],
+          "monster": "GROUP_VANILLA_NO_DOG_CHILD",
+          "chance": 75,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 42 ],
+          "y": [ 7, 14 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_VANILLA_NO_DOG_CHILD",
+          "chance": 35,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 2, 22 ],
+          "y": [ 60, 71 ],
+          "repeat": [ 6, 12 ],
+          "monster": "GROUP_VANILLA_NO_DOG_CHILD",
+          "chance": 75,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 42 ],
+          "y": [ 60, 71 ],
+          "repeat": [ 2, 6 ],
+          "monster": "GROUP_VANILLA_NO_DOG_CHILD",
+          "chance": 35,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 42 ],
+          "y": [ 7, 14 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_SMALL_STATION",
+          "chance": 75,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 25, 42 ],
+          "y": [ 60, 71 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_SMALL_STATION",
+          "chance": 75,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {

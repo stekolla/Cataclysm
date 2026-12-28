@@ -239,24 +239,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_23_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_subway",
@@ -266,9 +264,8 @@
     "sym": "S",
     "color": "light_green",
     "see_cost": 10,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_SUBWAY", "population": [ 1, 6 ], "chance": 30 },
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "subway"
   },
   {
     "id": "urban_23_3",
@@ -279,7 +276,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -296,7 +292,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "north", "range": [ 19, 20 ], "mode": "pedestrian" } ]
   },
@@ -309,7 +304,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -321,7 +315,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -333,7 +326,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -345,7 +337,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -357,7 +348,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -369,7 +359,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -381,7 +370,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -389,24 +377,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_24_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_24_3",
@@ -417,7 +403,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -433,7 +418,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 7 ], "mode": "pedestrian" },
@@ -449,7 +433,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -461,7 +444,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -473,7 +455,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -485,7 +466,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -497,7 +477,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -509,7 +488,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -521,7 +499,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -533,7 +510,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -545,7 +521,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -553,24 +528,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_25_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_25_3",
@@ -581,7 +554,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 10, 23 ], "mode": "pedestrian" },
@@ -597,7 +569,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 3 ], "mode": "pedestrian" },
@@ -615,7 +586,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -627,7 +597,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -639,7 +608,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -651,7 +619,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -663,7 +630,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -675,7 +641,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -687,7 +652,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -695,24 +659,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "recreational",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_26_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "recreational",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_26_3",
@@ -723,7 +685,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 2 ], "mode": "pedestrian" },
@@ -739,7 +700,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 16, 17 ], "mode": "pedestrian" } ]
   },
@@ -752,7 +712,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -764,7 +723,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -776,7 +734,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -788,7 +745,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -800,7 +756,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -812,7 +767,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -824,7 +778,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -836,7 +789,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -844,24 +796,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_27_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_27_3",
@@ -872,7 +822,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" } ]
   },
@@ -885,7 +834,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "pedestrian" } ]
   },
@@ -898,7 +846,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -910,7 +857,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -922,7 +868,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -934,7 +879,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -946,7 +890,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -958,7 +901,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -970,7 +912,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -982,7 +923,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -994,7 +934,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1002,24 +941,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "commercial",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_28_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "commercial",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_28_3",
@@ -1030,7 +967,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 13, 13 ], "mode": "pedestrian" },
@@ -1046,7 +982,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 11, 14 ], "mode": "pedestrian" },
@@ -1062,7 +997,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1074,7 +1008,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1086,7 +1019,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1098,7 +1030,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1110,7 +1041,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1122,7 +1052,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1134,7 +1063,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1142,24 +1070,22 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_29_2",
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "mixed_use",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_29_3",
@@ -1170,7 +1096,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 9 ], "mode": "pedestrian" },
@@ -1186,7 +1111,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 10 ], "mode": "pedestrian" },
@@ -1202,7 +1126,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1214,7 +1137,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1226,7 +1148,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1238,7 +1159,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1250,7 +1170,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1262,7 +1181,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1270,12 +1188,11 @@
     "type": "overmap_terrain",
     "name": "basement",
     "land_use": "transportation",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_30_2",
@@ -1285,8 +1202,8 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_30_3",
@@ -1297,7 +1214,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 17, 19 ], "mode": "pedestrian" },
@@ -1313,7 +1229,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "east", "range": [ 0, 5 ], "mode": "pedestrian" },
@@ -1329,7 +1244,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1341,7 +1255,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1353,7 +1266,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1365,7 +1277,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1377,7 +1288,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1389,7 +1299,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1401,8 +1310,8 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_31_2",
@@ -1413,8 +1322,8 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_31_3",
@@ -1425,8 +1334,8 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_31_4",
@@ -1437,8 +1346,8 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_31_5",
@@ -1449,7 +1358,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -1462,7 +1370,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -1475,7 +1382,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 19, 23 ], "mode": "pedestrian" } ]
   },
@@ -1488,7 +1394,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 0, 4 ], "mode": "pedestrian" } ]
   },
@@ -1501,7 +1406,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1513,7 +1417,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1525,7 +1428,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1537,7 +1439,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1549,7 +1450,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1561,7 +1461,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1573,7 +1472,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1585,7 +1483,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1597,7 +1494,6 @@
     "sym": "v",
     "color": "h_yellow",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1608,8 +1504,8 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_32_2",
@@ -1619,8 +1515,8 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_32_3",
@@ -1630,8 +1526,8 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_32_4",
@@ -1641,8 +1537,8 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_32_5",
@@ -1652,7 +1548,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 5, 5 ], "mode": "pedestrian" },
@@ -1668,7 +1563,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 7 ], "mode": "vehicular" },
@@ -1683,7 +1577,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 3, 10 ], "mode": "pedestrian" },
@@ -1699,7 +1592,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 7 ], "mode": "vehicular" },
@@ -1714,7 +1606,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1725,7 +1616,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1736,7 +1626,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1747,7 +1636,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1758,7 +1646,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1769,7 +1656,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1780,7 +1666,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1791,7 +1676,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1802,7 +1686,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1813,7 +1696,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1824,7 +1706,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1835,7 +1716,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1846,7 +1726,6 @@
     "sym": "F",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1857,8 +1736,8 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_33_2",
@@ -1868,8 +1747,8 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_33_3",
@@ -1879,8 +1758,8 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_33_4",
@@ -1890,8 +1769,8 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_33_5",
@@ -1901,7 +1780,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 5 ], "mode": "shared" },
@@ -1916,7 +1794,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "north", "range": [ 10, 14 ], "mode": "pedestrian" } ]
   },
@@ -1928,7 +1805,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 18, 19 ], "mode": "pedestrian" },
@@ -1943,7 +1819,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 2 ], "mode": "pedestrian" },
@@ -1958,7 +1833,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1969,7 +1843,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1980,7 +1853,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -1991,7 +1863,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2002,7 +1873,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2013,7 +1883,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2024,7 +1893,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2035,7 +1903,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2046,7 +1913,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2057,7 +1923,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2068,7 +1933,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2079,7 +1943,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2090,7 +1953,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2101,7 +1963,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2112,7 +1973,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2123,7 +1983,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2134,7 +1993,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2145,7 +2003,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2156,7 +2013,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2167,7 +2023,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2178,7 +2033,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2189,7 +2043,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2200,7 +2053,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2211,7 +2063,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2222,7 +2073,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2233,7 +2083,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2244,7 +2093,6 @@
     "sym": "H",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2255,8 +2103,8 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_34_2",
@@ -2266,8 +2114,8 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_34_3",
@@ -2277,8 +2125,8 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_34_4",
@@ -2288,8 +2136,8 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_34_5",
@@ -2299,7 +2147,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "pedestrian" } ]
   },
@@ -2311,7 +2158,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -2323,7 +2169,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -2335,7 +2180,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 3, 8 ], "mode": "pedestrian" } ]
   },
@@ -2347,7 +2191,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2358,7 +2201,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2369,7 +2211,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2380,7 +2221,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2391,7 +2231,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2402,7 +2241,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2413,7 +2251,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2424,7 +2261,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2435,7 +2271,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2446,7 +2281,6 @@
     "sym": "S",
     "color": "light_blue",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2458,8 +2292,8 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_35_2",
@@ -2470,8 +2304,8 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_35_3",
@@ -2482,8 +2316,8 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_35_4",
@@ -2494,8 +2328,8 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_35_5",
@@ -2506,7 +2340,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -2519,7 +2352,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
@@ -2535,7 +2367,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 0, 3 ], "mode": "pedestrian" },
@@ -2551,7 +2382,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 4, 19 ], "mode": "vehicular" },
@@ -2567,7 +2397,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2579,7 +2408,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2591,7 +2419,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2603,7 +2430,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2615,7 +2441,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2627,7 +2452,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2639,7 +2463,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2651,7 +2474,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2663,7 +2485,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2675,7 +2496,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2687,7 +2507,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2699,7 +2518,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2711,7 +2529,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2723,7 +2540,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2735,7 +2551,6 @@
     "sym": "H",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2746,8 +2561,8 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_36_2",
@@ -2757,8 +2572,8 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_36_3",
@@ -2768,8 +2583,8 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_36_4",
@@ -2779,8 +2594,8 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_36_5",
@@ -2790,7 +2605,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "west", "range": [ 14, 23 ], "mode": "pedestrian" } ]
   },
@@ -2802,7 +2616,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 1, 2 ], "mode": "pedestrian" },
@@ -2817,7 +2630,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "west", "range": [ 0, 8 ], "mode": "pedestrian" } ]
   },
@@ -2829,7 +2641,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "south", "range": [ 1, 2 ], "mode": "pedestrian" },
@@ -2844,7 +2655,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2855,7 +2665,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2866,7 +2675,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2877,7 +2685,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2888,7 +2695,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2899,7 +2705,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2910,7 +2715,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2921,7 +2725,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2932,7 +2735,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2943,7 +2745,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2954,7 +2755,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2965,7 +2765,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2976,7 +2775,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2987,7 +2785,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -2998,7 +2795,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3009,7 +2805,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3020,7 +2815,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3031,7 +2825,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3042,7 +2835,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3053,7 +2845,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3064,7 +2855,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3075,7 +2865,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3086,7 +2875,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3097,7 +2885,6 @@
     "sym": "P",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3108,8 +2895,8 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_37_2",
@@ -3119,8 +2906,8 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_37_3",
@@ -3130,8 +2917,8 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_37_4",
@@ -3141,8 +2928,8 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_37_5",
@@ -3152,7 +2939,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 2, 2 ], "mode": "pedestrian" },
@@ -3168,7 +2954,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "north", "range": [ 9, 13 ], "mode": "pedestrian" } ]
   },
@@ -3180,7 +2965,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 7, 9 ], "mode": "pedestrian" } ]
   },
@@ -3192,7 +2976,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 14, 16 ], "mode": "pedestrian" } ]
   },
@@ -3204,7 +2987,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3215,7 +2997,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3226,7 +3007,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3237,7 +3017,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3248,7 +3027,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3259,7 +3037,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3270,7 +3047,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3281,7 +3057,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3292,7 +3067,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3303,7 +3077,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3314,7 +3087,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3325,7 +3097,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3336,7 +3107,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3347,7 +3117,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3358,7 +3127,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3369,7 +3137,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3380,7 +3147,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3391,7 +3157,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3402,7 +3167,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3413,7 +3177,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3424,7 +3187,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3435,7 +3197,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3446,7 +3207,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3457,7 +3217,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3468,7 +3227,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3479,7 +3237,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3490,7 +3247,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3501,7 +3257,6 @@
     "sym": "T",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3513,8 +3268,8 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_38_2",
@@ -3525,8 +3280,8 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_38_3",
@@ -3537,7 +3292,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -3553,7 +3307,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -3569,7 +3322,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3581,7 +3333,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3593,7 +3344,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3605,7 +3355,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3617,7 +3366,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3629,7 +3377,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3641,7 +3388,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3653,7 +3399,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3664,8 +3409,8 @@
     "sym": "S",
     "color": "yellow",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_39_2",
@@ -3676,8 +3421,8 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "id": "urban_39_3",
@@ -3688,7 +3433,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 23 ], "mode": "pedestrian" },
@@ -3704,7 +3448,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "east", "range": [ 17, 23 ], "mode": "pedestrian" },
@@ -3720,7 +3463,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3732,7 +3474,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3744,7 +3485,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3756,7 +3496,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3768,7 +3507,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3780,7 +3518,6 @@
     "looks_like": "city_block2_4",
     "color": "i_white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3792,7 +3529,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -3805,7 +3541,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -3818,7 +3553,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -3831,7 +3565,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 5, 9 ], "mode": "pedestrian" } ]
   },
@@ -3844,7 +3577,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3856,7 +3588,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3868,7 +3599,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3880,7 +3610,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ]
   },
   {
@@ -3892,7 +3621,7 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 1
+    "population_context": "roof"
   },
   {
     "id": "urban_41_10",
@@ -3903,7 +3632,7 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 1
+    "population_context": "roof"
   },
   {
     "id": "urban_41_11",
@@ -3914,7 +3643,7 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 1
+    "population_context": "roof"
   },
   {
     "id": "urban_41_12",
@@ -3925,6 +3654,6 @@
     "sym": "L",
     "color": "white",
     "see_cost": 5,
-    "mondensity": 1
+    "population_context": "roof"
   }
 ]

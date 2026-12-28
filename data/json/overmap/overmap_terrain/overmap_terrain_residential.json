@@ -7,8 +7,8 @@
     "color": "dark_gray",
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "residential",
-    "spawns": { "group": "GROUP_BASEMENT", "population": [ 1, 6 ], "chance": 30 },
-    "flags": [ "KNOWN_UP", "GENERIC_LOOT" ]
+    "flags": [ "KNOWN_UP", "GENERIC_LOOT" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -31,8 +31,8 @@
     "abstract": "generic_city_house_roof",
     "copy-from": "generic_city_house_no_sidewalk",
     "name": "house roof",
-    "spawns": { "group": "GROUP_ROOF_ANIMAL", "population": [ 0, 3 ], "chance": 2 },
-    "delete": { "flags": [ "GENERIC_LOOT" ] }
+    "delete": { "flags": [ "GENERIC_LOOT" ] },
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -164,7 +164,8 @@
     "type": "overmap_terrain",
     "id": [ "house_dogs", "house_prepper" ],
     "copy-from": "generic_city_house",
-    "access_openings": [ { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 10, 12 ], "mode": "pedestrian" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -224,7 +225,8 @@
     "access_openings": [
       { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 14, 20 ], "mode": "vehicular" }
-    ]
+    ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -556,7 +558,8 @@
       "rural_house1_roof",
       "rural_house2_roof"
     ],
-    "copy-from": "generic_city_house_roof"
+    "copy-from": "generic_city_house_roof",
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -657,7 +660,8 @@
       "urban_6_1_basement",
       "urban_6_2_basement"
     ],
-    "copy-from": "generic_city_house_basement"
+    "copy-from": "generic_city_house_basement",
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -667,8 +671,6 @@
     "sym": "A",
     "color": "light_green",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 8, 10 ], "chance": 80 },
     "flags": [ "SIDEWALK", "GENERIC_LOOT" ]
   },
   {
@@ -702,10 +704,15 @@
       "apartments_mod_tower_103",
       "apartments_mod_tower_111",
       "apartments_mod_tower_112",
-      "apartments_mod_tower_113",
-      "apartments_mod_tower_shack_roof"
+      "apartments_mod_tower_113"
     ],
     "copy-from": "apartments_tower_any"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "apartments_mod_tower_shack_roof" ],
+    "copy-from": "apartments_tower_any",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -748,7 +755,8 @@
     "id": "apartments_con_tower_015",
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -765,8 +773,8 @@
     "abstract": "generic_city_trailerpark_roof",
     "copy-from": "generic_city_trailerpark",
     "name": "trailer park roof",
-    "spawns": { "group": "GROUP_ROOF_ANIMAL", "population": [ 0, 3 ], "chance": 2 },
-    "delete": { "flags": [ "GENERIC_LOOT" ] }
+    "delete": { "flags": [ "GENERIC_LOOT" ] },
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -793,7 +801,8 @@
     "name": "homeless camp",
     "sym": "H",
     "color": "green",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -802,7 +811,8 @@
     "name": "empty residential lot",
     "sym": "O",
     "color": "i_green",
-    "extend": { "flags": [ "GENERIC_LOOT" ] }
+    "extend": { "flags": [ "GENERIC_LOOT" ] },
+    "population_context": "undeveloped"
   },
   {
     "id": "derelict_property",

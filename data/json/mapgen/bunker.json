@@ -57,7 +57,6 @@
         "l": { "item": "military_standard_pistols", "chance": 25 }
       },
       "place_monster": [
-        { "group": "GROUP_MAYBE_MIL", "x": [ 1, 22 ], "y": [ 4, 13 ], "repeat": 4 },
         { "monster": "mon_turret_medium", "x": 9, "y": 16 },
         { "monster": "mon_turret_medium", "x": 14, "y": 16 },
         { "monster": "mon_turret_medium", "x": 9, "y": 18 },
@@ -65,7 +64,8 @@
         { "monster": "mon_turret_medium", "x": 9, "y": 20 },
         { "monster": "mon_turret_medium", "x": 14, "y": 20 }
       ],
-      "place_nested": [ { "chunks": [ [ "null", 90 ], [ "bunker_artillery_emplacement", 10 ] ], "x": 7, "y": 0 } ]
+      "place_nested": [ { "chunks": [ [ "null", 90 ], [ "bunker_artillery_emplacement", 10 ] ], "x": 7, "y": 0 } ],
+      "place_monsters": [ { "x": [ 1, 22 ], "y": [ 4, 13 ], "repeat": 4, "monster": "GROUP_MAYBE_MIL", "chance": 100, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -83,12 +83,12 @@
       ],
       "place_furniture": [ { "furn": "f_crate_c", "x": 6, "y": 12 } ],
       "place_loot": [ { "group": "m109_ammo_rack", "x": 6, "y": 12, "chance": 100 } ],
-      "place_monster": [
-        { "group": "GROUP_MIL_WEAK", "x": [ 8, 12 ], "y": [ 5, 12 ], "chance": 50 },
-        { "group": "GROUP_MIL_WEAK", "x": [ 8, 12 ], "y": [ 5, 12 ], "chance": 50 },
-        { "group": "GROUP_MIL_WEAK", "x": [ 8, 12 ], "y": [ 5, 12 ], "chance": 50 }
-      ],
-      "place_vehicles": [ { "vehicle": "howitzer_m109", "x": 3, "y": 4, "chance": 100, "rotation": 270 } ]
+      "place_vehicles": [ { "vehicle": "howitzer_m109", "x": 3, "y": 4, "chance": 100, "rotation": 270 } ],
+      "place_monsters": [
+        { "x": [ 8, 12 ], "y": [ 5, 12 ], "monster": "GROUP_MIL_WEAK", "chance": 50, "population": [ 1, 1 ] },
+        { "x": [ 8, 12 ], "y": [ 5, 12 ], "monster": "GROUP_MIL_WEAK", "chance": 50, "population": [ 1, 1 ] },
+        { "x": [ 8, 12 ], "y": [ 5, 12 ], "monster": "GROUP_MIL_WEAK", "chance": 50, "population": [ 1, 1 ] }
+      ]
     }
   },
   {

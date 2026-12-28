@@ -349,7 +349,7 @@
         { "square": "radiation", "amount": [ 10, 30 ], "x": 24, "y": 24, "x2": 47, "y2": 47 }
       ],
       "monster": { " ": { "monster": "mon_zombie", "chance": 10 } },
-      "monsters": { "~": { "monster": "GROUP_VANILLA", "chance": 20, "density": 0.1 } },
+      "monsters": { "~": { "monster": "GROUP_VANILLA", "chance": 5, "population": [ 1, 5 ] } },
       "computers": {
         "5": {
           "name": "SRCF Security Terminal",

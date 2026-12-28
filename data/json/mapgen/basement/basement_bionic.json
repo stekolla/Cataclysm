@@ -143,8 +143,7 @@
         { "item": "towel", "x": 20, "y": 21, "chance": 80 },
         { "item": "towel", "x": 3, "y": 13, "chance": 60 },
         { "item": "stereo", "x": 2, "y": 13, "chance": 50 }
-      ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 5, 17 ], "y": [ 9, 11 ], "chance": 2 } ]
+      ]
     }
   }
 ]

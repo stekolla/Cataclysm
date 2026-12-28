@@ -353,12 +353,7 @@
         { "vehicle": "parkinglotbasic", "x": 111, "y": 127, "chance": 25, "rotation": -90 },
         { "vehicle": "parkinglotbasic", "x": 116, "y": 127, "chance": 25, "rotation": -90 }
       ],
-      "monsters": {
-        "P": { "monster": "GROUP_ZOMBIE", "chance": 1, "density": 0.00075 },
-        "7": { "monster": "GROUP_ZOMBIE", "chance": 1, "density": 0.0005 },
-        "0": { "monster": "GROUP_HOUSE", "chance": 1, "density": 0.0015 },
-        "ћ": { "monster": "GROUP_PUBLICWORKERS", "chance": 1, "density": 0.002 }
-      }
+      "monsters": { "ћ": { "monster": "GROUP_PUBLICWORKERS", "chance": 6, "population": [ 1, 1 ] } }
     }
   },
   {
@@ -548,7 +543,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [ { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" } ]
   },
   {
@@ -560,7 +554,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [ { "side": "north", "range": [ 0, 2 ], "mode": "pedestrian" } ]
   },
   {
@@ -572,7 +565,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [ { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" } ]
   },
   {
@@ -584,7 +576,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [ { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" } ]
   },
   {
@@ -596,7 +587,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -615,8 +605,7 @@
     "sym": "M",
     "color": "i_red",
     "looks_like": "mall_a_50",
-    "see_cost": 5,
-    "mondensity": 2
+    "see_cost": 5
   },
   {
     "type": "overmap_terrain",
@@ -627,8 +616,8 @@
     "color": "green",
     "looks_like": "park",
     "see_cost": 2,
-    "mondensity": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -639,7 +628,7 @@
     "color": "green",
     "looks_like": "park",
     "see_cost": 2,
-    "mondensity": 2
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -650,11 +639,11 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2,
     "access_openings": [
       { "side": "west", "range": [ 6, 7 ], "mode": "pedestrian" },
       { "side": "west", "range": [ 9, 23 ], "mode": "shared" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -665,7 +654,7 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -676,11 +665,11 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2,
     "access_openings": [
       { "side": "east", "range": [ 6, 7 ], "mode": "pedestrian" },
       { "side": "east", "range": [ 9, 23 ], "mode": "shared" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -691,8 +680,8 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2,
-    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" }, { "side": "west", "range": [ 0, 23 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" }, { "side": "west", "range": [ 0, 23 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -703,8 +692,8 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2,
-    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -715,8 +704,8 @@
     "color": "dark_gray",
     "looks_like": "s_lot",
     "see_cost": 1,
-    "mondensity": 2,
-    "access_openings": [ { "side": "east", "range": [ 0, 23 ], "mode": "shared" }, { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "east", "range": [ 0, 23 ], "mode": "shared" }, { "side": "south", "range": [ 0, 23 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -765,6 +754,6 @@
     "color": "i_red",
     "looks_like": "mall_a_50",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   }
 ]

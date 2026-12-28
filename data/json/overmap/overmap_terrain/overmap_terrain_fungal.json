@@ -7,7 +7,8 @@
     "color": "yellow",
     "see_cost": 3,
     "extras": "marloss",
-    "flags": [ "NO_ROTATE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -17,7 +18,8 @@
     "color": "light_gray",
     "see_cost": 2,
     "extras": "marloss",
-    "flags": [ "NO_ROTATE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -27,7 +29,8 @@
     "color": "cyan",
     "see_cost": 5,
     "extras": "marloss",
-    "flags": [ "NO_ROTATE", "RISK_HIGH" ]
+    "flags": [ "NO_ROTATE", "RISK_HIGH" ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -38,6 +41,7 @@
     "color": "cyan",
     "looks_like": "fungal_flowers",
     "extras": "marloss",
-    "extend": { "flags": [ "NO_ROTATE", "RISK_HIGH" ] }
+    "extend": { "flags": [ "NO_ROTATE", "RISK_HIGH" ] },
+    "population_context": "specialized"
   }
 ]

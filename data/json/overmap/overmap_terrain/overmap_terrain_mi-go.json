@@ -5,13 +5,13 @@
     "name": "mi-go encampment",
     "sym": "<",
     "color": "dark_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
     "land_use": "institutional",
     "access_openings": [
       { "side": "south", "range": [ 4, 4 ], "mode": "pedestrian" },
       { "side": "south", "range": [ 11, 11 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -19,10 +19,10 @@
     "name": "mi-go encampment",
     "sym": ">",
     "color": "light_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
     "land_use": "institutional",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -30,9 +30,9 @@
     "name": "mi-go spire",
     "sym": ">",
     "color": "light_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -40,9 +40,9 @@
     "name": "mi-go landing platform",
     "sym": "_",
     "color": "light_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
-    "land_use": "transportation"
+    "land_use": "transportation",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -50,10 +50,10 @@
     "name": "mi-go scout tower",
     "sym": ">",
     "color": "light_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
     "land_use": "institutional",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -61,9 +61,9 @@
     "name": "mi-go scout tower",
     "sym": ">",
     "color": "light_gray",
-    "mondensity": 2,
     "flags": [ "RISK_HIGH" ],
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -75,7 +75,8 @@
     "looks_like": "mi-go_camp1",
     "extend": { "flags": [ "RISK_HIGH" ] },
     "land_use": "institutional",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "specialized"
   },
   {
     "type": "overmap_terrain",
@@ -86,6 +87,7 @@
     "color": "light_gray",
     "looks_like": "mi-go_camp1",
     "extend": { "flags": [ "RISK_HIGH" ] },
-    "land_use": "institutional"
+    "land_use": "institutional",
+    "population_context": "specialized"
   }
 ]

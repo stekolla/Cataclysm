@@ -107,9 +107,6 @@
         }
       },
       "place_monster": [
-        { "group": "GROUP_MAYBE_MIL", "x": [ 6, 11 ], "y": [ 4, 5 ], "repeat": [ 1, 2 ] },
-        { "group": "GROUP_MAYBE_MIL", "x": [ 9, 16 ], "y": [ 9, 11 ], "repeat": [ 2, 3 ] },
-        { "group": "GROUP_MAYBE_MIL", "x": [ 12, 16 ], "y": [ 14, 19 ], "repeat": [ 2, 3 ] },
         { "group": "GROUP_ROBOTS_MIL", "x": [ 5, 6 ], "y": [ 14, 15 ] },
         { "group": "GROUP_ROBOTS_MIL", "x": [ 8, 10 ], "y": 15 },
         { "group": "GROUP_PA_BOSSES", "x": [ 8, 10 ], "y": 18 },
@@ -127,6 +124,32 @@
         { "monster": "mon_turret_searchlight", "x": 22, "y": 22 },
         { "monster": "mon_turret_searchlight", "x": 1, "y": 22 },
         { "monster": "mon_turret_searchlight", "x": 22, "y": 1 }
+      ],
+      "place_monsters": [
+        {
+          "x": [ 6, 11 ],
+          "y": [ 4, 5 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 9, 16 ],
+          "y": [ 9, 11 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 12, 16 ],
+          "y": [ 14, 19 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -283,10 +306,6 @@
         }
       },
       "place_monster": [
-        { "group": "GROUP_MAYBE_MIL", "x": [ 8, 13 ], "y": [ 4, 7 ], "repeat": [ 1, 2 ] },
-        { "group": "GROUP_MAYBE_MIL", "x": [ 4, 8 ], "y": [ 10, 13 ], "repeat": [ 2, 3 ] },
-        { "group": "GROUP_MAYBE_MIL", "x": [ 16, 18 ], "y": [ 12, 13 ], "repeat": [ 1, 2 ] },
-        { "group": "GROUP_MAYBE_MIL", "x": [ 10, 15 ], "y": [ 16, 18 ], "repeat": [ 2, 3 ] },
         { "group": "GROUP_ROBOTS_MIL", "x": [ 11, 12 ], "y": [ 11, 12 ] },
         { "group": "GROUP_PA_BOSSES", "x": [ 7, 8 ], "y": [ 17, 18 ] },
         { "group": "GROUP_ROBOTS_MIL", "x": [ 3, 5 ], "y": [ 3, 7 ] },
@@ -303,6 +322,40 @@
         { "monster": "mon_turret_searchlight", "x": 22, "y": 22 },
         { "monster": "mon_turret_searchlight", "x": 1, "y": 22 },
         { "monster": "mon_turret_searchlight", "x": 22, "y": 1 }
+      ],
+      "place_monsters": [
+        {
+          "x": [ 8, 13 ],
+          "y": [ 4, 7 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 4, 8 ],
+          "y": [ 10, 13 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 16, 18 ],
+          "y": [ 12, 13 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 10, 15 ],
+          "y": [ 16, 18 ],
+          "repeat": [ 2, 3 ],
+          "monster": "GROUP_MAYBE_MIL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },

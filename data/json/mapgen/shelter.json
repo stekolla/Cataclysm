@@ -564,8 +564,7 @@
         "%": { "item": "trash", "chance": 20, "repeat": 3 },
         "b": { "item": "shelter", "chance": 10 },
         "s": { "item": "SUS_evac_shelter_sink_used", "chance": 70 }
-      },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 16, 18 ], "y": [ 10, 21 ], "repeat": [ 2, 4 ] } ]
+      }
     }
   }
 ]

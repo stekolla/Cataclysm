@@ -139,7 +139,7 @@
         { "item": "pillow", "x": 16, "y": 10, "chance": 30 },
         { "item": "pillow", "x": 20, "y": 10, "chance": 30 }
       ],
-      "place_monsters": [ { "monster": "GROUP_PREPPER_HOUSE", "x": [ 2, 10 ], "y": [ 6, 9 ], "chance": 2 } ]
+      "place_monsters": [ { "monster": "GROUP_PREPPER_HOUSE", "x": [ 2, 10 ], "y": [ 6, 9 ], "chance": 50, "population": [ 1, 3 ] } ]
     }
   }
 ]

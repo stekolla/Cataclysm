@@ -39,7 +39,7 @@
         "O": { "item": "book_school", "chance": 50 },
         "r": { "item": "mussto_windinst", "chance": 40 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 9, 22 ], "density": 0.4 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 9, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -83,7 +83,7 @@
         "O": { "item": "book_school", "chance": 50 },
         "h": { "item": "mussto_stringinst", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 18 ], "y": [ 6, 22 ], "density": 0.4 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 18 ], "y": [ 6, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -127,7 +127,7 @@
         "O": { "item": "book_school", "chance": 60 },
         "t": { "item": "school", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 9 ], "density": 0.4 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 9 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -172,7 +172,7 @@
         "r": { "item": "cleaning", "chance": 60 },
         "t": { "item": "school", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 17 ], "y": [ 1, 17 ], "density": 0.4 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 17 ], "y": [ 1, 17 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
   },
   {
@@ -221,7 +221,7 @@
         "o": { "item": "oven", "chance": 30 },
         "r": { "item": "cannedfood", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -265,7 +265,7 @@
         "d": { "item": "school", "chance": 50 },
         "t": { "item": "school", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -310,7 +310,7 @@
         "O": { "item": "book_school", "chance": 60 },
         "d": { "item": "office", "chance": 50 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -354,7 +354,7 @@
         "d": { "item": "school", "chance": 50 },
         "t": { "item": "school", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -398,7 +398,7 @@
         "d": { "item": "school", "chance": 50 },
         "t": { "item": "school", "chance": 20 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 9, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 9, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -440,7 +440,7 @@
         "L": { "item": "allclothes", "chance": 70 },
         "c": { "item": "beauty", "chance": 50 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 18 ], "y": [ 14, 22 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 18 ], "y": [ 14, 22 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -485,7 +485,7 @@
         "t": { "item": "school", "chance": 20 },
         "u": { "item": "softdrugs", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 13 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 13 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -523,7 +523,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "items": { " ": { "item": "school", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 17 ], "y": [ 1, 17 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 17 ], "y": [ 1, 17 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -568,7 +568,7 @@
         "r": { "item": "electronics", "chance": 60 },
         "u": { "item": "chem_school", "chance": 70 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 5, 22 ], "y": [ 9, 22 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 5, 22 ], "y": [ 9, 22 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -607,7 +607,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "(": "t_sidewalk", "M": "t_monkey_bars", "S": "t_slide" },
       "items": { ";": { "item": "trash_cart", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 14 ], "y": [ 10, 22 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 14 ], "y": [ 10, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -652,7 +652,7 @@
         "r": { "item": "chem_school", "chance": 50 },
         "u": { "item": "chem_school", "chance": 70 }
       },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 6 ], "density": 0.5 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 4, 22 ], "y": [ 1, 6 ], "chance": 100, "population": [ 5, 25 ] } ]
     }
   },
   {
@@ -691,7 +691,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "terrain": { "(": "t_sidewalk", "M": "t_monkey_bars", "S": "t_slide", "t": "t_sandbox" },
       "items": { ";": { "item": "trash_cart", "chance": 1 } },
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 14 ], "y": [ 1, 14 ], "density": 0.6 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 1, 14 ], "y": [ 1, 14 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
   },
   {
@@ -728,7 +728,7 @@
         "...8RRRRRRRRRRRRRRRRRRR8"
       ],
       "palettes": [ "acidia_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 6, 22 ], "y": [ 10, 22 ], "density": 0.06 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 6, 22 ], "y": [ 10, 22 ], "chance": 100, "population": [ 1, 3 ] } ]
     }
   },
   {
@@ -765,7 +765,7 @@
         "........................"
       ],
       "palettes": [ "acidia_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 8, 22 ], "y": [ 1, 11 ], "density": 0.06 } ]
+      "place_monsters": [ { "monster": "GROUP_SCHOOL", "x": [ 8, 22 ], "y": [ 1, 11 ], "chance": 100, "population": [ 1, 3 ] } ]
     }
   }
 ]

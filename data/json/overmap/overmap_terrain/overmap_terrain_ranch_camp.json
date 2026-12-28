@@ -7,7 +7,8 @@
     "sym": "┌",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -28,7 +29,8 @@
     "sym": "─",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -38,7 +40,8 @@
     "sym": "┐",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -47,7 +50,8 @@
     "land_use": "agricultural",
     "sym": "┐",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -72,7 +76,8 @@
     "sym": "│",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -125,7 +130,8 @@
     "land_use": "agricultural",
     "sym": "#",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -133,7 +139,8 @@
     "name": "pond",
     "sym": "P",
     "color": "blue",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -142,7 +149,8 @@
     "land_use": "agricultural",
     "sym": "O",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -151,7 +159,8 @@
     "land_use": "agricultural",
     "sym": "O",
     "color": "brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -160,7 +169,8 @@
     "land_use": "agricultural",
     "sym": "#",
     "color": "i_brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -169,7 +179,8 @@
     "land_use": "agricultural",
     "sym": "#",
     "color": "i_brown",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -178,7 +189,8 @@
     "land_use": "agricultural",
     "sym": "O",
     "color": "white",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -188,7 +200,8 @@
     "looks_like": "s_garage_roof",
     "sym": "O",
     "color": "white",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -197,7 +210,8 @@
     "land_use": "residential",
     "sym": "v",
     "color": "light_green",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -207,7 +221,8 @@
     "looks_like": "house_farm_roof",
     "sym": "v",
     "color": "light_green",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -217,7 +232,8 @@
     "sym": "┘",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -227,7 +243,8 @@
     "sym": "O",
     "color": "dark_gray",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -237,7 +254,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 2,
-    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -247,7 +265,8 @@
     "sym": "└",
     "color": "brown",
     "see_cost": 2,
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -256,7 +275,8 @@
     "land_use": "agricultural",
     "sym": ".",
     "color": "blue",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -273,7 +293,8 @@
     "looks_like": "open_air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   },
   {
     "type": "overmap_terrain",
@@ -281,6 +302,7 @@
     "name": "open air",
     "sym": ".",
     "color": "blue",
-    "see_cost": 2
+    "see_cost": 2,
+    "population_context": "protected"
   }
 ]

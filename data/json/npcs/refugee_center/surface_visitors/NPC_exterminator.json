@@ -101,7 +101,7 @@
           ".": [ "t_floor_paper" ]
         },
         "place_monster": [ { "monster": "mon_wasp_mega_acid", "x": 11, "y": 11, "target": true } ],
-        "place_monsters": [ { "monster": "GROUP_WASP_NEST", "x": [ 0, 23 ], "y": [ 0, 23 ], "density": 0.6 } ]
+        "place_monsters": [ { "monster": "GROUP_WASP_NEST", "x": [ 0, 23 ], "y": [ 0, 23 ], "population": [ 5, 24 ] } ]
       }
     },
     "end": { "effect": { "u_buy_item": "hazmat_suit" } },

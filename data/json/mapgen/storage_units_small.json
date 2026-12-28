@@ -87,14 +87,6 @@
         { "item": "shoes", "x": 20, "y": 21, "chance": 25 },
         { "item": "shoes", "x": 1, "y": 19, "chance": 25 },
         { "item": "homebooks", "x": 22, "y": 11, "chance": 100 }
-      ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": 21, "y": 19, "chance": 6 },
-        { "monster": "GROUP_ZOMBIE", "x": 3, "y": 19, "chance": 6 },
-        { "monster": "GROUP_ZOMBIE", "x": 21, "y": 13, "chance": 6 },
-        { "monster": "GROUP_ZOMBIE", "x": 3, "y": 13, "chance": 6 },
-        { "monster": "GROUP_ZOMBIE", "x": 20, "y": 7, "chance": 6 },
-        { "monster": "GROUP_ZOMBIE", "x": 3, "y": 7, "chance": 6 }
       ]
     }
   },
@@ -203,8 +195,7 @@
         "I": { "item": "trash_dumpster", "chance": 80 },
         "d": { "item": "dresser", "chance": 50 },
         "L": { "item": "cleaning", "chance": 70 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": 1, "y": 24, "chance": 5 } ]
+      }
     }
   },
   {

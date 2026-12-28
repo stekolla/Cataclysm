@@ -50,8 +50,7 @@
         "g": { "item": "virology_lab_fridge", "chance": 60 },
         "r": { "item": "hospital_lab", "chance": 60 },
         "u": { "item": "hospital_lab", "chance": 40 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 5, 22 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -95,11 +94,7 @@
         "g": { "item": "virology_lab_fridge", "chance": 60 },
         "r": { "item": "hospital_lab", "chance": 60 },
         "u": { "item": "hospital_lab", "chance": 40 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 7 ], "y": [ 5, 22 ], "density": 0.6 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 8, 18 ], "y": [ 17, 22 ], "density": 0.8 }
-      ]
+      }
     }
   },
   {
@@ -142,8 +137,7 @@
         "O": { "item": "textbooks", "chance": 60 },
         "g": { "item": "virology_lab_fridge", "chance": 60 },
         "r": { "item": "hospital_lab", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -184,8 +178,7 @@
         " ": { "item": "hospital_lab", "chance": 1 },
         "O": { "item": "dissection", "chance": 60 },
         "t": { "item": "dissection", "chance": 30 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 18 ], "y": [ 1, 6 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -232,8 +225,7 @@
         "r": { "item": "hospital_bed", "chance": 50 },
         "t": { "item": "surgery", "chance": 30 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -275,8 +267,7 @@
         "C": { "item": "surgery", "chance": 30 },
         "t": { "item": "surgery", "chance": 30 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ]
+      }
     }
   },
   {
@@ -321,7 +312,6 @@
         "r": { "item": "hospital_bed", "chance": 50 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ],
       "place_vehicles": [ { "vehicle": "ambulance", "x": 15, "y": 15, "chance": 180, "rotation": 180 } ]
     }
   },
@@ -368,7 +358,6 @@
         "t": { "item": "surgery", "chance": 30 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
       },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "density": 0.6 } ],
       "place_vehicles": [ { "vehicle": "ambulance", "x": 5, "y": 14, "chance": 90, "rotation": 180 } ]
     }
   },
@@ -417,8 +406,7 @@
         "b": { "item": "bed", "chance": 60 },
         "e": { "item": "hospital_bed", "chance": 50 },
         "r": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 5, 22 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -461,8 +449,7 @@
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 16, 22 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -506,8 +493,7 @@
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 },
         "r": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -549,8 +535,7 @@
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -597,10 +582,7 @@
         "r": { "item": "hospital_bed", "chance": 50 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 5, 22 ], "density": 0.5 },
-        { "monster": "GROUP_HOSPITAL_INCUBATOR", "x": [ 19, 22 ], "y": [ 5, 11 ], "density": 0.5 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_HOSPITAL_INCUBATOR", "x": [ 19, 22 ], "y": [ 5, 11 ], "chance": 100, "population": [ 5, 23 ] } ]
     }
   },
   {
@@ -648,10 +630,7 @@
         "r": { "item": "hospital_incubator", "chance": 50 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
       },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 16, 22 ], "density": 0.5 },
-        { "monster": "GROUP_HOSPITAL_INCUBATOR", "x": [ 1, 6 ], "y": [ 5, 14 ], "density": 0.5 }
-      ]
+      "place_monsters": [ { "monster": "GROUP_HOSPITAL_INCUBATOR", "x": [ 1, 6 ], "y": [ 5, 14 ], "chance": 100, "population": [ 5, 23 ] } ]
     }
   },
   {
@@ -695,8 +674,7 @@
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 },
         "r": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -738,8 +716,7 @@
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -787,8 +764,7 @@
         "o": { "item": "oven", "chance": 30 },
         "r": { "item": "kitchen", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 15 }
-      },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 5, 22 ], "density": 0.5 } ]
+      }
     }
   },
   {
@@ -831,11 +807,7 @@
         "d": { "item": "office", "chance": 40 },
         "f": { "item": "fridge", "chance": 70 },
         "r": { "item": "cannedfood", "chance": 60 }
-      },
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 16, 22 ], "density": 0.1 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 1, 6 ], "y": [ 5, 14 ], "density": 0.3 }
-      ]
+      }
     }
   },
   {
@@ -873,8 +845,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "toilets": { "T": {  } },
-      "items": { "L": { "item": "cleaning", "chance": 70 }, "t": { "item": "office_breakroom", "chance": 15 } },
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 7 ], "density": 0.5 } ]
+      "items": { "L": { "item": "cleaning", "chance": 70 }, "t": { "item": "office_breakroom", "chance": 15 } }
     }
   },
   {
@@ -910,8 +881,7 @@
         "........................",
         "........................"
       ],
-      "palettes": [ "acidia_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 1, 19 ], "y": [ 1, 7 ], "density": 0.1 } ]
+      "palettes": [ "acidia_commercial_palette" ]
     }
   },
   {
@@ -947,8 +917,7 @@
         "8RRRRRRRRRRRRRRRRRRRRRR8",
         "8RRRRRRRRRRRRRRRRRRRRRR8"
       ],
-      "palettes": [ "acidia_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 3, 20 ], "y": [ 5, 20 ], "density": 0.06 } ]
+      "palettes": [ "acidia_commercial_palette" ]
     }
   },
   {
@@ -1020,8 +989,7 @@
         "........................",
         "........................"
       ],
-      "palettes": [ "acidia_commercial_palette" ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 3, 20 ], "y": [ 1, 6 ], "density": 0.06 } ]
+      "palettes": [ "acidia_commercial_palette" ]
     }
   }
 ]

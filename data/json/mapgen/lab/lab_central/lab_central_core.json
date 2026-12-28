@@ -515,7 +515,16 @@
         "8": "t_radio_controls"
       },
       "furniture": { "^": "f_supercomputer", "4": "f_electrical_conduit" },
-      "place_monster": [ { "group": "GROUP_LAB_ROBOTS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_LAB_ROBOTS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -551,7 +560,16 @@
         "-A                    A-"
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_LAB_ROBOTS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_LAB_ROBOTS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -634,7 +652,16 @@
         "I": "t_support_l"
       },
       "furniture": { "b": "f_battery_huge" },
-      "place_monster": [ { "group": "GROUP_LAB_ROBOTS", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 1, 3 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 1, 3 ],
+          "monster": "GROUP_LAB_ROBOTS",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1238,7 +1265,16 @@
         "-": "t_wall_metal"
       },
       "furniture": { "9": "f_console_broken_table" },
-      "place_monster": [ { "group": "GROUP_ENDGAME_FINALE", "x": [ 1, 22 ], "y": [ 4, 22 ], "repeat": [ 3, 6 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 4, 22 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_ENDGAME_FINALE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1281,7 +1317,16 @@
         "<": "t_ladder_up",
         "S": "t_metal_floor_no_roof"
       },
-      "place_monster": [ { "group": "GROUP_ENDGAME_FINALE", "x": [ 4, 22 ], "y": [ 1, 20 ], "repeat": [ 3, 6 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 22 ],
+          "y": [ 1, 20 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_ENDGAME_FINALE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   }
 ]

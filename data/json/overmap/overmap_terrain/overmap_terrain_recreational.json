@@ -7,8 +7,8 @@
     "sym": "O",
     "color": "blue",
     "see_cost": 2,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK", "SOURCE_DRINK" ]
+    "flags": [ "SIDEWALK", "SOURCE_DRINK" ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -77,7 +77,8 @@
     "land_use": "institutional",
     "name": "art gallery roof",
     "sym": "a",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -87,7 +88,8 @@
     "name": "state park",
     "sym": "S",
     "color": "i_green",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -97,7 +99,8 @@
     "name": "state park parking",
     "sym": "$",
     "color": "i_green",
-    "access_openings": [ { "side": "north", "range": [ 3, 9 ], "mode": "shared" }, { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 3, 9 ], "mode": "shared" }, { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -127,7 +130,8 @@
     "name": "skate park",
     "sym": "O",
     "color": "light_gray",
-    "access_openings": [ { "side": "north", "range": [ 13, 15 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 13, 15 ], "mode": "pedestrian" } ],
+    "population_context": "developed_recreation"
   },
   {
     "id": "skate_park_up",
@@ -138,7 +142,8 @@
   {
     "id": [ "skate_park_down" ],
     "type": "overmap_terrain",
-    "copy-from": "skate_park"
+    "copy-from": "skate_park",
+    "population_context": "basement"
   },
   {
     "id": "vending_park_1",
@@ -149,7 +154,8 @@
     "name": "vending park",
     "sym": "V",
     "color": "light_gray",
-    "access_openings": [ { "side": "north", "range": [ 17, 23 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 17, 23 ], "mode": "pedestrian" } ],
+    "population_context": "developed_recreation"
   },
   {
     "id": "vending_park_2",
@@ -163,7 +169,8 @@
     "access_openings": [
       { "side": "north", "range": [ 0, 6 ], "mode": "pedestrian" },
       { "side": "east", "range": [ 7, 9 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "developed_recreation"
   },
   {
     "id": [ "vending_park_roof_1", "vending_park_roof_2" ],
@@ -173,7 +180,8 @@
     "land_use": "recreational",
     "name": "vending park roof",
     "sym": "V",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "id": "small_wooded_trail",
@@ -205,7 +213,8 @@
     "land_use": "recreational",
     "name": "pavilion roof",
     "sym": "A",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "id": "pavilion_1",
@@ -227,7 +236,8 @@
     "land_use": "recreational",
     "name": "pavilion roof",
     "sym": "A",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "id": "hunting_blind",
@@ -237,7 +247,6 @@
     "sym": "H",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -279,7 +288,6 @@
     "color": "yellow",
     "looks_like": "dairy_farm_NE",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SOURCE_FARMING", "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
@@ -308,7 +316,7 @@
     "sym": "g",
     "color": "yellow",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -317,8 +325,7 @@
     "land_use": "recreational",
     "sym": "g",
     "color": "light_green",
-    "see_cost": 5,
-    "mondensity": 2
+    "see_cost": 5
   },
   {
     "type": "overmap_terrain",
@@ -328,7 +335,6 @@
     "sym": "g",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_FARMING" ],
     "access_openings": [ { "side": "north", "range": [ 22, 23 ], "mode": "pedestrian" } ]
   },
@@ -340,7 +346,6 @@
     "sym": "g",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_FARMING" ],
     "access_openings": [
       { "side": "north", "range": [ 0, 1 ], "mode": "pedestrian" },
@@ -355,7 +360,7 @@
     "sym": "g",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -365,7 +370,6 @@
     "sym": "T",
     "color": "i_green",
     "see_cost": 5,
-    "mondensity": 2,
     "access_openings": [  ]
   },
   {
@@ -375,7 +379,8 @@
     "land_use": "agricultural",
     "sym": "T",
     "color": "i_green",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -385,7 +390,6 @@
     "sym": "S",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SOURCE_GUN", "SOURCE_AMMO" ],
     "access_openings": [  ]
   },
@@ -397,7 +401,7 @@
     "sym": "S",
     "color": "red",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -407,7 +411,7 @@
     "name": "miniature railway",
     "sym": "R",
     "color": "green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 },
     "access_openings": [  ]
   },
   {
@@ -418,7 +422,7 @@
     "name": "miniature railway",
     "sym": "R",
     "color": "green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 },
     "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
   },
   {
@@ -429,7 +433,7 @@
     "name": "miniature railway",
     "sym": "R",
     "color": "green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 }
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 }
   },
   {
     "type": "overmap_terrain",
@@ -439,8 +443,9 @@
     "name": "luna park",
     "sym": "P",
     "color": "light_green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
-    "access_openings": [  ]
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 },
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -450,8 +455,9 @@
     "name": "luna park",
     "sym": "P",
     "color": "light_green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 },
-    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 },
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -461,7 +467,8 @@
     "name": "luna park",
     "sym": "P",
     "color": "light_green",
-    "spawns": { "group": "GROUP_SCHOOL", "population": [ 5, 7 ], "chance": 100 }
+    "spawns": { "group": "GROUP_SCHOOL", "population": [ 2, 4 ], "chance": 100 },
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -480,7 +487,8 @@
     "name": "golf course",
     "sym": "G",
     "color": "green",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -489,7 +497,8 @@
     "land_use": "recreational",
     "name": "golf course",
     "sym": "G",
-    "color": "green"
+    "color": "green",
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -499,7 +508,8 @@
     "name": "golf course parking lot",
     "sym": "G",
     "color": "light_gray",
-    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 9, 14 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -509,7 +519,8 @@
     "name": "golf course service building",
     "sym": "G",
     "color": "light_gray",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -518,7 +529,8 @@
     "land_use": "recreational",
     "name": "golf course bar",
     "sym": "G",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -527,7 +539,8 @@
     "land_use": "recreational",
     "name": "golf course service building roof",
     "sym": "G",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -562,7 +575,8 @@
     "name": "zoo parking",
     "sym": "P",
     "color": "i_green",
-    "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" }, { "side": "north", "range": [ 15, 20 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 3, 8 ], "mode": "shared" }, { "side": "north", "range": [ 15, 20 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -600,7 +614,8 @@
     "land_use": "recreational",
     "name": "zoo roof",
     "sym": "Z",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -610,7 +625,8 @@
     "name": "stadium parking",
     "sym": "+",
     "color": "white",
-    "access_openings": [ { "side": "north", "range": [ 4, 8 ], "mode": "shared" }, { "side": "north", "range": [ 13, 17 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 4, 8 ], "mode": "shared" }, { "side": "north", "range": [ 13, 17 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -738,7 +754,8 @@
     "land_use": "recreational",
     "name": "movie theater entrance",
     "sym": "M",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -758,7 +775,8 @@
     "land_use": "recreational",
     "name": "movie theater",
     "sym": "M",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -787,7 +805,8 @@
     "land_use": "recreational",
     "name": "paintball field roof",
     "sym": "p",
-    "color": "red"
+    "color": "red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -816,7 +835,8 @@
     "land_use": "recreational",
     "name": "smoking lounge roof",
     "sym": "s",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -845,7 +865,8 @@
     "land_use": "recreational",
     "name": "music venue roof",
     "sym": "M",
-    "color": "i_light_blue"
+    "color": "i_light_blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -879,7 +900,8 @@
     "land_use": "recreational",
     "name": "gambling hall roof",
     "sym": "g",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -921,7 +943,8 @@
     "land_use": "recreational",
     "name": "strip club roof",
     "sym": "s",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -941,7 +964,8 @@
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "sym": "M",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -963,7 +987,8 @@
     "copy-from": "generic_city_building",
     "land_use": "recreational",
     "sym": "B",
-    "color": "red"
+    "color": "red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -984,7 +1009,8 @@
     "name": "boxing gym roof",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
-    "color": "yellow_cyan"
+    "color": "yellow_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1018,7 +1044,8 @@
     "name": "fitness gym roof",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
-    "color": "i_light_cyan"
+    "color": "i_light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1048,7 +1075,8 @@
     "name": "dojo roof",
     "copy-from": "generic_city_building",
     "land_use": "recreational",
-    "color": "i_light_cyan"
+    "color": "i_light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1121,7 +1149,8 @@
     "land_use": "recreational",
     "name": "movie theater roof",
     "sym": "M",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1188,7 +1217,8 @@
     "sym": "│",
     "color": "dark_gray",
     "see_cost": 2,
-    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "road"
   },
   {
     "type": "overmap_terrain",
@@ -1201,7 +1231,8 @@
     "access_openings": [
       { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" },
       { "side": "south", "range": [ 19, 19 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "developed_recreation"
   },
   {
     "type": "overmap_terrain",
@@ -1210,7 +1241,8 @@
     "land_use": "recreational",
     "name": "private park roof",
     "sym": "p",
-    "color": "light_green_red"
+    "color": "light_green_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1262,7 +1294,8 @@
     "land_use": "transportation",
     "name": "marina",
     "color": "cyan",
-    "sym": "~"
+    "sym": "~",
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1271,7 +1304,8 @@
     "land_use": "transportation",
     "name": "marina",
     "color": "cyan",
-    "sym": "m"
+    "sym": "m",
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -1281,7 +1315,8 @@
     "name": "marina parking",
     "color": "cyan",
     "sym": "m",
-    "access_openings": [ { "side": "east", "range": [ 0, 7 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "east", "range": [ 0, 7 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1291,7 +1326,8 @@
     "name": "marina parking",
     "color": "cyan",
     "sym": "m",
-    "access_openings": [ { "side": "west", "range": [ 0, 7 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "west", "range": [ 0, 7 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1301,7 +1337,8 @@
     "name": "marina parking",
     "color": "cyan",
     "sym": "m",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1311,6 +1348,7 @@
     "name": "marina parking",
     "color": "cyan",
     "sym": "m",
-    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "parking"
   }
 ]

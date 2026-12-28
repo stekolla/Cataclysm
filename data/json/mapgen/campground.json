@@ -76,11 +76,32 @@
         ]
       },
       "place_monsters": [
-        { "chance": 50, "density": 1, "monster": "CAMPERS", "x": [ 8, 18 ], "y": [ 7, 22 ] },
-        { "monster": "GROUP_PARK_ANIMAL", "x": [ 2, 17 ], "y": [ 2, 15 ], "repeat": [ 0, 2 ] },
-        { "chance": 50, "density": 1, "monster": "CAMPERS", "x": [ 3, 17 ], "y": [ 32, 46 ] },
-        { "monster": "GROUP_PARK_ANIMAL", "x": [ 2, 17 ], "y": [ 31, 46 ], "repeat": [ 0, 2 ] },
-        { "monster": "GROUP_PARK_ANIMAL", "x": [ 30, 46 ], "y": [ 31, 46 ], "repeat": [ 0, 2 ] }
+        { "monster": "CAMPERS", "x": [ 8, 18 ], "y": [ 7, 22 ], "chance": 2, "population": [ 10, 30 ] },
+        {
+          "monster": "GROUP_PARK_ANIMAL",
+          "x": [ 2, 17 ],
+          "y": [ 2, 15 ],
+          "repeat": [ 0, 2 ],
+          "chance": 100,
+          "population": [ 1, 3 ]
+        },
+        { "monster": "CAMPERS", "x": [ 3, 17 ], "y": [ 32, 46 ], "chance": 2, "population": [ 10, 30 ] },
+        {
+          "monster": "GROUP_PARK_ANIMAL",
+          "x": [ 2, 17 ],
+          "y": [ 31, 46 ],
+          "repeat": [ 0, 2 ],
+          "chance": 100,
+          "population": [ 1, 3 ]
+        },
+        {
+          "monster": "GROUP_PARK_ANIMAL",
+          "x": [ 30, 46 ],
+          "y": [ 31, 46 ],
+          "repeat": [ 0, 2 ],
+          "chance": 100,
+          "population": [ 1, 3 ]
+        }
       ],
       "place_vehicles": [
         { "chance": 25, "fuel": 15, "rotation": 270, "status": -1, "vehicle": "campground_vehicles", "x": 16, "y": 5 },

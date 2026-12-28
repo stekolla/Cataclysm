@@ -52,7 +52,6 @@ static const mtype_id mon_bee("mon_bee");
 static const mtype_id mon_beekeeper("mon_beekeeper");
 static const mtype_id mon_zombie_jackson("mon_zombie_jackson");
 
-static const mongroup_id GROUP_ZOMBIE("GROUP_ZOMBIE");
 
 class npc_template;
 
@@ -1411,10 +1410,7 @@ void mapgen_road(mapgendata& dat) {
                                    : "road_straight");
     }
 
-    // spawn some monsters
     if (neighbor_sidewalks) {
-        m->place_spawns(GROUP_ZOMBIE, 2, point_omt_ms::zero(),
-                        point_omt_ms(SEEX * 2 - 1, SEEX * 2 - 1), dat.monster_density());
         // 1 per 10 overmaps
         if (one_in(10000)) { m->add_spawn(mon_zombie_jackson, 1, {SEEX, SEEY}); }
     }

@@ -26,7 +26,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "gas station roof",
-    "color": "light_blue"
+    "color": "light_blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -44,7 +45,8 @@
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "commercial",
     "name": "gas station roof",
-    "color": "light_blue"
+    "color": "light_blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -75,7 +77,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "pharmacy roof",
-    "color": "light_red"
+    "color": "light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -110,7 +113,8 @@
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "name": "doctor's office roof",
-    "color": "i_light_red"
+    "color": "i_light_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -142,7 +146,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "office roof",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -152,7 +157,6 @@
     "sym": "T",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "NO_ROTATE" ]
   },
   {
@@ -163,7 +167,6 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "NO_ROTATE" ]
   },
   {
@@ -174,8 +177,8 @@
     "sym": "p",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK", "NO_ROTATE" ]
+    "flags": [ "SIDEWALK", "NO_ROTATE" ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -185,7 +188,6 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "west", "range": [ 21, 21 ], "mode": "pedestrian" } ]
   },
@@ -203,7 +205,6 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -215,7 +216,6 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [ { "side": "south", "range": [ 16, 16 ], "mode": "pedestrian" } ]
   },
@@ -232,7 +232,18 @@
       "office_tower_2_a2_2",
       "office_tower_2_b1_2",
       "office_tower_2_b2_2",
-      "office_tower_2_b3_2",
+      "office_tower_2_b3_2"
+    ],
+    "name": "office tower",
+    "land_use": "commercial",
+    "sym": "t",
+    "color": "i_light_gray",
+    "see_cost": 5,
+    "flags": [ "SIDEWALK" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "office_tower_2_a1_roof",
       "office_tower_2_a2_roof",
       "office_tower_2_b1_roof",
@@ -242,16 +253,26 @@
       "office_tower_lab_a2_roof",
       "office_tower_lab_b1_roof",
       "office_tower_lab_b2_roof",
-      "office_tower_lab_b3_roof",
-      "office_tower_collapse_b_a1"
+      "office_tower_lab_b3_roof"
     ],
     "name": "office tower",
     "land_use": "commercial",
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "office_tower_collapse_b_a1" ],
+    "name": "office tower",
+    "land_use": "commercial",
+    "sym": "t",
+    "color": "i_light_gray",
+    "see_cost": 5,
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -268,7 +289,6 @@
     "sym": "O",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -280,7 +300,6 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [  ]
   },
@@ -297,8 +316,8 @@
     "sym": "t",
     "color": "i_light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -308,7 +327,6 @@
     "sym": "O",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK" ],
     "access_openings": [
       { "side": "north", "range": [ 4, 5 ], "mode": "pedestrian" },
@@ -323,15 +341,16 @@
     "sym": "t",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
-    "flags": [ "SIDEWALK" ]
+    "flags": [ "SIDEWALK" ],
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": "office_tower_open_air_corner",
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -355,7 +374,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "grocery store roof",
-    "color": "green"
+    "color": "green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -414,7 +434,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "hardware store roof",
-    "color": "cyan"
+    "color": "cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -460,7 +481,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "electronics store roof",
-    "color": "yellow"
+    "color": "yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -481,7 +503,8 @@
     "name": "sporting goods store roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -502,7 +525,8 @@
     "name": "liquor store roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "magenta"
+    "color": "magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -574,7 +598,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "color": "red",
-    "zombie_evolution_head_start_days": 14
+    "zombie_evolution_head_start_days": 14,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -684,7 +709,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "clothing store",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -732,7 +758,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "bookstore roof",
-    "color": "i_brown"
+    "color": "i_brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -783,7 +810,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "restaurant roof",
-    "color": "pink"
+    "color": "pink",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -818,7 +846,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "fast food restaurant roof",
-    "color": "yellow_magenta"
+    "color": "yellow_magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -864,7 +893,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "coffee shop",
-    "color": "white_magenta"
+    "color": "white_magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -892,7 +922,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "teashop roof",
-    "color": "c_light_cyan_magenta"
+    "color": "c_light_cyan_magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -926,7 +957,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "bar roof",
-    "color": "i_magenta"
+    "color": "i_magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -935,7 +967,7 @@
     "land_use": "commercial",
     "name": "butcher shop",
     "color": "i_red",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 20 },
     "extend": { "flags": [ "SOURCE_FOOD", "SOURCE_COOKING" ] },
     "access_openings": [ { "side": "north", "range": [ 11, 12 ], "mode": "pedestrian" } ]
   },
@@ -945,7 +977,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "butcher shop roof",
-    "color": "i_red"
+    "color": "i_red",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -973,7 +1006,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "bike shop roof",
-    "color": "i_cyan"
+    "color": "i_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1005,7 +1039,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "pizza parlor roof",
-    "color": "pink_magenta"
+    "color": "pink_magenta",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1015,7 +1050,6 @@
     "sym": "$",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2,
     "flags": [ "SIDEWALK", "SOURCE_LUXURY" ],
     "access_openings": [ { "side": "north", "range": [ 9, 9 ], "mode": "pedestrian" } ]
   },
@@ -1033,7 +1067,7 @@
     "sym": "$",
     "color": "light_gray",
     "see_cost": 5,
-    "mondensity": 2
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1078,7 +1112,8 @@
     "land_use": "commercial",
     "name": "pawn shop",
     "color": "white",
-    "extend": { "flags": [ "SOURCE_LUXURY" ] }
+    "extend": { "flags": [ "SOURCE_LUXURY" ] },
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1086,7 +1121,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "pawn shop roof",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1131,7 +1167,8 @@
     "land_use": "commercial",
     "name": "mil. surplus roof",
     "sym": "M",
-    "color": "i_light_gray"
+    "color": "i_light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1152,7 +1189,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "furniture store roof",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1175,7 +1213,8 @@
     "land_use": "commercial",
     "name": "music store roof",
     "sym": "m",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1186,8 +1225,6 @@
     "color": "dark_gray",
     "extras": "build",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 4, 12 ], "chance": 100 },
     "access_openings": [
       { "side": "north", "range": [ 1, 1 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 2, 21 ], "mode": "vehicular" },
@@ -1201,7 +1238,8 @@
       { "side": "west", "range": [ 1, 1 ], "mode": "pedestrian" },
       { "side": "west", "range": [ 2, 21 ], "mode": "vehicular" },
       { "side": "west", "range": [ 22, 22 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1212,8 +1250,6 @@
     "color": "blue",
     "extras": "build",
     "see_cost": 2,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 10, 20 ], "chance": 100 },
     "access_openings": [  ]
   },
   {
@@ -1224,9 +1260,7 @@
     "sym": "M",
     "color": "blue",
     "extras": "build",
-    "see_cost": 2,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 10, 20 ], "chance": 100 }
+    "see_cost": 2
   },
   {
     "type": "overmap_terrain",
@@ -1237,8 +1271,6 @@
     "color": "light_blue",
     "extras": "build",
     "see_cost": 5,
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 10, 20 ], "chance": 100 },
     "flags": [
       "SIDEWALK",
       "RISK_HIGH",
@@ -1295,14 +1327,13 @@
     "sym": "M",
     "color": "blue",
     "extras": "build",
-    "see_cost": 5
+    "see_cost": 5,
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
     "id": "megastore_1_1_roof",
-    "copy-from": "megastore_0_0_roof",
-    "mondensity": 2,
-    "spawns": { "group": "GROUP_VANILLA", "population": [ 8, 12 ], "chance": 100 }
+    "copy-from": "megastore_0_0_roof"
   },
   {
     "type": "overmap_terrain",
@@ -1315,7 +1346,8 @@
     "access_openings": [
       { "side": "north", "range": [ 0, 22 ], "mode": "pedestrian" },
       { "side": "east", "range": [ 1, 23 ], "mode": "pedestrian" }
-    ]
+    ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1332,7 +1364,8 @@
     "land_use": "transportation",
     "name": "hotel parking",
     "sym": "h",
-    "color": "light_blue"
+    "color": "light_blue",
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1342,7 +1375,8 @@
     "name": "hotel parking",
     "sym": "h",
     "color": "light_blue",
-    "access_openings": [ { "side": "north", "range": [ 1, 23 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 1, 23 ], "mode": "pedestrian" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -1352,18 +1386,33 @@
     "name": "hotel parking",
     "sym": "h",
     "color": "light_blue",
-    "access_openings": [ { "side": "east", "range": [ 0, 23 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "east", "range": [ 0, 23 ], "mode": "pedestrian" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
     "id": [
       "hotel_tower_roof_1_4",
+      "hotel_tower_roof_1_6",
+      "hotel_tower_roof_1_7",
+      "hotel_tower_roof_1_8",
+      "hotel_tower_roof_1_9"
+    ],
+    "copy-from": "generic_city_building",
+    "land_use": "commercial",
+    "name": "hotel",
+    "sym": "h",
+    "color": "light_blue",
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
       "hotel_tower_flr2_1_5",
       "hotel_tower_flr3_1_5",
       "hotel_tower_flr4_1_5",
       "hotel_tower_flr2_1_5B",
       "hotel_tower_flr2_1_5C",
-      "hotel_tower_roof_1_6",
       "hotel_tower_flr2_1_7",
       "hotel_tower_flr2_1_8",
       "hotel_tower_flr2_1_9",
@@ -1372,10 +1421,7 @@
       "hotel_tower_flr3_1_9",
       "hotel_tower_flr4_1_7",
       "hotel_tower_flr4_1_8",
-      "hotel_tower_flr4_1_9",
-      "hotel_tower_roof_1_7",
-      "hotel_tower_roof_1_8",
-      "hotel_tower_roof_1_9"
+      "hotel_tower_flr4_1_9"
     ],
     "copy-from": "generic_city_building",
     "land_use": "commercial",
@@ -1415,7 +1461,7 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "hotel_tower_1_5", "hotel_tower_roof_1_5", "hotel_tower_1_5B", "hotel_tower_1_5C" ],
+    "id": [ "hotel_tower_1_5", "hotel_tower_1_5B", "hotel_tower_1_5C" ],
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "hotel entrance",
@@ -1424,12 +1470,23 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "hotel_tower_roof_1_5" ],
+    "copy-from": "generic_city_building",
+    "land_use": "commercial",
+    "name": "hotel entrance",
+    "sym": "H",
+    "color": "light_blue",
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [ "hotel_tower_b_1", "hotel_tower_b_2", "hotel_tower_b_3" ],
     "copy-from": "generic_city_building_no_sidewalk",
     "land_use": "commercial",
     "name": "hotel basement",
     "sym": "B",
-    "color": "light_blue"
+    "color": "light_blue",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -1511,7 +1568,8 @@
       "2fmotel_3_r"
     ],
     "copy-from": "generic_motel",
-    "name": "motel roof"
+    "name": "motel roof",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1653,7 +1711,8 @@
     "land_use": "commercial",
     "name": "garage roof",
     "sym": "O",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1695,7 +1754,8 @@
     "land_use": "commercial",
     "name": "dispensary roof",
     "sym": "D",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "id": "small_office",
@@ -1705,7 +1765,7 @@
     "name": "small office",
     "sym": "o",
     "color": "brown",
-    "spawns": { "group": "GROUP_OFFICE_TOWER_2", "population": [ 6, 9 ], "chance": 80 },
+    "spawns": { "group": "GROUP_OFFICE_TOWER_2", "population": [ 3, 4 ], "chance": 80 },
     "access_openings": [
       { "side": "north", "range": [ 10, 13 ], "mode": "pedestrian" },
       { "side": "east", "range": [ 12, 12 ], "mode": "pedestrian" },
@@ -1719,7 +1779,8 @@
     "land_use": "commercial",
     "name": "small office roof",
     "sym": "o",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1728,7 +1789,7 @@
     "land_use": "commercial",
     "name": "candy shop",
     "color": "c_red_white",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 20 },
     "extend": { "flags": [ "SOURCE_LUXURY", "SOURCE_FOOD" ] },
     "access_openings": [ { "side": "north", "range": [ 14, 15 ], "mode": "pedestrian" } ]
   },
@@ -1739,7 +1800,7 @@
     "land_use": "commercial",
     "name": "candy shop",
     "color": "c_red_white",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 20 },
     "extend": { "flags": [ "SOURCE_LUXURY", "SOURCE_FOOD" ] },
     "access_openings": [ { "side": "north", "range": [ 12, 13 ], "mode": "pedestrian" } ]
   },
@@ -1749,7 +1810,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "candy shop roof",
-    "color": "c_red_white"
+    "color": "c_red_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1758,7 +1820,7 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "color": "c_yellow_white",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 20 },
     "extend": { "flags": [ "SOURCE_LUXURY", "SOURCE_FOOD" ] },
     "access_openings": [ { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" } ]
   },
@@ -1768,7 +1830,8 @@
     "name": "bakery roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "c_yellow_white"
+    "color": "c_yellow_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1776,7 +1839,8 @@
     "name": "bakery roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "c_yellow_white"
+    "color": "c_yellow_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1785,7 +1849,7 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "color": "c_blue_white",
-    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 4 ], "chance": 20 },
+    "spawns": { "group": "GROUP_WASP_FORAGER", "population": [ 1, 2 ], "chance": 20 },
     "extend": { "flags": [ "SOURCE_LUXURY", "SOURCE_FOOD" ] },
     "access_openings": [ { "side": "north", "range": [ 14, 15 ], "mode": "pedestrian" } ]
   },
@@ -1795,7 +1859,8 @@
     "name": "icecream shop roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "c_blue_white"
+    "color": "c_blue_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1830,7 +1895,8 @@
     "land_use": "commercial",
     "name": "dollar store roof",
     "sym": "$",
-    "color": "yellow"
+    "color": "yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1853,7 +1919,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "L",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1873,7 +1940,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "L",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1903,7 +1971,8 @@
     "land_use": "commercial",
     "name": "landscaping supply co roof",
     "sym": "L",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1921,7 +1990,8 @@
     "land_use": "institutional",
     "name": "veterans of foreign wars center roof",
     "sym": "w",
-    "color": "i_green"
+    "color": "i_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1942,7 +2012,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "thrift store roof",
-    "color": "light_gray"
+    "color": "light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -1963,7 +2034,8 @@
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "name": "daycare center roof",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2002,7 +2074,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "pet supply store roof",
-    "color": "i_yellow"
+    "color": "i_yellow",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2090,7 +2163,8 @@
     "name": "veterinarian clinic roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "i_pink"
+    "color": "i_pink",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2125,7 +2199,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "laundromat roof",
-    "color": "white_white"
+    "color": "white_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2145,7 +2220,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "J",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2172,15 +2248,18 @@
     "name": "home improvement store roof",
     "copy-from": "generic_city_building",
     "land_use": "commercial",
-    "color": "c_yellow_green"
+    "color": "c_yellow_green",
+    "population_context": "roof"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "loffice_tower_1", "loffice_tower_2", "loffice_tower_3", "loffice_tower_4" ],
+    "copy-from": "generic_large_office_tower",
+    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
     "id": [
-      "loffice_tower_1",
-      "loffice_tower_2",
-      "loffice_tower_3",
-      "loffice_tower_4",
       "loffice_tower_9",
       "loffice_tower_9b",
       "loffice_tower_10",
@@ -2225,7 +2304,8 @@
     "id": [ "loffice_tower_17", "loffice_tower_18", "loffice_tower_19", "loffice_tower_20" ],
     "name": "open air",
     "sym": ".",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "uninhabitable"
   },
   {
     "type": "overmap_terrain",
@@ -2245,7 +2325,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "A",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2264,7 +2345,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "D",
-    "color": "blue"
+    "color": "blue",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2284,7 +2366,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "A",
-    "color": "cyan"
+    "color": "cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2304,7 +2387,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "F",
-    "color": "green"
+    "color": "green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2367,7 +2451,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "sym": "s",
-    "color": "cyan"
+    "color": "cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2376,7 +2461,8 @@
     "land_use": "commercial",
     "name": "craft shop roof",
     "sym": "s",
-    "color": "cyan"
+    "color": "cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2420,7 +2506,8 @@
     "land_use": "commercial",
     "name": "sex shop roof",
     "sym": "x",
-    "color": "i_pink"
+    "color": "i_pink",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2440,7 +2527,8 @@
     "land_use": "commercial",
     "name": "internet cafe roof",
     "sym": "i",
-    "color": "light_green_cyan"
+    "color": "light_green_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2472,7 +2560,8 @@
     "land_use": "commercial",
     "name": "car showroom roof",
     "sym": "c",
-    "color": "i_cyan"
+    "color": "i_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2495,7 +2584,8 @@
     "land_use": "commercial",
     "name": "car dealership",
     "sym": "c",
-    "color": "i_cyan"
+    "color": "i_cyan",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2519,7 +2609,8 @@
     "land_use": "commercial",
     "name": "tire shop roof",
     "sym": "O",
-    "color": "white"
+    "color": "white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2539,7 +2630,8 @@
     "land_use": "commercial",
     "name": "head shop roof",
     "sym": "0",
-    "color": "i_white"
+    "color": "i_white",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2583,7 +2675,8 @@
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "abandoned storefront roof",
-    "color": "h_dark_gray"
+    "color": "h_dark_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2619,7 +2712,8 @@
     "land_use": "commercial",
     "name": "radio station roof",
     "sym": "X",
-    "color": "i_light_gray"
+    "color": "i_light_gray",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2642,7 +2736,8 @@
     "land_use": "agricultural",
     "name": "gardening allotment roof",
     "sym": "a",
-    "color": "brown_green"
+    "color": "brown_green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2665,7 +2760,8 @@
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "sym": "T",
-    "color": "i_brown"
+    "color": "i_brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2688,7 +2784,8 @@
     "name": "animal shelter roof",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "color": "i_pink"
+    "color": "i_pink",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2696,7 +2793,8 @@
     "copy-from": "generic_city_building",
     "name": "empty commercial lot",
     "sym": "O",
-    "color": "i_light_gray"
+    "color": "i_light_gray",
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -2719,7 +2817,8 @@
     "land_use": "commercial",
     "name": "hunting supply store roof",
     "sym": "H",
-    "color": "brown"
+    "color": "brown",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2728,7 +2827,6 @@
     "land_use": "commercial",
     "name": "urban city block",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 16, 20 ], "chance": 90 },
     "access_openings": [
       { "side": "north", "range": [ 5, 7 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 20, 20 ], "mode": "pedestrian" },
@@ -2745,7 +2843,6 @@
     "land_use": "commercial",
     "name": "urban city block",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 16, 20 ], "chance": 90 },
     "access_openings": [
       { "side": "north", "range": [ 0, 0 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 5, 5 ], "mode": "pedestrian" },
@@ -2761,7 +2858,6 @@
     "land_use": "commercial",
     "name": "urban city block",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 16, 20 ], "chance": 90 },
     "access_openings": [
       { "side": "north", "range": [ 4, 4 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 9, 9 ], "mode": "pedestrian" },
@@ -2779,7 +2875,6 @@
     "land_use": "commercial",
     "name": "urban city block",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 16, 20 ], "chance": 90 },
     "access_openings": [
       { "side": "north", "range": [ 0, 0 ], "mode": "pedestrian" },
       { "side": "north", "range": [ 15, 17 ], "mode": "pedestrian" },
@@ -2790,21 +2885,20 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "city_block2_flr2_1",
-      "city_block2_flr2_2",
-      "city_block2_flr2_3",
-      "city_block2_flr2_4",
-      "city_block2_roof_1",
-      "city_block2_roof_2",
-      "city_block2_roof_3",
-      "city_block2_roof_4"
-    ],
+    "id": [ "city_block2_flr2_1", "city_block2_flr2_2", "city_block2_flr2_3", "city_block2_flr2_4" ],
+    "copy-from": "generic_city_building",
+    "land_use": "commercial",
+    "name": "urban city block",
+    "color": "light_blue"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [ "city_block2_roof_1", "city_block2_roof_2", "city_block2_roof_3", "city_block2_roof_4" ],
     "copy-from": "generic_city_building",
     "land_use": "commercial",
     "name": "urban city block",
     "color": "light_blue",
-    "spawns": { "group": "GROUP_ZOMBIE", "population": [ 16, 20 ], "chance": 90 }
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2871,7 +2965,8 @@
     "type": "overmap_terrain",
     "id": "s_games_roof",
     "name": "gaming store roof",
-    "copy-from": "s_games"
+    "copy-from": "s_games",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",

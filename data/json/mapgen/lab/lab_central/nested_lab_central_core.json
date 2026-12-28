@@ -52,7 +52,7 @@
       ],
       "palettes": [ "central_lab_palette" ],
       "items": { "e": { "item": "magazines", "chance": 50, "repeat": 4 } },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 14 ], "y": [ 5, 14 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 5, 14 ], "y": [ 5, 14 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -89,7 +89,16 @@
         "e": { "item": "magazines", "chance": 50, "repeat": 4 },
         "L": { "item": "gear_labsecurity", "chance": 50, "repeat": 2 }
       },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 14 ], "y": [ 5, 14 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 5, 14 ],
+          "y": [ 5, 14 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -124,7 +133,16 @@
       "terrain": { "|": "t_strconc_wall", "-": "t_wall_metal", "+": "t_door_metal_interior_locked" },
       "furniture": { "^": "f_target" },
       "items": { "c": { "item": "ear_protection", "chance": 25 }, "r": { "item": "energy_weapon_armory", "chance": 50, "repeat": 2 } },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 6, 13 ], "y": [ 7, 12 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 6, 13 ],
+          "y": [ 7, 12 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -160,7 +178,16 @@
       "furniture": { "c": "f_charger", "j": "f_cable_connector", "r": "f_utility_shelf" },
       "items": { "c": { "item": "gas_charging_rack", "chance": 25 }, "r": { "item": "mechanics", "chance": 50, "repeat": 3 } },
       "place_vehicles": [ { "vehicle": "experimental_military_vehicles", "x": 6, "y": 7, "chance": 75, "rotation": 270 } ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 18 ], "y": [ 5, 18 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 5, 18 ],
+          "y": [ 5, 18 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -210,7 +237,16 @@
         { "item": "eyedrops", "x": 7, "y": 5, "chance": 75, "repeat": 2 },
         { "item": "eyedrops", "x": 12, "y": 5, "chance": 75, "repeat": 2 }
       ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 18 ], "y": [ 5, 18 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 5, 18 ],
+          "y": [ 5, 18 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -265,7 +301,16 @@
         { "chunks": [ "central_lab_mini_room_8x8" ], "x": 0, "y": 12 },
         { "chunks": [ "central_lab_mini_room_8x8" ], "x": 12, "y": 12, "rotation": 3 }
       ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 18 ], "y": [ 5, 18 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 5, 18 ],
+          "y": [ 5, 18 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -445,7 +490,16 @@
         "h": { "chunks": [ [ "null", 60 ], [ "central_lab_destroyed_1x1", 40 ] ] }
       },
       "mapping": { "c": { "items": { "item": "teleport", "chance": 50 } } },
-      "place_monster": [ { "group": "GROUP_NETHER_PORTAL", "x": [ 5, 18 ], "y": [ 5, 18 ], "repeat": [ 2, 4 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 5, 18 ],
+          "y": [ 5, 18 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_NETHER_PORTAL",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -893,7 +947,7 @@
       "furniture": { "S": "f_shower" },
       "items": { "L": [ { "item": "cleaning", "chance": 50, "repeat": 4 }, { "item": "rad_gear", "chance": 50, "repeat": 2 } ] },
       "place_loot": [ { "item": "eyedrops", "x": 0, "y": 2, "chance": 75, "repeat": 2 } ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 2, 3 ], "y": [ 2, 3 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 2, 3 ], "y": [ 2, 3 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -911,7 +965,7 @@
       ],
       "palettes": [ "central_lab_palette" ],
       "items": { "s": { "item": "cleaning", "chance": 50, "repeat": 2 } },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 2, 3 ], "y": [ 2, 3 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 2, 3 ], "y": [ 2, 3 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1000,7 +1054,7 @@
           "failures": [ { "action": "damage" }, { "action": "alarm" }, { "action": "shutdown" } ]
         }
       },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 5 ], "y": [ 1, 5 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 5 ], "y": [ 1, 5 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1021,7 +1075,7 @@
       ],
       "palettes": [ "central_lab_palette" ],
       "terrain": { "|": "t_strconc_wall" },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 5 ], "y": [ 1, 5 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 5 ], "y": [ 1, 5 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1137,7 +1191,7 @@
       ],
       "palettes": [ "central_lab_palette" ],
       "terrain": { "|": "t_strconc_wall" },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 12 ], "y": [ 1, 12 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 12 ], "y": [ 1, 12 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1164,7 +1218,7 @@
         "u fff    fff u"
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 12 ], "y": [ 1, 12 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 12 ], "y": [ 1, 12 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1204,7 +1258,7 @@
         "                    "
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 18 ], "y": [ 1, 5 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 18 ], "y": [ 1, 5 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1223,7 +1277,7 @@
         "       p    pt      "
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 18 ], "y": [ 1, 5 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 18 ], "y": [ 1, 5 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1242,7 +1296,7 @@
         "                    "
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 18 ], "y": [ 1, 5 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 18 ], "y": [ 1, 5 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1275,7 +1329,7 @@
         "                    "
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 14 ], "y": [ 5, 14 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 5, 14 ], "y": [ 5, 14 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1312,7 +1366,16 @@
         "e": { "item": "magazines", "chance": 50, "repeat": 4 },
         "L": { "item": "gear_labsecurity", "chance": 50, "repeat": 2 }
       },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 4, 15 ], "y": [ 4, 15 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 15 ],
+          "y": [ 4, 15 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1382,7 +1445,7 @@
         "                    "
       ],
       "palettes": [ "central_lab_palette" ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 5, 14 ], "y": [ 5, 14 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 5, 14 ], "y": [ 5, 14 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -1415,7 +1478,16 @@
       ],
       "palettes": [ "central_lab_palette" ],
       "terrain": { "|": "t_strconc_wall" },
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 4, 15 ], "y": [ 4, 15 ], "repeat": [ 1, 2 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 4, 15 ],
+          "y": [ 4, 15 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_CENTRAL_LAB",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1603,7 +1675,7 @@
       "terrain": { "|": "t_strconc_wall", "+": "t_door_metal_interior_locked" },
       "monster": { "u": { "monster": "mon_turret_medium" } },
       "place_nested": [ { "chunks": [ "central_lab_minifinale_fabrication_12x4" ], "x": 5, "y": 5 } ],
-      "place_monster": [ { "group": "GROUP_CENTRAL_LAB", "x": [ 1, 20 ], "y": [ 11, 12 ], "chance": 50 } ]
+      "place_monsters": [ { "x": [ 1, 20 ], "y": [ 11, 12 ], "monster": "GROUP_CENTRAL_LAB", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {

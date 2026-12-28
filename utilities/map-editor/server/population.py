@@ -9,6 +9,7 @@ from .furnishing import project
 from .generation_content import entity_properties
 
 Chance = Annotated[StrictInt, Field(ge=1, le=100)]
+CreatureCount = Annotated[StrictInt, Field(ge=0, le=2_147_483_647)]
 Rect = tuple[StrictInt, StrictInt, StrictInt, StrictInt]
 
 
@@ -41,6 +42,7 @@ class Encounter(Model):
     at: Position | None = None
     rect: Rect | None = None
     chance: Chance = 100
+    population: tuple[CreatureCount, CreatureCount] | None = None
 
     @model_validator(mode="after")
     def validate_choice(self):
@@ -48,6 +50,13 @@ class Encounter(Model):
             raise ValueError("Supply exactly one monster or group for an encounter.")
         if (self.at is None) == (self.rect is None):
             raise ValueError("Supply exactly one at or rect for an encounter.")
+        if self.group is not None:
+            if self.population is None:
+                self.population = (1, 1)
+            if not self.population[0] <= self.population[1] or self.population[1] == 0:
+                raise ValueError("Group population must be an ordered range with a positive maximum.")
+        elif self.population is not None:
+            raise ValueError("Only a group encounter can declare a population range.")
         return self
 
 
@@ -171,7 +180,11 @@ def resolve_population(site):
             if p in claimed_encounters:
                 raise SpatialError("population", f"Encounter regions overlap at {p[:2]}.", position=p)
         claimed_encounters.update(cells)
-        properties = {**coords, member: ident, "chance": encounter.chance, "one_or_none": True}
         if member == "group":
-            properties["use_pack_size"] = False
-        yield encounter, (origin, "place_monster", properties)
+            yield encounter, (origin, "place_monsters", {
+                **coords, "monster": ident, "chance": encounter.chance, "population": encounter.population,
+            })
+        else:
+            yield encounter, (origin, "place_monster", {
+                **coords, "monster": ident, "chance": encounter.chance, "one_or_none": True,
+            })

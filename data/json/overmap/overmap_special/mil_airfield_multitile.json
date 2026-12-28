@@ -415,8 +415,8 @@
         { "vehicle": "aircraft_carrier_flight_deck", "x": 30, "y": 89, "chance": 100, "rotation": 0, "status": 1 }
       ],
       "monsters": {
-        "7": { "monster": "GROUP_AIRCRAFT_CARRIER", "chance": 1, "density": 0.0005 },
-        "0": { "monster": "GROUP_MIL_STRONG", "chance": 1, "density": 0.002 }
+        "7": { "monster": "GROUP_AIRCRAFT_CARRIER", "chance": 2, "population": [ 1, 1 ] },
+        "0": { "monster": "GROUP_MIL_STRONG", "chance": 6, "population": [ 1, 1 ] }
       }
     }
   },
@@ -613,8 +613,8 @@
         "d": { "items": [ { "item": "office_supplies", "chance": 100, "repeat": [ 1, 5 ] } ] }
       },
       "monsters": {
-        "⌊": { "monster": "GROUP_MIL_BASE", "chance": 1, "density": 0.002 },
-        "0": { "monster": "GROUP_MIL_STRONG", "chance": 1, "density": 0.001 }
+        "⌊": { "monster": "GROUP_MIL_BASE", "chance": 6, "population": [ 1, 1 ] },
+        "0": { "monster": "GROUP_MIL_STRONG", "chance": 3, "population": [ 1, 1 ] }
       }
     }
   },
@@ -805,7 +805,7 @@
       ],
       "palettes": [ "mil_airfield" ],
       "terrain": { "1": "t_metal_flat_roof" },
-      "monsters": { "0": { "monster": "GROUP_MIL_STRONG", "chance": 1, "density": 0.001 } }
+      "monsters": { "0": { "monster": "GROUP_MIL_STRONG", "chance": 3, "population": [ 1, 1 ] } }
     }
   },
   {
@@ -1185,7 +1185,7 @@
       "palettes": [ "mil_airfield" ],
       "terrain": { "M": "t_floor" },
       "monster": { "M": { "monster": "mon_zombie_supply_sergeant", "chance": 100 } },
-      "monsters": { "0": { "monster": "GROUP_MIL_STRONG", "chance": 1, "density": 0.001 } },
+      "monsters": { "0": { "monster": "GROUP_MIL_STRONG", "chance": 3, "population": [ 1, 1 ] } },
       "mapping": { "d": { "items": [ { "item": "SUS_office_desk", "chance": 30 } ] } }
     }
   },

@@ -4,6 +4,110 @@
     "id": "default",
     "default_oter": "field",
     "default_groundcover": [ [ "t_region_groundcover", 1 ] ],
+    "omt_population": {
+      "contexts": {
+        "residential": {
+          "background": { "group": "GROUP_HOUSE", "population": [ 0, 4 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "commercial": {
+          "background": { "group": "GROUP_OMT_RETAIL", "population": [ 0, 6 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "mixed_use": {
+          "background": { "group": "GROUP_OMT_MIXED_USE", "population": [ 0, 6 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "industrial": {
+          "background": { "group": "GROUP_INDUSTRIAL_CENTER", "population": [ 0, 8 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "institutional": {
+          "background": { "group": "GROUP_OMT_TOWN_CENTER", "population": [ 0, 6 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "agricultural": {
+          "background": { "group": "GROUP_OMT_RURAL", "population": [ 0, 4 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "transportation": {
+          "background": { "group": "GROUP_OMT_SERVICE", "population": [ 0, 6 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "recreational": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 4 ] },
+          "proximity": true,
+          "neighborhood_group": true,
+          "neighborhood_count": true
+        },
+        "developed_recreation": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 4 ] }, "proximity": true },
+        "cemetery": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true },
+        "road": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true, "neighborhood_group": true },
+        "parking": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true, "neighborhood_group": true },
+        "undeveloped": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] }, "proximity": true },
+        "open_country": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "proximity": true,
+          "wildlife": { "group": "GROUP_OMT_OPEN_COUNTRY", "population": [ 1, 2 ], "chance": 15 }
+        },
+        "farmland": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "proximity": true,
+          "wildlife": { "group": "GROUP_OMT_OPEN_COUNTRY", "population": [ 1, 2 ], "chance": 15 }
+        },
+        "forest": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "proximity": true,
+          "wildlife": { "group": "GROUP_FOREST", "population": [ 1, 2 ], "chance": 20 }
+        },
+        "dense_forest": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "proximity": true,
+          "wildlife": { "group": "GROUP_FOREST", "population": [ 1, 3 ], "chance": 30 }
+        },
+        "wetland": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "proximity": true,
+          "wildlife": { "group": "GROUP_SWAMP", "population": [ 1, 2 ], "chance": 30 }
+        },
+        "water": { "wildlife": { "group": "GROUP_RIVER", "population": [ 1, 2 ], "chance": 15 } },
+        "roof": { "wildlife": { "group": "GROUP_ROOF_ANIMAL", "population": [ 1, 2 ], "chance": 2 } },
+        "basement": { "background": { "group": "GROUP_BASEMENT", "population": [ 1, 3 ], "chance": 30 } },
+        "sewer": { "background": { "group": "GROUP_SEWER", "population": [ 1, 4 ], "chance": 30 } },
+        "subway": { "background": { "group": "GROUP_SUBWAY", "population": [ 1, 4 ], "chance": 30 } },
+        "cave": { "wildlife": { "group": "GROUP_CAVE", "population": [ 2, 12 ], "chance": 50 } },
+        "protected": {  },
+        "specialized": {  },
+        "uninhabitable": {  }
+      },
+      "neighborhoods": {
+        "crossroads": { "group": "GROUP_OMT_RURAL", "population": [ 0, 4 ] },
+        "lower_income": { "group": "GROUP_OMT_HOUSE_MODEST", "population": [ 0, 6 ] },
+        "middle_income": { "group": "GROUP_HOUSE", "population": [ 0, 6 ] },
+        "upper_income": { "group": "GROUP_OMT_HOUSE_UPSCALE", "population": [ 0, 6 ] },
+        "high_density": { "group": "GROUP_OMT_HOUSE_DENSE", "population": [ 0, 10 ] },
+        "town_center": { "group": "GROUP_OMT_TOWN_CENTER", "population": [ 0, 8 ] },
+        "town_services": { "group": "GROUP_OMT_SERVICE", "population": [ 0, 6 ] },
+        "suburban_commercial": { "group": "GROUP_OMT_RETAIL", "population": [ 0, 8 ] },
+        "dense_commercial": { "group": "GROUP_OMT_RETAIL_DENSE", "population": [ 0, 12 ] },
+        "urban_mixed_use": { "group": "GROUP_OMT_MIXED_USE", "population": [ 0, 10 ] },
+        "industrial": { "group": "GROUP_INDUSTRIAL_CENTER", "population": [ 0, 8 ] }
+      }
+    },
     "terrain_and_furniture": {
       "terrain": {
         "t_region_groundcover": { "t_grass": 12, "t_grass_dead": 2, "t_dirt": 1 },

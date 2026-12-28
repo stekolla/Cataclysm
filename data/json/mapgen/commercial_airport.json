@@ -7,7 +7,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -17,7 +18,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -27,7 +29,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -37,7 +40,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -47,7 +51,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -58,7 +63,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -69,7 +75,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [ { "side": "north", "range": [ 21, 22 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 21, 22 ], "mode": "pedestrian" } ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -80,7 +87,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -90,7 +98,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -100,7 +109,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -111,7 +121,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [ { "side": "east", "range": [ 4, 19 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "east", "range": [ 4, 19 ], "mode": "shared" } ],
+    "population_context": "parking"
   },
   {
     "type": "overmap_terrain",
@@ -121,7 +132,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -131,7 +143,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -142,7 +155,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -153,7 +167,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -164,7 +179,8 @@
     "sym": "#",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -175,7 +191,8 @@
     "looks_like": "generic_mansion",
     "color": "light_gray",
     "flags": [  ],
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -185,7 +202,8 @@
     "looks_like": "field",
     "sym": ".",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -195,7 +213,8 @@
     "looks_like": "field",
     "sym": ".",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -205,7 +224,8 @@
     "looks_like": "field",
     "sym": ".",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -215,7 +235,8 @@
     "looks_like": "field",
     "sym": ".",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -225,7 +246,8 @@
     "looks_like": "field",
     "sym": ".",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -235,7 +257,8 @@
     "sym": ".",
     "looks_like": "field",
     "color": "green",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_special",
@@ -741,8 +764,7 @@
         "1": "t_mdoor_lab_frame"
       },
       "furniture": {  },
-      "toilets": {  },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 2, 22 ], "y": [ 1, 4 ], "chance": 100, "repeat": [ 7, 14 ] } ]
+      "toilets": {  }
     }
   },
   {
@@ -796,8 +818,7 @@
       "toilets": {  },
       "vendingmachines": { "b": { "item_group": "vending_food" } },
       "items": { "9": { "item": "traveler", "chance": 2 }, "f": { "item": "trash", "chance": 80, "repeat": [ 1, 3 ] } },
-      "place_vehicles": [ { "vehicle": "wheelchair", "x": 4, "y": 2, "rotation": 0, "status": 0, "chance": 50 } ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 4, 19 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 20, 27 ] } ]
+      "place_vehicles": [ { "vehicle": "wheelchair", "x": 4, "y": 2, "rotation": 0, "status": 0, "chance": 50 } ]
     }
   },
   {
@@ -839,8 +860,7 @@
         { "vehicle": "parkinglotbasic", "x": 15, "y": 8, "rotation": 0, "status": -1, "fuel": -1, "chance": 35 },
         { "vehicle": "parkinglotbasic", "x": 2, "y": 14, "rotation": 180, "status": -1, "fuel": -1, "chance": 35 },
         { "vehicle": "parkinglotbasic", "x": 15, "y": 20, "rotation": 0, "status": -1, "fuel": -1, "chance": 35 }
-      ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 18 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 8, 15 ] } ]
+      ]
     }
   },
   {
@@ -882,8 +902,7 @@
         "0": "t_gates_mech_control"
       },
       "furniture": {  },
-      "toilets": {  },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 2, 22 ], "y": [ 7, 10 ], "chance": 100, "repeat": [ 7, 11 ] } ]
+      "toilets": {  }
     }
   },
   {
@@ -938,8 +957,7 @@
       "toilets": {  },
       "vendingmachines": { "f": { "item_group": "vending_drink" } },
       "items": { "b": { "item": "traveler", "chance": 2 }, "9": { "item": "trash", "chance": 80, "repeat": [ 1, 3 ] } },
-      "place_vehicles": [ { "vehicle": "wheelchair", "x": 4, "y": 8, "rotation": 0, "status": 0, "chance": 50 } ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 4, 19 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 18, 29 ] } ]
+      "place_vehicles": [ { "vehicle": "wheelchair", "x": 4, "y": 8, "rotation": 0, "status": 0, "chance": 50 } ]
     }
   },
   {
@@ -979,8 +997,7 @@
       "place_vehicles": [
         { "vehicle": "parkinglotbasic", "x": 2, "y": 8, "rotation": 180, "status": -1, "fuel": -1, "chance": 35 },
         { "vehicle": "parkinglotbasic", "x": 2, "y": 14, "rotation": 180, "status": -1, "fuel": -1, "chance": 35 }
-      ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 18 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 5, 8 ] } ]
+      ]
     }
   },
   {
@@ -1075,9 +1092,15 @@
         "O": { "item": "traveler", "chance": 75 },
         "Q": { "item": "traveler", "chance": 75 }
       },
-      "place_monster": [
-        { "group": "GROUP_LARGE_STATION", "x": [ 6, 15 ], "y": [ 13, 23 ], "chance": 100, "repeat": [ 9, 13 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 17, 23 ], "y": [ 13, 23 ], "chance": 100, "repeat": [ 9, 13 ] }
+      "place_monsters": [
+        {
+          "x": [ 6, 15 ],
+          "y": [ 13, 23 ],
+          "repeat": [ 9, 13 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -1203,10 +1226,15 @@
       },
       "vendingmachines": { "h": { "item_group": "vending_drink" } },
       "place_item": [ { "item": "grenade", "x": 18, "y": 20, "chance": 100 } ],
-      "place_monster": [
-        { "group": "GROUP_ZOMBIE", "x": [ 4, 19 ], "y": [ 0, 11 ], "chance": 100, "repeat": [ 16, 25 ] },
-        { "group": "GROUP_ZOMBIE_COP", "x": [ 4, 23 ], "y": [ 13, 18 ], "chance": 100, "repeat": [ 6, 14 ] },
-        { "group": "GROUP_ZOMBIE", "x": [ 0, 2 ], "y": [ 13, 16 ], "chance": 45, "repeat": 2 }
+      "place_monsters": [
+        {
+          "x": [ 4, 23 ],
+          "y": [ 13, 18 ],
+          "repeat": [ 6, 14 ],
+          "monster": "GROUP_ZOMBIE_COP",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -1261,8 +1289,7 @@
       "furniture": { "B": "f_bench", "@": "f_olight_nogrid", "K": "f_counter" },
       "toilets": {  },
       "vendingmachines": { "V": { "item_group": "vending_food" } },
-      "items": { "B": { "item": "traveler", "chance": 2 } },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 0, 17 ], "y": [ 13, 23 ], "chance": 100, "repeat": [ 29, 43 ] } ]
+      "items": { "B": { "item": "traveler", "chance": 2 } }
     }
   },
   {
@@ -1356,8 +1383,7 @@
         "O": { "item": "hardware", "chance": 75 },
         "Q": { "item": "consumer_electronics", "chance": 75 },
         "5": { "item": "SUS_office_desk", "chance": 50 }
-      },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 6, 23 ], "y": [ 0, 13 ], "chance": 100, "repeat": [ 11, 16 ] } ]
+      }
     }
   },
   {
@@ -1463,7 +1489,16 @@
         "p": { "item": "SUS_janitors_closet", "chance": 100 },
         "*": { "item": "fridgesnacks", "chance": 100, "repeat": [ 1, 3 ] }
       },
-      "place_monster": [ { "group": "GROUP_ZOMBIE_COP", "x": [ 0, 12 ], "y": [ 0, 13 ], "chance": 100, "repeat": [ 2, 5 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 12 ],
+          "y": [ 0, 13 ],
+          "repeat": [ 2, 5 ],
+          "monster": "GROUP_ZOMBIE_COP",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -1529,8 +1564,7 @@
           { "item": "traveler", "chance": 15, "repeat": [ 1, 2 ] },
           { "item": "cleaning", "chance": 20, "repeat": [ 1, 2 ] }
         ]
-      },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 0, 18 ], "y": [ 0, 13 ], "chance": 100, "repeat": [ 7, 15 ] } ]
+      }
     }
   },
   {
@@ -1541,7 +1575,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1574,8 +1609,7 @@
         "cggggggg_W______________",
         "cggggggg_W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -1586,7 +1620,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "light_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1619,8 +1654,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -1631,7 +1665,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1664,8 +1699,7 @@
         "______________W_gggggggc",
         "______________W_gggggggc"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -1676,7 +1710,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1709,8 +1744,7 @@
         "cggggggg_W______________",
         "cggggggg_W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -1721,7 +1755,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1766,8 +1801,7 @@
           "chance": 100,
           "place_beyond_bounds": true
         }
-      ],
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      ]
     }
   },
   {
@@ -1778,7 +1812,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1811,8 +1846,7 @@
         "______________W_gggggggc",
         "______________W_gggggggc"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" }
     }
   },
   {
@@ -1823,7 +1857,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1856,8 +1891,7 @@
         "_________W______________",
         "_________W______________"
       ],
-      "terrain": { "c": "t_chainfence", "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "c": "t_chainfence", "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" }
     }
   },
   {
@@ -1868,7 +1902,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1901,8 +1936,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -1913,7 +1947,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1946,8 +1981,7 @@
         "______________W_________",
         "______________W_________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -1958,7 +1992,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -1991,8 +2026,7 @@
         "_________W______________",
         "_________W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" }
     }
   },
   {
@@ -2003,7 +2037,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2036,8 +2071,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2048,7 +2082,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2081,8 +2116,7 @@
         "______________W_________",
         "______________W_________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2093,7 +2127,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2126,8 +2161,7 @@
         "_________W______________",
         "_________W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y" }
     }
   },
   {
@@ -2138,7 +2172,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2171,8 +2206,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2183,7 +2217,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2216,8 +2251,7 @@
         "______________W_________",
         "______________W_________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2228,7 +2262,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2261,8 +2296,7 @@
         "gggggggg_W______________",
         "cggggggg________________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" }
     }
   },
   {
@@ -2273,7 +2307,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2306,8 +2341,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2318,7 +2352,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2351,8 +2386,7 @@
         "______________W_________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2363,7 +2397,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2396,8 +2431,7 @@
         "cggggggg_W______________",
         "cggggggg_W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -2408,7 +2442,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2441,8 +2476,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y" }
     }
   },
   {
@@ -2453,7 +2487,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2486,8 +2521,7 @@
         "______________W_gggggggc",
         "______________W_gggggggc"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "c": "t_chainfence", "W": "t_pavement_y" }
     }
   },
   {
@@ -2498,7 +2532,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2531,8 +2566,7 @@
         "cggggggg_W______________",
         "cggggggg_W______________"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -2543,7 +2577,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2576,8 +2611,7 @@
         "________________________",
         "________________________"
       ],
-      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -2588,7 +2622,8 @@
     "looks_like": [ "road_ns", "road" ],
     "sym": "=",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "mapgen",
@@ -2621,8 +2656,7 @@
         "______________W_gggggggc",
         "______________W_gggggggc"
       ],
-      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "repeat": [ 2, 3 ] } ]
+      "terrain": { "_": "t_pavement", "g": "t_region_groundcover", "W": "t_pavement_y", "c": "t_chainfence" }
     }
   },
   {
@@ -2687,7 +2721,8 @@
     "color": "light_gray",
     "flags": [  ],
     "looks_like": "megastore_parking",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -2698,7 +2733,8 @@
     "color": "light_gray",
     "flags": [  ],
     "looks_like": "megastore_parking",
-    "access_openings": [  ]
+    "access_openings": [  ],
+    "population_context": "undeveloped"
   },
   {
     "type": "overmap_terrain",
@@ -2728,7 +2764,8 @@
     "looks_like": "radio_tower",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2738,7 +2775,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2748,7 +2786,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2758,7 +2797,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
@@ -2768,7 +2808,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -2819,7 +2860,16 @@
       "furniture": { "D": "f_desk", "8": "f_counter", "@": "f_olight_nogrid", "t": "f_sink", "C": "f_chair" },
       "toilets": { "T": {  } },
       "place_vehicles": [ { "vehicle": "parkinglotbasic", "x": 5, "y": 18, "rotation": 180, "status": -1, "fuel": -1, "chance": 55 } ],
-      "place_monster": [ { "group": "GROUP_LARGE_STATION", "x": [ 6, 17 ], "y": [ 6, 15 ], "chance": 100, "repeat": [ 2, 4 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 6, 17 ],
+          "y": [ 6, 15 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -2916,8 +2966,7 @@
           "options": [ { "name": "Download Map Data", "action": "maps", "security": 0 } ]
         }
       },
-      "items": { "f": { "item": "office_paper", "chance": 70, "repeat": [ 1, 3 ] } },
-      "place_monster": [ { "group": "GROUP_ZOMBIE", "x": [ 10, 14 ], "y": [ 8, 12 ], "chance": 50, "repeat": 3 } ]
+      "items": { "f": { "item": "office_paper", "chance": 70, "repeat": [ 1, 3 ] } }
     }
   },
   {
@@ -3128,7 +3177,16 @@
       ],
       "terrain": { ".": "t_thconc_floor", "g": "t_region_groundcover", "|": "t_wall_metal", "c": "t_chainfence" },
       "furniture": {  },
-      "place_monster": [ { "group": "GROUP_LARGE_STATION", "x": [ 3, 23 ], "y": [ 4, 23 ], "chance": 100, "repeat": [ 5, 7 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 3, 23 ],
+          "y": [ 4, 23 ],
+          "repeat": [ 5, 7 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -3164,7 +3222,16 @@
       ],
       "terrain": { ".": "t_thconc_floor", "g": "t_region_groundcover", "@": "t_thconc_floor", "|": "t_wall_metal", "c": "t_chainfence" },
       "furniture": { "@": "f_olight_nogrid" },
-      "place_monster": [ { "group": "GROUP_LARGE_STATION", "x": [ 3, 23 ], "y": [ 0, 23 ], "chance": 100, "repeat": [ 5, 7 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 3, 23 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 5, 7 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -3236,7 +3303,16 @@
           { "item": "mechanics", "chance": 40 }
         ]
       },
-      "place_monster": [ { "group": "GROUP_LARGE_STATION", "x": [ 0, 20 ], "y": [ 4, 23 ], "chance": 100, "repeat": [ 5, 7 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 20 ],
+          "y": [ 4, 23 ],
+          "repeat": [ 5, 7 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -3293,7 +3369,16 @@
           "place_beyond_bounds": true
         }
       ],
-      "place_monster": [ { "group": "GROUP_LARGE_STATION", "x": [ 0, 20 ], "y": [ 0, 23 ], "chance": 100, "repeat": [ 5, 7 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 0, 20 ],
+          "y": [ 0, 23 ],
+          "repeat": [ 5, 7 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   },
   {
@@ -3336,10 +3421,31 @@
         "c": "t_chainfence"
       },
       "furniture": {  },
-      "place_monster": [
-        { "group": "GROUP_LARGE_STATION", "x": [ 3, 23 ], "y": [ 0, 2 ], "chance": 100, "repeat": [ 1, 2 ] },
-        { "group": "GROUP_LARGE_STATION", "x": [ 6, 16 ], "y": [ 8, 18 ], "chance": 100, "repeat": [ 2, 4 ] },
-        { "group": "GROUP_LARGE_STATION", "x": [ 5, 17 ], "y": [ 7, 19 ], "chance": 100, "repeat": [ 2, 4 ] }
+      "place_monsters": [
+        {
+          "x": [ 3, 23 ],
+          "y": [ 0, 2 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 6, 16 ],
+          "y": [ 8, 18 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 5, 17 ],
+          "y": [ 7, 19 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -3391,10 +3497,31 @@
         { "vehicle": "forklift", "x": 18, "y": 9, "rotation": 90, "status": -1, "fuel": -1, "chance": 35 },
         { "vehicle": "afs_avgas_tanker", "x": 14, "y": 16, "rotation": 0, "status": -1, "fuel": -1, "chance": 100 }
       ],
-      "place_monster": [
-        { "group": "GROUP_LARGE_STATION", "x": [ 0, 19 ], "y": [ 0, 2 ], "chance": 100, "repeat": [ 1, 2 ] },
-        { "group": "GROUP_LARGE_STATION", "x": [ 2, 20 ], "y": [ 8, 13 ], "chance": 100, "repeat": [ 2, 4 ] },
-        { "group": "GROUP_LARGE_STATION", "x": [ 2, 20 ], "y": [ 3, 13 ], "chance": 100, "repeat": [ 2, 4 ] }
+      "place_monsters": [
+        {
+          "x": [ 0, 19 ],
+          "y": [ 0, 2 ],
+          "repeat": [ 1, 2 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 2, 20 ],
+          "y": [ 8, 13 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        },
+        {
+          "x": [ 2, 20 ],
+          "y": [ 3, 13 ],
+          "repeat": [ 2, 4 ],
+          "monster": "GROUP_LARGE_STATION",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
       ]
     }
   },
@@ -3406,7 +3533,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3451,7 +3579,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3496,7 +3625,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3541,7 +3671,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3586,7 +3717,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3631,7 +3763,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3676,7 +3809,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3721,7 +3855,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3766,7 +3901,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",
@@ -3818,7 +3954,8 @@
     "looks_like": "generic_mansion",
     "sym": "#",
     "color": "dark_gray",
-    "flags": [  ]
+    "flags": [  ],
+    "population_context": "roof"
   },
   {
     "type": "mapgen",

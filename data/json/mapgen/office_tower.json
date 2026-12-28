@@ -71,7 +71,6 @@
         { "vehicle": "car", "x": 40, "y": 40, "rotation": 90, "chance": 25 },
         { "vehicle": "beetle", "x": 28, "y": 40, "rotation": 270, "chance": 25 }
       ],
-      "place_monsters": [ { "monster": "GROUP_ZOMBIE", "x": [ 5, 19 ], "y": [ 5, 19 ], "density": 0.15 } ],
       "palettes": [ "office_palette_legacy" ]
     }
   },
@@ -411,12 +410,6 @@
           "y": [ 35, 35 ]
         }
       ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 23 ], "y": [ 5, 23 ], "density": 0.3 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 24, 43 ], "y": [ 29, 47 ], "density": 0.3 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 23 ], "y": [ 0, 18 ], "density": 0.3 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 24, 43 ], "y": [ 24, 42 ], "density": 0.3 }
-      ],
       "palettes": [ "office_palette_legacy" ]
     }
   },
@@ -502,10 +495,6 @@
           "x": [ 24, 24 ],
           "y": [ 4, 4 ]
         }
-      ],
-      "place_monsters": [
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 23 ], "y": [ 5, 23 ], "density": 0.3 },
-        { "monster": "GROUP_ZOMBIE", "x": [ 4, 23 ], "y": [ 0, 18 ], "density": 0.3 }
       ],
       "palettes": [ "office_palette_legacy" ]
     }
@@ -612,8 +601,8 @@
         }
       ],
       "place_monsters": [
-        { "monster": "GROUP_ROOF_ZOMBIE", "x": [ 5, 23 ], "y": [ 6, 23 ], "density": 0.3 },
-        { "monster": "GROUP_ROOF_ZOMBIE", "x": [ 5, 23 ], "y": [ 6, 18 ], "density": 0.3 }
+        { "monster": "GROUP_ROOF_ZOMBIE", "x": [ 5, 23 ], "y": [ 6, 23 ], "chance": 100, "population": [ 2, 11 ] },
+        { "monster": "GROUP_ROOF_ZOMBIE", "x": [ 5, 23 ], "y": [ 6, 18 ], "chance": 100, "population": [ 2, 11 ] }
       ]
     }
   },

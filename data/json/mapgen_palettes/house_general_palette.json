@@ -221,8 +221,8 @@
     },
     "furniture": { "c": "f_exercise", "u": "f_ergometer", "X": "f_punching_bag", "â": "f_home_furnace", "g": "f_water_heater" },
     "monsters": {
-      "!": [ { "monster": "GROUP_ROACH", "chance": 70 }, { "monster": "GROUP_ZOMBIE", "chance": 100 } ],
-      ".": [ { "monster": "GROUP_ROACH", "chance": 80 }, { "monster": "GROUP_ZOMBIE", "chance": 60 } ]
+      "!": [ { "monster": "GROUP_ROACH", "chance": 1, "population": [ 1, 1 ] } ],
+      ".": [ { "monster": "GROUP_ROACH", "chance": 1, "population": [ 1, 1 ] } ]
     }
   },
   {

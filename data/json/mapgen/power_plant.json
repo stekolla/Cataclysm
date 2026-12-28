@@ -49,10 +49,6 @@
         { "vehicle": "parkinglotbasic", "x": 20, "y": 12, "chance": 25 },
         { "vehicle": "parkinglotbasic", "x": 20, "y": 18, "chance": 25 }
       ],
-      "place_monster": [
-        { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 1, 23 ], "y": [ 1, 23 ], "repeat": [ 10, 15 ] },
-        { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 26, 44 ], "y": [ 3, 21 ], "repeat": [ 10, 15 ] }
-      ],
       "place_nested": [ { "chunks": [ [ "robots_cleaner_pair", 40 ], [ "robots_security_pair", 40 ], [ "null", 120 ] ], "x": 31, "y": 13 } ]
     }
   },
@@ -95,8 +91,7 @@
       "furniture": { "T": "f_standing_tank" },
       "mapping": { "r": { "items": { "item": "fireman_gear", "chance": 25, "repeat": 3 } } },
       "liquids": { "T": { "liquid": "water", "amount": [ 0, 100 ] } },
-      "place_loot": [ { "item": "coal_lump", "x": [ 6, 9 ], "y": [ 7, 10 ], "chance": 50, "repeat": 5 } ],
-      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 1, 19 ], "y": [ 1, 22 ], "repeat": [ 10, 15 ] } ]
+      "place_loot": [ { "item": "coal_lump", "x": [ 6, 9 ], "y": [ 7, 10 ], "chance": 50, "repeat": 5 } ]
     }
   },
   {
@@ -138,8 +133,7 @@
       "furniture": { "T": "f_standing_tank" },
       "mapping": { "r": { "items": { "item": "fireman_gear", "chance": 25, "repeat": 3 } } },
       "liquids": { "T": { "liquid": "water", "amount": [ 0, 100 ] } },
-      "place_nested": [ { "chunks": [ "null", "power_plant_7x7_incident_fire" ], "x": [ 1, 9 ], "y": [ 5, 15 ] } ],
-      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 1, 19 ], "y": [ 1, 22 ], "repeat": [ 10, 15 ] } ]
+      "place_nested": [ { "chunks": [ "null", "power_plant_7x7_incident_fire" ], "x": [ 1, 9 ], "y": [ 5, 15 ] } ]
     }
   },
   {
@@ -181,8 +175,7 @@
       "furniture": { "T": "f_standing_tank" },
       "mapping": { "r": { "items": { "item": "fireman_gear", "chance": 25, "repeat": 3 } } },
       "liquids": { "T": { "liquid": "water", "amount": [ 0, 100 ] } },
-      "place_loot": [ { "group": "fuel_barrel", "x": [ 2, 9 ], "y": [ 5, 7 ], "chance": 50, "repeat": 5 } ],
-      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 11, 19 ], "y": [ 1, 22 ], "repeat": [ 10, 15 ] } ]
+      "place_loot": [ { "group": "fuel_barrel", "x": [ 2, 9 ], "y": [ 5, 7 ], "chance": 50, "repeat": 5 } ]
     }
   },
   {
@@ -225,8 +218,7 @@
       "furniture": { "T": "f_standing_tank" },
       "mapping": { "r": { "items": { "item": "fireman_gear", "chance": 25, "repeat": 3 } } },
       "liquids": { "T": { "liquid": "water", "amount": [ 0, 100 ] } },
-      "place_nested": [ { "chunks": [ "null", "power_plant_7x7_incident_lava" ], "x": [ 1, 9 ], "y": [ 5, 10 ] } ],
-      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 1, 19 ], "y": [ 1, 22 ], "repeat": [ 10, 15 ] } ]
+      "place_nested": [ { "chunks": [ "null", "power_plant_7x7_incident_lava" ], "x": [ 1, 9 ], "y": [ 5, 10 ] } ]
     }
   },
   {
@@ -263,8 +255,7 @@
         "||||||||||||||||||||||||"
       ],
       "palettes": [ "power_plant_palette" ],
-      "mapping": { "r": { "items": { "item": "supplies_electronics", "chance": 50, "repeat": 3 } } },
-      "place_monster": [ { "group": "GROUP_INDUSTRIAL_CENTER", "x": [ 0, 22 ], "y": [ 0, 22 ], "repeat": [ 10, 15 ] } ]
+      "mapping": { "r": { "items": { "item": "supplies_electronics", "chance": 50, "repeat": 3 } } }
     }
   },
   {

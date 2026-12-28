@@ -283,9 +283,9 @@
         { "x": 14, "y": 15, "monster": "mon_zombie", "one_or_none": true },
         { "x": 7, "y": 21, "monster": "mon_zombie_technician", "one_or_none": true },
         { "x": 20, "y": 21, "monster": "mon_zombie", "chance": 70, "one_or_none": true },
-        { "x": 10, "y": 15, "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "one_or_none": true },
-        { "x": 16, "y": 16, "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "chance": 50, "one_or_none": true }
-      ]
+        { "x": 10, "y": 15, "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "one_or_none": true }
+      ],
+      "place_monsters": [ { "x": 16, "y": 16, "monster": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "chance": 50, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -376,9 +376,9 @@
         { "x": 16, "y": 9, "monster": "mon_zombie", "one_or_none": true },
         { "x": 8, "y": 9, "monster": "mon_zombie", "one_or_none": true },
         { "x": 12, "y": 13, "monster": "mon_zombie_technician", "chance": 55, "one_or_none": true },
-        { "x": 14, "y": 14, "group": "GROUP_ROBOT_HAULER", "one_or_none": true },
-        { "x": 16, "y": 21, "group": "GROUP_ROBOT_HAULER", "chance": 60, "one_or_none": true }
-      ]
+        { "x": 14, "y": 14, "group": "GROUP_ROBOT_HAULER", "one_or_none": true }
+      ],
+      "place_monsters": [ { "x": 16, "y": 21, "monster": "GROUP_ROBOT_HAULER", "chance": 60, "population": [ 1, 1 ] } ]
     }
   },
   {
@@ -980,10 +980,8 @@
         { "x": 3, "y": 3, "group": "supplies_electronics", "chance": 100, "repeat": 2 },
         { "x": 13, "y": 12, "item": "motor_small", "chance": 100 }
       ],
-      "place_monster": [
-        { "x": 8, "y": 8, "monster": "mon_zombie_technician", "one_or_none": true },
-        { "x": 16, "y": 8, "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "chance": 55, "one_or_none": true }
-      ]
+      "place_monster": [ { "x": 8, "y": 8, "monster": "mon_zombie_technician", "one_or_none": true } ],
+      "place_monsters": [ { "x": 16, "y": 8, "monster": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "chance": 55, "population": [ 1, 1 ] } ]
     }
   },
   {

@@ -37,7 +37,7 @@
       "palettes": [ "FEMA_camp" ],
       "terrain": { "N": "t_dirt" },
       "items": { "X": { "item": "mil_surplus", "chance": 50, "repeat": 2 } },
-      "monsters": { "~": [ { "monster": "GROUP_MIL_WEAK", "chance": 1, "density": 0.002 } ] }
+      "monsters": { "~": [ { "monster": "GROUP_MIL_WEAK", "chance": 6, "population": [ 1, 1 ] } ] }
     }
   }
 ]

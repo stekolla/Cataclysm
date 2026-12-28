@@ -140,6 +140,8 @@ for furnishing stock, exact items, and localized encounters. Use an item or
 [loot group](make-a-loot-group.md) for furnishing and a
 [monster group](control-monster-spawns.md) for reusable encounter mixes. For `vehicles`,
 choose the [stock vehicle](define-a-stock-vehicle.md) or weighted vehicle group explicitly.
+The game provides ordinary background populations automatically. Author only
+location-specific additions, not a second set of generic background creatures.
 Vehicle placement is a native mapgen operation, not a construction population field.
 In native mapgen, `loot` can draw a single item from a distribution group. A `monster`
 placement is not the same as placing all monsters from a group. Match the operation to

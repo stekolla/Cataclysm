@@ -96,9 +96,9 @@
         "w": { "item": "stash_wood", "chance": 30 }
       },
       "place_monsters": [
-        { "monster": "GROUP_PREPPER_HOUSE", "x": 11, "y": 10 },
-        { "monster": "GROUP_PREPPER_HOUSE", "x": 10, "y": 9 },
-        { "monster": "GROUP_PREPPER_HOUSE", "x": 12, "y": 8 }
+        { "monster": "GROUP_PREPPER_HOUSE", "x": 11, "y": 10, "chance": 100, "population": [ 1, 3 ] },
+        { "monster": "GROUP_PREPPER_HOUSE", "x": 10, "y": 9, "chance": 100, "population": [ 1, 3 ] },
+        { "monster": "GROUP_PREPPER_HOUSE", "x": 12, "y": 8, "chance": 100, "population": [ 1, 3 ] }
       ],
       "place_vehicles": [ { "vehicle": "surv_car", "x": 11, "y": 4, "chance": 20, "rotation": 270 } ]
     }

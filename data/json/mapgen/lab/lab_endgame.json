@@ -38,7 +38,16 @@
         "G": "t_grate",
         " ": [ [ "t_strconc_floor_no_roof", 7 ], [ "t_platform_resin", 2 ], "t_lava" ]
       },
-      "place_monster": [ { "group": "GROUP_ENDGAME_FINALE", "x": [ 1, 22 ], "y": [ 1, 22 ], "repeat": [ 3, 6 ] } ]
+      "place_monsters": [
+        {
+          "x": [ 1, 22 ],
+          "y": [ 1, 22 ],
+          "repeat": [ 3, 6 ],
+          "monster": "GROUP_ENDGAME_FINALE",
+          "chance": 100,
+          "population": [ 1, 1 ]
+        }
+      ]
     }
   }
 ]

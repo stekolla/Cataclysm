@@ -101,17 +101,12 @@
       ],
       "place_monster": [
         { "x": [ 5, 8 ], "y": [ 6, 7 ], "monster": "mon_zombie", "chance": 65, "one_or_none": true },
-        { "x": [ 8, 9 ], "y": [ 16, 17 ], "monster": "mon_zombie_technician", "chance": 75, "one_or_none": true },
-        {
-          "x": [ 11, 13 ],
-          "y": [ 17, 18 ],
-          "group": "GROUP_ROBOT_INDUSTRIAL_UTILITY",
-          "chance": 30,
-          "one_or_none": true,
-          "use_pack_size": false
-        }
+        { "x": [ 8, 9 ], "y": [ 16, 17 ], "monster": "mon_zombie_technician", "chance": 75, "one_or_none": true }
       ],
-      "place_toilets": [ { "x": 3, "y": 19 } ]
+      "place_toilets": [ { "x": 3, "y": 19 } ],
+      "place_monsters": [
+        { "x": [ 11, 13 ], "y": [ 17, 18 ], "monster": "GROUP_ROBOT_INDUSTRIAL_UTILITY", "chance": 30, "population": [ 1, 1 ] }
+      ]
     }
   },
   {

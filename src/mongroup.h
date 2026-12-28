@@ -161,7 +161,8 @@ public:
     static void LoadMonsterWhitelist(const JsonObject& jo);
     static std::vector<MonsterGroupResult> GetResultFromGroup(
         const mongroup_id& group, int* quantity = nullptr, bool use_pack_size = false,
-        bool from_subgroup = false);
+        bool from_subgroup = false, bool individual_only = false);
+    static auto GetIndividualFromGroup(const mongroup_id& group) -> mtype_id;
     static bool IsMonsterInGroup(const mongroup_id& group, const mtype_id& monster);
     static bool isValidMonsterGroup(const mongroup_id& group);
     static const mongroup_id& Monster2Group(const mtype_id& monster);
