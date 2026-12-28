@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from server import arrangements, design_evidence, development, furniture_examples, planner, shells, siting
+from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, shells, siting, structures
 from server.ai import designer
 from server.ai.designer import construction_prompt, response_schema
 from server.app import create_app
@@ -2109,6 +2109,8 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     program = development.Program(
         title="Test", identity="Service", occupants="Workers", player_experience="Explore",
         loot="Tools", threats="Threats", site="Lot",
+        provisions=[{"need": "Support", "space": "inside", "representation": "Desk and seat",
+                     "evidence": ["f_desk", "f_chair", "t_paving"]}],
         spaces=[development.Purpose(name=row["name"], purpose="Equipment", activities=row.get("activities", []),
                                     capacity="Two", relationships="Adjacent", access="service", requirements="Work")
                 for row in geometry["spaces"]],
@@ -2146,12 +2148,16 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     assert draft.construction_plan.arrangements[0].anchors == [(4, 8), (6, 8)]
     _, context = development.context(repo, draft)
     prompt = construction_prompt(draft.stage, context)
+    assert not prompt["provisions"]
     assert prompt["develop_only"] == ["front", "isolated"] and not prompt["arrangements"]
     with pytest.raises(SpatialError, match="only arrangements"):
         development.apply(repo, draft, development.FurnishingFit(arrangements=draft.construction_plan.arrangements))
     development.apply(repo, draft, development.FurnishingFit(arrangements=[]))
     resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
     assert resumed.pending_areas == [["inside"]] and resumed.stage == development.FURNISH
+    _, resumed_context = development.context(repo, resumed)
+    detail, = construction_prompt(resumed.stage, resumed_context)["provisions"]
+    assert detail["present"] == ["f_desk"] and detail["unseen"] == ["f_chair", "t_paving"]
     extra = development.Drawing(space="inside", rows=["..c"], legend={"c": "f_chair"})
     area = resumed.model_copy(deep=True)
     area.direction = site_direction()
@@ -2168,6 +2174,9 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     assert replacement.plan.areas[-1].rect == (6, 7, 8, 8)
     assert replacement.sketch.cells[7, 7, 0].terrain == "t_paving"
     assert area.stage == development.POPULATE
+    _, population_context = development.context(repo, area)
+    detail, = construction_prompt(area.stage, population_context)["provisions"]
+    assert detail["present"] == ["f_desk", "t_paving"] and detail["unseen"] == ["f_chair"]
     amended = development.edit_submission(repo, resumed, development.FurnishingFitEdit(overlays=[extra]))
     assert [a.anchors for a in amended.arrangements] == [[(4, 8), (6, 8)], [(5, 6)]]
     monkeypatch.setattr(repo.arrangements, "drawing", lambda _: {"rows": ["C"], "legend": {"C": "f_chair"}})
@@ -2676,3 +2685,250 @@ def test_library_fit_hints_preserve_clearance_and_workspace_markers():
     options = {"office": {"pair": ["DD./.C.", {"D": "f_desk", "C": "f_chair"}]}}
     assert arrangements.fits([" @..", "#...", "DD.."], options) == {"pair": [2, 0, 90]}
     assert not arrangements.fits([" @..", "#...", "DD.#"], options)
+
+
+def test_structural_contacts_and_jambs_use_finished_terrain(construction):
+    repo, geometry = construction
+    repo.tile_catalog["t_wall"]["flags"] = ["WALL"]
+    repo.tile_catalog["t_locked"]["flags"] = ["LOCKED", "DOOR", "CONNECT_TO_WALL"]
+    Construction(repo, Plan(**geometry))
+    geometry["boundaries"].append({"from": [9, 6], "to": [9, 9], "terrain": "t_wall"})
+    with pytest.raises(SpatialError, match="Diagonal wall contact"):
+        Construction(repo, Plan(**geometry))
+    geometry["boundaries"][1]["from"] = [9, 5]
+    Construction(repo, Plan(**geometry))
+    geometry["boundaries"][0]["from"] = [4, 5]
+    with pytest.raises(SpatialError, match="framing"):
+        Construction(repo, Plan(**geometry))
+
+
+def test_site_orientation_and_surface_break(construction):
+    repo, geometry = construction
+    intent = siting.SiteIntent(
+        setting="test", placement="settlement", parcels=[{"omt": [0, 0], "location": "land"}],
+        neighbors=[{"omt": [0, 0], "edge": "south", "outside": "road", "connection": "local_road",
+                    "relationship": "required", "access": "pedestrian"}], setback_and_orientation="street",
+    )
+    siting.orient(intent, None)
+    assert intent.primary_frontage == "north"
+    repo.definitions["overmap_location"]["land"] = {}
+    with pytest.raises(SpatialError, match="north face"):
+        siting.validate(repo, intent)
+    intent.primary_frontage = None
+    siting.orient(intent, development.SiteConstraints(frontage="south"))
+    siting.validate(repo, intent)
+    assert intent.primary_frontage == "south"
+
+    repo.tile_catalog["t_paving"]["flags"] = ["ROAD"]
+    geometry["access"] = [{"id": "walk", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    for depth, connected in [(5, True), (4, False)]:
+        geometry["areas"][0]["rect"][-1] = depth
+        site = Construction(repo, Plan(**geometry))
+        info = design_evidence.approach_surfaces(site, site.plan.access[0])
+        assert info["openings"]["entry"] == {"faces_space_toward": "north", "continuous_surface": connected}
+
+
+def test_parking_export_clearance_and_scope(tmp_path):
+    repo = fixture_repo(tmp_path, [{"type": "terrain", "id": ident, "name": ident, "move_cost": 2}
+                                   for ident in ("t_grass", "t_pavement", "t_pavement_y")])
+    repo.vehicle_footprints["test"] = {(x, y) for x in range(-3, 3) for y in range(-1, 3)}
+    plan = Plan(title="Lot", base="t_grass",
+                spaces=[{"name": "lot", "rect": [0, 0, 24, 24], "approach": [5, 2]}],
+                access=[{"id": "drive", "mode": "shared", "span": [3, 7], "space": "lot"}],
+                parking=[{"at": [0, 5], "entry": "north", "bays": 2, "access": "drive",
+                          "vehicles": [{"bay": 0, "prototype": "test", "chance": 100}]}])
+    site = Construction(repo, plan)
+    assert site.sketch.cells[5, 10, 0].terrain == "t_pavement_y"
+    assert not site.walkable((2, 6, 0))
+    (_, raw), = site.compile("lot_test").values()
+    vehicle, = next(d["object"]["place_vehicles"] for d in json.loads(raw) if d["type"] == "mapgen")
+    assert vehicle == {"vehicle": "test", "chance": 100, "rotation": 90, "x": 3, "y": 8}
+    changed = plan.model_copy(deep=True)
+    changed.parking[0].vehicles.clear()
+    scope = ConstructionScope(name="bays only", regions=[{"z": 0, "rect": [0, 5, 11, 11]}])
+    with pytest.raises(SpatialError, match="parking row"):
+        Construction(repo, changed, revision=(site, scope))
+    plan.access[0].span = (4, 6)
+    with pytest.raises(SpatialError, match="at least 4"):
+        Construction(repo, plan)
+    plan.access[0].span = (3, 7)
+    plan.parking[0].at = (0, 9)
+    with pytest.raises(SpatialError, match="clear drive"):
+        Construction(repo, plan)
+    plan.parking[0].depth = 5
+    with pytest.raises(SpatialError, match="needs 4x6"):
+        Construction(repo, plan)
+
+
+def test_material_samples_preserve_fixture_context_and_source_priority(construction):
+    repo, _ = construction
+    repo.maps = lambda query, limit: [{"id": query, "key": query, "kind": "overmap"}]
+    repo.document = lambda key: {"cells": [[{"terrain": key, "furniture": "bench"}]
+                                           * (1 if key == "hardware" else 8)]}
+    here = SimpleNamespace(sketch=SimpleNamespace(cells={(1, 2, 0): Tile(terrain="other", furniture="bench")}))
+    evidence = design_evidence.material_evidence(repo, "hardware_store", set(), here)
+    assert evidence["bench"] == {"source_query": "hardware", "common": [("hardware", 1)], "here": {"other": 1}}
+
+
+def test_building_observations_count_previews_and_resolve_symbol_stock(construction):
+    repo, _ = construction
+    repo.tile_catalog["t_wall"]["flags"] = ["WALL"]
+    repo.assets["item_group"].add("supplies")
+    wall = {"terrain": "t_wall", "furniture": None}
+    seat = {"terrain": "t_floor", "furniture": "f_chair"}
+    desk = {"terrain": "t_floor", "furniture": "f_desk", "placements": [
+        {"kind": "items", "data": [{"item": "supplies"}, {"item": "supplies"}]},
+        {"kind": "place_items", "data": {"item": "supplies"}},
+    ]}
+    observations = building_details.Observations()
+    for _ in range(2):
+        observations.observe(repo, {"cells": [[wall] * 5, [wall, desk, seat, desk, wall], [wall] * 5]})
+    assert observations.stock == {("f_desk", "supplies"): 2}
+    assert observations.pockets == {"3: f_chair, f_desk": 2}
+    assert list(observations.companions({"f_desk"})) == [("f_desk", "f_chair", 2, 2)]
+
+
+def test_roof_run_checks_offsets_and_revision_footprint(tmp_path):
+    repo = fixture_repo(tmp_path, [{"type": "terrain", "id": ident, "name": ident,
+                                    "move_cost": 0 if ident == "t_wall" else 2, "flags": flags}
+                                   for ident, flags in [("t_wall", ["WALL"]), ("t_grass", ["PLOWABLE"]),
+                                                        ("t_test_roof", ["ROOF"]), ("t_open_air", ["NO_FLOOR"]),
+                                                        ("t_gutter", []), ("t_gutter_drop", []),
+                                                        ("t_gutter_downspout", [])]])
+    plan = Plan(title="Drain", floors=[
+        {"z": 0, "base": "t_grass", "tiles": [[0, 0]],
+         "boundaries": [{"terrain": "t_wall", "from": [3, 5], "to": [9, 5]}]},
+        {"z": 1, "base": "t_open_air", "tiles": [[0, 0]],
+         "areas": [{"terrain": "t_test_roof", "rect": [3, 5, 10, 10]}]},
+    ], gutters=[{"from": [3, 5], "to": [9, 5], "drop": [7, 5], "outward": "north"}])
+    site = Construction(repo, plan)
+    assert site.sketch.cells[7, 5, 1].terrain == "t_gutter_drop"
+    assert site.sketch.cells[7, 4, 0].terrain == "t_gutter_downspout"
+    scope = ConstructionScope(name="roof", regions=[{"z": 1, "rect": [0, 0, 24, 24]}])
+    with pytest.raises(SpatialError, match="gutter"):
+        Construction(repo, plan.model_copy(update={"gutters": []}), revision=(site, scope))
+    plan.gutters[0].outward = "south"
+    with pytest.raises(SpatialError, match="exposed roof edge"):
+        Construction(repo, plan)
+
+
+@pytest.fixture
+def controlled_entry(construction):
+    repo, plan = construction
+    repo.tile_catalog["t_handle"] = dict(repo.tile_catalog["t_wall"], id="t_handle", examine_action="controls_gate")
+    repo.tile_catalog["t_leaf_open"] = dict(repo.tile_catalog["t_floor"], id="t_leaf_open")
+    repo.definitions["gate"]["t_mechanism"] = {
+        "door": "t_locked", "floor": "t_leaf_open", "walls": "t_wall", "alias": ["t_handle"],
+    }
+    repo.tile_catalog["t_mechanism"] = dict(repo.tile_catalog["t_handle"], id="t_mechanism")
+    del plan["boundaries"], plan["openings"]
+    plan["assemblies"] = [{"from": [2, 5], "along": "east", "wall": "t_wall", "sections": [
+        {"terrain": "t_wall", "length": 2},
+        {"terrain": "t_locked", "length": 2, "opening": "entry",
+         "gate": {"control": "t_handle", "jamb": "low", "sides": ["north"]}},
+        {"terrain": "t_wall", "length": 3},
+    ]}]
+    plan["access"] = [{"id": "drive", "mode": "vehicular", "span": [4, 5], "space": "front", "opening": "entry"}]
+    return repo, plan
+
+
+def test_assembly_persists_as_geometry_and_reports_active_side(controlled_entry):
+    repo, raw = controlled_entry
+    plan = Plan.model_validate(raw)
+    saved = plan.model_dump(by_alias=True, exclude_unset=True)
+    assert "assemblies" not in saved and len(saved["boundaries"]) == 3
+    site = Construction(repo, Plan.model_validate(saved))
+    assert site.controls == {(3, 4, 0): "entry"}
+    assert site.openings["entry"] == [(4, 5, 0), (5, 5, 0)]
+    assert design_evidence.access(site)["openings"][0]["state"] == "controlled_closed"
+    a, b = (4, 4, 0), (4, 6, 0)
+    assert design_evidence.approach_paths(site, [a])[0][b] == 2
+    # The reverse trip has to go around this short wall.
+    assert design_evidence.approach_paths(site, [b])[0][a] > 2
+
+    plan.openings[0].gate.sides = ["south"]
+    with pytest.raises(SpatialError, match="closed without a control"):
+        Construction(repo, plan)
+    plan.openings[0].terrain = "t_leaf_open"
+    site = Construction(repo, plan)
+    assert design_evidence.access(site)["openings"][0]["state"] == "controlled_open"
+    assert design_evidence.approach_paths(site, [a])[0][b] == 2
+
+
+def test_controls_require_exact_posts_free_handles_and_isolated_runs(controlled_entry):
+    repo, raw = controlled_entry
+    plan = Plan.model_validate(raw)
+    plan.openings[0].gate.sides = ["east"]
+    with pytest.raises(SpatialError, match="opening axis"):
+        Construction(repo, plan)
+    plan.openings[0].gate.sides = ["north"]
+    repo.definitions["gate"]["t_mechanism"]["walls"] = ["other"]
+    with pytest.raises(SpatialError, match="frame the gate"):
+        Construction(repo, plan)
+    repo.definitions["gate"]["t_mechanism"]["walls"] = ["t_wall"]
+    raw["fixtures"] = [{"at": [3, 4], "terrain": "t_paving"}]
+    with pytest.raises(SpatialError, match="move the control"):
+        Construction(repo, Plan.model_validate(raw))
+    raw["fixtures"] = [{"at": [3, 6], "terrain": "t_leaf_open"}]
+    with pytest.raises(SpatialError, match="must operate only"):
+        Construction(repo, Plan.model_validate(raw))
+
+
+def test_vehicle_access_requires_a_usable_transition(construction):
+    repo, raw = construction
+    raw["access"] = [{"id": "drive", "mode": "vehicular", "span": [4, 5], "space": "front", "opening": "entry"}]
+    with pytest.raises(SpatialError, match="clear aligned lane"):
+        Construction(repo, Plan.model_validate(raw))
+    repo.tile_catalog["t_gate"] = dict(repo.tile_catalog["t_locked"], flags=["DOOR"], open="t_gate_open")
+    repo.structural_families["t_gate"] = "gates"
+    repo.tile_catalog["t_gate_open"] = dict(repo.tile_catalog["t_floor"], close="t_gate")
+    raw["openings"][0]["terrain"] = "t_gate"
+    Construction(repo, Plan.model_validate(raw))
+    del repo.tile_catalog["t_gate_open"]["close"]
+    with pytest.raises(SpatialError, match="clear aligned lane"):
+        Construction(repo, Plan.model_validate(raw))
+
+
+def test_wide_passage_intent_only_required_for_new_agent_work(construction):
+    repo, raw = construction
+    raw["openings"][0].update(terrain="t_floor", to=[6, 5])
+    site = Construction(repo, Plan.model_validate(raw))
+    structures.check_intent(site, site.plan)
+    with pytest.raises(SpatialError, match="specify passage"):
+        structures.check_intent(site, None)
+    raw["openings"][0]["passage"] = "uncovered"
+    structures.check_intent(Construction(repo, Plan.model_validate(raw)), None)
+
+
+def test_review_distinguishes_missing_runs_and_connected_reader_targets(construction):
+    repo, raw = construction
+    raw.update(boundaries=[{"from": [2, 5], "to": [3, 5], "terrain": "t_wall"},
+                           {"from": [7, 5], "to": [8, 5], "terrain": "t_wall"}], openings=[], routes=[])
+    site = Construction(repo, Plan.model_validate(raw))
+    assert structures.interfaces(site)["undeclared_clear_spans"] == [[(4, 5, 0), (6, 5, 0)]]
+    repo.tile_catalog["t_reader"] = dict(repo.tile_catalog["t_wall"], examine_action="cardreader")
+    repo.tile_catalog["t_door_metal_locked"] = repo.tile_catalog["t_locked"]
+    raw["fixtures"] = [{"at": [1, 5], "terrain": "t_reader"}]
+    raw["boundaries"][0]["to"] = [6, 5]
+    raw["openings"] = [{"from": [4, 5], "to": [6, 5], "axis": "ns", "id": "entry",
+                        "terrain": "t_door_metal_locked"}]
+    site = Construction(repo, Plan.model_validate(raw))
+    report = structures.interfaces(site)
+    assert "undeclared_clear_spans" not in report
+    assert report["card_readers"][0]["unlockable_cells"] == 3
+    assert report["card_readers"][0]["openings"] == ["entry"]
+
+
+def test_structural_search_deduplicates_overlapping_sources(construction):
+    repo, _ = construction
+    obs = building_details.Observations()
+    row = [{"terrain": a, "furniture": None} for a in ("t_wall", "t_locked", "t_locked", "t_wall")]
+    obs.structures.observe(repo, {"key": "doc", "id": "sample", "cells": [row]})
+    samples = {"family": obs, "selected": obs}
+    evidence = structures.profile(repo, samples)
+    assert evidence["framed_runs"] == [["t_wall", "t_locked", 2, "t_wall", 1, "sample"]]
+    tools = designer.construction_tools(repo, development.ARCHITECTURE, {"_building_samples": samples}, [])
+    schema, _, browse = tools["browse_structures"]
+    result = browse(schema(family="security", query="locked"))["matches"]["t_locked"]
+    assert result["previews"] == 1
+    assert result["adjacent_terrain"] == [("t_wall", 1)]

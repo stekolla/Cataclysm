@@ -32,6 +32,8 @@ class SiteIntent(Model):
     preference: Name | None = None
     parcels: list[Parcel] = Field(min_length=1, max_length=25)
     neighbors: list[Neighbor] = Field(max_length=100)
+    primary_frontage: Edge | None = None
+    orientation_exception: Description | None = None
     setback_and_orientation: Description
 
 
@@ -87,6 +89,18 @@ def adjacent(n):
     return n.omt[0] + dx, n.omt[1] + dy
 
 
+def orient(intent, constraints):
+    """Resolve once on submission. Preserve the authored orientation of older drafts."""
+    requested = constraints.frontage if constraints else None
+    if requested or intent.placement == "settlement" or any(n.access for n in intent.neighbors):
+        default = requested or "north"
+        if intent.primary_frontage is None:
+            intent.primary_frontage = default
+        if intent.primary_frontage != default and (requested or not intent.orientation_exception):
+            raise SpatialError("site", f"Author the main approach on {default}. Placement rotates the site. "
+                               "Only give an orientation_exception for a fixed placement constraint.")
+
+
 def validate(repo, intent, constraints=None):
     options = knowledge(repo)
     owned = {p.omt for p in intent.parcels}
@@ -115,6 +129,12 @@ def validate(repo, intent, constraints=None):
         if adjacent_uses.setdefault(adjacent(n), n.outside) != n.outside:
             raise SpatialError("site", f"Use one consistent outside terrain for the same neighbor {adjacent(n)}.")
         seen.add((n.omt, n.edge))
+    if intent.primary_frontage:
+        approaches = [n for n in intent.neighbors if n.access]
+        roads = [n for n in approaches if n.connection]
+        if not any(n.edge == intent.primary_frontage for n in (roads or approaches)):
+            raise SpatialError("site", f"Put the main approach on the {intent.primary_frontage} face "
+                               "with the street if present. Keep secondary approaches separate.")
     if constraints and constraints.frontage and not any(
         n.edge == constraints.frontage and n.access for n in intent.neighbors
     ):

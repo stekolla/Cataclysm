@@ -1,7 +1,9 @@
 """Measure game-scale objects in the editor's static map previews, independently of activity minima."""
 
 from collections import Counter, defaultdict
+from typing import NamedTuple
 
+from .building_details import Observations
 from .design import DIRS
 
 
@@ -60,10 +62,22 @@ def parallel_runs(rows, cells, objects):
             break
 
 
+class Sample(NamedTuple):
+    sizes: dict
+    stamps: dict
+    pairs: dict
+    sources: dict
+    floors: dict
+    inventories: Counter
+    buildings: dict
+
+
 def sample(repo, queries):
     """Each source definition votes once per actual object, even across overlapping searches."""
     seen = set()
     inventories = Counter()
+    buildings = defaultdict(Observations)
+    floors = {q: defaultdict(Counter) for q in queries}
     sizes = defaultdict(Counter)
     stamps = defaultdict(Counter)
     sources = {}
@@ -76,7 +90,8 @@ def sample(repo, queries):
                 continue
             seen.add(item["key"])
             try:
-                rows = repo.document(item["key"])["cells"]
+                doc = repo.document(item["key"])
+                rows = doc["cells"]
             except (ValueError, FileNotFoundError):
                 continue
             cells = {(x, y): c["furniture"] for y, row in enumerate(rows) for x, c in enumerate(row)
@@ -84,6 +99,15 @@ def sample(repo, queries):
             # Search can also hit filenames and other floors. Keep direct matches for the primary use.
             if query == queries[0] and query in item["id"]:
                 inventories[frozenset(cells.values())] += 1
+            if query.replace(" ", "_") in item["id"]:
+                # A house with a garage is poor evidence for an automotive business.
+                prefix = {"garage": "s_garage", "doctor": "office_doctor", "farm": "farm"}.get(query)
+                if not prefix or item["id"].startswith(prefix):
+                    layer = next((part for part in ("roof", "basement") if part in item["id"]), None)
+                    buildings[layer or prefix or query].observe(repo, doc)
+                for (x, y), asset in cells.items():
+                    if terrain := rows[y][x]["terrain"]:
+                        floors[query][asset][terrain] += 1
             objects = list(groups(cells))
             for asset, pair in parallel_runs(rows, cells, objects):
                 pairs[asset][pair] += 1
@@ -111,7 +135,7 @@ def sample(repo, queries):
                 key = (tuple(stamp), tuple(glyphs))
                 stamps[asset][key] += 1
                 sources.setdefault(key, item["id"])
-    return sizes, stamps, pairs, sources, inventories
+    return Sample(sizes, stamps, pairs, sources, floors, inventories, buildings)
 
 
 def samples(repo, queries):
@@ -127,7 +151,7 @@ def samples(repo, queries):
 def examples(repo, queries, assets, limit=8, *, priority=()):
     if not assets:
         return {}
-    sizes, stamps, pairs, sources, _ = samples(repo, queries)
+    sizes, stamps, pairs, sources, _, _, _ = samples(repo, queries)
     selected = set(assets)
 
     # Favor the defining equipment over generic surfaces from optional activities.
@@ -174,9 +198,20 @@ def related_maps(function):
     return terms.get(function, [function.replace("_", " ")])
 
 
+def building_samples(repo, function):
+    queries = related_maps(function)
+    observations = dict(samples(repo, queries).buildings)
+    # Include actual service businesses alongside agricultural or industrial analogues.
+    extra = {"plant_nursery": ["s_gardening"], "equipment_workshop": ["craft_shop", "s_lightindustry"]}
+    for q in extra.get(function, ()):
+        if source := samples(repo, [q]).buildings.get(q):
+            observations[q] = source
+    return observations
+
+
 def references(repo, function, assets, priority=()):
     return examples(repo, related_maps(function), assets, priority=priority)
 
 
 def inventories(repo, function):
-    return samples(repo, related_maps(function))[-1]
+    return samples(repo, related_maps(function)).inventories

@@ -63,6 +63,21 @@ loading space, and main and service entrances. Use the
 to understand the intended neighborhood, not as a room plan. Requirements tell you what
 the site must support, not which existing building to copy.
 
+### Account for supporting uses
+
+Think through a shift, an overnight stay or a season of use. Where do belongings go?
+Who receives deliveries, cleans up, maintains equipment and removes waste? Consider
+the building itself, including utilities, roof access and weather protection.
+Use comparable authored locations to find overlooked details. Look at what the
+fixtures contain and which ones work together. A bench beside lockers can stand
+for a changing area. A shop may need a staffed receiving bay, while a small store
+might receive everything through its front door.
+
+Record the chosen representations in the [functional program](../../utilities/map-editor/README.md#develop-a-new-location).
+Reserve space for built-ins and shared services before fixing walls. Choose optional
+activities according to the work the location supports. A decorative object alone
+does not require a new activity or room.
+
 ### Fit defining activities before fixing the shell
 
 Find the activities that change how much room the site needs or how people and goods
@@ -97,6 +112,15 @@ Use the [multi-tile and multi-story reference](../../utilities/map-editor/README
 to declare the occupied tiles and align stairs and landings. Check that each rotated
 footprint fits its intended property and that exterior doors and drives still meet
 their approaches. Vehicle frontage checks establish geometric clearance, not maneuverability.
+
+Check how each opening actually works. For a shutter or yard gate, inspect the
+[gate definitions](../../data/json/gates.json) for the control, compatible posts
+and open and closed terrain. Place the control beside a compatible post. Try both
+directions of operation and inspect neighboring floors and doors after each one.
+Keep independent hinged leaves for entrances that open individually. A bare floor
+is permanent unless a mechanism changes it. Check whether nearby card readers can
+also change the gate or an adjoining secure room. Inspect exposed roof edges,
+landings, railings, drainage and service fixtures together with the floor below.
 
 ## Furnish for use, then show what happened
 
@@ -139,7 +163,10 @@ for furnishing stock, exact items, and localized encounters. Use an item or
 choose the [stock vehicle](define-a-stock-vehicle.md) or weighted vehicle group explicitly.
 The game provides ordinary background populations automatically. Author only
 location-specific additions, not a second set of generic background creatures.
-Vehicle placement is a native mapgen operation, not a construction population field.
+For marked parking, use the [construction plan](../../utilities/map-editor/README.md#explicit-construction)
+to lay out stalls, their aisle and optional parked prototypes. The editor exports those
+vehicles as native mapgen placements. Add weighted groups and other vehicle placements
+during native integration.
 In native mapgen, `loot` can draw a single item from a distribution group. A `monster`
 placement is not the same as placing all monsters from a group. Match the operation to
 the result you want, then check generated positions and chances separately. For mission encounters, see the

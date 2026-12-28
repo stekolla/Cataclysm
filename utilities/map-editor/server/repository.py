@@ -22,12 +22,48 @@ from location_design import ITEM_TYPES, DesignIndex  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
+def structural_family(tile):
+    """Index by use for discovery. Only native properties determine operability."""
+    ident = tile["id"]
+    flags = set(tile["flags"])
+    if tile.get("examine_action") == "controls_gate" or "gate" in ident or ident == "t_door_metal_locked_o":
+        return "gates"
+    if "WINDOW" in flags or any(term in ident for term in ("window", "curtain", "shutter", "wall_glass")):
+        return "windows"
+    if flags & {"DOOR", "LOCKED"} or "_door" in ident:
+        return "doors"
+    if any(t in ident for t in ("ladder", "stairs", "elevator", "ramp_", "manhole", "slope_", "bulkhead")):
+        return "vertical"
+    if flags & {"GOES_UP", "GOES_DOWN"} and not any(t in ident for t in ("water", "lake", "ocean")):
+        return "vertical"
+    if any(t in ident for t in ("fence", "railing", "guardrail", "bollard", "palisade", "barricade")):
+        return "perimeter"
+    roof_parts = ("gutter", "vent_pipe", "chimney", "skylight", "_roof_", "t_roof_")
+    if "ROOF" in flags or ("no_roof" not in ident and any(t in ident for t in roof_parts)):
+        return "roof"
+    security = ("card_", "alarm", "safe_", "reader", "turret", "t_console")
+    if flags & {"CONSOLE", "ALARMED"} or any(t in ident for t in security):
+        return "security"
+    if any(t in ident for t in ("power", "electric", "conduit", "light", "generator", "pump", "grate", "vent",
+                                 "solar", "antenna", "booster", "water_dispenser", "heater", "furnace", "air_conditioner",
+                                 "switchgear", "circ_brkr", "transformer", "bulk_tank", "hydrant", "sewage", "toilet",
+                                 "sink", "drain", "shower", "sprinkler", "plumbing")):
+        return "services"
+    if "WALL" in flags or ident.startswith("t_wall"):
+        return "walls"
+    if tile["layer"] == "furniture":
+        return "interior"
+    if "FLAT" in flags and ("roof" in tile or "COLLAPSES" in flags or "floor" in ident):
+        return "floor"
+    return "outside"
+
+
 class ConflictError(ValueError):
     pass
 
 
 MAP_IDS = {"overmap": "om_terrain", "nested": "nested_mapgen_id", "update": "update_mapgen_id"}
-INDEX_TYPES = {"palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings",
+INDEX_TYPES = {"gate", "palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings",
                "overmap_location"}
 PLACEMENT_TYPES = {
     "place_npcs": ("npc",), "place_monster": ("MONSTER",),
@@ -196,6 +232,7 @@ class Repository:
             self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
+            self.structural_families = {key: structural_family(tile) for key, tile in self.tile_catalog.items()}
             self.map_locations = self._map_locations()
             self.palette_revision = digest(json.dumps(definitions["palette"], ensure_ascii=False).encode("utf-8"))
 

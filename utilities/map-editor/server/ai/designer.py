@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationError
 
-from .. import arrangements, design_evidence, development, furniture_examples, planner, siting
+from .. import arrangements, design_evidence, development, furniture_examples, parking, planner, siting, structures
 from ..cli import FloorImage
 from ..construction import Construction, Plan
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile
@@ -386,7 +386,7 @@ class ActivityQuery(Model):
 
 
 class ClassifiedQuery(Model):
-    kind: Literal["furniture", "item_group", "item", "monstergroup", "terrain"]
+    kind: Literal["furniture", "item_group", "item", "monstergroup", "terrain", "vehicle"]
     activity: Name | None = None
     role: Name | None = None
     query: str = Field(default="", max_length=80)
@@ -398,7 +398,7 @@ class ClassifiedQuery(Model):
 
 
 class ExactAsset(Model):
-    kind: Literal["furniture", "item_group", "item", "monstergroup", "terrain"]
+    kind: Literal["furniture", "item_group", "item", "monstergroup", "terrain", "vehicle"]
     id: Name
 
 
@@ -455,6 +455,12 @@ def find_classified(repo, query, contract):
         raise SpatialError("query", "Resolve a function and difficulty before searching classified groups.")
     matches = []
     terms = query.query.split()
+    if kind == "vehicle":
+        matches = [{"id": ident, **parking.dimensions(parts)}
+                   for ident, parts in sorted(repo.vehicle_footprints.items())
+                   if parts and (not query.after or ident > query.after)
+                   and all(term.lower() in ident.lower() for term in terms)]
+        return {"matches": matches[:12], "next_after": matches[11]["id"] if len(matches) > 12 else None}
     for ident in sorted(index.public[kind]):
         if (query.after and ident <= query.after
                 or ident in {"t_null", "f_null"}
@@ -503,6 +509,8 @@ def find_classified(repo, query, contract):
 
 
 def inspect_classified(repo, query):
+    if query.kind == "vehicle":
+        return inspect_asset(repo, InspectAsset(kind=query.kind, id=query.id))
     index = repo.design
     if query.id not in index.public[query.kind]:
         raise SpatialError("query", "Unknown native asset for that kind.")
@@ -516,6 +524,10 @@ def inspect_classified(repo, query):
         ]
     else:
         detail.update(inspect_asset(repo, InspectAsset(kind=query.kind, id=query.id)))
+        if query.kind in {"terrain", "furniture"}:
+            detail.update(structures.mechanics(repo.tile_catalog[query.id]))
+            if gate := structures.gates(repo).get(query.id):
+                detail["gate"] = gate
     return detail
 
 
@@ -637,6 +649,12 @@ def construction_tools(repo, stage, context, selected):
         if "_render_reference" in context:
             tools["view_reference"] = (ReferenceFloor, "See a selected or discovered fixed site.", render_reference)
         return tools
+    if stage in {development.ARCHITECTURE, development.PROGRAM, development.SCENE}:
+        discovery["browse_structures"] = (
+            structures.Search, "Browse an architectural family by use, optionally filter by text or flag. "
+            "Includes mechanisms, native transitions and frequency in related previews. Ten results per page.",
+            lambda q: structures.search(repo, q, context.get("_building_samples", {})),
+        )
     if selected or stage == development.ARCHITECTURE:
         eligible = {"find_locations", "inspect_location", "describe_reference"}
     else:
@@ -656,6 +674,8 @@ def construction_tools(repo, stage, context, selected):
         discovery["view_reference"] = (ReferenceFloor, "View a selected authored floor using game tiles. "
                                        "Static preview only, random placements may differ.", render_reference)
         eligible.add("view_reference")
+    if "browse_structures" in discovery:
+        eligible.add("browse_structures")
     if context.get("current_plan"):
         eligible.add("review_construction")
     tools = {name: definition for name, definition in discovery.items() if name in eligible}
@@ -701,8 +721,9 @@ CONSTRUCTION_GUIDANCE = (
     "Design a believable, compact Cataclysm: Fault Lines site. Understand the real operation, then compress "
     "its scale and combine functions to make a memorable playable place. Preserve telling relationships, "
     "rhythm and signs of human use. Avoid literal real-world dimensions, empty allocation and arbitrary clutter. "
-    "Only what the player can see or discover counts. Labels are invisible. Vehicles, custom text and scripts "
-    "cannot be built here. Choose supported alternatives early. Requirements are a floor for completeness. "
+    "Only what the player can see or discover counts. Labels are invisible. Only parking rows can spawn vehicles. "
+    "Custom text and scripts cannot be built here. Choose supported alternatives early. "
+    "Requirements are a floor for completeness. "
     'Growing furniture flagged PLANT requires native {"kind":"plant","seed":"verified seed item ID"} on its part. '
     "Learn proportions from related maps. Drawings use one character per square. Dot means no fixed furniture. "
     "The brief and resolved game contract govern the design. "
@@ -728,7 +749,10 @@ CONSTRUCTION_STAGES = {
                            "on the owning OMT edge, required vs preferred vs merely compatible. Specify access "
                            "only where an approach must reach that edge. In siting, shared requests both modes "
                            "on one face, together or separate. Use connection=local_road for intended "
-                           "road frontage. Placement chooses orientation. A walk or drive alone creates no road. "
+                           "road frontage. Author primary_frontage north unless the brief fixes another face. "
+                           "Placement rotates that face to the street. Reserve orientation_exception for a fixed "
+                           "special. Compare street_variants by profile preference, first wall and access. "
+                           "A walk or drive alone creates no road. "
                            "Reserve required for essential dependencies. Test with ordinary lots on both sides "
                            "and behind: no invented back alley, second road or guaranteed clearing for convenience. "
                            "Support deliveries from actual frontage. Geographic requirements such as shore adjacency "
@@ -759,7 +783,21 @@ CONSTRUCTION_STAGES = {
                         "or relationships are missing for the use you inferred? Where would a smaller footprint "
                         "work equally well? Judge by the visible arrangement. Never assume hidden items. "
                         "Mention surroundings only for a visible conflict. Neighbors are off map by design.",
-    development.PROGRAM: "Design physical stations before deciding on rooms. Imagine a busy day: incoming "
+    development.PROGRAM: "Reconstruct an ordinary day from opening up to closing or sleeping, plus occasional "
+                         "maintenance, before deciding on rooms. Follow people and possessions, work arriving and "
+                         "leaving, clean and dirty materials, supplies, waste and weather. What has to happen "
+                         "between the obvious activities? Consider the building as equipment too: how it gets "
+                         "heat, water, light, air, access for repairs and protection from the elements. "
+                         "Use authored_details to discover other needs particular to this site. Counts are previews "
+                         "per query, not quotas. small_enclosures gives cell count and contents, touching gives "
+                         "adjacent pairs, stock_on maps fixtures to [stock group or descriptive roles, count]. Confirm eligibility in "
+                         "the chosen space later. Analogues, roof and basement samples can differ from this brief. "
+                         "Record chosen supporting uses and building features in provisions before drawing. Choose "
+                         "a dedicated space, a built-in recess, shared equipment or stocked storage as appropriate. "
+                         "Record intended evidence IDs, [] for a relationship with no specific asset. Use a null "
+                         "space for site-wide work. Include the actual stations in the drawings. Assign optional "
+                         "activities for the capabilities and stock you want, including in shared rooms. "
+                         "Consider incoming "
                          "materials, unfinished tasks, equipment in use, people waiting or working side by side, "
                          "mess, support and cleanup. Include everyday uses even if absent from the contract. "
                          "Where would everyone gather? Where does the main job change hands? What happens "
@@ -813,6 +851,32 @@ CONSTRUCTION_STAGES = {
                              "choices. Make the approach legible, vary enclosure, use sightlines and secondary paths "
                              "where meaningful. Size to equipment and movement. Give leftover land character. "
                              "Keep the scale and spacing of the working groups. Develop the land around them. "
+                             "Use structural_examples for material families and framed_runs: [left/top, run ID, "
+                             "length, right/bottom, preview count, example]. Check function with browse_structures. "
+                             "For a facade, fence or partition use assemblies on its floor: "
+                             "{from:[2,5],along:'east',wall:'t_wall',sections:[{terrain:'t_wall',length:2},"
+                             "{terrain:'t_door_metal_locked',length:6,opening:'bay',gate:{control:'t_gates_mech_control',"
+                             "jamb:'low',sides:['north','south']}},{terrain:'t_wall'}]}. Each section advances by length "
+                             "(default 1). Give doors opening IDs. Windows are boundary sections. Runs expand to ordinary "
+                             "boundaries and openings. For a gate on any opening use a gate_definitions control, its "
+                             "door or floor for closed or open, matching end walls and free cells beside the chosen "
+                             "jamb. Use controls on arrival side for direct vehicle access. Keep service bays closable "
+                             "unless intentionally open or damaged. Neither floor nor a bank of hinged doors is a "
+                             "working shutter. For bare gaps 3+ wide set passage to interior, uncovered, open_bay or "
+                             "damaged. Locked entrances need a credible entry method. "
+                             "Realize program.provisions now wherever walls, ground, utility fixtures or exterior "
+                             "work are needed. Keep selected service activities on their host spaces for stocking. "
+                             "Small built-ins can share a room mask with an accessible open recess. A separate "
+                             "closet needs a clear approach inside its door. For an explicit roof use top-level "
+                             "gutters, e.g. [{from:[4,16],to:[16,16],drop:[6,16],outward:'south',z:1}]. "
+                             "This replaces a straight exposed roof edge and runs a downspout one cell outward "
+                             "against a solid wall to ground. On a ground-only map use a t_gutter_downspout fixture "
+                             "where appropriate. Keep utilities clear of openings and walks. "
+                             "Face the public entrance toward primary_frontage. Connect the property edge to the "
+                             "door through the setback with continuous appropriate ground. A recessed or side door "
+                             "needs an evident approach from that frontage. Join walls orthogonally and frame both "
+                             "ends of door runs. Use material_evidence for floors under equipment, including hidden "
+                             "cells. Counts show use in related maps, not requirements. "
                              "On first layout use finishes keyed by space name to build floors and trace walls "
                              "around irregular shapes automatically. floor fills the interior, wall adds one cell "
                              "outside it including corners. Leave one wall cell between rooms and build openings on it. "
@@ -859,7 +923,14 @@ CONSTRUCTION_STAGES = {
                              "Keep program names where spaces correspond. If you reorganize spaces or change capacity, "
                              "submit an updated program with intent keyed to the actual space names. The plan's space "
                              "activities are authoritative. Preserve siting unless explicitly revising the site. "
-                             "Omitting arrangements or population preserves them. Stock "
+                             "For marked parking use top-level parking rows. Example: "
+                             '{at:[0,5],entry:"north",access:"drive",bays:2,vehicles:[{bay:0,prototype:"car",chance:35}]}. '
+                             "This paints stripes at x=0,5,10 around two clear 4x6 stalls at y=5..10, plus a shared "
+                             "aisle at y=0..4. Give drive a vehicular/shared span e.g. [3,7] and approach [5,2]. "
+                             "Rotate by entry side. Use find_classified_assets kind vehicle for width/depth. "
+                             "Keep aisle and drive at least as wide as the vehicle, minimum three. "
+                             "For informal parking a plain unmarked apron may suffice. "
+                             "Omitting gutters, parking, arrangements or population preserves them. Stock "
                              "and encounters may refer to specific furnishings, spaces or terrain. Submit coordinated "
                              "replacements for affected dependencies and include unaffected declarations in any "
                              "replacement. "
@@ -914,7 +985,9 @@ CONSTRUCTION_STAGES = {
                           "Request a targeted upstream correction only when you can name a realizable layout or fixture "
                           "change that solves the required issue. Complete achievable improvements and leave limits to "
                           "review.",
-    development.SCENE: "Play through the design before committing to native generation. Can the player spot the "
+    development.SCENE: "Inspect structural_review where present. Are clear spans intentional? Do readers affect "
+                       "the intended locks without disabling gates? Verify loose handles. "
+                       "Play through the design before committing to native generation. Can the player spot the "
                        "way in, choose between exposure and safety, find what drew them here and retreat? Check "
                        "the selected direction against the current map. If a structural change is essential use "
                        "revisit_stage. You can move existing groups with shifts keyed by exact arrangement name "
@@ -946,7 +1019,10 @@ CONSTRUCTION_STAGES = {
                        "rect, repeat including original and stride [dx,dy]. Rows from NW: dot free, # reserved, "
                        "@ approach, F furniture. Items use absolute at [x,y,z] on clear ground or item surfaces. "
                        "Keep paths open. A rejected proposal is unapplied; resubmit the corrected set of additions.",
-    development.REVIEW: "Independently test the built lot against its setting. Check edge openings, depth to "
+    development.REVIEW: "Independently test the built lot against its setting. Check opening states and control sides. "
+                        "In structural_review inspect possible wall breaks, loose handles and reader targets. "
+                        "Distinguish intentional open work from missing closures. Verify how secured areas can "
+                        "be entered. A locked run alone does not prove a working gate. Check edge openings, depth to "
                         "first boundary (includes fences), usable approaches, side/rear assumptions, outlook "
                         "and whether outside features were painted inside. Correct physical mismatches at their "
                         "owning stage. Test service, arrival and escape if optional neighbors are inaccessible. "
@@ -969,6 +1045,8 @@ CONSTRUCTION_STAGES = {
                         "its size. A narrow passage may be enough. Preserve actual work bays, outdoor space and "
                         "meaningful repetition. If the alternative materially improves a core use, target the "
                         "specific group and space in a correction. "
+                        "Compare actual floors (here) to material_evidence. Inspect the edge-to-door surface, "
+                        "main entrance orientation and usable parking against the intended setting. "
                         "Decide which tradeoffs you accept. Release a successful visit with empty findings or "
                         "limitations. Request coordinated changes only for a failed requirement (blocking) or a "
                         "material defect that compromises the playable composition (significant). Give each "
@@ -1283,10 +1361,31 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         )
     if stage in {"first_impression", development.REVIEW}:
         instructions = CONSTRUCTION_STAGES[stage]
+    if context.get("unseen_companions"):
+        instructions += (
+            " unseen_companions lists absent assets beside actual fixtures in related maps: "
+            "[existing fixture, query, previews touching, previews with fixture]. Ask what use the pair "
+            "served and whether this site meets it another way. No frequency or example mandates a change."
+        )
+    if context.get("planned_activities_absent"):
+        instructions += (
+            " planned_activities_absent were selected earlier but are no longer declared in any space. "
+            "Check if this was intentional. Restore needed activities through architecture before stocking."
+        )
+    if context.get("provisions"):
+        instructions += (
+            " Check provisions against the actual place. present means an ID occurs in that space or stock "
+            "declaration, unseen means no match yet. Neither establishes that a use works. Carry the chosen "
+            "functions through your stage, including appropriate contents. Accept equivalent solutions. "
+            "During review look for whole missing uses the plan overlooked, especially what occupants do "
+            "between tasks and how the building is serviced. Correct meaningful omissions at their owning stage."
+        )
     if context.get("frontage_observed"):
         instructions += (
             " Frontage strips show fixed construction from each assumed neighbor inward. Each row spans offsets "
             "0-23 west to east or north to south. Boundary depths count the first wall or fence per ray. "
+            "Check approaches for surface gaps. Continuous surface means connected ROAD-flag terrain "
+            "(including floors and sidewalks) within the approach space. Unpaved paths may be deliberate. "
             "Use display_names for material identity. Internal asset IDs can be misleading."
         )
     if context.get("station_library"):

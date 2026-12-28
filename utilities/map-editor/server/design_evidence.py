@@ -3,8 +3,8 @@
 from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 
-from .construction import placement_cells
-from . import furniture_examples
+from .construction import placement_cells, wall_member
+from . import furniture_examples, structures
 from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
@@ -16,8 +16,10 @@ from location_design import physical_requirements
 
 # Common building materials give the designer a starting palette. Search can expand it.
 BUILDING_MATERIALS = (
-    "t_grass", "t_dirt", "t_gravel", "t_pavement", "t_sidewalk", "t_concrete", "t_floor", "t_thconc_floor",
-    "t_dirtfloor", "t_open_air", "t_wall", "t_concrete_wall", "t_chainfence", "t_window", "t_door_c",
+    "t_grass", "t_dirt", "t_pavement_y", "t_pavement", "t_sidewalk", "t_concrete", "t_floor", "t_thconc_floor",
+    "t_floor_waxed", "t_linoleum_white", "t_linoleum_gray", "t_carpet_red", "t_carpet_concrete",
+    "t_strconc_floor", "t_metal_floor", "t_dirtfloor", "t_open_air", "t_wall", "t_concrete_wall", "t_chainfence", "t_window", "t_door_c",
+    "t_gutter_downspout", "t_gutter", "t_gutter_drop", "t_flat_roof", "t_tar_flat_roof", "t_shingle_flat_roof",
     "t_door_metal_c", "t_door_glass_c", "t_chaingate_c", "t_stairs_up", "t_stairs_down",
 )
 
@@ -37,10 +39,12 @@ def access(site):
     return {
         "openings": [
             {"id": spec.id, "z": site.openings[spec.id][0][2], "from": spec.start, "to": spec.end,
-             "connects": spec.connects, "terrain": spec.terrain}
+             "connects": spec.connects, "terrain": spec.terrain, **structures.operation(site, spec)}
             for spec in site.opening_specs
         ],
         "property_access": property_access,
+        **({"gutters": [g.model_dump(by_alias=True) for g in site.plan.gutters]} if site.plan.gutters else {}),
+        **({"parking": [r.model_dump(exclude_defaults=True) for r in site.plan.parking]} if site.plan.parking else {}),
         "routes": [route.model_dump(exclude_defaults=True) for route in site.plan.routes],
     }
 
@@ -53,6 +57,34 @@ def tile_grid(cells):
     legend = {asset: symbol for symbol, (asset, _) in zip(symbols, tiles.most_common(36))}
     rows = ["".join(legend.get(c["furniture"] or c["terrain"], "?") for c in row) for row in cells]
     return {"legend": {v: k for k, v in legend.items()}, "rows": rows}
+
+
+def approach_surfaces(site, access):
+    """Report a break in constructed ground even where crossing a lawn is walkable."""
+    starts = site.access_starts(access)
+    cells = site.sketch.cells
+    catalog = site.sketch.repo.tile_catalog
+    clear = site.approach_cells[access.space]
+    reached = set()
+    queue = deque(starts)
+    while queue:
+        point = queue.popleft()
+        if point in reached or point not in clear or "ROAD" not in catalog[cells[point].terrain].get("flags", ()):
+            continue
+        reached.add(point)
+        queue.extend(nearby(point))
+    exits = {}
+    for opening, sides in site.faces.items():
+        if access.space not in sides:
+            continue
+        thresholds = site.openings[opening]
+        x, y, _ = thresholds[0]
+        u, v, _ = sides[access.space][0]
+        face = next(k for k, delta in DIRECTIONS.items() if tuple(delta) == (u - x, v - y))
+        connected = reached.intersection(sides[access.space]) or set(starts).intersection(thresholds)
+        exits[opening] = {"faces_space_toward": face, "continuous_surface": bool(connected)}
+    return {"edge_terrain": dict(Counter(cells[p].terrain for p in starts)),
+            "surfaced_to_approach": site.approaches[access.space] in reached, "openings": exits}
 
 
 def frontage(site):
@@ -71,6 +103,7 @@ def frontage(site):
             y += OMT_SIZE - 1
         strip = [[] for _ in range(4)]
         distances = Counter()
+        walls = Counter()
         for offset in range(OMT_SIZE):
             u, v = (x, y + offset) if dx else (x + offset, y)
             for depth, line in enumerate(strip):
@@ -80,8 +113,14 @@ def frontage(site):
                 if (u - depth * dx, v - depth * dy, 0) in site.boundaries:
                     distances[depth] += 1
                     break
+            for depth in range(OMT_SIZE):
+                tile = site.sketch.cells[u - depth * dx, v - depth * dy, 0]
+                if wall_member(site.sketch.repo.tile_catalog[tile.terrain]):
+                    walls[depth] += 1
+                    break
         ports = site.access_openings.get((*omt, 0), [])
         rows.append({"omt": omt, "side": edge, "outside_assumed": outside,
+                     "first_wall_depth_counts": dict(walls),
                      **tile_grid(strip), "first_boundary_depth_counts": dict(distances),
                      "access": [p for p in ports if p["side"] == edge]})
     water = Counter(tile.terrain for (_, _, z), tile in site.sketch.cells.items()
@@ -89,7 +128,56 @@ def frontage(site):
     catalog = site.sketch.repo.tile_catalog
     names = {asset: catalog[asset]["name"] for row in rows for asset in row["legend"].values()
              if asset in catalog}
-    return {"faces": rows, "display_names": names, "swimmable_cells_on_property": dict(water)}
+    return {"faces": rows, "display_names": names,
+            "approaches": {a.id: approach_surfaces(site, a) for a in site.plan.access},
+            "swimmable_cells_on_property": dict(water)}
+
+
+def street_variants(repo, ident):
+    """Compare distinct catalog entries within a family, in their authored orientation."""
+    definitions = getattr(repo, "definitions", {})
+    catalog = definitions.get("region_settings", {}).get("default", {}).get("city", {}).get("catalog", {})
+    if ident not in catalog:
+        return {}
+    family = catalog[ident]["family"]
+    variants = {}
+    for name in (ident, *(key for key, spec in catalog.items() if key != ident and spec["family"] == family)):
+        keys = repo.maps_by_id.get(name)
+        if not keys:
+            continue
+        try:
+            rows = repo.document(keys[0])["cells"]
+        except (ValueError, FileNotFoundError):
+            continue
+        depth = next((y for y, row in enumerate(rows) if any(
+            wall_member(repo.tile_catalog.get(c["terrain"], {})) for c in row)), None)
+        variants[name] = {**catalog[name], "first_wall_y": depth,
+                          "access": definitions["overmap_terrain"].get(name, {}).get("access_openings", [])}
+        if len(variants) == 4:
+            break
+    return variants
+
+
+def material_evidence(repo, function, assets, site):
+    queries = furniture_examples.related_maps(function)
+    floors = furniture_examples.samples(repo, queries).floors
+    actual = defaultdict(Counter)
+    if site:
+        for tile in site.sketch.cells.values():
+            if tile.furniture:
+                actual[tile.furniture][tile.terrain] += 1
+    examples = {}
+    # Use analogues only when the closer reference lacks the fixture.
+    for query in queries:
+        counts = floors[query]
+        candidates = (set(assets) | actual.keys()) & counts.keys() - examples.keys()
+        for asset in sorted(candidates, key=lambda a: (-sum(counts[a].values()), a)):
+            examples[asset] = {"source_query": query, "common": counts[asset].most_common(3)}
+            if asset in actual:
+                examples[asset]["here"] = dict(actual[asset])
+            if len(examples) == 16:
+                return examples
+    return examples
 
 
 def study_sites(repo, queries):
@@ -97,7 +185,7 @@ def study_sites(repo, queries):
     examples = []
     used = set()
     for query in queries:
-        for entry in repo.maps(query, 40):
+        for entry in sorted(repo.maps(query, 40), key=lambda e: e["id"] != query):
             if entry["kind"] != "overmap" or entry["key"] in used:
                 continue
             if entry["id"].endswith(("_roof", "_basement")) and not query.endswith(("roof", "basement")):
@@ -113,6 +201,9 @@ def study_sites(repo, queries):
             if len(grid["legend"]) < 4:
                 continue
             examples.append({"query": query, "id": entry["id"], "source": entry["key"], **grid,
+                             "street_variants": street_variants(repo, entry["id"]),
+                             "terrain_cells": Counter(c["terrain"] for row in doc["cells"] for c in row
+                                                      if c["terrain"]).most_common(8),
                              "placements": Counter(p["kind"] for p in doc["placements"]).most_common(6)})
             used.add(entry["key"])
             break
@@ -233,9 +324,16 @@ def approach_paths(site, starts, *, through_locks=False, avoid=()):
         stairs[lower].append(upper)
         stairs[upper].append(lower)
     blocked = set(avoid)
+    directional = {}
     if not through_locks:
-        blocked.update(p for p in site.thresholds
-                       if "LOCKED" in site.sketch.repo.tile_catalog[site.sketch.cells[p].terrain].get("flags", ()))
+        for opening in site.opening_specs:
+            state = structures.operation(site, opening)["state"]
+            span = site.openings[opening.id]
+            if state == "controlled_closed":
+                allowed = {tuple(DIRECTIONS[side]) for side in opening.gate.sides}
+                directional.update(dict.fromkeys(span, (span, allowed)))
+            elif state in {"locked", "inside_only", "no_verified_control"}:
+                blocked.update(span)
     distance = {p: 0 for p in starts if p not in blocked}
     previous = {}
     queue = deque(distance)
@@ -244,6 +342,10 @@ def approach_paths(site, starts, *, through_locks=False, avoid=()):
         for q in (*nearby(p), *stairs.get(p, ())):
             if q in distance or q in blocked or not (q in site.thresholds or site.walkable(q)):
                 continue
+            if q in directional:
+                span, allowed = directional[q]
+                if p not in span and (p[0] - q[0], p[1] - q[1]) not in allowed:
+                    continue
             distance[q] = distance[p] + 1
             previous[q] = p
             queue.append(q)
@@ -550,7 +652,7 @@ class Choices:
                     result.setdefault(activity, {})[role] = list(dict.fromkeys(matching_activity + matches))[:5]
         return result
 
-    def stock(self, site):
+    def stock(self, site, observed=None):
         """Join realized, stockable cells to the same eligibility checks used during construction."""
         targets = defaultdict(set)
         occupied = set().union(*(placement_cells(op) for spec, op in site.population_operations
@@ -578,6 +680,8 @@ class Choices:
             groups = [ident for ident in self.stock_groups(activities) if self.index.compatible(
                 asset, ident, activities, kind=kind, function=self.function["id"],
             )]
+            if observed and kind == "furniture":
+                groups.sort(key=lambda group: -observed.get((asset, group), 0))
             choices = {}
             for role in self.stock_roles(activities, performing=spec.activities, optional=True):
                 if matches := [ident for ident in groups if role in self.groups[ident]["roles"]]:

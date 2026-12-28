@@ -205,13 +205,42 @@ look up neighborhood profiles, forms, catalog variants and fixed specials. It re
 owned ground OMTs, their placement eligibility, intended setback and orientation, and
 required, preferred or compatible neighbors. Unspecified edges make no assumptions.
 
+Author the main street approach on the north edge. Placement rotates the property
+and its access openings together. A requested frontage takes precedence. For a fixed
+placement that needs another orientation, give `primary_frontage` and explain the
+`orientation_exception`. An isolated site can omit street access. Compare variants of
+the same catalog family by preference, access spans and first wall depth. The depth
+measures the first structural row in one authored preview. A profile preference
+does not move a building or impose a uniform setback.
+
 Construction checks the footprint, profile exclusions and planned pedestrian, vehicle
 or shared approaches on the specified tile faces. Review sees a north-up diagram of
 intended neighbors, strips of the actual property edge, distances to the first boundary
-and on-site swimmable terrain. These neighbors are assumptions. A declared entrance does
+and on-site swimmable terrain. The approach report distinguishes walkability from
+continuous surfacing. It follows clear tiles with the game's `ROAD` flag, including
+sidewalks and many floors, within the named approach space. An unpaved entrance can
+be intentional. These neighbors are assumptions. A declared entrance does
 not create a road, and the temporary evaluation special does not guarantee the requested
 surroundings. Verify those relationships during
 [overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
+
+The functional program records how the occupants used and maintained the site.
+Its `provisions` describe a need, the chosen representation, an optional host space
+and the expected asset IDs. A need can share a room or occupy a built-in recess.
+Assign a location activity when the design needs its capabilities and stock.
+An optional activity only imposes its physical and stocking requirements once
+assigned. The `supports` field is for supplying an activity performed elsewhere.
+
+The designer samples related maps and its own selected references. It counts
+recurring features, adjacent pairs, stock declarations and small enclosed areas
+once per preview. Roof and basement examples are separated from other floors.
+A small enclosure is a furnished region of up to six cells bounded by structural
+terrain or doors. The contents help distinguish a cupboard from a washroom.
+These are static examples. Palette choices, nested content and item rolls can
+vary in play. Later stages compare the chosen provisions with installed tiles
+and planned stock in the relevant space. Review can also bring up features
+that occur beside installed fixtures in related examples. The designer judges
+whether the underlying use belongs here.
 
 The designer draws named groups of equipment at playable scale before fitting rooms,
 openings and circulation around them. A group can be mirrored, rotated, repeated
@@ -433,6 +462,61 @@ boundaries → openings → fixtures**. Areas and boundaries can overlay earlier
 their own layer, for example to add glazing over a wall. Fixtures can replace a boundary's
 material with another barrier, but they cannot overwrite an opening or another fixture.
 
+Wall runs join through cardinal neighbors. Construction checks the finished terrain
+across OMT seams, including `WALL` and `CONNECT_TO_WALL` tiles such as windows and doors.
+Separate diagonal contacts or complete the corner. Frame both ends of a door run.
+Explicit passages can interrupt a wall. For floor choices, the designer receives
+counts of terrain cells beneath the planned furniture in related authored maps.
+These count cells in static previews, including large fixtures. An analogous map
+type is labeled separately when the closer match lacks that fixture.
+
+The designer can use `browse_structures` to search by family and optional text or flag.
+It shows native transitions, roof, cover, damage and dismantling data where defined.
+Counts and adjacent terrain come from related static previews and the designer's
+selected references. A framed run records the two end materials and the repeated
+terrain between them. Check the mechanism separately. Repeated hinged doors operate
+independently.
+
+An optional floor-level `assemblies` list is shorthand for consecutive boundaries and
+openings. This example puts a six-tile shutter and paired glass doors on the same run.
+
+```json
+{
+  "from": [2, 6],
+  "along": "east",
+  "wall": "t_wall",
+  "sections": [
+    { "terrain": "t_wall", "length": 2 },
+    {
+      "terrain": "t_door_metal_locked",
+      "length": 6,
+      "opening": "bay",
+      "gate": { "control": "t_gates_mech_control", "jamb": "low", "sides": ["north", "south"] }
+    },
+    { "terrain": "t_wall", "length": 3 },
+    { "terrain": "t_wall_glass", "length": 2 },
+    { "terrain": "t_door_glass_c", "length": 2, "opening": "shop" },
+    { "terrain": "t_wall_glass", "length": 3 },
+    { "terrain": "t_wall", "length": 2 }
+  ]
+}
+```
+
+Run east or south. Each section advances by its length (default one). An opening ID
+cuts through the specified backing wall. The saved Plan contains expanded boundaries
+and openings, so revisions use ordinary geometry. A standalone opening accepts the
+same `gate` field. Match its starting terrain to the control's native `door` or `floor`.
+Frame both ends with allowed posts. The low jamb is west or north, the high jamb
+east or south. Each named face needs a free cell beside that post for a handle.
+Construction checks the entire native straight run from every handle, including
+other walls that could cause a handle to operate unintended tiles.
+
+For a new or changed bare opening three or more cells wide, the agent declares
+`passage` as `interior`, `uncovered`, `open_bay` or `damaged`. Existing plans can still
+load. Review also surfaces possible undeclared clear spans, unverified handles and
+the metal doors within reach of ordinary card readers. A reader can affect a connected
+run past the initial three-cell radius. Check the resulting behavior in play.
+
 Space masks neither apply terrain nor enclose the space. Masks cannot overlap, but can include
 obstacles such as columns or internal partitions. Each opening must replace a boundary across
 its full span and have a clear approach on each in-bounds side, connected to the named space's
@@ -446,6 +530,10 @@ Access spans are inclusive along the specified map `edge` (default `north`): use
 or south and y for east or west. When `opening` is supplied, pedestrian access must connect
 the edge to that opening within the named approach space. Vehicular access requires a clear,
 aligned strip of the declared width, including the passage and its first tile beyond.
+Construction checks a gate in its open state. A closed controlled gate needs an
+arrival-side handle for direct vehicle access. A manually operated fence gate needs
+a reversible transition to traversable terrain. For a secured yard with an interior
+winch, end the approach on the apron and plan a separate way inside.
 
 Omit `opening` (or set it to `null`) when access leads directly into an open space:
 
@@ -463,6 +551,43 @@ For pedestrian access, every tile in the edge span must reach the approach point
 named space. For `vehicular` or `shared` access, the approach point must align with the span
 and the full-width strip must be clear within the space from the map edge through the row
 or column containing the approach point. No boundary or opening is needed.
+
+For a roof on an explicit upper floor, a top-level `gutters` entry such as
+`{"from":[4,16],"to":[16,16],"drop":[6,16],"outward":"south","z":1}` replaces
+an exposed straight run of roof terrain with gutters and a drop. Construction
+runs the downspout one cell outward at x=6, y=17 against the wall on each level
+below, through ground level. Keep that column clear of doors, windows and
+other fixtures. It does not create a roof. A ground-only plan can use an
+individual `t_gutter_downspout` fixture beside an exterior wall.
+
+For marked stalls, specify `parking` at the top level of the plan, including for
+multilevel sites. This example uses a north-side `drive` access in vehicular or
+shared mode with span `[3, 7]` and an approach at `[5, 2]`.
+
+```json
+{
+  "parking": [
+    {
+      "at": [0, 5],
+      "entry": "north",
+      "access": "drive",
+      "bays": 2,
+      "vehicles": [{ "bay": 0, "prototype": "car", "chance": 35 }]
+    }
+  ]
+}
+```
+
+`at` is the northwest corner of the striped rectangle on z=0. Default `width` and
+`depth` are four clear cells by six per stall. Adjacent stalls share a stripe.
+The example paints stripes at x=0, 5 and 10 from y=5 through 10 and a five-cell
+`aisle` on the `entry` side at y=0 through 4. Number bays from zero west to east
+or north to south. Vehicles face into the bay unless `backed_in` is true. Each
+vehicle must fit on one OMT. Search vehicles by ID to check prototype dimensions.
+Rows can share an aisle. Keep the full approach at least three cells wide and
+wide enough for each requested vehicle. Construction checks clearance along a
+connected drive and verifies generated vehicle footprints. It does not simulate
+turning. For informal unmarked parking, use ordinary terrain and access.
 
 Spans on the same edge may not overlap; use `shared` for both modes.
 For distinct public, staff, or service approaches, give each opening and frontage
@@ -506,8 +631,8 @@ Use an unused `--id`, even for a reconstruction that will keep existing IDs in p
 `--mapgen-output` writes native terrain, mapgen, and a fixed special outside game data.
 Neither the export nor validation registers or overwrites a location in the checkout.
 Paths passed to `--mapgen-output` and `--generated-map` must not already exist.
-Construction does not expose general native operations such as nested mapgen, vehicles,
-fields, traps, or mission updates. Add those during
+Construction supports parked vehicles through marked rows. It does not expose arbitrary
+vehicle placements, nested mapgen, fields, traps, or mission updates. Add those during
 [native integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 and preserve them when merging later exports.
 
