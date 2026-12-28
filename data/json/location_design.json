@@ -2540,6 +2540,17 @@
   },
   {
     "type": "location_function",
+    "id": "hardware_store",
+    "purpose": "Sell tools, hardware, and building supplies to walk-in customers and tradespeople.",
+    "required_activities": [ "retail", "hardware_retail" ],
+    "optional_activities": [ "storage", "office", "bathroom" ],
+    "population_activities": [ "retail", "hardware_retail" ],
+    "placement_context": "commercial",
+    "settlement_role": "commercial",
+    "default_encounter_group": "GROUP_VANILLA"
+  },
+  {
+    "type": "location_function",
     "id": "grocery",
     "purpose": "Sell packaged food and everyday staples to walk-in customers.",
     "required_activities": [ "retail", "food_retail" ],

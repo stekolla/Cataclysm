@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from server import design_evidence, development, planner, shells
+from server import design_evidence, development, planner, shells, siting
 from server.ai import designer
 from server.ai.designer import construction_prompt, response_schema
 from server.app import create_app
@@ -1874,6 +1874,94 @@ def test_rejected_scene_can_replace_ids_without_rewriting_or_renaming_groups():
         edit.apply(development.Scene, scene.model_dump())
 
 
+def test_wall_corners_preserve_diagonally_adjacent_hall(construction):
+    repo, _ = construction
+    plan = Plan(title="Turn", base="t_paving", spaces=[
+        {"name": "room", "rect": [5, 5, 8, 8], "approach": [6, 6]},
+        {"name": "hall", "rect": [3, 8, 5, 10], "approach": [4, 8]},
+    ])
+    development.finish_layout(plan, {name: development.Finish(floor="t_floor", wall="t_wall")
+                                     for name in ("room", "hall")})
+    cells = Construction(repo, plan).sketch.cells
+    assert cells[4, 8, 0].terrain == cells[5, 7, 0].terrain == "t_floor"
+    assert cells[4, 7, 0].terrain == cells[5, 8, 0].terrain == "t_wall"
+
+
+@pytest.mark.parametrize("reason, calls", [("server_error", 2), ("content_filter", 1)])
+def test_unfinished_decision_is_bounded_and_charged(reason, calls):
+    @asynccontextmanager
+    async def stream():
+        async def events():
+            response = SimpleNamespace(status="failed", error=SimpleNamespace(code=reason),
+                                       usage=SimpleNamespace(input_tokens=100, output_tokens=5))
+            yield SimpleNamespace(type="response.failed", response=response)
+        yield events()
+
+    async def create(**request):
+        return stream()
+
+    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    context = {"construction_workflow": True, "references": []}
+    with pytest.raises(SpatialError, match=reason):
+        asyncio.run(designer.decide(client, None, "first_impression", development.FirstImpression,
+                                    context, None, budget))
+    assert budget.calls == calls and budget.output == 5 * calls and not budget.in_flight
+
+
+def test_site_intent_follows_plan_and_checks_approach(designed_site):
+    repo, geometry = designed_site
+    repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
+    geometry["access"] = [{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    direction = site_direction()
+    direction.siting = siting.SiteIntent(
+        setting="edge", placement="independent", parcels=[{"omt": [0, 0], "location": "lot"}],
+        neighbors=[{"omt": [0, 0], "edge": "north", "outside": "trail", "relationship": "required",
+                    "access": "pedestrian"}], setback_and_orientation="face trail",
+    )
+    draft = Draft(id="test", provider_consent=True, stage=development.ARCHITECTURE, direction=direction,
+                  location_function="test_site", difficulty="test_difficulty", construction_workflow=True)
+    development.apply(repo, draft, development.ArchitecturalSubmission(**geometry))
+    restored = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    plan = restored.construction_plan
+    assert plan.siting == direction.siting
+    restored.stage = development.SCENE
+    _, context = development.context(repo, restored)
+    assert context["surroundings"]["north_up"] == [["trail?"], ["[lot]"]]
+    face, = context["frontage_observed"]["faces"]
+    assert face["first_boundary_depth_counts"] == {5: 7}
+    assert face["legend"][face["rows"][0][3]] == "t_paving"
+    assert context["frontage_observed"]["display_names"]["t_paving"] == "paving"
+    plan.siting.neighbors[0].access = "vehicular"
+    with pytest.raises(SpatialError, match="vehicular access"):
+        Construction(repo, plan)
+    plan.siting.neighbors[0].access = "shared"
+    plan.access[0].span = (5, 6)
+    plan.access.append(plan.access[0].model_copy(update={"id": "drive", "mode": "vehicular", "span": (3, 4)}))
+    Construction(repo, plan)
+    plan.siting.neighbors[0].edge = "east"
+    plan.siting.parcels.append(siting.Parcel(omt=(1, 0), location="lot"))
+    with pytest.raises(SpatialError, match="external face"):
+        Construction(repo, plan)
+
+
+def test_site_exclusions_are_distinct_from_profile_preferences(construction):
+    repo, _ = construction
+    repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
+    repo.definitions["region_settings"]["default"] = {"city": {
+        "catalog": {"shop": {"family": "shops", "form": "wide", "preferences": ["vehicle"]}},
+        "profiles": [{"id": "dense", "mix": [], "excluded_forms": ["wide"]}],
+    }}
+    assert "shop" in siting.discover(repo, ["vehicle"])["vehicle"]["catalog"]
+    intent = siting.SiteIntent(setting="town", placement="settlement", profile="dense", preference="vehicle",
+                               parcels=[{"omt": [0, 0], "location": "lot"}], neighbors=[],
+                               setback_and_orientation="face street")
+    siting.validate(repo, intent)
+    intent.form = "wide"
+    with pytest.raises(SpatialError, match="excludes wide"):
+        siting.validate(repo, intent)
+
+
 def test_direction_is_durable_but_alternatives_are_isolated(designed_site):
     repo, _ = designed_site
     draft = Draft(id="test", provider_consent=True, stage=development.DIRECTION, location_function="test_site",
@@ -1968,7 +2056,7 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     with pytest.raises(SpatialError, match="outside"):
         development.apply(repo, area, development.ComposeArea(drawings=[outside]))
     assert area.construction_plan == resumed.construction_plan
-    pavement = development.Drawing(space="inside", rows=[".....", "DD.pp"], legend={"D": "f_desk", "p": "t_paving"})
+    pavement = development.Drawing(space="inside", rows=[".....", "DD pp"], legend={"D": "f_desk", "p": "t_paving"})
     replacement = development.apply(repo, area, development.ComposeArea(drawings=[pavement]))
     assert [a.anchors for a in replacement.plan.arrangements] == [[(3, 7), (4, 7)]]
     assert replacement.plan.areas[-1].rect == (6, 7, 8, 8)

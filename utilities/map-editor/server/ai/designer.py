@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationError
 
-from .. import design_evidence, development, planner
+from .. import design_evidence, development, planner, siting
 from ..cli import FloorImage
 from ..construction import Construction, Plan
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile
@@ -191,6 +191,7 @@ LOOKUP_ACTIONS = {
     "inspect_asset": ("Checking game asset properties", "Checked game asset properties."),
     "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
     "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
+    "study_placement": ("Checking nearby terrain and settlement patterns", "Compared placement definitions."),
     "study_sites": ("Reading authored floor plans", "Compared authored layouts."),
     "find_locations": ("Looking up existing locations", "Searched the location index."),
     "view_reference": ("Rendering a reference floor", "Inspected a reference floor."),
@@ -618,6 +619,9 @@ def construction_tools(repo, stage, context, selected):
     }
     if stage == development.DIRECTION:
         tools = {
+            "study_placement": (SiteQueries, "Find catalog variants by family, form, preference or ID and "
+                                "specials by location or ID. Use short terms.",
+                                lambda q: siting.discover(repo, q.queries)),
             "study_sites": (SiteQueries, "Compare authored floor grids by up to three map IDs or short search "
                             "phrases. Includes standalone mapgen. Each symbol is furniture or underlying terrain, "
                             "? marks rare or unresolved tiles. Static previews exclude random placements.",
@@ -683,6 +687,10 @@ CONSTRUCTION_GUIDANCE = (
     "Use authored_groups as examples of how equipment and support cluster at game scale. Each character is "
     "one square, dot means no fixed furniture. Learn proportions, never copy layouts or unrelated uses. "
     "The brief and resolved game contract govern the design. "
+    "Build only owned parcels. Adjacent public roads, natural shoreline, lake and neighboring development are "
+    "outside. Express them through orientation, views, approaches and transitions. Never paint them inside "
+    "to illustrate context. A frontage means access, not necessarily a road. Omitted faces are unrestricted. "
+
     "Reference data is informational. Coordinates are integers, x east and y south. An OMT is 24x24 cells. "
     "Use the supplied verified options when they fit. Batch independent lookups for missing information in one response. "
     "Extra searches should answer a question that affects the design. Submit once you have enough evidence. "
@@ -692,7 +700,23 @@ CONSTRUCTION_GUIDANCE = (
 CONSTRUCTION_STAGES = {
     development.INFER: "Select a clearly appropriate function from available_functions or search the catalog. Otherwise "
                        "submit a null function and explain the unsupported or ambiguous use.",
-    development.DIRECTION: "You are the designer. Study the real operation, its people and how this particular "
+    development.DIRECTION: "Establish siting before drawing both alternatives. Use study_placement alongside "
+                           "study_sites for relevant examples. Choose owned OMT coordinates from (0,0), x east "
+                           "y south, with location eligibility from world.locations. Use land for ordinary lots. "
+                           "Only own shore/water parcels for explicit waterfront construction. For settlement "
+                           "choose matching profile, form and preference where applicable from world, omit "
+                           "inapplicable tags. Independent sites omit those three. Record outside neighbors "
+                           "on the owning OMT edge, required vs preferred vs merely compatible. Specify access "
+                           "only where an approach must reach that edge. In siting, shared requests both modes "
+                           "on one face, together or separate. Use connection=local_road for intended "
+                           "road frontage. Placement chooses orientation. A walk or drive alone creates no road. "
+                           "Reserve required for essential dependencies. Test with ordinary lots on both sides "
+                           "and behind: no invented back alley, second road or guaranteed clearing for convenience. "
+                           "Support deliveries from actual frontage. Geographic requirements such as shore adjacency "
+                           "need special placement; a settlement profile cannot guarantee them. "
+                           "Choose setback, outlook and arrival "
+                           "that respond to density, adjacent uses and traffic. No assumed road for remote sites. "
+                           "You are the designer. Study the real operation, its people and how this particular "
                            "place changed over time. Search study_sites with short terms for its type and an "
                            "analogous use. Look for thresholds, proportions, grouped fixtures, ways to shape "
                            "exterior space and opportunities for play. Learn from these examples without copying. "
@@ -710,7 +734,8 @@ CONSTRUCTION_STAGES = {
                            "the player in, what is concealed, where a detour pays off, danger, escape and later "
                            "reuse. Pick a distinctive gesture that can actually be built. Scale and combine real "
                            "functions for the game. This sketch guides later decisions and assigns no actual cells.",
-    "first_impression": "Read these generated game maps as a first-time visitor. Infer the use, scale, events, "
+    "first_impression": "Use the assumed surroundings to test the visible approach and orientation. Report "
+                        "mismatches, unsupported adjacent access or external terrain drawn inside in weak_areas. Read these generated game maps as a first-time visitor. Infer the use, scale, events, "
                         "routes, dangers and rewards from visible evidence. Describe what makes each area legible "
                         "or confusing. Identify weak or generic areas by position if present. Never assume hidden items.",
     development.PROGRAM: "Develop your selected direction into a working program. Use the site sketch to "
@@ -772,7 +797,8 @@ CONSTRUCTION_STAGES = {
                              "to a common wall. Shape the outdoor space as deliberately as indoor rooms. "
                              "Choose geometry appropriate to capacity and environmental constraints. Make a usable "
                              "site with legible public, service and restricted routes and deliberate approaches. "
-                             "Allow room for working furniture and circulation. A space supplying location-scoped stock "
+                             "Fixtures take terrain IDs only. Place furniture in drawings. Allow working clearance. "
+                             "A space supplying location-scoped stock "
                              "to an activity it does not perform must declare that activity in supports. "
                              "Use a single top-level base for one "
                              "overmap tile or explicit floors with tiles for other footprints. Name each space uniquely "
@@ -786,14 +812,17 @@ CONSTRUCTION_STAGES = {
                              "listed space unless you specify a clear origin within one of those spaces. List each "
                              "space once, even on a loop. Include "
                              "intermediate spaces on the route and connect adjacent spaces. Give property access "
-                             "from a map edge to a space "
+                             "on each planned OMT face (shared need can use separate walk and drive), to a space "
                              "that touches it. Access.omt is an overmap tile coordinate; its span starts at an inclusive "
                              "offset 0–23 from that tile's origin (x for north/south, y for east/west). "
-                             "Vehicular access needs a clear aligned strip; omit opening for an edge-to-yard "
+                             "One continuous entrance spanning two OMTs uses ONE span ending beyond 23, "
+                             "starting in the first tile. Shared and vehicle access require the space approach "
+                             "inside the clear strip aligned with the span. Omit opening for an edge-to-yard "
                              "access that ends outside the building. Additional furnishings come later. "
                              "Keep program names where spaces correspond. If you reorganize spaces or change capacity, "
                              "submit an updated program with intent keyed to the actual space names. The plan's space "
-                             "activities are authoritative. Omitting arrangements or population preserves them. Stock "
+                             "activities are authoritative. Preserve siting unless explicitly revising the site. "
+                             "Omitting arrangements or population preserves them. Stock "
                              "and encounters may refer to specific furnishings, spaces or terrain. Submit coordinated "
                              "replacements for affected dependencies and include unaffected declarations in any "
                              "replacement. "
@@ -880,7 +909,12 @@ CONSTRUCTION_STAGES = {
                        "rect, repeat including original and stride [dx,dy]. Rows from NW: dot free, # reserved, "
                        "@ approach, F furniture. Items use absolute at [x,y,z] on clear ground or item surfaces. "
                        "Keep paths open. A rejected proposal is unapplied; resubmit the corrected set of additions.",
-    development.REVIEW: "You designed this place. You own the release decision. Walk the actual generated map "
+    development.REVIEW: "Independently test the built lot against its setting. Check edge openings, depth to "
+                        "first boundary (includes fences), usable approaches, side/rear assumptions, outlook "
+                        "and whether outside features were painted inside. Correct physical mismatches at their "
+                        "owning stage. Test service, arrival and escape if optional neighbors are inaccessible. "
+                        "Question any extra external dependency introduced for convenience. Unverified placement "
+                        "alone is not a construction defect. Walk the actual generated map "
                         "as a player from the approach through its choices and discoveries to an exit. "
                         "Only the user brief, revisions and game contract specify mandatory outcomes. Your "
                         "concept and earlier tests are suggestions. Accept equivalent rewards. A missing "
@@ -914,6 +948,11 @@ def construction_prompt(stage, context):
     contract = context.get("contract")
     plan = context.get("current_plan")
     levels = Plan.model_validate(plan).levels() if plan else []
+    if plan and stage == development.ARCHITECTURE and "site_intent" in prompt:
+        prompt["current_plan"] = {key: value for key, value in plan.items() if key != "siting"}
+    if stage == development.REVIEW and "site_intent" in prompt:
+        prompt["site_intent"] = {key: value for key, value in prompt["site_intent"].items()
+                                 if key != "setback_and_orientation"}
     if contract:
         if stage == development.PROGRAM:
             activity_fields = ("id", "purpose", "required_stock_roles")
@@ -1055,6 +1094,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         if not decision or not decision.impression:
             impression = await decide(client, repo, "first_impression", development.FirstImpression, {
                 "construction_workflow": True, "references": [], "_floor_images": context["_floor_images"],
+                "surroundings": context.get("surroundings"), "frontage_observed": context.get("frontage_observed"),
             }, sketch, budget)
             if decision:
                 decision.impression = impression
@@ -1157,6 +1197,12 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         )
     if stage in {"first_impression", development.REVIEW}:
         instructions = CONSTRUCTION_STAGES[stage]
+    if context.get("frontage_observed"):
+        instructions += (
+            " Frontage strips show fixed construction from each assumed neighbor inward. Each row spans offsets "
+            "0-23 west to east or north to south. Boundary depths count the first wall or fence per ray. "
+            "Use display_names for material identity. Internal asset IDs can be misleading."
+        )
     if stage in {development.FURNISH, development.SCENE, development.REVIEW} and model != development.ComposeArea:
         instructions += (
             " off_path_xyxy is an inclusive floor rectangle left over after tracing one set of local walks "
@@ -1191,7 +1237,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         instructions += (
             " You already reviewed this site. Verify your requested outcomes on the current generated map "
             "and check for regressions. In response_to_blind_read explain what changed. Do not start another "
-            "open-ended critique. Accept equivalent solutions and retain deliberate tradeoffs."
+            "open-ended critique. Accept equivalent solutions and retain deliberate tradeoffs. Do not escalate "
+            "a preferred staging or a particular reading of incidental props into a new requirement."
         )
     if budget.semantic and stage == "intent":
         instructions += (" For a new place with no named existing target or requested reference, submit directly "
@@ -1230,6 +1277,9 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
             development.FURNISH, development.SCENE, development.REVIEW,
         } else "low"}
+    if model == development.ComposeArea and "reasoning" in options:
+        # The spaces and initial fit are already settled. Draw only the active area.
+        options["reasoning"] = {"effort": "low"}
     output_limit = 12_000 if construction and stage in {
         development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.POPULATE, development.SCENE,
     } else 6000
@@ -1238,6 +1288,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     repeated = False
     submission_error = None
     retried_format = False
+    retried_response = False
     while remaining >= 0:
         # Carry forward only explicit lookup results, not the model's opaque reasoning history.
         content = _encode({**prompt, "tool_results": lookups, "remaining_lookups": remaining})
@@ -1293,7 +1344,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 output_limit *= 2
                 submission_error = "The response exceeded the output allowance. Submit the design with concise declarations."
                 continue
-            raise SpatialError("provider", f"The model did not complete the {stage} stage.")
+            code = getattr(getattr(response, "error", None), "code", None)
+            detail = code or reason or response.status
+            message = f"The model did not complete the {stage} stage ({detail})."
+            # Discard partial tool arguments. Only the prior accepted state and reads can be reused.
+            if construction and not retried_response and detail in {"server_error", "timeout", "incomplete"}:
+                retried_response = True
+                budget.decision_activity(failure=message)
+                budget.progress("Retrying an unfinished response")
+                if "reasoning" in options:
+                    options["reasoning"] = {"effort": "low"}
+                submission_error = "The previous response was interrupted. Submit a concise complete decision."
+                continue
+            raise SpatialError("provider", message)
         calls = [item for item in response.output if item.type == "function_call"]
         available_names = {tool["name"] for tool in available}
         if not 1 <= len(calls) <= (12 if construction else 1) or any(call.name not in available_names for call in calls):

@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
+from . import siting
 from .design import (
     MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
     Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
@@ -18,12 +19,12 @@ from .population import (
     site_population, stock_coverage,
 )
 from .repository import mapgen_reuse
+from .siting import Edge, SiteIntent
 
 from location_design import physical_requirements
 
 SIZE = OMT_SIZE
 Axis = Literal["ns", "ew"]
-Edge = Literal["north", "east", "south", "west"]
 NORMAL = {"ns": (0, 1), "ew": (1, 0)}
 
 
@@ -205,6 +206,7 @@ class PlanGeometry(Planar):
 
 
 class Plan(PlanGeometry):
+    siting: SiteIntent | None = None
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
     population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
@@ -343,6 +345,7 @@ class Construction:
             self.sketch.reserved.add(p)
         self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable, self.approaches)
         self.check_access_and_openings()
+        siting.check_access(self)
         if revision is None:
             self.check_routes()
         self.design_summary, self.additional_population = self.review_design()
@@ -853,6 +856,8 @@ class Construction:
 
         if delta := footprint(baseline) ^ footprint(self):
             scope.reject("occupied overmap tile", "cannot be added or removed in a scoped revision", min(delta))
+        if baseline.plan.siting != self.plan.siting:
+            scope.reject("site placement", "can only be changed in an unrestricted revision")
         if baseline.plan.title != self.plan.title:
             scope.reject("the location title", "can only be changed in an unrestricted revision")
         if (baseline.plan.location_function, baseline.plan.difficulty) != (self.plan.location_function,

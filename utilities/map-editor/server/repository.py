@@ -27,7 +27,8 @@ class ConflictError(ValueError):
 
 
 MAP_IDS = {"overmap": "om_terrain", "nested": "nested_mapgen_id", "update": "update_mapgen_id"}
-INDEX_TYPES = {"palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings"}
+INDEX_TYPES = {"palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings",
+               "overmap_location"}
 PLACEMENT_TYPES = {
     "place_npcs": ("npc",), "place_monster": ("MONSTER",),
     "place_monsters": ("monstergroup",), "place_items": ("item_group", "item"),

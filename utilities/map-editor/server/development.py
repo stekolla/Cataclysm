@@ -3,14 +3,15 @@
 from collections import defaultdict
 from typing import Annotated, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from . import design_evidence
+from . import design_evidence, siting
 from .construction import Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, PlanGeometry
 from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Sketch, SpatialError, points
 from .design_session import MapSpace
 from .furnishing import ArrangementShape, FurnishingArrangement, Plant, check_part, project
 from .population import ConstructionPopulation, ExactItem
+from .siting import SiteIntent
 
 RESOLVE = "resolve_contract"
 INFER = "infer_function"
@@ -59,6 +60,7 @@ class SiteOption(Model):
 
 
 class Direction(Model):
+    siting: SiteIntent | None = None
     reference_lessons: Description
     history_and_identity: Description
     options: list[SiteOption] = Field(min_length=2, max_length=2)
@@ -68,7 +70,12 @@ class Direction(Model):
     risk_reward_and_retreat: Description
 
     def intent(self):
-        return {**self.model_dump(exclude={"options", "selected"}), "site": self.options[self.selected - 1].model_dump()}
+        return {**self.model_dump(exclude={"options", "selected", "siting"}),
+                "site": self.options[self.selected - 1].model_dump()}
+
+
+class SiteDirection(Direction):
+    siting: SiteIntent
 
 
 class Purpose(Model):
@@ -114,6 +121,13 @@ class Drawing(Model):
     rows: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(min_length=1, max_length=48)
     legend: dict[str, Name]
     seeds: dict[str, Name] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def normalize_padding(self):
+        # Workspace diagrams use blanks outside irregular masks. Preserve explicit symbols.
+        if " " not in self.legend:
+            self.rows = [row.replace(" ", ".") for row in self.rows]
+        return self
 
     def compact(self):
         """Collapse consecutive empty lines to one aisle, preserving all marked cells."""
@@ -347,7 +361,7 @@ class RevisionRoute(Model):
 
 MODELS = {
     INFER: FunctionChoice,
-    DIRECTION: Direction,
+    DIRECTION: SiteDirection,
     PROGRAM: DesignProgram,
     ARCHITECTURE: ArchitecturalSubmission,
     FURNISH: FurnishingFit,
@@ -511,6 +525,9 @@ def finish_layout(plan, finishes):
         raise SpatialError("geometry", f"Unknown spaces for finishes: {sorted(unknown)}.")
     for z, level in plan.levels():
         explicit = {p for b in level.boundaries for p in b.span(z)[0]}
+        interiors = {s.name: points(s.outline(), z) for s in level.spaces
+                     if s.name in finishes and finishes[s.name].wall}
+        rooms = set().union(*interiors.values())
         walls = {}
         floors = []
         for space in level.spaces:
@@ -520,10 +537,14 @@ def finish_layout(plan, finishes):
             if spec.floor:
                 floors.append(Area(terrain=spec.floor, rect=space.rect, polygon=space.polygon))
             if spec.wall:
-                inside = points(space.outline(), z)
+                inside = interiors[space.name]
                 for x, y, _ in sorted(inside):
                     for u in range(x - 1, x + 2):
                         for v in range(y - 1, y + 2):
+                            # A diagonal corner can be the inside turn of a neighboring hall.
+                            # Still trace full cardinal walls and respect explicit spans.
+                            if u != x and v != y and (u, v, z) in rooms:
+                                continue
                             if (u, v, z) not in inside and (u, v, z) not in explicit:
                                 walls.setdefault((u, v), spec.wall)
         level.areas = floors + level.areas
@@ -766,6 +787,14 @@ def context(repo, draft):
             "difficulty": contract["difficulty"]["definition"],
             "placement_context": contract["placement_context"]["definition"],
         }
+    if draft.stage == DIRECTION:
+        data["world"] = siting.knowledge(repo)
+    intent = site.plan.siting if site else draft.direction.siting if draft.direction else None
+    if intent:
+        data["site_intent"] = intent.model_dump(exclude_none=True, exclude={"neighbors"})
+        data["surroundings"] = siting.surroundings(intent)
+        if site and draft.stage in {ARCHITECTURE, SCENE, REVIEW, REVISE}:
+            data["frontage_observed"] = design_evidence.frontage(site)
     if draft.direction and draft.stage != DIRECTION:
         data["direction"] = draft.direction.intent()
     if draft.functional_program:
@@ -874,6 +903,8 @@ def apply(repo, draft, proposal):
     if stage == DIRECTION:
         if proposal.options[0].diagram == proposal.options[1].diagram:
             raise SpatialError("design", "Compare two different property layouts before choosing one.")
+        if proposal.siting:
+            siting.validate(repo, proposal.siting, draft.site_constraints)
         draft.direction = proposal
         lookups = draft.decision.lookups if draft.decision else []
         draft.study_sources = list(dict.fromkeys(
@@ -968,6 +999,11 @@ def apply(repo, draft, proposal):
             for field in ("arrangements", "population"):
                 if field not in proposal.model_fields_set:
                     submitted[field] = getattr(current, field)
+        if current:
+            if not (draft.revision and submitted.get("siting")):
+                submitted["siting"] = current.siting
+        elif draft.direction:
+            submitted["siting"] = draft.direction.siting
         plan = Plan.model_validate({
             **submitted, "location_function": draft.location_function, "difficulty": draft.difficulty,
         })

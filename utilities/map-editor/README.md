@@ -198,6 +198,21 @@ The selected sketch and its rationale guide planning and architecture. Finishing
 review retain the intended experience without repeating the case for the layout. Only the
 [construction plan](#explicit-construction) assigns actual cells.
 
+For new drafts, the selected concept includes a site plan. Describe the setting in the
+brief or environmental notes. For example, specify a downtown storefront, a suburban
+store with customer parking or a lakeside lot with no guaranteed road. The designer can
+look up neighborhood profiles, forms, catalog variants and fixed specials. It records
+owned ground OMTs, their placement eligibility, intended setback and orientation, and
+required, preferred or compatible neighbors. Unspecified edges make no assumptions.
+
+Construction checks the footprint, profile exclusions and planned pedestrian, vehicle
+or shared approaches on the specified tile faces. Review sees a north-up diagram of
+intended neighbors, strips of the actual property edge, distances to the first boundary
+and on-site swimmable terrain. These neighbors are assumptions. A declared entrance does
+not create a road, and the temporary evaluation special does not guarantee the requested
+surroundings. Verify those relationships during
+[overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
+
 The designer groups related spaces, draws equipment at playable scale and fits rooms,
 openings and circulation around them. Before placing walls, it can compare an original
 drawing with a compact version that collapses consecutive empty rows and columns to

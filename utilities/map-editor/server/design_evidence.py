@@ -6,7 +6,7 @@ from functools import cache, cached_property
 from .construction import placement_cells
 from .design import DIRS, OMT_SIZE, nearby
 from .furnishing import Plant
-from .generation_content import native_tiles
+from .generation_content import DIRECTIONS, native_tiles
 from .population import GroupStock, furniture_stock_tile, item_flags
 from .repository import mapgen_reuse
 
@@ -52,6 +52,43 @@ def tile_grid(cells):
     legend = {asset: symbol for symbol, (asset, _) in zip(symbols, tiles.most_common(36))}
     rows = ["".join(legend.get(c["furniture"] or c["terrain"], "?") for c in row) for row in cells]
     return {"legend": {v: k for k, v in legend.items()}, "rows": rows}
+
+
+def frontage(site):
+    """Read the first four rows inward in edge-offset order, including unplanned approaches."""
+    faces = {(n.omt, n.edge): n.outside for n in site.plan.siting.neighbors}
+    for (tx, ty, _), openings in site.access_openings.items():
+        for opening in openings:
+            faces.setdefault(((tx, ty), opening["side"]), None)
+    rows = []
+    for (omt, edge), outside in faces.items():
+        dx, dy = DIRECTIONS[edge]
+        x, y = (c * OMT_SIZE for c in omt)
+        if dx > 0:
+            x += OMT_SIZE - 1
+        if dy > 0:
+            y += OMT_SIZE - 1
+        strip = [[] for _ in range(4)]
+        distances = Counter()
+        for offset in range(OMT_SIZE):
+            u, v = (x, y + offset) if dx else (x + offset, y)
+            for depth, line in enumerate(strip):
+                tile = site.sketch.cells[u - depth * dx, v - depth * dy, 0]
+                line.append({"terrain": tile.terrain, "furniture": tile.furniture})
+            for depth in range(OMT_SIZE):
+                if (u - depth * dx, v - depth * dy, 0) in site.boundaries:
+                    distances[depth] += 1
+                    break
+        ports = site.access_openings.get((*omt, 0), [])
+        rows.append({"omt": omt, "side": edge, "outside_assumed": outside,
+                     **tile_grid(strip), "first_boundary_depth_counts": dict(distances),
+                     "access": [p for p in ports if p["side"] == edge]})
+    water = Counter(tile.terrain for (_, _, z), tile in site.sketch.cells.items()
+                    if z == 0 and "SWIMMABLE" in site.sketch.asset("terrain", tile.terrain).get("flags", ()))
+    catalog = site.sketch.repo.tile_catalog
+    names = {asset: catalog[asset]["name"] for row in rows for asset in row["legend"].values()
+             if asset in catalog}
+    return {"faces": rows, "display_names": names, "swimmable_cells_on_property": dict(water)}
 
 
 def study_sites(repo, queries):
