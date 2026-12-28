@@ -2027,7 +2027,7 @@ def test_station_transform_and_repeat_preserve_local_coordinates():
     ])
     study = development.DrawnStudy(operation="repair", compression="shared", visible_evidence="bench",
                                    route_choices="entry", areas=[["walk", "area"]], use_of_land="yard",
-                                   composition="compact", drawings=[path, layout])
+                                   composition="compact", strategies=["shed", "yard"], drawings=[path, layout])
     assert study.drawings == [layout] and study.areas == [["walk", "area"]]
     stamp.stride = (5, 0)
     compact = layout.compact()
@@ -2934,8 +2934,7 @@ def test_structural_search_deduplicates_overlapping_sources(construction):
     assert result["adjacent_terrain"] == [("t_wall", 1)]
 
 
-@pytest.mark.parametrize("decision", ["refine", "reconsider"])
-def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(designed_site, decision):
+def study_inputs(designed_site):
     repo, geometry = designed_site
     repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
     geometry["access"] = [{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
@@ -2958,6 +2957,12 @@ def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(
                                 patterns=[development.Pattern(name="desk", space="inside", anchors=[(0, 1)],
                                                               parts=[{"asset": "f_desk", "at": [0, 0]}])]),
     )
+    return repo, geometry, draft, program
+
+
+@pytest.mark.parametrize("decision", ["refine", "reconsider"])
+def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(designed_site, decision):
+    repo, geometry, draft, program = study_inputs(designed_site)
     development.apply(repo, draft, program)
     first = development.FirstLayout(**geometry)
     extension = development.StudyPatch(
@@ -3007,3 +3012,79 @@ def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(
     assert draft.stage == development.FURNISH and draft.construction_plan.spaces[1].rect == (3, 6, 9, 10)
     assert draft.construction_plan.arrangements[0].anchors == [(4, 7)]
     assert draft.studio.layouts[0].spaces[1].rect == (3, 6, 8, 10)
+
+
+def test_independent_study_equipment_and_verified_trial(designed_site):
+    repo, geometry, draft, program = study_inputs(designed_site)
+    program.study.strategies = ["shared counter", "separate service"]
+    program.study.patterns = []
+    program.study.drawings = [development.StationPlan(space="inside", legend={"D": "f_desk"}, stations=[
+        development.Station(name="desk", rows=["DD"]),
+    ])]
+    development.apply(repo, draft, program)
+    _, first = development.context(repo, draft)
+    assert first["strategy"] == "shared counter" and "trial_fit" not in first
+    combined = development.FirstLayout(**geometry, assign={"isolated": "inside"}, install={"inside": [[0, 1, 90]]})
+    combined.spaces.pop()
+    development.apply(repo, draft, combined)
+    _, second = development.context(repo, draft)
+    assert second["strategy"] == "separate service" and "preceding_spaces" not in second
+    assert "_floor_images" not in second and "shared counter" not in json.dumps(
+        construction_prompt(draft.stage, second), default=str)
+    development.apply(repo, draft, development.FirstLayout(**geometry, install={"inside": [[1, 2]]}))
+    draft.decision = development.DecisionState(stage=development.CRITIQUE)
+    _, context = development.context(repo, draft)
+    trial = development.Trial(study=2, name="narrow", change=development.StudyPatch(
+        reshape=[{"operation": "resize", "space": "inside", "edge": "east", "by": -2}]))
+    result = context["_test_study"](trial)
+    assert draft.studio.layouts[0].spaces[1].rect == (3, 6, 8, 10)
+    draft.decision.lookups = [{"tool": "test_study", "arguments": trial.model_dump(mode="json"), "result": result}]
+    engine = Generation(repo)
+    engine.store(draft)
+    draft = engine.load(draft.id)
+    note = dict(comparison="Compare", weakest_relationship="Depth", selected=2)
+    assessment = dict(strength="Shared", questionable_space="Wide", missed_opportunity="Trim")
+    development.apply(repo, draft, development.Comparison(**note, appraisal=[assessment, assessment],
+                      decision="refine", instruction="Remove two columns", tested_change="narrow"))
+    assert draft.stage == development.CRITIQUE and draft.construction_plan is None
+    draft.decision = None
+    assert development.context(repo, draft)[1]["verify"] == ["Depth", "Remove two columns"]
+    development.apply(repo, draft, development.Verification(
+        comparison="Changed", weakest_relationship="Depth", selected=1,
+        decision="limited", outcome="outstanding", instruction="Review desk", evidence="One column left"))
+    assert draft.construction_plan.spaces[1].rect == (3, 6, 6, 10)
+    site = development.construct(repo, draft)
+    assert all(site.sketch.cells[3, y, 0].furniture == "f_desk" for y in (7, 8))
+    assert draft.pending_areas == [["front", "inside"]]
+    assert development.context(repo, draft)[1]["outstanding_architecture"] == ["Review desk", "One column left"]
+    engine.store(draft)
+    draft = engine.load(draft.id)
+    _, unselected = development.build_study(repo, draft, draft.studio.layouts[1])
+    assert unselected.sketch.cells[4, 8, 0].furniture == "f_desk"
+    draft.stage = development.ARCHITECTURE
+    assert development.submission_model(draft) is development.ShellAdjustment
+    edit = development.ShellPatch(edits=[{"collection": "spaces", "value": geometry["spaces"][2]}])
+    revised = edit.apply(draft.construction_plan.model_dump(by_alias=True))
+    assert "population" not in revised.model_fields_set
+    development.apply(repo, draft, revised)
+    assert draft.stage == development.FURNISH and len(draft.construction_plan.spaces) == 3
+    draft.stage = development.REVIEW
+    draft.functional_program.study = None
+    assert development.submission_model(draft) is development.FollowupVerdict
+
+
+def test_shape_changes_trace_masks_and_move_shared_thresholds(construction):
+    _, plan = construction
+    plan["spaces"][0]["rect"] = [3, 0, 8, 5]
+    patch = development.StudyPatch(reshape=[
+        {"space": "front", "operation": "partition", "neighbor": "inside", "edge": "south", "by": -1},
+        {"space": "isolated", "operation": "cut", "rect": [14, 12, 16, 14]},
+    ])
+    changed = patch.apply(plan)
+    assert changed.spaces[0].rect == (3, 0, 8, 4) and changed.spaces[1].rect == (3, 5, 8, 10)
+    assert changed.openings[0].start == (4, 4)
+    assert len(polygon(changed.spaces[2].outline())) == 12
+    assert plan["openings"][0]["from"] == [4, 5]
+    with pytest.raises(ValueError, match="holes"):
+        development.StudyPatch(reshape=[{"space": "isolated", "operation": "cut",
+                                        "rect": [13, 13, 14, 14]}]).apply(plan)

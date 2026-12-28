@@ -240,36 +240,54 @@ and planned stock in the relevant space. Review can also bring up features
 that occur beside installed fixtures in related examples. The designer judges
 whether the underlying use belongs here.
 
-The designer draws named groups of equipment at playable scale before fitting rooms,
-openings and circulation around them. A group can be mirrored, rotated, repeated
-at a chosen spacing or moved as a unit. The designer can look up examples of how
-authored locations arrange equipment. Before placing walls, it can compare an original
-drawing with a compact version that collapses consecutive empty rows and columns to
-single aisles. The designer chooses which spaces to compact or redraw. Construction
-checks the resulting fit.
+The functional program describes uses, capacities, provisions and equipment at
+game scale. The program's space names identify uses. Each equipment station has
+its own local origin. Only the architecture stage locates the stations relative
+to one another. The program proposes two different strategies for distributing
+uses across enclosed and outdoor spaces.
 
-For new autonomous locations the designer constructs two full-scale architectural
-studies before detailed furnishing. One starts with the land and approach, the other
-with relationships among activities and their equipment. Both use ordinary
-[construction plans](#explicit-construction) and the same mechanical checks.
-The second designer call sees the first layout so it can explore a different
-organization. It can compact or redraw equipment independently.
+The editor retrieves [architectural patterns](server/architectural_patterns.json)
+by function and search terms. Each entry gives an overmap source ID, tags, a
+relationship and its tradeoff. The editor reads the current authored preview to
+show the plan, contiguous floor areas, furniture counts and largest bare rectangles.
+A connected floor can span several activities. Static previews can miss vehicles,
+crops, nested pieces or generated contents. Use these observations for scale and
+design ideas. They impose no minimum density or required layout.
 
-A separate architectural review receives the brief, required uses, neighbors,
-physical evidence and game renders. It sees three aligned views of each floor.
-The first shows building mass and open ground, the second shows partitions, glazing,
-thresholds and fixtures, and the third shows named spaces with equipment. The review
-omits the designer's rationale. Presentation order stays stable on resume.
-The reviewer can accept one layout, refine a chosen layout or request a fresh
-organization. A single additional study can compete with the preferred plan.
-The final decision selects a validated layout for detailing. If a competing
-layout repeatedly fails construction, the review proceeds with the viable work.
-The draft retains the validated studies and review decisions through interruption.
+Two independent calls receive the same uses and equipment. Each receives its own
+strategy and a relevant example. Neither sees the other's drawing. Each builds
+an ordinary [construction plan](#explicit-construction). In the layout, `assign`
+maps a use to its space, defaulting to the same name. Multiple uses can share a
+space. Activities, supporting roles and provisions follow the assignment.
+For each equipped use, `install` lists local positions in station order relative
+to the receiving space's northwest bounds. An optional third coordinate rotates
+the station clockwise in degrees. A full room drawing can replace those stations.
 
-The designer can patch a selected or rejected study by replacing, adding or removing
-records, moving equipment groups or changing room finishes. Indices are zero-based
-within each collection and floor, before deletions. A changed room origin moves
-its relative equipment. Construction rechecks the entire proposal before adoption.
+A separate architectural review receives the brief, uses, neighbors, authored
+examples and game renders without the designers' arguments. Three aligned views
+show building mass, thresholds and partitioning, then spaces and equipment.
+The reviewer examines each candidate before comparing them. Open-ground evidence
+distinguishes walkable rectangles from smaller stretches away from door faces,
+equipment and reserved cells. A large clear area can be essential to the operation.
+
+The reviewer can use `test_study` to try changes on copies and inspect the resulting
+plans and construction checks. The designer uses the same edits on a selected or
+rejected layout. Record indices are zero-based within a collection and floor before
+deletions. The optional `reshape` operations work before wall tracing.
+
+- `cut` and `extend` subtract or add a half-open rectangle. Keep a single connected
+  mask without holes. A cut reaching an edge can make room for a recess or new room.
+- `resize` moves a rectangular room's edge by a signed number of cells. Positive
+  values enlarge the room. `partition` also moves a named neighbor's matching edge.
+  Both carry openings and fixtures on the moved face. Equipment follows the room's
+  origin. Check approaches, explicit boundaries and roof coverage after editing.
+
+The reviewer can accept a plan, promote a checked trial, request a refinement or
+ask for a fresh organization. One additional study can compete with the preferred
+plan. If an alternative repeatedly fails, validated work survives. Verification
+checks the original finding against the actual built result. Outstanding issues
+carry into detailing and native review. The draft checkpoints alternatives,
+presentation order and review decisions across interruptions.
 
 During furnishing the designer sees the trial map and local grids showing the fitted
 equipment, clear cells and protected passages. It can keep a space intact, add more

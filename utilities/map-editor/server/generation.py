@@ -2059,7 +2059,7 @@ class Generation:
                             budget.decision_activity(failure=message)
                             stop_retrying = decision.failures.count(message) >= 3 or draft.attempts >= 6
                         if (stage == development.ARCHITECTURE and draft.studio and draft.studio.layouts
-                                and draft.construction_plan is None and draft.attempts >= 3):
+                                and draft.construction_plan is None and stop_retrying):
                             # Preserve a validated option when experimentation stops making progress.
                             draft.studio.discarded.append(error.issue["message"])
                             draft.stage = development.CRITIQUE

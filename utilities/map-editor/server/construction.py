@@ -722,14 +722,20 @@ class Construction:
             if z == run.z:
                 outside = self.sketch.cells.get((x + dx, y + dy, z))
                 if "ROOF" not in flags or outside and outside.terrain != "t_open_air":
-                    raise SpatialError("geometry", f"Place the gutter on an exposed roof edge at {point}.")
+                    reason = (f"{existing} lacks ROOF" if "ROOF" not in flags
+                              else f"the outward neighbor is {outside.terrain}, expected t_open_air")
+                    raise SpatialError("geometry", f"Place the gutter on an exposed roof edge at {point}: {reason}.")
             else:
                 self.require_owned((x - dx, y - dy, z))
                 wall = self.sketch.cells[x - dx, y - dy, z]
-                if ("WALL" not in self.sketch.asset("terrain", wall.terrain).get("flags", ())
-                        or (z and existing != "t_open_air")
-                        or (not z and "PLOWABLE" not in flags and existing not in {"t_sidewalk", "t_concrete", "t_pavement"})):
-                    raise SpatialError("geometry", f"Downspout needs an outside position against a solid wall at {point}.")
+                if "WALL" not in self.sketch.asset("terrain", wall.terrain).get("flags", ()):
+                    raise SpatialError("geometry", f"Downspout at {point} needs a solid wall under the drop. "
+                                       f"{wall.terrain} at {(x - dx, y - dy, z)} lacks WALL.")
+                if z and existing != "t_open_air":
+                    raise SpatialError("geometry", f"Downspout needs t_open_air at {point}, found {existing}.")
+                if not z and "PLOWABLE" not in flags and existing not in {"t_sidewalk", "t_concrete", "t_pavement"}:
+                    raise SpatialError("geometry", f"Downspout landing at {point} is {existing}. Use plowable "
+                                       "ground, sidewalk, concrete or pavement one cell outward from the drop.")
             self.sketch.asset("terrain", terrain)
             fixed.add(point)
             self.sketch.cells[point] = Tile(terrain=terrain)

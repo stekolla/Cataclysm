@@ -1,0 +1,170 @@
+[
+  [
+    "cabin_lake",
+    "dwelling cabin retreat",
+    "Inhabited center",
+    "Tables and seating make islands in a shared room. Small sleeping and service cells project off two edges. Keep the window side useful, at the cost of direct views through private doors."
+  ],
+  [
+    "cabin",
+    "dwelling farm yard",
+    "Outbuildings within a common fence",
+    "Two little volumes face the clearing behind a larger house. A trip outside separates a secondary discovery from the main room, at the cost of exposure."
+  ],
+  [
+    "cabin_6",
+    "dwelling compact",
+    "Rooms around a shared table",
+    "Three short wings open directly to the occupied common room. Opposing entrances replace a hallway but pass close to the table."
+  ],
+  [
+    "cabin_3",
+    "dwelling compact",
+    "Pocket beside the entrance",
+    "A shallow enclosed corner turns arrival into the long shared space. Let the table mediate between different uses without a full partition."
+  ],
+  [
+    "house_garage2",
+    "dwelling equipment_workshop",
+    "Long wing enclosing an approach",
+    "A projecting garage makes one edge of an arrival court. Its rear door leads to the transverse living block. Preserve the drive while compressing adjacent rooms."
+  ],
+  [
+    "house_inner_garden",
+    "dwelling garden courtyard",
+    "Inward glazing",
+    "Offset wings face an inset garden. Light and views connect separate rooms, but the perimeter consumes land and exposes movement."
+  ],
+  [
+    "s_garage_2",
+    "equipment_workshop garage",
+    "Parallel customer and machine fronts",
+    "A wide shutter and narrow pedestrian door lead to different depths. Glazing overlooks machines. Small rooms bite into the office side around the handoff."
+  ],
+  [
+    "s_garage_1",
+    "equipment_workshop yard salvage industrial",
+    "Yard as the main workroom",
+    "A gated compound feeds a lane between two enclosed work pockets. Equipment can remain outdoors, forcing a second exposed crossing for protected stock."
+  ],
+  [
+    "craft_shop",
+    "equipment_workshop plant_nursery craft retail",
+    "Offset buildings across a shared landing",
+    "A small public building with a counter faces a second, deeper work volume across a short gap. An exterior route separates discovery from arrival."
+  ],
+  [
+    "s_garage",
+    "equipment_workshop vehicle",
+    "Paired vehicle bays",
+    "Two wide shutters align with the depth of a shared bay. Glazed and enclosed rear pockets keep small-scale uses off the working strip. Large voids only suit large loads."
+  ],
+  [
+    "s_robotics_service",
+    "equipment_workshop industrial service",
+    "Staggered workrooms",
+    "Two front rooms of unequal depth overlook a common paved service area. A small detached corner cell narrows the rear court and breaks sightlines."
+  ],
+  [
+    "fire_station",
+    "vehicle emergency garage",
+    "Narrow occupied flank",
+    "A long thin occupied wing projects beyond paired wide bays. Keep living and equipment spaces adjacent without granting each the vehicle depth."
+  ],
+  [
+    "s_hardware",
+    "hardware_store retail shop",
+    "Turn at the end of a short shopfront",
+    "A narrow glazed front widens past the first shelves. The transverse wing overlooks the forecourt. A single break behind the racks reveals a smaller rear stockroom."
+  ],
+  [
+    "s_hardware_1",
+    "hardware_store suburban garden plant_nursery",
+    "Through-shop to working yard",
+    "Short indoor aisles turn across the floor. Paired rear doors line up with a fenced outdoor display and a second side gate. Weather limits outdoor stock."
+  ],
+  [
+    "s_hardware_2",
+    "hardware_store delivery retail",
+    "Gated flank",
+    "A side strip serves two cross doors at different depths. It consumes frontage but keeps a long external load off the shop floor."
+  ],
+  [
+    "s_hardware_3",
+    "hardware_store retail suburban",
+    "Shallow back rooms",
+    "A fenced setback precedes a deep hall. A compact side pocket shares a back wall with a transverse service room. Access to stock requires crossing the displays."
+  ],
+  [
+    "s_gardening",
+    "plant_nursery garden retail",
+    "Display turning into a yard",
+    "Short banks change direction around a projecting service block. Paired rear doors open onto enclosed outdoor work with lateral gates. Separate tray traffic from browsing."
+  ],
+  [
+    "farm_1_greenhouse",
+    "plant_nursery farm greenhouse",
+    "Glazed growing range",
+    "A shallow freestanding glazed volume faces a separate fenced plot. Check the gap for actual work. Terrain crops and generated contents can be invisible in the preview."
+  ],
+  [
+    "s_daycare",
+    "plant_nursery school garden",
+    "Protected outside room",
+    "A yard beside the arrival feeds a screened landing. An interior return wall shields the main tables. Small rooms occupy the deeper edge."
+  ],
+  [
+    "s_gas_rural",
+    "rural farm retail dwelling",
+    "Business with private quarters",
+    "A shallow porch spans a broad shop. A small back doorway reveals several private cells at unequal depths. Public and private access compete."
+  ],
+  [
+    "s_bike_shop",
+    "retail showroom equipment_workshop",
+    "Partial dividing wall",
+    "A short partition makes parallel rooms which rejoin near the back. An offset rear projection puts support beyond the display floor."
+  ],
+  [
+    "s_grocery",
+    "grocery retail shop",
+    "Cross aisle and service pockets",
+    "Two banks of long displays break at a transverse aisle. Small rooms project beyond the flank instead of consuming a full rear strip."
+  ],
+  [
+    "s_library",
+    "library education office",
+    "Quiet pockets off stacks",
+    "Small enclosures project into one edge of open shelving. Table islands and long stacks share a cross aisle. Side rooms break long views."
+  ],
+  [
+    "office_doctor",
+    "outpatient_clinic medical office clinic",
+    "Waiting room branching to short rooms",
+    "A broad occupied waiting room narrows to an offset spine of unequal rooms. Shared service pockets turn the far end toward a side exit."
+  ],
+  [
+    "s_restaurant",
+    "restaurant dining food",
+    "Service behind repeated seating",
+    "A transverse service counter and deep kitchen occupy only part of the back. Access wraps their end, keeping kitchen traffic out of seating."
+  ],
+  [
+    "s_gun_4",
+    "security retail restricted",
+    "Nested secure stock",
+    "A front hall has an enclosed corner and a second layer of restricted rooms. Offset openings prevent a straight view through both layers."
+  ],
+  [
+    "s_butcher_2",
+    "food retail production",
+    "Deep and shallow wings",
+    "Two work rooms share a transverse counter behind the shop. One wing extends farther to carve out a rear delivery pocket."
+  ],
+  [
+    "s_pharm",
+    "pharmacy retail medical",
+    "Change of aisle direction",
+    "Longitudinal racks switch to transverse banks before enclosed service rooms. The change breaks sightlines but needs a useful turning space."
+  ]
+]

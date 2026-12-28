@@ -213,6 +213,34 @@ def points(outline, z):
     return {(x, y, z) for x, y in polygon(outline)}
 
 
+def plate_outline(cells):
+    """Return the single simple room outline for a floor mask, if representable."""
+    if not cells:
+        return None
+    z = min(cells)[2]
+    edges = {}
+    for x, y, _ in cells:
+        for neighbor, start, end in (
+            ((x, y - 1, z), (x, y), (x + 1, y)),
+            ((x + 1, y, z), (x + 1, y), (x + 1, y + 1)),
+            ((x, y + 1, z), (x + 1, y + 1), (x, y + 1)),
+            ((x - 1, y, z), (x, y + 1), (x, y)),
+        ):
+            if neighbor not in cells:
+                if start in edges:
+                    return None
+                edges[start] = end
+    start = min(edges)
+    boundary = [start]
+    while (end := edges[boundary[-1]]) != start:
+        boundary.append(end)
+    if len(boundary) != len(edges):
+        return None  # The editor's room outlines cannot represent holes.
+    outline = [p for i, p in enumerate(boundary)
+               if all(p[axis] != boundary[i - 1][axis] or p[axis] != edges[p][axis] for axis in (0, 1))]
+    return outline if len(outline) <= 24 and points(outline, z) == cells else None
+
+
 def nearby(point):
     x, y, z = point
     return ((x + dx, y + dy, z) for dx, dy in DIRS)

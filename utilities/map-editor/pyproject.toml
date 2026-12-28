@@ -21,3 +21,6 @@ include = ["server*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+server = ["architectural_patterns.json"]

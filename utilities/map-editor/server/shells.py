@@ -3,7 +3,7 @@
 from itertools import product
 
 from . import planner
-from .design import Architecture, Floor, Sketch, SpatialError, Tile, points
+from .design import Architecture, Floor, Sketch, SpatialError, Tile, plate_outline
 from .locations import location, locations, site_roles
 from .repository import mapgen_reuse
 
@@ -56,31 +56,6 @@ def source_shell(repo, ident, levels, cancelled):
     return shape, floors, {role: points & shape.keys() for role, points in roles.items()}
 
 
-def _plate_outline(cells):
-    z = min(cells)[2]
-    edges = {}
-    for x, y, _ in cells:
-        for neighbor, start, end in (
-            ((x, y - 1, z), (x, y), (x + 1, y)),
-            ((x + 1, y, z), (x + 1, y), (x + 1, y + 1)),
-            ((x, y + 1, z), (x + 1, y + 1), (x, y + 1)),
-            ((x - 1, y, z), (x, y + 1), (x, y)),
-        ):
-            if neighbor not in cells:
-                if start in edges:
-                    return None
-                edges[start] = end
-    start = min(edges)
-    boundary = [start]
-    while (end := edges[boundary[-1]]) != start:
-        boundary.append(end)
-    if len(boundary) != len(edges):
-        return None  # The editor's room outlines cannot represent holes.
-    outline = [p for i, p in enumerate(boundary)
-               if all(p[axis] != boundary[i - 1][axis] or p[axis] != edges[p][axis] for axis in (0, 1))]
-    return outline if len(outline) <= 24 and points(outline, z) == cells else None
-
-
 def _holds_room(cells, width, depth):
     x1, y1, x2, y2 = planner._bounds(cells)
     z = min(cells)[2]
@@ -124,7 +99,7 @@ def fit_shell(repo, ident, program, cancelled, *, fixture_rooms=()):
     zones, access = planner._shell_zones(survey)
     plates = {z: [] for z in levels}
     for cells in {id(cells): cells for cells in zones.values()}.values():
-        if outline := _plate_outline(cells):
+        if outline := plate_outline(cells):
             anchor = min(cells)
             plates[anchor[2]].append((cells, anchor, outline))
     candidates = {}

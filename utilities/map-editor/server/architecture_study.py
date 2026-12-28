@@ -76,3 +76,39 @@ def drawings(site, number, bounds):
             rows.extend([line.join(panels)] * (scale - 1))
         images.append(FloorImage(z, extent, f"study {number} plans", png(rows)))
     return summary, images
+
+
+def open_ground(site):
+    """Separate a clear bay from the parts already serving entrances, equipment and access."""
+    from .design import nearby
+    from .design_evidence import open_rectangle
+
+    faces = {p for by_space in site.faces.values() for side in by_space.values() for p in side}
+    reserved = site.sketch.reserved | site.access_points | faces
+    result = []
+    for name, mask in site.sketch.regions.items():
+        clear = {p for p in mask if site.walkable(p)}
+        if not clear:
+            continue
+        occupied = {p for p in mask if site.sketch.cells[p].furniture}
+        working = {q for p in occupied for q in nearby(p)}
+        residual = clear - working - reserved
+        result.append([name, len(clear), open_rectangle(clear), len(residual), open_rectangle(residual)])
+    return result
+
+
+def trial_grid(site, z):
+    level = {p for p in site.sketch.cells if p[2] == z}
+    xs, ys, _ = zip(*level)
+
+    def cell(p):
+        if p in site.thresholds:
+            return "+"
+        if p in site.boundaries:
+            return "#"
+        if p in level and site.sketch.cells[p].furniture:
+            return "X"
+        return "." if p in site.space_at else " "
+
+    return "\n".join("".join(cell((x, y, z)) for x in range(min(xs), max(xs) + 1)).rstrip()
+                     for y in range(min(ys), max(ys) + 1))
