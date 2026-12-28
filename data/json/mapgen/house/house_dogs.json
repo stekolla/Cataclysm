@@ -11,6 +11,12 @@
   {
     "id": "dogfight",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "occupant_equipment" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "entries": [
       { "item": "postman_shirt", "damage": [ 1, 4 ] },

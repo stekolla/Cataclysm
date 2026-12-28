@@ -2,6 +2,13 @@
   {
     "id": "virology_lab_fridge",
     "type": "item_group",
+    "//design": {
+      "roles": [ "sample_stock", "consumable_stock" ],
+      "activities": [ "biological_research", "sample_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       [ "blood", 300 ],
       [ "vacutainer", 100 ],

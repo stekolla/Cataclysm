@@ -373,12 +373,26 @@
   {
     "id": "corpse_and_science",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "work_supplies" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "entries": [ { "item": "corpse_generic_human", "prob": 100 }, { "group": "science", "prob": 100 } ]
   },
   {
     "id": "nanomaterials",
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "salvage" ],
+      "activities": [ "advanced_materials_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "terrain_roles": [ "debris" ],
+      "reward_tier": "progression"
+    },
     "subtype": "collection",
     "entries": [ { "item": "nanomaterial", "prob": 100 } ]
   }

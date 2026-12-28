@@ -1,12 +1,14 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_pants",
     "subtype": "distribution",
     "entries": [ { "item": "pants_army", "prob": 80 }, { "item": "winter_pants_army", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_shirt",
     "subtype": "distribution",
     "entries": [
@@ -19,6 +21,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_gloves",
     "subtype": "distribution",
     "entries": [
@@ -31,12 +34,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_coat",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "winter_jacket_army", "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_vest",
     "subtype": "distribution",
     "entries": [
@@ -48,24 +53,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_shoes",
     "subtype": "distribution",
     "entries": [ { "item": "boots_combat", "prob": 90 }, { "item": "boots", "prob": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_masks",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 50 }, { "item": "mask_gas", "prob": 20 }, { "item": "mask_bal", "prob": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_eyes",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "glasses_safety", "prob": 10 }, { "item": "glasses_bal", "prob": 60 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_hat",
     "subtype": "distribution",
     "entries": [
@@ -77,54 +86,63 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_storage",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 5 }, { "item": "molle_pack", "prob": 40 }, { "item": "rucksack", "prob": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_accessory_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_holster",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "holster", "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_cutting",
     "subtype": "distribution",
     "entries": [ { "item": "knife_combat", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_stabbing",
     "subtype": "distribution",
     "entries": [ { "item": "knife_combat", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_pistols",
     "subtype": "distribution",
     "entries": [ { "item": "m9", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_smg",
     "subtype": "distribution",
     "entries": [ { "item": "hk_mp5", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_rifle",
     "subtype": "distribution",
     "entries": [ { "item": "m4a1", "prob": 90 }, { "item": "m14ebr", "prob": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_weapon_random",
     "subtype": "distribution",
     "entries": [ { "item": "m4a1", "prob": 35 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SOLDIER_misc",
     "subtype": "distribution",
     "entries": [

@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "digital_media", "records" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_robofac_prototype_drops",
     "entries": [ { "item": "robofac_test_data" } ]

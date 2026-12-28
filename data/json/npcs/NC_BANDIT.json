@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_pants_male",
     "subtype": "distribution",
     "entries": [
@@ -15,6 +16,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_pants_female",
     "subtype": "distribution",
     "entries": [
@@ -28,6 +30,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_shirt_male",
     "subtype": "distribution",
     "entries": [
@@ -42,6 +45,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_shirt_female",
     "subtype": "distribution",
     "entries": [
@@ -53,6 +57,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_gloves",
     "subtype": "distribution",
     "entries": [
@@ -69,6 +74,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_coat",
     "subtype": "distribution",
     "entries": [
@@ -91,6 +97,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_vest",
     "subtype": "distribution",
     "entries": [
@@ -126,6 +133,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_shoes_male",
     "subtype": "distribution",
     "entries": [
@@ -143,6 +151,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_shoes_female",
     "subtype": "distribution",
     "entries": [
@@ -153,6 +162,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_masks",
     "subtype": "distribution",
     "entries": [
@@ -166,6 +176,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_hat",
     "subtype": "distribution",
     "entries": [
@@ -193,6 +204,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_extra",
     "subtype": "distribution",
     "entries": [
@@ -231,6 +243,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_bashing",
     "subtype": "distribution",
     "//": "Ranged bandits only sometimes get a weapon if they rolled higher melee skills.",
@@ -238,24 +251,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "id": "NC_BANDIT_cutting",
     "entries": [ { "group": "NC_THUG_cutting", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "id": "NC_BANDIT_stabbing",
     "entries": [ { "group": "NC_THUG_stabbing", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "id": "NC_BANDIT_unarmed",
     "entries": [ { "group": "NC_THUG_unarmed", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_pistol",
     "subtype": "distribution",
     "//": "Chance of rare guns, some specific individual obscure guns, and bonus weight to make specific common guns show up more often.",
@@ -268,6 +285,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "bandit_guns_pistols",
     "subtype": "distribution",
     "//": "Designed to make make specific guns show up more often.  Generally a mix of gangster, cowboy, and Soviet guns including obscure ones.",
@@ -292,6 +310,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_shotgun",
     "subtype": "distribution",
     "entries": [
@@ -303,6 +322,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "bandit_guns_shotguns",
     "subtype": "distribution",
     "entries": [
@@ -318,6 +338,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_rifle",
     "subtype": "distribution",
     "entries": [
@@ -329,6 +350,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "bandit_guns_rifles",
     "subtype": "distribution",
     "entries": [
@@ -351,6 +373,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_smg",
     "subtype": "distribution",
     "entries": [
@@ -362,6 +385,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "bandit_guns_smgs",
     "subtype": "distribution",
     "entries": [
@@ -374,6 +398,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_launcher",
     "subtype": "distribution",
     "entries": [
@@ -386,12 +411,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_throw",
     "subtype": "distribution",
     "entries": [ { "group": "npc_throw", "prob": 75 }, { "group": "survivor_grenades", "prob": 75 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_archery",
     "subtype": "distribution",
     "entries": [
@@ -404,6 +431,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_misc",
     "subtype": "distribution",
     "entries": [

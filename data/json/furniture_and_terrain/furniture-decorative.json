@@ -133,7 +133,11 @@
   {
     "type": "furniture",
     "id": "f_mannequin",
-    "//design": { "roles": [ "clothing_display", "display" ], "activities": [ "retail", "exhibition" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "clothing_display", "display", "mannequin" ],
+      "activities": [ "retail", "exhibition" ],
+      "placement": "normal"
+    },
     "name": "mannequin",
     "description": "Put clothes on it, talk to it.  Who's around to judge you?  Wait… did it just move?  Assuming it doesn't talk back, could be used to practice the Speech skill.",
     "symbol": "@",

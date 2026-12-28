@@ -32,6 +32,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Guneet_worn",
     "subtype": "collection",
     "entries": [
@@ -46,12 +47,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Guneet_carried",
     "subtype": "collection",
     "entries": [ { "item": "portable_game" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "REFUGEE_Guneet_wield",
     "subtype": "distribution",
     "entries": [

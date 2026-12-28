@@ -29,6 +29,14 @@
   {
     "id": "vehicle_scrapped",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "material_stock", "component_stock" ],
+      "activities": [ "vehicle_service", "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "terrain_roles": [ "floor", "debris" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "chain", "prob": 10 },

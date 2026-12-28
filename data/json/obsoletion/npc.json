@@ -33,6 +33,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Alonso_worn",
     "subtype": "collection",
     "entries": [
@@ -47,12 +48,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Alonso_carried",
     "subtype": "collection",
     "entries": [ { "item": "mag_porn" }, { "item": "vibrator" }, { "item": "condom" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Alonso_wield",
     "subtype": "collection",
     "entries": [ { "item": "cudgel" } ]

@@ -1,6 +1,11 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "work_supplies", "weapon_stock" ],
+      "activities": [ "fabrication" ],
+      "placement": "non_location"
+    },
     "id": "NC_ARSONIST_STOCK",
     "//": "Shopekeeper inventory for the arsonist NPC that spawns at the refugee center",
     "subtype": "collection",
@@ -24,6 +29,7 @@
   {
     "id": "NC_ARSONIST_STOCK_crafting_supplies",
     "type": "item_group",
+    "//design": { "roles": [ "material_stock", "fuel_stock" ], "activities": [ "fabrication" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "gasoline", "prob": 15, "container-item": "jar_glass", "charges": [ 250, 500 ] },
@@ -39,6 +45,7 @@
   {
     "id": "NC_ARSONIST_STOCK_scrap",
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [ "fabrication" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "pipe", "prob": 25, "charges": [ 2, 4 ] },
@@ -53,6 +60,7 @@
   {
     "id": "NC_ARSONIST_STOCK_books",
     "type": "item_group",
+    "//design": { "roles": [ "reference_material" ], "activities": [ "reference_collection" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "textbook_anarch", "prob": 45 },

@@ -1,6 +1,12 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "clutter" ],
+      "activities": [ "earthworking" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "id": "gs_rocks",
     "items": [ [ "rock", 50 ], [ "sharp_rock", 50 ] ]
   },

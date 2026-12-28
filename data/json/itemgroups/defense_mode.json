@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_melee",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "hammer" },
@@ -25,6 +26,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_ranged",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "crossbow" },
@@ -48,6 +50,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_ammunition",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "bolt_steel" },
@@ -71,6 +74,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_components",
+    "//design": { "roles": [ "material_stock", "component_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "rag" },
@@ -94,6 +98,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_food",
+    "//design": { "roles": [ "food_stock", "consumable_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "1st_aid" },
@@ -118,6 +123,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_clothes",
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "backpack" },
@@ -139,6 +145,7 @@
   {
     "type": "item_group",
     "id": "defense_caravan_tools",
+    "//design": { "roles": [ "tool_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       { "item": "screwdriver" },

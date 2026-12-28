@@ -45,18 +45,31 @@
   {
     "id": "house_suicide_clothing",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [ { "group": "underwear" }, { "group": "shoes" }, { "group": "pants" }, { "group": "shirts" } ]
   },
   {
     "id": "house_suicide_shotgun",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "weapon_stock" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "entries": [ { "group": "guns_shotgun_common" }, { "item": "shot_hull", "charges": 1 }, { "item": "corpse", "damage": [ 2, 3 ] } ]
   },
   {
     "id": "oxy_small",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "entries": [ { "item": "oxycodone", "charges": 1 } ]
   },

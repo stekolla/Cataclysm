@@ -43,18 +43,21 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EVAC_SHOPKEEP_storage",
     "subtype": "distribution",
     "entries": [ { "item": "duffelbag", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EVAC_SHOPKEEP_coat",
     "subtype": "distribution",
     "entries": [ { "item": "trenchcoat", "prob": 80 }, { "item": "vest", "prob": 60 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "work_supplies" ], "activities": [ "hardware_retail" ], "placement": "non_location" },
     "id": "NC_EVAC_SHOPKEEP_misc",
     "subtype": "collection",
     "items": [
@@ -65,6 +68,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "component_stock", "material_stock" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "component"
+    },
     "id": "owen_hardware_staples",
     "subtype": "collection",
     "items": [
@@ -88,6 +96,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "tool_stock", "component_stock" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "component"
+    },
     "id": "owen_hardware_general",
     "subtype": "collection",
     "entries": [
@@ -120,6 +133,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock", "tool_stock" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "component"
+    },
     "id": "owen_hardware_uncommon",
     "subtype": "distribution",
     "items": [ [ "welder", 30 ], [ "jack", 30 ], [ "generator_7500w", 20 ], [ "alternator_truck", 20 ] ]

@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_pants",
     "subtype": "distribution",
     "entries": [
@@ -12,12 +13,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_shoes",
     "subtype": "distribution",
     "entries": [ { "item": "sneakers", "prob": 20 }, { "item": "boots", "prob": 20 }, { "item": "boots_steel", "prob": 40 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_coat",
     "subtype": "distribution",
     "entries": [
@@ -32,12 +35,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_vest",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "kevlar", "prob": 80 }, { "item": "tacvest", "prob": 40 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_masks",
     "subtype": "distribution",
     "entries": [
@@ -49,6 +54,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_storage",
     "subtype": "distribution",
     "entries": [
@@ -60,6 +66,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BOUNTY_HUNTER_eyes",
     "subtype": "distribution",
     "entries": [

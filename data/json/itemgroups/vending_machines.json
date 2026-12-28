@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "default_vending_machine",
+    "//design": {
+      "roles": [ "vending_stock", "beverage_stock" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [ { "group": "vending_drink", "prob": 50 }, { "group": "vending_drink", "prob": 50 } ]
   },
@@ -9,6 +16,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_food",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock" ],
+      "activities": [ "food_retail", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "vending_food_items", "count-min": 5, "count-max": 10 },
       { "group": "vending_food_items", "prob": 50, "count-min": 5, "count-max": 10 },
@@ -19,6 +33,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_drink",
+    "//design": {
+      "roles": [ "vending_stock", "beverage_stock" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "vending_drink_items", "count-min": 5, "count-max": 10 },
       { "group": "vending_drink_items", "prob": 50, "count-min": 5, "count-max": 10 },
@@ -29,6 +50,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_ammo",
+    "//design": {
+      "roles": [ "vending_stock", "ammunition_stock" ],
+      "activities": [ "weapon_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "ammo_pistol_common_full", "prob": 50 },
       { "group": "ammo_pistol_common_full", "prob": 50 },
@@ -60,6 +88,13 @@
   },
   {
     "id": "vending_drink_home_impr",
+    "//design": {
+      "roles": [ "vending_stock", "beverage_stock" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "water_clean", 50 ],
@@ -77,6 +112,13 @@
   {
     "type": "item_group",
     "id": "vending_food_items",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock" ],
+      "activities": [ "food_retail", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "group": "candy_chocolate", "prob": 615 },
       { "group": "salty_snacks", "prob": 485 },
@@ -92,6 +134,13 @@
   {
     "type": "item_group",
     "id": "vending_drink_items",
+    "//design": {
+      "roles": [ "vending_stock", "beverage_stock" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "water_clean", 90 ],
       [ "water_mineral", 10 ],
@@ -121,6 +170,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "afs_vending_medicine",
+    "//design": {
+      "roles": [ "vending_stock", "consumable_stock" ],
+      "activities": [ "pharmacy_dispensing" ],
+      "placement": "restricted",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "drugs_pharmacy", "count-min": 5, "count-max": 20 },
       { "group": "drugs_soldier", "prob": 40, "count-min": 5, "count-max": 25 },
@@ -131,11 +187,19 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_medicine",
+    "//design": {
+      "roles": [ "vending_stock", "consumable_stock" ],
+      "activities": [ "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [ { "group": "drugs_vending", "count-min": 10, "count-max": 20 } ]
   },
   {
     "type": "item_group",
     "id": "vending_items_adult",
+    "//design": { "roles": [ "merchandise" ], "activities": [  ], "placement": "component" },
     "items": [
       { "item": "condom", "prob": 30, "count": [ 1, 5 ] },
       { "group": "ss_merch_1", "prob": 20 },
@@ -147,6 +211,7 @@
   {
     "type": "item_group",
     "id": "vending_items_useful",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [  ], "placement": "component" },
     "items": [
       { "item": "umbrella", "prob": 10 },
       { "item": "teleumbrella", "prob": 10 },
@@ -159,11 +224,13 @@
   {
     "type": "item_group",
     "id": "vending_items_pet",
+    "//design": { "roles": [ "merchandise" ], "activities": [ "pet_retail" ], "placement": "component" },
     "items": [ { "group": "petstore_misc", "prob": 100 }, { "group": "animalshelter_toys", "prob": 100 } ]
   },
   {
     "type": "item_group",
     "id": "vending_items_electronics",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "electronics_retail" ], "placement": "component" },
     "items": [
       { "group": "consumer_electronics", "prob": 40 },
       { "item": "light_battery_cell", "prob": 20 },
@@ -175,6 +242,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_cars",
+    "//design": {
+      "roles": [ "vending_stock", "component_stock", "tool_stock" ],
+      "activities": [ "vehicle_retail", "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "item": "gloves_work", "prob": 100, "count": [ 1, 5 ] },
       { "item": "wrench", "prob": 50 },
@@ -189,6 +263,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_bling",
+    "//design": {
+      "roles": [ "vending_stock", "valuables" ],
+      "activities": [ "jewelry_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "clothing_watch", "prob": 100 },
       { "group": "dental_grills", "prob": 100 },
@@ -201,6 +282,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_alcohol",
+    "//design": {
+      "roles": [ "vending_stock", "beverage_stock" ],
+      "activities": [ "liquor_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "alcohol_bottled_canned", "prob": 100 },
       { "group": "bar_alcohol", "prob": 100 },
@@ -217,6 +305,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_grocery",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "cannedfood", "prob": 100 },
       { "group": "groce_premade", "prob": 100 },
@@ -233,6 +328,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_useful",
+    "//design": {
+      "roles": [ "vending_stock", "equipment_stock" ],
+      "activities": [ "retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "vending_items_useful", "prob": 100 },
       { "group": "vending_items_useful", "prob": 100 },
@@ -252,6 +354,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_pet",
+    "//design": {
+      "roles": [ "vending_stock", "merchandise" ],
+      "activities": [ "pet_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "vending_items_pet", "prob": 100 },
       { "group": "vending_items_pet", "prob": 100 },
@@ -272,6 +381,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_fishing",
+    "//design": {
+      "roles": [ "vending_stock", "equipment_stock" ],
+      "activities": [ "fishing", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "fishing_items", "prob": 100 },
       { "group": "fishing_items", "prob": 100 },
@@ -289,6 +405,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_sports",
+    "//design": {
+      "roles": [ "vending_stock", "equipment_stock" ],
+      "activities": [ "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "sports", "prob": 100 },
       { "group": "allsporting", "prob": 100 },
@@ -308,6 +431,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_smoking",
+    "//design": {
+      "roles": [ "vending_stock", "consumable_stock" ],
+      "activities": [ "tobacco_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "tobacco_products", "prob": 100 },
       { "group": "tobacco_products", "prob": 100 },
@@ -327,6 +457,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_electronics",
+    "//design": {
+      "roles": [ "vending_stock", "equipment_stock" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "useful"
+    },
     "entries": [
       { "group": "vending_items_electronics", "prob": 100 },
       { "group": "vending_items_electronics", "prob": 100 },
@@ -345,6 +482,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_toys",
+    "//design": {
+      "roles": [ "vending_stock", "merchandise" ],
+      "activities": [ "toy_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "crate_toys", "prob": 100 },
       { "group": "crate_toys", "prob": 100 },
@@ -356,6 +500,12 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_maps",
+    "//design": {
+      "roles": [ "vending_stock", "records", "reading_material" ],
+      "activities": [ "retail", "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ]
+    },
     "entries": [
       { "group": "maps", "prob": 100 },
       { "group": "newspaper", "prob": 100 },
@@ -381,6 +531,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_adult",
+    "//design": {
+      "roles": [ "vending_stock", "merchandise" ],
+      "activities": [ "adult_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "vending_items_adult", "prob": 100 },
       { "group": "vending_items_adult", "prob": 100 },
@@ -408,6 +565,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_bionics",
+    "//design": {
+      "roles": [ "vending_stock", "equipment_stock" ],
+      "activities": [ "bionics_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "specialist"
+    },
     "entries": [
       { "group": "bionics_common", "prob": 100 },
       { "group": "bionics_common", "prob": 100 },
@@ -425,6 +589,13 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "vending_clothes",
+    "//design": {
+      "roles": [ "vending_stock", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "entries": [
       { "group": "donated_clothes", "prob": 100 },
       { "group": "hatstore_hats", "prob": 100 },

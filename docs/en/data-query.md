@@ -217,7 +217,9 @@ python3 scripts/data_query.py design roles
 python3 scripts/data_query.py design difficulties
 python3 scripts/data_query.py design assets --kind furniture --activity repair --role work_surface
 python3 scripts/data_query.py design assets --placement variant --search fridge
-python3 scripts/data_query.py design assets --kind item_group --activity retail --tier common
+python3 scripts/data_query.py design assets --kind item_group --activity food_retail --storage-role refrigerated_display
+python3 scripts/data_query.py design assets --kind item_group --role waste --terrain-role floor
+python3 scripts/data_query.py design assets --kind item_group --placement component --search nested
 python3 scripts/data_query.py design stock f_workbench --activity repair --tier useful
 python3 scripts/data_query.py design monsters --context industrial --difficulty moderate
 python3 scripts/data_query.py nested --activity repair --format json
@@ -227,10 +229,10 @@ python3 scripts/data_query.py design validate
 Use `--search` with a native name or ID substring when looking for a particular asset. Add
 `--include-unclassified` to see unannotated candidates after verified results; those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
-Ordinary furniture discovery returns `normal` placements. Specify `--placement variant`,
-`--placement restricted`, or `--placement internal` to inspect other placements. The flag
-is repeatable and applies only to furniture. An internal asset can be inspected but cannot
-match an activity.
+Ordinary furniture and item group discovery returns `normal` placements. Repeat
+`--placement` to inspect multiple classes. Specify `--kind item_group` when inspecting
+`restricted` or `internal` item groups rather than furniture. Furniture also supports
+`variant`; item groups also support `component` and `non_location`.
 Group results include reachable group and member declarations, retaining the original
 weights and conditions. Declarations include `copy-from` ancestry and native directives;
 they are not a simulation of the native loader or its random selections.
@@ -253,8 +255,34 @@ adds discovery matches without making that equipment mandatory in construction p
 
 Furniture state variants must list only the capabilities they retain. An unusable variant
 can have no roles. Internal furniture has only the `internal` role and no activities.
-Unclassified furniture does not match an activity or role. Item groups declare
-`storage_roles` and a `reward_tier`; items may declare `reward_tier` where appropriate.
+Unclassified furniture does not match an activity or role. An activity may declare a
+`furniture_activity` to reuse another activity's physical requirements and eligible
+furniture. This does not inherit stock suitability: `retail` does not match specialized
+merchandise. Context-only activities may have empty physical requirements, but cannot be
+required by a location function.
+
+Each named base-game item group declares `roles`, `activities`, and `placement`. Use
+`normal` for independently selectable stock and `restricted` for stock that requires
+deliberate selection. Use `component` for nested building blocks, `non_location` for
+occupant gear, trades, drops, harvesting and destruction outputs, and `internal` for
+implementation-only groups such as `player_crafted`. Preserve additive native declarations
+and give each declaration of an ID the same classification.
+
+Filter group purpose with `--role` and compatibility with `--storage-role` (furniture)
+or `--terrain-role` (terrain). Independently selectable groups declare at least one such
+target. Only incidental clutter, waste, and fixture contents can be ordinary stock
+without an explicit activity. Use `design stock FURNITURE --activity ACTIVITY` to verify
+stock against an actual furnishing. Add `--placement restricted` to discover deliberate
+choices and `--function FUNCTION` where a group declares `location_functions`. Terrain
+roles support discovery only; construction plans do not scatter item groups on terrain.
+The stock activity describes the space, while the target role describes the furniture:
+a glass freezer can hold compatible stock in a space assigned an appropriate activity
+without the freezer itself being tagged with that stock activity.
+
+An optional `reward_tier` marks independently selectable groups suitable as primary
+rewards. `--tier` excludes incidental and untiered groups. A tier describes intended
+reward, not every possible roll or a difficulty cap on other loot. Exact items may declare
+`reward_tier` where appropriate.
 Monster groups declare `purpose`, `contexts`, and `minimum_difficulty`. A child can replace
 an inherited annotation as a whole. These annotations do not change native asset mechanics.
 `design validate` checks definitions and annotation references without a game build.

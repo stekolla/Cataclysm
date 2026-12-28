@@ -1,12 +1,26 @@
 [
   {
     "id": "tools_blacksmith",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "metalworking" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Tools commonly used by blacksmiths",
     "items": [ [ "anvil", 30 ], [ "chisel", 90 ], [ "crucible", 30 ], [ "swage", 60 ], [ "tongs", 90 ], [ "hammer", 90 ] ]
   },
   {
     "id": "tools_carpentry",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "woodworking" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Portable tools used for carpentry",
     "items": [
@@ -24,6 +38,13 @@
   },
   {
     "id": "tools_cleaning_common",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "//": "Common tools for cleaning up around the house or in a business setting.",
     "type": "item_group",
     "subtype": "distribution",
@@ -40,6 +61,13 @@
   },
   {
     "id": "tools_cleaning_small",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "bathroom", "kitchen", "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "//": "Cleaning tools that specifically could fit under a kitchen sink or in a bathroom cabinet.",
     "type": "item_group",
     "subtype": "distribution",
@@ -47,6 +75,13 @@
   },
   {
     "id": "tools_construction",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "construction", "fabrication" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "warehouse_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Industrial machinery used for construction",
     "items": [
@@ -64,7 +99,13 @@
   },
   {
     "id": "tools_common",
-    "//design": { "activities": [ "repair", "storage" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "common" },
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Common household tools",
     "items": [
@@ -92,6 +133,13 @@
   },
   {
     "id": "tools_common_small",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "Common household tools that are small enough to fit in a bag",
@@ -125,6 +173,13 @@
   },
   {
     "id": "tools_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "tool_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Limited selection of common domestic tools in junk drawers",
     "items": [
@@ -141,6 +196,13 @@
   },
   {
     "id": "tools_general",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair", "fabrication" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Common tools you might find in a hardware store or in a shop.",
     "//2": "More professional/rare than tools_common; less likely to be in a home basement.",
@@ -168,6 +230,13 @@
   },
   {
     "id": "tools_hunting",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "hunting" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Gear that hunters take on hunting trips.",
     "items": [
@@ -207,6 +276,13 @@
   },
   {
     "id": "tools_earthworking",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "earthworking", "cultivation" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Portable tools for earthworking or farming",
     "items": [
@@ -228,6 +304,13 @@
   },
   {
     "id": "tools_plumbing",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "plumbing", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Portable tools for plumbing and pipefitting",
     "items": [
@@ -262,6 +345,13 @@
   },
   {
     "id": "tools_electronics",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "electronics_workstation", "workbench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Portable tools used by electricians and for electronics repair",
     "items": [
@@ -274,6 +364,13 @@
   },
   {
     "id": "tools_entry",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair", "construction" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Tools used for forcing entry into a building",
     "items": [
@@ -290,6 +387,13 @@
   },
   {
     "id": "tools_home",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Tools commonly found in the home or other domestic settings",
     "items": [
@@ -304,6 +408,13 @@
   },
   {
     "id": "tools_mechanic",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "vehicle_service", "mechanical_assembly" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Equipment of any size commonly used by engineers and mechanics",
     "ammo": 100,
@@ -335,6 +446,13 @@
   },
   {
     "id": "tools_medical",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Portable medical equipment for doctors and paramedics (excludes consumables)",
     "items": [
@@ -349,6 +467,13 @@
   },
   {
     "id": "tools_gunsmith",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "weapon_maintenance_equipment", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Tools used for working with guns and ammo",
     "items": [
@@ -362,6 +487,13 @@
   },
   {
     "id": "tools_lighting",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "camping", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Light sources balanced according to rarity",
     "items": [
@@ -378,18 +510,39 @@
   },
   {
     "id": "tools_lighting_industrial",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "construction", "mining" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Light sources used as industrial working equipment.",
     "items": [ [ "flashlight", 100 ], [ "heavy_flashlight", 40 ], [ "wearable_light", 60 ] ]
   },
   {
     "id": "tools_recharging",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "electrical_distribution", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "charging_station", "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Used for general spawns of battery charging equipment, except for cases where only certain tools are appropriate",
     "items": [ [ "hand_crank_charger", 50 ], [ "battery_charger", 40 ], [ "recharge_station", 10 ] ]
   },
   {
     "id": "tools_survival",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "camping" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Practical, small and light-weight tools for survival excluding camping gear.",
     "items": [
@@ -435,6 +588,13 @@
   },
   {
     "id": "tools_tailor",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "drawer_storage" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       [ "awl_steel", 60 ],
@@ -447,12 +607,26 @@
   },
   {
     "id": "tools_commercial_tailor",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "drawer_storage" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [ [ "awl_steel", 150 ], [ "needle_curved", 30 ], [ "scissors", 1000 ], [ "sewing_kit", 10 ], [ "tailors_kit", 120 ] ]
   },
   {
     "type": "item_group",
     "id": "tools_science",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "chemical_research", "biological_research" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "//": "tools and equipment you might find on lab benches of nearly any lab.",
     "items": [
       [ "chemistry_set", 4 ],
@@ -511,6 +685,13 @@
   },
   {
     "id": "fireman_cabinet",
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies" ],
+      "activities": [ "firefighting" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "ammo": 100,
@@ -532,7 +713,13 @@
   {
     "type": "item_group",
     "id": "tools_robotics",
-    "//design": { "activities": [ "repair" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "specialist" },
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "robotics_research", "automated_production", "electronics_repair" ],
+      "placement": "restricted",
+      "storage_roles": [ "electronics_workstation", "workbench", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "//": "tools and equipment you might find on robotics laboratories.",
     "items": [
       [ "recipe_lab_elec", 4 ],
@@ -576,6 +763,13 @@
   },
   {
     "id": "hand_tools",
+    "//design": {
+      "roles": [ "tool_stock", "merchandise" ],
+      "activities": [ "hardware_retail", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       [ "flashlight", 35 ],
@@ -594,6 +788,13 @@
   },
   {
     "id": "power_tools",
+    "//design": {
+      "roles": [ "tool_stock", "merchandise" ],
+      "activities": [ "hardware_retail", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       [ "chainsaw_off", 10 ],
@@ -607,6 +808,13 @@
   },
   {
     "id": "tools_tree_cutting",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "forestry", "woodworking" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Axes and saws.",
     "items": [
@@ -620,12 +828,14 @@
   },
   {
     "id": "charged_UPS",
+    "//design": { "roles": [ "component_stock" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//": "A standard civilian UPS, with 80-100% charge.  Use for storage locations where items tend to spawn loaded or charged.",
     "items": [ { "item": "heavy_battery_cell", "charges": [ 800, 1000 ], "container-item": "UPS_off" } ]
   },
   {
     "id": "used_UPS",
+    "//design": { "roles": [ "component_stock" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//": "A standard civilian UPS, with 0-100% charge.  Use for spawns where the item may have seen heavy use before being dropped.",
     "items": [ { "item": "heavy_battery_cell", "charges": [ 0, 1000 ], "container-item": "UPS_off" } ]

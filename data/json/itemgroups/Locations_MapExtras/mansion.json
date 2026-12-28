@@ -2,12 +2,19 @@
   {
     "id": "corpse_mansion",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "personal_effects" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "groups": [ [ "cm_maid", 30 ], [ "cm_butler", 30 ], [ "cm_fancy", 23 ], [ "everyday_corpse", 17 ] ]
   },
   {
     "id": "cm_maid",
     "type": "item_group",
+    "//design": { "roles": [ "remains", "occupant_equipment" ], "activities": [ "crime_scene" ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "cleaning", "prob": 40 },
@@ -21,6 +28,7 @@
   {
     "id": "cm_butler",
     "type": "item_group",
+    "//design": { "roles": [ "remains", "occupant_equipment" ], "activities": [ "crime_scene" ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "gear_butler", "prob": 40 },
@@ -35,6 +43,7 @@
   {
     "id": "cm_fancy",
     "type": "item_group",
+    "//design": { "roles": [ "remains", "occupant_equipment" ], "activities": [ "crime_scene" ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "jewelry_front", "prob": 40 },
@@ -54,6 +63,12 @@
   {
     "id": "everyday_corpse",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "personal_effects" ],
+      "activities": [ "crime_scene", "burial" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "entries": [
       { "group": "everyday_gear", "prob": 40 },
@@ -182,12 +197,25 @@
   {
     "id": "tool_common_stack",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "groups": [ [ "tools_common", 15 ], [ "tools_common", 5 ], [ "tools_lighting", 5 ], [ "tools_entry", 2 ] ]
   },
   {
     "id": "mansion_safe",
     "type": "item_group",
+    "//design": {
+      "roles": [ "valuables", "currency", "weapon_stock" ],
+      "activities": [ "secure_asset_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ]
+    },
     "subtype": "collection",
     "items": [
       [ "diamond", 20 ],
@@ -203,6 +231,13 @@
   {
     "id": "mansion_gunsafe",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "collection",
     "items": [
       [ "money_bundle", 20 ],
@@ -216,6 +251,12 @@
   {
     "id": "crate_stack",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "clothing_stock", "equipment_stock" ],
+      "activities": [ "freight_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "null", 100 ],
@@ -233,6 +274,11 @@
   {
     "id": "crate_stack_smaller",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "clothing_stock", "equipment_stock" ],
+      "activities": [ "freight_storage" ],
+      "placement": "component"
+    },
     "subtype": "distribution",
     "items": [
       [ "null", 100 ],
@@ -249,42 +295,91 @@
   {
     "id": "crate_clothes",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "freight_storage", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "underwear", 40 ], [ "pants", 70 ], [ "shirts", 90 ], [ "shoestore_shoes", 10 ] ]
   },
   {
     "id": "crate_winter",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "freight_storage", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "winter", 90 ], [ "winter", 70 ], [ "winter", 40 ], [ "winter", 10 ] ]
   },
   {
     "id": "crate_linens",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "freight_storage", "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "bed", 90 ], [ "bed", 40 ], [ "bed", 10 ], [ "bath_linens", 70 ] ]
   },
   {
     "id": "crate_kitchen",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "equipment_stock" ],
+      "activities": [ "freight_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "groups": [ [ "kitchen_nonfood", 10 ], [ "kitchen_nonfood", 70 ], [ "oven", 90 ], [ "oven", 40 ] ]
   },
   {
     "id": "crate_toys",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "household_goods" ],
+      "activities": [ "freight_storage", "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "toy_box", 90 ], [ "toy_box", 70 ], [ "toy_box", 40 ], [ "toy_box", 10 ] ]
   },
   {
     "id": "crate_sports",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "freight_storage", "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "groups": [ [ "sports_bulk", 90 ], [ "sports_bulk", 70 ], [ "sports_bulk", 40 ], [ "sports_bulk", 10 ] ]
   },
   {
     "id": "crate_parts",
     "type": "item_group",
+    "//design": {
+      "roles": [ "component_stock", "work_supplies" ],
+      "activities": [ "vehicle_service", "electronics_repair", "fabrication" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "groups": [
       [ "sporting_vehicle_items", 10 ],
@@ -297,17 +392,31 @@
   {
     "id": "crate_cleaning",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "groups": [ [ "cleaning_bulk", 90 ], [ "cleaning_bulk", 70 ], [ "cleaning_bulk", 10 ], [ "cleaning", 40 ] ]
   },
   {
     "id": "crate_creepy",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "remains" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate" ]
+    },
     "subtype": "collection",
     "groups": [ [ "creepy", 90 ], [ "creepy", 70 ], [ "creepy", 40 ], [ "creepy", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "household_goods" ], "activities": [ "beverage_service" ], "placement": "component" },
     "id": "wine_glasses",
     "subtype": "distribution",
     "items": [ [ "glass", 75 ], [ "tin_cup", 20 ], [ "bottle_glass", 5 ] ]
@@ -315,6 +424,7 @@
   {
     "id": "glass_of_wine",
     "type": "item_group",
+    "//design": { "roles": [ "beverage_stock" ], "activities": [ "beverage_service" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "item": "wine_riesling", "prob": 20, "container-group": "wine_glasses" },
@@ -333,6 +443,13 @@
   {
     "id": "crate_wine",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "liquor_retail", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "null", 100 ],
@@ -355,18 +472,33 @@
   {
     "id": "keg_wine",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "salvage" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage" ],
+      "terrain_roles": [ "debris" ]
+    },
     "subtype": "distribution",
     "items": [ [ "null", 20 ], { "group": "keg_wine_smashed", "prob": 70 }, { "group": "keg_wine_intact", "prob": 20 } ]
   },
   {
     "id": "keg_wine_smashed",
     "type": "item_group",
+    "//design": { "roles": [ "salvage" ], "activities": [ "beverage_service" ], "placement": "component" },
     "subtype": "collection",
     "items": [ [ "scrap", 30 ], [ "splinter", 100 ], [ "2x4", 40 ] ]
   },
   {
     "id": "keg_wine_intact",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock", "beverage_stock" ],
+      "activities": [ "brewing", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "wooden_barrel", 100 ],
@@ -381,18 +513,39 @@
   {
     "id": "wetbar_stack",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "household_goods" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "glass_set", 30 ], [ "wines_worthy", 20 ], [ "alcohol", 40 ], [ "alcohol", 10 ] ]
   },
   {
     "id": "glass_set",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "beverage_service", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "table" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "items": [ [ "glass", 100 ], [ "glass", 100 ], [ "glass", 100 ], [ "glass", 50 ] ]
   },
   {
     "id": "dresser_stack",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "null", 80 ],
@@ -407,42 +560,90 @@
   {
     "id": "dresser_male",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "male_underwear", 40 ], [ "clothing_male", 70 ], [ "clothing_male", 50 ], [ "clothing_male", 20 ] ]
   },
   {
     "id": "dresser_female",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "female_underwear", 40 ], [ "clothing_female", 70 ], [ "clothing_female", 50 ], [ "clothing_female", 20 ] ]
   },
   {
     "id": "dresser_winter",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "winter", 70 ], [ "winter", 50 ], [ "winter", 40 ], [ "winter", 10 ] ]
   },
   {
     "id": "dresser_shoes",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "shoes", 70 ], [ "shoes", 50 ], [ "shoes", 40 ], [ "shoes", 10 ] ]
   },
   {
     "id": "dresser_shabby",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "restricted",
+      "storage_roles": [ "dresser" ]
+    },
     "subtype": "collection",
     "groups": [ [ "harddrugs", 10 ], [ "clothing_shabby", 70 ], [ "clothing_shabby", 50 ], [ "clothing_shabby", 40 ] ]
   },
   {
     "id": "dresser_fancy",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [ [ "clothing_fancy", 70 ], [ "clothing_fancy", 50 ], [ "clothing_fancy", 40 ], [ "clothing_fancy", 10 ] ]
   },
   {
     "id": "mansion_bookcase",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "reference_material", "reading_material" ],
+      "activities": [ "reference_collection", "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "groups": [
       [ "novels", 40 ],
@@ -456,6 +657,13 @@
   {
     "id": "suit_of_armor",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "weapon_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "mannequin", "display_case" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [
       [ "null", 50 ],
@@ -470,6 +678,11 @@
   {
     "id": "soa_colonial",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [
       { "group": "soa_weapons_colonial_firearm" },
@@ -485,12 +698,14 @@
   {
     "id": "soa_weapons_colonial_firearm",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "longrifle_flintlock", 25 ], [ "rifle_flintlock", 25 ], [ "carbine_flintlock", 25 ], [ "pistol_flintlock", 25 ] ]
   },
   {
     "id": "soa_weapons_colonial_sword",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "soa_fake_weapon_colonial", "prob": 3 },
@@ -501,6 +716,11 @@
   {
     "id": "soa_wwii",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "//": "TODO: replace army jacket with all-cotton equivalent if added",
     "items": [
@@ -516,6 +736,7 @@
   {
     "id": "soa_weapons_wwii",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "//": "Mostly US weapons plus a small number of British ones",
     "items": [
@@ -532,6 +753,11 @@
   {
     "id": "soa_decor",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [
       { "group": "soa_weapons_decor" },
@@ -544,6 +770,7 @@
   {
     "id": "soa_weapons_decor",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "soa_fake_weapon_decor", "prob": 3 },
@@ -554,6 +781,11 @@
   {
     "id": "soa_plate",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [
       { "group": "soa_weapons_plate" },
@@ -567,6 +799,7 @@
   {
     "id": "soa_weapons_plate",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "soa_fake_weapon_plate", "prob": 3 },
@@ -577,11 +810,17 @@
   {
     "id": "soa_shields_plate",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "protective_equipment" ], "activities": [ "exhibition" ], "placement": "component" },
     "items": [ [ "shield_leather", 50 ] ]
   },
   {
     "id": "soa_mail",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [
       { "group": "soa_weapons_mail" },
@@ -593,6 +832,7 @@
   {
     "id": "soa_weapons_mail",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "soa_fake_weapon_mail", "prob": 3 },
@@ -603,6 +843,7 @@
   {
     "id": "soa_shields_mail",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "protective_equipment" ], "activities": [ "exhibition" ], "placement": "component" },
     "items": [
       [ "shield_wooden", 10 ],
       [ "shield_wooden_large", 5 ],
@@ -614,6 +855,11 @@
   {
     "id": "soa_samurai",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [
       { "group": "soa_weapons_samurai" },
@@ -626,6 +872,7 @@
   {
     "id": "soa_weapons_samurai",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "soa_fake_weapon_samurai", "prob": 3 },
@@ -636,84 +883,138 @@
   {
     "id": "broadsword+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "broadsword", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "broadsword_fake+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "broadsword_fake", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "broadsword_inferior+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "broadsword_inferior", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "samurai_sword_set",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "collection",
     "items": [ [ "katana", 100 ], [ "wakizashi", 34 ], [ "tanto", 12 ] ]
   },
   {
     "id": "samurai_sword_set_fake",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "collection",
     "items": [ [ "katana_fake", 100 ], [ "wakizashi_fake", 34 ], [ "tanto_fake", 12 ] ]
   },
   {
     "id": "samurai_sword_set_inferior",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "collection",
     "items": [ [ "katana_inferior", 100 ], [ "wakizashi_inferior", 34 ], [ "tanto_inferior", 12 ] ]
   },
   {
     "id": "sabre+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "cavalry_sabre", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "sabre_fake+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "cavalry_sabre_fake", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "rapier+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "rapier", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "rapier_fake+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "rapier_fake", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "cutlass+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "cutlass", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "cutlass_fake+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "cutlass_fake", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "cutlass_inferior+scabbard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "items": [ [ "cutlass_inferior", 100 ], [ "scabbard", 100 ] ]
   },
   {
     "id": "soa_fake_weapon_decor",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_fake", 50 ],
@@ -726,6 +1027,7 @@
   {
     "id": "soa_poor_weapon_decor",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_inferior", 50 ],
@@ -737,6 +1039,7 @@
   {
     "id": "soa_real_weapon_decor",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike", 50 ],
@@ -750,6 +1053,7 @@
   {
     "id": "soa_fake_weapon_plate",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_fake", 17 ],
@@ -762,6 +1066,7 @@
   {
     "id": "soa_poor_weapon_plate",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_inferior", 17 ],
@@ -773,12 +1078,14 @@
   {
     "id": "soa_real_weapon_plate",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "pike", 17 ], { "group": "broadsword+scabbard", "prob": 5 }, [ "mace", 50 ], [ "morningstar", 6 ] ]
   },
   {
     "id": "soa_fake_weapon_mail",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_fake", 17 ],
@@ -790,6 +1097,7 @@
   {
     "id": "soa_poor_weapon_mail",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "pike_inferior", 50 ],
@@ -801,12 +1109,14 @@
   {
     "id": "soa_real_weapon_mail",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "pike", 50 ], { "group": "broadsword+scabbard", "prob": 5 }, [ "mace", 50 ], [ "battleaxe", 6 ] ]
   },
   {
     "id": "soa_fake_weapon_samurai",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "samurai_sword_set_fake", "prob": 7 },
@@ -818,6 +1128,7 @@
   {
     "id": "soa_poor_weapon_samurai",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "samurai_sword_set_inferior", "prob": 7 },
@@ -829,12 +1140,14 @@
   {
     "id": "soa_real_weapon_samurai",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [ { "group": "samurai_sword_set", "prob": 7 }, [ "bokken", 6 ], [ "nodachi", 5 ], [ "naginata", 5 ] ]
   },
   {
     "id": "soa_fake_weapon_colonial",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "sabre_fake+scabbard", "prob": 50 },
@@ -846,6 +1159,7 @@
   {
     "id": "soa_poor_weapon_colonial",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "//": "TODO: include inferior version of rapier and cavalry saber when added",
     "items": [ { "group": "broadsword_inferior+scabbard", "prob": 75 }, { "group": "cutlass_inferior+scabbard", "prob": 25 } ]
@@ -853,6 +1167,7 @@
   {
     "id": "soa_real_weapon_colonial",
     "type": "item_group",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "group": "sabre+scabbard", "prob": 50 },
@@ -864,6 +1179,13 @@
   {
     "id": "toy_box",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "recreation", "child_care" ],
+      "placement": "normal",
+      "storage_roles": [ "box", "personal_storage" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -903,12 +1225,26 @@
   {
     "id": "bath_linens",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "bathing", "bathroom", "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [ [ "sheet", 40 ], [ "towel", 30 ], [ "rag", 20 ], [ "bandages", 10 ] ]
   },
   {
     "id": "creepy",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "remains" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "storage_roles": [ "table", "crate" ],
+      "terrain_roles": [ "floor" ]
+    },
     "items": [
       [ "candle", 50 ],
       [ "rope_6", 50 ],
@@ -924,6 +1260,13 @@
   {
     "id": "sex_lair",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock" ],
+      "activities": [ "adult_entertainment" ],
+      "placement": "restricted",
+      "storage_roles": [ "dresser", "cabinet" ],
+      "terrain_roles": [ "floor" ]
+    },
     "items": [
       [ "candle", 50 ],
       [ "rope_6", 50 ],
@@ -960,6 +1303,7 @@
   {
     "id": "sports_bulk",
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "protective_equipment" ], "activities": [ "sports" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "bat", 60 ],
@@ -995,12 +1339,25 @@
   {
     "id": "sauna",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods", "beverage_stock" ],
+      "activities": [ "bathing", "exercise" ],
+      "placement": "normal",
+      "storage_roles": [ "bench", "utility_shelf" ]
+    },
     "subtype": "distribution",
     "items": [ [ "towel", 90 ], [ "water_mineral", 50 ], [ "house_coat", 50 ], [ "water_clean", 30 ], [ "sports_drink", 15 ] ]
   },
   {
     "id": "kitchen_nonfood",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       [ "aluminum_foil", 25 ],
@@ -1029,6 +1386,12 @@
   {
     "id": "table_wine",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "household_goods" ],
+      "activities": [ "dining", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "glass", 80 ],
@@ -1046,6 +1409,12 @@
   {
     "id": "table_sideboard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "household_goods" ],
+      "activities": [ "dining", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "counter" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "ceramic_bowl", 30 ],
@@ -1060,6 +1429,12 @@
   {
     "id": "clutter_basement",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "lounging", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "cig_butt", 50 ],
@@ -1092,6 +1467,12 @@
   {
     "id": "clutter_mansion",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "lounging", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "string_6", 50 ],
@@ -1123,6 +1504,12 @@
   {
     "id": "clutter_bedroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "bedroom", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "socks", 90 ],
@@ -1172,6 +1559,12 @@
   {
     "id": "clutter_bathroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "bathroom", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "items": [
       { "group": "softdrugs", "prob": 90 },
@@ -1196,6 +1589,12 @@
   {
     "id": "clutter_yard",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "recreation", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "cig_butt", 50 ],
@@ -1228,6 +1627,13 @@
   {
     "id": "clutter_gym",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "clothing_stock", "beverage_stock" ],
+      "activities": [ "exercise" ],
+      "placement": "normal",
+      "storage_roles": [ "bench" ],
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "water_clean", 20 ],
@@ -1250,6 +1656,12 @@
   {
     "id": "clutter_ballroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "recreation", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "ceramic_shard", 40 ],
@@ -1282,6 +1694,12 @@
   {
     "id": "table_ballroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "food_stock" ],
+      "activities": [ "dining", "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "subtype": "distribution",
     "items": [
       { "group": "glass_of_wine", "prob": 75 },
@@ -1299,6 +1717,12 @@
   {
     "id": "locker_gym",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "exercise", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "water_clean", 12 ],
@@ -1331,6 +1755,12 @@
   {
     "id": "table_foyer",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "reading_material" ],
+      "activities": [ "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "low_table" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "gloves_light", 40 ],
@@ -1343,6 +1773,13 @@
   {
     "id": "cleaning_bulk",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock", "tool_stock" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "locker", "crate" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       [ "broom", 40 ],
@@ -1366,12 +1803,24 @@
   {
     "id": "fireplace_fill",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fuel_stock", "fixture_contents" ],
+      "activities": [ "heating" ],
+      "placement": "normal",
+      "storage_roles": [ "fireplace" ]
+    },
     "subtype": "distribution",
     "items": [ [ "stick", 60 ], [ "log", 40 ], [ "splinter", 20 ] ]
   },
   {
     "id": "table_livingroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "clutter", "reading_material" ],
+      "activities": [ "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "low_table" ]
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -1399,6 +1848,12 @@
   {
     "id": "table_card",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock", "clutter" ],
+      "activities": [ "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "subtype": "distribution",
     "items": [
       { "item": "beer", "prob": 40, "container-item": "glass" },
@@ -1415,6 +1870,12 @@
   {
     "id": "wetbar_counter",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "service_counter" ]
+    },
     "subtype": "distribution",
     "items": [
       { "item": "beer", "prob": 40, "container-item": "glass" },
@@ -1429,12 +1890,26 @@
   {
     "id": "wetbar_fridge",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "groups": [ [ "beer_selection", 70 ], [ "chilled_wine", 20 ] ]
   },
   {
     "id": "beer_selection",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service", "liquor_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "beer", 80 ],
@@ -1450,12 +1925,26 @@
   {
     "id": "chilled_wine",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [ [ "wine_riesling", 40 ], [ "fruit_wine", 30 ], [ "wine_chardonnay", 20 ] ]
   },
   {
     "id": "pool_side",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "clothing_stock", "personal_effects" ],
+      "activities": [ "swimming" ],
+      "placement": "normal",
+      "storage_roles": [ "bench", "outdoor_seating" ],
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "distribution",
     "items": [
       { "group": "swimmer_torso", "prob": 20 },
@@ -1469,6 +1958,13 @@
   {
     "id": "sewing_room",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "clothing_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       { "group": "suits", "prob": 50, "damage": [ 0, 2 ] },
@@ -1489,6 +1985,12 @@
   {
     "id": "vanity",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "valuables" ],
+      "activities": [ "changing", "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "drawer_storage" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "mirror", 50 ],
@@ -1515,12 +2017,26 @@
   {
     "id": "a_television",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "media_entertainment", "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "entertainment_center", "table" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [ [ "television", 100 ] ]
   },
   {
     "id": "clothing_male",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "jeans", 90 ],
@@ -1560,6 +2076,13 @@
   {
     "id": "clothing_female",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       { "item": "jeans", "prob": 50, "damage": [ 0, 2 ] },
@@ -1605,6 +2128,7 @@
   {
     "id": "clothing_shabby",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "personal_effects" ], "activities": [ "changing", "bedroom" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "item": "jeans", "prob": 90, "damage": [ 1, 3 ] },
@@ -1654,6 +2178,7 @@
   {
     "id": "clothing_fancy",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "personal_effects" ], "activities": [ "changing", "bedroom" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "leather_belt", 30 ],
@@ -1701,6 +2226,13 @@
   {
     "id": "dresser_servant",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       [ "maid_dress", 90 ],
@@ -1733,6 +2265,12 @@
   {
     "id": "panic_room",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "food_stock", "ammunition_stock" ],
+      "activities": [ "emergency_sheltering", "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "utility_shelf" ]
+    },
     "subtype": "distribution",
     "items": [
       { "group": "cannedfood", "prob": 70 },
@@ -1748,6 +2286,13 @@
   {
     "id": "mansion_ammo",
     "type": "item_group",
+    "//design": {
+      "roles": [ "ammunition_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "magazine": 100,
     "ammo": 100,
@@ -1762,6 +2307,12 @@
   {
     "id": "voyer",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "equipment_stock" ],
+      "activities": [ "adult_entertainment" ],
+      "placement": "restricted",
+      "storage_roles": [ "dresser", "cabinet" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "camera_pro", 90 ],
@@ -1778,6 +2329,13 @@
   {
     "id": "garden_shed",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "cultivation" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "locker", "workbench" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       [ "g_shovel", 80 ],
@@ -1803,6 +2361,7 @@
   {
     "id": "shoes_maid",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [ "changing" ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "stockings", 60 ],
@@ -1818,6 +2377,7 @@
   {
     "id": "gear_butler",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [ "changing" ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "knife_butcher", 35 ], [ "cane", 25 ], [ "umbrella", 20 ], [ "heavy_flashlight", 15 ], [ "candlestick", 5 ] ]
   }

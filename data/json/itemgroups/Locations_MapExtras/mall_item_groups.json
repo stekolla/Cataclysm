@@ -2,6 +2,7 @@
   {
     "id": "floor_trash",
     "type": "item_group",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "floor" ] },
     "items": [
       [ "flyer", 10 ],
       [ "bag_plastic", 8 ],
@@ -31,11 +32,25 @@
   {
     "id": "candy_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "common"
+    },
     "items": [ { "group": "candy_chocolate", "prob": 460 }, [ "cookies", 50 ] ]
   },
   {
     "id": "tux_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "blazer", 75 ],
       [ "tie_skinny", 40 ],
@@ -57,11 +72,25 @@
   {
     "id": "flower_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "seed_stock", "work_supplies" ],
+      "activities": [ "floral_retail", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "trimmer_off", 30 ], [ "fertilizer_liquid", 50 ], [ "dahlia_root", 30 ], [ "fertilizer_commercial", 25 ] ]
   },
   {
     "id": "music_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "music_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [ { "group": "ammo_any_batteries_full", "prob": 50 }, [ "radio", 30 ], [ "mp3", 30 ] ]
@@ -69,6 +98,13 @@
   {
     "id": "vitamin_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock" ],
+      "activities": [ "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "bandages", 25 ],
       [ "1st_aid", 16 ],
@@ -89,6 +125,13 @@
   {
     "id": "toy_store",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "toy_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -134,6 +177,13 @@
   {
     "id": "glasses",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "medical_retail", "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "glasses_monocle", 5 ],
       [ "glasses_bal", 10 ],
@@ -149,11 +199,25 @@
   {
     "id": "victoria_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "clothing_display" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "bra", 70 ], [ "panties", 70 ], [ "boy_shorts", 50 ], [ "boxer_shorts", 70 ], [ "briefs", 50 ] ]
   },
   {
     "id": "knife_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "tool_stock", "weapon_stock" ],
+      "activities": [ "weapon_retail", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "knife_butcher", 20 ],
       [ "knife_combat", 35 ],
@@ -172,6 +236,13 @@
   {
     "id": "leather_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "hot_pants_leather", 20 ],
       [ "cloak_leather", 20 ],
@@ -196,6 +267,13 @@
   {
     "id": "leather_shop_accessories",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "leather_belt", 20 ],
       [ "gloves_leather", 35 ],
@@ -211,6 +289,13 @@
   {
     "id": "leather_shop_repair",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "material_stock", "tool_stock" ],
+      "activities": [ "sewing", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "awl_steel", 40 ],
       [ "sewing_kit", 5 ],
@@ -224,6 +309,13 @@
   {
     "id": "key_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "hardware_retail", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -247,6 +339,13 @@
   {
     "id": "smoke_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock" ],
+      "activities": [ "tobacco_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "service_counter" ],
+      "reward_tier": "common"
+    },
     "//": "slight bits of weed in here because of current legal loophole",
     "items": [
       [ "tobacco", 70 ],
@@ -276,6 +375,13 @@
   {
     "id": "cell_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock", "digital_media" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -295,6 +401,13 @@
   {
     "id": "beauty",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "personal_effects", "reading_material" ],
+      "activities": [ "beauty_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -323,6 +436,13 @@
   {
     "id": "costume_clothes",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "cloak", 40 ],
       [ "cloak_leather", 30 ],
@@ -347,6 +467,13 @@
   {
     "id": "costume_accessories",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "clownshoes", 20 ],
       [ "bondage_mask", 30 ],
@@ -370,6 +497,12 @@
   {
     "id": "costume_weapons",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "exhibit", "weapon_stock" ],
+      "activities": [ "clothing_retail", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_rack", "display_case" ]
+    },
     "items": [
       [ "cutlass", 1 ],
       [ "broadsword", 1 ],

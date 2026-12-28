@@ -39,6 +39,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "food_stock" ], "activities": [ "food_preservation" ], "placement": "non_location" },
     "id": "NC_ISHERWOOD_EDDIE_misc",
     "subtype": "distribution",
     "entries": [

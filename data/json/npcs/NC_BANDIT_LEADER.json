@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_worn_override",
     "subtype": "collection",
     "//": "Ensures they only spawn with these items.",
@@ -16,6 +17,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_shirt",
     "subtype": "distribution",
     "entries": [
@@ -28,6 +30,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_pants",
     "subtype": "distribution",
     "entries": [
@@ -39,6 +42,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "id": "NC_BANDIT_LEADER_armor",
     "subtype": "distribution",
     "//": "Helmet paired with the armor so mods can add alternative forms of makeshift power armor without the helmet getting in the way.",
@@ -51,6 +55,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_storage",
     "subtype": "distribution",
     "entries": [
@@ -64,6 +69,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_extra",
     "subtype": "collection",
     "//": "Bling the boss out.",
@@ -77,6 +83,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_bashing",
     "subtype": "distribution",
     "ammo": 100,
@@ -94,6 +101,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "id": "NC_BANDIT_LEADER_cutting",
     "ammo": 100,
@@ -113,6 +121,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_rifle",
     "subtype": "distribution",
     "ammo": 100,
@@ -127,6 +136,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_launcher",
     "subtype": "distribution",
     "entries": [
@@ -138,6 +148,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_stabbing",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -152,6 +163,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_unarmed",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -159,6 +171,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_pistol",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -166,6 +179,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_shotgun",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -173,6 +187,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_smg",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -180,6 +195,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_throw",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -187,6 +203,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_archery",
     "subtype": "distribution",
     "//": "Should be unlikely to be selected unless the main weapon skills roll really bad results.",
@@ -194,6 +211,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BANDIT_LEADER_misc",
     "subtype": "distribution",
     "//": "Similar to NC_BANDIT_misc except higher chance of picking grenades or useful drugs, and higher quality items overall.",

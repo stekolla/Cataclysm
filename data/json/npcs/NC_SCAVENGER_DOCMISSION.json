@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SCAVENGER_DOCMISSION_gloves",
     "subtype": "distribution",
     "entries": [
@@ -13,12 +14,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SCAVENGER_DOCMISSION_archery",
     "subtype": "distribution",
     "entries": [ { "item": "shortbow", "prob": 5 }, { "item": "crossbow", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SCAVENGER_DOCMISSION_pistols",
     "subtype": "distribution",
     "entries": [
@@ -32,6 +35,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SCAVENGER_DOCMISSION_rifle",
     "subtype": "distribution",
     "entries": [
@@ -43,12 +47,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_SCAVENGER_DOCMISSION_misc",
     "subtype": "collection",
     "entries": [ { "group": "scavenger_medical_supplies", "prob": 100, "count": 5 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "tool_stock" ], "activities": [ "medical" ], "placement": "component" },
     "id": "scavenger_medical_supplies",
     "subtype": "distribution",
     "entries": [ { "item": "microcentrifuge", "prob": 100 }, { "group": "tools_medical", "prob": 100 } ]

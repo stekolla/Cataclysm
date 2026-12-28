@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "ig_vp_frame",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "steel_lump", "count": [ 4, 6 ] },
@@ -12,12 +13,14 @@
   {
     "type": "item_group",
     "id": "ig_vp_xlframe",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "material_aluminium_ingot", "count": [ 2, 10 ] } ]
   },
   {
     "type": "item_group",
     "id": "ig_vp_hdframe",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "steel_lump", "count": [ 4, 6 ] },
@@ -28,18 +31,21 @@
   {
     "type": "item_group",
     "id": "ig_vp_wood_plate",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "splinter", "count": [ 7, 9 ] } ]
   },
   {
     "type": "item_group",
     "id": "ig_vp_cloth",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "rag", "count": [ 3, 6 ] } ]
   },
   {
     "type": "item_group",
     "id": "ig_vp_sheet_metal",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "steel_lump", "count": [ 3, 4 ] },
@@ -50,6 +56,7 @@
   {
     "type": "item_group",
     "id": "ig_vp_steel_plate",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "steel_lump", "count": [ 4, 7 ] },
@@ -60,6 +67,7 @@
   {
     "type": "item_group",
     "id": "ig_vp_device",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "plastic_chunk", "prob": 50 },
@@ -71,18 +79,21 @@
   {
     "type": "item_group",
     "id": "ig_vp_plastic",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "plastic_chunk", "count": [ 4, 6 ] } ]
   },
   {
     "type": "item_group",
     "id": "ig_vp_carbon",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "carbon_fiber_filament", "count": [ 20, 40 ] } ]
   },
   {
     "type": "item_group",
     "id": "ig_vp_alloy",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "alloy_sheet", "count": [ 4, 8 ] } ]
   },
@@ -94,6 +105,7 @@
       { "count": [ 3, 5 ], "item": "scrap" }
     ],
     "id": "ig_vp_seat",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "type": "item_group"
   },
@@ -106,6 +118,7 @@
       { "count": [ 3, 5 ], "item": "scrap" }
     ],
     "id": "ig_vp_seat_leather",
+    "//design": { "roles": [ "salvage" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "subtype": "collection",
     "type": "item_group"
   }

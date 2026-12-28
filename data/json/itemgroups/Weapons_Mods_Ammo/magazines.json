@@ -35,13 +35,20 @@
       [ "hk417mag_20rd", 30 ],
       [ "hk417mag_10rd", 20 ],
       [ "p320mag_17rd_9x19mm", 60 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "armory_storage" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_military",
     "//": "_DEPRECATED_ Older military magazines still in service.",
-    "items": [ [ "m1911mag", 5 ], [ "m9mag", 15 ], [ "stanag30", 20 ], [ "stanag50", 5 ], [ "usp9mag", 15 ], [ "usp45mag", 5 ] ]
+    "items": [ [ "m1911mag", 5 ], [ "m9mag", 15 ], [ "stanag30", 20 ], [ "stanag50", 5 ], [ "usp9mag", 15 ], [ "usp45mag", 5 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "internal" }
   },
   {
     "type": "item_group",
@@ -69,7 +76,8 @@
       { "item": "ammolink50", "count": [ 100, 200 ], "prob": 5 },
       [ "pressurized_tank", 5 ],
       [ "m74_clip", 5 ]
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -89,7 +97,14 @@
       [ "ppq40mag_12rd", 1 ],
       [ "ppq40mag_14rd", 1 ],
       [ "ppq45mag", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -109,7 +124,14 @@
       [ "usp9mag", 10 ],
       [ "as50mag", 2 ],
       [ "hk417mag_20rd", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -160,13 +182,21 @@
       [ "usp9mag", 20 ],
       [ "usp45mag", 15 ],
       [ "wp22mag", 15 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_pistol_makeshift",
     "//": "Makeshift or otherwise poor quality pistol magazines.",
-    "items": [  ]
+    "items": [  ],
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" }
   },
   {
     "type": "item_group",
@@ -194,7 +224,14 @@
       [ "ppq9mag_15rd", 5 ],
       [ "ppq9mag_17rd", 5 ],
       [ "sig40mag", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -212,19 +249,34 @@
       [ "tec9mag", 20 ],
       [ "thompson_mag", 70 ],
       [ "uzimag", 100 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_smg_makeshift",
     "//": "Makeshift or otherwise poor quality SMG magazines.",
-    "items": [ [ "survivor9mm_mag", 50 ], [ "smg_40_mag", 15 ], [ "smg_45_mag", 20 ] ]
+    "items": [ [ "survivor9mm_mag", 50 ], [ "smg_40_mag", 15 ], [ "smg_45_mag", 20 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "mags_smg_rare",
     "//": "Aftermarket or otherwise uncommon SMG magazines excluding milspec.",
-    "items": [ [ "calicomag", 30 ], [ "mp5bigmag", 100 ], [ "thompson_bigmag", 100 ], [ "thompson_drum", 200 ], [ "ump45mag", 30 ] ]
+    "items": [ [ "calicomag", 30 ], [ "mp5bigmag", 100 ], [ "thompson_bigmag", 100 ], [ "thompson_drum", 200 ], [ "ump45mag", 30 ] ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -252,13 +304,21 @@
       [ "stanag10", 10 ],
       [ "stanag20", 10 ],
       [ "stanag30", 35 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_rifle_makeshift",
     "//": "Makeshift or otherwise poor quality rifle magazines.",
-    "items": [ [ "survivor223mag", 50 ] ]
+    "items": [ [ "survivor223mag", 50 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -276,43 +336,62 @@
       [ "stanag90", 15 ],
       [ "stanag100drum", 10 ],
       [ "stanag150", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_shotgun_common",
     "//": "Factory specification shotgun magazines commonly owned by citizens.",
-    "items": [ [ "shot_speedloader6", 15 ], [ "shot_speedloader8", 15 ] ]
+    "items": [ [ "shot_speedloader6", 15 ], [ "shot_speedloader8", 15 ] ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "mags_shotgun_makeshift",
     "//": "Makeshift or otherwise poor quality shotgun magazines.",
-    "items": [ [ "shotbelt_20", 1 ] ]
+    "items": [ [ "shotbelt_20", 1 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "mags_shotgun_rare",
     "//": "Aftermarket or otherwise uncommon shotgun magazines excluding milspec.",
-    "items": [  ]
+    "items": [  ],
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" }
   },
   {
     "type": "item_group",
     "id": "mags_other_common",
     "//": "Factory specification magazines commonly owned by citizens that have no better category.",
-    "items": [  ]
+    "items": [  ],
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" }
   },
   {
     "type": "item_group",
     "id": "mags_other_makeshift",
     "//": "Makeshift or otherwise poor quality magazines that have no better category.",
-    "items": [ [ "pressurized_tank_chem", 5 ], [ "aux_pressurized_tank", 10 ], [ "nailmag", 20 ] ]
+    "items": [ [ "pressurized_tank_chem", 5 ], [ "aux_pressurized_tank", 10 ], [ "nailmag", 20 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "mags_other_rare",
     "//": "Aftermarket or otherwise uncommon magazines excluding milspec that have no better category.",
-    "items": [ [ "8x40_25_mag", 10 ] ]
+    "items": [ [ "8x40_25_mag", 10 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -324,7 +403,14 @@
       { "group": "mags_smg_common", "prob": 10 },
       { "group": "mags_shotgun_common", "prob": 5 },
       { "group": "mags_other_common", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -336,7 +422,8 @@
       { "group": "mags_smg_makeshift", "prob": 10 },
       { "group": "mags_shotgun_makeshift", "prob": 5 },
       { "group": "mags_other_makeshift", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -348,7 +435,14 @@
       { "group": "mags_smg_rare", "prob": 10 },
       { "group": "mags_shotgun_rare", "prob": 5 },
       { "group": "mags_other_rare", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -375,7 +469,14 @@
       [ "skorpion61mag", 20 ],
       [ "USAS10mag", 15 ],
       [ "USAS20mag", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "weapon_retail", "armory_storage" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -388,6 +489,12 @@
       { "group": "mags_obscure", "prob": 20 },
       { "group": "mags_smg_common", "prob": 10 },
       { "group": "mags_smg_rare", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "evidence_storage" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted"
+    }
   }
 ]

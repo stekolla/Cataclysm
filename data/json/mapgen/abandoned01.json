@@ -2,6 +2,14 @@
   {
     "id": "stash_water",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock", "equipment_stock" ],
+      "activities": [ "water_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "utility_shelf" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "funnel" },
@@ -13,6 +21,12 @@
   {
     "id": "cabin_suicide",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "occupant_equipment" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "entries": [
       { "item": "usp_45", "charges": 11, "ammo-item": "45_acp" },
@@ -29,12 +43,14 @@
   {
     "id": "cabin_suicide_shirt",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "hoodie", 30 ], [ "kevlar", 10 ], [ "longshirt", 40 ], [ "undershirt", 20 ] ]
   },
   {
     "id": "cabin_suicide_over",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       [ "tacvest", 20 ],
@@ -49,18 +65,21 @@
   {
     "id": "cabin_suicide_legs",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "jeans", 35 ], [ "pants", 40 ], [ "pants_cargo", 20 ], [ "pants_survivor", 5 ] ]
   },
   {
     "id": "cabin_suicide_shoes",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "items": [ [ "boots", 35 ], [ "boots_combat", 6 ], [ "boots_hiking", 15 ], [ "boots_survivor", 5 ], [ "sneakers", 40 ] ]
   },
   {
     "id": "cabin_suicide_extras",
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "items": [
       { "item": "water_clean", "prob": 10, "container-item": "canteen", "charges-min": 1, "charges-max": 5 },

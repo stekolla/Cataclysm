@@ -39,6 +39,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_ISHERWOOD_CLAIRE_storage",
     "subtype": "distribution",
     "entries": [ { "item": "backpack_hiking", "prob": 100 } ]
@@ -46,18 +47,21 @@
   {
     "id": "NC_ISHERWOOD_CLAIRE_gloves",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "gloves_leather", "prob": 45 }, { "item": "gloves_light", "prob": 20 } ]
   },
   {
     "id": "NC_ISHERWOOD_CLAIRE_pants",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "jeans", "prob": 50 }, { "item": "pants_cargo", "prob": 70 }, { "item": "leather_belt", "prob": 30 } ]
   },
   {
     "id": "NC_ISHERWOOD_CLAIRE_shoes",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "boots", "prob": 70 },
@@ -69,17 +73,24 @@
   {
     "id": "NC_ISHERWOOD_CLAIRE_torso",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "tank_top", "prob": 50 }, { "item": "dress", "prob": 45 }, { "item": "jacket_light", "prob": 40 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_ISHERWOOD_CLAIRE_hat",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 40 }, { "item": "cowboy_hat", "prob": 40 }, { "item": "straw_hat", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock", "beverage_stock" ],
+      "activities": [ "medical" ],
+      "placement": "non_location"
+    },
     "id": "NC_ISHERWOOD_CLAIRE_misc",
     "subtype": "distribution",
     "entries": [

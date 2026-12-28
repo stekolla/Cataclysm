@@ -1,6 +1,12 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock", "work_supplies" ],
+      "activities": [ "retail" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter", "cabinet" ]
+    },
     "id": "behindcounter",
     "ammo": 50,
     "magazine": 100,
@@ -52,6 +58,13 @@
   {
     "id": "glass_shop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "household_goods", "material_stock" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "glass", 15 ],
       [ "jar_glass", 10 ],
@@ -71,6 +84,13 @@
   {
     "id": "dollar_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reading_material", "reference_material", "merchandise" ],
+      "activities": [ "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "group": "book_mag_tech", "prob": 30 },
       { "group": "book_mag_gen", "prob": 45 },
@@ -82,6 +102,13 @@
   {
     "id": "dollar_tools",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "rope_6", 20 ],
       [ "string_36", 25 ],
@@ -105,6 +132,13 @@
   {
     "id": "dollar_kitchen",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "merchandise" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "trash_can_empty", 10 ],
       [ "cup_plastic", 20 ],
@@ -121,6 +155,13 @@
   {
     "id": "dollar_food",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "group": "candy_chocolate", "prob": 45 },
       { "group": "salty_snacks", "prob": 80 },
@@ -146,6 +187,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "id": "coffee_shop",
     "items": [
       { "group": "candy_chocolate", "prob": 530 },
@@ -190,6 +238,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock", "weapon_stock", "valuables" ],
+      "activities": [ "pawn_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "display_rack", "secure_storage" ]
+    },
     "id": "pawn",
     "items": [
       { "group": "mags_pawnshop", "prob": 300 },
@@ -625,6 +679,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [ "pawn_retail" ], "placement": "component" },
     "id": "mags_pawnshop",
     "subtype": "distribution",
     "entries": [ { "group": "mags_obscure", "prob": 10 } ]
@@ -632,6 +687,13 @@
   {
     "id": "my_precious",
     "type": "item_group",
+    "//design": {
+      "roles": [ "valuables", "merchandise" ],
+      "activities": [ "antique_retail", "jewelry_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "//": "for pawn_shop safe",
     "subtype": "distribution",
     "items": [
@@ -646,6 +708,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "protective_equipment", "weapon_stock" ],
+      "activities": [ "weapon_retail", "sporting_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_rack", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "id": "mil_surplus",
     "items": [
       { "group": "mags_surplus", "prob": 400 },
@@ -753,6 +822,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "service_counter" ],
+      "reward_tier": "common"
+    },
     "id": "coffee_display",
     "items": [
       { "group": "salty_snacks", "prob": 121 },
@@ -772,6 +848,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "refrigerated_display" ],
+      "reward_tier": "common"
+    },
     "id": "coffee_fridge",
     "items": [
       [ "water_clean", 30 ],
@@ -789,6 +872,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "low_table" ]
+    },
     "id": "coffee_table",
     "items": [
       [ "pretzels", 40 ],
@@ -819,6 +908,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "work_supplies" ],
+      "activities": [ "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "service_counter" ]
+    },
     "id": "bookstore_misc",
     "subtype": "distribution",
     "entries": [
@@ -843,6 +938,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "food_stock", "merchandise" ],
+      "activities": [ "recreation", "toy_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "id": "arcade_prizes",
     "ammo": 75,
     "magazine": 100,
@@ -894,11 +996,25 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "brewing", "liquor_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "id": "liqstore_brew",
     "items": [ [ "yeast", 5 ], [ "hops", 40 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "id": "paintball_items",
     "//": "For paintball_field.json",
     "items": [ [ "paintballgun", 55 ], [ "paintball", 45 ], [ "goggles_swim", 15 ] ]
@@ -906,6 +1022,13 @@
   {
     "id": "musicstore_showpiece",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "exhibit", "equipment_stock" ],
+      "activities": [ "music_retail", "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display", "display_rack", "table" ],
+      "reward_tier": "useful"
+    },
     "//": "for music store",
     "items": [
       {
@@ -938,6 +1061,13 @@
   {
     "id": "mussto_windinst",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "music_retail", "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "for music store",
     "items": [
       [ "tuba", 10 ],
@@ -952,12 +1082,26 @@
   {
     "id": "mussto_stringinst",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "music_retail", "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "for music store",
     "items": [ [ "acoustic_guitar", 100 ], [ "violin", 80 ], [ "ukulele", 90 ], [ "banjo", 100 ], [ "guitar_electric", 100 ] ]
   },
   {
     "id": "bowling_alcohol",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "beer", "prob": 373 },
@@ -973,6 +1117,13 @@
   {
     "id": "bowling_food",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "water_clean", "prob": 50 },
@@ -988,6 +1139,13 @@
   {
     "id": "bowling_fridge",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock", "food_stock" ],
+      "activities": [ "beverage_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "water_clean", "prob": 50 },
@@ -1013,6 +1171,12 @@
   {
     "id": "bowling_table",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "recreation", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "cig", "prob": 50 },
@@ -1030,6 +1194,13 @@
   {
     "id": "bowling_bathroom",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "clutter" ],
+      "activities": [ "crime_scene", "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet", "washbasin" ],
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "weed", "prob": 30 },
@@ -1049,6 +1220,12 @@
   {
     "id": "bowling_trash",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "wrapper", "prob": 50 },
@@ -1068,6 +1245,13 @@
   {
     "id": "bowling_item",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "clothing_stock" ],
+      "activities": [ "sporting_retail", "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "locker" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "socks_bowling", "prob": 100 },
@@ -1078,11 +1262,19 @@
   {
     "id": "bowling_balls",
     "type": "item_group",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" },
     "subtype": "distribution",
     "entries": [  ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "component_stock" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "bikeshop_tools",
     "subtype": "distribution",
     "entries": [
@@ -1110,6 +1302,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "component_stock", "equipment_stock" ],
+      "activities": [ "vehicle_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "bikeshop_for_sale",
     "subtype": "distribution",
     "entries": [
@@ -1177,6 +1376,13 @@
   {
     "id": "sugar_house_items",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "service_counter" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "syrup", 60 ],
       [ "sandwich_pbm", 20 ],
@@ -1198,6 +1404,13 @@
   {
     "id": "sugar_house_kitchen_items",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "work_supplies" ],
+      "activities": [ "food_preservation", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "thermometer", 90 ],
       [ "family_cookbook", 90 ],
@@ -1222,6 +1435,13 @@
   {
     "id": "sugar_house_tools",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "food_preservation" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "hammer", 100 ],
       [ "hand_drill", 100 ],
@@ -1239,18 +1459,38 @@
   {
     "id": "sugar_house_furnace",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "material_stock" ],
+      "activities": [ "food_preservation" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf" ]
+    },
     "subtype": "collection",
     "entries": [ { "item": "maple_sap", "container-item": "metal_tank", "charges-min": 2, "charges-max": 15 } ]
   },
   {
     "id": "sugar_house_drum",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_preservation" ],
+      "placement": "normal",
+      "terrain_roles": [ "floor" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [ { "item": "syrup", "container-item": "55gal_drum", "charges-min": 2, "charges-max": 150 } ]
   },
   {
     "id": "petstore_misc",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "food_stock", "equipment_stock" ],
+      "activities": [ "pet_retail", "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "item": "dogfood", "prob": 35, "container-item": "can_medium" },
       { "item": "catfood", "prob": 35, "container-item": "can_food" },
@@ -1262,6 +1502,13 @@
   {
     "id": "petstore_shelves",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "food_stock", "equipment_stock" ],
+      "activities": [ "pet_retail", "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "item": "dogfood", "prob": 30, "container-item": "can_medium" },
       { "item": "catfood", "prob": 30, "container-item": "can_food" },
@@ -1276,6 +1523,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ]
+    },
     "id": "oa_ig_cs_desks",
     "//": "For cs_car_showroom",
     "items": [
@@ -1296,6 +1549,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ]
+    },
     "id": "oa_ig_cs_lockers",
     "//": "For cs_car_showroom",
     "items": [
@@ -1321,6 +1580,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ]
+    },
     "id": "oa_ig_cd_desks",
     "//": "for cs_car_dealership",
     "items": [
@@ -1341,6 +1606,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_cd_lockers",
     "//": "for cs_car_dealership",
     "items": [
@@ -1369,6 +1641,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_cd_crates",
     "//": "for cs_car_dealership",
     "items": [
@@ -1397,6 +1676,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_cd_fuel",
     "//": "for cs_car_dealership",
     "items": [
@@ -1407,6 +1693,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "reference_material" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "workbench" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_ts_tables",
     "//": "for cs_tire_shop",
     "items": [
@@ -1425,6 +1718,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_ts_lockers",
     "//": "for cs_tire_shop",
     "items": [
@@ -1455,6 +1755,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_ts_crates",
     "//": "for cs_tire_shop",
     "items": [
@@ -1485,12 +1792,25 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "vehicle_service", "vehicle_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "id": "oa_ig_ts_tires",
     "//": "for cs_tire_shop",
     "items": [ [ "wheel_small", 30 ], [ "wheel", 30 ], [ "wheel_wide", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock", "clothing_stock" ],
+      "activities": [ "adult_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_rack", "display_case" ]
+    },
     "id": "ss_merch_1",
     "//": "for cs_sex_shop",
     "items": [
@@ -1508,12 +1828,24 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "reading_material" ],
+      "activities": [ "adult_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_rack" ]
+    },
     "id": "ss_merch_2",
     "//": "for cs_sex_shop",
     "items": [ [ "mag_porn", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "adult_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "clothing_display", "display_rack" ]
+    },
     "id": "ss_merch_3",
     "//": "for cs_sex_shop",
     "items": [
@@ -1528,6 +1860,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "consumable_stock" ],
+      "activities": [ "adult_retail", "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "secure_storage" ]
+    },
     "id": "backroom",
     "//": "for cs_sex_shop",
     "subtype": "distribution",
@@ -1548,6 +1886,13 @@
   {
     "id": "thrift_misc",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "household_goods", "tool_stock" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "magnifying_glass", 5 ],
       [ "sewing_kit", 15 ],
@@ -1564,6 +1909,13 @@
   {
     "id": "thrift_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material", "reading_material", "merchandise" ],
+      "activities": [ "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "group": "magazines", "prob": 120 },
       [ "manual_traps", 12 ],
@@ -1579,6 +1931,13 @@
   {
     "id": "elecsto_cameras",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1587,6 +1946,13 @@
   {
     "id": "elecsto_lights",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1595,6 +1961,13 @@
   {
     "id": "elecsto_pcs",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1603,6 +1976,13 @@
   {
     "id": "elecsto_entapl",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1611,6 +1991,13 @@
   {
     "id": "elecsto_persele",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1628,6 +2015,13 @@
   {
     "id": "elecsto_homapl",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "household_goods", "merchandise" ],
+      "activities": [ "housewares_retail", "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1650,6 +2044,13 @@
   {
     "id": "elecsto_diy",
     "type": "item_group",
+    "//design": {
+      "roles": [ "component_stock", "merchandise" ],
+      "activities": [ "electronics_repair", "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "items": [
       [ "cable", 95 ],
@@ -1676,6 +2077,13 @@
   {
     "id": "elecsto_displ",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "ammo": 75,
     "magazine": 100,
@@ -1684,6 +2092,13 @@
   {
     "id": "elecsto_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material", "merchandise" ],
+      "activities": [ "electronics_retail", "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "bookcase" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "items": [
       [ "mag_electronics", 60 ],
@@ -1696,6 +2111,13 @@
   {
     "id": "elecsto_stor",
     "type": "item_group",
+    "//design": {
+      "roles": [ "digital_media", "merchandise" ],
+      "activities": [ "electronics_retail", "computing" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case", "media_storage" ],
+      "reward_tier": "useful"
+    },
     "//": "For s_electronics shops",
     "items": [
       { "group": "digital_storage_media", "prob": 160 },
@@ -1709,6 +2131,13 @@
   {
     "id": "home_improvement_housewares",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "merchandise" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "//": "General mix of appliances, storage, and/or small furniture items that might be sold under the blanket category of housewares",
     "items": [
       [ "microwave", 10 ],
@@ -1729,11 +2158,25 @@
   {
     "id": "laundromat_bleach",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "cabinet" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "bleach", 50 ] ]
   },
   {
     "id": "laundromat_containers",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "cabinet" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "duffelbag", 5 ],
       [ "backpack", 5 ],
@@ -1747,6 +2190,13 @@
   {
     "id": "clothing_sport",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "//": "for sports_store",
     "subtype": "distribution",
     "items": [
@@ -1759,6 +2209,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "id": "ic_merch_vending",
     "//": "for cs_internet_cafe",
     "items": [
@@ -1771,6 +2228,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "id": "ic_merch",
     "//": "for cs_internet_cafe",
     "items": [
@@ -1792,6 +2256,13 @@
     "id": "vet_softdrug",
     "//": "for veterinarian",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "animal_husbandry", "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "bandages", 50 ],
       [ "1st_aid", 8 ],
@@ -1832,6 +2303,13 @@
     "id": "vet_utility",
     "//": "for veterinarian",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "food_stock" ],
+      "activities": [ "animal_husbandry", "pet_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "dog_whistle", 10 ],
       [ "pet_carrier", 30 ],
@@ -1855,6 +2333,13 @@
     "id": "vet_hardrug",
     "//": "for veterinarian",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "animal_husbandry", "pharmacy_dispensing" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       [ "syringe", 10 ],
       [ "diazepam", 10 ],
@@ -1877,6 +2362,12 @@
   {
     "id": "daycare_misc",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "reading_material" ],
+      "activities": [ "child_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ]
+    },
     "items": [
       [ "magnifying_glass", 2 ],
       [ "sewing_kit", 1 ],
@@ -1890,11 +2381,25 @@
   {
     "id": "daycare_kitchen",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "child_care", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "refrigerator" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "oj", 35 ], [ "cooked_pumpkin", 25 ], [ "bread", 10 ], [ "fruit_waffles", 5 ], [ "grahmcrackers", 5 ] ]
   },
   {
     "id": "gym",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock", "clothing_stock", "equipment_stock" ],
+      "activities": [ "exercise" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "water_clean", 12 ],
       [ "lemonade", 12 ],
@@ -1927,6 +2432,13 @@
   {
     "id": "hotel_coffee_bar",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "service_counter" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "coffeemaker", "prob": 60, "charges": [ 0, 200 ] },
@@ -1936,11 +2448,24 @@
   {
     "id": "hotel_luggage",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe", "personal_storage" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [ { "group": "bags_trip", "prob": 25 }, { "group": "dresser", "prob": 25, "count": [ 1, 4 ] } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "reading_material" ],
+      "activities": [ "bedroom", "worship" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "drawer_storage", "desk" ]
+    },
     "id": "book_hotel_tower_bible",
     "subtype": "collection",
     "items": [ { "item": "holybook_bible3", "prob": 100 } ]
@@ -1949,6 +2474,13 @@
     "id": "sewing_group",
     "//": "spawn list for craft stores",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "material_stock", "tool_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "work_surface", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "tailoring_fabric", "prob": 30 },
       [ "awl_steel", 10 ],
@@ -1980,6 +2512,13 @@
   {
     "id": "smoke_shop_clothing",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock" ],
+      "activities": [ "clothing_retail", "tobacco_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "reward_tier": "common"
+    },
     "//": "only this for now, but when we get more clothing we should probably add some more flavor",
     "items": [ [ "hoodie_drugrug", 100 ], [ "tshirt_tour", 20 ] ]
   },
@@ -1987,6 +2526,13 @@
     "id": "sporting_vehicle_items",
     "//": "Deployable vehicles and parts kit items.  1/3 bikes and other wheeled items, 1/3 boats and other deployable watercraft, 1/3 drones and aircraft parts kits.",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "vehicle_retail", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "folding_bicycle", 50 ],
       [ "folding_skateboard", 25 ],
@@ -2001,6 +2547,13 @@
     "id": "delivery_drones",
     "//": "Deployable drones and controllers for spawning them specifically.",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "freight_storage", "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate", "display_rack" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       [ "remotevehcontrol", 75 ],
       [ "delivery_drone_item", 20 ],

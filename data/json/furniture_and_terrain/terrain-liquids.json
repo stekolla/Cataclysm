@@ -245,6 +245,7 @@
   {
     "type": "terrain",
     "id": "t_sewage",
+    "//design": { "activities": [ "waste_collection", "water_treatment" ], "roles": [ "environmental_hazard" ] },
     "name": "sewage",
     "description": "Gross.  Sewage water flows through here.  As if it needed saying, this isn't safe to drink.",
     "symbol": "~",
@@ -283,6 +284,7 @@
   {
     "type": "terrain",
     "id": "t_lake_bed",
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.",
     "name": "lake bed",
     "description": "You are standing at the bottom of a body of fresh water.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -320,6 +322,7 @@
   {
     "type": "terrain",
     "id": "t_ocean_bed",
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.",
     "name": "ocean bed",
     "description": "You are standing at the bottom of a body of salt water.  With a watertight container, you could gather salt water from here.  Not safe to drink as is.",
@@ -371,6 +374,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_floor_underwater",
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
     "name": "underwater bulkhead",
     "description": "The interior of a submerged structure.  This part has been flooded.",
     "symbol": "#",
@@ -394,6 +398,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_floor_underwater_no_roof",
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
     "name": "underwater bulkhead",
     "description": "The interior of a submerged structure.  This part has been flooded.",
     "symbol": "#",

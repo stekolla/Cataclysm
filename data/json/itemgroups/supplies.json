@@ -1,6 +1,13 @@
 [
   {
     "id": "supplies_electronics",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "electronics_workstation", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Parts for electronics crafting or repair",
     "items": [
@@ -34,6 +41,13 @@
   },
   {
     "id": "tailoring_fabric",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Fabric sheets used for tailoring.",
     "items": [
@@ -45,6 +59,13 @@
   },
   {
     "id": "supplies_household_cleaning",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "janitorial", "kitchen", "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "//": "General purpose cleaning solvents, detergents, and the like for around the kitchen, bathroom, and the like.",
     "type": "item_group",
     "subtype": "distribution",
@@ -62,6 +83,13 @@
   },
   {
     "id": "paint",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "construction", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "spray_can", 100 ],
@@ -79,12 +107,26 @@
   },
   {
     "id": "rug",
+    "//design": {
+      "roles": [ "household_goods", "merchandise" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "r_carpet", 45 ], [ "g_carpet", 45 ], [ "y_carpet", 45 ], [ "p_carpet", 45 ] ]
   },
   {
     "type": "item_group",
     "id": "hardware_bulk",
+    "//design": {
+      "roles": [ "material_stock", "merchandise" ],
+      "activities": [ "woodworking", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "//": "large quantities of common building supplies.",
     "items": [
       { "item": "2x4", "prob": 100, "count": [ 5, 20 ] },
@@ -118,6 +160,13 @@
   },
   {
     "id": "supplies_plumbing",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "plumbing" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Common plumbing supplies. These are more likely to be found on jobsites and work spaces, rather than store shelves. Use bulk for store shelves.",
     "items": [
@@ -148,6 +197,13 @@
   },
   {
     "id": "plumbing_bulk",
+    "//design": {
+      "roles": [ "component_stock", "merchandise" ],
+      "activities": [ "plumbing", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Common plumbing supplies you might find in large amounts in a store or a plumber's work truck.",
     "items": [
@@ -169,6 +225,13 @@
   {
     "type": "item_group",
     "id": "lumberyard",
+    "//design": {
+      "roles": [ "material_stock", "merchandise" ],
+      "activities": [ "woodworking", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [
       {
@@ -192,6 +255,13 @@
   {
     "type": "item_group",
     "id": "wood_workshop",
+    "//design": {
+      "roles": [ "material_stock", "work_supplies" ],
+      "activities": [ "woodworking" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "//": "for domestic or small trade wood working shops",
     "subtype": "collection",
     "items": [
@@ -214,6 +284,13 @@
   },
   {
     "id": "supplies_hardware",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "repair", "fabrication" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "General purpose supplies for building / blue collar work.",
     "//2": "Stuff you might find in a jobsite, a hardware store, or a home workshop.",
@@ -279,6 +356,13 @@
   {
     "type": "item_group",
     "id": "supplies_reagents_lab",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "chemical_research" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "//": "General laboratory reagents and expendibles.  This list contains most conceivable chemicals in the game.  More specific lists for each type of lab would be reasonable eventually.",
     "items": [
       [ "water_clean", 50 ],
@@ -332,6 +416,13 @@
   {
     "type": "item_group",
     "id": "supplies_reagents_lab_storage",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "chemical_research" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "//": "General laboratory reagents and expendibles.  This list contains most conceivable chemicals in the game.  Heavy emphasis on bleach and ammonia. For the chemical storage room in labs.",
     "items": [
       [ "water_clean", 10 ],
@@ -385,6 +476,13 @@
   {
     "type": "item_group",
     "id": "supplies_samples_lab",
+    "//design": {
+      "roles": [ "sample_stock" ],
+      "activities": [ "biological_research", "sample_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "sample_freezer" ],
+      "reward_tier": "useful"
+    },
     "//": "non-secret laboratory biological samples.",
     "items": [
       [ "meat", 10 ],
@@ -398,6 +496,13 @@
   },
   {
     "id": "supplies_farming",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Consumable supplies excluding seeds used for farming or other agriculture",
     "items": [
@@ -409,6 +514,13 @@
   },
   {
     "id": "supplies_fuel",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Combustible fuels within their default containers",
     "items": [
@@ -423,6 +535,13 @@
   },
   {
     "id": "supplies_metal",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "metalworking", "machining" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "metal for metalworkers, machine shops, blacksmiths, etc.",
     "items": [
@@ -441,12 +560,26 @@
   },
   {
     "id": "supplies_metal_precious",
+    "//design": {
+      "roles": [ "material_stock", "valuables" ],
+      "activities": [ "jewelry_manufacturing", "precision_fabrication" ],
+      "placement": "normal",
+      "storage_roles": [ "secure_storage", "workbench" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "Metals of significant economic value before the Cataclysm",
     "items": [ [ "gold_small", 100 ], [ "silver_small", 100 ] ]
   },
   {
     "id": "supplies_mechanics",
+    "//design": {
+      "roles": [ "component_stock", "work_supplies" ],
+      "activities": [ "mechanical_assembly", "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "General supplies to run a mechanics shop or do mechanical work",
     "items": [
@@ -506,6 +639,13 @@
   },
   {
     "id": "supplies_spares_vehicle",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Spare parts for crafting or mending vehicle parts",
     "items": [
@@ -521,12 +661,20 @@
   },
   {
     "id": "spares_drivebelts",
+    "//design": { "roles": [ "component_stock" ], "activities": [ "vehicle_service" ], "placement": "non_location" },
     "type": "item_group",
     "//": "belts used for the MISSION_GET_DRIVEBELTS quest",
     "items": [ [ "drivebelt", 200 ], [ "drivebelt_makeshift", 100 ] ]
   },
   {
     "id": "blankets",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "bedroom", "emergency_sheltering" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Blankets used for the MISSION_LUMBERMILL_GET_6_BLANKETS and MISSION_RANCH_FOREMAN_2 quests",
     "items": [
@@ -540,18 +688,26 @@
   },
   {
     "id": "anvils_any",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "metalworking" ], "placement": "non_location" },
     "type": "item_group",
     "//": "Level 3 anvil quality, used for the MISSION_ISHERWOOD_CARLOS_1 quest",
     "items": [ [ "anvil", 100 ], [ "anvil_bronze", 100 ] ]
   },
   {
     "id": "first_aid_kits_any",
+    "//design": { "roles": [ "consumable_stock" ], "activities": [ "medical" ], "placement": "non_location" },
     "type": "item_group",
     "//": "Used for the Open the Clinic mission.",
     "items": [ [ "1st_aid", 100 ], [ "1st_aid_deluxe", 100 ], [ "1st_aid_ifak", 100 ] ]
   },
   {
     "id": "file_room",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "records", "office" ],
+      "placement": "normal",
+      "storage_roles": [ "filing_cabinet" ]
+    },
     "type": "item_group",
     "items": [
       [ "file", 99 ],
@@ -563,6 +719,13 @@
   },
   {
     "id": "office_mess",
+    "//design": {
+      "roles": [ "clutter" ],
+      "activities": [ "office", "meeting" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "items": [
       [ "file", 99 ],
@@ -603,6 +766,13 @@
   },
   {
     "id": "office_supplies",
+    "//design": {
+      "roles": [ "work_supplies", "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       { "item": "paper", "prob": 100, "charges": [ 40, 60 ] },
@@ -623,6 +793,13 @@
   },
   {
     "id": "gym_school",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "exercise", "sports", "teaching" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       [ "hat_ball", 10 ],
@@ -639,6 +816,13 @@
   },
   {
     "id": "fuel_barrel",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "barrel with gasoline, diesel or Jp8 fuel like you would find at fuel depot",
     "subtype": "distribution",
@@ -650,6 +834,13 @@
   },
   {
     "id": "fuel_barrel_full",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "barrel with gasoline, diesel or Jp8 fuel like you would find at fuel depot",
     "subtype": "distribution",
@@ -661,6 +852,13 @@
   },
   {
     "id": "writing_utensils",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "office", "teaching" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "table" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       { "item": "permanent_marker", "prob": 8, "charges": [ 0, 500 ] },
@@ -669,6 +867,13 @@
   },
   {
     "id": "autodoc_supplies",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "surgery" ],
+      "placement": "normal",
+      "storage_roles": [ "surgical_support", "cabinet", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -679,6 +884,13 @@
   },
   {
     "id": "civilian_helicopter_parts",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "aviation_maintenance" ],
+      "placement": "restricted",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "Parts for civilian aircraft, not just helis anymore.  ID retained for compatibility.",
     "items": [
@@ -691,12 +903,26 @@
   },
   {
     "id": "military_helicopter_parts",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "aviation_maintenance", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "GParts for military helicopter",
     "items": [ [ "medium_turbine_engine", 30 ], [ "large_turbine_engine", 20 ], [ "heavy_duty_military_rotor", 50 ] ]
   },
   {
     "id": "survivor_currency",
+    "//design": {
+      "roles": [ "currency" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "FMCNote", "prob": 80, "count": [ 1, 8 ] }, { "item": "RobofacCoin", "prob": 20, "count": [ 1, 2 ] } ]
@@ -704,6 +930,13 @@
   {
     "type": "item_group",
     "id": "3d_printing_raw_materials",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "additive_manufacturing" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "plastic_chunk", "count": [ 5, 10 ] },
@@ -717,6 +950,7 @@
   },
   {
     "id": "supplies_naval_cache",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "freight_storage" ], "placement": "component" },
     "//": "Historic provisions, used in bastion forts and pirate ships.",
     "type": "item_group",
     "subtype": "collection",
@@ -753,6 +987,7 @@
   },
   {
     "id": "supplies_cannonball",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "//": "Non-volatile components for cannon loading, used in bastion forts and pirate ships.",
     "type": "item_group",
     "subtype": "collection",
@@ -764,6 +999,7 @@
   },
   {
     "id": "supplies_powder_mag",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "//": "Volatile components for cannon loading, used in bastion forts and pirate ships.",
     "type": "item_group",
     "subtype": "collection",
@@ -775,6 +1011,7 @@
   },
   {
     "id": "supplies_ship_rigging",
+    "//design": { "roles": [ "work_supplies" ], "activities": [ "repair" ], "placement": "component" },
     "//": "Spare rope and sailcloth for a replica sailing vessel, and associated tools",
     "type": "item_group",
     "subtype": "collection",
@@ -789,6 +1026,7 @@
   {
     "type": "item_group",
     "id": "supplies_skyfarer_ballista",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "//": "Ammo for mounted weapon stations on Temporal Anomaly airships",
     "subtype": "distribution",
     "entries": [

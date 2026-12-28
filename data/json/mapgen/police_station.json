@@ -91,6 +91,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "terrain_roles": [ "floor" ]
+    },
     "id": "badge_deputy",
     "items": [ [ "badge_deputy", 100 ] ]
   },

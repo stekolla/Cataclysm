@@ -34,12 +34,18 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "seed_stock" ], "activities": [ "cultivation" ], "placement": "non_location" },
     "id": "tacoma_staple_seeds",
     "subtype": "collection",
     "items": [ "seed_wheat", "seed_corn", "seed_barley", "seed_beans", "seed_potato_raw", "seed_carrot" ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "seed_stock", "work_supplies" ],
+      "activities": [ "cultivation" ],
+      "placement": "non_location"
+    },
     "id": "tacoma_crop_overseer_sell",
     "subtype": "collection",
     "entries": [
@@ -62,6 +68,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "seed_stock", "work_supplies" ],
+      "activities": [ "cultivation" ],
+      "placement": "non_location"
+    },
     "id": "tacoma_crop_overseer_sell_expanded",
     "subtype": "collection",
     "entries": [
@@ -76,6 +87,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "seed_stock", "work_supplies" ],
+      "activities": [ "cultivation" ],
+      "placement": "non_location"
+    },
     "id": "tacoma_crop_overseer_sell_greenhouse",
     "subtype": "collection",
     "entries": [

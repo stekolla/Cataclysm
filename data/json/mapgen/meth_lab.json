@@ -2,6 +2,13 @@
   {
     "id": "methchef",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "contraband_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "terrain_roles": [ "floor" ]
+    },
     "items": [ [ "meth", 90 ], [ "pan", 50 ] ]
   },
   {

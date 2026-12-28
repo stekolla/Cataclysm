@@ -2,6 +2,12 @@
   {
     "id": "newspapers",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "reception", "lounging", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "display_rack", "desk" ]
+    },
     "items": [ [ "mag_news", 100 ], [ "months_old_newspaper", 50 ], [ "weeks_old_newspaper", 100 ], [ "newest_newspaper", 300 ] ]
   },
   {

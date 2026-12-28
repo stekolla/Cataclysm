@@ -1,6 +1,13 @@
 [
   {
     "id": "SUS_mannequin_outdoor",
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise", "exhibit" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "mannequin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a mannequin displaying outdoor gear.",
@@ -9,6 +16,13 @@
   },
   {
     "id": "SUS_mannequin_general",
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise", "exhibit" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "mannequin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a mannequin displaying average clothes.",
@@ -26,6 +40,13 @@
   },
   {
     "id": "SUS_mannequin_fur",
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise", "exhibit" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "mannequin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a mannequin displaying fur clothes.",
@@ -40,6 +61,13 @@
   },
   {
     "id": "SUS_mannequin_dresses",
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise", "exhibit" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "mannequin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a mannequin displaying dresses.",
@@ -48,6 +76,13 @@
   },
   {
     "id": "SUS_mannequin_formal_mens",
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise", "exhibit" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "mannequin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a mannequin displaying formal clothes.",
@@ -56,6 +91,13 @@
   },
   {
     "id": "SUS_tailoring_tool_drawer",
+    "//design": {
+      "roles": [ "tool_stock", "fixture_contents" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "cabinet", "workbench" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a set of tailoring tools.",
@@ -81,6 +123,13 @@
   },
   {
     "id": "SUS_tailoring_materials",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "work_surface" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a container of tailoring materials.",
@@ -94,6 +143,13 @@
   },
   {
     "id": "SUS_fur_tailoring_materials",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "sewing" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "work_surface" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a container of fur tailoring materials.",

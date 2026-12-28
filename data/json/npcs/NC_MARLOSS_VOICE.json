@@ -1,12 +1,14 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_VOICE_weapon",
     "subtype": "distribution",
     "entries": [ { "item": "q_staff", "prob": 20 }, { "item": "stick_long", "prob": 80 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_VOICE_worn",
     "subtype": "collection",
     "entries": [
@@ -19,6 +21,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_VOICE_carry",
     "subtype": "collection",
     "entries": [
@@ -29,6 +32,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "id": "NC_VOICE_armor",
     "subtype": "distribution",
     "entries": [ { "item": "armor_nomad", "prob": 20 }, { "item": "armor_nomad_light", "prob": 80 } ]

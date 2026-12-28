@@ -1,6 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "consumable_stock" ],
+      "activities": [ "crime_scene", "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "personal_storage", "secure_storage" ],
+      "terrain_roles": [ "floor" ]
+    },
     "id": "drugdealer",
     "subtype": "collection",
     "magazine": 100,

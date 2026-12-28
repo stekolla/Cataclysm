@@ -2,6 +2,13 @@
   {
     "id": "dive_shop_tanks",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "diving" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "crate", "utility_shelf" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [
       { "item": "small_scuba_tank", "prob": 40, "charges": [ 5, 20 ] },
@@ -11,6 +18,13 @@
   {
     "id": "dive_shop_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material", "merchandise" ],
+      "activities": [ "diving", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "manual_swimming", "prob": 100 },

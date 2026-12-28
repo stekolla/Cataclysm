@@ -1,6 +1,13 @@
 [
   {
     "id": "remains_human_generic",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -11,6 +18,7 @@
   },
   {
     "id": "remains_pilot",
+    "//design": { "roles": [ "occupant_equipment", "remains" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "magazine": 100,
@@ -34,6 +42,7 @@
   },
   {
     "id": "remains_soldier",
+    "//design": { "roles": [ "occupant_equipment", "remains" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "magazine": 100,
@@ -85,6 +94,13 @@
   },
   {
     "id": "corpses",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container" ],
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "type": "item_group",
     "items": [
       [ "corpse_generic_male", 80 ],
@@ -106,6 +122,7 @@
   },
   {
     "id": "corpse_male",
+    "//design": { "roles": [ "remains" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -119,6 +136,7 @@
   },
   {
     "id": "corpse_female",
+    "//design": { "roles": [ "remains" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -133,6 +151,7 @@
   },
   {
     "id": "corpse_child",
+    "//design": { "roles": [ "remains" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "corpse_child_calm" }, { "item": "corpse_child_gunned" } ]

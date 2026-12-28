@@ -2,6 +2,12 @@
   {
     "id": "weed_farm",
     "type": "item_group",
+    "//design": {
+      "roles": [ "seed_stock", "consumable_stock" ],
+      "activities": [ "cultivation" ],
+      "placement": "restricted",
+      "storage_roles": [ "workbench", "display_rack" ]
+    },
     "items": [
       { "item": "weed", "prob": 70, "count-min": 0, "count-max": 4 },
       { "item": "seed_weed", "prob": 60 },

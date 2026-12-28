@@ -1,6 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "id": "ic_merch_vending",
     "items": [
       [ "water_clean", 100 ],
@@ -14,6 +21,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "id": "ic_merch",
     "items": [
       [ "smart_phone", 10 ],

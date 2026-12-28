@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "wreckage",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "normal",
+      "storage_roles": [ "debris" ],
+      "terrain_roles": [ "debris", "outdoor_ground" ]
+    },
     "items": [
       [ "chain", 20 ],
       [ "steel_chunk", 30 ],
@@ -18,6 +25,7 @@
   {
     "type": "item_group",
     "id": "trash_forest",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "outdoor_ground" ] },
     "items": [
       { "group": "ammo_casings", "prob": 3 },
       [ "rock", 5 ],
@@ -80,6 +88,7 @@
   {
     "type": "item_group",
     "id": "trash_dumpster",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "dumpster" ] },
     "subtype": "collection",
     "items": [
       { "group": "building_rubble", "prob": 10, "count": [ 1, 5 ] },
@@ -163,6 +172,13 @@
   {
     "type": "item_group",
     "id": "trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [  ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin" ],
+      "terrain_roles": [ "floor" ]
+    },
     "ammo": 20,
     "magazine": 50,
     "items": [
@@ -244,6 +260,7 @@
   {
     "type": "item_group",
     "id": "trash_cart",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
     "items": [
       [ "bottle_plastic", 5 ],
       [ "bottle_plastic_small", 15 ],
@@ -263,6 +280,12 @@
   {
     "type": "item_group",
     "id": "trash_junkyard",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "terrain_roles": [ "debris", "outdoor_ground" ]
+    },
     "items": [
       [ "glass_shard", 10 ],
       [ "scrap", 50 ],
@@ -279,6 +302,13 @@
   },
   {
     "id": "building_rubble",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "normal",
+      "storage_roles": [ "debris" ],
+      "terrain_roles": [ "floor", "outdoor_ground", "debris" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -294,6 +324,13 @@
   },
   {
     "id": "collapsed_building_rubble",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "normal",
+      "storage_roles": [ "debris" ],
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "A building has collapsed. Perhaps from a bomb, perhaps from a fire",
@@ -328,6 +365,13 @@
   },
   {
     "id": "collapsed_building_outside",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "normal",
+      "storage_roles": [ "debris" ],
+      "terrain_roles": [ "outdoor_ground", "debris" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "A building has collapsed. Perhaps from a bomb, perhaps from a fire",

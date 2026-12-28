@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "robotics_electronic_components",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "electronics_repair", "robotics_research" ],
+      "placement": "normal",
+      "storage_roles": [ "electronics_workstation", "utility_shelf" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [
       [ "identification_module", 20 ],
@@ -14,6 +21,13 @@
   {
     "type": "item_group",
     "id": "robotics_mechanical_assemblies",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "mechanical_assembly", "robotics_research" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [
       [ "android_chassis", 15 ],
@@ -28,8 +42,10 @@
     "type": "item_group",
     "id": "robotics_service_parts",
     "//design": {
-      "activities": [ "repair", "storage" ],
-      "storage_roles": [ "stock_storage", "work_surface" ],
+      "roles": [ "component_stock" ],
+      "activities": [ "robotics_repair", "automated_production" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
       "reward_tier": "specialist"
     },
     "subtype": "distribution",
@@ -44,6 +60,13 @@
   {
     "type": "item_group",
     "id": "robotics_finished_consumer",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "automated_production", "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "display_rack", "warehouse_shelf" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [ [ "bot_grocerybot", 65 ], [ "bot_skitterbot", 35 ] ]
   }

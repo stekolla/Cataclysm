@@ -1,12 +1,19 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "tool_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "shia_stuff",
     "subtype": "distribution",
     "entries": [ { "item": "knife_steak", "prob": 3 }, { "item": "ax", "prob": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "salvage", "remains" ],
+      "activities": [ "alien_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "id": "migo_litter",
     "subtype": "distribution",
     "//": "Debris left behind here and there from mi-go experimentation.  Mostly leftover bits of clothing, stray remains from vivisection, or resin fragments.",
@@ -22,6 +29,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "fixture_contents", "salvage" ], "activities": [ "alien_lair" ], "placement": "non_location" },
     "id": "migo_storage_pod_contents",
     "subtype": "collection",
     "entries": [
@@ -32,6 +40,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "equipment_stock" ],
+      "activities": [ "alien_lair" ],
+      "placement": "non_location"
+    },
     "id": "migo_pod_storage",
     "subtype": "distribution",
     "//": "Various human artifacts stored in pods by the mi-go.  Focuses on electronics and things that would otherwise be obviously technological in nature, plus what could be personal effects of victims.",
@@ -47,6 +60,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "fixture_contents", "salvage" ], "activities": [ "alien_lair" ], "placement": "non_location" },
     "id": "migo_organ_pod_contents",
     "subtype": "collection",
     "entries": [
@@ -57,6 +71,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "sample_stock", "remains" ],
+      "activities": [ "alien_lair", "biological_research" ],
+      "placement": "non_location"
+    },
     "id": "migo_pod_samples",
     "subtype": "distribution",
     "//": "Human and animal tissues preserved by the mi-go for study.",
@@ -72,6 +91,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "weapon_stock", "ammunition_stock" ],
+      "activities": [ "alien_lair", "artifact_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "alien_equipment" ]
+    },
     "id": "migo_table_study",
     "subtype": "distribution",
     "//": "Additional items potentially being studied by the mi-go, effectively the finale content.",
@@ -85,6 +110,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "sample_stock" ],
+      "activities": [ "alien_lair", "biological_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "alien_equipment" ],
+      "terrain_roles": [ "floor" ]
+    },
     "id": "migo_table_corpses",
     "subtype": "distribution",
     "//": "Corpses and leftovers of human study by the mi-go.",
@@ -101,6 +133,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "sample_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "natural_feature" ]
+    },
     "id": "monparts",
     "subtype": "distribution",
     "entries": [
@@ -117,6 +155,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "remains" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "natural_feature" ]
+    },
     "id": "ant_food",
     "subtype": "distribution",
     "entries": [
@@ -171,30 +215,44 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "outdoor_ground" ]
+    },
     "id": "razorclaw_nest",
     "subtype": "distribution",
     "entries": [ { "item": "razorclaw_roe", "count-min": 1, "count-max": 6 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "creature_lair" ], "placement": "component" },
     "id": "ant_egg",
     "subtype": "distribution",
     "entries": [ { "item": "ant_egg", "prob": 5 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "remains", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "biollante",
     "subtype": "distribution",
     "entries": [ { "item": "biollante_bud", "prob": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "remains", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "fungal_sting",
     "subtype": "distribution",
     "entries": [ { "item": "fighter_sting", "prob": 5 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "personal_effects" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "non_location"
+    },
     "id": "vault_wanderer",
     "magazine": 100,
     "ammo": 20,
@@ -222,6 +280,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "salvage", "personal_effects" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "natural_feature" ]
+    },
     "id": "spider",
     "magazine": 100,
     "subtype": "distribution",
@@ -359,18 +423,33 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment" ], "activities": [ "animal_husbandry" ], "placement": "non_location" },
     "id": "cow",
     "subtype": "distribution",
     "entries": [ { "item": "cow_bell", "prob": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "animal_husbandry", "security" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "dog_cop",
     "subtype": "distribution",
     "entries": [ { "item": "kevlar_armor_small_quadruped", "prob": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "tool_stock", "protective_equipment" ],
+      "activities": [ "beekeeping", "creature_lair" ],
+      "placement": "restricted",
+      "storage_roles": [ "beehive" ],
+      "terrain_roles": [ "nest" ]
+    },
     "id": "hive",
     "//": "Beekeeper gear, as spawned on beekeeper zombie",
     "subtype": "distribution",
@@ -384,6 +463,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock", "clutter" ],
+      "activities": [ "communications" ],
+      "placement": "restricted",
+      "storage_roles": [ "work_surface", "utility_shelf" ]
+    },
     "id": "radio",
     "//": "a general group that was probably intended to spawn in radio tower maintenance offices or similar, but currently only called as a zombie scientist drop. This needs a revamp.",
     "subtype": "distribution",
@@ -441,6 +526,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "sample_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "debris" ]
+    },
     "id": "bug_parts",
     "//": "Bug butchery remains",
     "subtype": "distribution",
@@ -456,6 +547,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "sample_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "debris" ]
+    },
     "id": "vertebrate_parts",
     "//": "Normal/mutated animal remains",
     "subtype": "distribution",
@@ -478,6 +575,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "sample_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "debris" ]
+    },
     "id": "human_parts",
     "//": "(demi)human remains",
     "subtype": "distribution",
@@ -492,6 +595,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "clothing_stock", "personal_effects" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "nest", "debris" ]
+    },
     "id": "wasp_lair",
     "//": "Damaged generic/military/science drops, nothing fancy",
     "subtype": "distribution",
@@ -516,6 +625,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "protective_equipment" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "non_location"
+    },
     "id": "dog_clothes",
     "subtype": "distribution",
     "entries": [

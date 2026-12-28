@@ -35,6 +35,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Mangalpreet_worn",
     "subtype": "collection",
     "entries": [
@@ -50,12 +51,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Mangalpreet_carried",
     "subtype": "collection",
     "entries": [ { "item": "holybook_granth" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "id": "REFUGEE_Mangalpreet_wield",
     "subtype": "distribution",
     "entries": [

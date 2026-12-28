@@ -91,7 +91,8 @@ class DataQueryTests(unittest.TestCase):
              "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
             {"type": "furniture", "id": "f_station", "copy-from": "packing_surface"},
             {"type": "item_group", "id": "stock", "subtype": "collection",
-             "//design": {"activities": ["packing"], "storage_roles": ["surface"], "reward_tier": "useful"},
+             "//design": {"roles": ["surface"], "activities": ["packing"], "storage_roles": ["surface"],
+                          "placement": "normal", "reward_tier": "useful"},
              "entries": [{"group": "nested_stock", "prob": 20}]},
             {"type": "item_group", "id": "nested_stock", "items": [["box", 100]]},
             {"type": "GENERIC", "id": "box", "name": {"str": "cardboard box"}, "volume": "250 ml"},
@@ -109,6 +110,46 @@ class DataQueryTests(unittest.TestCase):
         rows, _ = self.query("design", "assets", "--kind", "item", "--search", "cardboard",
                              "--include-unclassified")
         self.assertEqual([(row["id"], row["status"]) for row in rows], [("box", "unclassified")])
+
+    def test_design_stock_filters_targets_and_placement_independently(self):
+        requirement = {"surface": {"minimum": 1, "working_access": 1}}
+        self.write("design.json", [
+            {"type": "location_role", "id": role, "purpose": role}
+            for role in ("surface", "floor", "equipment_stock", "clutter")
+        ] + [
+            {"type": "location_activity", "id": "sorting", "requirements": requirement},
+            {"type": "location_activity", "id": "packing", "requirements": {}},
+            {"type": "location_activity", "id": "specialized_sorting", "furniture_activity": "sorting"},
+            {"type": "furniture", "id": "f_station",
+             "//design": {"roles": ["surface"], "activities": ["sorting"], "placement": "normal"}},
+            {"type": "location_function", "id": "warehouse"},
+        ] + [
+            {"type": "item_group", "id": ident, "//design": metadata}
+            for ident, metadata in (
+                ("parts", {"roles": ["equipment_stock"], "activities": ["packing"], "storage_roles": ["surface"],
+                           "placement": "normal", "reward_tier": "useful"}),
+                ("spill", {"roles": ["clutter"], "activities": [], "terrain_roles": ["floor"], "placement": "normal"}),
+                ("special", {"roles": ["equipment_stock"], "activities": ["packing"], "storage_roles": ["surface"],
+                             "placement": "restricted", "location_functions": ["warehouse"]}),
+                ("nested", {"roles": ["equipment_stock"], "activities": ["packing"], "placement": "component"}),
+            )
+        ])
+        for filters, expected in (
+            (("assets", "--kind", "furniture", "--activity", "specialized_sorting"), ["f_station"]),
+            (("assets", "--kind", "item_group"), ["parts", "spill"]),
+            (("assets", "--role", "equipment_stock", "--storage-role", "surface"), ["parts"]),
+            (("assets", "--terrain-role", "floor", "--activity", "sorting"), ["spill"]),
+            (("assets", "--terrain-role", "floor", "--tier", "useful"), []),
+            (("assets", "--placement", "component"), ["nested"]),
+            (("stock", "f_station", "--activity", "packing"), ["parts"]),
+            (("stock", "f_station", "--activity", "sorting"), []),
+            (("stock", "f_station", "--activity", "packing", "--placement", "restricted"), []),
+            (("stock", "f_station", "--activity", "packing", "--placement", "restricted",
+              "--function", "warehouse"), ["special"]),
+        ):
+            with self.subTest(filters=filters):
+                rows, _ = self.query("design", *filters)
+                self.assertEqual([row["id"] for row in rows], expected)
 
     def test_design_furniture_discovery_respects_activity_and_placement(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
@@ -151,11 +192,31 @@ class DataQueryTests(unittest.TestCase):
             {"type": "furniture", "id": "f_table",
              "//design": {"roles": ["typo"], "activities": [], "placement": "normal"}},
             {"type": "item_group", "id": "stock",
-             "//design": {"activities": ["packing"], "storage_roles": ["typo"], "reward_tier": "useful"}},
+             "//design": {"roles": ["surface"], "activities": ["packing"], "storage_roles": ["typo"],
+                          "placement": "normal", "reward_tier": "useful"}},
         ])
         rows, _ = self.query("design", "validate", code=1)
         self.assertEqual({row["id"] for row in rows}, {"invalid", "f_table", "stock"})
         self.assertTrue(all("location_role 'typo'" in row["message"] for row in rows))
+
+    def test_design_validation_checks_native_declarations_and_stock_eligibility(self):
+        self.write("design.json", [
+            {"type": "location_role", "id": role, "purpose": role} for role in ("clutter", "equipment_stock", "floor")
+        ] + [
+            {"type": "item_group", "id": "missing"},
+            {"type": "item_group", "id": "additive"},
+            {"type": "item_group", "id": "additive",
+             "//design": {"roles": [], "activities": [], "placement": "internal"}},
+            {"type": "item_group", "id": "incidental_reward",
+             "//design": {"roles": ["clutter"], "activities": [], "placement": "normal",
+                          "terrain_roles": ["floor"], "reward_tier": "useful"}},
+            {"type": "item_group", "id": "component_target",
+             "//design": {"roles": ["equipment_stock"], "activities": [], "placement": "component",
+                          "terrain_roles": ["floor"]}},
+        ])
+        rows, _ = self.query("design", "validate", code=1)
+        self.assertEqual({row["id"] for row in rows},
+                         {"missing", "additive", "incidental_reward", "component_target"})
 
     def test_get_preserves_raw_data_and_reports_duplicates(self):
         rows, stderr = self.query("get", "--type", "trait", "--id", "alpha", "--id", "alias")

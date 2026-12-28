@@ -76,6 +76,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "work_supplies" ], "activities": [ "hardware_retail" ], "placement": "non_location" },
     "id": "owen_hardware_with_tacoma_stock",
     "subtype": "collection",
     "entries": [

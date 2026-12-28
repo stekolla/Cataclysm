@@ -450,6 +450,13 @@
   {
     "id": "airliner_luggage",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock" ],
+      "activities": [ "transit" ],
+      "placement": "normal",
+      "storage_roles": [ "personal_storage", "crate" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [
       { "group": "allclothes", "count-min": 3, "count-max": 7 },
@@ -462,6 +469,13 @@
   {
     "id": "airliner_cockpit",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock" ],
+      "activities": [ "aviation" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [
       { "item": "crash_axe" },
@@ -477,6 +491,13 @@
   {
     "id": "airliner_galley",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock" ],
+      "activities": [ "aviation" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [
       { "distribution": [ { "item": "1st_aid", "prob": 80 }, { "item": "1st_aid_deluxe", "prob": 20 } ], "prob": 40 },
@@ -487,6 +508,12 @@
   {
     "id": "airliner_debris",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "material_stock" ],
+      "activities": [ "salvage_recovery" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground", "debris" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "scrap", "prob": 30 },

@@ -21,6 +21,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_GRAFFITI_worn",
     "subtype": "collection",
     "entries": [
@@ -34,6 +35,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_GRAFFITI_carry",
     "subtype": "collection",
     "entries": [ { "item": "spray_can" }, { "item": "smart_phone" }, { "item": "permanent_marker" }, { "item": "switchblade" } ]
@@ -41,6 +43,7 @@
   {
     "id": "NC_PROF_GRAFFITI_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "null" } ]
   },

@@ -2,6 +2,7 @@
   {
     "id": "mon_zombie_medical_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "work_supplies" ], "activities": [ "medical" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "group": "default_zombie_clothes" }, { "group": "gear_medical" } ]
   }

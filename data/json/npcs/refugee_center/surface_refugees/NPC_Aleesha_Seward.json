@@ -29,6 +29,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Aleesha_worn",
     "subtype": "collection",
     "entries": [
@@ -44,12 +45,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Aleesha_carried",
     "subtype": "collection",
     "entries": [ { "item": "novel_coa" }, { "item": "smart_phone", "ammo-item": "battery", "charges": 120 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Aleesha_wield",
     "subtype": "collection",
     "entries": [ { "item": "cudgel" } ]

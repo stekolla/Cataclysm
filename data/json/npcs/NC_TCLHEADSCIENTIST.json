@@ -1,12 +1,14 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_TCLHEADSCIENTIST_eyes",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "glasses_safety", "prob": 40 }, { "item": "glasses_eye", "prob": 60 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_TCLHEADSCIENTIST_coat",
     "subtype": "distribution",
     "entries": [
@@ -23,6 +25,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_TCLHEADSCIENTIST_rifle",
     "subtype": "distribution",
     "entries": [ { "item": "stanag100", "ammo-item": "556", "container-item": "m27iar", "charges": [ 100, 100 ] } ]

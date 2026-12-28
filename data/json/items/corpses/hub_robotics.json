@@ -68,6 +68,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "robotics_research" ], "placement": "component" },
     "id": "hub_recon_kit_contents",
     "subtype": "collection",
     "items": [ "hub_recon", "hub_recon_receiver" ]

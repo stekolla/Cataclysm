@@ -1,6 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "seed_stock", "protective_equipment" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "display_rack", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "id": "ga_items_1",
     "items": [
       [ "seed_celery", 10 ],

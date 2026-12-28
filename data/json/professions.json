@@ -1,6 +1,11 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_accessory_stock", "ammunition_stock" ],
+      "activities": [  ],
+      "placement": "component"
+    },
     "id": "profession_carry_bonus",
     "//": "A randomly-selected gun from guns_pistol_common in the appropriate holster, paired with two of the default magazines or speedloaders (or an ammo pouch with enough loose ammo for two reloads, in the case of guns lacking any speedloaders).",
     "subtype": "distribution",
@@ -358,24 +363,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "ammopouch_4570_carry",
     "entries": [ { "item": "4570_sp", "charges": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "ammopouch_410_carry",
     "entries": [ { "item": "410shot_000", "charges": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "ammopouch_shot_droneop",
     "entries": [ { "item": "shot_00", "charges": 30 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_glock_31_carry",
     "entries": [
@@ -385,6 +394,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_38_carry",
     "entries": [
@@ -394,6 +404,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_grenadier_mods",
     "entries": [
@@ -404,6 +415,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_droneop_mods",
     "entries": [
@@ -414,12 +426,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_m9",
     "entries": [ { "item": "m9mag", "ammo-item": "9mmfmj", "charges": 15 }, { "item": "m9mag", "ammo-item": "9mmfmj", "charges": 15 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "hitman_pistol",
     "entries": [
@@ -428,6 +442,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "hitman_mags_ppq",
     "entries": [
@@ -437,6 +452,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_m14",
     "entries": [
@@ -446,6 +462,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_m17",
     "entries": [
@@ -455,18 +472,21 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_m4",
     "entries": [ { "item": "stanag30", "ammo-item": "556", "charges": 30 }, { "item": "stanag30", "ammo-item": "556", "charges": 30 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_ar15",
     "entries": [ { "item": "stanag30", "ammo-item": "223", "charges": 30 }, { "item": "stanag30", "ammo-item": "223", "charges": 30 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "temporal_soldier_garand",
     "entries": [
@@ -478,6 +498,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_mp5",
     "entries": [
@@ -487,6 +508,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_rm51",
     "entries": [
@@ -496,24 +518,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "consumable_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "pest_control_mags",
     "entries": [ { "item": "gas_fungicidal" }, { "item": "gas_insecticidal" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "charged_flashlight",
     "entries": [ { "item": "light_disposable_cell", "ammo-item": "battery", "charges": 300, "container-item": "flashlight" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "occupant_equipment" ], "activities": [ "communications" ], "placement": "component" },
     "subtype": "collection",
     "id": "charged_two_way_radio",
     "entries": [ { "item": "light_disposable_cell", "ammo-item": "battery", "charges": 300, "container-item": "two_way_radio" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "occupant_equipment" ], "activities": [ "communications" ], "placement": "component" },
     "subtype": "collection",
     "id": "charged_headseat",
     "entries": [
@@ -522,12 +548,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "charged_tazer",
     "entries": [ { "item": "light_disposable_cell", "ammo-item": "battery", "charges": 300, "container-item": "tazer" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "droneop_manhacks",
     "entries": [
@@ -545,6 +573,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_m2010",
     "entries": [
@@ -556,6 +585,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_rm11b",
     "entries": [
@@ -565,6 +595,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_rm216",
     "entries": [
@@ -574,6 +605,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "army_mags_usp45",
     "entries": [
@@ -583,6 +615,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "police_mags_usp45",
     "entries": [
@@ -592,12 +625,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "police_mags_usp9",
     "entries": [ { "item": "usp9mag", "ammo-item": "9mm", "charges": 15 }, { "item": "usp9mag", "ammo-item": "9mm", "charges": 15 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "police_mags_glock17",
     "entries": [
@@ -607,36 +642,42 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_glock19",
     "entries": [ { "item": "glockmag", "ammo-item": "9mm", "charges": 15 }, { "item": "glockmag", "ammo-item": "9mm", "charges": 15 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "crossbow_hardened_survivor",
     "entries": [ { "item": "crossbow", "ammo-item": "bolt_wood", "charges": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "shotgun_d_roadwarrior",
     "entries": [ { "item": "shotgun_d", "ammo-item": "shot_00", "charges": 2, "contents-item": [ "barrel_small", "stock_small" ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_m9_security",
     "entries": [ { "item": "m9mag", "ammo-item": "9mm", "charges": 15 }, { "item": "m9mag", "ammo-item": "9mm", "charges": 15 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_mini_14",
     "entries": [ { "item": "ruger20", "ammo-item": "223", "charges": 20 }, { "item": "ruger20", "ammo-item": "223", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_mallninja_223",
     "entries": [
@@ -646,6 +687,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "sheltered_militia_1911",
     "entries": [
@@ -655,6 +697,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "sheltered_militia_garand",
     "entries": [
@@ -664,12 +707,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_waste_ranger",
     "entries": [ { "item": "blrmag", "ammo-item": "3006", "charges": 4 }, { "item": "blrmag", "ammo-item": "3006", "charges": 4 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_waste_ranger",
     "entries": [
@@ -679,6 +724,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_44_detective",
     "entries": [
@@ -688,6 +734,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_357_detective_scen",
     "entries": [
@@ -697,6 +744,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_38_archaeologist",
     "entries": [
@@ -706,6 +754,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "speedloaders_38_archaeologist_scen",
     "entries": [
@@ -715,6 +764,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "smuggler_mags_tec9",
     "entries": [
@@ -724,102 +774,119 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_bow_hunter",
     "entries": [ { "item": "arrow_cf", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_crossbow_hunter",
     "entries": [ { "item": "bolt_metal", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_feral_socialite",
     "entries": [ { "item": "bolt_cf", "charges": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_grenadier",
     "entries": [ { "item": "40x46mm_m433", "charges": 6 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_shotgun_hunter",
     "entries": [ { "item": "shot_00", "charges": 18 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_rifle_hunter",
     "entries": [ { "item": "3006", "charges": 16 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "ammopouch_shotgun_big_game_hunter",
     "entries": [ { "item": "shot_00", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_rifle_big_game_hunter",
     "entries": [ { "item": "3006", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_swat_cqc1",
     "entries": [ { "item": "shot_00", "charges": 12 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_swat_cqc2",
     "entries": [ { "item": "shot_slug", "charges": 12 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_bionic_prepper",
     "entries": [ { "item": "bolt_steel", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_naturalist",
     "entries": [ { "item": "arrow_wood", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_crossbow_wanderer",
     "entries": [ { "item": "bolt_wood", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_javelin_prehistoric",
     "entries": [ { "item": "atlatl_dart_stone", "charges": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "flintlock_pouch_reenactor",
     "entries": [ { "item": "flintlock_ammo", "charges": 29 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "flintlock_pouch_pirate",
     "entries": [ { "item": "flintlock_ammo", "charges": 24 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "pistols_pirate",
     "entries": [
@@ -833,6 +900,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_skyfarer",
     "entries": [
@@ -842,6 +910,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_accessory_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "mags_rifle_skyfarer",
     "entries": [
@@ -851,60 +920,74 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "flintlock_pouch_skyfarer",
     "entries": [ { "item": "36navy", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_ww_gunslinger",
     "entries": [ { "item": "45colt_jhp", "charges": 34 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_hardened_survivor",
     "entries": [ { "item": "bolt_wood", "charges": 29 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_player_bandit",
     "entries": [ { "item": "bolt_wood", "charges": 19 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_roadwarrior",
     "entries": [ { "item": "shot_00", "charges": 18 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "ammopouch_irs_ci",
     "entries": [ { "item": "shot_00", "charges": 13 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_monster_hunter_1",
     "entries": [ { "item": "arrow_tooth", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "ammunition_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "quiver_monster_hunter_2",
     "entries": [ { "item": "arrow_stinger", "charges": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "id": "bandolier_shuriken_ninja",
     "entries": [ { "item": "shuriken", "count": 12 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "occupant_equipment" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "dog_lover_bag",
     "entries": [
@@ -9985,6 +10068,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "RNGweapon",
     "items": [
       [ "katana", 5 ],

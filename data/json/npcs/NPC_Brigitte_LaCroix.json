@@ -36,6 +36,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "BONE_SEER_Brigitte_worn",
     "subtype": "collection",
     "entries": [
@@ -53,12 +54,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "BONE_SEER_Brigitte_wield",
     "subtype": "collection",
     "entries": [ { "item": "2h_flail_steel" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "food_stock", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BONE_SEER_misc",
     "subtype": "distribution",
     "entries": [

@@ -2,6 +2,13 @@
   {
     "id": "fireman_locker",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "fireman_torso", "prob": 100 },
       { "group": "fireman_pants", "prob": 100 },

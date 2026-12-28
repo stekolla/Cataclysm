@@ -1,6 +1,11 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock", "work_supplies" ],
+      "activities": [ "robotics_research" ],
+      "placement": "non_location"
+    },
     "id": "robofac_basic_trade",
     "subtype": "distribution",
     "entries": [
@@ -19,24 +24,32 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects" ], "activities": [ "security" ], "placement": "component" },
     "id": "robofac_id_cards",
     "subtype": "distribution",
     "items": [ [ "id_science", 90 ], [ "id_military", 5 ], [ "id_industrial", 5 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "security" ], "placement": "component" },
     "id": "robofac_basic_grenades",
     "subtype": "distribution",
     "items": [ [ "grenade_emp", 70 ], [ "scrambler", 30 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "robotics_research" ], "placement": "component" },
     "id": "robofac_basic_robots",
     "subtype": "distribution",
     "items": [ [ "bot_manhack", 40 ], [ "bot_skitterbot", 25 ], [ "bot_haulerbot", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "material_stock" ],
+      "activities": [ "additive_manufacturing" ],
+      "placement": "component"
+    },
     "id": "robofac_3d_printing",
     "subtype": "distribution",
     "items": [

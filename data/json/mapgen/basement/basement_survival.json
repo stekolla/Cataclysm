@@ -2,6 +2,12 @@
   {
     "id": "basement_survival_last_stand",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "weapon_stock" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "items": [
       { "group": "clothing_outdoor_set", "prob": 100, "damage": [ 1, 4 ] },
@@ -12,6 +18,12 @@
   {
     "id": "basement_survival_last_stand_casing",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "items": [ { "item": "308_casing", "charges": [ 1, 1 ] }, { "item": "ammolink308", "charges": [ 1, 1 ] } ]
   },
   {

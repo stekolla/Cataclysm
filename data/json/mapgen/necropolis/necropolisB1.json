@@ -56,6 +56,13 @@
   {
     "id": "vault_survival",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "weapon_stock", "protective_equipment" ],
+      "activities": [ "radiation_safety", "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "magazine": 100,
     "ammo": 90,
     "items": [

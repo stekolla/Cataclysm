@@ -1,6 +1,7 @@
 [
   {
     "id": "SUS_trash_floor",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "floor" ] },
     "type": "item_group",
     "subtype": "distribution",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -9,6 +10,7 @@
   },
   {
     "id": "SUS_trash_floor_light",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "floor" ] },
     "type": "item_group",
     "subtype": "collection",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -62,6 +64,7 @@
   },
   {
     "id": "SUS_trash_floor_heavy",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "floor" ] },
     "type": "item_group",
     "subtype": "collection",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -117,6 +120,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_trashcan",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for trash in a trashcan, contained in a trashbag",
     "subtype": "distribution",
@@ -129,6 +133,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_trashcan_full",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "component" },
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for an almost full trashcan",
     "subtype": "collection",
@@ -174,6 +179,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_trashcan_half",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "component" },
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for a normal amount of trash in a trashcan",
     "subtype": "collection",
@@ -217,6 +223,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_trashcan_empty",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "component" },
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for a low amount of trash in a trashcan",
     "subtype": "collection",
@@ -238,6 +245,7 @@
   },
   {
     "id": "SUS_trash_metal",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for metal trash, for use in other item groups or around metalworking areas",
@@ -259,6 +267,7 @@
   },
   {
     "id": "SUS_trash_wood",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for wooden trash, for use in other item groups or around woodworking areas",
@@ -271,6 +280,7 @@
   },
   {
     "id": "SUS_trash_electrical",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for electrical trash, for use in other item groups or power infrastructure / workbenches",
@@ -284,6 +294,7 @@
   },
   {
     "id": "SUS_trash_hardware",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for hardware trash",
@@ -296,6 +307,7 @@
   },
   {
     "id": "SUS_trash_sewing",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for sewing trash",
@@ -314,6 +326,7 @@
   },
   {
     "id": "SUS_trash_rolling_trashcan",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
     "type": "item_group",
     "subtype": "collection",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -328,6 +341,7 @@
   },
   {
     "id": "SUS_trash_dumpster",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "dumpster" ] },
     "type": "item_group",
     "subtype": "collection",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -342,6 +356,7 @@
   },
   {
     "id": "SUS_trash_trashcan_public",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
     "type": "item_group",
     "subtype": "collection",
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
@@ -360,6 +375,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_roof",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "roof_surface" ] },
     "subtype": "collection",
     "ammo": 20,
     "magazine": 50,
@@ -387,6 +403,7 @@
   {
     "type": "item_group",
     "id": "SUS_trash_glass",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "component" },
     "//1": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given spot.",
     "//2": "This group is for glass trash",
     "subtype": "distribution",

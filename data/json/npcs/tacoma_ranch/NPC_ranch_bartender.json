@@ -28,6 +28,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "beverage_stock" ], "activities": [ "bar_service" ], "placement": "non_location" },
     "id": "tacoma_bartender_sell",
     "subtype": "collection",
     "entries": [
@@ -42,6 +43,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "beverage_stock" ], "activities": [ "bar_service" ], "placement": "non_location" },
     "id": "tacoma_bartender_sell_expanded",
     "subtype": "collection",
     "entries": [

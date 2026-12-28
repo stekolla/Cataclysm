@@ -269,6 +269,13 @@
   {
     "id": "lubricant",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "vehicle_service", "mechanical_assembly" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "motor_oil", "container-item": "metal_tank", "charges": [ 2000, 60000 ], "prob": 50 },
       { "item": "motor_oil", "container-item": "jerrycan_big", "charges": [ 0, 20000 ], "prob": 30 },
@@ -280,6 +287,13 @@
   {
     "id": "oil_drums",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "fuel_storage" ],
+      "placement": "normal",
+      "terrain_roles": [ "floor", "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "diesel", "container-item": "55gal_drum", "charges": [ 180000, 200000 ], "prob": 60 },
       { "item": "55gal_drum", "prob": 30 }

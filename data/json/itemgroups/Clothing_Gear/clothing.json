@@ -14,7 +14,8 @@
         ],
         "prob": 80
       }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_glasses",
@@ -43,7 +44,13 @@
           }
         ]
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "drawer_storage", "dresser", "low_table" ],
+      "placement": "normal"
+    }
   },
   {
     "id": "clothing_hunting",
@@ -77,7 +84,14 @@
       { "item": "boots_steel", "prob": 25 },
       { "item": "fishing_waders", "prob": 25 },
       { "item": "nature_ghillie", "prob": 15 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "sporting_retail", "hunting" ],
+      "storage_roles": [ "clothing_display", "display_rack", "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_outdoor_set",
@@ -91,7 +105,8 @@
       { "group": "underwear" },
       { "group": "clothing_glasses", "prob": 5 },
       { "group": "clothing_watch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_military",
@@ -111,7 +126,8 @@
           { "distribution": [ { "item": "briefs" }, { "item": "boxer_briefs" }, { "item": "boxer_shorts" } ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_military_bioop",
@@ -131,7 +147,8 @@
           { "distribution": [ { "item": "briefs" }, { "item": "boxer_briefs" }, { "item": "boxer_shorts" } ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_military_distribution",
@@ -160,7 +177,14 @@
       { "item": "elbow_pads", "prob": 5 },
       { "item": "boots", "prob": 10 },
       { "item": "boots_combat", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "restricted",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_military_winter",
@@ -180,7 +204,8 @@
           { "distribution": [ { "item": "briefs" }, { "item": "boxer_briefs" }, { "item": "boxer_shorts" } ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_soldier_set",
@@ -214,7 +239,8 @@
         "prob": 20
       },
       { "group": "clothing_watch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_soldier_winter_set",
@@ -254,7 +280,8 @@
         "prob": 20
       },
       { "group": "clothing_watch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_soldier_set_elite",
@@ -302,7 +329,8 @@
         "prob": 30
       },
       { "group": "clothing_watch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_soldier_winter_set_elite",
@@ -364,7 +392,8 @@
         "prob": 30
       },
       { "group": "clothing_watch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_military_pilot",
@@ -390,7 +419,8 @@
       { "group": "clothing_watch", "prob": 85 },
       { "item": "army_powered_earmuffs", "prob": 25 },
       { "item": "goggles_ir", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_military_pilot_distribution",
@@ -414,13 +444,27 @@
       { "group": "clothing_watch", "prob": 85 },
       { "item": "army_powered_earmuffs", "prob": 20 },
       { "item": "goggles_ir", "prob": 10, "charges": [ 0, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "restricted",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_soldier_shirt",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "tshirt", "prob": 75 }, { "item": "army_top", "prob": 15 }, { "item": "tank_top", "prob": 10 } ]
+    "entries": [ { "item": "tshirt", "prob": 75 }, { "item": "army_top", "prob": 15 }, { "item": "tank_top", "prob": 10 } ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "restricted",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_outdoor_pants",
@@ -442,13 +486,27 @@
           { "item": "leather_belt", "prob": 30 }
         ]
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail", "sporting_retail", "camping" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "ear_protection",
     "//": "used in shooting_range.",
-    "items": [ [ "powered_earmuffs", 10 ], [ "ear_plugs", 50 ] ]
+    "items": [ [ "powered_earmuffs", 10 ], [ "ear_plugs", 50 ] ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "machining", "weapon_maintenance" ],
+      "storage_roles": [ "locker", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_outdoor_shoes",
@@ -462,7 +520,14 @@
       { "item": "boots_western", "prob": 15 },
       { "item": "knee_high_boots", "prob": 20 },
       { "item": "thigh_high_boots", "prob": 20 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail", "sporting_retail", "camping" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_outdoor_torso",
@@ -498,7 +563,14 @@
           }
         ]
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail", "sporting_retail", "camping" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_prisoner_shoes",
@@ -512,7 +584,8 @@
       { "item": "golf_shoes", "prob": 20 },
       { "item": "boots_combat", "prob": 10 },
       { "item": "boots_hiking", "prob": 20 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "clothing_tactical_leg",
@@ -527,7 +600,14 @@
       { "item": "dump_pouch", "prob": 50 },
       { "item": "grenade_pouch", "prob": 25 },
       { "item": "grenadebandolier", "prob": 25 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "equipment_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_tactical_torso",
@@ -545,7 +625,14 @@
       { "item": "rucksack", "prob": 80 },
       { "item": "duffelbag", "prob": 20 },
       { "item": "bigback", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "equipment_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "military_ballistic_armor",
@@ -563,7 +650,14 @@
       { "item": "mask_bal", "prob": 5 },
       { "item": "shield_ballistic", "prob": 5 },
       { "item": "shield_ballistic_large", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "equipment_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "standard_ballistic_vests_and_plates",
@@ -586,7 +680,8 @@
           { "item": "steel_ballistic_plate", "prob": 25 }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "military_ballistic_vests_and_plates",
@@ -609,7 +704,8 @@
           { "item": "super_ballistic_plate", "prob": 10 }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_watch",
@@ -624,7 +720,13 @@
       { "item": "pocketwatch", "prob": 30 },
       { "item": "diving_watch", "prob": 20 },
       { "item": "game_watch", "prob": 20 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "drawer_storage", "dresser", "low_table" ],
+      "placement": "normal"
+    }
   },
   {
     "id": "clothing_cleaning",
@@ -641,14 +743,22 @@
       [ "shoe_covers_noslip", 15 ],
       [ "fishing_waders", 5 ],
       [ "knee_pads", 5 ]
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "clothing_work_boots",
     "type": "item_group",
     "//": "Sturdy boots often worn by technicians and tradesmen.",
     "subtype": "distribution",
-    "entries": [ { "item": "boots", "prob": 60 }, { "item": "boots_hiking", "prob": 10 }, { "item": "boots_steel", "prob": 30 } ]
+    "entries": [ { "item": "boots", "prob": 60 }, { "item": "boots_hiking", "prob": 10 }, { "item": "boots_steel", "prob": 30 } ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "construction", "fabrication", "mechanical_assembly" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_work_glasses",
@@ -659,7 +769,14 @@
       { "group": "clothing_glasses", "prob": 10 },
       { "item": "glasses_safety", "prob": 75 },
       { "item": "goggles_welding", "prob": 15 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "construction", "fabrication", "mechanical_assembly" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_work_gloves",
@@ -670,7 +787,14 @@
       { "item": "gloves_leather", "prob": 30 },
       { "item": "gloves_rubber", "prob": 10 },
       { "item": "gloves_work", "prob": 60 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "construction", "fabrication", "mechanical_assembly" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_work_hat",
@@ -682,21 +806,42 @@
       { "item": "hat_hard_hooded", "prob": 15 },
       { "item": "miner_hat", "prob": 10 },
       { "item": "wearable_light", "prob": 15 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "construction", "fabrication", "mechanical_assembly" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_work_mask",
     "type": "item_group",
     "//": "Protective masks often worn by technicians and tradesmen.",
     "subtype": "distribution",
-    "entries": [ { "item": "mask_dust", "prob": 90 }, { "item": "mask_filter", "prob": 10 } ]
+    "entries": [ { "item": "mask_dust", "prob": 90 }, { "item": "mask_filter", "prob": 10 } ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "construction", "fabrication", "mechanical_assembly" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "clothing_work_pants",
     "type": "item_group",
     "//": "Pants often worn by technicians and tradesmen.",
     "subtype": "distribution",
-    "entries": [ { "item": "technician_pants_gray", "prob": 100 } ]
+    "entries": [ { "item": "technician_pants_gray", "prob": 100 } ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "changing", "fabrication" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_work_torso",
@@ -713,7 +858,14 @@
           }
         ]
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "changing", "fabrication" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "clothing_work_set",
@@ -737,7 +889,8 @@
           { "distribution": [ { "item": "jumpsuit", "prob": 50 }, { "item": "overalls", "prob": 50 } ], "prob": 25 }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "hardware_clothing",
@@ -760,7 +913,14 @@
       [ "gloves_work", 45 ],
       [ "wearable_light", 10 ],
       [ "miner_hat", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "plumbing_clothing",
@@ -782,7 +942,14 @@
       [ "mask_filter", 20 ],
       [ "hat_hard", 50 ],
       [ "wearable_light", 100 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies" ],
+      "activities": [ "hardware_retail", "plumbing" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "hazmat_suits",
@@ -792,13 +959,27 @@
       { "collection": [ { "item": "cleansuit" }, { "item": "gloves_rubber" }, { "item": "boots_rubber" } ], "prob": 40 },
       [ "hazmat_suit", 55 ],
       [ "anbc_suit", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "chemical_research", "reactor_operation" ],
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "hazmat_masks",
     "type": "item_group",
     "//": "Full face protection worn with hazmat suits",
-    "items": [ { "collection": [ { "item": "glasses_safety" }, { "item": "mask_filter" } ], "prob": 40 }, [ "mask_gas", 60 ] ]
+    "items": [ { "collection": [ { "item": "glasses_safety" }, { "item": "mask_filter" } ], "prob": 40 }, [ "mask_gas", 60 ] ],
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "chemical_research", "reactor_operation" ],
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "boxing_clothes",
@@ -823,7 +1004,14 @@
       { "item": "sports_drink", "prob": 30 },
       { "item": "1st_aid", "prob": 16 },
       { "item": "1st_aid_deluxe", "prob": 4 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "sports", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "donated_clothes",
@@ -835,7 +1023,14 @@
       { "group": "clothing_outdoor_pants" },
       { "item": "socks" },
       { "item": "boots" }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "changing" ],
+      "storage_roles": [ "clothing_display", "utility_shelf", "crate" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "judo_belts",
@@ -848,7 +1043,14 @@
       [ "judo_belt_blue", 5 ],
       [ "judo_belt_brown", 4 ],
       [ "judo_belt_black", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "sports", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "gi",
@@ -865,7 +1067,14 @@
       [ "geta", 1 ],
       [ "haori", 1 ],
       [ "yukata", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "sports", "changing" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "jewelry_furshop",
@@ -880,7 +1089,14 @@
       { "group": "earrings_silver", "prob": 10 },
       { "group": "earrings_gold", "prob": 10 },
       { "group": "earrings_platinum", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables", "merchandise" ],
+      "activities": [ "jewelry_retail" ],
+      "storage_roles": [ "display_case" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "cufflinks_silver",
@@ -903,7 +1119,8 @@
       { "item": "opal_silver_cufflinks", "prob": 50 },
       { "item": "ruby_silver_cufflinks", "prob": 50 },
       { "item": "garnet_silver_cufflinks", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "cufflinks_gold",
@@ -924,7 +1141,8 @@
       { "item": "opal_gold_cufflinks", "prob": 50 },
       { "item": "ruby_gold_cufflinks", "prob": 50 },
       { "item": "garnet_gold_cufflinks", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "cufflinks_platinum",
@@ -945,7 +1163,8 @@
       { "item": "opal_platinum_cufflinks", "prob": 50 },
       { "item": "ruby_platinum_cufflinks", "prob": 50 },
       { "item": "garnet_platinum_cufflinks", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "dental_grills",
@@ -965,7 +1184,8 @@
       [ "alexandrite_dental_grill", 50 ],
       [ "ruby_dental_grill", 50 ],
       [ "garnet_dental_grill", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "tiaras_silver",
@@ -985,7 +1205,8 @@
       [ "opal_silver_tiara", 50 ],
       [ "ruby_silver_tiara", 50 ],
       [ "garnet_silver_tiara", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "tiaras_gold",
@@ -1005,7 +1226,8 @@
       [ "opal_gold_tiara", 50 ],
       [ "ruby_gold_tiara", 50 ],
       [ "garnet_gold_tiara", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "tiaras_platinum",
@@ -1025,7 +1247,8 @@
       [ "opal_platinum_tiara", 50 ],
       [ "ruby_platinum_tiara", 50 ],
       [ "garnet_platinum_tiara", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "pendant_necklaces_silver",
@@ -1046,7 +1269,8 @@
       [ "opal_silver_pendant_necklace", 50 ],
       [ "ruby_silver_pendant_necklace", 50 ],
       [ "garnet_silver_pendant_necklace", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "pendant_necklaces_gold",
@@ -1068,7 +1292,8 @@
       [ "opal_gold_pendant_necklace", 50 ],
       [ "ruby_gold_pendant_necklace", 50 ],
       [ "garnet_gold_pendant_necklace", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "pendant_necklaces_platinum",
@@ -1089,7 +1314,8 @@
       [ "opal_platinum_pendant_necklace", 50 ],
       [ "ruby_platinum_pendant_necklace", 50 ],
       [ "garnet_platinum_pendant_necklace", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "earrings_silver",
@@ -1110,7 +1336,8 @@
       [ "opal_silver_earring", 50 ],
       [ "ruby_silver_earring", 50 ],
       [ "garnet_silver_earring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "earrings_gold",
@@ -1131,7 +1358,8 @@
       [ "opal_gold_earring", 50 ],
       [ "ruby_gold_earring", 50 ],
       [ "garnet_gold_earring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "earrings_platinum",
@@ -1152,7 +1380,8 @@
       [ "opal_platinum_earring", 50 ],
       [ "ruby_platinum_earring", 50 ],
       [ "garnet_platinum_earring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "rings_silver",
@@ -1173,7 +1402,8 @@
       [ "opal_silver_ring", 50 ],
       [ "ruby_silver_ring", 50 ],
       [ "garnet_silver_ring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "rings_gold",
@@ -1194,7 +1424,8 @@
       [ "opal_gold_ring", 50 ],
       [ "ruby_gold_ring", 50 ],
       [ "garnet_gold_ring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "rings_platinum",
@@ -1215,7 +1446,8 @@
       [ "opal_platinum_ring", 50 ],
       [ "ruby_platinum_ring", 50 ],
       [ "garnet_platinum_ring", 50 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "bracelets_silver",
@@ -1237,7 +1469,8 @@
       { "item": "opal_silver_bracelet", "prob": 50 },
       { "item": "ruby_silver_bracelet", "prob": 50 },
       { "item": "garnet_silver_bracelet", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "bracelets_gold",
@@ -1259,7 +1492,8 @@
       { "item": "opal_gold_bracelet", "prob": 50 },
       { "item": "ruby_gold_bracelet", "prob": 50 },
       { "item": "garnet_gold_bracelet", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "bracelets_platinum",
@@ -1281,19 +1515,34 @@
       { "item": "opal_platinum_bracelet", "prob": 50 },
       { "item": "ruby_platinum_bracelet", "prob": 50 },
       { "item": "garnet_platinum_bracelet", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "shirts_summer_unisex",
     "subtype": "distribution",
-    "entries": [ { "item": "tshirt", "prob": 5 }, { "item": "tank_top", "prob": 5 }, { "item": "alohashirt", "prob": 5 } ]
+    "entries": [ { "item": "tshirt", "prob": 5 }, { "item": "tank_top", "prob": 5 }, { "item": "alohashirt", "prob": 5 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "shirts_summer_womens",
     "subtype": "distribution",
-    "entries": [ { "item": "camisole", "prob": 5 }, { "item": "halter_top", "prob": 5 }, { "item": "tshirt_cropped", "prob": 10 } ]
+    "entries": [ { "item": "camisole", "prob": 5 }, { "item": "halter_top", "prob": 5 }, { "item": "tshirt_cropped", "prob": 10 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1307,7 +1556,14 @@
       { "item": "hot_pants", "prob": 4 },
       { "item": "hot_pants_fur", "prob": 1 },
       { "item": "hot_pants_leather", "prob": 1 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "dress_shop",
@@ -1325,27 +1581,62 @@
       [ "stockings", 50 ],
       [ "leggings", 20 ],
       [ "tights", 50 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "dress_shoes",
     "type": "item_group",
-    "items": [ [ "dress_shoes", 50 ], [ "heels", 50 ], [ "leathersandals", 20 ] ]
+    "items": [ [ "dress_shoes", 50 ], [ "heels", 50 ], [ "leathersandals", 20 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "wedding_dresses",
     "type": "item_group",
-    "items": [ [ "dress", 50 ], [ "veil_wedding", 150 ], [ "dress_wedding", 150 ] ]
+    "items": [ [ "dress", 50 ], [ "veil_wedding", 150 ], [ "dress_wedding", 150 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "wedding_suits",
     "type": "item_group",
-    "items": [ [ "tux", 100 ], [ "suit", 80 ], [ "waistcoat", 50 ], [ "dress_shirt", 100 ], [ "undershirt", 50 ] ]
+    "items": [ [ "tux", 100 ], [ "suit", 80 ], [ "waistcoat", 50 ], [ "dress_shirt", 100 ], [ "undershirt", 50 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "neckties",
     "type": "item_group",
-    "items": [ [ "tie_skinny", 40 ], [ "tie_necktie", 40 ], [ "tie_bow", 40 ], [ "tie_clipon", 40 ] ]
+    "items": [ [ "tie_skinny", 40 ], [ "tie_necktie", 40 ], [ "tie_bow", 40 ], [ "tie_clipon", 40 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1368,7 +1659,14 @@
       { "item": "pants_faux_fur", "prob": 15 },
       { "item": "breeches", "prob": 25 },
       { "item": "kilt", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1383,7 +1681,14 @@
       { "item": "hot_pants", "prob": 75 },
       { "item": "hot_pants_fur", "prob": 5 },
       { "item": "hot_pants_leather", "prob": 25 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1516,7 +1821,14 @@
       [ "eclipse_glasses", 1 ],
       [ "thermos", 20 ],
       [ "pirate_flag", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects", "fixture_contents" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1546,7 +1858,14 @@
       [ "roller_blades", 5 ],
       [ "roller_shoes_off", 1 ],
       [ "mocassins", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "clothing_retail", "changing" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1572,7 +1891,14 @@
       [ "b_shorts", 15 ],
       [ "kilt", 5 ],
       [ "nanoskirt", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "clothing_retail", "changing" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1601,7 +1927,14 @@
       [ "linuxtshirt", 10 ],
       [ "sleeveless_tunic", 5 ],
       [ "poncho", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "clothing_retail", "changing" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1619,7 +1952,14 @@
       [ "tieclip", 2 ],
       [ "collarpin", 2 ],
       [ "apron_leather", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "clothing_retail", "changing" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1637,7 +1977,14 @@
       [ "gown", 50 ],
       [ "long_glove_white", 30 ],
       [ "breeches", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1679,7 +2026,14 @@
       [ "arm_warmers", 20 ],
       [ "leg_warmers", 20 ],
       [ "balclava", 15 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "clothing_retail", "changing" ],
+      "storage_roles": [ "clothing_display", "display_rack", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1693,37 +2047,61 @@
       { "item": "coat_fur", "prob": 3 },
       { "item": "coat_fur_sf", "prob": 1 },
       { "item": "cloak_fur", "prob": 1 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "fur_pants_unisex",
     "subtype": "distribution",
-    "entries": [ { "item": "pants_fur", "prob": 100 } ]
+    "entries": [ { "item": "pants_fur", "prob": 100 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "fur_pants_womens",
     "subtype": "distribution",
-    "entries": [ { "item": "hot_pants_fur", "prob": 100 } ]
+    "entries": [ { "item": "hot_pants_fur", "prob": 100 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "fur_hats_unisex",
     "subtype": "distribution",
-    "entries": [ { "item": "hat_fur", "prob": 100 } ]
+    "entries": [ { "item": "hat_fur", "prob": 100 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "fur_gloves_unisex",
     "subtype": "distribution",
-    "entries": [ { "item": "gloves_fur", "prob": 30 } ]
+    "entries": [ { "item": "gloves_fur", "prob": 30 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "fur_shoes_unisex",
     "subtype": "distribution",
-    "entries": [ { "item": "boots_fur", "prob": 100 } ]
+    "entries": [ { "item": "boots_fur", "prob": 100 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1742,7 +2120,14 @@
       [ "trenchcoat_faux_fur", 50 ],
       [ "duster_faux_fur", 50 ],
       [ "pants_faux_fur", 50 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1772,7 +2157,14 @@
       [ "balclava", 20 ],
       [ "porkpie", 30 ],
       [ "bandana_head", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1786,7 +2178,14 @@
       [ "hairpin", 50 ],
       [ "fc_hairpin", 20 ],
       [ "barrette", 30 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1813,12 +2212,26 @@
       [ "boots_rubber", 20 ],
       [ "clownshoes", 10 ],
       [ "mocassins", 40 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "shoestore_accessories",
-    "items": [ [ "socks", 100 ], [ "socks_ankle", 75 ], [ "thermal_socks", 25 ], [ "socks_wool", 50 ], [ "string_36", 200 ] ]
+    "items": [ [ "socks", 100 ], [ "socks_ankle", 75 ], [ "thermal_socks", 25 ], [ "socks_wool", 50 ], [ "string_36", 200 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1837,18 +2250,39 @@
       { "item": "rucksack", "prob": 20 },
       { "item": "backpack_leather", "prob": 8 },
       { "item": "briefcase", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "equipment_stock" ],
+      "activities": [ "clothing_retail", "changing", "bedroom" ],
+      "storage_roles": [ "display_rack", "wardrobe", "personal_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "bags_trip",
     "subtype": "distribution",
-    "entries": [ { "item": "suitcase_l", "prob": 37 }, { "item": "suitcase_m", "prob": 55 }, { "item": "duffelbag", "prob": 8 } ]
+    "entries": [ { "item": "suitcase_l", "prob": 37 }, { "item": "suitcase_m", "prob": 55 }, { "item": "duffelbag", "prob": 8 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "equipment_stock" ],
+      "activities": [ "clothing_retail", "changing", "bedroom" ],
+      "storage_roles": [ "display_rack", "wardrobe", "personal_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "dresses",
-    "items": [ [ "dress", 55 ], [ "sundress", 43 ], [ "gown", 10 ], [ "dress_wedding", 2 ] ]
+    "items": [ [ "dress", 55 ], [ "sundress", 43 ], [ "gown", 10 ], [ "dress_wedding", 2 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -1862,17 +2296,32 @@
       [ "bikini_top_leather", 7 ],
       [ "bikini_top_fur", 5 ],
       [ "corset", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "drawer_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "female_underwear_bottom",
-    "items": [ [ "panties", 70 ], [ "boy_shorts", 50 ], [ "bikini_bottom", 10 ] ]
+    "items": [ [ "panties", 70 ], [ "boy_shorts", 50 ], [ "bikini_bottom", 10 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "drawer_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "male_underwear_top",
-    "items": [ [ "undershirt", 50 ], [ "long_undertop", 20 ], [ "thermal_shirt", 10 ], [ "under_armor", 20 ], [ "tank_top", 50 ] ]
+    "items": [ [ "undershirt", 50 ], [ "long_undertop", 20 ], [ "thermal_shirt", 10 ], [ "under_armor", 20 ], [ "tank_top", 50 ] ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -1884,7 +2333,14 @@
       [ "long_underpants", 20 ],
       [ "under_armor_shorts", 20 ],
       [ "trunks", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "drawer_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -2059,13 +2515,27 @@
       { "item": "yukata", "prob": 4 },
       { "item": "haori", "prob": 1 },
       { "item": "hakama", "prob": 2 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "allclothes_damaged",
     "subtype": "distribution",
-    "items": [ { "group": "allclothes", "damage": [ 3, 4 ] } ]
+    "items": [ { "group": "allclothes", "damage": [ 3, 4 ] } ],
+    "//design": {
+      "roles": [ "clothing_stock", "salvage" ],
+      "activities": [ "waste_collection" ],
+      "storage_roles": [ "dumpster", "waste_bin" ],
+      "terrain_roles": [ "debris" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
@@ -2078,32 +2548,62 @@
       [ "rebreather", 1 ],
       [ "fitover_sunglasses", 5 ],
       [ "sunglasses", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "storage_roles": [ "locker", "clothing_display" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "swimmer_torso",
-    "items": [ [ "bikini_top", 50 ], [ "dive_bag", 5 ], [ "flotation_vest", 10 ], [ "scuba_tank", 2 ] ]
+    "items": [ [ "bikini_top", 50 ], [ "dive_bag", 5 ], [ "flotation_vest", 10 ], [ "scuba_tank", 2 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "storage_roles": [ "locker", "clothing_display" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "swimmer_pants",
-    "items": [ [ "trunks", 80 ], [ "bikini_bottom", 35 ], [ "hot_pants", 30 ] ]
+    "items": [ [ "trunks", 80 ], [ "bikini_bottom", 35 ], [ "hot_pants", 30 ] ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "swimmer_shoes",
-    "items": [ [ "flip_flops", 40 ], [ "crocs", 40 ], [ "swim_fins", 20 ] ]
+    "items": [ [ "flip_flops", 40 ], [ "crocs", 40 ], [ "swim_fins", 20 ] ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "swimmer_wetsuit",
-    "items": [ [ "wetsuit", 90 ], [ "wetsuit_spring", 10 ] ]
+    "items": [ [ "wetsuit", 90 ], [ "wetsuit_spring", 10 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "storage_roles": [ "locker", "clothing_display" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "lab_shoes",
-    "items": [ [ "sneakers", 80 ], [ "boots", 70 ], [ "boots_steel", 50 ], [ "boots_hiking", 40 ], [ "dress_shoes", 50 ] ]
+    "items": [ [ "sneakers", 80 ], [ "boots", 70 ], [ "boots_steel", 50 ], [ "boots_hiking", 40 ], [ "dress_shoes", 50 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "chemical_research", "biological_research", "changing" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -2125,12 +2625,26 @@
       [ "badge_doctor", 10 ],
       [ "hazmat_suit", 5 ],
       [ "cleansuit", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "chemical_research", "biological_research", "changing" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
     "id": "lab_pants",
-    "items": [ [ "jeans", 90 ], [ "pants_checkered", 5 ], [ "pants", 75 ], [ "pants_cargo", 70 ], [ "skirt", 75 ] ]
+    "items": [ [ "jeans", 90 ], [ "pants_checkered", 5 ], [ "pants", 75 ], [ "pants_cargo", 70 ], [ "skirt", 75 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "chemical_research", "biological_research", "changing" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -2146,7 +2660,8 @@
       [ "briefs", 90 ],
       [ "socks", 70 ],
       [ "sneakers", 70 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2161,7 +2676,14 @@
       [ "armguard_hard", 20 ],
       [ "legguard_hard", 15 ],
       [ "mask_gas", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "clothing_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -2178,7 +2700,13 @@
       [ "solarpack", 5 ],
       [ "optical_cloak", 3 ],
       [ "holo_cloak", 2 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted"
+    }
   },
   {
     "type": "item_group",
@@ -2208,7 +2736,14 @@
         "prob": 20
       },
       { "item": "power_armor_helmet_heavy", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "equipment_stock" ],
+      "activities": [ "armory_storage" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "progression"
+    }
   },
   {
     "type": "item_group",
@@ -2238,7 +2773,14 @@
         "prob": 20
       },
       { "item": "power_armor_helmet_heavy", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "equipment_stock" ],
+      "activities": [ "armory_storage" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "progression"
+    }
   },
   {
     "type": "item_group",
@@ -2249,7 +2791,14 @@
       [ "power_armor_back_hardpoint", 20 ],
       [ "power_armor_leg_hardpoint", 20 ],
       [ "power_armor_canteen", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "component_stock", "equipment_stock" ],
+      "activities": [ "armory_storage" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -2287,7 +2836,13 @@
       [ "esbit_stove", 6 ],
       [ "mess_tin", 4 ],
       [ "survival_kit", 4 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted"
+    }
   },
   {
     "type": "item_group",
@@ -2303,12 +2858,14 @@
       [ "under_armor", 20 ],
       [ "exosuit_military", 3 ],
       [ "elbow_pads", 20 ]
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "mil_armor_helmet",
-    "items": [ [ "helmet_army", 40 ], [ "helmet_liner", 20 ], [ "beret", 50 ], [ "beret_wool", 40 ], [ "mask_bal", 10 ] ]
+    "items": [ [ "helmet_army", 40 ], [ "helmet_liner", 20 ], [ "beret", 50 ], [ "beret_wool", 40 ], [ "mask_bal", 10 ] ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -2320,7 +2877,8 @@
       [ "pants_cargo", 70 ],
       [ "legrig", 10 ],
       [ "knee_pads", 20 ]
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -2403,7 +2961,8 @@
       [ "sheath", 5 ],
       [ "chestrig", 5 ],
       [ "belt_magazine", 5 ]
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -2430,22 +2989,44 @@
       { "item": "toolbox", "prob": 1 },
       { "item": "exosuit_industrial", "prob": 5 },
       { "item": "apron_leather", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "construction" ],
+      "storage_roles": [ "locker", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "loincloth",
-    "items": [ [ "loincloth", 2 ], [ "loincloth_wool", 1 ], [ "loincloth_fur", 1 ], [ "loincloth_leather", 1 ] ]
+    "items": [ [ "loincloth", 2 ], [ "loincloth_wool", 1 ], [ "loincloth_fur", 1 ], [ "loincloth_leather", 1 ] ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
     "id": "fireman_torso",
-    "items": [ [ "bunker_coat", 80 ], [ "vest", 30 ], [ "thermal_cooling_suit", 20 ] ]
+    "items": [ [ "bunker_coat", 80 ], [ "vest", 30 ], [ "thermal_cooling_suit", 20 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "fireman_pants",
-    "items": [ [ "bunker_pants", 80 ], [ "nomex_suit", 40 ], [ "pants_cargo", 10 ] ]
+    "items": [ [ "bunker_pants", 80 ], [ "nomex_suit", 40 ], [ "pants_cargo", 10 ] ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -2457,7 +3038,14 @@
       [ "boots_rubber", 10 ],
       [ "boots_hiking", 5 ],
       [ "nomex_socks", 40 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -2468,7 +3056,14 @@
       [ "gloves_tactical", 20 ],
       [ "gloves_rubber", 10 ],
       [ "nomex_gloves", 30 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -2480,7 +3075,14 @@
       [ "hat_hard", 5 ],
       [ "hat_hard_hooded", 3 ],
       [ "hat_noise_cancelling", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -2492,37 +3094,50 @@
       [ "mask_filter", 10 ],
       [ "goggles_ir", 2 ],
       [ "goggles_nv", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "protective_equipment" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "hazmat_torso",
-    "items": [ [ "cleansuit", 40 ], [ "jumpsuit", 60 ] ]
+    "items": [ [ "cleansuit", 40 ], [ "jumpsuit", 60 ] ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "hazmat_boots",
-    "items": [ [ "boots_rubber", 1 ] ]
+    "items": [ [ "boots_rubber", 1 ] ],
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
     "id": "hazmat_gloves",
-    "items": [ [ "gloves_medical", 60 ], [ "gloves_rubber", 40 ] ]
+    "items": [ [ "gloves_medical", 60 ], [ "gloves_rubber", 40 ] ],
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
     "id": "hazmat_full",
-    "items": [ [ "hazmat_suit", 80 ], [ "anbc_suit", 20 ] ]
+    "items": [ [ "hazmat_suit", 80 ], [ "anbc_suit", 20 ] ],
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
     "id": "hazmat_mask",
-    "items": [ [ "mask_dust", 80 ], [ "mask_filter", 20 ], [ "mask_gas", 10 ] ]
+    "items": [ [ "mask_dust", 80 ], [ "mask_filter", 20 ], [ "mask_gas", 10 ] ],
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
     "id": "hazmat_eyes",
-    "items": [ [ "glasses_safety", 50 ] ]
+    "items": [ [ "glasses_safety", 50 ] ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -2559,7 +3174,8 @@
       [ "chainmail_suit_faraday", 1 ],
       [ "armor_plate", 1 ],
       [ "armor_carbonplate", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2590,7 +3206,8 @@
       [ "chainmail_vest", 2 ],
       [ "cuirass_lightplate", 2 ],
       [ "carbon_chestguard", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2615,7 +3232,8 @@
       [ "chainmail_legs", 2 ],
       [ "legguard_lightplate", 2 ],
       [ "carbon_legguard", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2647,7 +3265,8 @@
       [ "chainmail_hands", 2 ],
       [ "gloves_plate", 2 ],
       [ "carbon_gloves", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2672,7 +3291,8 @@
       [ "chainmail_feet", 2 ],
       [ "boots_bunker", 8 ],
       [ "carbon_boots", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2710,7 +3330,8 @@
       [ "helm_trench", 4 ],
       [ "survivor_goggles", 10 ],
       [ "carbon_helmet", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2759,7 +3380,8 @@
       [ "shield_ballistic_large", 2 ],
       [ "shield_welded", 2 ],
       [ "carbon_shield", 1 ]
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "type": "item_group",
@@ -2799,7 +3421,13 @@
       [ "shield_leather_large", 2 ],
       [ "shield_banded", 3 ],
       [ "shield_banded_large", 2 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
@@ -2816,17 +3444,35 @@
       [ "armor_cuirass", 25 ],
       [ "chainmail_suit", 10 ],
       [ "chainmail_vest", 3 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
     "id": "museum_armor_legs",
-    "items": [ [ "legguard_lightplate", 30 ], [ "legguard_metal", 10 ], [ "legguard_bronze", 20 ], [ "chainmail_legs", 10 ] ]
+    "items": [ [ "legguard_lightplate", 30 ], [ "legguard_metal", 10 ], [ "legguard_bronze", 20 ], [ "chainmail_legs", 10 ] ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
     "id": "museum_armor_feet",
-    "items": [ [ "boots_plate", 60 ], [ "boots_larmor", 40 ], [ "chainmail_feet", 40 ] ]
+    "items": [ [ "boots_plate", 60 ], [ "boots_larmor", 40 ], [ "chainmail_feet", 40 ] ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
@@ -2842,7 +3488,13 @@
       [ "mask_cavalry_bronze", 10 ],
       [ "cap_arming", 25 ],
       [ "chainmail_hood", 30 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
@@ -2855,7 +3507,13 @@
       [ "gloves_plate", 60 ],
       [ "chainmail_arms", 30 ],
       [ "chainmail_hands", 30 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "storage_roles": [ "display_case", "mannequin" ],
+      "placement": "normal"
+    }
   },
   {
     "type": "item_group",
@@ -2876,7 +3534,14 @@
       { "item": "fedora", "prob": 15 },
       { "item": "hat_cotton", "prob": 30 },
       { "item": "hat_knit", "prob": 20 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects", "fixture_contents" ],
+      "activities": [ "changing", "reception" ],
+      "storage_roles": [ "coat_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -2949,7 +3614,14 @@
       [ "kilt", 5 ],
       [ "nanoskirt", 10 ],
       [ "robe", 50 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "fixture_contents" ],
+      "activities": [ "laundry" ],
+      "storage_roles": [ "washing_machine", "dryer", "clothesline" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -2966,7 +3638,8 @@
       { "item": "gloves_liner", "prob": 15 },
       { "item": "mittens", "prob": 5 },
       { "item": "thermal_gloves", "prob": 2 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "dollar_clothes",
@@ -2986,7 +3659,14 @@
       [ "sunglasses", 25 ],
       [ "tieclip", 15 ],
       [ "hairpin", 15 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "unisex_coat_rack",
@@ -2998,7 +3678,14 @@
       { "group": "bags_unisex", "prob": 20 },
       { "group": "coats_unisex", "prob": 70 },
       { "group": "hats_unisex", "prob": 70 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects", "fixture_contents" ],
+      "activities": [ "changing", "reception" ],
+      "storage_roles": [ "coat_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "hats_unisex",
@@ -3059,7 +3746,14 @@
       { "item": "hat_cotton", "prob": 40 },
       { "item": "hat_ball", "prob": 50 },
       { "item": "bandana_head", "prob": 25 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "masks_unisex",
@@ -3073,7 +3767,8 @@
       { "item": "mask_hockey", "prob": 15 },
       { "item": "mouthpiece", "prob": 5 },
       { "item": "mask_filter", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "socks_unisex",
@@ -3085,7 +3780,14 @@
       { "item": "socks_ankle", "prob": 50 },
       { "item": "socks_wool", "prob": 30 },
       { "item": "thermal_socks", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "scarfs_unisex",
@@ -3106,7 +3808,14 @@
       { "item": "mask_ski", "prob": 30 },
       { "item": "thermal_mask", "prob": 5 },
       { "item": "blindfold", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "shirts_unisex",
@@ -3135,14 +3844,28 @@
       { "item": "waistcoat", "prob": 10 },
       { "item": "wool_hoodie", "prob": 10 },
       { "item": "hoodie", "prob": 90 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "shirts_womens",
     "type": "item_group",
     "//": "womens shirts",
     "subtype": "distribution",
-    "items": [ { "item": "halter_top", "prob": 30 }, { "item": "tshirt_cropped", "prob": 50 } ]
+    "items": [ { "item": "halter_top", "prob": 30 }, { "item": "tshirt_cropped", "prob": 50 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "shirts_female",
@@ -3153,7 +3876,8 @@
       { "group": "shirts_unisex", "prob": 200 },
       { "item": "halter_top", "prob": 30 },
       { "item": "tshirt_cropped", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "underwear_unisex",
@@ -3168,7 +3892,14 @@
       { "item": "undershirt", "prob": 40 },
       { "item": "under_armor_shorts", "prob": 10 },
       { "item": "long_underpants", "prob": 30 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "underwear_womens",
@@ -3189,7 +3920,14 @@
       { "item": "stockings", "prob": 15 },
       { "item": "stockings_wool", "prob": 5 },
       { "item": "tights", "prob": 20 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "underwear_mens",
@@ -3201,7 +3939,14 @@
       { "item": "boxer_shorts", "prob": 50 },
       { "item": "briefs", "prob": 50 },
       { "item": "trunks", "prob": 10 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "pants_unisex",
@@ -3241,21 +3986,42 @@
       { "item": "shorts_cargo", "prob": 60 },
       { "item": "shorts_denim", "prob": 40 },
       { "item": "b_shorts", "prob": 60 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "pants_womens",
     "type": "item_group",
     "//": "womens pants and leg coverings for domestic locations.",
     "subtype": "distribution",
-    "items": [ { "item": "nanoskirt", "prob": 10 }, { "item": "skirt", "prob": 50 }, { "item": "skirt_leather", "prob": 10 } ]
+    "items": [ { "item": "nanoskirt", "prob": 10 }, { "item": "skirt", "prob": 50 }, { "item": "skirt_leather", "prob": 10 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "pants_mens",
     "type": "item_group",
     "//": "mens pants and leg coverings for domestic locations.",
     "subtype": "distribution",
-    "items": [ { "item": "kilt", "prob": 10 }, { "item": "kilt_leather", "prob": 5 } ]
+    "items": [ { "item": "kilt", "prob": 10 }, { "item": "kilt_leather", "prob": 5 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "gloves_unisex",
@@ -3275,14 +4041,22 @@
       { "item": "wetsuit_gloves", "prob": 5 },
       { "item": "gloves_fur", "prob": 5 },
       { "item": "thermal_gloves", "prob": 2 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "gloves_womens",
     "type": "item_group",
     "//": "womens gloves and mittens for domestic locations.",
     "subtype": "distribution",
-    "items": [ { "item": "long_glove_white", "prob": 5 } ]
+    "items": [ { "item": "long_glove_white", "prob": 5 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "bags_unisex",
@@ -3341,7 +4115,14 @@
         ],
         "prob": 80
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "equipment_stock" ],
+      "activities": [ "clothing_retail", "changing", "bedroom" ],
+      "storage_roles": [ "display_rack", "wardrobe", "personal_storage" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -3363,7 +4144,8 @@
       },
       { "item": "dress_shoes" },
       { "collection": [ { "item": "tophat", "prob": 50 }, { "item": "collarpin", "prob": 50 } ] }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -3374,7 +4156,14 @@
       { "item": "sundress", "prob": 5 },
       { "item": "gown", "prob": 2 },
       { "item": "dress_wedding", "prob": 1 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "suits_unisex",
@@ -3396,14 +4185,16 @@
       { "item": "wetsuit", "prob": 5 },
       { "item": "union_suit", "prob": 40 },
       { "item": "wetsuit_spring", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "suits_mens",
     "type": "item_group",
     "//": "suits, full body coverage for men.",
     "subtype": "distribution",
-    "items": [ { "item": "tux", "prob": 30 }, { "item": "thawb", "prob": 10 }, { "item": "cassock", "prob": 10 } ]
+    "items": [ { "item": "tux", "prob": 30 }, { "item": "thawb", "prob": 10 }, { "item": "cassock", "prob": 10 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "suits_womens",
@@ -3416,7 +4207,8 @@
       { "item": "gown", "prob": 20 },
       { "item": "dress", "prob": 60 },
       { "item": "veil_wedding", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "cloaks",
@@ -3428,7 +4220,8 @@
       { "item": "cloak_leather", "prob": 20 },
       { "item": "cloak_fur", "prob": 10 },
       { "item": "jedi_cloak", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "dusters",
@@ -3443,7 +4236,8 @@
       { "item": "sleeveless_duster_leather", "prob": 50 },
       { "item": "sleeveless_duster_fur", "prob": 20 },
       { "item": "sleeveless_duster_faux_fur", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "trenchcoats",
@@ -3458,7 +4252,8 @@
       { "item": "sleeveless_trenchcoat_leather", "prob": 30 },
       { "item": "sleeveless_trenchcoat_fur", "prob": 10 },
       { "item": "sleeveless_trenchcoat_faux_fur", "prob": 20 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "normal_coats",
@@ -3473,7 +4268,8 @@
       { "item": "coat_faux_fur", "prob": 20 },
       { "item": "coat_fur", "prob": 10 },
       { "item": "coat_fur_sf", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "normal_jackets",
@@ -3488,7 +4284,8 @@
       { "item": "jacket_windbreaker", "prob": 70 },
       { "item": "poncho", "prob": 30 },
       { "item": "ski_jacket", "prob": 25 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "misc_coats",
@@ -3500,13 +4297,15 @@
       { "item": "kimono", "prob": 20 },
       { "item": "robe", "prob": 10 },
       { "item": "jacket_leather_red", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "vests",
     "type": "item_group",
     "subtype": "distribution",
-    "items": [ { "item": "vest", "prob": 80 }, { "item": "vest_leather", "prob": 20 }, { "item": "blazer", "prob": 70 } ]
+    "items": [ { "item": "vest", "prob": 80 }, { "item": "vest_leather", "prob": 20 }, { "item": "blazer", "prob": 70 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "coats_unisex",
@@ -3521,7 +4320,14 @@
       { "group": "normal_jackets", "prob": 60 },
       { "group": "misc_coats", "prob": 30 },
       { "group": "vests", "prob": 40 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "boots",
@@ -3539,7 +4345,8 @@
       { "item": "knee_high_boots", "prob": 15 },
       { "item": "motorbike_boots", "prob": 35 },
       { "item": "thigh_high_boots", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "sandals",
@@ -3552,7 +4359,8 @@
       { "item": "flip_flops", "prob": 40 },
       { "item": "crocs", "prob": 40 },
       { "item": "leathersandals", "prob": 35 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "sports_shoes",
@@ -3566,7 +4374,8 @@
       { "item": "roller_blades", "prob": 35 },
       { "item": "rollerskates", "prob": 35 },
       { "item": "roller_shoes_off", "prob": 45 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "standard_shoes",
@@ -3578,7 +4387,8 @@
       { "item": "lowtops", "prob": 30 },
       { "item": "mocassins", "prob": 10 },
       { "item": "sneakers", "prob": 35 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "misc_shoes",
@@ -3590,7 +4400,8 @@
       { "item": "clogs", "prob": 20 },
       { "item": "geta", "prob": 10 },
       { "item": "slippers", "prob": 100 }
-    ]
+    ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "shoes_unisex",
@@ -3603,21 +4414,36 @@
       { "group": "sports_shoes", "prob": 20 },
       { "group": "standard_shoes", "prob": 70 },
       { "group": "misc_shoes", "prob": 70 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "shoes_womens",
     "type": "item_group",
     "//": "womens only shoes",
     "subtype": "distribution",
-    "items": [ { "item": "heels", "prob": 100 } ]
+    "items": [ { "item": "heels", "prob": 100 } ],
+    "//design": {
+      "roles": [ "clothing_stock", "merchandise" ],
+      "activities": [ "clothing_retail" ],
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "shoes_female",
     "type": "item_group",
     "//": "womens only shoes + unisex shoes",
     "subtype": "distribution",
-    "items": [ { "group": "shoes_unisex", "prob": 200 }, { "item": "heels", "prob": 30 } ]
+    "items": [ { "group": "shoes_unisex", "prob": 200 }, { "item": "heels", "prob": 30 } ],
+    "//design": { "roles": [ "clothing_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_ring",
@@ -3631,7 +4457,8 @@
       { "item": "gold_ring", "prob": 40, "count": [ 1, 3 ] },
       { "item": "diamond_ring", "prob": 10 },
       { "item": "platinum_ring", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_earring",
@@ -3642,7 +4469,8 @@
       { "group": "earrings_silver", "prob": 70 },
       { "group": "earrings_gold", "prob": 25 },
       { "group": "earrings_platinum", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_bracelet",
@@ -3656,7 +4484,8 @@
       { "item": "silver_bracelet", "prob": 40, "count": [ 1, 2 ] },
       { "item": "gold_bracelet", "prob": 10, "count": [ 1, 2 ] },
       { "item": "platinum_bracelet", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_teeth",
@@ -3667,7 +4496,8 @@
       { "item": "gold_dental_grill", "prob": 50, "count": [ 1, 2 ] },
       { "item": "platinum_dental_grill", "prob": 30, "count": [ 1, 2 ] },
       { "item": "diamond_dental_grill", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_necklace",
@@ -3692,7 +4522,8 @@
       { "item": "small_relic", "prob": 10 },
       { "item": "holy_symbol", "prob": 10 },
       { "item": "holy_symbol_wood", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "typical_accessories_combined",
@@ -3705,7 +4536,8 @@
       { "group": "accessory_necklace", "prob": 20 },
       { "group": "accessory_ring", "prob": 30 },
       { "group": "accessory_teeth", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "kids_accessories_combined",
@@ -3724,7 +4556,8 @@
       { "group": "rings_gold", "prob": 5 },
       { "item": "barrette", "prob": 5 },
       { "item": "badge_foodkid", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_cat",
@@ -3741,7 +4574,8 @@
       { "item": "faux_fur_collar", "prob": 80 },
       { "item": "leather_collar", "prob": 50 },
       { "item": "fur_collar", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_weaponcarry",
@@ -3762,7 +4596,8 @@
       { "item": "scabbard", "prob": 10 },
       { "item": "sheath", "prob": 25 },
       { "item": "sholster", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accessory_sportsgear",
@@ -3777,7 +4612,8 @@
       { "item": "glasses_bal", "prob": 10 },
       { "item": "eclipse_glasses", "prob": 5 },
       { "item": "goggles_ski", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "misc_personal_accessories",
@@ -3803,7 +4639,8 @@
       { "item": "ukulele", "prob": 3 },
       { "item": "acoustic_guitar", "prob": 1 },
       { "item": "guitar_electric", "prob": 1 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accesories_personal_unisex",
@@ -3830,7 +4667,13 @@
         ],
         "prob": 25
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser", "drawer_storage" ],
+      "placement": "normal"
+    }
   },
   {
     "id": "accesories_personal_unisex_kids",
@@ -3842,7 +4685,8 @@
       { "group": "accessory_sportsgear", "prob": 25 },
       { "group": "misc_personal_accessories", "prob": 25 },
       { "group": "child_items", "prob": 25 }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "accesories_personal_womens",
@@ -3861,7 +4705,8 @@
       { "item": "barrette", "prob": 60 },
       { "item": "pearl_collar", "prob": 5 },
       { "item": "jade_brooch", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "accesories_personal_mens",
@@ -3877,7 +4722,8 @@
       { "item": "cufflinks_intricate", "prob": 5 },
       { "item": "ring_signet", "prob": 30 },
       { "item": "tie_skinny", "prob": 20 }
-    ]
+    ],
+    "//design": { "roles": [ "personal_effects" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "sporting_protection",
@@ -3896,7 +4742,8 @@
       { "item": "golf_bag", "prob": 10 },
       { "item": "helmet_football", "prob": 20 },
       { "item": "legguard_hard", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "protective_equipment" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "sporting_ammo_storage",
@@ -3912,7 +4759,8 @@
       { "item": "quiver_large", "prob": 20 },
       { "item": "torso_bandolier_shotgun", "prob": 5 },
       { "item": "bandolier_knife", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "wardrobe_sporting_misc",
@@ -3932,6 +4780,13 @@
         "prob": 25
       },
       { "group": "sporting_protection", "prob": 50 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "personal_effects", "equipment_stock" ],
+      "activities": [ "sports", "changing", "sporting_retail" ],
+      "storage_roles": [ "wardrobe", "locker" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   }
 ]

@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_pants_male",
     "subtype": "distribution",
     "//": "Thugs use the exact same Mad Max getup as ranged bandits.",
@@ -8,72 +9,84 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_pants_female",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_pants_female", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_shirt_male",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_shirt_male", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_shirt_female",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_shirt_female", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_gloves",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_gloves", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_coat",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_coat", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_vest",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_vest", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_shoes_male",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_shoes_male", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_shoes_female",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_shoes_female", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_masks",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_masks", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_hat",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_hat", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_extra",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_extra", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_bashing",
     "subtype": "distribution",
     "entries": [
@@ -98,6 +111,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_cutting",
     "subtype": "distribution",
     "entries": [
@@ -119,6 +133,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_stabbing",
     "subtype": "distribution",
     "entries": [
@@ -139,6 +154,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_unarmed",
     "subtype": "distribution",
     "entries": [
@@ -154,6 +170,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_pistol",
     "subtype": "distribution",
     "//": "Melee bandits only sometimes get a weapon if they rolled higher ranged skills.",
@@ -161,24 +178,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_shotgun",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_shotgun", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_rifle",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_rifle", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_smg",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_smg", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_launcher",
     "subtype": "distribution",
     "//": "Reduce odds even further if we're trying to give a melee bandit a big bada-boom.",
@@ -186,18 +207,21 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_throw",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_throw", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_archery",
     "subtype": "distribution",
     "entries": [ { "group": "NC_BANDIT_archery", "prob": 75 }, { "item": "null", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_THUG_misc",
     "subtype": "distribution",
     "//": "As with armor, directly use same group that bandits use.",

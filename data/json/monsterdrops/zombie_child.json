@@ -1,6 +1,11 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock", "occupant_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "//": "default zombie children clothing (always), additional items from child_items (sometimes)",
     "id": "default_zombie_children_death_drops",
@@ -11,6 +16,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "//": "contains cloth for an average zombie child",
     "id": "default_zombie_children_clothes",

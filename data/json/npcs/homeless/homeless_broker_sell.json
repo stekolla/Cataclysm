@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "food_stock", "work_supplies" ], "activities": [  ], "placement": "non_location" },
     "id": "homeless_broker_sell",
     "items": [
       { "group": "shoes", "prob": 80 },
@@ -28,6 +29,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NPC_homeless_worn",
     "subtype": "collection",
     "entries": [

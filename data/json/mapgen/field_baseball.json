@@ -112,6 +112,13 @@
   {
     "id": "baseball_equip",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "bat", "prob": 55 },

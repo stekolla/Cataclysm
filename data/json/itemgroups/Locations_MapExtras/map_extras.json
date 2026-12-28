@@ -1,6 +1,12 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_corpse",
     "//": "Individual dead body separated into its own group for re-use",
@@ -8,6 +14,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "work_supplies" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_science",
     "entries": [
@@ -22,12 +34,24 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "ammunition_stock" ],
+      "activities": [ "crime_scene", "security" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_military",
     "entries": [ { "group": "military_corpse_extra_items" } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "personal_effects" ],
+      "activities": [ "camping", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_college_camping",
     "entries": [
@@ -44,6 +68,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "equipment_stock" ],
+      "activities": [ "sports", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_college_sports",
     "entries": [
@@ -59,6 +89,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "personal_effects" ],
+      "activities": [ "swimming", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_college_lake",
     "entries": [
@@ -88,6 +124,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "tool_stock" ],
+      "activities": [ "hunting", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_dead_hunter",
     "entries": [
@@ -107,6 +149,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "consumable_stock" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "id": "map_extra_drugdeal",
     "entries": [
@@ -122,35 +170,70 @@
   {
     "id": "map_extra_police",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [ "crime_scene", "security" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "entries": [ { "group": "mon_zombie_cop_death_drops" } ]
   },
   {
     "id": "map_extra_swat",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [ "crime_scene", "security" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "collection",
     "entries": [ { "group": "mon_zombie_swat_death_drops" } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "id": "underwear",
     "groups": [ [ "female_underwear", 50 ], [ "male_underwear", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "occupant_equipment" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "id": "female_underwear",
     "groups": [ "female_underwear_top", "female_underwear_bottom" ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "occupant_equipment" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "id": "male_underwear",
     "groups": [ "male_underwear_top", "male_underwear_bottom" ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "subtype": "distribution",
     "id": "map_extra_casings",
     "entries": [
@@ -164,21 +247,45 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "id": "mass_grave_casings",
     "items": [ [ "9mm_casing", 10 ], [ "223_casing", 50 ], [ "308_casing", 20 ], [ "shot_hull", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "id": "drug_deal_gang_casings",
     "items": [ [ "9mm_casing", 50 ], [ "22_casing", 20 ], [ "shot_hull", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "id": "drug_deal_cop_casings",
     "items": [ [ "9mm_casing", 50 ], [ "223_casing", 40 ], [ "45_casing", 20 ], [ "shot_hull", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment", "weapon_stock", "food_stock" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate", "secure_storage" ]
+    },
     "subtype": "distribution",
     "id": "map_extra_supplydrop",
     "//": "40% food and drugs (favoring more basic first aid), 20% assorted accessories/wearables, 20% explosives (weighted a bit towards standard frag grenades), 20% magazines and ammo",

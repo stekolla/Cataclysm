@@ -1,6 +1,13 @@
 [
   {
     "id": "bunker_basement_loot",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock", "protective_equipment" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "ammo": 100,
@@ -25,6 +32,13 @@
   {
     "type": "item_group",
     "id": "bunker_basement_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "armory_storage", "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "bookcase", "locker" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "book_military", "prob": 50 },
       { "group": "book_survival", "prob": 50 },
@@ -34,16 +48,36 @@
   {
     "type": "item_group",
     "id": "bunker_basement_drugs",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "emergency_care", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "secure_storage", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [ { "group": "drugs_pharmacy", "prob": 50 }, { "group": "drugs_soldier", "prob": 50 } ]
   },
   {
     "type": "item_group",
     "id": "bunker_basement_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [ { "group": "mil_food_nodrugs", "prob": 50 }, { "group": "cannedfood", "prob": 30 }, { "group": "pasta", "prob": 20 } ]
   },
   {
     "type": "item_group",
     "id": "bunker_basement_suicide",
+    "//design": {
+      "roles": [ "remains", "occupant_equipment" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "items": [
       { "item": "m1911", "charges": 6, "ammo-item": "45_acp" },
@@ -54,6 +88,13 @@
   },
   {
     "id": "bunker_basement_clothing",
+    "//design": {
+      "roles": [ "clothing_stock", "occupant_equipment" ],
+      "activities": [ "armory_storage", "changing" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       { "group": "clothing_military_distribution", "prob": 50 },
@@ -68,6 +109,13 @@
   },
   {
     "id": "military_range_guns",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "//": "Selection of guns matching the casing spawns used in mass_grave_casings as used at mass graves and military camp firing range",
@@ -81,6 +129,7 @@
   {
     "type": "item_group",
     "id": "military_standard_assault_rifles",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "//": "Mainly the standard rifles that an Army/Marine rifleman, Army TL, or Marine assistant automatic rifleman would use, but allow a handful of Ranger and Delta Force rifles",
     "subtype": "distribution",
     "entries": [
@@ -96,6 +145,7 @@
   {
     "type": "item_group",
     "id": "military_standard_grenadier",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "//": "Standard-issue assault rifles with appropriate grenade launcher majority of the time",
     "subtype": "distribution",
     "entries": [
@@ -122,6 +172,7 @@
   {
     "type": "item_group",
     "id": "military_standard_antitank",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "LAW_Packed", "prob": 50 },
@@ -132,6 +183,7 @@
   {
     "type": "item_group",
     "id": "military_standard_shotguns",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "group": "everyday_m1014", "prob": 60, "charges": [ 0, 8 ] },
@@ -141,6 +193,7 @@
   {
     "type": "item_group",
     "id": "military_standard_sniper_rifles",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "//": "Also permits the inclusion of designated marksman rifles and anti-materiel, not just pure snipers",
     "subtype": "distribution",
     "entries": [
@@ -152,6 +205,13 @@
   {
     "type": "item_group",
     "id": "military_standard_lmgs",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "//": "Mostly LMGs but allows the occasional GPMG too",
     "subtype": "distribution",
     "entries": [
@@ -164,6 +224,7 @@
   {
     "type": "item_group",
     "id": "military_standard_pistols",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "group": "everyday_m9", "prob": 30, "charges": [ 0, 15 ] },
@@ -176,12 +237,26 @@
   {
     "type": "item_group",
     "id": "military_standard_grenades",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [ { "item": "grenade", "prob": 75 }, { "item": "smokebomb", "prob": 20 }, { "item": "grenade_inc", "prob": 5 } ]
   },
   {
     "type": "item_group",
     "id": "military_patrol_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [
       { "group": "MRE", "count": [ 1, 3 ], "prob": 70 },
@@ -193,6 +268,11 @@
   {
     "type": "item_group",
     "id": "infantry_common_gear",
+    "//design": {
+      "roles": [ "occupant_equipment", "protective_equipment" ],
+      "activities": [ "armory_storage" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "e_tool", "prob": 50 },
@@ -210,6 +290,11 @@
   {
     "type": "item_group",
     "id": "infantry_elite_gear",
+    "//design": {
+      "roles": [ "occupant_equipment", "protective_equipment" ],
+      "activities": [ "armory_storage" ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "e_tool", "prob": 50 },
@@ -227,12 +312,20 @@
   {
     "type": "item_group",
     "id": "infantry_officer_gear",
+    "//design": { "roles": [ "occupant_equipment" ], "activities": [ "security" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [ { "item": "binoculars", "prob": 90 }, { "item": "id_military", "prob": 40 } ]
   },
   {
     "type": "item_group",
     "id": "infantry_medical_gear",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "emergency_care", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "secure_storage", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "entries": [
       { "distribution": [ { "item": "1st_aid_ifak", "prob": 80 }, { "item": "1st_aid_deluxe", "prob": 20 } ], "prob": 80 },
@@ -251,6 +344,13 @@
   {
     "type": "item_group",
     "id": "sopmod",
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "weapon_maintenance", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "workbench" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "collection",
     "entries": [
       {
@@ -271,6 +371,7 @@
   {
     "type": "item_group",
     "id": "sopmod_2",
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "holo_sight", "prob": 100 },
@@ -309,6 +410,13 @@
   {
     "type": "item_group",
     "id": "military",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment", "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "mil_food", "prob": 451 },
@@ -515,6 +623,13 @@
   {
     "type": "item_group",
     "id": "army_personal_locker",
+    "//design": {
+      "roles": [ "clothing_stock", "occupant_equipment" ],
+      "activities": [ "armory_storage", "changing" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "jumpsuit", "prob": 40 },
@@ -565,6 +680,12 @@
   {
     "type": "item_group",
     "id": "army_bed",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "bed", "bunk" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "mil_bedding", "prob": 210 },
@@ -586,6 +707,7 @@
   {
     "type": "item_group",
     "id": "mil_bedding",
+    "//design": { "roles": [ "household_goods" ], "activities": [ "bedroom" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "pillow", "prob": 25 },
@@ -599,6 +721,13 @@
   {
     "type": "item_group",
     "id": "mil_hw",
+    "//design": {
+      "roles": [ "work_supplies", "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "mags_milspec", "prob": 40 },
@@ -664,6 +793,13 @@
   {
     "type": "item_group",
     "id": "mil_food",
+    "//design": {
+      "roles": [ "food_stock", "consumable_stock" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "mil_food_nodrugs", "prob": 1410 },
@@ -688,6 +824,13 @@
   {
     "type": "item_group",
     "id": "mil_food_nodrugs",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "MRE", "prob": 1035 },
@@ -708,6 +851,7 @@
   {
     "type": "item_group",
     "id": "helicopter",
+    "//design": { "roles": [ "salvage", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "magazine": 100,
     "subtype": "distribution",
     "entries": [
@@ -799,6 +943,7 @@
   },
   {
     "id": "inactive_bots_milspec",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "type": "item_group",
     "items": [
       [ "bot_haulerbot", 20 ],
@@ -824,11 +969,24 @@
   },
   {
     "id": "maps_milspec",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "desk", "secure_storage" ]
+    },
     "type": "item_group",
     "items": [ [ "militarymap", 100 ] ]
   },
   {
     "id": "supplies_mechanics_milspec",
+    "//design": {
+      "roles": [ "work_supplies", "component_stock" ],
+      "activities": [ "vehicle_service", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "workbench", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "same as supplies_mechanics, but mostly for heavy vehicle",
     "items": [
@@ -884,6 +1042,7 @@
   {
     "type": "item_group",
     "id": "guns_launcher_heavy",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "items": [
       [ "120mm_usable_ap", 15 ],
       [ "120mm_usable_heat", 10 ],
@@ -900,6 +1059,7 @@
   },
   {
     "id": "m1_abrams_ammo_rack",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -911,6 +1071,13 @@
   },
   {
     "id": "m109_ammo_rack",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -921,6 +1088,7 @@
   },
   {
     "id": "m2_bradley_ammo_rack",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -932,6 +1100,7 @@
   {
     "type": "item_group",
     "id": "25mm_ammo",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "items": [
       { "item": "25mm_apds", "prob": 50, "charges": [ 1, 100 ] },
       { "item": "25mm_hei", "prob": 50, "charges": [ 1, 100 ] }
@@ -939,6 +1108,13 @@
   },
   {
     "id": "m60_patton_ammo_rack",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -951,6 +1127,7 @@
   {
     "type": "item_group",
     "id": "killdozer_ammo_shot",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "shotbelt_20", "contents-group": "killdozer_shells", "prob": 75 },
@@ -961,6 +1138,7 @@
   {
     "type": "item_group",
     "id": "killdozer_shells",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "component" },
     "items": [
       { "item": "shot_00", "prob": 30, "charges": [ 1, 20 ] },
       { "item": "shot_slug", "prob": 20, "charges": [ 1, 20 ] },
@@ -972,6 +1150,7 @@
   {
     "type": "item_group",
     "id": "killdozer_ammo_cannon",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       {
@@ -995,6 +1174,7 @@
   },
   {
     "id": "pilot_bail_kit",
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -1006,6 +1186,13 @@
   },
   {
     "id": "aircraft_carrier_heavy_munitions",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -1018,6 +1205,13 @@
   },
   {
     "id": "helipad_heavy_munitions",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [

@@ -1,6 +1,7 @@
 [
   {
     "id": "forage_spring",
+    "//design": { "roles": [ "food_stock", "material_stock" ], "activities": [ "foraging" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -21,6 +22,7 @@
   },
   {
     "id": "forage_summer",
+    "//design": { "roles": [ "food_stock", "material_stock" ], "activities": [ "foraging" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -43,6 +45,7 @@
   },
   {
     "id": "forage_autumn",
+    "//design": { "roles": [ "food_stock", "material_stock" ], "activities": [ "foraging" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -62,6 +65,7 @@
   },
   {
     "id": "forage_winter",
+    "//design": { "roles": [ "food_stock", "material_stock" ], "activities": [ "foraging" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -74,6 +78,7 @@
   },
   {
     "id": "forage_veggy_wild",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -84,18 +89,21 @@
   },
   {
     "id": "forage_mushroom",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "mushroom_culture", "prob": 10 }, { "item": "mushroom", "charges": [ 1, 5 ] } ]
   },
   {
     "id": "forage_mushroom_morel",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "mushroom_morel_culture", "prob": 10 }, { "item": "mushroom_morel", "charges": [ 1, 5 ] } ]
   },
   {
     "id": "forage_rhubarb",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -106,12 +114,14 @@
   },
   {
     "id": "forage_wild_herbs",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "seed_wild_herbs", "prob": 10, "charges": [ 1, 2 ] }, { "item": "wild_herbs" } ]
   },
   {
     "id": "forage_buckwheat",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -122,12 +132,14 @@
   },
   {
     "id": "forage_thyme",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "seed_thyme", "prob": 10, "charges": [ 1, 2 ] }, { "item": "thyme", "charges": [ 1, 3 ] } ]
   },
   {
     "id": "forage_garlic",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -138,18 +150,21 @@
   },
   {
     "id": "forage_canola",
+    "//design": { "roles": [ "seed_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "withered", "prob": 25, "count": [ 4, 6 ] }, { "item": "seed_canola", "count": [ 1, 3 ] } ]
   },
   {
     "id": "forage_dogbane",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "seed_dogbane", "prob": 25, "charges": [ 1, 2 ] }, { "item": "dogbane", "count": [ 3, 5 ] } ]
   },
   {
     "id": "forage_carrot_wild",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -160,6 +175,7 @@
   },
   {
     "id": "forage_bee_balm",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -170,18 +186,21 @@
   },
   {
     "id": "forage_mugwort",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "seed_mugwort", "prob": 10, "charges": [ 1, 2 ] }, { "item": "mugwort", "count": [ 1, 3 ] } ]
   },
   {
     "id": "forage_salsify_raw",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "seed_salsify_raw", "prob": 10, "charges": [ 1, 2 ] }, { "item": "salsify_raw", "count": [ 1, 3 ] } ]
   },
   {
     "id": "forage_wildrice",
+    "//design": { "roles": [ "seed_stock" ], "activities": [ "foraging" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "straw_pile", "prob": 25, "count": [ 4, 6 ] }, { "item": "seed_rice", "charges": [ 1, 3 ] } ]

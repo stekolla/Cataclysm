@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_humans_death_drops_axe",
     "entries": [
@@ -18,11 +19,13 @@
   {
     "id": "feral_humans_monster_weapon_axe",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "fire_ax", "prob": 75, "damage": [ 2, 4 ] }, { "item": "ax", "prob": 25, "damage": [ 2, 4 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_humans_death_drops_pipe",
     "entries": [ { "group": "default_zombie_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -30,11 +33,13 @@
   {
     "id": "feral_humans_monster_weapon_pipe",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "pipe", "prob": 100, "damage": [ 0, 2 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_humans_death_drops_crowbar",
     "entries": [ { "group": "default_zombie_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -42,6 +47,7 @@
   {
     "id": "feral_humans_monster_weapon_crowbar",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "makeshift_crowbar", "prob": 50, "damage": [ 1, 3 ] },
@@ -51,6 +57,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_humans_death_drops_chainsaw",
     "//": "Chance of workman and rural outfits mixed in, if we ever get rural clothing sets replace the use of Isherwood outfits with that.",
@@ -77,6 +84,7 @@
   {
     "id": "feral_humans_monster_weapon_chainsaw",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "chainsaw_off", "prob": 60, "charges": [ 1, 450 ], "damage": [ 0, 3 ] },
@@ -87,6 +95,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_humans_death_drops_tool",
     "entries": [ { "group": "mon_zombie_technician_death_drops", "prob": 100 } ]
@@ -94,6 +103,7 @@
   {
     "id": "feral_humans_monster_weapon_tool",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "makeshift_hammer", "prob": 50, "damage": [ 1, 3 ] },
@@ -103,6 +113,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_scientists_death_drops_scalpel",
     "entries": [
@@ -130,12 +141,14 @@
   {
     "id": "feral_scientists_monster_weapon_scalpel",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "xacto", "prob": 50, "damage": [ 1, 3 ] }, { "item": "scalpel", "prob": 50, "damage": [ 1, 3 ] } ]
   },
   {
     "id": "feral_security_death_drops_9mm",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -153,6 +166,7 @@
   {
     "id": "feral_security_monster_weapon_9mm",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "magazine": 100,
     "ammo": 20,
@@ -166,6 +180,7 @@
   {
     "id": "feral_security_death_drops_flashlight",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -184,6 +199,7 @@
   {
     "id": "feral_security_monster_weapon_flashlight",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -195,6 +211,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_maids_death_drops_broom",
     "entries": [ { "group": "default_maid_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -202,11 +219,13 @@
   {
     "id": "feral_maids_monster_weapon_broom",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "broom", "prob": 100, "damage": [ 0, 2 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_maids_death_drops_candlestick",
     "entries": [ { "group": "default_maid_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -214,11 +233,13 @@
   {
     "id": "feral_maids_monster_weapon_candlestick",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "candlestick", "prob": 100, "damage": [ 0, 2 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_maids_death_drops_knife",
     "entries": [ { "group": "default_maid_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -226,6 +247,7 @@
   {
     "id": "feral_maids_monster_weapon_knife",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "knife_chef", "prob": 30, "damage": [ 0, 3 ] },
@@ -237,6 +259,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_fancy_death_drops_rapier",
     "entries": [ { "group": "default_fancy_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -244,11 +267,13 @@
   {
     "id": "feral_fancy_monster_weapon_rapier",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "rapier", "prob": 100, "damage": [ 2, 4 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_fancy_death_drops_rapier_fake",
     "entries": [ { "group": "default_fancy_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -256,11 +281,13 @@
   {
     "id": "feral_fancy_monster_weapon_rapier_fake",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "rapier_fake", "prob": 100, "damage": [ 0, 2 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_fancy_death_drops_crossbow",
     "entries": [ { "group": "default_fancy_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -268,11 +295,13 @@
   {
     "id": "feral_fancy_monster_weapon_crossbow",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "rep_crossbow", "prob": 100, "damage": [ 1, 3 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_armored_death_drops_mace",
     "entries": [ { "group": "default_armored_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -280,6 +309,7 @@
   {
     "id": "feral_armored_monster_weapon_mace",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "mace", "prob": 20, "damage": [ 2, 4 ] },
@@ -290,6 +320,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "feral_armored_death_drops_battleaxe",
     "entries": [ { "group": "default_armored_clothes", "prob": 100 }, { "group": "default_zombie_items_pockets", "prob": 50 } ]
@@ -297,6 +328,7 @@
   {
     "id": "feral_armored_monster_weapon_battleaxe",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "battleaxe", "prob": 40, "damage": [ 2, 4 ] },
@@ -305,6 +337,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "//": "contains cloth for a feral butler or maid",
     "id": "default_maid_clothes",
@@ -370,6 +403,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "//": "contains cloth for a fancy feral",
     "id": "default_fancy_clothes",
@@ -476,6 +510,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment", "clothing_stock", "occupant_equipment" ],
+      "activities": [  ],
+      "placement": "component"
+    },
     "subtype": "collection",
     "//": "contains cloth for an armored (medieval) feral",
     "id": "default_armored_clothes",
@@ -574,6 +613,7 @@
     "id": "feral_survivor_clothing",
     "//": "Used for standard post-apoc ferals, 50/50 mundane clothing vs survivor gear",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       {
@@ -639,6 +679,7 @@
   {
     "id": "mon_feral_prepper_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -654,6 +695,7 @@
   {
     "id": "mon_feral_prepper_monster_weapon",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -665,6 +707,7 @@
   {
     "id": "mon_feral_survivalist_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 15,
@@ -684,12 +727,14 @@
   {
     "id": "mon_feral_survivalist_monster_weapon",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "group": "survivor_cutting", "prob": 100, "damage": [ 1, 4 ] } ]
   },
   {
     "id": "mon_feral_militia_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -709,6 +754,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "magazine": 100,
     "ammo": 10,
@@ -717,6 +763,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "magazine": 100,
     "ammo": 10,
@@ -734,6 +781,7 @@
   {
     "id": "mon_feral_soldier_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 0,
@@ -756,11 +804,13 @@
   {
     "id": "mon_feral_soldier_monster_weapon",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "knife_combat", "prob": 100, "damage": [ 3, 4 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_soldier_rifle_monster_weapon",
     "subtype": "distribution",
     "magazine": 100,
@@ -775,6 +825,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_soldier_lmg_monster_weapon",
     "subtype": "distribution",
     "magazine": 100,
@@ -784,6 +835,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_soldier_shotgun_monster_weapon",
     "subtype": "distribution",
     "magazine": 100,
@@ -796,6 +848,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_soldier_sniper_monster_weapon",
     "subtype": "distribution",
     "magazine": 100,
@@ -809,6 +862,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "feral_jackboot_shotgun",
     "subtype": "distribution",
     "entries": [
@@ -825,6 +879,7 @@
   {
     "id": "mon_feral_jackboot_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 20,
@@ -862,6 +917,7 @@
   {
     "id": "mon_feral_corpo_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 60,
@@ -878,6 +934,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "id": "fcorpo_male",
     "subtype": "collection",
     "entries": [
@@ -890,6 +947,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "id": "fcorpo_female",
     "subtype": "collection",
     "entries": [
@@ -902,6 +960,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "corpo_gun",
     "magazine": 100,
     "ammo": 60,
@@ -915,6 +974,7 @@
   {
     "id": "feral_bodyguard_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 50,
@@ -929,6 +989,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_feral_pa_boss_death_drops",
     "entries": [
@@ -1012,6 +1073,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_feral_blackops_boss_commander_death_drops",
     "entries": [
@@ -1035,12 +1097,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_blackops_boss_commander_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "group": "nested_needlegun", "prob": 100, "damage": 0, "dirt": [ 0, 1500 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_feral_blackops_boss_bioop_death_drops",
     "entries": [
@@ -1058,6 +1122,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_feral_blackops_boss_technician_death_drops",
     "entries": [
@@ -1079,12 +1144,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_blackops_boss_technician_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "group": "nested_rm103a_pistol", "prob": 100, "damage": 0, "dirt": [ 0, 1500 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_feral_blackops_boss_sniper_death_drops",
     "entries": [
@@ -1105,12 +1172,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_blackops_boss_sniper_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "group": "nested_rm11b_sniper_rifle", "prob": 100, "damage": 0, "dirt": [ 0, 1500 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_commander_death_drops",
     "subtype": "collection",
     "entries": [
@@ -1140,12 +1209,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_commander_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "group": "everyday_sig_mcx_swat", "prob": 100, "damage": 0, "dirt": [ 0, 1500 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_shieldman_death_drops",
     "subtype": "collection",
     "entries": [
@@ -1172,12 +1243,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_shieldman_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "group": "everyday_usp_45", "prob": 100, "damage": 0, "dirt": [ 0, 1500 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_grenadier_death_drops",
     "subtype": "collection",
     "entries": [
@@ -1205,6 +1278,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_cloaker_death_drops",
     "subtype": "collection",
     "entries": [
@@ -1230,12 +1304,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_swat_boss_cloaker_monster_weapon",
     "subtype": "distribution",
     "entries": [ { "item": "shocktonfa_off", "prob": 100, "damage": 0 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_feral_fpf_boss_death_drops",
     "subtype": "collection",
     "entries": [

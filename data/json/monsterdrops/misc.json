@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "jackson_drops",
     "entries": [
@@ -13,6 +14,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_dragon_dummy_drops",
     "entries": [
@@ -24,6 +26,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_gozu_death_drops",
     "subtype": "collection",
     "entries": [
@@ -44,6 +47,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "protective_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_shade_boss_death_drops",
     "entries": [
@@ -59,6 +63,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_suspended_shade_death_drops",
     "entries": [
@@ -72,6 +77,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_suspended_merc_death_drops",
     "entries": [
@@ -107,6 +117,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_suspended_merc_summon_death_drops",
     "entries": [
@@ -117,6 +128,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_kraken_boss_death_drops",
     "entries": [ { "item": "onyx_eye", "prob": 100 } ]

@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "digital_genome_sample_black_rat",
+    "//design": { "roles": [ "digital_media", "sample_stock" ], "activities": [ "genetic_research" ], "placement": "component" },
     "items": [
       {
         "item": "digital_genome_sample",
@@ -18,6 +19,7 @@
   {
     "type": "item_group",
     "id": "digital_genome_sample_wolf_mutant_huge",
+    "//design": { "roles": [ "digital_media", "sample_stock" ], "activities": [ "genetic_research" ], "placement": "component" },
     "items": [
       {
         "item": "digital_genome_sample",

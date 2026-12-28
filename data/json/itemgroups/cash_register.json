@@ -2,23 +2,27 @@
   {
     "type": "item_group",
     "id": "banknotes",
+    "//design": { "roles": [ "currency" ], "activities": [ "retail" ], "placement": "component" },
     "items": [ { "item": "money_bundle", "prob": 23 } ]
   },
   {
     "type": "item_group",
     "id": "coins",
+    "//design": { "roles": [ "currency" ], "activities": [ "retail" ], "placement": "component" },
     "items": [ { "item": "coin_quarter", "prob": 13 } ]
   },
   {
     "type": "item_group",
     "subtype": "collection",
     "id": "cash_register_full",
+    "//design": { "roles": [ "currency" ], "activities": [ "retail" ], "placement": "component" },
     "items": [ { "group": "banknotes", "prob": 80, "count": [ 5, 33 ] }, { "group": "coins", "prob": 80, "count": [ 5, 33 ] } ]
   },
   {
     "type": "item_group",
     "subtype": "collection",
     "id": "cash_register_looted",
+    "//design": { "roles": [ "currency" ], "activities": [ "retail" ], "placement": "component" },
     "items": [
       { "group": "banknotes", "prob": 15, "count": [ 1, 2 ] },
       { "group": "coins", "prob": 50, "count": [ 1, 10 ] },
@@ -29,12 +33,19 @@
     "type": "item_group",
     "subtype": "collection",
     "id": "cash_register_empty",
+    "//design": { "roles": [ "clutter" ], "activities": [ "retail" ], "placement": "component" },
     "items": [ [ "survnote", 5 ] ]
   },
   {
     "type": "item_group",
     "subtype": "distribution",
     "id": "cash_register_random",
+    "//design": {
+      "roles": [ "fixture_contents", "currency" ],
+      "activities": [ "retail" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter" ]
+    },
     "items": [
       { "group": "cash_register_full", "prob": 40 },
       { "group": "cash_register_looted", "prob": 45 },

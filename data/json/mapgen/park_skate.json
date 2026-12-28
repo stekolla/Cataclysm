@@ -2,6 +2,14 @@
   {
     "id": "skate_park",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "sports", "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "trash", "prob": 6 },

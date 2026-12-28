@@ -1,6 +1,13 @@
 [
   {
     "id": "SUS_evac_shelter_locker",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "Each locker contains by spec one jacket, one blanket, one gas mask, a flashlight, a whistle, a plastic bowl and utensils, a lighter, and two bottles of water.  Not every locker is fully stocked.",
@@ -21,6 +28,13 @@
   },
   {
     "id": "SUS_evac_shelter_locker_used",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This locker has been picked through by an evacuee already. Not everyone wants the jacket, plenty leave the blanket or the gas mask, but the useful stuff is usually gone.  Some people left junk behind.",
@@ -47,6 +61,13 @@
   },
   {
     "id": "SUS_evac_shelter_cabinet",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "The cabinets contain a stock of delicious evac protein bars, and may contain clean water, cans of food, and spare blankets.",
@@ -102,6 +123,13 @@
   },
   {
     "id": "SUS_evac_shelter_cabinet_used",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "These cabinets have been picked over by a previous flood of evacuees, but plenty of good stuff could still be left.",
@@ -174,6 +202,12 @@
   },
   {
     "id": "SUS_evac_shelter_sink",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "cabinet" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "The cabinets contain a stock of delicious evac protein bars, and may contain clean water, cans of food, and spare blankets.",
@@ -191,6 +225,12 @@
   },
   {
     "id": "SUS_evac_shelter_sink_used",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "cabinet" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "Contains the same things that sinks normally have but with reduced rates for the more useful stuff, and the first aid kit will spawn partially depleted of supplies (additional 20% reduction for stuff exclusive to deluxe kit), chance of someone having stashed hard drugs here too.",

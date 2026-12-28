@@ -1,35 +1,41 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_bottom_male",
     "subtype": "collection",
     "groups": [ [ "male_underwear_bottom", 95 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_bottom_female",
     "subtype": "collection",
     "groups": [ [ "female_underwear_bottom", 95 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_top_male",
     "subtype": "collection",
     "groups": [ [ "male_underwear_top", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_top_female",
     "subtype": "collection",
     "groups": [ [ "female_underwear_top", 95 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_feet_male",
     "items": [ [ "socks", 80 ], [ "socks_ankle", 60 ], [ "socks_wool", 20 ], [ "null", 5 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_underwear_feet_female",
     "items": [
       [ "socks", 50 ],
@@ -43,6 +49,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_pants_male",
     "items": [
       [ "jeans", 20 ],
@@ -57,6 +64,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_pants_female",
     "items": [
       [ "jeans", 20 ],
@@ -76,6 +84,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_shirt_male",
     "items": [
       [ "tshirt", 20 ],
@@ -91,6 +100,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_shirt_female",
     "items": [
       [ "tshirt", 20 ],
@@ -113,6 +123,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_gloves",
     "items": [
       [ "null", 60 ],
@@ -132,6 +143,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_coat",
     "items": [
       [ "null", 20 ],
@@ -160,6 +172,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_shoes_male",
     "items": [
       [ "boots", 20 ],
@@ -178,6 +191,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_shoes_female",
     "items": [
       [ "boots", 10 ],
@@ -199,6 +213,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_masks",
     "items": [
       [ "null", 80 ],
@@ -211,16 +226,19 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_scarf",
     "items": [ [ "null", 20 ], [ "knit_scarf", 30 ], [ "long_knit_scarf", 15 ], [ "scarf", 30 ], [ "scarf_long", 15 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_eyes",
     "items": [ [ "null", 80 ], [ "glasses_safety", 20 ], [ "sunglasses", 20 ], [ "fancy_sunglasses", 10 ], [ "aviators", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_hat",
     "items": [
       [ "null", 20 ],
@@ -250,6 +268,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_extra",
     "items": [
       [ "null", 20 ],
@@ -264,6 +283,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_wrist",
     "items": [
       [ "null", 20 ],
@@ -276,6 +296,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_storage",
     "items": [
       [ "null", 10 ],
@@ -292,6 +313,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_vest",
     "items": [
       [ "null", 40 ],
@@ -307,41 +329,49 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_belt",
     "items": [ [ "null", 20 ], [ "leather_belt", 50 ], [ "tool_belt", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_accessory_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_holster",
     "items": [ [ "null", 50 ], [ "sholster", 10 ], [ "sheath", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_bashing",
     "items": [ { "group": "survivor_bashing", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_cutting",
     "items": [ { "group": "survivor_cutting", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_stabbing",
     "items": [ { "group": "survivor_knife", "prob": 20 }, { "group": "survivor_stabbing", "prob": 80 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_pistol",
     "items": [ { "group": "guns_pistol_common", "prob": 75 }, { "group": "guns_pistol_improvised", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_shotgun",
     "items": [ { "group": "guns_shotgun_common", "prob": 75 }, { "group": "guns_shotgun_improvised", "prob": 25 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_rifle",
     "items": [
       [ "crossbow", 15 ],
@@ -352,16 +382,19 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_smg",
     "items": [ { "group": "guns_smg_common", "prob": 25 }, { "group": "guns_smg_improvised", "prob": 25 }, [ "null", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_launcher",
     "items": [ { "group": "guns_launcher_improvised", "prob": 15 }, [ "m79", 10 ], [ "null", 75 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_throw",
     "items": [
       [ "slingshot", 15 ],
@@ -374,16 +407,19 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_archery",
     "items": [ [ "shortbow", 50 ], [ "compbow", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_unarmed",
     "items": [ [ "knuckle_brass", 25 ], [ "punch_dagger", 25 ], [ "null", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "npc_misc",
     "ammo": 75,
     "magazine": 50,

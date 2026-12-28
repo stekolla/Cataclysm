@@ -2,6 +2,13 @@
   {
     "id": "football_items",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [

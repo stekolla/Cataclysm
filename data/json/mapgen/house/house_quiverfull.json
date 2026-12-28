@@ -7,6 +7,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "worship" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table" ],
+      "reward_tier": "common"
+    },
     "id": "book_house_quiverfull_bible",
     "subtype": "collection",
     "items": [ { "item": "holybook_bible1", "prob": 100 } ]

@@ -36,6 +36,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Vanessa_worn",
     "subtype": "collection",
     "entries": [
@@ -49,12 +50,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Vanessa_carried",
     "subtype": "collection",
     "entries": [ { "item": "lighter" }, { "item": "ecig" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Vanessa_wield",
     "subtype": "collection",
     "entries": [ { "item": "scissors" } ]

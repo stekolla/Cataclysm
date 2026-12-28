@@ -25,6 +25,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment" ], "activities": [  ], "placement": "internal" },
     "id": "naked_prisoner"
   },
   {

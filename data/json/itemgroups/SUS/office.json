@@ -1,6 +1,13 @@
 [
   {
     "id": "SUS_office_supplies",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a storage furniture containing supplies for an office.",
@@ -20,6 +27,13 @@
   },
   {
     "id": "SUS_office_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "records" ],
+      "activities": [ "office", "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for an office desk containing documents and electronics for work and some desk clutter.",
@@ -72,6 +86,12 @@
   },
   {
     "id": "SUS_office_filing_cabinet",
+    "//design": {
+      "roles": [ "fixture_contents", "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "filing_cabinet" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for an office filing cabinet containing folders and documents.",
@@ -85,6 +105,13 @@
   },
   {
     "id": "SUS_janitors_closet",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a typical janitors closet with cleaning chemicals and tools.",
@@ -99,6 +126,13 @@
   },
   {
     "id": "SUS_office_mess",
+    "//design": {
+      "roles": [ "clutter" ],
+      "activities": [ "office", "meeting" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a messy assortment of items around an office desk.",

@@ -2,6 +2,13 @@
   {
     "id": "shelter_supplies",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "work_supplies" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet", "locker", "bench" ],
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "collection",
     "//": "now used for shelters that have been looted by kids, see SUS groups for general shelter supplies",
     "items": [

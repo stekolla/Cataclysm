@@ -2,6 +2,13 @@
   {
     "id": "mussto_windinst",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "music_retail", "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "tuba", 10 ],
       [ "trumpet", 25 ],
@@ -15,11 +22,24 @@
   {
     "id": "mussto_stringinst",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "music_retail", "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
     "items": [ [ "acoustic_guitar", 100 ], [ "violin", 80 ], [ "ukulele", 90 ], [ "banjo", 100 ], [ "guitar_electric", 100 ] ]
   },
   {
     "id": "light_reading",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reception", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "items": [
       [ "novel_coa", 10 ],
       [ "child_book", 50 ],

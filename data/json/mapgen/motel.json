@@ -1,6 +1,12 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material", "fixture_contents" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "table" ]
+    },
     "id": "book_motel",
     "subtype": "collection",
     "items": [ { "item": "phonebook", "prob": 100 }, { "item": "holybook_bible3", "prob": 100 } ]

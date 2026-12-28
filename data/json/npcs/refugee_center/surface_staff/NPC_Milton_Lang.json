@@ -266,6 +266,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "work_supplies" ], "activities": [ "records" ], "placement": "non_location" },
     "id": "evac_security_incident_report_pens",
     "items": [ [ "pen", 100 ] ]
   }

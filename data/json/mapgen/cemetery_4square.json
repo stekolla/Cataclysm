@@ -7,6 +7,13 @@
   {
     "id": "grave_memories",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container" ],
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "items": [
       [ "barrette", 5 ],
       [ "boots_combat", 10 ],

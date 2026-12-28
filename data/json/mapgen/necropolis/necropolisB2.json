@@ -15,6 +15,12 @@
   {
     "id": "necropolis_visitors",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reading_material", "records" ],
+      "activities": [ "reception" ],
+      "placement": "restricted",
+      "storage_roles": [ "desk", "table" ]
+    },
     "items": [ [ "newest_newspaper", 10 ], [ "necropolis_leaflet", 50 ] ]
   },
   {

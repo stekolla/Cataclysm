@@ -2,7 +2,13 @@
   {
     "type": "item_group",
     "id": "hardware",
-    "//design": { "activities": [ "repair", "retail" ], "storage_roles": [ "stock_storage", "display" ], "reward_tier": "useful" },
+    "//design": {
+      "roles": [ "work_supplies", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "//": "A general hardware group for retail, workshops, etc.",
     "items": [
       { "group": "tools_general", "prob": 50 },
@@ -15,6 +21,13 @@
   {
     "type": "item_group",
     "id": "mischw",
+    "//design": {
+      "roles": [ "work_supplies", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "//": "A general hardware group for retail, workshops, etc., with an odd assortment of extra items.",
     "//2": "often spawns a box to hold everything, sometimes a plastic sheet to cover it, and then some stuff in the box.",
     "subtype": "collection",
@@ -53,6 +66,13 @@
   {
     "type": "item_group",
     "id": "hardware_plumbing",
+    "//design": {
+      "roles": [ "work_supplies", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "plumbing_clothing", "prob": 100 },
       { "group": "tools_plumbing", "prob": 100 },
@@ -63,6 +83,13 @@
   {
     "type": "item_group",
     "id": "mechanics",
+    "//design": {
+      "roles": [ "work_supplies", "component_stock" ],
+      "activities": [ "vehicle_service", "mechanical_assembly" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "ammo": 100,
     "items": [
       { "group": "supplies_spares_vehicle", "prob": 100 },

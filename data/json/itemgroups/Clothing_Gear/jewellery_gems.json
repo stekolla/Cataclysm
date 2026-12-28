@@ -68,7 +68,14 @@
       [ "pearl_collar", 30 ],
       [ "diamond", 10 ],
       [ "holy_symbol", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables", "merchandise" ],
+      "activities": [ "jewelry_retail" ],
+      "storage_roles": [ "display_case" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "id": "jewelry_back",
@@ -129,7 +136,14 @@
       [ "gold_small", 20 ],
       [ "silver_small", 30 ],
       [ "diamond", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables", "work_supplies" ],
+      "activities": [ "jewelry_retail", "jewelry_manufacturing" ],
+      "storage_roles": [ "cabinet", "work_surface" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -141,7 +155,14 @@
       [ "diamond", 75 ],
       [ "diamond", 75 ],
       { "group": "gemstones", "prob": 75 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables", "fixture_contents" ],
+      "activities": [ "jewelry_retail" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -186,7 +207,14 @@
       [ "bead_ear", 35 ],
       [ "pearl_collar", 30 ],
       [ "holy_symbol", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables", "merchandise" ],
+      "activities": [ "jewelry_retail" ],
+      "storage_roles": [ "display_case" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    }
   },
   {
     "type": "item_group",
@@ -217,7 +245,8 @@
       [ "ring_engagement", 25 ],
       [ "ring_wedding", 25 ],
       [ "diamond_ring", 10 ]
-    ]
+    ],
+    "//design": { "roles": [ "valuables" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "gemstones",
@@ -237,6 +266,13 @@
       [ "opal", 50 ],
       [ "ruby", 50 ],
       [ "garnet", 50 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "valuables" ],
+      "activities": [ "jewelry_retail" ],
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   }
 ]

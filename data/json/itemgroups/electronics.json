@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "electronics",
+    "//design": {
+      "roles": [ "component_stock", "tool_stock" ],
+      "activities": [ "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "electronics_workstation", "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "voltmeter", 10 ],
       [ "jumper_cable_heavy", 10 ],
@@ -67,6 +74,13 @@
     "ammo": 25,
     "magazine": 100,
     "id": "consumer_electronics",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "amplifier", 8 ],
       [ "mag_electronics", 15 ],
@@ -125,6 +139,13 @@
     "type": "item_group",
     "subtype": "distribution",
     "id": "phones",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "cell_phone", "prob": 3, "charges-min": 0, "charges-max": 15 },
       { "item": "cell_phone", "prob": 1, "charges-min": 150, "charges-max": 150 },
@@ -138,6 +159,13 @@
     "type": "item_group",
     "subtype": "distribution",
     "id": "autodoc_installation_programs",
+    "//design": {
+      "roles": [ "digital_media" ],
+      "activities": [ "surgery", "bionics_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "lab_bench" ],
+      "reward_tier": "progression"
+    },
     "items": [
       { "group": "autodoc_installation_programs_basic", "prob": 60 },
       { "group": "autodoc_installation_programs_advanced", "prob": 40 }
@@ -147,6 +175,7 @@
     "type": "item_group",
     "subtype": "distribution",
     "id": "autodoc_installation_programs_basic",
+    "//design": { "roles": [ "digital_media" ], "activities": [ "bionics_research" ], "placement": "component" },
     "items": [
       { "item": "AID_bio_alarm" },
       { "item": "AID_bio_climate" },
@@ -164,6 +193,7 @@
     "type": "item_group",
     "subtype": "distribution",
     "id": "autodoc_installation_programs_advanced",
+    "//design": { "roles": [ "digital_media" ], "activities": [ "bionics_research" ], "placement": "component" },
     "items": [
       { "item": "AID_bio_armor_arms" },
       { "item": "AID_bio_armor_legs" },

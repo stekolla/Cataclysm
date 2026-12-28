@@ -20,6 +20,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_HUNTER_worn",
     "subtype": "collection",
     "entries": [
@@ -38,6 +39,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_HUNTER_carry",
     "subtype": "collection",
     "entries": [
@@ -52,6 +54,7 @@
   {
     "id": "NC_PROF_NEIGHBORHOOD_HUNTER_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "remington_700", "ammo-item": "3006", "charges": 4, "contents-item": "shoulder_strap" } ]
   },
@@ -76,6 +79,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_MECHANIC_worn",
     "subtype": "collection",
     "entries": [
@@ -91,6 +95,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_MECHANIC_carry",
     "subtype": "collection",
     "entries": [
@@ -107,6 +112,7 @@
   {
     "id": "NC_PROF_NEIGHBORHOOD_MECHANIC_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "bat_metal" } ]
   },
@@ -131,6 +137,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_DOCTOR_worn",
     "subtype": "collection",
     "entries": [
@@ -144,6 +151,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_DOCTOR_carry",
     "subtype": "collection",
     "entries": [
@@ -158,6 +166,7 @@
   {
     "id": "NC_PROF_NEIGHBORHOOD_DOCTOR_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "scalpel" } ]
   },
@@ -182,6 +191,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_DELINQUENT_worn",
     "subtype": "collection",
     "entries": [
@@ -197,6 +207,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_NEIGHBORHOOD_DELINQUENT_carry",
     "subtype": "collection",
     "entries": [
@@ -214,6 +225,7 @@
   {
     "id": "NC_PROF_NEIGHBORHOOD_DELINQUENT_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "slingshot" } ]
   }

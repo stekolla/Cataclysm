@@ -1,36 +1,42 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "protective_equipment", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_mutant_experimental_death_drops",
     "entries": [ { "item": "subsuit_xl", "damage": [ 2, 3 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_mutant_evolved_death_drops",
     "entries": [ { "item": "rag", "damage": [ 1, 4 ], "count": [ 1, 4 ] }, { "item": "pants", "damage": [ 2, 3 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "reference_material", "protective_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_mutant_alpha_boss_death_drops",
     "entries": [ { "item": "subsuit_xl" }, { "item": "recipe_alpha" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "reference_material", "protective_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_mutant_medical_boss_death_drops",
     "entries": [ { "item": "subsuit_xl", "damage": [ 3, 4 ] }, { "item": "recipe_medicalmut" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "reference_material" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_mutant_elfa_boss_death_drops",
     "entries": [ { "item": "recipe_elfa" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_mutant_elfa_boss_monster_weapon",
     "subtype": "collection",
     "entries": [ { "item": "longbow", "prob": 100 }, { "item": "primitive_knife", "prob": 100 } ]

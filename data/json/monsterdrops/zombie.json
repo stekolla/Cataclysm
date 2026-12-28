@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "protective_equipment", "salvage" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_armored_death_drops",
     "entries": [
@@ -83,6 +84,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_grenadier",
     "entries": [
@@ -94,6 +96,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_grenadier_elite",
     "entries": [
@@ -108,6 +111,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment", "occupant_equipment" ],
+      "activities": [ "radiation_safety" ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_zombie_hazmat_death_drops",
     "entries": [
@@ -138,6 +146,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment", "occupant_equipment" ],
+      "activities": [ "radiation_safety" ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "radiation_zombie_death_drops",
     "entries": [
@@ -191,6 +204,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_hulk_death_drops",
     "entries": [
@@ -210,6 +224,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment", "occupant_equipment" ],
+      "activities": [ "firefighting" ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_zombie_fireman_death_drops",
     "entries": [
@@ -231,6 +250,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_flamer",
     "ammo": 50,
@@ -239,6 +259,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "protective_equipment", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_swimmer_death_drops",
     "entries": [
@@ -261,6 +282,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_zombie_thorny_death_drops",
     "subtype": "collection",
     "entries": [
@@ -283,6 +305,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_necropolis_general_death_drops",
     "entries": [
@@ -317,6 +340,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "protective_equipment", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_seaweed_death_drops",
     "entries": [
@@ -342,6 +366,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "waste", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_seaweed2_death_drops",
     "entries": [
@@ -353,6 +378,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "id": "mon_dog_death_drops",
     "subtype": "collection",
     "entries": [ { "group": "dog_clothes", "damage": [ 1, 4 ], "prob": 5 } ]

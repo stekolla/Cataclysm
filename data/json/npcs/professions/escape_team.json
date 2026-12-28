@@ -20,6 +20,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_ESCAPIST_worn",
     "subtype": "collection",
     "entries": [ { "item": "striped_shirt" }, { "item": "striped_pants" }, { "item": "socks" }, { "item": "sneakers" } ]
@@ -27,6 +28,7 @@
   {
     "id": "NC_PROF_ESCAPIST_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "null" } ]
   },
@@ -52,6 +54,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_ESCAPIST_LAB_worn",
     "subtype": "collection",
     "entries": [ { "item": "briefs" }, { "item": "subsuit_xl" } ]
@@ -59,6 +62,7 @@
   {
     "id": "NC_PROF_ESCAPIST_LAB_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "null" } ]
   },
@@ -83,6 +87,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_ESCAPIST_MIGO_worn",
     "subtype": "collection",
     "entries": [ { "item": "null" } ]
@@ -90,6 +95,7 @@
   {
     "id": "NC_PROF_ESCAPIST_MIGO_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "null" } ]
   }

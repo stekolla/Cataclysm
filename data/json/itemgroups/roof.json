@@ -2,6 +2,12 @@
   {
     "type": "item_group",
     "id": "roof_holdout",
+    "//design": {
+      "roles": [ "work_supplies", "occupant_equipment" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "terrain_roles": [ "roof_surface" ]
+    },
     "items": [
       { "item": "grenade", "prob": 5 },
       { "item": "binoculars", "prob": 5 },
@@ -25,6 +31,12 @@
   {
     "type": "item_group",
     "id": "roof_sign",
+    "//design": {
+      "roles": [ "clutter" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "terrain_roles": [ "roof_surface" ]
+    },
     "items": [
       [ "rock", 10 ],
       [ "can_food_unsealed", 10 ],
@@ -39,6 +51,7 @@
   {
     "type": "item_group",
     "id": "roof_trash",
+    "//design": { "roles": [ "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "roof_surface" ] },
     "ammo": 20,
     "magazine": 50,
     "items": [

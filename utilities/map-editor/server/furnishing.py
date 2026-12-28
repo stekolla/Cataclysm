@@ -4,7 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from pydantic import Field, StrictInt, model_validator
+from pydantic import Field, StrictBool, StrictInt, model_validator
 
 from .design import MAX_FLOOR_SIDE, Description, Model, Name, Placed, Position, SpatialError, XY, XYZ, nearby, rotate
 
@@ -21,6 +21,7 @@ class Vending(Model):
     kind: Literal["vending"]
     item_group: Name = "default_vending_machine"
     reinforced: bool = False
+    allow_restricted: StrictBool = False
 
     def furniture(self):
         if self.reinforced:
@@ -90,7 +91,7 @@ class FurnishingLayout:
 
     def native_objects(self):
         for p, spec in self.native.items():
-            props = spec.model_dump(mode="json", exclude={"kind"}, exclude_none=True)
+            props = spec.model_dump(mode="json", exclude={"kind", "allow_restricted"}, exclude_none=True)
             yield p, NATIVE_OPERATIONS[spec.kind], {"x": p[0], "y": p[1], **props}
 
 

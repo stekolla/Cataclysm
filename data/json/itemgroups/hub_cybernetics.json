@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "bionics_post_cataclysm",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "group": "hub_cbm_adaptive_stock" },
@@ -14,30 +15,35 @@
   {
     "type": "item_group",
     "id": "hub_cbm_adaptive_stock",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [ [ "bio_hub_adaptive_matrix", 100 ] ]
   },
   {
     "type": "item_group",
     "id": "hub_cbm_overdrive_stock",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [ [ "bio_hub_neural_overdrive", 100 ] ]
   },
   {
     "type": "item_group",
     "id": "hub_cbm_regenerative_stock",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [ [ "bio_hub_regenerative_matrix", 100 ] ]
   },
   {
     "type": "item_group",
     "id": "hub_cbm_accumulator_stock",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [ [ "bio_hub_bioelectric_accumulator", 100 ] ]
   },
   {
     "type": "item_group",
     "id": "hub_cbm_repulsor_stock",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "bionics_research" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [ [ "bio_hub_gravitic_repulsor", 100 ] ]
   }

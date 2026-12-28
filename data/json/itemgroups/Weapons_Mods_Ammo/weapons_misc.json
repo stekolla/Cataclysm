@@ -49,7 +49,14 @@
       [ "greatsword_carbon", 2 ],
       [ "club_spiked", 8 ],
       [ "survnote", 1 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "weapon_retail" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -67,6 +74,12 @@
       [ "mininuke", 5 ],
       [ "c4", 50 ],
       [ "c4_breaching", 30 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted"
+    }
   }
 ]

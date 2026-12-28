@@ -36,6 +36,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "GODCO_cook_worn",
     "subtype": "collection",
     "entries": [
@@ -52,12 +53,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "GODCO_cook_carried",
     "subtype": "collection",
     "entries": [ { "item": "matches" }, { "group": "snacks", "count": [ 1, 3 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "GODCO_cook_wield",
     "subtype": "collection",
     "entries": [ { "item": "knife_steak" } ]

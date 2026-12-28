@@ -2,6 +2,13 @@
   {
     "id": "hardware_trash",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "dumpster", "waste_bin" ],
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "items": [
       [ "wrapper", 50 ],
       [ "bottle_glass", 50 ],

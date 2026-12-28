@@ -871,6 +871,13 @@
   {
     "id": "archeology_tools",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "archaeology" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "pickaxe", "prob": 75 },

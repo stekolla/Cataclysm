@@ -1,12 +1,14 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_pants_male",
     "subtype": "distribution",
     "entries": [ { "item": "jeans", "prob": 70 }, { "item": "pants", "prob": 20 }, { "item": "pants_cargo", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_pants_female",
     "subtype": "distribution",
     "entries": [
@@ -18,24 +20,28 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_shoes",
     "subtype": "distribution",
     "entries": [ { "item": "boots", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_shirt",
     "subtype": "distribution",
     "entries": [ { "item": "tshirt", "prob": 60 }, { "item": "polo_shirt", "prob": 20 }, { "item": "tank_top", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_gloves",
     "subtype": "distribution",
     "entries": [ { "item": "gloves_work", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_coat",
     "subtype": "distribution",
     "entries": [
@@ -50,18 +56,21 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_storage",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 75 }, { "item": "backpack", "prob": 10 }, { "item": "backpack_leather", "prob": 10 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "tool_stock", "occupant_equipment" ], "activities": [ "cultivation" ], "placement": "non_location" },
     "id": "NC_FARMER_tools",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 25 }, { "item": "shovel", "prob": 75 }, { "item": "hoe", "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_FARMER_hat",
     "subtype": "distribution",
     "entries": [

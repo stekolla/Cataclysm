@@ -1,6 +1,7 @@
 [
   {
     "id": "SUS_hunting_archery",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "hunting" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -18,6 +19,7 @@
   },
   {
     "id": "SUS_hunting_rifle",
+    "//design": { "roles": [ "weapon_stock" ], "activities": [ "hunting" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -34,6 +36,13 @@
   },
   {
     "id": "hunting_lodge_weapons",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "hunting" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "display_rack" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -45,6 +54,13 @@
   },
   {
     "id": "cannibal_weapons",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "group": "guns_shotgun_common", "prob": 30 }, { "group": "SUS_hunting_rifle", "prob": 20 } ],
@@ -52,6 +68,12 @@
   },
   {
     "id": "cannibal_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet", "crate" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "entries": [

@@ -2,6 +2,11 @@
   {
     "id": "mon_zombie_soldier_death_drops",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 60,
@@ -32,6 +37,7 @@
   {
     "id": "military_corpse_extra_items",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 60,
@@ -61,11 +67,21 @@
   {
     "id": "mon_zombie_kevlar_death_drops",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "distribution",
     "entries": [ { "group": "mon_zombie_soldier_death_drops" } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_zombie_bio_op_death_drops",
     "magazine": 100,
@@ -106,6 +122,11 @@
   {
     "id": "mon_zombie_soldier_camo_death_drops",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 60,
@@ -145,6 +166,7 @@
   {
     "id": "mon_zombie_soldier_shieldman_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "protective_equipment", "salvage" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "//": "Drops its shield, sometimes intact but damaged, other times just scraps.",
     "entries": [
@@ -165,6 +187,13 @@
   {
     "id": "military_standard_guns",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "//": "80% of spawns represent the typical roles of a fireteam in rough proportion, while the remaining 20% has more specialist stuff",
     "entries": [
@@ -179,6 +208,7 @@
   {
     "id": "military_standard_guns_no_explosives",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "//": "Let's dial back random corpses spawning with rocket launchers, the other group still spawns in other locations as of writing",
     "entries": [
@@ -191,6 +221,7 @@
   {
     "id": "military_specops_guns",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "//": "Pick something normal half the time, otherwise explore the full breadth of relevant guns_milspec itemgroups",
     "entries": [
@@ -204,6 +235,7 @@
   {
     "id": "military_sniper_guns",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "//": "Pick something normal a quarter of the time, otherwise explore the full breadth of relevant guns_milspec itemgroups.  Higher chance for sniper rifles",
     "entries": [

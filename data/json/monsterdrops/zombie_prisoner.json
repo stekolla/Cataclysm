@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_prisoner_death_drops",
     "entries": [

@@ -1,42 +1,49 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_shirt",
     "subtype": "collection",
     "entries": [ { "item": "tshirt", "prob": 20 }, { "item": "tank_top", "prob": 20 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_gloves",
     "subtype": "collection",
     "entries": [ { "item": "beekeeping_gloves", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_coat",
     "subtype": "collection",
     "entries": [ { "item": "beekeeping_suit", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_hat",
     "subtype": "collection",
     "entries": [ { "item": "beekeeping_hood", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_extra",
     "subtype": "collection",
     "entries": [ { "item": "survivor_duffel_bag", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_launcher",
     "subtype": "collection",
     "entries": [ { "item": "flamethrower_simple", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "material_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_EXTERMINATOR_misc",
     "subtype": "collection",
     "entries": [

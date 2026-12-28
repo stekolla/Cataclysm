@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "sports",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "bandages", 50 ],
       { "item": "cotton_ball", "prob": 50, "container-item": "box_small", "charges-min": 1, "charges-max": 20 },
@@ -113,6 +120,13 @@
   {
     "type": "item_group",
     "id": "allsporting",
+    "//design": {
+      "roles": [ "work_supplies", "merchandise" ],
+      "activities": [ "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "ammo": 50,
     "magazine": 100,
     "subtype": "distribution",
@@ -166,6 +180,13 @@
   {
     "type": "item_group",
     "id": "camping",
+    "//design": {
+      "roles": [ "equipment_stock", "work_supplies" ],
+      "activities": [ "camping", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "display_rack", "crate" ],
+      "reward_tier": "useful"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -350,6 +371,13 @@
   {
     "type": "item_group",
     "id": "games",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "recreation", "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "chess", 50 ],
       [ "checkers", 50 ],

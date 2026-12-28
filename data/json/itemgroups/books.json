@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "book_gunmags",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "weapon_maintenance", "weapon_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "Magazines about guns",
     "subtype": "distribution",
     "entries": [
@@ -16,6 +23,13 @@
   {
     "type": "item_group",
     "id": "book_gunref",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "weapon_maintenance", "weapon_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "Reference books about guns",
     "subtype": "distribution",
     "entries": [
@@ -32,6 +46,12 @@
   },
   {
     "id": "light_reading",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reception", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "//": "for music store",
     "subtype": "distribution",
@@ -39,6 +59,13 @@
   },
   {
     "id": "boxing_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "sports", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -57,6 +84,7 @@
   {
     "type": "item_group",
     "id": "book_martial",
+    "//design": { "roles": [ "reference_material" ], "activities": [ "sports" ], "placement": "component" },
     "//": "Books about martial arts",
     "subtype": "distribution",
     "entries": [
@@ -74,6 +102,13 @@
   {
     "type": "item_group",
     "id": "book_military",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "armory_storage", "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "bookcase", "locker" ],
+      "reward_tier": "specialist"
+    },
     "//": "Military combat manuals and related books",
     "subtype": "distribution",
     "entries": [
@@ -106,6 +141,13 @@
   {
     "type": "item_group",
     "id": "book_survival",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "camping", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "Survival skill books weighted according to level",
     "subtype": "distribution",
     "entries": [
@@ -122,6 +164,13 @@
   {
     "type": "item_group",
     "id": "book_school",
+    "//design": {
+      "roles": [ "reference_material", "reading_material" ],
+      "activities": [ "teaching", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "//": "Books found in school library",
     "items": [
@@ -135,6 +184,13 @@
   {
     "type": "item_group",
     "id": "hardware_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "hardware_retail", "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "texts and magazines likely to be found in hardware stores and other blue collar places.",
     "subtype": "distribution",
     "entries": [
@@ -158,6 +214,13 @@
   {
     "type": "item_group",
     "id": "religious_books",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "worship", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table" ],
+      "reward_tier": "common"
+    },
     "//": "Any religious book",
     "subtype": "distribution",
     "entries": [
@@ -190,6 +253,12 @@
   },
   {
     "id": "novels",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -221,6 +290,12 @@
   },
   {
     "id": "literature",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -233,6 +308,12 @@
   },
   {
     "id": "kids_books",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -247,6 +328,12 @@
   },
   {
     "id": "homebooks",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -313,6 +400,12 @@
   },
   {
     "id": "ranch_homebooks",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "reference_firstaid2", "prob": 2 }, { "group": "homebooks", "prob": 98 } ]
@@ -320,6 +413,13 @@
   {
     "type": "item_group",
     "id": "manuals",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "manuals_school", "prob": 424 },
@@ -353,6 +453,13 @@
   {
     "type": "item_group",
     "id": "manuals_school",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "teaching", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
     "//": "Same as manuals, but without inappropriate books, like weapons or traps.",
     "subtype": "distribution",
     "entries": [
@@ -396,6 +503,13 @@
   {
     "type": "item_group",
     "id": "textbooks",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "reference_collection", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "textbooks_school", "prob": 228 },
@@ -421,6 +535,13 @@
   {
     "type": "item_group",
     "id": "textbooks_school",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "teaching", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
     "//": "Same as textbooks, but without inappropriate books, like weapons or traps. Contains archery and armors/melee weapons as sport and historical information sources.",
     "subtype": "distribution",
     "entries": [
@@ -477,6 +598,13 @@
   },
   {
     "id": "lab_bookshelves",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "chemical_research", "biological_research", "reference_collection" ],
+      "placement": "restricted",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "Books you might find on personal or library bookshelves in a secret lab.",
     "subtype": "distribution",
@@ -512,6 +640,13 @@
   },
   {
     "id": "mansion_books",
+    "//design": {
+      "roles": [ "reading_material", "reference_material" ],
+      "activities": [ "lounging", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Those rich mansion people have all sorts of weird books.",
     "subtype": "distribution",
@@ -541,6 +676,13 @@
   },
   {
     "id": "exotic_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "reference_collection", "sports" ],
+      "placement": "restricted",
+      "storage_roles": [ "bookcase", "display_case" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "These are books that are hard to find or esoteric, mostly.",
     "subtype": "distribution",
@@ -591,6 +733,13 @@
   },
   {
     "id": "dojo_manuals",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "sports", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -629,6 +778,13 @@
   },
   {
     "id": "rare_martial_arts_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "reference_collection", "sports" ],
+      "placement": "restricted",
+      "storage_roles": [ "bookcase", "display_case" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "These are exceptionally rare martial arts books that should only spawn very rarely.",
     "subtype": "distribution",
@@ -648,6 +804,13 @@
   },
   {
     "id": "doctors_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "medical", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -670,18 +833,33 @@
   },
   {
     "id": "vet_clinic_books",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "animal_husbandry", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "reference_firstaid2", "prob": 5 }, { "group": "doctors_books", "prob": 95 } ]
   },
   {
     "id": "record_patient",
+    "//design": { "roles": [ "records" ], "activities": [ "medical", "records" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "record_patient", "prob": 100 } ]
   },
   {
     "id": "fireman_doc",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "firefighting", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "desk" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -695,18 +873,27 @@
   },
   {
     "id": "record_weather",
+    "//design": { "roles": [ "records" ], "activities": [ "records" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "record_weather", "prob": 100 } ]
   },
   {
     "id": "isherwood_mission_reward_herbal",
+    "//design": { "roles": [ "reference_material" ], "activities": [ "foraging" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "isherwood_herbal_remedies", "prob": 100 } ]
   },
   {
     "id": "tailorbooks",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "sewing", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -718,6 +905,12 @@
   },
   {
     "id": "magazines",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reception", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -735,6 +928,7 @@
   },
   {
     "id": "book_mag_gen",
+    "//design": { "roles": [ "reading_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -748,6 +942,7 @@
   },
   {
     "id": "book_mag_interests",
+    "//design": { "roles": [ "reference_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -763,6 +958,7 @@
   },
   {
     "id": "book_mag_tech",
+    "//design": { "roles": [ "reference_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -775,6 +971,7 @@
   },
   {
     "id": "book_mag_combat",
+    "//design": { "roles": [ "reference_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -789,6 +986,7 @@
   },
   {
     "id": "book_mag_surv",
+    "//design": { "roles": [ "reference_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -800,12 +998,19 @@
   },
   {
     "id": "newspaper",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "lounging", "reception", "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "table", "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "group": "newspaper_recent", "prob": 80 }, { "group": "newspaper_old", "prob": 20 } ]
   },
   {
     "id": "newspaper_recent",
+    "//design": { "roles": [ "reading_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -816,6 +1021,7 @@
   },
   {
     "id": "newspaper_old",
+    "//design": { "roles": [ "reading_material" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [

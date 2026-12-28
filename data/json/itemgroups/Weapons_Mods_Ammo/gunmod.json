@@ -15,7 +15,14 @@
       [ "suppressor_compact", 40 ],
       [ "cheek_pad", 25 ],
       [ "light_grip", 40 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -65,7 +72,14 @@
       [ "carbon_receiver", 15 ],
       [ "carbon_stock", 30 ],
       [ "barrel_takedown_kit", 20 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -82,7 +96,14 @@
       [ "rm121aux", 10 ],
       [ "sword_bayonet", 10 ],
       [ "breacher_grip", 10 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "weapon_maintenance" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -94,7 +115,8 @@
       { "group": "military_accessories_muzzle", "prob": 75 },
       { "group": "military_accessories_underbarrel_gl", "prob": 100 },
       { "item": "shoulder_strap", "prob": 75 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -106,7 +128,8 @@
       { "group": "military_accessories_tactical", "prob": 75 },
       { "group": "military_accessories_muzzle", "prob": 75 },
       { "item": "shoulder_strap", "prob": 75 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -118,14 +141,16 @@
       { "group": "military_accessories_muzzle", "prob": 75 },
       { "item": "bipod", "prob": 90 },
       { "item": "shoulder_strap", "prob": 75 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "military_accessories_lmg",
     "subtype": "collection",
     "//": "Standard attachments for military lmgs and other heavy weapons.",
-    "entries": [ { "group": "military_accessories_sight", "prob": 75 }, { "item": "shoulder_strap", "prob": 75 } ]
+    "entries": [ { "group": "military_accessories_sight", "prob": 75 }, { "item": "shoulder_strap", "prob": 75 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -135,7 +160,8 @@
     "entries": [
       { "item": "m203", "ammo-item": "40x46mm_m433", "prob": 75, "charges": 1 },
       { "item": "m320_mod", "ammo-item": "40x46mm_m433", "prob": 25, "charges": 1 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -148,7 +174,8 @@
       { "item": "acog_scope", "prob": 30 },
       { "item": "rifle_scope", "prob": 10 },
       { "item": "hybrid_sight", "prob": 20 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -160,14 +187,16 @@
       { "item": "rail_laser_sight", "prob": 25 },
       { "item": "grip", "prob": 20 },
       { "item": "sword_bayonet", "prob": 30 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "military_accessories_muzzle",
     "subtype": "distribution",
     "//": "Standard military muzzle accessories mounted on rifles",
-    "entries": [ { "item": "muzzle_brake", "prob": 70 }, { "item": "suppressor", "prob": 30 } ]
+    "entries": [ { "item": "muzzle_brake", "prob": 70 }, { "item": "suppressor", "prob": 30 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -180,7 +209,8 @@
       { "item": "rail_laser_sight", "prob": 100 },
       { "item": "shoulder_strap", "prob": 100 },
       { "item": "grip", "prob": 100 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -197,13 +227,15 @@
       [ "acog_scope", 21 ],
       [ "rifle_scope", 25 ],
       [ "pistol_scope", 4 ]
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "sights_pistol",
     "//": "Aftermarket sights that are for pistols.",
-    "items": [ [ "improve_sights", 84 ], [ "red_dot_sight", 42 ], [ "laser_sight", 15 ], [ "pistol_scope", 4 ] ]
+    "items": [ [ "improve_sights", 84 ], [ "red_dot_sight", 42 ], [ "laser_sight", 15 ], [ "pistol_scope", 4 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -216,7 +248,8 @@
       [ "laser_sight", 15 ],
       [ "rail_laser_sight", 6 ],
       [ "pistol_scope", 4 ]
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -232,7 +265,8 @@
       [ "offset_sights", 6 ],
       [ "acog_scope", 21 ],
       [ "rifle_scope", 25 ]
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -244,27 +278,31 @@
       [ "holo_sight", 18 ],
       [ "laser_sight", 15 ],
       [ "offset_sights", 6 ]
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "sights_shotgun_readied",
     "subtype": "distribution",
     "//": "For non-static shotguns (not in stores, closets ).",
-    "entries": [ { "group": "sights_shotgun", "prob": 50 }, { "group": "EMPTY_GROUP", "prob": 50 } ]
+    "entries": [ { "group": "sights_shotgun", "prob": 50 }, { "group": "EMPTY_GROUP", "prob": 50 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "sights_shotgun_static",
     "subtype": "distribution",
     "//": "For shotguns that haven't been 'made ready', e.g sitting in a store or garage.",
-    "entries": [ { "group": "sights_shotgun", "prob": 20 }, { "group": "EMPTY_GROUP", "prob": 80 } ]
+    "entries": [ { "group": "sights_shotgun", "prob": 20 }, { "group": "EMPTY_GROUP", "prob": 80 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "sights_launcher",
     "//": "Aftermarket sights that are for launchers.",
-    "items": [ [ "improve_sights", 84 ], [ "red_dot_sight", 42 ], [ "holo_sight", 18 ] ]
+    "items": [ [ "improve_sights", 84 ], [ "red_dot_sight", 42 ], [ "holo_sight", 18 ] ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -276,13 +314,27 @@
       [ "electrolaser_conversion", 40 ],
       [ "effective_emitter", 40 ],
       [ "high_density_capacitor", 60 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "weapon_maintenance" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
     "id": "gunmod_archery",
     "//": "Gunmods for bows and crossbows.",
-    "items": [ [ "arrowrest", 100 ], [ "bow_sight", 100 ], [ "bow_stabilizer", 100 ], [ "crossbow_lever", 100 ] ]
+    "items": [ [ "arrowrest", 100 ], [ "bow_sight", 100 ], [ "bow_stabilizer", 100 ], [ "crossbow_lever", 100 ] ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "display_case", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -294,7 +346,13 @@
       [ "glockswitch", 50 ],
       [ "universal_autolink", 10 ],
       [ "universal_auto_conversion_kit", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_accessory_stock" ],
+      "activities": [ "evidence_storage" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted"
+    }
   },
   {
     "type": "item_group",
@@ -311,7 +369,8 @@
       { "item": "retool_pipe_223", "prob": 30 },
       { "item": "retool_pipe_3006", "prob": 20 },
       { "item": "retool_pipe_308", "prob": 20 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -322,7 +381,8 @@
       { "item": "retool_hc_223", "prob": 40 },
       { "item": "retool_hc_308", "prob": 30 },
       { "item": "hc_bar_mag_adapter", "prob": 25 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -334,13 +394,15 @@
       { "item": "retool_hmr_44", "prob": 30 },
       { "item": "retool_hmr_45", "prob": 40 },
       { "item": "retool_hmr_9mm", "prob": 40 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "gunmod_luty_conversion",
     "//": "Luty SMG caliber conversion kits.",
     "subtype": "distribution",
-    "entries": [ { "item": "retool_luty_40", "prob": 40 }, { "item": "retool_luty_45", "prob": 40 } ]
+    "entries": [ { "item": "retool_luty_40", "prob": 40 }, { "item": "retool_luty_45", "prob": 40 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   }
 ]

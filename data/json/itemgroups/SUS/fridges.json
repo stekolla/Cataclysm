@@ -1,6 +1,13 @@
 [
   {
     "id": "SUS_fridge_survivor",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a refrigerator which can be found in survivor/bandits locations.",

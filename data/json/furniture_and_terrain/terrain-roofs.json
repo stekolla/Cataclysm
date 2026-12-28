@@ -114,6 +114,7 @@
   {
     "type": "terrain",
     "id": "t_flat_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "flat roof",
     "description": "A flat, gray section of rooftop.",
     "symbol": ".",
@@ -126,6 +127,7 @@
   {
     "type": "terrain",
     "id": "t_tar_flat_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "tar paper flat roof",
     "description": "A flat, gray section of rooftop covered with tar paper.",
     "looks_like": "t_flat_roof",
@@ -138,6 +140,7 @@
   {
     "type": "terrain",
     "id": "t_shingle_flat_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "shingle flat roof",
     "description": "A flat section of rooftop covered in shingles.",
     "looks_like": "t_flat_roof",
@@ -162,6 +165,7 @@
   {
     "type": "terrain",
     "id": "t_metal_flat_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "metal flat roof",
     "description": "A section of flat, sheet metal rooftop.",
     "looks_like": "t_flat_roof",
@@ -174,6 +178,7 @@
   {
     "type": "terrain",
     "id": "t_tile_flat_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "tile flat roof",
     "description": "A section of tiled, flat rooftop.",
     "looks_like": "t_flat_roof",
@@ -197,6 +202,7 @@
   {
     "type": "terrain",
     "id": "t_rock_roof",
+    "//design": { "activities": [  ], "roles": [ "roof_surface" ] },
     "name": "rock roof",
     "description": "A section of flat natural rock.",
     "looks_like": "t_rock_floor",

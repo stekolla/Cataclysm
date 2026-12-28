@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "atomic_vehicle_servicing",
+    "//design": {
+      "roles": [ "work_supplies", "fuel_stock" ],
+      "activities": [ "vehicle_service", "reactor_operation" ],
+      "placement": "restricted",
+      "storage_roles": [ "workbench", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       { "item": "plut_cell", "prob": 75, "charges": [ 1, 10 ] },
       [ "hd_tow_cable", 5 ],
@@ -14,6 +21,13 @@
   {
     "type": "item_group",
     "id": "fuel_diesel",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "diesel", "prob": 70, "charges-min": 950, "charges-max": 8000, "container-item": "jerrycan" },
       { "item": "diesel", "prob": 30, "charges-min": 3850, "charges-max": 20000, "container-item": "jerrycan_big" }
@@ -22,6 +36,13 @@
   {
     "type": "item_group",
     "id": "fuel_gasoline",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "gasoline", "prob": 80, "charges-min": 450, "charges-max": 8000, "container-item": "jerrycan" },
       { "item": "gasoline", "prob": 20, "charges-min": 2650, "charges-max": 20000, "container-item": "jerrycan_big" }
@@ -30,6 +51,13 @@
   {
     "type": "item_group",
     "id": "car_kit",
+    "//design": {
+      "roles": [ "tool_stock", "component_stock" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "jack", 18 ],
       [ "wheel", 14 ],
@@ -52,6 +80,12 @@
   {
     "type": "item_group",
     "id": "car_misc",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "vehicle_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "workbench" ]
+    },
     "items": [
       [ "matches", 8 ],
       [ "lighter", 10 ],
@@ -83,6 +117,13 @@
   {
     "type": "item_group",
     "id": "gas_charging_rack",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "vehicle_service", "power_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "charging_station", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "storage_battery", "prob": 15, "charges-min": 25000, "charges-max": 50000 },
       { "item": "storage_battery", "prob": 40, "charges-min": 5000, "charges-max": 30000 },
@@ -99,6 +140,14 @@
   },
   {
     "id": "wheels",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "vehicle_service", "vehicle_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "display_rack" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       [ "wheel_wood", 25 ],
@@ -115,6 +164,13 @@
   },
   {
     "id": "fuel_barrel_diesel_only",
+    "//design": {
+      "roles": [ "fuel_stock" ],
+      "activities": [ "vehicle_service", "power_generation", "fuel_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "diesel", "charges": [ 0, 50000 ], "container-item": "30gal_drum", "prob": 100 } ]
@@ -122,6 +178,7 @@
   {
     "type": "item_group",
     "id": "hazmat_truck",
+    "//design": { "roles": [ "protective_equipment", "work_supplies" ], "activities": [  ], "placement": "non_location" },
     "items": [
       { "group": "rad_gear", "prob": 25 },
       [ "brush", 5 ],

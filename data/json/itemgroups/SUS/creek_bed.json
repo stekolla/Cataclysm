@@ -1,6 +1,7 @@
 [
   {
     "id": "creek_bed",
+    "//design": { "roles": [ "salvage" ], "activities": [ "foraging" ], "placement": "normal", "terrain_roles": [ "outdoor_ground" ] },
     "type": "item_group",
     "items": [ [ "rock", 5 ], [ "stick", 10 ], [ "stick_long", 2 ], [ "log", 1 ] ]
   }

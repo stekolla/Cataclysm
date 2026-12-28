@@ -37,7 +37,14 @@
       [ "shield_riot", 20 ],
       [ "shield_ballistic", 5 ],
       [ "shield_ballistic_large", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "equipment_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -59,7 +66,14 @@
       [ "shield_riot", 20 ],
       [ "dragonskin", 5 ],
       { "group": "standard_ballistic_vests_and_plates", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "weapon_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "gear_medical",
@@ -72,7 +86,14 @@
       { "group": "drugs_misc", "prob": 20 },
       { "item": "gloves_medical", "prob": 5 },
       { "item": "mask_dust", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock", "consumable_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "storage_roles": [ "locker", "cabinet", "work_surface" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "id": "gear_soldier_sidearm",
@@ -86,7 +107,8 @@
           { "collection": [ { "group": "guns_pistol_milspec" }, { "item": "holster" } ], "prob": 50 }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" }
   },
   {
     "id": "gear_survival",
@@ -100,7 +122,14 @@
       { "group": "ammo_pocket_batteries_full", "prob": 10 },
       [ "duct_tape", 10 ],
       [ "survivormap", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock" ],
+      "activities": [ "camping" ],
+      "storage_roles": [ "locker", "crate", "personal_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -173,7 +202,13 @@
       [ "l-stick", 1 ],
       [ "solarpack", 2 ],
       [ "bag_body_bag", 5 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies", "tool_stock" ],
+      "activities": [ "firefighting" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "restricted"
+    }
   },
   {
     "type": "item_group",
@@ -187,7 +222,14 @@
       { "group": "charged_UPS", "prob": 5 },
       [ "prussian_blue", 25 ],
       [ "iodine", 50 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies" ],
+      "activities": [ "radiation_safety", "reactor_operation" ],
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -200,7 +242,13 @@
       { "item": "dimensional_anchor", "prob": 30, "charges": [ 0, 500 ] },
       { "item": "1st_aid", "prob": 15 },
       { "item": "geiger_off", "prob": 15, "charges": [ 0, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies" ],
+      "activities": [ "artifact_research" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "restricted"
+    }
   },
   {
     "id": "SUS_scuba_gear",
@@ -243,6 +291,13 @@
         "collection": [ { "item": "rebreather_filter", "prob": 50 }, { "item": "rebreather", "prob": 90, "charges": [ 10, 60 ] } ],
         "prob": 20
       }
-    ]
+    ],
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment", "fixture_contents" ],
+      "activities": [ "sports", "sporting_retail" ],
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   }
 ]

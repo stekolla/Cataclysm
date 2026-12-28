@@ -34,6 +34,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Garry_worn",
     "subtype": "collection",
     "entries": [
@@ -50,12 +51,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Garry_carried",
     "subtype": "collection",
     "entries": [ { "item": "duct_tape" }, { "item": "superglue", "charges": 1 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Garry_wield",
     "subtype": "collection",
     "entries": [ { "item": "hatchet" } ]

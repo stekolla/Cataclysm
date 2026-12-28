@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "knifeblock",
+    "//design": {
+      "roles": [ "fixture_contents", "tool_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "counter" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "knife_steak", "prob": 85 },
@@ -14,6 +21,13 @@
   {
     "type": "item_group",
     "id": "oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "pan", "prob": 80 },
@@ -29,6 +43,13 @@
   {
     "type": "item_group",
     "id": "bed",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "bedroom", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "bed", "bunk" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "blanket", "prob": 25 },
@@ -44,11 +65,25 @@
   {
     "type": "item_group",
     "id": "pool_table",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "game_equipment" ]
+    },
     "subtype": "distribution",
     "entries": [ { "item": "pool_cue", "prob": 4 } ]
   },
   {
     "id": "barrels",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "freight_storage", "brewing" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -61,12 +96,14 @@
   {
     "type": "item_group",
     "id": "flower_pots",
+    "//design": { "roles": [ "household_goods" ], "activities": [ "cultivation" ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "clay_pot_flower", "prob": 65 }, { "item": "plastic_pot_flower", "prob": 100 } ]
   },
   {
     "type": "item_group",
     "id": "flower_pots_broken",
+    "//design": { "roles": [ "salvage" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "ceramic_shard", "prob": 65, "count-min": 2, "count-max": 5 },
@@ -76,6 +113,12 @@
   {
     "type": "item_group",
     "id": "entertainment_center_loot",
+    "//design": {
+      "roles": [ "fixture_contents", "reading_material", "household_goods" ],
+      "activities": [ "lounging", "media_entertainment" ],
+      "placement": "normal",
+      "storage_roles": [ "entertainment_center" ]
+    },
     "//": "something you can find in entertainment center, except the tv",
     "subtype": "distribution",
     "entries": [

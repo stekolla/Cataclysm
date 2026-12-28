@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_dirt",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "dirt",
     "description": "It's dirt.  Looks like some fine soil for tillage.  Could also be dug out for construction projects.",
     "symbol": ".",
@@ -14,6 +15,7 @@
   {
     "type": "terrain",
     "id": "t_sand",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "sand",
     "description": "A large area of fine sand that could be useful in a number of ways, if it was extracted properly.  Dig a shallow pit here to harvest the sand.",
     "symbol": ".",
@@ -33,6 +35,7 @@
   {
     "type": "terrain",
     "id": "t_mud",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "mud",
     "description": "An area of wet, slick mud.",
     "symbol": ".",
@@ -46,6 +49,7 @@
   {
     "type": "terrain",
     "id": "t_clay",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "clay",
     "description": "A field full of malleable clay, suitable for kiln firing if it was extracted properly.  Dig a shallow pit here to harvest the clay.",
     "symbol": ".",
@@ -125,6 +129,7 @@
   {
     "type": "terrain",
     "id": "t_alluvial_deposit",
+    "//design": { "activities": [ "foraging" ], "roles": [ "natural_feature", "outdoor_ground" ] },
     "copy-from": "t_bog_iron",
     "name": "alluvial deposit",
     "description": "A patch of wet sediment washed ashore by the steady flow of a river, often containing mineral deposits.  And washed-up litter, thanks to pre-cataclysm humanity.  Dig a shallow pit here to see if you strike paydirt.",
@@ -259,6 +264,7 @@
   {
     "type": "terrain",
     "id": "t_rock_floor_no_roof",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "rock floor",
     "description": "A relatively flat area of rock and stone.  Looks stable enough to be mined with the proper mining gear.",
     "symbol": ".",
@@ -271,6 +277,7 @@
   {
     "type": "terrain",
     "id": "t_pavement",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "pavement",
     "connects_to": "PAVEMENT",
     "description": "A segment of asphalt, slowly degrading from cracks, frost heaves and lack of maintenance.",
@@ -289,6 +296,7 @@
   {
     "type": "terrain",
     "id": "t_pavement_y",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "yellow pavement",
     "connects_to": "PAVEMENT",
     "description": "Streaks of carefully aligned yellow paint mark the road to inform drivers not to cross.  No one is enforcing these rules anymore.",
@@ -357,6 +365,7 @@
   {
     "type": "terrain",
     "id": "t_sidewalk",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "sidewalk",
     "description": "An area of common poured concrete, damaged by frost heaves and large cracks due to lack of maintenance.",
     "symbol": ".",
@@ -398,6 +407,7 @@
   {
     "type": "terrain",
     "id": "t_concrete",
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
     "name": "concrete",
     "description": "A newer segment of poured concrete with surface finishes for aesthetics and resistance to freeze-thaw cycles.",
     "symbol": ".",
@@ -453,6 +463,7 @@
   {
     "type": "terrain",
     "id": "t_floor_wood_underwater",
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
     "copy-from": "t_floor_noroof",
     "name": "underwater wooden floor",
     "description": "Rotting old floorboards long since repurposed as Davy Jones's patio.",

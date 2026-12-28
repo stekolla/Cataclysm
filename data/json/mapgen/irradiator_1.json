@@ -2,6 +2,13 @@
   {
     "id": "radiation_equipment",
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "radiation_safety" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "collection",
     "entries": [
       { "group": "hazmat_torso", "prob": 30 },
@@ -15,6 +22,13 @@
   {
     "id": "radiation_meds",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "radiation_safety" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [
       { "item": "iodine", "prob": 50 },
@@ -30,6 +44,13 @@
   {
     "id": "repair_storage",
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "component_stock" ],
+      "activities": [ "repair", "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "cabinet", "workbench" ],
+      "reward_tier": "useful"
+    },
     "subtype": "collection",
     "items": [
       { "group": "tools_common", "prob": 50 },
@@ -42,6 +63,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock" ],
+      "activities": [ "radiation_safety", "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "decontamination",
     "subtype": "collection",
     "items": [
@@ -58,6 +86,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "freight_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf", "work_surface" ],
+      "reward_tier": "common"
+    },
     "id": "packaging",
     "subtype": "collection",
     "items": [

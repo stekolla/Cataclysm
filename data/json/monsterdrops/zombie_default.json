@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "//": "contains cloth for an average zombie",
     "id": "default_zombie_clothes",
@@ -112,6 +113,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "//": "items people could have carried in their bags prior to zombification",
     "id": "default_zombie_items_bags",
@@ -183,6 +185,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "//": "items people could have carried in their pockets prior to zombification",
     "id": "default_zombie_items_pockets",
@@ -274,6 +277,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "//": "items that an average zombie carries around and drops on death",
     "id": "default_zombie_items",
@@ -289,6 +293,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "id": "default_zombie_carried_guns",
     "entries": [
@@ -309,6 +314,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock", "occupant_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "//": "contains cloth (always), a cash card (10% chance), and a random item (50% chance)",
     "id": "default_zombie_death_drops",

@@ -228,7 +228,7 @@
   {
     "type": "location_role",
     "id": "refrigerated_display",
-    "purpose": "Keep merchandise visible while chilling or freezing it."
+    "purpose": "Keep merchandise visible and chilled without freezing it."
   },
   {
     "type": "location_role",
@@ -821,6 +821,211 @@
     "purpose": "Represent accumulated organic material in the environment rather than living plants or wreckage."
   },
   {
+    "type": "location_role",
+    "id": "oven",
+    "purpose": "Cook food in an enclosed oven."
+  },
+  {
+    "type": "location_role",
+    "id": "mannequin",
+    "purpose": "Display a complete outfit on a mannequin."
+  },
+  {
+    "type": "location_role",
+    "id": "freezer_display",
+    "purpose": "Display frozen merchandise."
+  },
+  {
+    "type": "location_role",
+    "id": "entertainment_center",
+    "purpose": "Hold domestic media and entertainment devices."
+  },
+  {
+    "type": "location_role",
+    "id": "drawer_storage",
+    "purpose": "Keep small loose objects in a drawer."
+  },
+  {
+    "type": "location_role",
+    "id": "floor",
+    "purpose": "Support loose items on a built interior floor."
+  },
+  {
+    "type": "location_role",
+    "id": "outdoor_ground",
+    "purpose": "Support loose items on outdoor ground."
+  },
+  {
+    "type": "location_role",
+    "id": "roof_surface",
+    "purpose": "Support loose items on an accessible roof surface."
+  },
+  {
+    "type": "location_role",
+    "id": "tool_stock",
+    "purpose": "Supply portable tools and instruments."
+  },
+  {
+    "type": "location_role",
+    "id": "equipment_stock",
+    "purpose": "Supply durable or specialized equipment."
+  },
+  {
+    "type": "location_role",
+    "id": "consumable_stock",
+    "purpose": "Supply goods consumed while carrying out an activity."
+  },
+  {
+    "type": "location_role",
+    "id": "material_stock",
+    "purpose": "Supply raw materials for production."
+  },
+  {
+    "type": "location_role",
+    "id": "component_stock",
+    "purpose": "Supply parts for assembly or repair."
+  },
+  {
+    "type": "location_role",
+    "id": "protective_equipment",
+    "purpose": "Supply protection suited to a particular activity or hazard."
+  },
+  {
+    "type": "location_role",
+    "id": "work_supplies",
+    "purpose": "Supply a mix of tools, equipment or consumables for a task."
+  },
+  {
+    "type": "location_role",
+    "id": "seed_stock",
+    "purpose": "Supply seeds for cultivation."
+  },
+  {
+    "type": "location_role",
+    "id": "sample_stock",
+    "purpose": "Supply medical or scientific specimens."
+  },
+  {
+    "type": "location_role",
+    "id": "fuel_stock",
+    "purpose": "Supply stored fuels and related goods."
+  },
+  {
+    "type": "location_role",
+    "id": "food_stock",
+    "purpose": "Supply food and cooking ingredients."
+  },
+  {
+    "type": "location_role",
+    "id": "beverage_stock",
+    "purpose": "Supply drinks and beverage ingredients."
+  },
+  {
+    "type": "location_role",
+    "id": "clothing_stock",
+    "purpose": "Supply clothing, footwear and wearable accessories."
+  },
+  {
+    "type": "location_role",
+    "id": "household_goods",
+    "purpose": "Supply ordinary domestic equipment and furnishings."
+  },
+  {
+    "type": "location_role",
+    "id": "personal_effects",
+    "purpose": "Represent possessions associated with occupants."
+  },
+  {
+    "type": "location_role",
+    "id": "reference_material",
+    "purpose": "Supply instructional books, manuals, and textbooks."
+  },
+  {
+    "type": "location_role",
+    "id": "reading_material",
+    "purpose": "Supply recreational books, periodicals and newspapers."
+  },
+  {
+    "type": "location_role",
+    "id": "records",
+    "purpose": "Supply documents, files and administrative records."
+  },
+  {
+    "type": "location_role",
+    "id": "digital_media",
+    "purpose": "Supply physical digital media or digital collections."
+  },
+  {
+    "type": "location_role",
+    "id": "currency",
+    "purpose": "Supply money and equivalent financial instruments."
+  },
+  {
+    "type": "location_role",
+    "id": "valuables",
+    "purpose": "Supply jewelry, precious materials and valuable objects."
+  },
+  {
+    "type": "location_role",
+    "id": "weapon_stock",
+    "purpose": "Represent weapon inventory."
+  },
+  {
+    "type": "location_role",
+    "id": "ammunition_stock",
+    "purpose": "Represent ammunition inventory."
+  },
+  {
+    "type": "location_role",
+    "id": "weapon_accessory_stock",
+    "purpose": "Represent weapon accessories and related inventory."
+  },
+  {
+    "type": "location_role",
+    "id": "merchandise",
+    "purpose": "Represent goods intended for sale."
+  },
+  {
+    "type": "location_role",
+    "id": "exhibit",
+    "purpose": "Represent items intentionally displayed."
+  },
+  {
+    "type": "location_role",
+    "id": "fixture_contents",
+    "purpose": "Represent contents specific to a furnishing."
+  },
+  {
+    "type": "location_role",
+    "id": "vending_stock",
+    "purpose": "Represent stock intended for vending machines."
+  },
+  {
+    "type": "location_role",
+    "id": "clutter",
+    "purpose": "Represent loose objects left by ordinary occupation."
+  },
+  {
+    "type": "location_role",
+    "id": "waste",
+    "purpose": "Represent discarded items."
+  },
+  {
+    "type": "location_role",
+    "id": "salvage",
+    "purpose": "Represent recoverable discarded or damaged material."
+  },
+  {
+    "type": "location_role",
+    "id": "occupant_equipment",
+    "purpose": "Represent gear associated with an occupant."
+  },
+  {
+    "type": "location_role",
+    "id": "remains",
+    "purpose": "Represent corpses or other biological remains."
+  },
+  {
     "type": "location_activity",
     "id": "bedroom",
     "purpose": "Sleep and keep personal belongings.",
@@ -965,7 +1170,7 @@
     "id": "retail",
     "purpose": "Display merchandise and complete sales.",
     "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "refrigerated_display", "vending_machine" ]
+    "suitable_roles": [ "refrigerated_display", "freezer_display", "vending_machine" ]
   },
   {
     "type": "location_activity",
@@ -1317,10 +1522,485 @@
     "suitable_roles": [ "memorial" ]
   },
   {
+    "type": "location_activity",
+    "id": "food_retail",
+    "purpose": "Sell groceries and staple foods.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "clothing_retail",
+    "purpose": "Sell clothing and footwear.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "electronics_retail",
+    "purpose": "Sell electronics and accessories.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "hardware_retail",
+    "purpose": "Sell tools, hardware, and building supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "medical_retail",
+    "purpose": "Sell medicines and health supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "book_retail",
+    "purpose": "Sell books and periodicals.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "sporting_retail",
+    "purpose": "Sell sports and outdoor equipment.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "housewares_retail",
+    "purpose": "Sell appliances and household goods.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "pet_retail",
+    "purpose": "Sell pet food and care supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "music_retail",
+    "purpose": "Sell instruments and music supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "jewelry_retail",
+    "purpose": "Sell jewelry and accessories.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "antique_retail",
+    "purpose": "Sell antiques, collectibles, and art.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "floral_retail",
+    "purpose": "Sell flowers and arrangements.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "toy_retail",
+    "purpose": "Sell toys and games.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "beauty_retail",
+    "purpose": "Sell cosmetic and personal-care supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "liquor_retail",
+    "purpose": "Sell beer, wine, and spirits.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "tobacco_retail",
+    "purpose": "Sell tobacco and related merchandise.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "vehicle_retail",
+    "purpose": "Sell vehicles and accessories.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "garden_retail",
+    "purpose": "Sell seeds, plants, and growing supplies.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "weapon_retail",
+    "purpose": "Sell civilian weapon merchandise.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "pizza_service",
+    "purpose": "Prepare and serve pizza.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "coffee_service",
+    "purpose": "Prepare and serve coffee and cafe goods.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "tea_service",
+    "purpose": "Prepare and serve tea.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "bar_service",
+    "purpose": "Prepare and serve drinks at a bar.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "fast_food_service",
+    "purpose": "Prepare and serve quick-service meals.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "media_entertainment",
+    "purpose": "Listen to recordings, watch media, or play electronic games.",
+    "furniture_activity": "lounging",
+    "requirements": { "entertainment_equipment": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "entertainment_center", "media_storage" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "sewing",
+    "purpose": "Cut, sew, and repair fabric goods.",
+    "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "cabinet", "workbench", "utility_shelf" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "plumbing",
+    "purpose": "Fit or repair plumbing and piping.",
+    "furniture_activity": "repair"
+  },
+  {
+    "type": "location_activity",
+    "id": "construction",
+    "purpose": "Assemble, renovate, or repair structures.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "earthworking",
+    "purpose": "Dig, grade, or move soil.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "forestry",
+    "purpose": "Manage or harvest trees and timber.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "pharmacy_dispensing",
+    "purpose": "Keep and dispense medications at a service point.",
+    "furniture_activity": "medical",
+    "requirements": { "service_counter": { "minimum": 1, "working_access": 1 }, "stock_storage": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "cabinet", "secure_storage", "display_rack" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "emergency_care",
+    "purpose": "Provide urgent or stabilization care.",
+    "furniture_activity": "medical"
+  },
+  {
+    "type": "location_activity",
+    "id": "bionics_research",
+    "purpose": "Study advanced bionic equipment.",
+    "furniture_activity": "surgery"
+  },
+  {
+    "type": "location_activity",
+    "id": "robotics_research",
+    "purpose": "Develop and evaluate robotic assemblies.",
+    "furniture_activity": "automated_production"
+  },
+  {
+    "type": "location_activity",
+    "id": "robotics_repair",
+    "purpose": "Maintain and repair robotic equipment.",
+    "furniture_activity": "repair"
+  },
+  {
+    "type": "location_activity",
+    "id": "jewelry_manufacturing",
+    "purpose": "Fabricate and finish jewelry.",
+    "furniture_activity": "precision_fabrication"
+  },
+  {
+    "type": "location_activity",
+    "id": "armory_storage",
+    "purpose": "Keep controlled equipment and ammunition in an armory.",
+    "furniture_activity": "security",
+    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } },
+    "suitable_roles": [ "locker", "crate", "warehouse_shelf" ]
+  },
+  {
+    "type": "location_activity",
+    "id": "evidence_storage",
+    "purpose": "Secure confiscated goods, samples, and evidence.",
+    "furniture_activity": "security",
+    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "firefighting",
+    "purpose": "Stage equipment for firefighting and rescue.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "fishing",
+    "purpose": "Fish or stage angling equipment.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "hunting",
+    "purpose": "Hunt or stage hunting equipment.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "foraging",
+    "purpose": "Gather uncultivated food or other natural supplies.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "animal_husbandry",
+    "purpose": "Keep and care for domestic animals.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "worship",
+    "purpose": "Gather for worship or keep devotional materials.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "mining",
+    "purpose": "Stage and operate equipment for mineral extraction.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "fuel_storage",
+    "purpose": "Store and stage fuels for transport or use.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "reactor_operation",
+    "purpose": "Operate and service nuclear generating equipment.",
+    "furniture_activity": "power_generation"
+  },
+  {
+    "type": "location_activity",
+    "id": "water_treatment",
+    "purpose": "Treat water or wastewater.",
+    "furniture_activity": "fluid_processing"
+  },
+  {
+    "type": "location_activity",
+    "id": "adult_retail",
+    "purpose": "Sell adult novelty merchandise.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "cannabis_retail",
+    "purpose": "Sell dispensary merchandise.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "pawn_retail",
+    "purpose": "Trade in second-hand collateral and valuables.",
+    "furniture_activity": "retail"
+  },
+  {
+    "type": "location_activity",
+    "id": "bakery_service",
+    "purpose": "Bake and sell prepared baked goods.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "diner_service",
+    "purpose": "Prepare and serve a diner's range of meals.",
+    "furniture_activity": "food_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "distilling",
+    "purpose": "Keep stock for a dedicated distillery.",
+    "furniture_activity": "brewing"
+  },
+  {
+    "type": "location_activity",
+    "id": "food_irradiation",
+    "purpose": "Stage packaged food at an irradiation facility.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "glassworking",
+    "purpose": "Shape and finish glass goods.",
+    "furniture_activity": "fabrication"
+  },
+  {
+    "type": "location_activity",
+    "id": "advanced_materials_research",
+    "purpose": "Study exceptional materials in a specialist lab.",
+    "furniture_activity": "chemical_research"
+  },
+  {
+    "type": "location_activity",
+    "id": "aviation",
+    "purpose": "Operate or support aircraft and their passengers.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "aviation_maintenance",
+    "purpose": "Maintain aircraft with aviation-specific parts and equipment.",
+    "furniture_activity": "vehicle_service"
+  },
+  {
+    "type": "location_activity",
+    "id": "transit",
+    "purpose": "Stage movement, stopping points, and passenger transport.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "radiation_safety",
+    "purpose": "Keep protective, monitoring, and decontamination supplies.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "emergency_sheltering",
+    "purpose": "Stage provisions and equipment for emergency shelters and evacuation.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "survival_stockpiling",
+    "purpose": "Stage improvised supplies for post-disaster survival.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "crime_scene",
+    "purpose": "Represent scene-specific traces and remains after a crime or violent incident.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "contraband_storage",
+    "purpose": "Conceal specialist illicit stock rather than ordinary merchandise.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "secure_asset_storage",
+    "purpose": "Secure high-value goods and currency in safes or vaults.",
+    "requirements": { "secure_storage": { "minimum": 1, "working_access": 1 } }
+  },
+  {
+    "type": "location_activity",
+    "id": "salvage_recovery",
+    "purpose": "Recover materials from wreckage and structural debris.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "submerged_salvage",
+    "purpose": "Recover items from submerged wreckage and deposits.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "creature_lair",
+    "purpose": "Represent stock and remains accumulated in nests or lairs.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "alien_lair",
+    "purpose": "Represent materials or remains found in alien lairs.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "cave_exploration",
+    "purpose": "Explore caves and account for deposits or traces of earlier visitors.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "archaeology",
+    "purpose": "Stage equipment for archaeological work and excavation.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "child_care",
+    "purpose": "Care for children and keep age-appropriate supplies.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "adult_entertainment",
+    "purpose": "Supply venues specializing in adult entertainment.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "swimming",
+    "purpose": "Stage supplies for swimmers or pools.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_activity",
+    "id": "diving",
+    "purpose": "Stage underwater diving equipment and references.",
+    "requirements": {  }
+  },
+  {
+    "type": "location_role",
+    "id": "submerged_ground",
+    "purpose": "Support loose items on a lakebed, seabed, or flooded floor."
+  },
+  {
     "type": "location_function",
     "id": "grocery",
     "purpose": "Sell packaged food and everyday staples to walk-in customers.",
-    "required_activities": [ "retail" ],
+    "required_activities": [ "retail", "food_retail" ],
     "optional_activities": [ "storage", "office", "bathroom" ],
     "placement_context": "commercial",
     "settlement_role": "commercial",
@@ -1361,7 +2041,7 @@
     "id": "plant_nursery",
     "purpose": "Propagate plants, stage agricultural supplies, and maintain the equipment used on site.",
     "required_activities": [ "cultivation", "storage", "repair" ],
-    "optional_activities": [ "office", "bathroom", "retail" ],
+    "optional_activities": [ "office", "bathroom", "retail", "garden_retail" ],
     "placement_context": "agricultural",
     "default_encounter_group": "GROUP_OMT_RURAL"
   }

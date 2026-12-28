@@ -2,6 +2,14 @@
   {
     "id": "self_storage",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "household_goods" ],
+      "activities": [ "storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "personal_storage", "crate" ],
+      "terrain_roles": [ "floor" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "homeguns", "prob": 10 },
       { "group": "allclothes", "prob": 200 },

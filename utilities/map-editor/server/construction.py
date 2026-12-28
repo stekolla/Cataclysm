@@ -391,23 +391,27 @@ class Construction:
             rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
                             "tier": tier, "status": "verified" if meta else "unclassified"})
 
-        def stock(furniture, group, point, primary=False):
+        def stock(furniture, group, point, *, primary=False, allow_restricted=False):
             space = self.space_at.get(point)
-            if not index.compatible(furniture, group, activities.get(space, ())):
+            if not index.compatible(furniture, group, activities.get(space, ()),
+                                    function=self.plan.location_function, allow_restricted=allow_restricted):
                 raise SpatialError("design", f"Incompatible stock {group} on {furniture} in {space!r}; "
-                                   "stock and furniture must share a space activity and a storage role.",
+                                   "check its placement eligibility, activities, storage roles, and location function. "
+                                   "Restricted stock needs allow_restricted: true.",
                                    position=point)
             reward("item_group", group, point, primary)
 
         for spec, operation in self.population_operations:
             point = operation[0]
             if isinstance(spec, Stock):
-                stock(spec.asset, spec.item_group, point, spec.primary_reward)
+                stock(spec.asset, spec.item_group, point, primary=spec.primary_reward,
+                      allow_restricted=spec.allow_restricted)
             elif isinstance(spec, ExactItem):
                 reward("item", spec.item, point, spec.primary_reward)
         for point, fixture in self.furnishings.native.items():
             if isinstance(fixture, Vending):
-                stock(self.sketch.cells[point].furniture, fixture.item_group, point)
+                stock(self.sketch.cells[point].furniture, fixture.item_group, point,
+                      allow_restricted=fixture.allow_restricted)
         if not any(row["primary"] for row in rewards):
             missing.append(f"Missing primary reward of tier {target_tier!r}")
         populations, operations = site_population(self, eligible)

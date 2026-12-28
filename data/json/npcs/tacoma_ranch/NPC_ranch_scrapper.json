@@ -21,6 +21,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "material_stock", "tool_stock" ], "activities": [ "repair" ], "placement": "non_location" },
     "id": "tacoma_workshop_sell",
     "subtype": "collection",
     "entries": [

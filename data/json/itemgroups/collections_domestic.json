@@ -1,6 +1,12 @@
 [
   {
     "id": "shower",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bathing" ],
+      "placement": "normal",
+      "storage_roles": [ "shower" ]
+    },
     "//": "Mundane household items that might be found in or around a shower or bath.",
     "type": "item_group",
     "subtype": "distribution",
@@ -8,6 +14,13 @@
   },
   {
     "id": "kitchen_counters",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "counter" ],
+      "reward_tier": "common"
+    },
     "//": "Items that might be found scattered around a kitchen counter.",
     "type": "item_group",
     "subtype": "distribution",
@@ -20,6 +33,13 @@
   },
   {
     "id": "dishes_dining",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet" ],
+      "reward_tier": "common"
+    },
     "//": "Mundane household dishes that would be used for eating, not food prep.",
     "//2": "May be some overlap for food prep dishes that could be used for serving, like mixing bowls and teapots.",
     "//3": "If it would fit on a dining table, it would fit in this group.",
@@ -41,6 +61,13 @@
   },
   {
     "id": "dishes_utility",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "//": "Mundane household dishes that would be used for cooking, not found on a dining table.",
     "//2": "If it would be OK in a dishwasher but generally not as a table setting, it would fit in this group.",
     "type": "item_group",
@@ -73,6 +100,13 @@
   },
   {
     "id": "kitchen_appliances",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "kitchen", "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "//": "Mundane household appliances that you might find in a kitchen.",
     "type": "item_group",
     "subtype": "distribution",
@@ -101,6 +135,13 @@
   {
     "type": "item_group",
     "id": "home_hw",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "ammo": 50,
     "magazine": 100,
     "subtype": "distribution",
@@ -152,6 +193,13 @@
   {
     "type": "item_group",
     "id": "chem_home",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "chemical_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "cabinet", "lab_bench" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "iodine", "prob": 5 },
@@ -200,6 +248,12 @@
   },
   {
     "id": "mail",
+    "//design": {
+      "roles": [ "fixture_contents", "records" ],
+      "activities": [  ],
+      "placement": "normal",
+      "storage_roles": [ "mail_storage" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -215,6 +269,12 @@
   },
   {
     "id": "nightstand",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "items": [
@@ -253,6 +313,12 @@
   {
     "type": "item_group",
     "id": "memorial",
+    "//design": {
+      "roles": [ "personal_effects", "exhibit" ],
+      "activities": [ "burial" ],
+      "placement": "normal",
+      "storage_roles": [ "memorial", "table" ]
+    },
     "subtype": "collection",
     "entries": [
       { "item": "photo_album", "prob": 75 },
@@ -313,6 +379,13 @@
   },
   {
     "id": "hoarder",
+    "//design": {
+      "roles": [ "clutter", "waste" ],
+      "activities": [ "lounging" ],
+      "placement": "restricted",
+      "storage_roles": [ "table", "utility_shelf" ],
+      "terrain_roles": [ "floor" ]
+    },
     "//": "Items that might be found scattered around the home of a hoarder.",
     "type": "item_group",
     "subtype": "distribution",
@@ -331,6 +404,12 @@
   {
     "type": "item_group",
     "id": "livingroom",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "low_table", "cabinet" ]
+    },
     "ammo": 50,
     "magazine": 100,
     "subtype": "distribution",
@@ -519,7 +598,13 @@
   {
     "type": "item_group",
     "id": "kitchen",
-    "//design": { "activities": [ "kitchen" ], "storage_roles": [ "work_surface" ], "reward_tier": "common" },
+    "//design": {
+      "roles": [ "food_stock", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -686,6 +771,13 @@
   {
     "type": "item_group",
     "id": "fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "//": "Generic fridge kept for compatibility but use should be kept to a minimum.  Ideally use SUS_fridge for household fridges.",
     "subtype": "distribution",
     "entries": [
@@ -852,6 +944,13 @@
   {
     "type": "item_group",
     "id": "kitchen_freezer",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -879,6 +978,13 @@
   {
     "type": "item_group",
     "id": "bedroom",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe", "personal_storage" ],
+      "reward_tier": "common"
+    },
     "ammo": 50,
     "magazine": 100,
     "subtype": "distribution",
@@ -1093,6 +1199,12 @@
   {
     "type": "item_group",
     "id": "dining",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "wrapper", "prob": 50 },
@@ -1110,7 +1222,13 @@
   {
     "type": "item_group",
     "id": "cleaning",
-    "//design": { "activities": [ "bathroom", "storage" ], "storage_roles": [ "stock_storage" ], "reward_tier": "common" },
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "supplies_household_cleaning", "prob": 250 },
@@ -1133,6 +1251,13 @@
   {
     "type": "item_group",
     "id": "home_display_case",
+    "//design": {
+      "roles": [ "exhibit", "valuables" ],
+      "activities": [ "lounging", "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case" ],
+      "reward_tier": "common"
+    },
     "//": "this list is for collectibles, antiques, sports memorablia, awards, etc. that a person might put on display in their home",
     "items": [
       { "group": "liquor_and_spirits", "prob": 50 },
@@ -1213,6 +1338,13 @@
   {
     "type": "item_group",
     "id": "household_clutter",
+    "//design": {
+      "roles": [ "clutter" ],
+      "activities": [ "lounging", "bedroom", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "permanent_marker", "prob": 50, "count": [ 1, 2 ] },
@@ -1230,6 +1362,7 @@
   {
     "type": "item_group",
     "id": "house_safe_misc",
+    "//design": { "roles": [ "valuables", "personal_effects" ], "activities": [  ], "placement": "component" },
     "//": "A distribution of miscellaneous items that might be stashed in a household safe, not counting guns.",
     "subtype": "distribution",
     "entries": [

@@ -10,7 +10,8 @@
       { "item": "glock_drum_50rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glock_drum_100rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glockbigmag", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock19_mag",
@@ -24,7 +25,8 @@
       { "item": "glock_drum_50rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glock_drum_100rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glockbigmag", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock20_mag",
@@ -35,7 +37,8 @@
       { "item": "glock20mag", "ammo-group": "on_hand_10mm", "prob": 100 },
       { "item": "glock20drum50rd", "ammo-group": "on_hand_10mm", "prob": 5 },
       { "item": "glock20bigmag", "ammo-group": "on_hand_10mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock21_mag",
@@ -46,7 +49,8 @@
       { "item": "glock_21mag", "ammo-group": "on_hand_45", "prob": 100 },
       { "item": "glock_21mag26", "ammo-group": "on_hand_45", "prob": 5 },
       { "item": "glock21drum40rd", "ammo-group": "on_hand_45", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock22_mag",
@@ -57,7 +61,8 @@
       { "item": "glock40mag", "ammo-group": "on_hand_40", "prob": 100 },
       { "item": "glock40bigmag", "ammo-group": "on_hand_40", "prob": 5 },
       { "item": "glock40drum50rd", "ammo-group": "on_hand_40", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock31_mag",
@@ -68,7 +73,8 @@
       { "item": "glock40mag", "ammo-group": "on_hand_357sig", "prob": 100 },
       { "item": "glock40bigmag", "ammo-group": "on_hand_357sig", "prob": 5 },
       { "item": "glock40drum50rd", "ammo-group": "on_hand_357sig", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1911_mag",
@@ -78,7 +84,8 @@
     "entries": [
       { "item": "m1911mag", "ammo-group": "on_hand_45", "prob": 100 },
       { "item": "m1911bigmag", "ammo-group": "on_hand_45", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m9_mag",
@@ -88,7 +95,8 @@
     "entries": [
       { "item": "m9mag", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "m9bigmag", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hi_power_9mm_mag",
@@ -98,7 +106,8 @@
     "entries": [
       { "item": "bhp9mag_13rd", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "bhp9mag_15rd", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppq_9mm_mag",
@@ -109,7 +118,8 @@
       { "item": "ppq9mag_10rd", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "ppq9mag_15rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "ppq9mag_17rd", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppq_40_mag",
@@ -120,7 +130,8 @@
       { "item": "ppq40mag_10rd", "ammo-group": "on_hand_40", "prob": 100 },
       { "item": "ppq40mag_12rd", "ammo-group": "on_hand_40", "prob": 5 },
       { "item": "ppq40mag_14rd", "ammo-group": "on_hand_40", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptc9_mag",
@@ -131,7 +142,8 @@
       { "item": "hptc9mag_8rd", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "hptc9mag_10rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "hptc9mag_15rd", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptcf380_mag",
@@ -141,7 +153,8 @@
     "entries": [
       { "item": "hptcf380mag_8rd", "ammo-group": "on_hand_380", "prob": 100 },
       { "item": "hptcf380mag_10rd", "ammo-group": "on_hand_380", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_cz75_mag",
@@ -152,7 +165,8 @@
       { "item": "cz75mag_12rd", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "cz75mag_20rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "cz75mag_26rd", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ak47_mag",
@@ -165,7 +179,8 @@
       { "item": "akmag20", "ammo-group": "on_hand_762", "prob": 5 },
       { "item": "akmag40", "ammo-group": "on_hand_762", "prob": 5 },
       { "item": "akdrum75", "ammo-group": "on_hand_762", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm103a_mag",
@@ -175,7 +190,8 @@
     "entries": [
       { "item": "8x40_25_mag", "ammo-group": "on_hand_8x40", "prob": 100 },
       { "item": "8x40_10_mag", "ammo-group": "on_hand_8x40", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mp5_mag",
@@ -185,7 +201,8 @@
     "entries": [
       { "item": "mp5mag", "ammo-group": "on_hand_9mm", "prob": 100 },
       { "item": "mp5bigmag", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_tommygun_mag",
@@ -196,7 +213,8 @@
       { "item": "thompson_mag", "ammo-group": "on_hand_45", "prob": 100 },
       { "item": "thompson_bigmag", "ammo-group": "on_hand_45", "prob": 5 },
       { "item": "thompson_drum", "ammo-group": "on_hand_45", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_TDI_mag",
@@ -208,7 +226,8 @@
       { "item": "glock_21mag", "ammo-group": "on_hand_45", "prob": 5 },
       { "item": "glock_21mag26", "ammo-group": "on_hand_45", "prob": 5 },
       { "item": "glock21drum40rd", "ammo-group": "on_hand_45", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kriss_vector_mag",
@@ -220,7 +239,8 @@
       { "item": "glock40mag", "ammo-group": "on_hand_40", "prob": 5 },
       { "item": "glock40bigmag", "ammo-group": "on_hand_40", "prob": 5 },
       { "item": "glock40drum50rd", "ammo-group": "on_hand_40", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kriss_vector_9mm_mag",
@@ -232,7 +252,8 @@
       { "item": "glockbigmag", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glock_drum_50rd", "ammo-group": "on_hand_9mm", "prob": 5 },
       { "item": "glock_drum_100rd", "ammo-group": "on_hand_9mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_stanag_mag",
@@ -252,7 +273,8 @@
       { "item": "stanag100", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "stanag100drum", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "stanag150", "ammo-group": "on_hand_223", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_stanag_carbon_mag",
@@ -273,7 +295,8 @@
       { "item": "stanag100", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "stanag100drum", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "stanag150", "ammo-group": "on_hand_223", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_stanag_mag_300",
@@ -294,7 +317,8 @@
       { "item": "stanag100", "ammo-group": "on_hand_300BLK", "prob": 5 },
       { "item": "stanag100drum", "ammo-group": "on_hand_300BLK", "prob": 5 },
       { "item": "stanag150", "ammo-group": "on_hand_300BLK", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m14_mag",
@@ -304,7 +328,8 @@
     "entries": [
       { "item": "m14mag", "ammo-group": "on_hand_308", "prob": 100 },
       { "item": "m14smallmag", "ammo-group": "on_hand_308", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_1022_mag",
@@ -314,7 +339,8 @@
     "entries": [
       { "item": "ruger1022mag", "ammo-group": "on_hand_22", "prob": 100 },
       { "item": "ruger1022bigmag", "ammo-group": "on_hand_22", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_mini_mag",
@@ -328,7 +354,8 @@
       { "item": "ruger30", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "ruger90", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "ruger100", "ammo-group": "on_hand_223", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_fn_fal_mag",
@@ -338,7 +365,8 @@
     "entries": [
       { "item": "falmag", "ammo-group": "on_hand_308", "prob": 100 },
       { "item": "falbigmag", "ammo-group": "on_hand_308", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_g3_mag",
@@ -348,7 +376,8 @@
     "entries": [
       { "item": "g3mag", "ammo-group": "on_hand_308", "prob": 100 },
       { "item": "g3bigmag", "ammo-group": "on_hand_308", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_g36_mag",
@@ -358,7 +387,8 @@
     "entries": [
       { "item": "g36mag_30rd", "ammo-group": "on_hand_223", "prob": 100 },
       { "item": "g36mag_100rd", "ammo-group": "on_hand_223", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1918_mag",
@@ -368,7 +398,8 @@
     "entries": [
       { "item": "m1918mag", "ammo-group": "on_hand_3006", "prob": 100 },
       { "item": "m1918bigmag", "ammo-group": "on_hand_3006", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk417_13_mag",
@@ -378,7 +409,8 @@
     "entries": [
       { "item": "hk417mag_20rd", "ammo-group": "on_hand_308", "prob": 100 },
       { "item": "hk417mag_10rd", "ammo-group": "on_hand_308", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm298_mag",
@@ -388,14 +420,16 @@
     "entries": [
       { "item": "8x40_500_mag", "ammo-group": "on_hand_8x40", "prob": 100 },
       { "item": "8x40_250_mag", "ammo-group": "on_hand_8x40", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm51_mag",
     "type": "item_group",
     "subtype": "distribution",
     "ammo": 100,
-    "entries": [ { "item": "8x40_50_mag", "prob": 100 }, { "item": "8x40_100_mag", "prob": 5 } ]
+    "entries": [ { "item": "8x40_50_mag", "prob": 100 }, { "item": "8x40_100_mag", "prob": 5 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_scar_h_mag",
@@ -406,14 +440,16 @@
       { "item": "scarhmag", "ammo-group": "on_hand_308", "prob": 100 },
       { "item": "scarhbigmag", "ammo-group": "on_hand_308", "prob": 5 },
       { "item": "scarhmag_30rd", "ammo-group": "on_hand_308", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m7_mag",
     "type": "item_group",
     "subtype": "distribution",
     "ammo": 100,
-    "entries": [ { "item": "ar10mag_20rd", "ammo-group": "on_hand_277", "prob": 100 } ]
+    "entries": [ { "item": "ar10mag_20rd", "ammo-group": "on_hand_277", "prob": 100 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_steyr_aug_mag",
@@ -425,7 +461,8 @@
       { "item": "augmag_10rd", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "augmag_42rd", "ammo-group": "on_hand_223", "prob": 5 },
       { "item": "augmag_100rd", "ammo-group": "on_hand_223", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm20_mag",
@@ -435,7 +472,8 @@
     "entries": [
       { "item": "20x66_20_mag", "ammo-group": "on_hand_20x66mm", "prob": 100 },
       { "item": "20x66_40_mag", "ammo-group": "on_hand_20x66mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_saiga_12_mag",
@@ -445,7 +483,8 @@
     "entries": [
       { "item": "saiga10mag", "ammo-group": "on_hand_shot", "prob": 100 },
       { "item": "saiga30mag", "ammo-group": "on_hand_shot", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_saiga_410_mag",
@@ -455,7 +494,8 @@
     "entries": [
       { "item": "saiga410mag_10rd", "ammo-group": "on_hand_410shot", "prob": 100 },
       { "item": "saiga410mag_30rd", "ammo-group": "on_hand_410shot", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_needlepistol_mag",
@@ -465,7 +505,8 @@
     "entries": [
       { "item": "5x50_50_mag", "ammo-group": "on_hand_5x50mm", "prob": 100 },
       { "item": "5x50_100_mag", "ammo-group": "on_hand_5x50mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_needlegun_mag",
@@ -475,7 +516,8 @@
     "entries": [
       { "item": "5x50_100_mag", "ammo-group": "on_hand_5x50mm", "prob": 100 },
       { "item": "5x50_50_mag", "ammo-group": "on_hand_5x50mm", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_USAS_12_mag",
@@ -485,25 +527,29 @@
     "entries": [
       { "item": "USAS10mag", "ammo-group": "on_hand_shot", "prob": 100 },
       { "item": "USAS20mag", "ammo-group": "on_hand_shot", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_hi_power_9mm_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "bhp9mag_13rd", "prob": 75 }, { "item": "bhp9mag_15rd", "prob": 25 } ]
+    "entries": [ { "item": "bhp9mag_13rd", "prob": 75 }, { "item": "bhp9mag_15rd", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_m9_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "m9mag", "prob": 75 }, { "item": "m9bigmag", "prob": 25 } ]
+    "entries": [ { "item": "m9mag", "prob": 75 }, { "item": "m9bigmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_m1911_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "m1911mag", "prob": 75 }, { "item": "m1911bigmag", "prob": 25 } ]
+    "entries": [ { "item": "m1911mag", "prob": 75 }, { "item": "m1911bigmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_tommygun_mag",
@@ -513,25 +559,29 @@
       { "item": "thompson_mag", "prob": 75 },
       { "item": "thompson_bigmag", "prob": 10 },
       { "item": "thompson_drum", "prob": 15 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_fn_fal_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "falmag", "prob": 75 }, { "item": "falbigmag", "prob": 25 } ]
+    "entries": [ { "item": "falmag", "prob": 75 }, { "item": "falbigmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_hk_g3_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "g3mag", "prob": 75 }, { "item": "g3bigmag", "prob": 25 } ]
+    "entries": [ { "item": "g3mag", "prob": 75 }, { "item": "g3bigmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_m14_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "m14mag", "prob": 75 }, { "item": "m14smallmag", "prob": 25 } ]
+    "entries": [ { "item": "m14mag", "prob": 75 }, { "item": "m14smallmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_ak47_mag",
@@ -543,12 +593,14 @@
       { "item": "akmag20", "prob": 10 },
       { "item": "akmag40", "prob": 5 },
       { "item": "akdrum75", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "display_m1918_mag",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "item": "m1918mag", "prob": 75 }, { "item": "m1918bigmag", "prob": 25 } ]
+    "entries": [ { "item": "m1918mag", "prob": 75 }, { "item": "m1918bigmag", "prob": 25 } ],
+    "//design": { "roles": [ "weapon_accessory_stock" ], "activities": [  ], "placement": "component" }
   }
 ]

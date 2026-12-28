@@ -28,6 +28,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "work_supplies" ], "activities": [ "camping", "repair" ], "placement": "non_location" },
     "id": "tacoma_scavenger_sell",
     "subtype": "collection",
     "entries": [
@@ -45,6 +46,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "work_supplies" ], "activities": [ "camping", "repair" ], "placement": "non_location" },
     "id": "tacoma_scavenger_sell_expanded",
     "subtype": "collection",
     "entries": [

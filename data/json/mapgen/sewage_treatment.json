@@ -105,6 +105,13 @@
   {
     "id": "treatment_chemicals",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "material_stock" ],
+      "activities": [ "water_treatment" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "bleach", "container-item": "55gal_drum", "charges-min": 10, "charges-max": 126, "prob": 50 },
       {
@@ -127,6 +134,12 @@
   {
     "id": "sewage_samples",
     "type": "item_group",
+    "//design": {
+      "roles": [ "sample_stock" ],
+      "activities": [ "water_treatment", "sample_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet" ]
+    },
     "items": [
       { "item": "sewage", "container-item": "flask_glass", "charges": 1, "prob": 50 },
       { "item": "water", "container-item": "flask_glass", "charges": 1, "prob": 50 },
@@ -610,12 +623,14 @@
   {
     "id": "cannibal_corpse",
     "type": "item_group",
+    "//design": { "roles": [ "remains" ], "activities": [ "crime_scene" ], "placement": "restricted", "terrain_roles": [ "floor" ] },
     "subtype": "collection",
     "items": [ { "group": "clothing_work_set", "prob": 40 }, { "group": "supplies_plumbing", "prob": 20 }, { "item": "corpse" } ]
   },
   {
     "id": "human_remains",
     "type": "item_group",
+    "//design": { "roles": [ "remains" ], "activities": [ "crime_scene" ], "placement": "restricted", "terrain_roles": [ "floor" ] },
     "subtype": "collection",
     "items": [
       { "item": "human_flesh", "prob": 70, "count-min": 1, "count-max": 10 },

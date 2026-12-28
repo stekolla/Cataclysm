@@ -1,11 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_NINJA_throw",
     "items": [ [ "throwing_knife", 30 ], [ "throwing_axe", 20 ], [ "shuriken", 50 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_NINJA_shirt",
     "subtype": "distribution",
     "entries": [
@@ -18,6 +20,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_NINJA_belt",
     "subtype": "distribution",
     "entries": [

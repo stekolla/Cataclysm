@@ -777,6 +777,7 @@
   {
     "id": "plane_cargo_items",
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "freight_storage" ], "placement": "non_location" },
     "subtype": "collection",
     "items": [
       {

@@ -2,12 +2,24 @@
   {
     "id": "crate_ship_cargo",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock" ],
+      "activities": [ "freight_storage", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate", "secure_storage" ]
+    },
     "subtype": "distribution",
     "items": [ { "group": "military", "prob": 100 }, { "group": "rare", "prob": 100 }, { "group": "science", "prob": 100 } ]
   },
   {
     "id": "lake_bed",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "submerged_salvage" ],
+      "placement": "restricted",
+      "terrain_roles": [ "submerged_ground" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "fishing_items_trash", "prob": 60 },
@@ -18,18 +30,38 @@
   {
     "id": "lakebed_sunken_corpse",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "submerged_salvage", "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "submerged_ground" ]
+    },
     "subtype": "collection",
     "entries": [ { "item": "chain", "count": 1 }, { "item": "concrete", "count": 1 }, { "group": "everyday_corpse" } ]
   },
   {
     "id": "underwater_toxic_waste",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "protective_equipment" ],
+      "activities": [ "submerged_salvage", "waste_collection" ],
+      "placement": "restricted",
+      "terrain_roles": [ "submerged_ground" ]
+    },
     "subtype": "distribution",
     "entries": [ { "group": "toxic_waste", "prob": 200 }, { "group": "toxic_dump_equipment", "prob": 20 } ]
   },
   {
     "id": "sunken_ship_wood_cargo",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "material_stock", "ammunition_stock" ],
+      "activities": [ "submerged_salvage" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate" ],
+      "terrain_roles": [ "submerged_ground" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "items": [
       { "group": "fort_historic_wardrobe", "prob": 25, "count": [ 2, 4 ], "damage": [ 2, 4 ] },
@@ -41,18 +73,39 @@
   {
     "id": "underwater_wood_beam_spawn",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "material_stock" ],
+      "activities": [ "submerged_salvage" ],
+      "placement": "restricted",
+      "terrain_roles": [ "submerged_ground" ]
+    },
     "subtype": "distribution",
     "entries": [ { "item": "wood_beam", "damage": [ 1, 3 ] } ]
   },
   {
     "id": "underwater_cannon_spawn",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "weapon_stock" ],
+      "activities": [ "submerged_salvage" ],
+      "placement": "restricted",
+      "storage_roles": [ "debris" ],
+      "terrain_roles": [ "submerged_ground" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [ { "item": "cannon_3in_ordnance", "damage": [ 2, 4 ] } ]
   },
   {
     "id": "swords_caliburn",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "cave_exploration" ],
+      "placement": "restricted",
+      "storage_roles": [ "natural_feature" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "//": "Strange boulders lying in caves, distributing swords",
     "entries": [

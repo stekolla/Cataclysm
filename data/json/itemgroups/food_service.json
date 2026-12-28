@@ -1,6 +1,13 @@
 [
   {
     "id": "baked_goods",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "bakery_service", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -14,6 +21,13 @@
   },
   {
     "id": "frozen_baked_goods",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "bakery_service" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer", "freezer_display" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -25,11 +39,24 @@
   },
   {
     "id": "tea_dishes",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "tea_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "ceramic_cup", 70 ], [ "ceramic_plate", 50 ] ]
   },
   {
     "id": "chair_hat",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -41,24 +68,48 @@
   },
   {
     "id": "chair_torso",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "suit", "prob": 70 }, { "item": "waistcoat", "prob": 70 }, { "item": "dress_shirt", "prob": 70 } ]
   },
   {
     "id": "chair_pants",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "pants", "prob": 70 } ]
   },
   {
     "id": "chair_feet",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "dress_shoes", "prob": 70 } ]
   },
   {
     "id": "chair_extra",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -70,6 +121,12 @@
   },
   {
     "id": "corner_reader",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -88,12 +145,25 @@
   },
   {
     "id": "corner_weapon",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "tea_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "seat", "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "tazer", "prob": 70 }, { "item": "knuckle_brass", "prob": 70 } ]
   },
   {
     "id": "displays",
+    "//design": {
+      "roles": [ "merchandise", "beverage_stock", "household_goods" ],
+      "activities": [ "tea_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -106,6 +176,13 @@
   },
   {
     "id": "prepared_teas",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "tea_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "items": [
@@ -124,6 +201,13 @@
   },
   {
     "id": "teashop_bulk_teas",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "tea_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "items": [
@@ -158,16 +242,37 @@
   },
   {
     "id": "teashop_fridge",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "tea_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "milk", 70 ] ]
   },
   {
     "id": "teashop_kitchen_counter",
+    "//design": {
+      "roles": [ "beverage_stock", "household_goods" ],
+      "activities": [ "tea_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "work_surface" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "sugar", 30 ], [ "tea_raw", 40 ], [ "teapot", 20 ] ]
   },
   {
     "id": "bar_alcohol",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -183,6 +288,13 @@
   },
   {
     "id": "bar_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -201,6 +313,13 @@
   },
   {
     "id": "bar_fridge",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "bar_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -220,6 +339,12 @@
   },
   {
     "id": "bar_table",
+    "//design": {
+      "roles": [ "clutter", "beverage_stock" ],
+      "activities": [ "bar_service", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -237,6 +362,13 @@
   },
   {
     "id": "bar_bathroom",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "bar_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -256,6 +388,12 @@
   },
   {
     "id": "bar_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection", "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -276,11 +414,25 @@
   },
   {
     "id": "pizza_display",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "pizza_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "pizza_meat", 50 ], [ "pizza_veggy", 50 ] ]
   },
   {
     "id": "pizza_kitchen",
+    "//design": {
+      "roles": [ "food_stock", "work_supplies" ],
+      "activities": [ "pizza_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -300,6 +452,13 @@
   },
   {
     "id": "pizza_fridge",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "pizza_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "sauce_red", 29 ],
@@ -322,16 +481,36 @@
   },
   {
     "id": "pizza_beer",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "pizza_service" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerated_display", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ { "group": "beer", "prob": 10 }, [ "wine_chardonnay", 1 ], [ "wine_cabernet", 1 ] ]
   },
   {
     "id": "pizza_soda",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "pizza_service" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerated_display", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ { "group": "softdrinks_canned", "prob": 70 }, [ "energy_drink", 5 ], [ "lemonade", 8 ] ]
   },
   {
     "id": "pizza_table",
+    "//design": {
+      "roles": [ "household_goods", "clutter" ],
+      "activities": [ "pizza_service", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "type": "item_group",
     "items": [
       [ "cig", 15 ],
@@ -349,6 +528,13 @@
   },
   {
     "id": "pizza_locker",
+    "//design": {
+      "roles": [ "work_supplies", "fixture_contents" ],
+      "activities": [ "pizza_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "items": [
       { "group": "delivery_drones", "prob": 50 },
@@ -367,6 +553,13 @@
   },
   {
     "id": "pizza_bathroom",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "pizza_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "items": [
       [ "weed", 40 ],
@@ -380,6 +573,12 @@
   },
   {
     "id": "pizza_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection", "pizza_service" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "type": "item_group",
     "ammo": 100,
     "items": [
@@ -399,6 +598,13 @@
   },
   {
     "id": "coffee_display_2",
+    "//design": {
+      "roles": [ "household_goods", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -417,6 +623,13 @@
   },
   {
     "id": "coffee_condiments",
+    "//design": {
+      "roles": [ "food_stock", "consumable_stock" ],
+      "activities": [ "coffee_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -436,6 +649,13 @@
   },
   {
     "id": "coffee_counter",
+    "//design": {
+      "roles": [ "equipment_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -451,6 +671,12 @@
   },
   {
     "id": "coffee_newsstand",
+    "//design": {
+      "roles": [ "reading_material" ],
+      "activities": [ "coffee_service", "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -461,6 +687,13 @@
   },
   {
     "id": "coffee_prep",
+    "//design": {
+      "roles": [ "equipment_stock", "beverage_stock" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -474,6 +707,13 @@
   },
   {
     "id": "coffee_freezer",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "coffee_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -491,6 +731,13 @@
   },
   {
     "id": "coffee_locker",
+    "//design": {
+      "roles": [ "work_supplies", "fixture_contents" ],
+      "activities": [ "coffee_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -511,6 +758,13 @@
   },
   {
     "id": "coffee_dishes",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "coffee_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -521,6 +775,12 @@
   },
   {
     "id": "coffee_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection", "coffee_service" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -539,6 +799,13 @@
   },
   {
     "id": "coffee_bathroom",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "coffee_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -552,6 +819,12 @@
   },
   {
     "id": "fast_table",
+    "//design": {
+      "roles": [ "clutter" ],
+      "activities": [ "dining", "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -572,6 +845,13 @@
   },
   {
     "id": "fast_kitchen",
+    "//design": {
+      "roles": [ "food_stock", "work_supplies" ],
+      "activities": [ "kitchen", "food_service", "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -592,6 +872,12 @@
   },
   {
     "id": "fast_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection", "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -609,6 +895,13 @@
   },
   {
     "id": "fast_fridge",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "fast_food_service", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -628,12 +921,26 @@
   },
   {
     "id": "fast_bath",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "fast_food_service", "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "hairpin", "prob": 10 }, { "item": "briefs", "prob": 10 }, { "item": "tieclip", "prob": 10 } ]
   },
   {
     "id": "fast_locker",
+    "//design": {
+      "roles": [ "work_supplies", "fixture_contents" ],
+      "activities": [ "fast_food_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -653,6 +960,13 @@
   },
   {
     "id": "groce_bread",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -675,6 +989,13 @@
   },
   {
     "id": "groce_premade",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerated_display", "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -695,6 +1016,13 @@
   },
   {
     "id": "groce_cereal",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -709,6 +1037,13 @@
   },
   {
     "id": "groce_pasta",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -720,6 +1055,13 @@
   },
   {
     "id": "groce_ingredient",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -741,6 +1083,13 @@
   },
   {
     "id": "groce_softdrink",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "refrigerated_display" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -768,6 +1117,13 @@
   },
   {
     "id": "groce_condiment",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "might split this into two categories; condiments and seasonings, and preserves",
     "subtype": "distribution",
@@ -799,6 +1155,13 @@
   },
   {
     "id": "groce_frozen",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer_display", "freezer" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -812,6 +1175,13 @@
   },
   {
     "id": "groce_meat",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerated_display", "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -827,6 +1197,13 @@
   },
   {
     "id": "groce_dairyegg",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerated_display", "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -846,6 +1223,12 @@
   },
   {
     "id": "restaur_table",
+    "//design": {
+      "roles": [ "household_goods", "clutter" ],
+      "activities": [ "dining", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
     "type": "item_group",
     "items": [
       [ "candlestick", 50 ],
@@ -865,6 +1248,13 @@
   },
   {
     "id": "restaur_fridge",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "food_storage", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "water_clean", 10 ],
@@ -915,6 +1305,13 @@
   },
   {
     "id": "restaur_freezer",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_storage", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "fish_smoked", 5 ],
@@ -929,6 +1326,13 @@
   },
   {
     "id": "restaur_kitchen",
+    "//design": {
+      "roles": [ "food_stock", "work_supplies" ],
+      "activities": [ "kitchen", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "vinegar", 20 ],
@@ -977,6 +1381,13 @@
   },
   {
     "id": "restaur_bath",
+    "//design": {
+      "roles": [ "clutter", "personal_effects" ],
+      "activities": [ "food_service" ],
+      "placement": "restricted",
+      "storage_roles": [ "washbasin", "counter" ],
+      "terrain_roles": [ "floor" ]
+    },
     "type": "item_group",
     "items": [
       [ "coke", 5 ],
@@ -991,6 +1402,12 @@
   },
   {
     "id": "restaur_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "food_service", "waste_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin", "dumpster" ]
+    },
     "type": "item_group",
     "items": [
       [ "wrapper", 40 ],
@@ -1009,6 +1426,13 @@
   },
   {
     "id": "restaur_rack",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "ceramic_plate", 50 ],
@@ -1023,11 +1447,25 @@
   },
   {
     "id": "restaur_sink",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [ [ "ceramic_plate", 50 ], [ "glass", 50 ], [ "knife_steak", 25 ] ]
   },
   {
     "id": "salad_bar",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter", "display_case" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "bowl_plastic", 80 ],
@@ -1042,6 +1480,13 @@
   },
   {
     "id": "soup_bar",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter", "display_case" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "items": [
       [ "pot", 90 ],
@@ -1057,6 +1502,13 @@
   },
   {
     "id": "diner_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "diner_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -1091,6 +1543,13 @@
   },
   {
     "id": "diner_back",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "diner_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -1116,6 +1575,13 @@
   },
   {
     "id": "keg_beer",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "beverage_equipment", "liquid_storage" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "items": [
@@ -1132,6 +1598,7 @@
   },
   {
     "id": "flask_liquor",
+    "//design": { "roles": [ "beverage_stock", "personal_effects" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "items": [
@@ -1151,6 +1618,13 @@
   {
     "type": "item_group",
     "id": "butcher_raw_meat",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "butchery", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "work_surface" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "stomach_large", "prob": 2 },
@@ -1168,6 +1642,13 @@
   {
     "type": "item_group",
     "id": "butcher_meat",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "butchery", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "work_surface" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "lunchmeat", "prob": 15 },
@@ -1187,6 +1668,13 @@
   {
     "type": "item_group",
     "id": "butcher_tools",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "butchery" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "knife_steak", "prob": 20 },

@@ -1,12 +1,14 @@
 [
   {
     "id": "ghost_in_the_machine",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "ghost_in_the_machine_media", "prob": 100 } ]
   },
   {
     "id": "ghost_in_the_machine_media",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -16,18 +18,21 @@
   },
   {
     "id": "ghost_in_the_machine_files",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_content_science_journals", "count": 1 } ]
   },
   {
     "id": "digital_content_terminal",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_content_bulk_files", "count": [ 3, 7 ] } ]
   },
   {
     "id": "digital_content_bulk_files",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -48,6 +53,13 @@
   },
   {
     "id": "digital_storage_media",
+    "//design": {
+      "roles": [ "digital_media" ],
+      "activities": [ "computing", "office", "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "media_storage", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -59,6 +71,13 @@
   },
   {
     "id": "digital_storage_media_encrypted",
+    "//design": {
+      "roles": [ "digital_media" ],
+      "activities": [ "computing", "chemical_research", "biological_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "media_storage" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -68,6 +87,7 @@
   },
   {
     "id": "sd_memory_card_personal",
+    "//design": { "roles": [ "digital_media" ], "activities": [ "computing" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_storage_media" } ],
@@ -75,6 +95,7 @@
   },
   {
     "id": "sd_memory_card_encrypted",
+    "//design": { "roles": [ "digital_media" ], "activities": [ "computing" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_storage_media_encrypted" } ],
@@ -82,6 +103,7 @@
   },
   {
     "id": "sd_memory_card_science",
+    "//design": { "roles": [ "digital_media" ], "activities": [ "computing" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "sd_memory_card_encrypted" } ],
@@ -89,12 +111,14 @@
   },
   {
     "id": "digital_content_reader",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_builtin_music" }, { "group": "digital_content_personal" } ]
   },
   {
     "id": "digital_content_personal",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -115,6 +139,7 @@
   },
   {
     "id": "digital_content_science",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "group": "digital_content_encrypted" } ],
@@ -122,6 +147,7 @@
   },
   {
     "id": "digital_content_encrypted",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [
@@ -143,12 +169,14 @@
   },
   {
     "id": "digital_content_common_books",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "group": "homebooks", "custom-flags": [ "DIGITAL", "IRREMOVABLE", "NO_DROP" ] } ]
   },
   {
     "id": "digital_content_science_journals",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -175,12 +203,14 @@
   },
   {
     "id": "digital_content_nfts",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "digital_nft_artwork" }, { "item": "digital_nft_real_estate" }, { "item": "digital_nft_collectible" } ]
   },
   {
     "id": "digital_content_saved_text",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -192,6 +222,7 @@
   },
   {
     "id": "digital_content_software",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -203,6 +234,7 @@
   },
   {
     "id": "digital_content_recordings",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -217,6 +249,7 @@
   },
   {
     "id": "digital_content_recipe_archives",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -229,12 +262,14 @@
   },
   {
     "id": "digital_content_maps",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [ { "item": "digital_urbex_map", "prob": 5 }, { "item": "digital_evacuation_map", "prob": 5 } ]
   },
   {
     "id": "digital_content_weapon_blueprints",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -246,6 +281,7 @@
   },
   {
     "id": "digital_content_trap_blueprints",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -256,6 +292,7 @@
   },
   {
     "id": "digital_martial_arts_videos",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -273,6 +310,7 @@
   },
   {
     "id": "digital_builtin_music",
+    "//design": { "roles": [ "digital_media" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "entries": [ { "item": "digital_music_collection", "charges": 20 } ]

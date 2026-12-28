@@ -1,6 +1,13 @@
 [
   {
     "id": "misc_smoking",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "tobacco_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case", "service_counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "Smokable item and something to light it with",
@@ -36,6 +43,7 @@
   },
   {
     "id": "stoner",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "//": "Processed weed and weed accessories found on bodies",
     "items": [
@@ -48,18 +56,39 @@
   },
   {
     "id": "silverware",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "dining", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Forks, spoons, knives, ect.",
     "items": [ [ "knife_steak", 10 ] ]
   },
   {
     "id": "tinware",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "dining", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "items": [ [ "bowl_pewter", 100 ], [ "tin_plate", 100 ], [ "tin_cup", 100 ] ]
   },
   {
     "id": "dinnerware",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "dining", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Plates, bowls, cups, etc.",
     "items": [
@@ -73,6 +102,7 @@
   },
   {
     "id": "digging_soil_loam_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L of loamy soil, sand, clay, and rocks from digging in generic dirt",
@@ -80,6 +110,7 @@
   },
   {
     "id": "digging_clay_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L, 10% volume clay, for digging in clay terrain",
@@ -91,6 +122,7 @@
   },
   {
     "id": "digging_clay_mound_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L, 20% volume clay, for digging in clay mounds",
@@ -102,6 +134,7 @@
   },
   {
     "id": "digging_sand_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L, 10% volume sand, for digging in sand terrain",
@@ -113,6 +146,7 @@
   },
   {
     "id": "digging_sand_mound_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L, 20% volume sand, for digging in sand mounds",
@@ -124,6 +158,7 @@
   },
   {
     "id": "digging_iron_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L, 10% volume iron ore, for digging in bog iron",
@@ -135,6 +170,7 @@
   },
   {
     "id": "digging_alluvial_200L",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "//": "~200L of random soil clay and sand, variable amount of random metals, sometimes trash washed ashore.  For alluvial deposits.",
@@ -146,6 +182,7 @@
   },
   {
     "id": "digging_soil_extras",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "Random extras per 50 liters of soil dug up.",
@@ -159,6 +196,7 @@
   {
     "type": "item_group",
     "id": "digging_alluvial_extras",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "component" },
     "//": "Randomly picks a metal, with varying yield: 1-4 liters for copper, 200-800 ml for lead/tin, 100-400 ml for silver/gold.",
     "subtype": "distribution",
     "entries": [
@@ -171,6 +209,7 @@
   },
   {
     "id": "digging_niter_bed",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "earthworking" ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "//": "Results of standard digging, plus niter.",
@@ -178,6 +217,12 @@
   },
   {
     "id": "office_paper",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "filing_cabinet" ]
+    },
     "type": "item_group",
     "subtype": "collection",
     "//": "Random paper/data items. for filing cabinets or other office locations",
@@ -204,6 +249,7 @@
   },
   {
     "id": "bus_common",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "type": "item_group",
     "subtype": "collection",
     "items": [
@@ -215,6 +261,7 @@
   },
   {
     "id": "gobag_contents",
+    "//design": { "roles": [ "occupant_equipment", "work_supplies" ], "activities": [  ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "Items generated from a go bag",
@@ -252,6 +299,7 @@
   },
   {
     "id": "individual_first_aid_kit",
+    "//design": { "roles": [ "consumable_stock" ], "activities": [ "medical" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "items": [
@@ -264,6 +312,7 @@
   },
   {
     "id": "pocket_first_aid_kit",
+    "//design": { "roles": [ "consumable_stock" ], "activities": [ "medical" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "items": [
@@ -276,6 +325,7 @@
   },
   {
     "id": "deluxe_first_aid_kit",
+    "//design": { "roles": [ "consumable_stock" ], "activities": [ "medical" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "items": [
@@ -293,6 +343,7 @@
   },
   {
     "id": "premium_contents",
+    "//design": { "roles": [ "work_supplies" ], "activities": [ "camping" ], "placement": "component" },
     "type": "item_group",
     "subtype": "collection",
     "//": "Items generated from a premium survival kit",
@@ -312,6 +363,13 @@
   },
   {
     "id": "horse_gear",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "locker", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Horse vehicle items",
     "items": [ [ "horse_tack", 50 ], [ "yoke_harness", 50 ], [ "reins_tackle", 50 ] ]
@@ -319,6 +377,13 @@
   {
     "type": "item_group",
     "id": "maps",
+    "//design": {
+      "roles": [ "records", "merchandise" ],
+      "activities": [ "book_retail", "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "desk" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "item": "roadmap", "prob": 30 },
       { "item": "touristmap", "prob": 30 },
@@ -330,6 +395,13 @@
   {
     "type": "item_group",
     "id": "tobacco_products",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "tobacco_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case", "service_counter" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "cig", 60 ],
       [ "tobacco", 20 ],
@@ -344,11 +416,24 @@
   {
     "type": "item_group",
     "id": "spiral",
+    "//design": {
+      "roles": [ "valuables" ],
+      "activities": [ "artifact_research" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "outdoor_ground" ],
+      "reward_tier": "specialist"
+    },
     "items": [ [ "spiral_stone", 20 ], [ "vortex_stone", 2 ] ]
   },
   {
     "type": "item_group",
     "id": "makeshift_memorial",
+    "//design": {
+      "roles": [ "personal_effects", "exhibit" ],
+      "activities": [ "worship", "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "memorial", "table" ]
+    },
     "subtype": "collection",
     "entries": [
       { "item": "candle", "prob": 100, "count": [ 1, 3 ], "charges-max": 50 },
@@ -360,6 +445,12 @@
   {
     "type": "item_group",
     "id": "cathedral_archives",
+    "//design": {
+      "roles": [ "records", "reading_material" ],
+      "activities": [ "worship", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "filing_cabinet", "bookcase" ]
+    },
     "subtype": "collection",
     "entries": [
       { "item": "file", "prob": 50, "count": [ 1, 15 ] },
@@ -372,6 +463,7 @@
   {
     "type": "item_group",
     "id": "cabin_chemist_sell",
+    "//design": { "roles": [ "consumable_stock", "merchandise" ], "activities": [ "medical_retail" ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "bandages", "charges": [ 4, 8 ] },
@@ -391,6 +483,13 @@
   {
     "type": "item_group",
     "id": "still_alcohol",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "brewing" ],
+      "placement": "normal",
+      "storage_roles": [ "fermentation_equipment", "work_surface" ],
+      "reward_tier": "common"
+    },
     "//": "Alcohol you'd find in at a still or moonshine camp",
     "subtype": "distribution",
     "entries": [
@@ -403,6 +502,7 @@
   {
     "type": "item_group",
     "id": "geode_contents",
+    "//design": { "roles": [ "material_stock", "valuables" ], "activities": [  ], "placement": "non_location" },
     "//": "Ah yes, geodes, natures gacha ball.",
     "subtype": "distribution",
     "entries": [

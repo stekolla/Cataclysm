@@ -7,6 +7,13 @@
   {
     "id": "animalshelter_softdrug",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "bandages", "prob": 50 },
@@ -35,6 +42,13 @@
   {
     "id": "animalshelter_utility",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "dog_whistle", "prob": 10 },
@@ -56,6 +70,13 @@
   {
     "id": "animalshelter_hardrug",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "syringe", "prob": 10 },
@@ -69,6 +90,12 @@
   {
     "id": "animalshelter_toys",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "animal_husbandry", "pet_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ]
+    },
     "subtype": "distribution",
     "entries": [ { "item": "bone", "prob": 20 }, { "item": "bowl_plastic", "prob": 10 }, { "item": "rope_6", "prob": 5 } ]
   },

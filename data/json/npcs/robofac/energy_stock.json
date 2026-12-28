@@ -1,12 +1,22 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "non_location"
+    },
     "id": "hub_energy_beam_stock",
     "subtype": "collection",
     "items": [ [ "v29", 100 ], [ "laser_rifle", 100 ], [ "laser_cannon", 100 ], [ "beam_scatterer", 100 ], [ "focusing_lens", 100 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "weapon_accessory_stock", "component_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "non_location"
+    },
     "id": "hub_energy_heat_stock",
     "subtype": "collection",
     "items": [
@@ -19,6 +29,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "non_location"
+    },
     "id": "hub_energy_plasma_stock",
     "subtype": "collection",
     "items": [
@@ -31,24 +46,32 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "weapon_stock", "weapon_accessory_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "non_location"
+    },
     "id": "hub_energy_discharge_stock",
     "subtype": "collection",
     "items": [ [ "emp_gun", 100 ], [ "electrolaser_conversion", 100 ], [ "hub_pulse_modulator", 100 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "weapon_stock" ], "activities": [ "weapon_maintenance" ], "placement": "non_location" },
     "id": "hub_energy_arc_stock",
     "subtype": "collection",
     "items": [ [ "hub_arc_rifle", 100 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "weapon_stock" ], "activities": [ "weapon_maintenance" ], "placement": "non_location" },
     "id": "hub_energy_pulse_stock",
     "subtype": "collection",
     "items": [ [ "hub_concussive_pulse_rifle", 100 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "weapon_stock" ], "activities": [ "weapon_maintenance" ], "placement": "non_location" },
     "id": "hub_energy_gravity_stock",
     "subtype": "collection",
     "items": [ [ "hub_gravitic_rifle", 100 ] ]

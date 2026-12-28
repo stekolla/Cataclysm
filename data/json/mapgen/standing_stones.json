@@ -2,6 +2,12 @@
   {
     "id": "standing_stones_accident",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "reading_material" ],
+      "activities": [ "worship" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "items": [
       [ "holy_symbol", 5 ],
@@ -17,6 +23,13 @@
   {
     "id": "standing_stones_libation",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock", "fixture_contents" ],
+      "activities": [ "worship" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "subtype": "collection",
     "entries": [ { "item": "mead", "container-item": "bowl_clay", "charges-min": 2, "charges-max": 7 } ]
   },

@@ -2,6 +2,7 @@
   {
     "id": "private_resort_dancer_drop",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "group": "female_underwear_top" },
@@ -20,6 +21,7 @@
   {
     "id": "private_resort_dancer_fancy",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "faux_fur_cat_ears", "prob": 80 },
@@ -37,6 +39,7 @@
   {
     "id": "private_resort_staff_drop",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       {
@@ -58,6 +61,7 @@
   {
     "id": "private_resort_staff_male",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "underwear_mens" },
@@ -71,6 +75,7 @@
   {
     "id": "private_resort_staff_female",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "underwear_womens" },
@@ -85,6 +90,7 @@
   {
     "id": "private_resort_staff_bartender",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "underwear_mens" },
@@ -100,6 +106,7 @@
   {
     "id": "private_resort_staff_office",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "component" },
     "subtype": "collection",
     "entries": [
       { "group": "underwear_mens" },
@@ -114,6 +121,12 @@
   {
     "id": "private_resort_dancing_clothes",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects" ],
+      "activities": [ "adult_entertainment", "changing" ],
+      "placement": "restricted",
+      "storage_roles": [ "wardrobe", "dresser" ]
+    },
     "items": [
       { "group": "underwear_womens", "prob": 95, "count": [ 1, 3 ] },
       { "group": "accesories_personal_womens", "prob": 40 },
@@ -126,6 +139,12 @@
   {
     "id": "private_resort_gambling_table",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock", "currency" ],
+      "activities": [ "recreation" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "game_equipment" ]
+    },
     "items": [
       { "group": "bar_table", "prob": 40 },
       { "group": "bar_alcohol", "prob": 20 },
@@ -138,6 +157,13 @@
   {
     "id": "private_resort_instruments",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "music_performance" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "table" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "acoustic_guitar", "prob": 80 },
       { "item": "guitar_electric", "prob": 20 },
@@ -148,6 +174,12 @@
   {
     "id": "private_resort_coffee_table",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "clutter", "reading_material" ],
+      "activities": [ "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "table" ]
+    },
     "items": [
       { "item": "cup_plastic", "prob": 50 },
       { "item": "cig", "prob": 50 },
@@ -163,6 +195,13 @@
   {
     "id": "private_resort_wardrobe",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "changing", "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
     "items": [
       { "group": "jackets", "prob": 20 },
       { "group": "suits", "prob": 50 },
@@ -174,6 +213,12 @@
   {
     "id": "private_resort_sec_weapon",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "security", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ]
+    },
     "items": [
       { "item": "tazer", "prob": 20, "damage": [ 1, 4 ] },
       { "item": "PR24-retracted", "prob": 50 },

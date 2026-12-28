@@ -40,6 +40,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Boris_worn",
     "subtype": "collection",
     "entries": [
@@ -55,12 +56,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Boris_carried",
     "subtype": "collection",
     "entries": [ { "item": "multitool" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Boris_wield",
     "subtype": "collection",
     "entries": [ { "item": "toolbox" } ]

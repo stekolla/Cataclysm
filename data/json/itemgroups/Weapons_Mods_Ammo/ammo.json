@@ -30,7 +30,14 @@
       { "item": "45colt_jhp", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "9mm", "prob": 125, "charges": [ 1, 100 ] },
       { "item": "9mmfmj", "prob": 125, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -43,7 +50,14 @@
       { "item": "4570_pen", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "9mmP", "prob": 125, "charges": [ 1, 100 ] },
       { "item": "9mmP2", "prob": 125, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -54,7 +68,8 @@
       { "item": "5x50dart", "prob": 30, "charges": [ 1, 100 ] },
       { "item": "5x50heavy", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "9mmfmj", "prob": 100, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -65,7 +80,8 @@
       { "item": "36navy", "prob": 50, "charges": [ 1, 100 ] },
       { "item": "44army", "prob": 100, "charges": [ 1, 100 ] },
       { "item": "8mm_civilian", "prob": 30, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -75,14 +91,22 @@
     "entries": [
       { "group": "ammo_pistol_modern_handloads", "prob": 50 },
       { "group": "ammo_pistol_blackpowder_handloads", "prob": 50 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "ammo_pistol_modern_handloads",
     "//": "Reloaded pistol ammo balanced according to rarity.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_pistol_common", "prob": 100 }, { "group": "ammo_pistol_rare", "prob": 10 } ]
+    "entries": [ { "group": "ammo_pistol_common", "prob": 100 }, { "group": "ammo_pistol_rare", "prob": 10 } ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -113,7 +137,8 @@
       { "item": "bp_9mm", "prob": 125, "charges": [ 1, 100 ] },
       { "item": "bp_9mmfmj", "prob": 125, "charges": [ 1, 100 ] },
       { "item": "reloaded_4570_bp", "prob": 20, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -132,7 +157,14 @@
       { "item": "45_jhp", "prob": 75, "charges": [ 1, 100 ] },
       { "item": "9mm", "prob": 145, "charges": [ 1, 100 ] },
       { "item": "9mmfmj", "prob": 145, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -144,14 +176,16 @@
       { "item": "45_super", "prob": 150, "charges": [ 1, 100 ] },
       { "item": "9mmP", "prob": 145, "charges": [ 1, 100 ] },
       { "item": "9mmP2", "prob": 145, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "ammo_smg_milspec",
     "//": "Military specification SMG ammo found at military sites.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_pistol_milspec", "prob": 100 } ]
+    "entries": [ { "group": "ammo_pistol_milspec", "prob": 100 } ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -159,21 +193,24 @@
     "//": "Imported or otherwise very obscure SMG ammo.",
     "//2": "Previously contained only 9x18 and 7.62x25, which are now in a mod.",
     "subtype": "distribution",
-    "entries": [  ]
+    "entries": [  ],
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" }
   },
   {
     "type": "item_group",
     "id": "ammo_smg_reloaded",
     "//": "Reloaded SMG ammo balanced according to rarity.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_smg_modern_handloads", "prob": 50 }, { "group": "ammo_smg_blackpowder_handloads", "prob": 50 } ]
+    "entries": [ { "group": "ammo_smg_modern_handloads", "prob": 50 }, { "group": "ammo_smg_blackpowder_handloads", "prob": 50 } ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "ammo_smg_modern_handloads",
     "//": "Reloaded SMG ammo balanced according to rarity.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_smg_common", "prob": 100 }, { "group": "ammo_smg_rare", "prob": 10 } ]
+    "entries": [ { "group": "ammo_smg_common", "prob": 100 }, { "group": "ammo_smg_rare", "prob": 10 } ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -191,7 +228,8 @@
       { "item": "bp_45_jhp", "prob": 75, "charges": [ 1, 100 ] },
       { "item": "bp_9mm", "prob": 145, "charges": [ 1, 100 ] },
       { "item": "bp_9mmfmj", "prob": 145, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -212,7 +250,14 @@
       { "item": "762_54R", "prob": 55, "charges": [ 1, 100 ] },
       { "item": "762_m43", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "762_m87", "prob": 35, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -229,7 +274,8 @@
       { "item": "762_51_incendiary", "prob": 5, "charges": [ 1, 100 ] },
       { "item": "277_fmj", "prob": 10, "charges": [ 1, 100 ] },
       { "item": "277_hybrid", "prob": 5, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -257,7 +303,14 @@
       { "item": "300blk_ss", "prob": 10, "charges": [ 1, 100 ] },
       { "item": "277_fmj", "prob": 15, "charges": [ 1, 100 ] },
       { "item": "277_hybrid", "prob": 10, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "secure_storage", "locker" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -271,21 +324,30 @@
       { "item": "277_hybrid", "prob": 10, "charges": [ 1, 100 ] },
       { "item": "762_m43", "prob": 5, "charges": [ 1, 100 ] },
       { "item": "762_m87", "prob": 10, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "ammo_rifle_reloaded",
     "//": "Reloaded rifle ammo, black powder loads roughly half of the time.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_rifle_modern_handloads", "prob": 50 }, { "group": "ammo_rifle_blackpowder_handloads", "prob": 50 } ]
+    "entries": [ { "group": "ammo_rifle_modern_handloads", "prob": 50 }, { "group": "ammo_rifle_blackpowder_handloads", "prob": 50 } ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
     "id": "ammo_rifle_modern_handloads",
     "//": "Reloaded rifle ammo balanced according to rarity.",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_rifle_common", "prob": 100 }, { "group": "ammo_rifle_rare", "prob": 10 } ]
+    "entries": [ { "group": "ammo_rifle_common", "prob": 100 }, { "group": "ammo_rifle_rare", "prob": 10 } ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -311,7 +373,8 @@
       { "item": "bp_762_m43", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "bp_762_m87", "prob": 35, "charges": [ 1, 100 ] },
       { "item": "reloaded_4570_bp", "prob": 25, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -326,7 +389,14 @@
       { "item": "shot_paper_bird", "prob": 3, "charges": [ 1, 100 ] },
       { "item": "shot_paper_slug", "prob": 2, "charges": [ 1, 100 ] },
       { "item": "shot_slug", "prob": 40, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -339,7 +409,14 @@
       { "item": "shot_flechette", "prob": 120, "charges": [ 1, 100 ] },
       { "item": "shot_he", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "shot_paper_dragon", "prob": 10, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -352,7 +429,8 @@
       { "item": "20x66_inc", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "shot_flechette", "prob": 100, "charges": [ 1, 100 ] },
       { "item": "shot_he", "prob": 10, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -364,7 +442,8 @@
       { "item": "20x66_flare", "prob": 10, "charges": [ 1, 100 ] },
       { "item": "20x66_shot", "prob": 40, "charges": [ 1, 100 ] },
       { "item": "20x66_slug", "prob": 20, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -374,7 +453,14 @@
     "entries": [
       { "group": "ammo_shotgun_modern_handloads", "prob": 50 },
       { "group": "ammo_shotgun_blackpowder_handloads", "prob": 50 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -385,7 +471,8 @@
       { "group": "ammo_shotgun_common", "prob": 100 },
       { "group": "ammo_shotgun_rare", "prob": 10 },
       { "item": "shot_scrap", "prob": 1, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -403,7 +490,8 @@
       { "item": "shot_paper_00", "prob": 5, "charges": [ 1, 100 ] },
       { "item": "shot_paper_bird", "prob": 3, "charges": [ 1, 100 ] },
       { "item": "shot_paper_slug", "prob": 2, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -416,7 +504,14 @@
       { "item": "40x53mm_m430a1", "prob": 75, "count": [ 1, 3 ] },
       { "item": "40x46mm_m576", "prob": 15, "count": [ 1, 3 ] },
       { "item": "40x46mm_m651", "prob": 20, "count": [ 1, 3 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "secure_storage", "locker" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -428,7 +523,14 @@
       { "group": "ammo_smg_common", "prob": 20 },
       { "group": "ammo_rifle_common", "prob": 50 },
       { "group": "ammo_shotgun_common", "prob": 50 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -440,7 +542,14 @@
       { "group": "ammo_smg_rare", "prob": 20 },
       { "group": "ammo_rifle_rare", "prob": 50 },
       { "group": "ammo_shotgun_rare", "prob": 50 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -453,7 +562,14 @@
       { "group": "ammo_rifle_milspec", "prob": 200 },
       { "group": "ammo_shotgun_milspec", "prob": 30 },
       { "group": "ammo_launcher_grenade", "prob": 30 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "secure_storage", "locker" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -465,7 +581,14 @@
       { "group": "ammo_smg_obscure", "prob": 100 },
       { "group": "ammo_rifle_obscure", "prob": 100 },
       { "group": "ammo_shotgun_obscure", "prob": 100 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_retail", "weapon_maintenance" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -477,7 +600,14 @@
       { "group": "ammo_smg_reloaded", "prob": 10 },
       { "group": "ammo_rifle_reloaded", "prob": 100 },
       { "group": "ammo_shotgun_reloaded", "prob": 20 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -493,7 +623,14 @@
       { "item": "smrifle_primer", "prob": 80 },
       { "item": "lgpistol_primer", "prob": 40 },
       { "item": "lgrifle_primer", "prob": 40 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "component_stock", "work_supplies" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "utility_shelf", "work_surface" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -508,7 +645,14 @@
       { "item": "9mm", "prob": 100, "charges": [ 1, 100 ] },
       { "item": "shot_00", "prob": 40, "charges": [ 1, 100 ] },
       { "item": "shot_beanbag", "prob": 40, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "secure_storage", "locker" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -522,7 +666,14 @@
       { "item": "40x46mm_m651", "prob": 20, "charges": [ 1, 100 ] },
       { "item": "556", "prob": 10, "charges": [ 1, 100 ] },
       { "item": "shot_slug", "prob": 20, "charges": [ 1, 100 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "storage_roles": [ "secure_storage", "locker" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -555,7 +706,8 @@
       { "item": "45colt_jhp", "prob": 20 },
       { "item": "9mm", "prob": 125 },
       { "item": "9mmfmj", "prob": 125 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -568,7 +720,8 @@
       { "item": "4570_pen", "prob": 20 },
       { "item": "9mmP", "prob": 125 },
       { "item": "9mmP2", "prob": 125 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -589,7 +742,8 @@
       { "item": "762_54R", "prob": 55 },
       { "item": "762_m43", "prob": 20 },
       { "item": "762_m87", "prob": 35 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -604,7 +758,8 @@
       { "item": "556_incendiary", "prob": 5 },
       { "item": "762_51", "prob": 70 },
       { "item": "762_51_incendiary", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -619,7 +774,8 @@
       { "item": "shot_paper_bird", "prob": 3 },
       { "item": "shot_paper_slug", "prob": 2 },
       { "item": "shot_slug", "prob": 40 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -632,7 +788,8 @@
       { "item": "shot_flechette", "prob": 120 },
       { "item": "shot_he", "prob": 20 },
       { "item": "shot_paper_dragon", "prob": 10 }
-    ]
+    ],
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "ammo_casings",
@@ -665,7 +822,14 @@
       { "item": "shot_hull", "prob": 100 },
       { "item": "300blk_casing", "prob": 80 },
       { "item": "277_casing", "prob": 30 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "component_stock", "salvage" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "work_surface", "box" ],
+      "terrain_roles": [ "floor" ],
+      "placement": "normal"
+    }
   },
   {
     "id": "casings",
@@ -688,13 +852,27 @@
       [ "300_casing", 60 ],
       [ "762R_casing", 10 ],
       [ "32_casing", 70 ]
-    ]
+    ],
+    "//design": {
+      "roles": [ "component_stock", "salvage" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "work_surface", "box" ],
+      "terrain_roles": [ "floor" ],
+      "placement": "normal"
+    }
   },
   {
     "id": "ammo_casings_bulk",
     "type": "item_group",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_casings", "charges-min": 5, "charges-max": 30 } ]
+    "entries": [ { "group": "ammo_casings", "charges-min": 5, "charges-max": 30 } ],
+    "//design": {
+      "roles": [ "component_stock", "work_supplies" ],
+      "activities": [ "weapon_maintenance" ],
+      "storage_roles": [ "cabinet", "utility_shelf", "work_surface" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -705,7 +883,8 @@
       { "item": "light_minus_battery_cell", "prob": 12, "charges-min": 0, "charges-max": 50 },
       { "item": "light_plus_battery_cell", "prob": 9, "charges-min": 0, "charges-max": 150 },
       { "item": "light_disposable_cell", "prob": 50, "charges-min": 0, "charges-max": 300 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -715,7 +894,8 @@
       { "item": "light_minus_battery_cell", "prob": 12, "charges-min": 50, "charges-max": 50 },
       { "item": "light_plus_battery_cell", "prob": 9, "charges-min": 150, "charges-max": 150 },
       { "item": "light_disposable_cell", "prob": 50, "charges-min": 300, "charges-max": 300 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -725,7 +905,8 @@
       { "item": "medium_battery_cell", "prob": 40, "charges-min": 0, "charges-max": 500 },
       { "item": "medium_plus_battery_cell", "prob": 10, "charges-min": 0, "charges-max": 750 },
       { "item": "medium_disposable_cell", "prob": 80, "charges-min": 0, "charges-max": 1500 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -735,7 +916,8 @@
       { "item": "medium_battery_cell", "prob": 40, "charges-min": 500, "charges-max": 500 },
       { "item": "medium_plus_battery_cell", "prob": 10, "charges-min": 750, "charges-max": 750 },
       { "item": "medium_disposable_cell", "prob": 80, "charges-min": 1500, "charges-max": 1500 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -745,7 +927,8 @@
       { "item": "heavy_battery_cell", "prob": 40, "charges-min": 0, "charges-max": 1000 },
       { "item": "heavy_plus_battery_cell", "prob": 10, "charges-min": 0, "charges-max": 1500 },
       { "item": "heavy_disposable_cell", "prob": 80, "charges-min": 0, "charges-max": 3000 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -755,7 +938,8 @@
       { "item": "heavy_battery_cell", "prob": 40, "charges-min": 1000, "charges-max": 1000 },
       { "item": "heavy_plus_battery_cell", "prob": 10, "charges-min": 1500, "charges-max": 1500 },
       { "item": "heavy_disposable_cell", "prob": 80, "charges-min": 3000, "charges-max": 3000 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -765,7 +949,14 @@
       { "group": "ammo_light_batteries_full", "prob": 5 },
       { "group": "ammo_medium_batteries_full", "prob": 5 },
       { "group": "ammo_heavy_batteries_full", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "electronics_retail", "electronics_repair" ],
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -775,19 +966,22 @@
       { "group": "ammo_light_batteries", "prob": 5 },
       { "group": "ammo_medium_batteries", "prob": 5 },
       { "group": "ammo_heavy_batteries", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "ammo_pocket_batteries",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_light_batteries", "prob": 10 }, { "group": "ammo_medium_batteries", "prob": 1 } ]
+    "entries": [ { "group": "ammo_light_batteries", "prob": 10 }, { "group": "ammo_medium_batteries", "prob": 1 } ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
     "id": "ammo_pocket_batteries_full",
     "subtype": "distribution",
-    "entries": [ { "group": "ammo_light_batteries_full", "prob": 5 }, { "group": "ammo_medium_batteries_full", "prob": 5 } ]
+    "entries": [ { "group": "ammo_light_batteries_full", "prob": 5 }, { "group": "ammo_medium_batteries_full", "prob": 5 } ],
+    "//design": { "roles": [ "consumable_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "ammo_atomic_batteries",
@@ -797,7 +991,14 @@
       { "item": "light_minus_atomic_battery_cell", "prob": 3, "charges": [ 250, 500 ] },
       { "item": "medium_atomic_battery_cell", "prob": 2, "charges": [ 2500, 5000 ] },
       { "item": "heavy_atomic_battery_cell", "prob": 1, "charges": [ 5000, 10000 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "reactor_operation", "power_storage" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "ammo_atomic_batteries_full",
@@ -807,11 +1008,25 @@
       { "item": "light_minus_atomic_battery_cell", "prob": 3, "charges": 500 },
       { "item": "medium_atomic_battery_cell", "prob": 2, "charges": 5000 },
       { "item": "heavy_atomic_battery_cell", "prob": 1, "charges": 10000 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "reactor_operation", "power_storage" ],
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "id": "mech_power_cell_spawn",
     "type": "item_group",
-    "items": [ { "item": "huge_atomic_battery_cell", "prob": 10, "charges": [ 0, 100000 ] } ]
+    "items": [ { "item": "huge_atomic_battery_cell", "prob": 10, "charges": [ 0, 100000 ] } ],
+    "//design": {
+      "roles": [ "equipment_stock", "consumable_stock" ],
+      "activities": [ "armory_storage", "power_storage" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "progression"
+    }
   }
 ]

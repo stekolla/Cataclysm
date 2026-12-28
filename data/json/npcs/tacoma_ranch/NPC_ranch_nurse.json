@@ -29,6 +29,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "consumable_stock" ], "activities": [ "medical" ], "placement": "non_location" },
     "id": "tacoma_clinic_nurse_sell",
     "subtype": "collection",
     "entries": [
@@ -44,6 +45,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "consumable_stock" ], "activities": [ "medical" ], "placement": "non_location" },
     "id": "tacoma_clinic_nurse_sell_expanded",
     "subtype": "collection",
     "entries": [

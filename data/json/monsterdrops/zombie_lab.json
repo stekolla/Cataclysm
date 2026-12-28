@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "work_supplies" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_scientist_death_drops",
     "entries": [
@@ -29,6 +30,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "work_supplies" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_scientist_admin_death_drops",
     "entries": [
@@ -59,6 +61,11 @@
   {
     "id": "mon_zombie_labsecurity_death_drops",
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "protective_equipment", "weapon_stock" ],
+      "activities": [ "security" ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 40,
@@ -78,17 +85,38 @@
   {
     "id": "security_pants",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "technician_pants_gray", 75 ], [ "leather_belt", 30 ] ]
   },
   {
     "id": "security_shoes",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [ [ "boots", 70 ], [ "boots_steel", 50 ], [ "boots_hiking", 20 ], [ "boots_combat", 10 ] ]
   },
   {
     "id": "security_torso",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [ [ "dress_shirt", 50 ], [ "technician_shirt_gray", 45 ], [ "jacket_windbreaker", 40 ] ]
   }

@@ -36,6 +36,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Pablo_worn",
     "subtype": "collection",
     "entries": [
@@ -51,12 +52,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Pablo_carried",
     "subtype": "collection",
     "entries": [ { "item": "knife_swissarmy" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Pablo_wield",
     "subtype": "collection",
     "entries": [ { "item": "heavy_flashlight", "ammo-item": "battery", "charges": 200 } ]

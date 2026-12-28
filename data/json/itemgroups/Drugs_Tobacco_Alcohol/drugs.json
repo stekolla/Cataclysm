@@ -1,12 +1,26 @@
 [
   {
     "id": "drugs_analgesic",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "pharmacy_dispensing", "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "secure_storage", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Painkillers balanced according to rarity excluding illicit drugs",
     "items": [ [ "aspirin", 150 ], [ "codeine", 30 ], [ "tramadol", 30 ], [ "morphine", 5 ], [ "oxycodone", 20 ] ]
   },
   {
     "id": "drugs_heal_simple",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Common healing items found almost everywhere",
     "items": [
@@ -27,24 +41,52 @@
   },
   {
     "id": "drugs_antibiotics",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "pharmacy_dispensing", "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "secure_storage", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "antibiotics used for the MISSION_GET_ANTIBIOTICS quest",
     "items": [ [ "antibiotics", 100 ], [ "strong_antibiotic", 75 ], [ "panacea", 50 ] ]
   },
   {
     "id": "drugs_emergency",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "emergency_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Medical consumables for emergency use excluduing painkillers",
     "items": [ [ "adrenaline_injector", 50 ], [ "inhaler", 100 ], [ "quikclot", 50 ], [ "smoxygen_tank", 70 ] ]
   },
   {
     "id": "drugs_misc",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "pharmacy_dispensing" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Drugs not contained within any other category",
     "items": [ [ "bfipowder", 100 ], [ "dayquil", 50 ], [ "nyquil", 50 ], [ "vaccine_shot", 50 ], [ "lactaid", 50 ] ]
   },
   {
     "id": "drugs_pharmacy",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "pharmacy_dispensing", "medical_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "secure_storage", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "Drugs stocked by a pharmacy including prescription medications",
     "items": [
@@ -56,6 +98,7 @@
   },
   {
     "id": "drugs_vending",
+    "//design": { "roles": [ "consumable_stock", "vending_stock" ], "activities": [ "medical_retail" ], "placement": "component" },
     "type": "item_group",
     "//": "Drugs that weren't bought during the panic",
     "items": [
@@ -67,6 +110,13 @@
   },
   {
     "id": "drugs_rare",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "pharmacy_dispensing" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "//": "Rare and/or valuable drugs excluding painkillers",
     "items": [
@@ -87,6 +137,13 @@
   },
   {
     "id": "drugs_soldier",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "emergency_care", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "//": "Healing items appropriate for soldiers and other paramilitary forces",
@@ -112,6 +169,7 @@
   },
   {
     "id": "jar_weed",
+    "//design": { "roles": [ "consumable_stock" ], "activities": [ "cannabis_retail" ], "placement": "component" },
     "type": "item_group",
     "//": "For sale display appropriate packaging",
     "subtype": "distribution",
@@ -122,6 +180,13 @@
   },
   {
     "id": "weed_accessories",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock" ],
+      "activities": [ "cannabis_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Processed weed and weed accessories",
     "items": [
@@ -134,6 +199,13 @@
   },
   {
     "id": "dispensary",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock" ],
+      "activities": [ "cannabis_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Processed weed ONLY",
     "items": [
@@ -149,6 +221,13 @@
   {
     "type": "item_group",
     "id": "softdrugs",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "emergency_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "bandages", 50 ],
       { "item": "cotton_ball", "prob": 50, "container-item": "box_small", "charges-min": 1, "charges-max": 20 },
@@ -188,6 +267,13 @@
   {
     "type": "item_group",
     "id": "harddrugs",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "pharmacy_dispensing" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       [ "inhaler", 14 ],
       [ "codeine", 15 ],
@@ -210,6 +296,12 @@
   {
     "type": "item_group",
     "id": "baddrugs",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "contraband_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ]
+    },
     "items": [
       [ "meth", 14 ],
       [ "codeine", 15 ],
@@ -230,6 +322,12 @@
   {
     "type": "item_group",
     "id": "smokedrugs",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "contraband_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "personal_storage" ]
+    },
     "items": [
       [ "weed", 20 ],
       [ "joint", 20 ],
@@ -250,6 +348,12 @@
   {
     "type": "item_group",
     "id": "meth_ingredients",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "contraband_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ]
+    },
     "items": [ [ "dayquil", 2 ], [ "aspirin", 40 ], [ "adderall", 5 ], [ "energy_drink", 2 ], [ "caffeine", 20 ] ]
   }
 ]

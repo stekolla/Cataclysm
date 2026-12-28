@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "seed_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "marloss_yellow_drops",
     "entries": [ { "item": "marloss_gel" }, { "item": "fungal_seeds" } ]
@@ -8,6 +9,7 @@
   {
     "id": "marloss_zealot_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "footrags", "damage": [ 0, 2 ] },
@@ -20,6 +22,7 @@
   {
     "id": "zealot_outfit",
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "items": [ [ "tunic", 90 ], [ "tunic_rag", 9 ], [ "armor_nomad_light", 1 ] ]
   }
 ]

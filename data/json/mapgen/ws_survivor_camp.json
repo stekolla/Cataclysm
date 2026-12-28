@@ -1,6 +1,12 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "food_stock" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "id": "sc_loot_general",
     "items": [
       [ "rock", 20 ],
@@ -17,6 +23,14 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "work_supplies" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
     "id": "sc_loot_equipment",
     "items": [
       [ "flask_hip", 20 ],
@@ -34,6 +48,14 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "tool_stock", "weapon_stock" ],
+      "activities": [ "survival_stockpiling" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "specialist"
+    },
     "id": "sc_loot_rare",
     "items": [
       [ "compositebow", 20 ],

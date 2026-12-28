@@ -29,7 +29,7 @@
   {
     "type": "furniture",
     "id": "f_entertainment_center",
-    "//design": { "roles": [ "media_storage" ], "activities": [ "lounging" ], "placement": "normal" },
+    "//design": { "roles": [ "media_storage", "entertainment_center" ], "activities": [ "lounging" ], "placement": "normal" },
     "name": "entertainment center",
     "symbol": "{",
     "description": "Stores audio visual equipment, books and collectibles.",
@@ -248,7 +248,7 @@
   {
     "type": "furniture",
     "id": "f_dresser",
-    "//design": { "roles": [ "dresser", "personal_storage" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [ "dresser", "personal_storage", "drawer_storage" ], "activities": [  ], "placement": "normal" },
     "name": "dresser",
     "symbol": "{",
     "description": "Dress yourself for the zombie prom, or other occasions.",

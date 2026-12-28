@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "science",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "chemical_research", "biological_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "ammo": 50,
     "magazine": 100,
     "items": [
@@ -133,6 +140,13 @@
   },
   {
     "id": "schematics",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "robotics_research", "automated_production" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "type": "item_group",
     "items": [
       [ "schematics_nursebot", 10 ],
@@ -158,6 +172,13 @@
   {
     "type": "item_group",
     "id": "chem_lab",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock" ],
+      "activities": [ "chemical_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "ammo": 50,
     "magazine": 100,
     "items": [
@@ -224,6 +245,13 @@
   {
     "type": "item_group",
     "id": "mut_lab",
+    "//design": {
+      "roles": [ "work_supplies", "sample_stock" ],
+      "activities": [ "genetic_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "genetic_equipment", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "ammo": 50,
     "magazine": 100,
     "items": [
@@ -268,6 +296,7 @@
   {
     "type": "item_group",
     "id": "books_bank_vault",
+    "//design": { "roles": [ "reference_material" ], "activities": [ "genetic_research" ], "placement": "component" },
     "items": [
       [ "recipe_raptor", 10 ],
       [ "recipe_alpha", 10 ],
@@ -289,11 +318,25 @@
   {
     "type": "item_group",
     "id": "mutagens",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "genetic_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage", "sample_freezer" ],
+      "reward_tier": "progression"
+    },
     "items": [ { "group": "mutagens_common", "prob": 50 }, { "group": "mut_iv", "prob": 50 } ]
   },
   {
     "type": "item_group",
     "id": "mutagens_common",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "genetic_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage", "sample_freezer" ],
+      "reward_tier": "specialist"
+    },
     "items": [
       [ "mutagen", 10 ],
       [ "mutagen_plant", 2 ],
@@ -318,6 +361,13 @@
   {
     "type": "item_group",
     "id": "mut_iv",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "genetic_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage", "sample_freezer" ],
+      "reward_tier": "progression"
+    },
     "items": [
       [ "iv_mutagen", 10 ],
       [ "iv_mutagen_plant", 2 ],
@@ -344,6 +394,13 @@
   {
     "type": "item_group",
     "id": "teleport",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "artifact_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage" ],
+      "reward_tier": "progression"
+    },
     "items": [
       { "group": "ammo_atomic_batteries", "prob": 10 },
       { "group": "ammo_atomic_batteries_full", "prob": 10 },
@@ -368,6 +425,7 @@
   {
     "type": "item_group",
     "id": "goo",
+    "//design": { "roles": [ "work_supplies" ], "activities": [ "chemical_research" ], "placement": "non_location" },
     "items": [
       { "group": "supplies_reagents_lab", "prob": 20 },
       [ "jumpsuit", 20 ],
@@ -389,11 +447,24 @@
   {
     "type": "item_group",
     "id": "cloning_vat",
+    "//design": {
+      "roles": [ "fixture_contents", "remains", "sample_stock" ],
+      "activities": [ "genetic_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "genetic_equipment", "lab_bench" ]
+    },
     "items": [ [ "fetus", 1 ], [ "arm", 4 ], [ "leg", 4 ] ]
   },
   {
     "type": "item_group",
     "id": "surgery",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "surgery" ],
+      "placement": "normal",
+      "storage_roles": [ "surgical_support", "cabinet", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "items": [
       [ "blood", 20 ],
       { "item": "saline", "prob": 20, "container-item": "bag_iv" },
@@ -429,6 +500,13 @@
   {
     "type": "item_group",
     "id": "dissection",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "biological_research" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "supplies_reagents_lab", "prob": 20 },
       [ "iodine", 5 ],
@@ -474,6 +552,13 @@
   {
     "type": "item_group",
     "id": "microlab_storage_electric",
+    "//design": {
+      "roles": [ "equipment_stock", "component_stock" ],
+      "activities": [ "advanced_materials_research", "electrical_distribution" ],
+      "placement": "restricted",
+      "storage_roles": [ "warehouse_shelf", "lab_bench" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "alloy_plate", "prob": 20 },
@@ -489,6 +574,13 @@
   {
     "type": "item_group",
     "id": "microlab_storage_cvd_carbon",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "advanced_materials_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "warehouse_shelf", "lab_bench" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "charcoal", "prob": 75, "charges": [ 25, 50 ] },
@@ -498,6 +590,13 @@
   {
     "type": "item_group",
     "id": "microlab_storage_cvd_hydrogen",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "advanced_materials_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "warehouse_shelf", "lab_bench" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "c_hydrogen_gas", "prob": 25, "container-item": "metal_tank_little", "charges": [ 10, 20 ] },
@@ -507,6 +606,13 @@
   {
     "type": "item_group",
     "id": "microlab_storage_plutonium_special",
+    "//design": {
+      "roles": [ "equipment_stock", "fuel_stock" ],
+      "activities": [ "advanced_materials_research", "reactor_operation" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "lab_bench" ],
+      "reward_tier": "progression"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "minireactor", "prob": 50 },
@@ -518,6 +624,13 @@
   },
   {
     "id": "lab_glassware",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "chemical_research", "biological_research" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "subtype": "collection",
     "items": [

@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "art",
+    "//design": {
+      "roles": [ "exhibit", "merchandise" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "petrified_eye", "prob": 1 },
@@ -52,6 +59,13 @@
   {
     "type": "item_group",
     "id": "medieval",
+    "//design": {
+      "roles": [ "weapon_stock", "exhibit" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "katana", "prob": 2 },
@@ -153,6 +167,13 @@
   {
     "type": "item_group",
     "id": "antique",
+    "//design": {
+      "roles": [ "exhibit", "merchandise" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -217,6 +238,13 @@
   {
     "type": "item_group",
     "id": "antique_rare",
+    "//design": {
+      "roles": [ "exhibit", "valuables", "weapon_stock" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "spiral_stone", "prob": 2 },
@@ -233,6 +261,7 @@
   {
     "type": "item_group",
     "id": "antique_medieval_arms",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "cutlass", "prob": 2 },
@@ -292,6 +321,7 @@
   {
     "type": "item_group",
     "id": "antique_bank_vault",
+    "//design": { "roles": [ "exhibit", "weapon_stock" ], "activities": [ "exhibition" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "spiral_stone", "prob": 2 },
@@ -332,6 +362,13 @@
   },
   {
     "id": "pottery",
+    "//design": {
+      "roles": [ "exhibit", "merchandise" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [

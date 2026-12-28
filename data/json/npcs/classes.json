@@ -661,6 +661,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "surgery", "bionics_research" ],
+      "placement": "non_location"
+    },
     "id": "merchant_bionics_commercial",
     "subtype": "collection",
     "items": [
@@ -713,6 +718,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "surgery", "bionics_research" ],
+      "placement": "non_location"
+    },
     "id": "merchant_bionics_advanced",
     "subtype": "collection",
     "items": [
@@ -767,6 +777,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "equipment_stock" ],
+      "activities": [ "surgery", "bionics_research" ],
+      "placement": "non_location"
+    },
     "id": "merchant_bionics_experimental",
     "subtype": "collection",
     "items": [

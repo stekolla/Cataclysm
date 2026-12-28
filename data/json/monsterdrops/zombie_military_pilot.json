@@ -2,6 +2,7 @@
   {
     "id": "mon_zombie_military_pilot_death_drops",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [ "aviation" ], "placement": "non_location" },
     "subtype": "collection",
     "magazine": 100,
     "ammo": 60,

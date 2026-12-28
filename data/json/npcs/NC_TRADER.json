@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_TRADER_storage",
     "subtype": "distribution",
     "entries": [ { "item": "duffelbag", "prob": 80 }, { "item": "rucksack", "prob": 50 } ]

@@ -43,6 +43,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_BEGGAR_5_worn",
     "subtype": "collection",
     "items": [

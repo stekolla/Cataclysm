@@ -9,7 +9,8 @@
       { "group": "nested_glock17_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock17_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_19",
@@ -21,7 +22,8 @@
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_20",
@@ -33,7 +35,8 @@
       { "group": "nested_glock20_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock20_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_10mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_21",
@@ -45,7 +48,8 @@
       { "group": "nested_glock21_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock21_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_22",
@@ -57,7 +61,8 @@
       { "group": "nested_glock22_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock22_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_31",
@@ -69,7 +74,8 @@
       { "group": "nested_glock31_mag", "ammo-group": "on_hand_357sig", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock31_mag", "ammo-group": "on_hand_357sig", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_357sig", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ar_357sig",
@@ -81,7 +87,8 @@
       { "group": "nested_glock31_mag", "ammo-group": "on_hand_357sig", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock31_mag", "ammo-group": "on_hand_357sig", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_357sig", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_asr_10mm",
@@ -93,7 +100,8 @@
       { "group": "nested_glock20_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock20_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_10mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1911",
@@ -105,7 +113,8 @@
       { "group": "nested_m1911_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m1911_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1911_MEU",
@@ -117,7 +126,8 @@
       { "group": "nested_m1911_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m1911_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m9",
@@ -129,7 +139,8 @@
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_px4",
@@ -141,7 +152,8 @@
       { "item": "px4mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "px4mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_px4_40",
@@ -153,7 +165,8 @@
       { "item": "px4_40mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "px4_40mag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig_mosquito",
@@ -165,7 +178,8 @@
       { "item": "mosquitomag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_22" },
       { "item": "mosquitomag", "charges-min": 0, "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sw_22",
@@ -177,7 +191,8 @@
       { "item": "sw22mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_22" },
       { "item": "sw22mag", "charges-min": 0, "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_j22",
@@ -189,7 +204,8 @@
       { "item": "j22mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_22" },
       { "item": "j22mag", "charges-min": 0, "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_taurus_spectrum",
@@ -201,7 +217,8 @@
       { "item": "taurus_spectrum_mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "taurus_spectrum_mag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hipoint_3895",
@@ -213,7 +230,8 @@
       { "item": "hipoint_3895mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "hipoint_3895mag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_p226_357sig",
@@ -225,7 +243,8 @@
       { "item": "p226mag_12rd_357sig", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_357sig" },
       { "item": "p226mag_12rd_357sig", "charges-min": 0, "ammo-group": "on_hand_357sig", "prob": 50 },
       { "group": "on_hand_357sig", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_p320_357sig",
@@ -237,7 +256,8 @@
       { "item": "p320mag_13rd_357sig", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_357sig" },
       { "item": "p320mag_13rd_357sig", "charges-min": 0, "ammo-group": "on_hand_357sig", "prob": 50 },
       { "group": "on_hand_357sig", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_kp32",
@@ -249,7 +269,8 @@
       { "item": "kp32mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_32" },
       { "item": "kp32mag", "charges-min": 0, "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_kp3at",
@@ -261,7 +282,8 @@
       { "item": "kp3atmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "kp3atmag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rugerlcp",
@@ -273,7 +295,8 @@
       { "item": "rugerlcpmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "rugerlcpmag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_fn1910",
@@ -285,7 +308,8 @@
       { "item": "fn1910mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "fn1910mag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_kpf9",
@@ -297,7 +321,8 @@
       { "item": "kpf9mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "kpf9mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hi_power_9mm",
@@ -309,7 +334,8 @@
       { "group": "nested_hi_power_9mm_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hi_power_9mm_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hi_power_40",
@@ -321,7 +347,8 @@
       { "item": "bhp40mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "bhp40mag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_p38",
@@ -333,7 +360,8 @@
       { "item": "p38mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "p38mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_ppq_9mm",
@@ -345,7 +373,8 @@
       { "group": "nested_walther_ppq_9mm_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_walther_ppq_9mm_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_ppq_40",
@@ -357,7 +386,8 @@
       { "group": "nested_walther_ppq_40_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_walther_ppq_40_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_ppq_45",
@@ -369,7 +399,8 @@
       { "item": "ppq45mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_45" },
       { "item": "ppq45mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hptc9",
@@ -381,7 +412,8 @@
       { "group": "nested_hptc9_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hptc9_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hptcf380",
@@ -393,7 +425,8 @@
       { "group": "nested_hptcf380_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hptcf380_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hptjcp",
@@ -405,7 +438,8 @@
       { "item": "hptjcpmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "hptjcpmag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hptjhp",
@@ -417,7 +451,8 @@
       { "item": "hptjhpmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_45" },
       { "item": "hptjhpmag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_cz75",
@@ -429,7 +464,8 @@
       { "group": "nested_cz75_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_cz75_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_ccp",
@@ -441,7 +477,8 @@
       { "item": "ccpmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "ccpmag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_p22",
@@ -453,7 +490,8 @@
       { "item": "wp22mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_22" },
       { "item": "wp22mag", "charges-min": 0, "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_90two",
@@ -465,7 +503,8 @@
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_90two40",
@@ -477,7 +516,8 @@
       { "item": "90two40mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "90two40mag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_deagle_44",
@@ -489,7 +529,8 @@
       { "item": "deaglemag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_44" },
       { "item": "deaglemag", "charges-min": 0, "ammo-group": "on_hand_44", "prob": 50 },
       { "group": "on_hand_44", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig_40",
@@ -501,7 +542,8 @@
       { "item": "sig40mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "sig40mag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig_p230",
@@ -513,7 +555,8 @@
       { "item": "sigp230mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_32" },
       { "item": "sigp230mag", "charges-min": 0, "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_usp_45",
@@ -525,7 +568,8 @@
       { "item": "usp45mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 80 },
       { "item": "usp45mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_usp_9mm",
@@ -537,7 +581,8 @@
       { "item": "usp9mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "usp9mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_draco",
@@ -549,7 +594,8 @@
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_762", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m17",
@@ -561,7 +607,8 @@
       { "item": "p320mag_17rd_9x19mm", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "p320mag_17rd_9x19mm", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_glock_18c",
@@ -573,7 +620,8 @@
       { "group": "nested_glock17_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock17_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mk23",
@@ -585,7 +633,8 @@
       { "item": "usp45mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_45" },
       { "item": "usp45mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_walther_ppk",
@@ -597,7 +646,8 @@
       { "item": "ppkmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_32" },
       { "item": "ppkmag", "charges-min": 0, "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm103a_pistol",
@@ -609,7 +659,8 @@
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_mp5_semi_pistol",
@@ -621,7 +672,8 @@
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_calico",
@@ -633,7 +685,8 @@
       { "item": "calicomag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "calicomag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_tommygun",
@@ -645,7 +698,8 @@
       { "group": "nested_tommygun_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_tommygun_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sten",
@@ -657,7 +711,8 @@
       { "item": "stenmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "stenmag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_uzi",
@@ -669,7 +724,8 @@
       { "item": "uzimag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "uzimag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_mp5",
@@ -681,7 +737,8 @@
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_mp5sd",
@@ -693,7 +750,8 @@
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_ump45",
@@ -705,7 +763,8 @@
       { "item": "ump45mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_45" },
       { "item": "ump45mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_ump45_retool_40",
@@ -717,7 +776,8 @@
       { "item": "ump40mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_40" },
       { "item": "ump40mag", "charges-min": 0, "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_ump45_retool_9mm",
@@ -729,7 +789,8 @@
       { "item": "ump9mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "ump9mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mac_10",
@@ -741,7 +802,8 @@
       { "item": "mac10mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_45" },
       { "item": "mac10mag", "charges-min": 0, "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mac_11",
@@ -753,7 +815,8 @@
       { "item": "mac11mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_380" },
       { "item": "mac11mag", "charges-min": 0, "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_TDI",
@@ -765,7 +828,8 @@
       { "group": "nested_TDI_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_TDI_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_kriss_vector",
@@ -777,7 +841,8 @@
       { "group": "nested_kriss_vector_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 80 },
       { "group": "nested_kriss_vector_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_kriss_vector_9mm",
@@ -789,7 +854,8 @@
       { "group": "nested_kriss_vector_9mm_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_kriss_vector_9mm_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_american_180",
@@ -801,7 +867,8 @@
       { "item": "a180mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_22" },
       { "item": "a180mag", "charges-min": 0, "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_briefcase_smg",
@@ -813,7 +880,8 @@
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_tec9",
@@ -825,7 +893,8 @@
       { "item": "tec9mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_9mm" },
       { "item": "tec9mag", "charges-min": 0, "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm2000_smg",
@@ -837,7 +906,8 @@
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_mp5k",
@@ -849,7 +919,8 @@
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_mp5_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_browning_blr",
@@ -861,7 +932,8 @@
       { "item": "blrmag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_3006" },
       { "item": "blrmag", "charges-min": 0, "ammo-group": "on_hand_3006", "prob": 50 },
       { "group": "on_hand_3006", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ar_pistol",
@@ -873,7 +945,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_garand",
@@ -885,7 +958,8 @@
       { "item": "garandclip", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_3006" },
       { "item": "garandclip", "charges-min": 0, "ammo-group": "on_hand_3006", "prob": 50 },
       { "group": "on_hand_3006", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ar10",
@@ -897,7 +971,8 @@
       { "item": "ar10mag_20rd", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_308" },
       { "item": "ar10mag_20rd", "charges-min": 0, "ammo-group": "on_hand_308", "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ar15",
@@ -909,7 +984,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_cx4",
@@ -921,7 +997,8 @@
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m9_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mkg_guard",
@@ -933,7 +1010,8 @@
       { "group": "nested_glock21_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock21_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_45", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mkg_banshee",
@@ -945,7 +1023,8 @@
       { "group": "nested_glock22_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock22_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ksub2000",
@@ -957,7 +1036,8 @@
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1a",
@@ -969,7 +1049,8 @@
       { "group": "nested_m14_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m14_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ruger_1022",
@@ -981,7 +1062,8 @@
       { "group": "nested_ruger_1022_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ruger_1022_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_22", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ruger_mini",
@@ -993,7 +1075,8 @@
       { "group": "nested_ruger_mini_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ruger_mini_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_aksemi",
@@ -1005,7 +1088,8 @@
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_762", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_fn_fal",
@@ -1017,7 +1101,8 @@
       { "group": "nested_fn_fal_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_fn_fal_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_g3",
@@ -1029,7 +1114,8 @@
       { "group": "nested_hk_g3_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hk_g3_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk_g36",
@@ -1041,7 +1127,8 @@
       { "group": "nested_hk_g36_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hk_g36_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m14ebr",
@@ -1053,7 +1140,8 @@
       { "group": "nested_m14_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m14_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m4a1",
@@ -1065,7 +1153,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m4a1_grenadier",
@@ -1082,7 +1171,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m4a1_military",
@@ -1094,7 +1184,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1918",
@@ -1106,7 +1197,8 @@
       { "group": "nested_m1918_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m1918_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_3006", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1919browning",
@@ -1121,7 +1213,8 @@
           { "group": "on_hand_3006", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk417_13",
@@ -1133,7 +1226,8 @@
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hk417_13_grenadier",
@@ -1150,7 +1244,8 @@
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_iwi_tavor_x95_300blk",
@@ -1162,7 +1257,8 @@
       { "group": "nested_stanag_mag_300", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300BLK" },
       { "group": "nested_stanag_mag_300", "charges-min": 0, "ammo-group": "on_hand_300BLK", "prob": 50 },
       { "group": "on_hand_300BLK", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_h&k416a5",
@@ -1174,7 +1270,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_h&k416a5_grenadier",
@@ -1191,7 +1288,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_h&k416a5_military",
@@ -1208,7 +1306,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m27iar",
@@ -1220,7 +1319,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m27iar_fire_support",
@@ -1232,7 +1332,8 @@
       { "item": "stanag100", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_223" },
       { "item": "stanag100", "charges-min": 0, "prob": 50, "ammo-group": "on_hand_223" },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m27iar_grenadier",
@@ -1249,7 +1350,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m27iar_military",
@@ -1266,7 +1368,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_scar_l",
@@ -1278,7 +1381,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m107a1",
@@ -1290,7 +1394,8 @@
       { "item": "m107a1mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_50" },
       { "item": "m107a1mag", "charges-min": 0, "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_tac50",
@@ -1302,7 +1407,8 @@
       { "item": "tac50mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_50" },
       { "item": "tac50mag", "charges-min": 0, "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m2010",
@@ -1314,7 +1420,8 @@
       { "item": "m2010mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300" },
       { "item": "m2010mag", "charges-min": 0, "ammo-group": "on_hand_300", "prob": 50 },
       { "group": "on_hand_300", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m2010_military",
@@ -1326,7 +1433,8 @@
       { "item": "m2010mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300" },
       { "item": "m2010mag", "charges-min": 0, "ammo-group": "on_hand_300", "prob": 50 },
       { "group": "on_hand_300", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm11b_sniper_rifle",
@@ -1338,7 +1446,8 @@
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm103a_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm298",
@@ -1350,7 +1459,8 @@
       { "group": "nested_rm298_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm298_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm51_assault_rifle",
@@ -1362,7 +1472,8 @@
       { "group": "nested_rm51_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm51_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm614_lmg",
@@ -1374,7 +1485,8 @@
       { "group": "nested_rm298_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm298_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm88_battle_rifle",
@@ -1386,7 +1498,8 @@
       { "group": "nested_rm51_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm51_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_8x40", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig552",
@@ -1398,7 +1511,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_scar_h",
@@ -1410,7 +1524,8 @@
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m7",
@@ -1422,7 +1537,8 @@
       { "group": "nested_m7_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m7_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_277", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m7_grenadier",
@@ -1434,7 +1550,8 @@
       { "group": "nested_m7_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_m7_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_277", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_scar_h_grenadier",
@@ -1451,7 +1568,8 @@
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_scar_h_military",
@@ -1468,7 +1586,8 @@
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_scar_h_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m110a1",
@@ -1480,7 +1599,8 @@
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_hk417_13_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_308", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_acr_300blk",
@@ -1492,7 +1612,8 @@
       { "group": "nested_stanag_mag_300", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300BLK" },
       { "group": "nested_stanag_mag_300", "charges-min": 0, "ammo-group": "on_hand_300BLK", "prob": 50 },
       { "group": "on_hand_300BLK", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig_mcx",
@@ -1504,7 +1625,8 @@
       { "group": "nested_stanag_mag_300", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300BLK" },
       { "group": "nested_stanag_mag_300", "charges-min": 0, "ammo-group": "on_hand_300BLK", "prob": 50 },
       { "group": "on_hand_300BLK", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sig_mcx_swat",
@@ -1516,7 +1638,8 @@
       { "group": "nested_stanag_mag_300", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300BLK" },
       { "group": "nested_stanag_mag_300", "charges-min": 0, "ammo-group": "on_hand_300BLK", "prob": 50 },
       { "group": "on_hand_300BLK", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ak47",
@@ -1528,7 +1651,8 @@
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_762", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_SVD",
@@ -1540,7 +1664,8 @@
       { "item": "SVDmag", "ammo-group": "on_hand_762R", "charges-min": 0, "prob": 80 },
       { "item": "SVDmag", "ammo-group": "on_hand_762R", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_762R", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_famas",
@@ -1552,7 +1677,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_oa93",
@@ -1564,7 +1690,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_steyr_aug",
@@ -1576,7 +1703,8 @@
       { "group": "nested_steyr_aug_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_steyr_aug_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_arx160",
@@ -1588,7 +1716,8 @@
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_ak47_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_762", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm20",
@@ -1600,7 +1729,8 @@
       { "group": "nested_rm20_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_rm20_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_20x66mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_saiga_12",
@@ -1612,7 +1742,8 @@
       { "group": "nested_saiga_12_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_saiga_12_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_shot", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_bp_12",
@@ -1624,7 +1755,8 @@
       { "group": "nested_saiga_12_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_saiga_12_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_shot", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_saiga_410",
@@ -1636,7 +1768,8 @@
       { "group": "nested_saiga_410_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_saiga_410_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_410shot", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ruger_lcr_38",
@@ -1657,7 +1790,8 @@
           { "group": "on_hand_38", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sw_610",
@@ -1678,7 +1812,8 @@
           { "group": "on_hand_40sw_or_10mm", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sw_619",
@@ -1699,7 +1834,8 @@
           { "group": "on_hand_357_38mixed", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_python",
@@ -1720,7 +1856,8 @@
           { "group": "on_hand_357_38mixed", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_model_10_revolver",
@@ -1741,7 +1878,8 @@
           { "group": "on_hand_38", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_bond_410",
@@ -1751,7 +1889,8 @@
     "entries": [
       { "item": "bond_410", "ammo-group": "on_hand_410_or_45colt", "charges": [ 0, 2 ] },
       { "group": "on_hand_410_or_45colt", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_taurus_judge",
@@ -1761,7 +1900,8 @@
     "entries": [
       { "item": "taurus_judge", "ammo-group": "on_hand_410_or_45colt", "charges": [ 0, 6 ] },
       { "group": "on_hand_410_or_45colt", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ruger_lcr_22",
@@ -1782,7 +1922,8 @@
           { "group": "on_hand_22", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ruger_redhawk",
@@ -1803,7 +1944,8 @@
           { "group": "on_hand_44", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sw629",
@@ -1824,7 +1966,8 @@
           { "group": "on_hand_44", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_bfr",
@@ -1834,7 +1977,8 @@
     "entries": [
       { "item": "bfr", "ammo-group": "on_hand_4570", "charges": [ 0, 5 ] },
       { "group": "on_hand_4570", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_moss_brownie",
@@ -1844,7 +1988,8 @@
     "entries": [
       { "item": "moss_brownie", "ammo-group": "on_hand_22", "charges": [ 0, 6 ] },
       { "group": "on_hand_22", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_cop_38",
@@ -1854,7 +1999,8 @@
     "entries": [
       { "item": "cop_38", "ammo-group": "on_hand_357_38mixed", "charges": [ 0, 4 ] },
       { "group": "on_hand_357_38mixed", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_lemat_revolver",
@@ -1865,7 +2011,8 @@
       { "item": "lemat_revolver", "ammo-group": "on_hand_44paper", "charges": [ 0, 9 ] },
       { "group": "on_hand_44paper", "prob": 80, "charges": [ 5, 10 ], "count": [ 2, 3 ] },
       { "group": "on_hand_shotpaper", "charges": [ 5, 10 ], "count": [ 2, 3 ], "prob": 25 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_army",
@@ -1875,7 +2022,8 @@
     "entries": [
       { "item": "colt_army", "ammo-group": "on_hand_44paper", "charges": [ 0, 9 ] },
       { "group": "on_hand_44paper", "prob": 80, "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_navy",
@@ -1885,7 +2033,8 @@
     "entries": [
       { "item": "colt_navy", "ammo-group": "on_hand_36paper", "charges": [ 0, 6 ] },
       { "group": "on_hand_36paper", "prob": 80, "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_ring",
@@ -1895,7 +2044,8 @@
     "entries": [
       { "item": "colt_ring", "ammo-group": "on_hand_44paper", "charges": [ 0, 8 ] },
       { "group": "on_hand_44paper", "prob": 80, "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_ring_36",
@@ -1905,7 +2055,8 @@
     "entries": [
       { "item": "colt_ring_36", "ammo-group": "on_hand_36paper", "charges": [ 0, 8 ] },
       { "group": "on_hand_36paper", "prob": 80, "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_pistol_flintlock",
@@ -1915,7 +2066,8 @@
     "entries": [
       { "item": "pistol_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_saa",
@@ -1925,7 +2077,8 @@
     "entries": [
       { "item": "colt_saa", "ammo-group": "on_hand_45colt", "charges": [ 0, 6 ] },
       { "group": "on_hand_45colt", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_marlin_9a",
@@ -1946,7 +2099,8 @@
           { "group": "on_hand_22", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mosin44",
@@ -1967,7 +2121,8 @@
           { "group": "on_hand_762R", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mosin91_30",
@@ -1988,7 +2143,8 @@
           { "group": "on_hand_762R", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_remington_700",
@@ -1998,7 +2154,8 @@
     "entries": [
       { "item": "remington_700", "ammo-group": "on_hand_3006", "charges": [ 0, 4 ] },
       { "group": "on_hand_3006", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sks",
@@ -2019,7 +2176,8 @@
           { "group": "on_hand_762", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_win70",
@@ -2029,7 +2187,8 @@
     "entries": [
       { "item": "win70", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] },
       { "group": "on_hand_300", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_1895sbl",
@@ -2039,7 +2198,8 @@
     "entries": [
       { "item": "1895sbl", "ammo-group": "on_hand_4570", "charges": [ 0, 6 ] },
       { "group": "on_hand_4570", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_marlin_1894c",
@@ -2049,7 +2209,8 @@
     "entries": [
       { "item": "marlin_1894c", "ammo-group": "on_hand_357_38mixed", "charges": [ 0, 9 ] },
       { "group": "on_hand_357_38mixed", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_colt_lightning",
@@ -2059,7 +2220,8 @@
     "entries": [
       { "item": "colt_lightning", "ammo-group": "on_hand_45colt", "charges": [ 0, 14 ] },
       { "group": "on_hand_45colt", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_henry_big_boy",
@@ -2069,7 +2231,8 @@
     "entries": [
       { "item": "henry_big_boy", "ammo-group": "on_hand_44", "charges": [ 0, 10 ] },
       { "group": "on_hand_44", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_M24",
@@ -2079,7 +2242,8 @@
     "entries": [
       { "item": "M24", "ammo-group": "on_hand_308", "charges": [ 0, 5 ] },
       { "group": "on_hand_308", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1903",
@@ -2100,7 +2264,8 @@
           { "group": "on_hand_3006", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_combination_gun",
@@ -2112,7 +2277,8 @@
       { "item": "combination_gun", "ammo-group": "on_hand_3006", "charges": [ 0, 1 ] },
       { "group": "on_hand_3006" },
       { "group": "on_hand_shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mosin44_ebr",
@@ -2133,7 +2299,8 @@
           { "group": "on_hand_762R", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mosin91_30_ebr",
@@ -2154,7 +2321,8 @@
           { "group": "on_hand_762R", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_savage_111f",
@@ -2164,7 +2332,8 @@
     "entries": [
       { "item": "savage_111f", "ammo-group": "on_hand_308", "charges": [ 0, 3 ] },
       { "group": "on_hand_308", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_sharps",
@@ -2174,7 +2343,8 @@
     "entries": [
       { "item": "sharps", "ammo-group": "on_hand_4570", "charges": [ 0, 1 ] },
       { "group": "on_hand_4570", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_weatherby_5",
@@ -2184,7 +2354,8 @@
     "entries": [
       { "item": "weatherby_5", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] },
       { "group": "on_hand_300", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m134",
@@ -2199,7 +2370,8 @@
           { "group": "on_hand_308", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m240",
@@ -2214,7 +2386,8 @@
           { "group": "on_hand_308", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m240_military",
@@ -2229,7 +2402,8 @@
           { "group": "on_hand_308", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m249",
@@ -2244,7 +2418,8 @@
           { "group": "on_hand_223", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m249_military",
@@ -2259,7 +2434,8 @@
           { "group": "on_hand_223", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m60",
@@ -2274,7 +2450,8 @@
           { "group": "on_hand_308", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_PKM",
@@ -2289,7 +2466,8 @@
           { "group": "on_hand_762R", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m2browning",
@@ -2304,7 +2482,8 @@
           { "group": "on_hand_50", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m250",
@@ -2319,7 +2498,8 @@
           { "group": "on_hand_277", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_bfg50",
@@ -2329,7 +2509,8 @@
     "entries": [
       { "item": "bfg50", "ammo-group": "on_hand_50", "charges": [ 0, 1 ] },
       { "group": "on_hand_50", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_carbine_flintlock",
@@ -2339,7 +2520,8 @@
     "entries": [
       { "item": "carbine_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rifle_flintlock",
@@ -2349,7 +2531,8 @@
     "entries": [
       { "item": "rifle_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_longrifle_flintlock",
@@ -2359,7 +2542,8 @@
     "entries": [
       { "item": "longrifle_flintlock", "ammo-group": "on_hand_longrifle_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_longrifle_flintlock", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mossberg_500",
@@ -2369,7 +2553,8 @@
     "entries": [
       { "item": "mossberg_500", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_winchester_1887",
@@ -2379,7 +2564,8 @@
     "entries": [
       { "item": "winchester_1887", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_winchester_1897",
@@ -2389,7 +2575,8 @@
     "entries": [
       { "item": "winchester_1897", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_remington_870",
@@ -2399,7 +2586,8 @@
     "entries": [
       { "item": "remington_870", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mossberg_500_security",
@@ -2409,7 +2597,8 @@
     "entries": [
       { "item": "mossberg_500_security", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_remington_870_express",
@@ -2419,7 +2608,8 @@
     "entries": [
       { "item": "remington_870_express", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_browning_a5",
@@ -2429,7 +2619,8 @@
     "entries": [
       { "item": "browning_a5", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_remington_1100",
@@ -2439,7 +2630,8 @@
     "entries": [
       { "item": "remington_1100", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mossberg_930",
@@ -2449,7 +2641,8 @@
     "entries": [
       { "item": "mossberg_930", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_shotgun_410",
@@ -2459,7 +2652,8 @@
     "entries": [
       { "item": "shotgun_410", "ammo-group": "on_hand_410shot", "charges": [ 0, 1 ] },
       { "group": "on_hand_410shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_shotgun_d",
@@ -2469,7 +2663,8 @@
     "entries": [
       { "item": "shotgun_d", "ammo-group": "on_hand_shot", "charges": [ 0, 2 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_shotgun_s",
@@ -2479,7 +2674,8 @@
     "entries": [
       { "item": "shotgun_s", "ammo-group": "on_hand_shot", "charges": [ 0, 1 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_shotgun_paper",
@@ -2489,7 +2685,8 @@
     "entries": [
       { "item": "shotgun_paper", "ammo-group": "on_hand_shotpaper", "charges": [ 0, 1 ] },
       { "group": "on_hand_shotpaper", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ksg",
@@ -2499,7 +2696,8 @@
     "entries": [
       { "item": "ksg", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ksg-25",
@@ -2509,7 +2707,8 @@
     "entries": [
       { "item": "ksg-25", "ammo-group": "on_hand_shot", "charges": [ 0, 12 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_dp-12",
@@ -2519,7 +2718,8 @@
     "entries": [
       { "item": "dp-12", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_tavor_12",
@@ -2529,7 +2729,8 @@
     "entries": [
       { "item": "tavor_12", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m1014",
@@ -2539,7 +2740,8 @@
     "entries": [
       { "item": "m1014", "ammo-group": "on_hand_shot", "charges": [ 0, 8 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_SPAS_12",
@@ -2549,7 +2751,8 @@
     "entries": [
       { "item": "SPAS_12", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mossberg_590",
@@ -2559,7 +2762,8 @@
     "entries": [
       { "item": "mossberg_590", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_remington_870_breacher",
@@ -2569,7 +2773,8 @@
     "entries": [
       { "item": "remington_870_breacher", "ammo-group": "on_hand_shot", "charges": [ 0, 4 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_streetsweeper",
@@ -2579,7 +2784,8 @@
     "entries": [
       { "item": "streetsweeper", "ammo-group": "on_hand_shot", "charges": [ 0, 12 ] },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm228",
@@ -2591,7 +2797,8 @@
       { "item": "20x66_10_mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_20x66mm" },
       { "item": "20x66_10_mag", "charges-min": 0, "ammo-group": "on_hand_20x66mm", "prob": 50 },
       { "group": "on_hand_20x66mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_USAS_12",
@@ -2603,7 +2810,8 @@
       { "group": "nested_USAS_12_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_USAS_12_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_shot", "charges": [ 5, 10 ], "count": [ 2, 3 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_as50",
@@ -2615,7 +2823,8 @@
       { "item": "as50mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_50" },
       { "item": "as50mag", "charges-min": 0, "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_needlepistol",
@@ -2627,7 +2836,8 @@
       { "group": "nested_needlepistol_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_needlepistol_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_5x50mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm99_pistol",
@@ -2648,7 +2858,8 @@
           { "group": "on_hand_8x40", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_skorpion_61",
@@ -2660,7 +2871,8 @@
       { "item": "skorpion61mag", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_32" },
       { "item": "skorpion61mag", "charges-min": 0, "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_acr",
@@ -2672,7 +2884,8 @@
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_ar15_retool_300blk",
@@ -2684,7 +2897,8 @@
       { "group": "nested_stanag_mag_300", "charges-min": 0, "prob": 80, "ammo-group": "on_hand_300BLK" },
       { "group": "nested_stanag_mag_300", "charges-min": 0, "ammo-group": "on_hand_300BLK", "prob": 50 },
       { "group": "on_hand_300BLK", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_needlegun",
@@ -2696,7 +2910,8 @@
       { "group": "nested_needlegun_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_needlegun_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_5x50mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rm120c",
@@ -2706,7 +2921,8 @@
     "entries": [
       { "item": "rm120c", "ammo-group": "on_hand_20x66mm", "charges": [ 0, 5 ] },
       { "group": "on_hand_20x66mm", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_mgl",
@@ -2716,7 +2932,8 @@
     "entries": [
       { "item": "mgl", "ammo-group": "on_hand_40x46mm", "charges": [ 0, 6 ] },
       { "group": "on_hand_40x46mm", "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_carbon_pistol",
@@ -2728,7 +2945,8 @@
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_glock19_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_carbon_rifle",
@@ -2740,7 +2958,8 @@
       { "group": "nested_stanag_carbon_mag", "charges-min": 0, "prob": 80 },
       { "group": "nested_stanag_carbon_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_223", "prob": 25, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compgreatbow",
@@ -2772,7 +2991,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compositebow",
@@ -2804,7 +3024,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compositebow_short",
@@ -2836,7 +3057,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compbow",
@@ -2868,7 +3090,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compbow_high",
@@ -2900,7 +3123,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compbow_low",
@@ -2932,7 +3156,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_longbow",
@@ -2964,7 +3189,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_selfbow",
@@ -2996,7 +3222,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_shortbow",
@@ -3028,7 +3255,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_woodgreatbow",
@@ -3060,7 +3288,8 @@
           { "group": "on_hand_arrows", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_crossbow",
@@ -3092,7 +3321,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_rep_crossbow",
@@ -3124,7 +3354,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_hand_crossbow",
@@ -3156,7 +3387,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_huge_crossbow",
@@ -3188,7 +3420,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_crossbow_carbon",
@@ -3220,7 +3453,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compcrossbow",
@@ -3252,7 +3486,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compositecrossbow",
@@ -3284,7 +3519,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_compositecrossbow",
@@ -3316,7 +3552,8 @@
           { "group": "on_hand_bolts", "prob": 50, "charges": [ 10, 20 ], "count": [ 1, 2 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_wristrocket",
@@ -3340,7 +3577,8 @@
           { "group": "on_hand_pebbles", "prob": 50, "charges": [ 10, 20 ], "count": [ 2, 3 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_slingshot",
@@ -3364,7 +3602,8 @@
           { "group": "on_hand_pebbles", "prob": 50, "charges": [ 10, 20 ], "count": [ 2, 3 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_bullet_crossbow",
@@ -3388,7 +3627,8 @@
           { "group": "on_hand_pebbles", "prob": 50, "charges": [ 10, 20 ], "count": [ 2, 3 ] }
         ]
       }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "everyday_m6_asw",
@@ -3400,6 +3640,7 @@
       { "item": "m6_asw", "ammo-group": "on_hand_22", "charges": [ 0, 1 ] },
       { "group": "on_hand_22" },
       { "group": "on_hand_410shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   }
 ]

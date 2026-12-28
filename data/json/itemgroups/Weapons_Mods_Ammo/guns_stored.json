@@ -15,7 +15,8 @@
       { "group": "guns_rifle_common", "prob": 75 },
       { "group": "guns_rifle_rare", "prob": 5 },
       { "group": "guns_rifle_obscure", "prob": 1 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -27,7 +28,14 @@
       { "group": "guns_safe_pistols", "prob": 50 },
       { "group": "gunmod_common", "prob": 25 },
       { "group": "house_safe_misc", "prob": 100, "count": [ 2, 5 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_stock", "personal_effects", "fixture_contents" ],
+      "activities": [ "bedroom" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "useful"
+    }
   },
   {
     "type": "item_group",
@@ -38,7 +46,8 @@
       { "group": "guns_pistol_common", "prob": 50 },
       { "group": "guns_pistol_rare", "prob": 10 },
       { "group": "guns_pistol_obscure", "prob": 5 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "type": "item_group",
@@ -54,7 +63,14 @@
       { "item": "small_repairkit", "prob": 10 },
       { "item": "large_repairkit", "prob": 3 },
       { "group": "house_safe_misc", "prob": 100, "count": [ 1, 2 ] }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_stock", "fixture_contents" ],
+      "activities": [ "bedroom", "weapon_retail" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "restricted",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -69,7 +85,14 @@
       { "group": "gunmod_rare", "prob": 15 },
       { "item": "small_repairkit", "prob": 10 },
       { "item": "large_repairkit", "prob": 3 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "weapon_stock", "fixture_contents" ],
+      "activities": [ "hunting", "weapon_retail" ],
+      "storage_roles": [ "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "specialist"
+    }
   },
   {
     "type": "item_group",
@@ -83,6 +106,13 @@
       { "group": "archery_hunting", "prob": 50 },
       { "group": "archery_mods", "prob": 5 },
       { "group": "gunmod_common", "prob": 5 }
-    ]
+    ],
+    "//design": {
+      "roles": [ "tool_stock", "weapon_stock", "fixture_contents" ],
+      "activities": [ "camping" ],
+      "storage_roles": [ "locker", "secure_storage" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    }
   }
 ]

@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "preserved_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -32,6 +39,13 @@
   {
     "type": "item_group",
     "id": "dry_goods",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "//": "mostly used for household spawns.",
     "ammo": 75,
     "magazine": 100,
@@ -57,6 +71,13 @@
   },
   {
     "id": "pet_food",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "animal_husbandry", "pet_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -68,6 +89,7 @@
   {
     "type": "item_group",
     "id": "fridge_condiment_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "horseradish", "charges-min": 1, "prob": 10 },
@@ -80,6 +102,7 @@
   {
     "type": "item_group",
     "id": "ketchup_sealed_rng",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "ketchup", "prob": 6, "charges-min": 1 },
@@ -89,6 +112,7 @@
   {
     "type": "item_group",
     "id": "mustard_sealed_rng",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "mustard", "prob": 6, "charges-min": 1 },
@@ -98,6 +122,13 @@
   {
     "type": "item_group",
     "id": "condiments",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "counter" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -124,6 +155,13 @@
   },
   {
     "id": "pantry",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "groups": [ [ "cannedfood", 40 ], [ "pasta", 20 ], [ "kitchen_nonfood", 10 ] ]
@@ -131,6 +169,13 @@
   {
     "type": "item_group",
     "id": "foodintincan",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "offal_canned", "prob": 1 },
@@ -180,8 +225,10 @@
     "type": "item_group",
     "id": "cannedfood",
     "//design": {
-      "activities": [ "retail", "kitchen", "storage" ],
-      "storage_roles": [ "display", "work_surface", "stock_storage" ],
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
       "reward_tier": "common"
     },
     "subtype": "distribution",
@@ -286,6 +333,13 @@
   {
     "type": "item_group",
     "id": "big_canned_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "can_beans", "prob": 4, "charges": 12, "container-item": "can_food_big" },
@@ -299,6 +353,13 @@
   {
     "type": "item_group",
     "id": "pasta",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "spaghetti_raw", "prob": 40 },
@@ -323,6 +384,13 @@
   {
     "type": "item_group",
     "id": "produce",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_retail", "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "refrigerated_display", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "apple", "prob": 70 },
@@ -357,6 +425,13 @@
   {
     "type": "item_group",
     "id": "pantry_liquids",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "counter" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "subtype": "distribution",
@@ -375,6 +450,13 @@
   {
     "type": "item_group",
     "id": "fresh_produce",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_retail", "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "refrigerated_display", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "//": "Random spawns of market produce, with any uncontained items spawning a random quantity instead of their default count.",
@@ -425,6 +507,13 @@
   {
     "type": "item_group",
     "id": "softdrinks_canned",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "food_retail", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "refrigerated_display", "vending_machine" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "cola", "prob": 60 },
@@ -442,6 +531,13 @@
   {
     "type": "item_group",
     "id": "candy_chocolate",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_retail", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "chocolate", "prob": 70 },
@@ -459,6 +555,13 @@
   {
     "type": "item_group",
     "id": "salty_snacks",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_retail", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "chips", "prob": 65 },
@@ -479,6 +582,13 @@
   {
     "type": "item_group",
     "id": "snacks",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_retail", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "candy_chocolate", "prob": 620 },
@@ -502,6 +612,13 @@
   {
     "type": "item_group",
     "id": "snacks_fancy",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "refrigerated_display" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "water_mineral", "prob": 30 },
@@ -518,6 +635,13 @@
   {
     "type": "item_group",
     "id": "fridgesnacks",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator", "refrigerated_display" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "water_clean", "prob": 90 },
@@ -581,12 +705,14 @@
   {
     "type": "item_group",
     "id": "blinkie_van",
+    "//design": { "roles": [ "food_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "blinkie", "count": [ 15, 60 ], "prob": 100 } ]
   },
   {
     "type": "item_group",
     "id": "fridge_alcohol_random",
+    "//design": { "roles": [ "beverage_stock" ], "activities": [ "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "beer", "count": [ 1, 6 ], "prob": 35 },
@@ -603,6 +729,7 @@
   {
     "type": "item_group",
     "id": "fridge_dairy_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "//": "Includes dairy substitutes.",
     "subtype": "distribution",
     "entries": [
@@ -630,6 +757,7 @@
   {
     "type": "item_group",
     "id": "fridge_drinks_random",
+    "//design": { "roles": [ "beverage_stock" ], "activities": [ "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "apple_cider", "charges": [ 1, 2 ], "prob": 20 },
@@ -662,6 +790,7 @@
   {
     "type": "item_group",
     "id": "fridge_fruit_and_veg_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "group": "fresh_produce", "prob": 75 },
@@ -674,6 +803,7 @@
   {
     "type": "item_group",
     "id": "fridge_leftovers_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "//": "More controlled selection than fridgesnacks, may warrant merging the two itemgroups in the future.",
     "subtype": "distribution",
     "entries": [
@@ -707,6 +837,7 @@
   {
     "type": "item_group",
     "id": "fridge_meat_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "//": "Includes meat substitutes.",
     "subtype": "distribution",
     "entries": [
@@ -725,6 +856,7 @@
   {
     "type": "item_group",
     "id": "fridge_bread_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "biscuit", "prob": 15, "charges": [ 5, 10 ] },
@@ -742,6 +874,7 @@
   {
     "type": "item_group",
     "id": "fridge_breakfast_random",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "kitchen", "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "bacon", "prob": 25, "charges": [ 1, 2 ] },
@@ -762,6 +895,7 @@
   {
     "type": "item_group",
     "id": "dessert",
+    "//design": { "roles": [ "food_stock" ], "activities": [ "food_storage" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "milkshake", "prob": 15 },
@@ -781,6 +915,13 @@
   {
     "type": "item_group",
     "id": "MRE",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "camping", "emergency_sheltering" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "mre_chilibeans_box" },
@@ -812,6 +953,13 @@
   {
     "type": "item_group",
     "id": "alcohol",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "//": "all comestible alcohol -- packaged, mixed  and homemade",
     "subtype": "distribution",
     "entries": [
@@ -825,6 +973,13 @@
   {
     "type": "item_group",
     "id": "alcohol_bottled_canned",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "liquor_retail", "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "liquor_and_spirits", "prob": 108 },
@@ -836,6 +991,13 @@
   {
     "type": "item_group",
     "id": "beer",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "liquor_retail", "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "beer", "prob": 35 },
@@ -851,6 +1013,13 @@
   {
     "type": "item_group",
     "id": "wines_worthy",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "liquor_retail", "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "wine_riesling", "prob": 20 },
@@ -865,6 +1034,13 @@
   {
     "type": "item_group",
     "id": "liquor_and_spirits",
+    "//design": {
+      "roles": [ "beverage_stock", "merchandise" ],
+      "activities": [ "liquor_retail", "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "display_rack" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "whiskey", "prob": 16 },
@@ -884,6 +1060,7 @@
   {
     "type": "item_group",
     "id": "misc_alcohol",
+    "//design": { "roles": [ "beverage_stock" ], "activities": [ "brewing" ], "placement": "component" },
     "subtype": "distribution",
     "entries": [
       { "item": "bum_wine", "prob": 20 },
@@ -898,6 +1075,13 @@
   {
     "type": "item_group",
     "id": "mixed_alcoholic_drinks",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "service_counter" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "drink_rumcola", "prob": 12 },
@@ -916,6 +1100,13 @@
   },
   {
     "id": "barbecue",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "camping", "food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "work_surface" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "subtype": "distribution",
     "entries": [
@@ -965,6 +1156,13 @@
   {
     "type": "item_group",
     "id": "fast_food",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "service_counter", "refrigerated_display" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "candy_chocolate", "prob": 480 },
@@ -1028,6 +1226,13 @@
   {
     "type": "item_group",
     "id": "honey_market_stall",
+    "//design": {
+      "roles": [ "food_stock", "merchandise" ],
+      "activities": [ "food_retail", "beekeeping" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "service_counter" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [
       { "item": "honey_bottled", "charges": -1, "prob": 20 },

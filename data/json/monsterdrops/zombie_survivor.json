@@ -1,6 +1,11 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_zombie_survivor_death_drops",
     "magazine": 100,
@@ -104,6 +109,7 @@
   {
     "id": "survivor_bashing",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "items": [
       [ "bat_metal", 5 ],
       [ "bat_metal_bolted", 2 ],
@@ -120,6 +126,7 @@
   {
     "id": "survivor_cutting",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "items": [
       [ "ax", 5 ],
       [ "hatchet", 5 ],
@@ -134,11 +141,19 @@
   {
     "id": "survivor_knife",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "security", "hunting" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "items": [ [ "makeshift_knife", 80 ], [ "copper_knife", 20 ], [ "knife_steak", 20 ], [ "knife_rambo", 60 ] ]
   },
   {
     "id": "survivor_melee",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "items": [
       { "group": "survivor_bashing", "prob": 100 },
       { "group": "survivor_cutting", "prob": 100 },
@@ -148,6 +163,7 @@
   {
     "id": "survivor_grenades",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "items": [
       [ "gasbomb_makeshift", 30 ],
       [ "molotov", 100 ],
@@ -159,6 +175,7 @@
   {
     "id": "survivor_stabbing",
     "type": "item_group",
+    "//design": { "roles": [ "weapon_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "//": "Survivor piercing weapons other than knives",
     "items": [
       [ "spear_copper", 10 ],
@@ -172,6 +189,13 @@
   {
     "id": "survivor_weapons",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "security", "hunting" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "group": "survivor_knife", "prob": 10 },
       { "group": "survivor_melee", "prob": 40 },
@@ -180,6 +204,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "occupant_equipment", "weapon_stock", "protective_equipment" ],
+      "activities": [  ],
+      "placement": "non_location"
+    },
     "subtype": "collection",
     "id": "mon_zombie_survivor_elite_death_drops",
     "entries": [

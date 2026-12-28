@@ -1,6 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "food_stock" ],
+      "activities": [ "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "service_counter" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_1",
     "items": [
       [ "curry_meat", 20 ],
@@ -14,6 +21,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "tool_stock", "protective_equipment" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "useful"
+    },
     "id": "m_merch_2",
     "items": [
       [ "technician_pants_gray", 60 ],
@@ -29,6 +43,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "household_goods" ],
+      "activities": [ "housewares_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_3",
     "items": [
       [ "pot", 20 ],
@@ -44,11 +65,25 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "reading_material" ],
+      "activities": [ "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_4",
     "items": [ { "group": "newspaper", "prob": 80 }, [ "mag_news", 20 ], [ "hat_newsboy", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "food_stock" ],
+      "activities": [ "fast_food_service" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "service_counter" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_5",
     "items": [
       [ "chilidogs", 20 ],
@@ -61,6 +96,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "clothing_stock", "food_stock" ],
+      "activities": [ "clothing_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case" ]
+    },
     "id": "m_merch_6",
     "items": [
       [ "fur_cat_ears", 10 ],
@@ -73,6 +114,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "reading_material" ],
+      "activities": [ "book_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display_rack" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_7",
     "items": [
       [ "mag_news", 20 ],
@@ -88,11 +136,25 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "clutter" ],
+      "activities": [ "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "terrain_roles": [ "floor" ]
+    },
     "id": "m_litter",
     "items": [ [ "glass", 20 ], [ "ceramic_plate", 20 ], [ "wrapper", 30 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "vending_stock", "food_stock", "beverage_stock" ],
+      "activities": [ "food_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "vending_machine" ],
+      "reward_tier": "common"
+    },
     "id": "m_merch_vending",
     "items": [
       [ "water_clean", 100 ],

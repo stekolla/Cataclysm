@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "rare",
+    "//design": {
+      "roles": [ "equipment_stock", "weapon_stock" ],
+      "activities": [ "armory_storage", "artifact_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "progression"
+    },
     "//": "Items that should have very low frequencies and or few locations.",
     "magazine": 100,
     "subtype": "distribution",
@@ -88,7 +95,13 @@
   {
     "type": "item_group",
     "id": "nanofab_template_robotics",
-    "//design": { "activities": [ "repair" ], "storage_roles": [ "stock_storage", "work_surface" ], "reward_tier": "progression" },
+    "//design": {
+      "roles": [ "equipment_stock", "ammunition_stock" ],
+      "activities": [ "automated_production", "robotics_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "work_surface" ],
+      "reward_tier": "progression"
+    },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -107,6 +120,7 @@
   {
     "type": "item_group",
     "id": "nanofab_template_power",
+    "//design": { "roles": [ "fuel_stock", "equipment_stock" ], "activities": [ "additive_manufacturing" ], "placement": "internal" },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -128,6 +142,7 @@
   {
     "type": "item_group",
     "id": "nanofab_template_armor",
+    "//design": { "roles": [ "protective_equipment" ], "activities": [ "additive_manufacturing" ], "placement": "internal" },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -153,6 +168,7 @@
   {
     "type": "item_group",
     "id": "nanofab_template_combat",
+    "//design": { "roles": [ "weapon_stock", "ammunition_stock" ], "activities": [ "additive_manufacturing" ], "placement": "internal" },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -175,6 +191,11 @@
   {
     "type": "item_group",
     "id": "nanofab_template_science",
+    "//design": {
+      "roles": [ "equipment_stock", "component_stock" ],
+      "activities": [ "additive_manufacturing" ],
+      "placement": "internal"
+    },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -194,6 +215,7 @@
   {
     "type": "item_group",
     "id": "nanofab_template_bionics",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "additive_manufacturing" ], "placement": "internal" },
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "magazine": 100,
     "subtype": "distribution",
@@ -214,6 +236,7 @@
   {
     "type": "item_group",
     "id": "player_crafted",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" },
     "//": "items that should only be crafted by the player. Excluded from all other item groups. this is just an FYI list, it's not used to spawn items in game.",
     "subtype": "distribution",
     "entries": [
@@ -247,6 +270,13 @@
   {
     "type": "item_group",
     "id": "ammo",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "weapon_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "group": "ammo_pistol_common", "prob": 1000 },
@@ -257,6 +287,7 @@
   {
     "type": "item_group",
     "id": "launchers",
+    "//design": { "roles": [ "weapon_stock", "ammunition_stock" ], "activities": [ "armory_storage" ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "m79", "prob": 10 },
@@ -292,6 +323,13 @@
   {
     "type": "item_group",
     "id": "antique_guns",
+    "//design": {
+      "roles": [ "weapon_stock", "exhibit" ],
+      "activities": [ "antique_retail", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "pistol_flintlock", "prob": 30 },
@@ -309,6 +347,13 @@
   {
     "type": "item_group",
     "id": "antique_guns_with_ammo",
+    "//design": {
+      "roles": [ "weapon_stock", "exhibit" ],
+      "activities": [ "antique_retail", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "ammo": 100,
     "magazine": 100,
     "subtype": "distribution",
@@ -328,6 +373,13 @@
   {
     "type": "item_group",
     "id": "antique_ammo",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "antique_retail", "weapon_maintenance" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "flintlock_ammo", "prob": 60 },
@@ -343,6 +395,13 @@
   {
     "type": "item_group",
     "id": "archery",
+    "//design": {
+      "roles": [ "weapon_stock", "merchandise" ],
+      "activities": [ "hunting", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "crossbow", "prob": 70 },
@@ -361,6 +420,13 @@
   {
     "type": "item_group",
     "id": "archery_mods",
+    "//design": {
+      "roles": [ "weapon_accessory_stock", "merchandise" ],
+      "activities": [ "hunting", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "arrowrest", "prob": 50 },
@@ -377,6 +443,13 @@
   {
     "type": "item_group",
     "id": "archery_ammo",
+    "//design": {
+      "roles": [ "ammunition_stock", "merchandise" ],
+      "activities": [ "hunting", "sporting_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "arrow_wood", "prob": 100 },
@@ -396,6 +469,7 @@
   {
     "type": "item_group",
     "id": "makeshift_archery_ammo",
+    "//design": { "roles": [ "ammunition_stock" ], "activities": [ "hunting" ], "placement": "component" },
     "//": "archery ammo, that can be crafted, and can be find in random survivor camps",
     "subtype": "distribution",
     "entries": [

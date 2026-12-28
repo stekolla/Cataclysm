@@ -2,6 +2,13 @@
   {
     "type": "item_group",
     "id": "pre_irradiated_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_irradiation" ],
+      "placement": "restricted",
+      "storage_roles": [ "work_surface", "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "//": "Products valid for irradiation process.",
     "items": [
       [ "rose_hips", 50 ],
@@ -48,6 +55,13 @@
   {
     "type": "item_group",
     "id": "irradiated_food",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "food_irradiation" ],
+      "placement": "restricted",
+      "storage_roles": [ "work_surface", "crate", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "//": "Products of irradiation process.",
     "items": [
       [ "irradiated_rose_hips", 50 ],

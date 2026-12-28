@@ -12,7 +12,9 @@ from pathlib import Path
 
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
-from location_design import ASSETS as DESIGN_ASSETS, PLACEMENTS, TIERS, DesignIndex
+from location_design import (
+    ASSETS as DESIGN_ASSETS, PLACEMENTS, SELECTABLE_STOCK, STOCK_PLACEMENTS, TIERS, DesignIndex,
+)
 from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -604,16 +606,26 @@ def design_query(args, entries):
                 index.activity(args.activity)
             placement_filter = None
             if args.design_command == "assets":
-                if args.role:
-                    index.role(args.role)
+                for role in (args.role, args.storage_role, args.terrain_role):
+                    if role:
+                        index.role(role)
                 placement_filter = args.placement
-                if placement_filter and args.kind not in (None, "furniture"):
-                    raise ValueError("--placement can only be used to discover furniture.")
-                kind = args.kind or ("furniture" if placement_filter else None)
+                stock_filter = args.storage_role or args.terrain_role or (
+                    set(placement_filter or ()) - set(PLACEMENTS)
+                )
+                kind = args.kind or ("item_group" if stock_filter else "furniture" if placement_filter else None)
+                if stock_filter and kind != "item_group":
+                    raise ValueError("--storage-role, --terrain-role and stock-only placements require item groups.")
+                if placement_filter and (kind not in ("furniture", "item_group") or not set(placement_filter) <=
+                                         set(STOCK_PLACEMENTS if kind == "item_group" else PLACEMENTS)):
+                    raise ValueError(f"Invalid placement filter for {kind!r}.")
                 kinds = (kind,) if kind else DESIGN_ASSETS
             elif args.design_command == "stock":
+                placement_filter = args.placement
                 if args.furniture not in index.public["furniture"]:
                     raise ValueError(f"Unknown furniture {args.furniture!r}.")
+                if args.function:
+                    index.require("location_function", args.function)
                 kinds = ("item_group",)
             else:
                 index.difficulty(args.difficulty)
@@ -626,11 +638,19 @@ def design_query(args, entries):
                         continue
                     meta = index.metadata(kind, ident)
                     if args.design_command == "stock":
-                        verified = index.compatible(args.furniture, ident, [args.activity]) and (
-                            not args.tier or args.tier == meta.get("reward_tier")
+                        verified = index.stock_matches(
+                            ident, placements=placement_filter or ("normal",), tier=args.tier
+                        ) and index.compatible(
+                            args.furniture, ident, [args.activity], function=args.function,
+                            allow_restricted="restricted" in (placement_filter or ()),
                         )
                     elif args.design_command == "monsters":
                         verified = index.monster_matches(ident, args.context, args.difficulty)
+                    elif kind == "item_group":
+                        verified = index.stock_matches(
+                            ident, activity=args.activity, role=args.role, storage_role=args.storage_role,
+                            terrain_role=args.terrain_role, placements=placement_filter or ("normal",), tier=args.tier,
+                        )
                     else:
                         verified = index.suitable(kind, ident, activity=args.activity, role=args.role,
                                                   placements=placement_filter or ("normal",))
@@ -755,12 +775,17 @@ def parser():
             query.add_argument("--kind", choices=DESIGN_ASSETS)
             query.add_argument("--activity")
             query.add_argument("--role")
-            query.add_argument("--placement", action="append", choices=PLACEMENTS,
-                               help="furniture placement to include (repeatable; default: normal)")
+            query.add_argument("--storage-role", help="compatible furniture role for item groups")
+            query.add_argument("--terrain-role", help="compatible terrain role for item groups")
+            query.add_argument("--placement", action="append", choices=tuple(dict.fromkeys((*PLACEMENTS, *STOCK_PLACEMENTS))),
+                               help="furniture or item group placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "stock":
             query.add_argument("furniture")
             query.add_argument("--activity", required=True)
+            query.add_argument("--function", help="location function for stock with function restrictions")
+            query.add_argument("--placement", action="append", choices=SELECTABLE_STOCK,
+                               help="stock placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "monsters":
             query.add_argument("--context", required=True)

@@ -1,6 +1,13 @@
 [
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "salvage" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "dumpster" ],
+      "terrain_roles": [ "outdoor_ground", "debris" ]
+    },
     "id": "custom_trash",
     "subtype": "distribution",
     "entries": [

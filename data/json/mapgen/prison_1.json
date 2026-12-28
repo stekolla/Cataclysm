@@ -821,16 +821,36 @@
   {
     "id": "prison_canine_food",
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [ { "item": "dogfood", "prob": 100, "container-item": "can_medium" } ]
   },
   {
     "id": "prison_canine_bowl",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "fixture_contents" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "items": [ [ "bowl_plastic", 100 ] ]
   },
   {
     "id": "prison_canine_utility",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock", "protective_equipment" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "cabinet" ]
+    },
     "items": [
       [ "dog_whistle", 10 ],
       [ "pet_carrier", 30 ],

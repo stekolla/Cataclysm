@@ -2,20 +2,24 @@
   {
     "id": "raw_materials",
     "type": "item_group",
+    "//design": { "roles": [ "component_stock" ], "activities": [ "repair" ], "placement": "internal" },
     "items": [ { "group": "hardware_bulk", "prob": 100 } ]
   },
   {
     "id": "plumber_gear",
     "type": "item_group",
+    "//design": { "roles": [ "component_stock" ], "activities": [ "plumbing" ], "placement": "internal" },
     "items": [ { "group": "hardware_plumbing", "prob": 100 } ]
   },
   {
     "id": "elec_parts",
     "type": "item_group",
+    "//design": { "roles": [ "component_stock" ], "activities": [ "electronics_repair" ], "placement": "internal" },
     "items": [ { "group": "supplies_electronics", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "component_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "chickenbot",
     "items": [
       [ "robot_controls", 5 ],
@@ -38,6 +42,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "component_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "tankbot",
     "items": [
       [ "tazer", 3 ],
@@ -52,6 +57,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "component_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "tripod",
     "items": [
       { "item": "flamethrower", "prob": 1, "charges-min": 0, "charges-max": 3000 },
@@ -63,11 +69,13 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "recreation" ], "placement": "internal" },
     "id": "oa_pap_chess_pieces",
     "items": [ [ "rock", 60 ] ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock" ], "activities": [ "camping" ], "placement": "internal" },
     "id": "college_camping",
     "ammo": 50,
     "magazine": 100,
@@ -129,6 +137,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "college_sports",
     "items": [
       [ "bat", 80 ],
@@ -165,6 +180,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "equipment_stock" ], "activities": [ "sports" ], "placement": "internal" },
     "id": "college_lake",
     "items": [
       [ "bikini_top", 100 ],
@@ -203,6 +219,13 @@
   {
     "id": "SUS_silverware",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "drawer_storage" ],
+      "reward_tier": "common"
+    },
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a silverware drawer.",
     "subtype": "collection",
@@ -211,6 +234,13 @@
   {
     "id": "SUS_utensils",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "drawer_storage" ],
+      "reward_tier": "common"
+    },
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a utensils drawer.",
     "subtype": "collection",
@@ -218,6 +248,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "reference_material" ], "activities": [ "additive_manufacturing" ], "placement": "internal" },
     "id": "nanofab_recipes",
     "//": "Very rare high level loot. This list doesn't spawn anywhere directly, it is used to create the recipes inside nanofabricator templates. ",
     "//2": "rough organization: bots, power, armor, weapon mods, weapons, misc",

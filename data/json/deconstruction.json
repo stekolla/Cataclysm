@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [ "construction" ], "placement": "non_location" },
     "id": "wall_deconstruction_results",
     "subtype": "collection",
     "entries": [
@@ -12,6 +13,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [ "construction" ], "placement": "non_location" },
     "id": "concrete_deconstruction_results",
     "subtype": "collection",
     "entries": [
@@ -23,6 +25,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [ "construction" ], "placement": "non_location" },
     "id": "road_deconstruction_results",
     "subtype": "collection",
     "entries": [
@@ -33,6 +36,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "material_stock" ], "activities": [ "construction" ], "placement": "non_location" },
     "id": "metal_door_deconstruction_results",
     "subtype": "collection",
     "entries": [

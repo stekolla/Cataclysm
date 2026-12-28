@@ -483,7 +483,7 @@ location. Roofs without a navigable space need no stairs or routes.
       "z": 0,
       "base": "t_floor",
       "tiles": [[0, 0], [1, 0]],
-      "spaces": [{ "name": "shop", "rect": [0, 0, 48, 24], "approach": [21, 3], "activities": [ "retail" ] }]
+      "spaces": [{ "name": "shop", "rect": [0, 0, 48, 24], "approach": [21, 3], "activities": [ "retail", "food_retail" ] }]
     },
     {
       "z": -1,
@@ -666,12 +666,15 @@ adding the workbench to the workshop, use:
   `target: [left, top, right, bottom]` relative to the anchor. It rotates and repeats with
   the arrangement, and every selected cell must belong to the requested asset. Stock
   requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
-  The group must explicitly support an activity assigned to the space and share a storage
-  role with suitable furniture. Generic furniture can satisfy the furniture side. Mark the
-  intended reward using `primary_reward: true` on stock or an exact
-  item. The declared tier must match the difficulty's primary tier; incidental loot need
-  not match it. A group tier describes intended value, not every roll.
-  Native fixtures such as vending machines keep their own stocking operations.
+  The group must share a storage role with suitable furniture and, unless it is generic
+  incidental stock or fixture contents, support an assigned space activity. Normal stock
+  is eligible by default. Set `allow_restricted: true` on deliberately selected restricted
+  stock (including native vending fixtures); activity and location-function restrictions
+  still apply. Component, non-location, and internal groups are not independent stock.
+  Mark the intended reward using `primary_reward: true` on stock or an exact item. Its
+  activity and declared tier must match the space and difficulty. Untiered groups cannot
+  fill this requirement; other loot need not match the primary tier. Terrain compatibility
+  is discoverable but does not enable terrain stock operations.
 - **Exact items:** `at` is an absolute square, not an arrangement-relative offset. Use `[x, y, z]`
   off the ground floor. Use it for
   a deliberate object on suitable terrain or furniture. It does not claim that square for

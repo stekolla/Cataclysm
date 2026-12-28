@@ -23,6 +23,7 @@ class Stock(Model):
     each: StrictBool = True
     target: Rect | None = None
     primary_reward: StrictBool = False
+    allow_restricted: StrictBool = False
 
     @model_validator(mode="after")
     def validate_target(self):

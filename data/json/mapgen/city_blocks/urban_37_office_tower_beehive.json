@@ -34,6 +34,12 @@
   {
     "id": "hive_destructive",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "food_stock" ],
+      "activities": [ "creature_lair" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "items": [ [ "honeycomb", 10 ], { "group": "building_rubble", "prob": 20 } ]
   },
   {

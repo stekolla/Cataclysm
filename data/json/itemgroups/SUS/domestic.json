@@ -1,6 +1,13 @@
 [
   {
     "id": "SUS_kitchen_misc",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "Misc items to stash in random drawers.",
     "subtype": "distribution",
@@ -18,6 +25,13 @@
   },
   {
     "id": "SUS_knife_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "tool_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a drawer full of knives and related implements.",
@@ -40,6 +54,12 @@
   },
   {
     "id": "SUS_junk_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "clutter" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "cabinet" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a junk drawer.",
@@ -55,6 +75,13 @@
   },
   {
     "id": "SUS_dishes",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a cupboard full of dining dishes.",
@@ -75,6 +102,13 @@
   },
   {
     "id": "SUS_cookware",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a cupboard full of pots and pans.",
@@ -95,6 +129,13 @@
   },
   {
     "id": "SUS_kitchen_sink",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen", "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "washbasin" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for the cleaning materials under a kitchen sink.",
@@ -107,6 +148,13 @@
   },
   {
     "id": "SUS_pantry",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a regular stocked kitchen pantry.",
@@ -124,6 +172,13 @@
   },
   {
     "id": "SUS_appliances_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a cupboard where various appliances are stored.",
@@ -150,6 +205,13 @@
   },
   {
     "id": "SUS_coffee_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a cupboard where coffee and tea supplies are kept.",
@@ -185,6 +247,13 @@
   },
   {
     "id": "SUS_breakfast_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a cupboard where breakfast supplies are kept.",
@@ -234,6 +303,13 @@
   },
   {
     "id": "SUS_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a well-stocked refrigerator.",
@@ -253,6 +329,13 @@
   },
   {
     "id": "SUS_dishwasher",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "dishwasher" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a dishwasher that may have an assortment of dishes in it.",
@@ -264,6 +347,13 @@
   },
   {
     "id": "SUS_oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for an oven that might have some pots and pans in the warming drawer.",
@@ -286,6 +376,13 @@
   },
   {
     "id": "SUS_spice_collection",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for cupboard, drawer, or rack with spices.",
@@ -305,6 +402,12 @@
   },
   {
     "id": "SUS_bathroom_sink",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a bathroom sink.",
@@ -319,6 +422,13 @@
   },
   {
     "id": "SUS_bathroom_medicine",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "useful"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for the medicine cabinet.",
@@ -344,6 +454,12 @@
   },
   {
     "id": "SUS_hair_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bathroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "dresser" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a drawer for haircare tools.",
@@ -358,6 +474,12 @@
   },
   {
     "id": "SUS_toilet",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "toilet" ]
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for things you often find stored on or next to a toilet.",
@@ -366,6 +488,13 @@
   },
   {
     "id": "SUS_bathroom_cabinet",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
     "//2": "This group is for a bathroom cabinet under the sink.",
@@ -389,6 +518,12 @@
   },
   {
     "id": "SUS_desks_bedroom_unisex",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "table" ]
+    },
     "type": "item_group",
     "//": "clothing and wearable items for domestic desks, tables, etc.",
     "subtype": "collection",
@@ -408,6 +543,13 @@
   },
   {
     "id": "SUS_wardrobe_mens",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "clothing found in a man's wardrobe",
     "subtype": "collection",
@@ -424,6 +566,13 @@
   },
   {
     "id": "SUS_wardrobe_womens",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "clothing found in a woman's wardrobe",
     "subtype": "collection",
@@ -443,6 +592,13 @@
   },
   {
     "id": "SUS_dresser_mens",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "clothing found in a man's dresser",
     "subtype": "collection",
@@ -468,6 +624,13 @@
   },
   {
     "id": "SUS_dresser_womens",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
     "type": "item_group",
     "//": "clothing found in a woman's dresser",
     "subtype": "collection",

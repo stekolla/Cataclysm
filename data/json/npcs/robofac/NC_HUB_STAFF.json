@@ -83,6 +83,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_casual",
     "subtype": "collection",
     "entries": [
@@ -95,12 +96,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clothing_stock", "occupant_equipment" ], "activities": [  ], "placement": "component" },
     "id": "hub_staff_underwear",
     "subtype": "collection",
     "entries": [ { "item": "under_armor" }, { "item": "under_armor_shorts" }, { "item": "socks" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_office",
     "subtype": "collection",
     "entries": [
@@ -112,12 +115,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_lab",
     "subtype": "collection",
     "entries": [ { "group": "NC_ROBOFAC_SCIENTIST_worn" }, { "item": "glasses_safety" }, { "item": "gloves_rubber" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_workshop",
     "subtype": "collection",
     "entries": [
@@ -131,30 +136,35 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_clinic",
     "subtype": "collection",
     "entries": [ { "group": "hub_staff_office" }, { "item": "coat_lab" }, { "item": "gloves_medical", "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "hub_staff_kitchen",
     "subtype": "collection",
     "entries": [ { "group": "hub_staff_casual" }, { "item": "apron_leather" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "work_supplies", "occupant_equipment" ], "activities": [ "office" ], "placement": "non_location" },
     "id": "hub_staff_papers",
     "subtype": "collection",
     "entries": [ { "item": "pen" }, { "item": "paper", "count": [ 1, 3 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "tool_stock", "occupant_equipment" ], "activities": [ "repair" ], "placement": "non_location" },
     "id": "hub_staff_tools",
     "subtype": "collection",
     "entries": [ { "item": "screwdriver" }, { "item": "wrench" } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "consumable_stock", "occupant_equipment" ], "activities": [ "medical" ], "placement": "non_location" },
     "id": "hub_staff_medical_supplies",
     "subtype": "collection",
     "entries": [ { "item": "bandages", "charges": 1 } ]

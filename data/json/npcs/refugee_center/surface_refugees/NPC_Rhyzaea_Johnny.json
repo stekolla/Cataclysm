@@ -33,6 +33,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Rhyzaea_worn",
     "subtype": "collection",
     "entries": [
@@ -48,6 +49,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "REFUGEE_Rhyzaea_wield",
     "subtype": "collection",
     "entries": [ { "item": "stick" } ]

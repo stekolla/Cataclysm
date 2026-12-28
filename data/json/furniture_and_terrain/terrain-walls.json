@@ -2,6 +2,7 @@
   {
     "type": "item_group",
     "id": "wall_bash_results",
+    "//design": { "roles": [ "salvage" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "entries": [
       { "item": "rock", "count": [ 0, 2 ] },
@@ -17,6 +18,7 @@
   {
     "type": "item_group",
     "id": "rock_mining_extra",
+    "//design": { "roles": [ "material_stock" ], "activities": [ "mining" ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [
       { "item": "material_rocksalt", "prob": 50 },

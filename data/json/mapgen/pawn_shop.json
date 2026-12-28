@@ -529,6 +529,13 @@
   {
     "id": "my_precious",
     "type": "item_group",
+    "//design": {
+      "roles": [ "valuables", "merchandise" ],
+      "activities": [ "antique_retail", "jewelry_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       { "group": "supplies_metal_precious", "prob": 70 },
@@ -543,6 +550,13 @@
   {
     "id": "pawn_shop_electronics",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "merchandise" ],
+      "activities": [ "electronics_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "display_case" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "items": [
       { "group": "elecsto_entapl" },
@@ -554,6 +568,14 @@
   {
     "id": "armor_suit",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "antique_retail", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "mannequin", "display_case" ],
+      "terrain_roles": [ "floor" ],
+      "reward_tier": "specialist"
+    },
     "subtype": "collection",
     "items": [
       [ "helmet_plate", 100 ],
@@ -567,6 +589,12 @@
   {
     "id": "bondage",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "personal_effects" ],
+      "activities": [ "adult_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "table", "display_case" ]
+    },
     "subtype": "distribution",
     "items": [
       [ "leather_belt", 50 ],
@@ -604,12 +632,24 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "occupant_equipment" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "id": "Gimp",
     "subtype": "collection",
     "items": [ { "item": "bondage_mask_zipped" }, { "item": "bondage_suit" }, { "item": "corpse" } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains", "occupant_equipment" ],
+      "activities": [ "crime_scene" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor" ]
+    },
     "id": "Maynard",
     "subtype": "collection",
     "items": [

@@ -3,8 +3,10 @@
     "type": "item_group",
     "id": "farming_seeds",
     "//design": {
-      "activities": [ "cultivation", "storage", "retail" ],
-      "storage_roles": [ "stock_storage", "display" ],
+      "roles": [ "seed_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet", "utility_shelf" ],
       "reward_tier": "common"
     },
     "items": [
@@ -47,8 +49,10 @@
     "type": "item_group",
     "id": "farming_tools",
     "//design": {
-      "activities": [ "cultivation", "repair", "storage" ],
-      "storage_roles": [ "stock_storage", "work_surface" ],
+      "roles": [ "tool_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf", "workbench" ],
       "reward_tier": "useful"
     },
     "items": [
@@ -92,11 +96,25 @@
   {
     "type": "item_group",
     "id": "fertilizers",
+    "//design": {
+      "roles": [ "consumable_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "common"
+    },
     "items": [ [ "fertilizer_liquid", 90 ], [ "fertilizer_commercial", 60 ] ]
   },
   {
     "type": "item_group",
     "id": "hydro",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "cultivation" ],
+      "placement": "normal",
+      "storage_roles": [ "planting_bed", "work_surface" ],
+      "reward_tier": "common"
+    },
     "items": [
       [ "blueberries", 3 ],
       [ "strawberries", 2 ],

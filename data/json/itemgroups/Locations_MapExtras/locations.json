@@ -2,6 +2,13 @@
   {
     "id": "basement_op_guns",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "//": "Hardcoded gunsafe itemgroup for basement_junk in mapgen_functions.cpp .",
     "magazine": 100,
     "subtype": "distribution",
@@ -27,12 +34,25 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "fixture_contents" ],
+      "activities": [ "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "counter" ]
+    },
     "id": "smokelounge_items",
     "items": [ [ "cigar", 65 ], [ "ecig", 25 ], [ "cig", 35 ], [ "tobacco", 45 ], [ "rolling_paper", 15 ], [ "pipe_tobacco", 10 ] ]
   },
   {
     "id": "cop_armory",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage", "security" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ],
+      "reward_tier": "specialist"
+    },
     "magazine": 100,
     "subtype": "distribution",
     "entries": [
@@ -48,11 +68,23 @@
   {
     "id": "vfw_tools",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "clothing_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ]
+    },
     "items": [ [ "glock_19", 1 ], [ "boots_steel", 50 ], [ "boots_hiking", 10 ] ]
   },
   {
     "id": "vfw_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "reference_collection", "hunting" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ]
+    },
     "items": [
       [ "mag_traps", 20 ],
       [ "manual_traps", 12 ],
@@ -75,11 +107,24 @@
   {
     "id": "vfw_alcohol",
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "bar_service", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet" ]
+    },
     "items": [ [ "beer", 20 ], [ "vodka", 2 ] ]
   },
   {
     "id": "energy_weapon_armory",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock", "weapon_accessory_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "progression"
+    },
     "subtype": "distribution",
     "items": [
       { "group": "guns_energy", "prob": 20 },
@@ -91,6 +136,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "weapon_maintenance" ],
+      "placement": "normal",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "id": "homeguns",
     "ammo": 70,
     "magazine": 100,
@@ -99,6 +151,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "id": "mansion_guns",
     "magazine": 100,
     "ammo": 100,
@@ -119,6 +178,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "work_supplies" ],
+      "activities": [ "armory_storage", "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "crate" ],
+      "reward_tier": "specialist"
+    },
     "id": "lmoe_guns",
     "magazine": 100,
     "ammo": 100,
@@ -138,7 +204,12 @@
   {
     "type": "item_group",
     "id": "hospital_medical_items",
-    "//design": { "activities": [ "medical" ], "storage_roles": [ "work_surface", "stock_storage" ], "reward_tier": "useful" },
+    "//design": {
+      "roles": [ "work_supplies", "equipment_stock", "consumable_stock" ],
+      "activities": [ "surgery", "bionics_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet", "lab_bench" ]
+    },
     "items": [
       { "group": "surgery", "prob": 80 },
       { "group": "drugs_emergency", "prob": 40 },
@@ -150,11 +221,23 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "counter", "utility_shelf" ]
+    },
     "id": "hospital_incubator",
     "items": [ [ "blanket", 90 ], [ "child_book", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "reading_material", "clutter" ],
+      "activities": [ "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "table", "bookcase" ]
+    },
     "id": "waitingroom",
     "items": [
       { "group": "magazines", "prob": 2000 },
@@ -167,6 +250,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "biological_research", "medical", "bionics_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet", "secure_storage" ]
+    },
     "id": "hospital_lab",
     "items": [
       [ "blood", 20 ],
@@ -220,6 +309,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "patient_bed", "bed", "low_table" ]
+    },
     "id": "hospital_bed",
     "items": [
       [ "corpse", 10 ],
@@ -274,11 +369,23 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "sample_stock" ],
+      "activities": [ "biological_research", "sample_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "lab_bench", "sample_freezer" ]
+    },
     "id": "hospital_samples",
     "items": [ [ "blood", 20 ], [ "vacutainer", 10 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "mining", "cave_exploration" ],
+      "placement": "restricted",
+      "terrain_roles": [ "natural_feature" ]
+    },
     "id": "cave_minerals",
     "subtype": "distribution",
     "entries": [
@@ -290,6 +397,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "foraging" ],
+      "placement": "restricted",
+      "terrain_roles": [ "natural_feature" ]
+    },
     "id": "spring_minerals",
     "subtype": "distribution",
     "entries": [ { "item": "material_rocksalt", "prob": 75 }, { "item": "chunk_sulfur", "prob": 25 } ]
@@ -297,12 +410,26 @@
   {
     "id": "prison_textile",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "household_goods" ],
+      "activities": [ "bedroom", "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe", "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
     "subtype": "collection",
     "entries": [ { "item": "blanket", "prob": 25 }, { "item": "striped_shirt", "prob": 35 }, { "item": "striped_shirt", "prob": 35 } ]
   },
   {
     "id": "boxing_misc",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "aspirin", "prob": 50 },
@@ -320,6 +447,12 @@
   {
     "id": "corpse_male_mortuary",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container", "table" ]
+    },
     "//": "For mortuary",
     "subtype": "collection",
     "entries": [
@@ -333,6 +466,12 @@
   {
     "id": "corpse_female_mortuary",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container", "table" ]
+    },
     "//": "For mortuary",
     "subtype": "collection",
     "entries": [
@@ -346,6 +485,12 @@
   {
     "id": "corpse_viewing",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container", "table" ]
+    },
     "//": "For mortuary",
     "subtype": "collection",
     "entries": [
@@ -359,6 +504,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "office", "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ]
+    },
     "id": "oa_ig_rd_desks",
     "//": "for ws_regional_dump",
     "items": [
@@ -377,6 +528,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ]
+    },
     "id": "oa_ig_rd_lockers",
     "//": "for ws_regional_dump",
     "items": [
@@ -419,6 +576,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ],
+      "terrain_roles": [ "debris" ]
+    },
     "id": "oa_ig_rd_electronic_trash",
     "//": "for ws_regional_dump",
     "items": [
@@ -437,6 +601,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "material_stock" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ],
+      "terrain_roles": [ "debris" ]
+    },
     "id": "oa_ig_rd_metal_trash",
     "//": "for ws_regional_dump",
     "items": [
@@ -475,6 +646,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "work_supplies" ],
+      "activities": [ "metalworking", "machining" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate", "workbench" ],
+      "reward_tier": "useful"
+    },
     "id": "steel_mill_mill",
     "//": "for the steel mill in the well, steel mill",
     "items": [
@@ -491,6 +669,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "work_supplies" ],
+      "activities": [ "metalworking", "material_processing" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate", "workbench" ],
+      "reward_tier": "useful"
+    },
     "id": "steel_mill_foundry",
     "//": "for the foundry in the steel mill",
     "items": [
@@ -509,6 +694,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "protective_equipment", "equipment_stock" ],
+      "activities": [ "metalworking", "material_processing" ],
+      "placement": "restricted",
+      "storage_roles": [ "warehouse_shelf", "crate", "locker" ]
+    },
     "id": "steel_mill_storage",
     "subtype": "collection",
     "//": "storage locked behind industrial card reader.  Ensures you always get some superalloy, plus high chance of also getting hard hard steel.",
@@ -529,6 +720,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ],
+      "terrain_roles": [ "debris" ]
+    },
     "id": "oa_ig_rd_glass_trash",
     "//": "for ws_regional_dump",
     "items": [
@@ -540,6 +738,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "terrain_roles": [ "debris", "outdoor_ground" ]
+    },
     "id": "oa_ig_ash_pile",
     "//": "for ws_regional_dump",
     "items": [ [ "ash", 100 ] ]
@@ -547,6 +751,13 @@
   {
     "id": "library_elec",
     "type": "item_group",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "electronics_repair" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "electronics_workstation", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "items": [
       { "item": "superglue", "prob": 30, "charges": [ 5, 10 ] },
       [ "processor", 15 ],
@@ -568,6 +779,13 @@
   {
     "id": "fishing_items",
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "tool_stock", "protective_equipment" ],
+      "activities": [ "fishing" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "locker", "crate" ],
+      "reward_tier": "useful"
+    },
     "//": "For fishing themed locations",
     "items": [
       [ "flotation_vest", 50 ],
@@ -602,6 +820,7 @@
   {
     "id": "fishing_items_trash",
     "type": "item_group",
+    "//design": { "roles": [ "salvage", "waste" ], "activities": [ "fishing" ], "placement": "component" },
     "//": "For underwater locations, the idea is these items have sunk to the bottom.",
     "items": [
       [ "plastic_shopping_bag", 30 ],
@@ -645,6 +864,13 @@
   {
     "id": "fishing_boat_fridge",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "fishing", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "water_clean", "prob": 50, "count": [ 1, 3 ] },
@@ -658,6 +884,12 @@
   {
     "id": "recycle_paper",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       { "group": "schematics", "prob": 2 },
       { "group": "magazines", "prob": 300 },
@@ -698,6 +930,12 @@
   {
     "id": "recycle_electronic",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "component_stock" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       { "group": "digital_storage_media", "prob": 115 },
       { "item": "two_way_radio", "prob": 30, "charges-min": 0, "charges-max": 15 },
@@ -738,6 +976,12 @@
   {
     "id": "recycle_plastic",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       [ "barrette", 30 ],
       { "item": "vibrator", "prob": 20, "charges-min": 0, "charges-max": 25 },
@@ -775,6 +1019,12 @@
   {
     "id": "recycle_glass",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       [ "glass_sheet", 10 ],
       [ "glasses_reading", 20 ],
@@ -800,6 +1050,12 @@
   {
     "id": "recycle_aluminum",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       [ "teleumbrella", 15 ],
       [ "cane", 30 ],
@@ -826,6 +1082,12 @@
   {
     "id": "recycle_copper",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       [ "cu_pipe", 45 ],
       { "item": "cable", "prob": 50, "charges-min": 1, "charges-max": 20 },
@@ -846,6 +1108,12 @@
   {
     "id": "recycle_iron",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       { "item": "bolt_metal", "prob": 15, "charges-min": 1, "charges-max": 3 },
       { "item": "oil_lamp", "prob": 20, "charges-min": 0, "charges-max": 3 },
@@ -868,6 +1136,12 @@
   {
     "id": "recycle_battery",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "component_stock" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       { "group": "ammo_any_batteries", "prob": 200 },
       [ "storage_battery", 25 ],
@@ -880,6 +1154,12 @@
   {
     "id": "recycle_steel",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage" ],
+      "activities": [ "recycling" ],
+      "placement": "normal",
+      "storage_roles": [ "recycling_bin", "crate" ]
+    },
     "items": [
       [ "can_food", 65 ],
       [ "can_food_unsealed", 65 ],
@@ -927,6 +1207,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "salvage" ],
+      "activities": [ "transit" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "id": "subway",
     "items": [
       [ "wrapper", 50 ],
@@ -987,6 +1273,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "salvage" ],
+      "activities": [ "fluid_processing" ],
+      "placement": "restricted",
+      "terrain_roles": [ "floor", "debris" ]
+    },
     "id": "sewer",
     "items": [
       [ "mutagen", 5 ],
@@ -1013,6 +1305,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "tool_stock" ],
+      "activities": [ "cave_exploration" ],
+      "placement": "restricted",
+      "terrain_roles": [ "natural_feature", "outdoor_ground" ]
+    },
     "id": "cavern",
     "subtype": "distribution",
     "entries": [
@@ -1031,17 +1329,30 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "equipment_stock", "clothing_stock" ], "activities": [ "sports" ], "placement": "non_location" },
     "id": "golf_cart",
     "items": [ [ "hat_golf", 50 ], [ "gloves_golf", 40 ], [ "golf_bag", 25 ], [ "towel", 40 ], [ "golf_club", 75 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "equipment_stock" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "id": "golf_green",
     "items": [ [ "golf_club", 3 ] ]
   },
   {
     "id": "museum_primitive",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "tool_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display" ]
+    },
     "items": [
       [ "awl_bone", 50 ],
       [ "primitive_knife", 50 ],
@@ -1070,6 +1381,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "protective_equipment" ],
+      "activities": [ "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display" ]
+    },
     "id": "museum_armor_pet",
     "items": [
       [ "chainmail_armor_medium_quadruped", 30 ],
@@ -1084,6 +1401,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "id": "museum_melee",
     "items": [
       [ "katana", 2 ],
@@ -1161,6 +1485,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "weapon_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case", "secure_storage" ],
+      "reward_tier": "specialist"
+    },
     "id": "museum_guns",
     "items": [
       { "group": "guns_surplus", "prob": 100 },
@@ -1190,6 +1521,12 @@
   {
     "id": "museum_misc",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "valuables" ],
+      "activities": [ "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case", "display" ]
+    },
     "items": [
       [ "small_relic", 80 ],
       [ "holy_symbol", 80 ],
@@ -1210,6 +1547,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "security" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "desk", "cabinet" ],
+      "reward_tier": "useful"
+    },
     "id": "museum_security",
     "items": [
       [ "television", 90 ],
@@ -1222,6 +1566,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "consumable_stock" ],
+      "activities": [ "crime_scene", "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet", "secure_storage" ]
+    },
     "id": "methlab",
     "items": [
       [ "bandages", 50 ],
@@ -1256,6 +1606,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock", "protective_equipment" ],
+      "activities": [ "water_treatment" ],
+      "placement": "restricted",
+      "storage_roles": [ "utility_shelf", "locker", "work_surface" ]
+    },
     "id": "sewage_plant",
     "items": [
       [ "1st_aid", 28 ],
@@ -1306,6 +1662,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "material_stock" ],
+      "activities": [ "mining" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ]
+    },
     "id": "mine_storage",
     "items": [
       [ "shovel", 10 ],
@@ -1324,6 +1686,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock" ],
+      "activities": [ "mining", "material_processing" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "crate", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "mine_materials",
     "subtype": "distribution",
     "entries": [
@@ -1343,6 +1712,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment", "tool_stock" ],
+      "activities": [ "mining" ],
+      "placement": "restricted",
+      "storage_roles": [ "utility_shelf", "locker", "crate" ],
+      "reward_tier": "useful"
+    },
     "id": "mine_equipment",
     "ammo": 80,
     "magazine": 100,
@@ -1404,6 +1780,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "clutter", "waste" ], "activities": [  ], "placement": "normal", "terrain_roles": [ "outdoor_ground" ] },
     "id": "field",
     "items": [
       [ "rock", 40 ],
@@ -1415,6 +1792,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "material_stock" ],
+      "activities": [ "foraging" ],
+      "placement": "normal",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "id": "forest",
     "items": [
       [ "rock", 40 ],
@@ -1437,16 +1820,35 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "clutter", "material_stock" ],
+      "activities": [ "foraging" ],
+      "placement": "normal",
+      "terrain_roles": [ "outdoor_ground" ]
+    },
     "id": "forest_trail",
     "items": [ { "group": "forest", "prob": 100 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "equipment_stock" ],
+      "activities": [ "beekeeping", "creature_lair" ],
+      "placement": "restricted",
+      "storage_roles": [ "beehive" ],
+      "terrain_roles": [ "nest" ]
+    },
     "id": "hive_center",
     "items": [ [ "honeycomb", 8 ], [ "royal_jelly", 8 ], [ "beehive_empty", 2 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "clutter" ],
+      "activities": [ "transit" ],
+      "placement": "restricted",
+      "terrain_roles": [ "outdoor_ground", "debris" ]
+    },
     "id": "road",
     "items": [
       { "group": "ammo_casings", "prob": 20 },
@@ -1506,6 +1908,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock", "ammunition_stock" ],
+      "activities": [ "security", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "locker" ],
+      "reward_tier": "useful"
+    },
     "id": "prison_weapons",
     "items": [
       [ "tonfa", 50 ],
@@ -1529,6 +1938,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "security", "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "secure_storage" ],
+      "reward_tier": "useful"
+    },
     "id": "prison_armor",
     "items": [
       [ "helmet_riot", 25 ],
@@ -1543,6 +1959,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "weapon_accessory_stock" ],
+      "activities": [ "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ]
+    },
     "id": "cop_evidence",
     "subtype": "distribution",
     "entries": [
@@ -1608,6 +2030,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "weapon_accessory_stock" ],
+      "activities": [ "evidence_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage", "cabinet" ]
+    },
     "id": "contraband",
     "//": "concealable items only plz",
     "subtype": "distribution",
@@ -1680,6 +2108,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock", "consumable_stock" ],
+      "activities": [ "emergency_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "locker", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "id": "ambulance_equipment",
     "subtype": "distribution",
     "entries": [
@@ -1690,6 +2125,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "reading_material", "personal_effects" ],
+      "activities": [ "worship" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "bookcase", "cabinet" ]
+    },
     "id": "church",
     "subtype": "distribution",
     "entries": [
@@ -1732,6 +2173,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "protective_equipment" ],
+      "activities": [ "water_treatment", "waste_collection" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "toxic_dump_equipment",
     "items": [
       [ "1st_aid", 28 ],
@@ -1782,6 +2230,13 @@
   {
     "id": "toxic_waste",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste", "sample_stock" ],
+      "activities": [ "waste_collection", "chemical_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "liquid_storage" ],
+      "terrain_roles": [ "environmental_hazard" ]
+    },
     "items": [
       { "item": "water_sewage", "container-item": "55gal_drum", "charges": [ 1, 200 ], "prob": 50 },
       { "item": "nuclear_waste", "container-item": "hazardous_waste_drum", "charges": [ 1, 200 ], "prob": 20 },
@@ -1794,6 +2249,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "clothing_stock" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "restricted",
+      "storage_roles": [ "dresser", "locker", "wardrobe" ]
+    },
     "id": "lab_dorm",
     "ammo": 50,
     "magazine": 100,
@@ -1945,6 +2406,12 @@
   {
     "id": "school",
     "type": "item_group",
+    "//design": {
+      "roles": [ "personal_effects", "reference_material", "work_supplies" ],
+      "activities": [ "teaching" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "locker", "cabinet" ]
+    },
     "items": [
       { "group": "candy_chocolate", "prob": 292 },
       [ "glasses_reading", 90 ],
@@ -2016,6 +2483,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "tool_stock" ],
+      "activities": [ "teaching", "chemical_research" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "cabinet" ]
+    },
     "id": "chem_school",
     "ammo": 50,
     "magazine": 100,
@@ -2086,7 +2559,13 @@
   {
     "type": "item_group",
     "id": "office",
-    "//design": { "activities": [ "office" ], "storage_roles": [ "desk" ], "reward_tier": "common" },
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
     "ammo": 75,
     "magazine": 100,
     "items": [
@@ -2147,6 +2626,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "personal_storage" ]
+    },
     "id": "cubical_office",
     "subtype": "distribution",
     "entries": [
@@ -2216,6 +2701,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock", "clutter" ],
+      "activities": [ "office", "lounging" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "counter" ]
+    },
     "id": "office_breakroom",
     "items": [
       { "group": "softdrinks_canned", "prob": 900 },
@@ -2245,11 +2736,22 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "valuables", "currency", "equipment_stock" ],
+      "activities": [ "secure_asset_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ]
+    },
     "id": "vault",
     "items": [ { "group": "vault_good", "prob": 500 }, { "group": "vault_bad", "prob": 500 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "weapon_stock", "valuables" ],
+      "activities": [ "secure_asset_storage" ],
+      "placement": "component"
+    },
     "id": "vault_good",
     "//": "Useful or good stuff for bank vaults.",
     "items": [
@@ -2267,6 +2769,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "valuables", "currency", "records" ], "activities": [ "secure_asset_storage" ], "placement": "component" },
     "id": "vault_bad",
     "//": "Mostly worthless stuff for bank vaults.",
     "items": [
@@ -2313,6 +2816,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "food_stock", "protective_equipment" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "utility_shelf", "locker", "crate" ]
+    },
     "id": "shelter",
     "items": [
       [ "daypack", 10 ],
@@ -2484,12 +2993,25 @@
   {
     "id": "mil_base_ash",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "terrain_roles": [ "outdoor_ground", "debris" ]
+    },
     "//": "Remains of bodies burned in the corpse pits.",
     "items": [ [ "ash", 35 ] ]
   },
   {
     "id": "mil_base_bodybag",
     "type": "item_group",
+    "//design": {
+      "roles": [ "remains" ],
+      "activities": [ "burial" ],
+      "placement": "restricted",
+      "storage_roles": [ "burial_container" ],
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "//": "A corpse of a civilian or a soldier that died on the base, put in a bodybag.",
     "subtype": "collection",
     "entries": [
@@ -2500,6 +3022,7 @@
   {
     "id": "mil_base_corpse_soldier",
     "type": "item_group",
+    "//design": { "roles": [ "remains", "occupant_equipment" ], "activities": [ "burial" ], "placement": "component" },
     "//": "Soldier corpse with clothes, without gear.",
     "subtype": "collection",
     "entries": [ { "group": "mil_base_clothes_corpse_soldier", "damage": [ 1, 4 ] }, { "item": "corpse_generic_human" } ]
@@ -2507,6 +3030,7 @@
   {
     "id": "mil_base_clothes_corpse_soldier",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [ "security" ], "placement": "component" },
     "//": "Soldier clothes, without gear.",
     "subtype": "collection",
     "items": [
@@ -2534,6 +3058,12 @@
   {
     "id": "mil_base_casing_hmg",
     "type": "item_group",
+    "//design": {
+      "roles": [ "salvage", "waste" ],
+      "activities": [ "security" ],
+      "placement": "normal",
+      "terrain_roles": [ "floor", "outdoor_ground" ]
+    },
     "//": "HMG casing and linkage fired in a machine gun nest.",
     "subtype": "collection",
     "entries": [ { "item": "ammolink50" }, { "item": "50_casing" } ]
@@ -2541,6 +3071,14 @@
   {
     "id": "mil_base_hmg",
     "type": "item_group",
+    "//design": {
+      "roles": [ "weapon_stock" ],
+      "activities": [ "armory_storage" ],
+      "placement": "restricted",
+      "storage_roles": [ "secure_storage" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "specialist"
+    },
     "//": "M2 browning in a machine gun nest.",
     "subtype": "distribution",
     "entries": [ { "item": "m2browning", "charges-min": 0, "charges-max": 100 } ]
@@ -2548,24 +3086,49 @@
   {
     "id": "mil_base_bed_hospital",
     "type": "item_group",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "patient_bed", "bed", "bunk" ]
+    },
     "subtype": "distribution",
     "entries": [ { "item": "blanket", "prob": 50 }, { "item": "rag_bloody", "prob": 100 } ]
   },
   {
     "id": "mil_base_table_hospital",
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "waste" ],
+      "activities": [ "patient_care", "emergency_care" ],
+      "placement": "normal",
+      "storage_roles": [ "table", "work_surface" ]
+    },
     "subtype": "distribution",
     "entries": [ { "item": "bandages", "prob": 25 }, { "item": "rag_bloody", "prob": 100 } ]
   },
   {
     "id": "mil_base_books",
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material", "reading_material" ],
+      "activities": [ "reference_collection", "security" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "utility_shelf" ]
+    },
     "subtype": "distribution",
     "entries": [ { "group": "book_military", "prob": 50 }, { "group": "novels", "prob": 150 } ]
   },
   {
     "id": "mil_base_coats",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "coat_storage", "locker", "wardrobe" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "items": [
       { "distribution": [ { "item": "trenchcoat", "prob": 80 }, { "item": "trenchcoat_leather", "prob": 60 } ], "prob": 40 },
@@ -2582,6 +3145,13 @@
   {
     "id": "mil_base_iv",
     "type": "item_group",
+    "//design": {
+      "roles": [ "consumable_stock", "work_supplies" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "infusion_support", "cabinet", "work_surface" ],
+      "reward_tier": "useful"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "blood", "prob": 100 },
@@ -2592,12 +3162,19 @@
   {
     "id": "mil_base_mess_hall",
     "type": "item_group",
+    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" },
     "subtype": "collection",
     "entries": [  ]
   },
   {
     "id": "mil_base_tent_civilian",
     "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "personal_effects" ],
+      "activities": [ "camping", "emergency_sheltering" ],
+      "placement": "normal",
+      "storage_roles": [ "bed", "bunk", "crate" ]
+    },
     "//": "Personal items left behind by civilians in their tents.",
     "subtype": "distribution",
     "entries": [
@@ -2609,6 +3186,13 @@
   {
     "id": "mil_base_tent_medical_thrash",
     "type": "item_group",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection", "medical" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin" ],
+      "terrain_roles": [ "floor" ]
+    },
     "//": "Pile of thrash next to the medical tents.",
     "subtype": "distribution",
     "entries": [
@@ -2628,6 +3212,7 @@
   {
     "id": "grave",
     "type": "item_group",
+    "//design": { "roles": [ "remains", "personal_effects" ], "activities": [ "burial" ], "placement": "non_location" },
     "items": [
       [ "bone_human", 70 ],
       [ "holy_symbol", 50 ],
@@ -2655,6 +3240,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "beverage_stock" ],
+      "activities": [ "distilling" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "moonshine_brew",
     "items": [
       [ "moonshine", 60 ],
@@ -2670,6 +3262,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "fuel_stock" ],
+      "activities": [ "chemical_research", "welding" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "warehouse_shelf", "workbench" ],
+      "reward_tier": "specialist"
+    },
     "id": "acetylene_production",
     "//": "tools and materials used in the production of oxy-acetylene fuel.",
     "items": [
@@ -2687,6 +3286,13 @@
   {
     "id": "fort_giftshop",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "household_goods", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "service_counter" ],
+      "reward_tier": "common"
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "tshirt", "prob": 40 },
@@ -2700,6 +3306,12 @@
   {
     "id": "fort_giftshop_rare",
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "valuables" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_case" ]
+    },
     "subtype": "distribution",
     "entries": [
       { "item": "pocketwatch", "prob": 20 },
@@ -2714,6 +3326,12 @@
   {
     "id": "fort_display_case",
     "type": "item_group",
+    "//design": {
+      "roles": [ "exhibit", "clothing_stock" ],
+      "activities": [ "exhibition" ],
+      "placement": "normal",
+      "storage_roles": [ "display_case" ]
+    },
     "subtype": "distribution",
     "//": "Firearms are weighted 50% Civil War items, 30% Revolutionary War items, and 20% post-Civil War items.",
     "entries": [
@@ -2744,6 +3362,12 @@
   {
     "id": "fort_historic_wardrobe",
     "type": "item_group",
+    "//design": {
+      "roles": [ "clothing_stock", "exhibit" ],
+      "activities": [ "exhibition", "antique_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe", "display_case", "clothing_display" ]
+    },
     "subtype": "collection",
     "entries": [
       {
@@ -2781,17 +3405,36 @@
   {
     "id": "fort_crate",
     "type": "item_group",
+    "//design": {
+      "roles": [ "ammunition_stock" ],
+      "activities": [ "armory_storage", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "crate", "secure_storage" ]
+    },
     "subtype": "collection",
     "entries": [ { "group": "supplies_cannonball", "prob": 100 }, { "item": "gatlingdrum240", "prob": 25 } ]
   },
   {
     "id": "fort_powderbarrel",
     "type": "item_group",
+    "//design": {
+      "roles": [ "ammunition_stock", "material_stock" ],
+      "activities": [ "armory_storage", "exhibition" ],
+      "placement": "restricted",
+      "storage_roles": [ "display_rack", "secure_storage" ]
+    },
     "subtype": "collection",
     "entries": [ { "group": "supplies_powder_mag", "prob": 100 }, { "item": "4570_low", "charges": [ 1, 240 ], "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "food_stock", "beverage_stock" ],
+      "activities": [ "emergency_sheltering", "food_preservation" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "crate" ],
+      "reward_tier": "common"
+    },
     "id": "oa_ig_sb_food",
     "items": [
       { "item": "veggy_pickled", "prob": 30, "charges": 2, "container-item": "jar_glass_sealed" },
@@ -2826,6 +3469,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "work_supplies", "weapon_stock" ],
+      "activities": [ "emergency_sheltering", "hunting" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate" ]
+    },
     "id": "oa_ig_sb_equipment",
     "items": [
       [ "flask_hip", 20 ],
@@ -2852,6 +3501,12 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "fuel_stock" ],
+      "activities": [ "emergency_sheltering" ],
+      "placement": "restricted",
+      "storage_roles": [ "locker", "crate" ]
+    },
     "id": "oa_ig_sb_rare",
     "items": [
       { "item": "gasoline", "prob": 5, "charges-min": 450, "charges-max": 2000, "container-item": "jug_plastic" },
@@ -2871,16 +3526,34 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "hunting", "reference_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase", "utility_shelf" ]
+    },
     "id": "oa_ig_sb_books",
     "items": [ [ "book_archery", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "material_stock", "fuel_stock" ],
+      "activities": [ "woodworking", "heating" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "warehouse_shelf" ]
+    },
     "id": "oa_ig_sb_wood",
     "items": [ [ "2x4", 20 ], [ "stick", 20 ], [ "pointy_stick", 10 ], [ "log", 20 ] ]
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "beverage_stock" ],
+      "activities": [ "emergency_sheltering", "water_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "liquid_storage" ]
+    },
     "subtype": "distribution",
     "id": "oa_ig_sb_water",
     "items": [
@@ -2890,6 +3563,13 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
+      "activities": [ "water_treatment" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
     "id": "os_items",
     "items": [
       [ "flashlight", 50 ],

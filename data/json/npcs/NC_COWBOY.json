@@ -1,6 +1,7 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_pants_male",
     "subtype": "distribution",
     "entries": [
@@ -12,6 +13,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_pants_female",
     "subtype": "distribution",
     "entries": [
@@ -24,12 +26,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_shoes",
     "subtype": "distribution",
     "entries": [ { "item": "sneakers", "prob": 20 }, { "item": "boots_western", "prob": 10 }, { "item": "boots", "prob": 60 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_shirt",
     "subtype": "distribution",
     "entries": [
@@ -41,6 +45,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_gloves",
     "subtype": "distribution",
     "entries": [
@@ -53,6 +58,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_coat",
     "subtype": "distribution",
     "entries": [
@@ -67,12 +73,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_vest",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 20 }, { "item": "kevlar", "prob": 50 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_storage",
     "subtype": "distribution",
     "entries": [
@@ -84,12 +92,14 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_accessory_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_holster",
     "subtype": "distribution",
     "entries": [ { "item": "null", "prob": 25 }, { "item": "holster", "prob": 75 } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_COWBOY_hat",
     "subtype": "distribution",
     "entries": [

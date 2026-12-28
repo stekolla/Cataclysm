@@ -42,6 +42,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "merchandise", "material_stock" ], "activities": [ "woodworking" ], "placement": "non_location" },
     "id": "lumbermill_shop_stock",
     "subtype": "collection",
     "entries": [
@@ -70,6 +71,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "tool_stock", "occupant_equipment" ], "activities": [ "forestry" ], "placement": "non_location" },
     "id": "NC_LUMBERJACK_tools",
     "subtype": "distribution",
     "entries": [

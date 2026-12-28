@@ -2,11 +2,19 @@
   {
     "type": "item_group",
     "id": "oa_discarded_news",
+    "//design": { "roles": [ "reading_material", "waste" ], "activities": [  ], "placement": "component" },
     "items": [ { "group": "newspaper", "prob": 60 }, [ "news_regional", 20 ], [ "mag_news", 20 ] ]
   },
   {
     "type": "item_group",
     "id": "oa_custom_trash",
+    "//design": {
+      "roles": [ "waste" ],
+      "activities": [ "waste_collection" ],
+      "placement": "normal",
+      "storage_roles": [ "waste_bin" ],
+      "terrain_roles": [ "floor" ]
+    },
     "ammo": 50,
     "magazine": 100,
     "items": [

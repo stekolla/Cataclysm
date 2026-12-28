@@ -92,9 +92,14 @@ def designed_site(construction):
         {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
          "//design": {"activities": [], "roles": ["surface"], "placement": "variant"}},
         {"type": "item_group", "id": "test_stock", "//design": {
-            "activities": ["test_service"], "storage_roles": ["surface"], "reward_tier": "useful"}},
+            "roles": ["equipment_stock"], "activities": ["test_service"], "storage_roles": ["surface"],
+            "placement": "normal", "reward_tier": "useful"}},
         {"type": "item_group", "id": "incompatible_stock", "//design": {
-            "activities": ["test_service"], "storage_roles": ["locker"], "reward_tier": "useful"}},
+            "roles": ["equipment_stock"], "activities": ["test_service"], "storage_roles": ["locker"],
+            "placement": "normal", "reward_tier": "useful"}},
+        {"type": "item_group", "id": "restricted_stock", "//design": {
+            "roles": ["equipment_stock"], "activities": ["test_service"], "storage_roles": ["surface"],
+            "placement": "restricted", "location_functions": ["test_site"], "reward_tier": "useful"}},
         {"type": "monstergroup", "name": "GROUP_TEST", "//design": {
             "purpose": "location_encounter", "contexts": ["industrial"], "minimum_difficulty": "test_difficulty"}},
         {"type": "MONSTER", "id": "mon_test"},
@@ -190,7 +195,7 @@ def test_design_reports_incomplete_draft_and_enforces_final_requirements(designe
         Construction(repo, Plan.model_validate(plan), final=True)
 
 
-@pytest.mark.parametrize("variant", ["complete", "incompatible", "excessive"])
+@pytest.mark.parametrize("variant", ["complete", "incompatible", "restricted", "excessive"])
 def test_design_stock_and_encounters_share_the_omt_contract(designed_site, variant):
     repo, plan = designed_site
     plan["spaces"][2]["activities"] = ["test_service"]
@@ -209,6 +214,12 @@ def test_design_stock_and_encounters_share_the_omt_contract(designed_site, varia
         with pytest.raises(SpatialError, match="Incompatible stock"):
             Construction(repo, Plan.model_validate(plan), final=True)
         return
+    if variant == "restricted":
+        stock = plan["population"]["stock"][0]
+        stock["item_group"] = "restricted_stock"
+        with pytest.raises(SpatialError, match="Restricted stock needs allow_restricted"):
+            Construction(repo, Plan.model_validate(plan), final=True)
+        stock["allow_restricted"] = True
     if variant == "excessive":
         plan["population"]["encounters"].append({
             "space": "isolated", "group": "GROUP_TEST", "at": [12, 12], "population": [0, 2],
@@ -452,7 +463,8 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
                                 {"asset": "f_toilet", "at": [0, 0], "native": {"kind": "toilet", "amount": 12}}),
             fixture_arrangement("vending fixture", "test room", [2, 1],
                                 {"asset": "f_vending_reinforced", "at": [0, 0],
-                                 "native": {"kind": "vending", "item_group": "test_vending", "reinforced": True}}),
+                                 "native": {"kind": "vending", "item_group": "test_vending", "reinforced": True,
+                                            "allow_restricted": True}}),
             fixture_arrangement("dry fixture", "test room", [3, 1], {"asset": "f_toilet", "at": [0, 0]}),
         ],
     })

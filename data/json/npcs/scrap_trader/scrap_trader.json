@@ -22,6 +22,11 @@
   },
   {
     "type": "item_group",
+    "//design": {
+      "roles": [ "merchandise", "salvage", "material_stock", "component_stock" ],
+      "activities": [ "recycling", "repair" ],
+      "placement": "non_location"
+    },
     "id": "scrap_trader_stock",
     "subtype": "collection",
     "entries": [

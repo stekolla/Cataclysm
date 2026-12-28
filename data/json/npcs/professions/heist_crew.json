@@ -20,6 +20,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_HEIST_worn",
     "subtype": "collection",
     "entries": [
@@ -37,6 +38,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_HEIST_SHOOTER_carry",
     "subtype": "collection",
     "entries": [ { "item": "762_51", "charges": 150 }, { "item": "powered_earmuffs" }, { "item": "EMPbomb", "count": 3 } ]
@@ -44,6 +46,7 @@
   {
     "id": "NC_PROF_HEIST_SHOOTER_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "akdrum75", "charges": 75, "ammo-item": "762_m43", "container-item": "aksemi" } ]
   },
@@ -68,6 +71,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "personal_effects" ], "activities": [  ], "placement": "non_location" },
     "id": "NC_PROF_HEIST_THIEF_carry",
     "subtype": "collection",
     "entries": [
@@ -82,6 +86,7 @@
   {
     "id": "NC_PROF_HEIST_THIEF_melee",
     "type": "item_group",
+    "//design": { "roles": [ "occupant_equipment", "weapon_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "distribution",
     "entries": [ { "item": "crowbar" } ]
   }

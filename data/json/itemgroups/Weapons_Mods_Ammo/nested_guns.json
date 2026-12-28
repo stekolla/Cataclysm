@@ -11,7 +11,8 @@
       { "group": "nested_glock17_mag" },
       { "group": "nested_glock17_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_19",
@@ -24,7 +25,8 @@
       { "group": "nested_glock19_mag" },
       { "group": "nested_glock19_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_20",
@@ -37,7 +39,8 @@
       { "group": "nested_glock20_mag" },
       { "group": "nested_glock20_mag", "prob": 50 },
       { "group": "on_hand_10mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_21",
@@ -50,7 +53,8 @@
       { "group": "nested_glock21_mag" },
       { "group": "nested_glock21_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_22",
@@ -63,7 +67,8 @@
       { "group": "nested_glock22_mag" },
       { "group": "nested_glock22_mag", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_31",
@@ -76,7 +81,8 @@
       { "group": "nested_glock31_mag" },
       { "group": "nested_glock31_mag", "prob": 50 },
       { "group": "on_hand_357sig" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ar_357sig",
@@ -89,7 +95,8 @@
       { "group": "nested_glock31_mag" },
       { "group": "nested_glock31_mag", "prob": 50 },
       { "group": "on_hand_357sig" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_asr_10mm",
@@ -102,7 +109,8 @@
       { "group": "nested_glock20_mag" },
       { "group": "nested_glock20_mag", "prob": 50 },
       { "group": "on_hand_10mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1911",
@@ -115,7 +123,8 @@
       { "group": "nested_m1911_mag" },
       { "group": "nested_m1911_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1911_MEU",
@@ -128,7 +137,8 @@
       { "group": "nested_m1911_mag" },
       { "group": "nested_m1911_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m9",
@@ -141,7 +151,8 @@
       { "group": "nested_m9_mag" },
       { "group": "nested_m9_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_px4",
@@ -155,7 +166,8 @@
       { "item": "px4mag", "ammo-group": "on_hand_9mm" },
       { "item": "px4mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_px4_40",
@@ -168,7 +180,8 @@
       { "item": "px4_40mag", "ammo-group": "on_hand_40" },
       { "item": "px4_40mag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_lcr_38",
@@ -181,7 +194,8 @@
       { "item": "38_speedloader5", "ammo-group": "on_hand_38", "prob": 50 },
       { "item": "38_speedloader5", "ammo-group": "on_hand_38", "prob": 25 },
       { "group": "on_hand_38" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sig_mosquito",
@@ -194,7 +208,8 @@
       { "item": "mosquitomag", "ammo-group": "on_hand_22" },
       { "item": "mosquitomag", "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sw_22",
@@ -207,7 +222,8 @@
       { "item": "sw22mag", "ammo-group": "on_hand_22" },
       { "item": "sw22mag", "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_j22",
@@ -220,7 +236,8 @@
       { "item": "j22mag", "ammo-group": "on_hand_22" },
       { "item": "j22mag", "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sw_610",
@@ -233,7 +250,8 @@
       { "item": "40_speedloader6", "ammo-group": "on_hand_40sw_or_10mm", "prob": 50 },
       { "item": "40_speedloader6", "ammo-group": "on_hand_40sw_or_10mm", "prob": 25 },
       { "group": "on_hand_40sw_or_10mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sw_619",
@@ -246,7 +264,8 @@
       { "item": "38_speedloader", "prob": 50, "ammo-group": "on_hand_357_38mixed" },
       { "item": "38_speedloader", "prob": 25, "ammo-group": "on_hand_357_38mixed" },
       { "group": "on_hand_357_38mixed" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_python",
@@ -259,7 +278,8 @@
       { "item": "38_speedloader6", "prob": 50, "ammo-group": "on_hand_357_38mixed" },
       { "item": "38_speedloader6", "prob": 25, "ammo-group": "on_hand_357_38mixed" },
       { "group": "on_hand_357_38mixed" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_model_10_revolver",
@@ -272,7 +292,8 @@
       { "item": "38_speedloader6", "ammo-group": "on_hand_38", "prob": 50 },
       { "item": "38_speedloader6", "ammo-group": "on_hand_38", "prob": 25 },
       { "group": "on_hand_38" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_taurus_spectrum",
@@ -285,7 +306,8 @@
       { "item": "taurus_spectrum_mag", "ammo-group": "on_hand_380" },
       { "item": "taurus_spectrum_mag", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hipoint_3895",
@@ -298,7 +320,8 @@
       { "item": "hipoint_3895mag", "ammo-group": "on_hand_380" },
       { "item": "hipoint_3895mag", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_p226_357sig",
@@ -311,7 +334,8 @@
       { "item": "p226mag_12rd_357sig", "ammo-group": "on_hand_357sig" },
       { "item": "p226mag_12rd_357sig", "ammo-group": "on_hand_357sig", "prob": 50 },
       { "group": "on_hand_357sig" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_p320_357sig",
@@ -324,7 +348,8 @@
       { "item": "p320mag_13rd_357sig", "ammo-group": "on_hand_357sig" },
       { "item": "p320mag_13rd_357sig", "ammo-group": "on_hand_357sig", "prob": 50 },
       { "group": "on_hand_357sig" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kp32",
@@ -337,7 +362,8 @@
       { "item": "kp32mag", "ammo-group": "on_hand_32" },
       { "item": "kp32mag", "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kp3at",
@@ -350,7 +376,8 @@
       { "item": "kp3atmag", "ammo-group": "on_hand_380" },
       { "item": "kp3atmag", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rugerlcp",
@@ -363,7 +390,8 @@
       { "item": "rugerlcpmag", "ammo-group": "on_hand_380" },
       { "item": "rugerlcpmag", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_fn1910",
@@ -376,7 +404,8 @@
       { "item": "fn1910", "ammo-group": "on_hand_380" },
       { "item": "fn1910", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kpf9",
@@ -389,7 +418,8 @@
       { "item": "kpf9mag", "ammo-group": "on_hand_9mm" },
       { "item": "kpf9mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hi_power_9mm",
@@ -402,7 +432,8 @@
       { "group": "nested_hi_power_9mm_mag" },
       { "group": "nested_hi_power_9mm_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hi_power_40",
@@ -415,7 +446,8 @@
       { "item": "bhp40mag", "ammo-group": "on_hand_40" },
       { "item": "bhp40mag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_p38",
@@ -428,7 +460,8 @@
       { "item": "p38mag", "ammo-group": "on_hand_9mm" },
       { "item": "p38mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppq_9mm",
@@ -441,7 +474,8 @@
       { "group": "nested_walther_ppq_9mm_mag" },
       { "group": "nested_walther_ppq_9mm_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppq_40",
@@ -454,7 +488,8 @@
       { "group": "nested_walther_ppq_40_mag" },
       { "group": "nested_walther_ppq_40_mag", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppq_45",
@@ -467,7 +502,8 @@
       { "item": "ppq45mag", "ammo-group": "on_hand_45" },
       { "item": "ppq45mag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptc9",
@@ -480,7 +516,8 @@
       { "group": "nested_hptc9_mag" },
       { "group": "nested_hptc9_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptcf380",
@@ -493,7 +530,8 @@
       { "group": "nested_hptcf380_mag" },
       { "group": "nested_hptcf380_mag", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptjcp",
@@ -506,7 +544,8 @@
       { "item": "hptjcpmag", "ammo-group": "on_hand_40" },
       { "item": "hptjcpmag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hptjhp",
@@ -519,7 +558,8 @@
       { "item": "hptjhpmag", "ammo-group": "on_hand_45" },
       { "item": "hptjhpmag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_cz75",
@@ -532,7 +572,8 @@
       { "group": "nested_cz75_mag" },
       { "group": "nested_cz75_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ccp",
@@ -545,7 +586,8 @@
       { "item": "ccpmag", "ammo-group": "on_hand_9mm" },
       { "item": "ccpmag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_p22",
@@ -558,7 +600,8 @@
       { "item": "wp22mag", "ammo-group": "on_hand_22" },
       { "item": "wp22mag", "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_90two",
@@ -571,7 +614,8 @@
       { "group": "nested_m9_mag" },
       { "group": "nested_m9_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_90two40",
@@ -584,7 +628,8 @@
       { "item": "90two40mag", "ammo-group": "on_hand_40" },
       { "item": "90two40mag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_bond_410",
@@ -595,7 +640,8 @@
     "entries": [
       { "item": "bond_410", "ammo-group": "on_hand_410_or_45colt", "charges": [ 0, 2 ] },
       { "group": "on_hand_410_or_45colt" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_taurus_judge",
@@ -606,7 +652,8 @@
     "entries": [
       { "item": "taurus_judge", "ammo-group": "on_hand_410_or_45colt", "charges": [ 0, 6 ] },
       { "group": "on_hand_410_or_45colt" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_deagle_44",
@@ -619,7 +666,8 @@
       { "item": "deaglemag", "ammo-group": "on_hand_44" },
       { "item": "deaglemag", "ammo-group": "on_hand_44", "prob": 50 },
       { "group": "on_hand_44" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_lcr_22",
@@ -632,7 +680,8 @@
       { "item": "22_speedloader8", "ammo-group": "on_hand_22", "prob": 50 },
       { "item": "22_speedloader8", "ammo-group": "on_hand_22", "prob": 25 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_redhawk",
@@ -645,7 +694,8 @@
       { "item": "44_speedloader6", "ammo-group": "on_hand_44", "prob": 50 },
       { "item": "44_speedloader6", "ammo-group": "on_hand_44", "prob": 25 },
       { "group": "on_hand_44" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sig_40",
@@ -658,7 +708,8 @@
       { "item": "sig40mag", "ammo-group": "on_hand_40" },
       { "item": "sig40mag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sig_p230",
@@ -671,7 +722,8 @@
       { "item": "sigp230mag", "ammo-group": "on_hand_32" },
       { "item": "sigp230mag", "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sw629",
@@ -684,7 +736,8 @@
       { "item": "44_speedloader6", "ammo-group": "on_hand_44", "prob": 50 },
       { "item": "44_speedloader6", "ammo-group": "on_hand_44", "prob": 25 },
       { "group": "on_hand_44" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_usp_45",
@@ -697,7 +750,8 @@
       { "item": "usp45mag", "ammo-group": "on_hand_45" },
       { "item": "usp45mag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_usp_9mm",
@@ -710,7 +764,8 @@
       { "item": "usp9mag", "ammo-group": "on_hand_9mm" },
       { "item": "usp9mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_draco",
@@ -723,7 +778,8 @@
       { "group": "nested_ak47_mag" },
       { "group": "nested_ak47_mag", "prob": 50 },
       { "group": "on_hand_762" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m17",
@@ -736,7 +792,8 @@
       { "item": "p320mag_17rd_9x19mm", "ammo-group": "on_hand_9mm" },
       { "item": "p320mag_17rd_9x19mm", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_glock_18c",
@@ -749,7 +806,8 @@
       { "group": "nested_glock17_mag" },
       { "group": "nested_glock17_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mk23",
@@ -762,7 +820,8 @@
       { "item": "usp45mag", "ammo-group": "on_hand_45" },
       { "item": "usp45mag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_bfr",
@@ -770,7 +829,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "bfr", "ammo-group": "on_hand_4570", "charges": [ 0, 5 ] }, { "group": "on_hand_4570" } ]
+    "entries": [ { "item": "bfr", "ammo-group": "on_hand_4570", "charges": [ 0, 5 ] }, { "group": "on_hand_4570" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_moss_brownie",
@@ -778,7 +838,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "moss_brownie", "ammo-group": "on_hand_22", "charges": [ 0, 4 ] }, { "group": "on_hand_22" } ]
+    "entries": [ { "item": "moss_brownie", "ammo-group": "on_hand_22", "charges": [ 0, 4 ] }, { "group": "on_hand_22" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_walther_ppk",
@@ -791,7 +852,8 @@
       { "item": "ppkmag", "ammo-group": "on_hand_32" },
       { "item": "ppkmag", "prob": 50, "ammo-group": "on_hand_32" },
       { "group": "on_hand_32" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm103a_pistol",
@@ -804,7 +866,8 @@
       { "group": "nested_rm103a_mag" },
       { "group": "nested_rm103a_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_cop_38",
@@ -812,7 +875,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "cop_38", "ammo-group": "on_hand_357_38mixed", "charges": [ 0, 4 ] }, { "group": "on_hand_357_38mixed" } ]
+    "entries": [ { "item": "cop_38", "ammo-group": "on_hand_357_38mixed", "charges": [ 0, 4 ] }, { "group": "on_hand_357_38mixed" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_lemat_revolver",
@@ -824,7 +888,8 @@
       { "item": "lemat_revolver", "ammo-group": "on_hand_44paper", "charges": [ 0, 9 ] },
       { "group": "on_hand_44paper" },
       { "group": "on_hand_shotpaper", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_army",
@@ -832,7 +897,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_army", "ammo-group": "on_hand_44paper", "charges": [ 0, 9 ] }, { "group": "on_hand_44paper" } ]
+    "entries": [ { "item": "colt_army", "ammo-group": "on_hand_44paper", "charges": [ 0, 9 ] }, { "group": "on_hand_44paper" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_navy",
@@ -840,7 +906,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_navy", "ammo-group": "on_hand_36paper", "charges": [ 0, 6 ] }, { "group": "on_hand_36paper" } ]
+    "entries": [ { "item": "colt_navy", "ammo-group": "on_hand_36paper", "charges": [ 0, 6 ] }, { "group": "on_hand_36paper" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_ring",
@@ -848,7 +915,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_ring", "ammo-group": "on_hand_44paper", "charges": [ 0, 8 ] }, { "group": "on_hand_44paper" } ]
+    "entries": [ { "item": "colt_ring", "ammo-group": "on_hand_44paper", "charges": [ 0, 8 ] }, { "group": "on_hand_44paper" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_ring_36",
@@ -856,7 +924,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_ring_36", "ammo-group": "on_hand_36paper", "charges": [ 0, 8 ] }, { "group": "on_hand_36paper" } ]
+    "entries": [ { "item": "colt_ring_36", "ammo-group": "on_hand_36paper", "charges": [ 0, 8 ] }, { "group": "on_hand_36paper" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_pistol_flintlock",
@@ -867,7 +936,8 @@
     "entries": [
       { "item": "pistol_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_saa",
@@ -875,7 +945,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_saa", "ammo-group": "on_hand_45colt", "charges": [ 0, 6 ] }, { "group": "on_hand_45colt" } ]
+    "entries": [ { "item": "colt_saa", "ammo-group": "on_hand_45colt", "charges": [ 0, 6 ] }, { "group": "on_hand_45colt" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_mp5_semi_pistol",
@@ -888,7 +959,8 @@
       { "group": "nested_mp5_mag" },
       { "group": "nested_mp5_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_calico",
@@ -901,7 +973,8 @@
       { "item": "calicomag", "ammo-group": "on_hand_9mm" },
       { "item": "calicomag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_tommygun",
@@ -914,7 +987,8 @@
       { "group": "nested_tommygun_mag" },
       { "group": "nested_tommygun_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sten",
@@ -927,7 +1001,8 @@
       { "item": "stenmag", "ammo-group": "on_hand_9mm" },
       { "item": "stenmag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_uzi",
@@ -940,7 +1015,8 @@
       { "item": "uzimag", "ammo-group": "on_hand_9mm" },
       { "item": "uzimag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_mp5",
@@ -953,7 +1029,8 @@
       { "group": "nested_mp5_mag" },
       { "group": "nested_mp5_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_mp5sd",
@@ -966,7 +1043,8 @@
       { "group": "nested_mp5_mag" },
       { "group": "nested_mp5_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_ump45",
@@ -979,7 +1057,8 @@
       { "item": "ump45mag", "ammo-group": "on_hand_45" },
       { "item": "ump45mag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_ump45_retool_40",
@@ -992,7 +1071,8 @@
       { "item": "ump40mag", "ammo-group": "on_hand_40" },
       { "item": "ump40mag", "ammo-group": "on_hand_40", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_ump45_retool_9mm",
@@ -1005,7 +1085,8 @@
       { "item": "ump9mag", "ammo-group": "on_hand_9mm" },
       { "item": "ump9mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mac_10",
@@ -1018,7 +1099,8 @@
       { "item": "mac10mag", "ammo-group": "on_hand_45" },
       { "item": "mac10mag", "ammo-group": "on_hand_45", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mac_11",
@@ -1031,7 +1113,8 @@
       { "item": "mac11mag", "ammo-group": "on_hand_380" },
       { "item": "mac11mag", "ammo-group": "on_hand_380", "prob": 50 },
       { "group": "on_hand_380" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_TDI",
@@ -1044,7 +1127,8 @@
       { "group": "nested_TDI_mag" },
       { "group": "nested_TDI_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kriss_vector",
@@ -1056,7 +1140,8 @@
       { "group": "nested_kriss_vector_mag", "ammo-group": "on_hand_40", "charges-min": 0 },
       { "group": "nested_kriss_vector_mag", "ammo-group": "on_hand_40", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_kriss_vector_9mm",
@@ -1068,7 +1153,8 @@
       { "group": "nested_kriss_vector_9mm_mag", "charges-min": 0 },
       { "group": "nested_kriss_vector_9mm_mag", "charges-min": 0, "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_american_180",
@@ -1081,7 +1167,8 @@
       { "item": "a180mag", "ammo-group": "on_hand_22" },
       { "item": "a180mag", "ammo-group": "on_hand_22", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_briefcase_smg",
@@ -1094,7 +1181,8 @@
       { "group": "nested_mp5_mag" },
       { "group": "nested_mp5_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_tec9",
@@ -1107,7 +1195,8 @@
       { "item": "tec9mag", "ammo-group": "on_hand_9mm" },
       { "item": "tec9mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm2000_smg",
@@ -1120,7 +1209,8 @@
       { "group": "nested_rm103a_mag" },
       { "group": "nested_rm103a_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_mp5k",
@@ -1133,7 +1223,8 @@
       { "group": "nested_mp5_mag" },
       { "group": "nested_mp5_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_browning_blr",
@@ -1146,7 +1237,8 @@
       { "item": "blrmag", "ammo-group": "on_hand_3006" },
       { "item": "blrmag", "ammo-group": "on_hand_3006", "prob": 50 },
       { "group": "on_hand_3006" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ar_pistol",
@@ -1159,7 +1251,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_garand",
@@ -1172,7 +1265,8 @@
       { "item": "garandclip", "ammo-group": "on_hand_3006" },
       { "item": "garandclip", "ammo-group": "on_hand_3006", "prob": 50 },
       { "group": "on_hand_3006" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ar10",
@@ -1185,7 +1279,8 @@
       { "item": "ar10mag_20rd", "ammo-group": "on_hand_308" },
       { "item": "ar10mag_20rd", "ammo-group": "on_hand_308", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ar15",
@@ -1198,7 +1293,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_cx4",
@@ -1211,7 +1307,8 @@
       { "group": "nested_m9_mag" },
       { "group": "nested_m9_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mkg_guard",
@@ -1224,7 +1321,8 @@
       { "group": "nested_glock21_mag" },
       { "group": "nested_glock21_mag", "prob": 50 },
       { "group": "on_hand_45" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mkg_banshee",
@@ -1237,7 +1335,8 @@
       { "group": "nested_glock22_mag" },
       { "group": "nested_glock22_mag", "prob": 50 },
       { "group": "on_hand_40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ksub2000",
@@ -1250,7 +1349,8 @@
       { "group": "nested_glock19_mag" },
       { "group": "nested_glock19_mag", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1a",
@@ -1263,7 +1363,8 @@
       { "group": "nested_m14_mag" },
       { "group": "nested_m14_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_marlin_9a",
@@ -1276,7 +1377,8 @@
       { "item": "marlin_tubeloader", "ammo-group": "on_hand_22", "prob": 50 },
       { "item": "marlin_tubeloader", "ammo-group": "on_hand_22", "prob": 25 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mosin44",
@@ -1289,7 +1391,8 @@
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 50 },
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 25 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mosin91_30",
@@ -1302,7 +1405,8 @@
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 50 },
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 25 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_remington_700",
@@ -1310,7 +1414,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "remington_700", "ammo-group": "on_hand_3006", "charges": [ 0, 4 ] }, { "group": "on_hand_3006" } ]
+    "entries": [ { "item": "remington_700", "ammo-group": "on_hand_3006", "charges": [ 0, 4 ] }, { "group": "on_hand_3006" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_1022",
@@ -1323,7 +1428,8 @@
       { "group": "nested_ruger_1022_mag" },
       { "group": "nested_ruger_1022_mag", "prob": 50 },
       { "group": "on_hand_22" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ruger_mini",
@@ -1336,7 +1442,8 @@
       { "group": "nested_ruger_mini_mag" },
       { "group": "nested_ruger_mini_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sks",
@@ -1349,7 +1456,8 @@
       { "item": "762x39_clip", "ammo-group": "on_hand_762", "prob": 50 },
       { "item": "762x39_clip", "ammo-group": "on_hand_762", "prob": 25 },
       { "group": "on_hand_762" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_win70",
@@ -1357,7 +1465,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "win70", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] }, { "group": "on_hand_300" } ]
+    "entries": [ { "item": "win70", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] }, { "group": "on_hand_300" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_1895sbl",
@@ -1365,7 +1474,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "1895sbl", "ammo-group": "on_hand_4570", "charges": [ 0, 6 ] }, { "group": "on_hand_4570" } ]
+    "entries": [ { "item": "1895sbl", "ammo-group": "on_hand_4570", "charges": [ 0, 6 ] }, { "group": "on_hand_4570" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_marlin_1894c",
@@ -1376,7 +1486,8 @@
     "entries": [
       { "item": "marlin_1894c", "ammo-group": "on_hand_357_38mixed", "charges": [ 0, 9 ] },
       { "group": "on_hand_357_38mixed" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_aksemi",
@@ -1389,7 +1500,8 @@
       { "group": "nested_ak47_mag" },
       { "group": "nested_ak47_mag", "prob": 50 },
       { "group": "on_hand_762" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_colt_lightning",
@@ -1397,7 +1509,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "colt_lightning", "ammo-group": "on_hand_45colt", "charges": [ 0, 14 ] }, { "group": "on_hand_45colt" } ]
+    "entries": [ { "item": "colt_lightning", "ammo-group": "on_hand_45colt", "charges": [ 0, 14 ] }, { "group": "on_hand_45colt" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_fn_fal",
@@ -1410,7 +1523,8 @@
       { "group": "nested_fn_fal_mag" },
       { "group": "nested_fn_fal_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_g3",
@@ -1423,7 +1537,8 @@
       { "group": "nested_hk_g3_mag" },
       { "group": "nested_hk_g3_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk_g36",
@@ -1436,7 +1551,8 @@
       { "group": "nested_hk_g36_mag" },
       { "group": "nested_hk_g36_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_henry_big_boy",
@@ -1444,7 +1560,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "henry_big_boy", "ammo-group": "on_hand_44", "charges": [ 0, 10 ] }, { "group": "on_hand_44" } ]
+    "entries": [ { "item": "henry_big_boy", "ammo-group": "on_hand_44", "charges": [ 0, 10 ] }, { "group": "on_hand_44" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m14ebr",
@@ -1457,7 +1574,8 @@
       { "group": "nested_m14_mag" },
       { "group": "nested_m14_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_M24",
@@ -1465,7 +1583,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "M24", "ammo-group": "on_hand_308", "charges": [ 0, 5 ] }, { "group": "on_hand_308" } ]
+    "entries": [ { "item": "M24", "ammo-group": "on_hand_308", "charges": [ 0, 5 ] }, { "group": "on_hand_308" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m4a1",
@@ -1478,7 +1597,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1903",
@@ -1491,7 +1611,8 @@
       { "item": "3006_clip", "ammo-group": "on_hand_3006", "prob": 50 },
       { "item": "3006_clip", "ammo-group": "on_hand_3006", "prob": 25 },
       { "group": "on_hand_3006" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1918",
@@ -1504,7 +1625,8 @@
       { "group": "nested_m1918_mag" },
       { "group": "nested_m1918_mag", "prob": 50 },
       { "group": "on_hand_3006" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1919browning",
@@ -1516,7 +1638,8 @@
       { "item": "m1919browning", "ammo-group": "on_hand_3006", "charges": [ 0, 100 ] },
       { "item": "belt3006", "ammo-group": "on_hand_3006", "charges": 100, "prob": 50 },
       { "group": "on_hand_3006" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mosin44_ebr",
@@ -1529,7 +1652,8 @@
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 50 },
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 25 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mosin91_30_ebr",
@@ -1542,7 +1666,8 @@
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 50 },
       { "item": "762R_clip", "ammo-group": "on_hand_762R", "prob": 25 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_savage_111f",
@@ -1550,7 +1675,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "savage_111f", "ammo-group": "on_hand_308", "charges": [ 0, 3 ] }, { "group": "on_hand_308" } ]
+    "entries": [ { "item": "savage_111f", "ammo-group": "on_hand_308", "charges": [ 0, 3 ] }, { "group": "on_hand_308" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sharps",
@@ -1558,7 +1684,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "sharps", "ammo-group": "on_hand_4570", "charges": [ 0, 1 ] }, { "group": "on_hand_4570" } ]
+    "entries": [ { "item": "sharps", "ammo-group": "on_hand_4570", "charges": [ 0, 1 ] }, { "group": "on_hand_4570" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_weatherby_5",
@@ -1566,7 +1693,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "weatherby_5", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] }, { "group": "on_hand_300" } ]
+    "entries": [ { "item": "weatherby_5", "ammo-group": "on_hand_300", "charges": [ 0, 3 ] }, { "group": "on_hand_300" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_hk417_13",
@@ -1579,7 +1707,8 @@
       { "group": "nested_hk417_13_mag" },
       { "group": "nested_hk417_13_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_iwi_tavor_x95_300blk",
@@ -1592,7 +1721,8 @@
       { "group": "nested_stanag_mag_300" },
       { "group": "nested_stanag_mag_300", "prob": 50 },
       { "group": "on_hand_300BLK" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_h&k416a5",
@@ -1605,7 +1735,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m27iar",
@@ -1618,7 +1749,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_scar_l",
@@ -1631,7 +1763,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m107a1",
@@ -1644,7 +1777,8 @@
       { "item": "m107a1mag", "ammo-group": "on_hand_50" },
       { "item": "m107a1mag", "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m134",
@@ -1656,7 +1790,8 @@
       { "item": "m134", "ammo-group": "on_hand_308", "charges": [ 0, 100 ] },
       { "item": "belt308", "ammo-group": "on_hand_308", "charges": 100, "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_tac50",
@@ -1669,7 +1804,8 @@
       { "item": "tac50mag", "ammo-group": "on_hand_50" },
       { "item": "tac50mag", "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m2010",
@@ -1682,7 +1818,8 @@
       { "item": "m2010mag", "ammo-group": "on_hand_300" },
       { "item": "m2010mag", "ammo-group": "on_hand_300", "prob": 50 },
       { "group": "on_hand_300" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m240",
@@ -1694,7 +1831,8 @@
       { "item": "m240", "ammo-group": "on_hand_308", "charges": [ 0, 100 ] },
       { "item": "belt308", "ammo-group": "on_hand_308", "charges": 100, "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m249",
@@ -1706,7 +1844,8 @@
       { "item": "m249", "ammo-group": "on_hand_223", "charges": [ 0, 100 ] },
       { "item": "belt223", "ammo-group": "on_hand_223", "charges": 100, "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m60",
@@ -1718,7 +1857,8 @@
       { "item": "m60", "ammo-group": "on_hand_308", "charges": [ 0, 100 ] },
       { "item": "belt308", "ammo-group": "on_hand_308", "charges": 100, "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_PKM",
@@ -1730,7 +1870,8 @@
       { "item": "PKM", "ammo-group": "on_hand_762R", "charges": [ 0, 100 ] },
       { "item": "belt762R", "ammo-group": "on_hand_762R", "charges": 100, "prob": 50 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m2browning",
@@ -1742,7 +1883,8 @@
       { "item": "m2browning", "ammo-group": "on_hand_50", "charges": [ 0, 100 ] },
       { "item": "belt50", "ammo-group": "on_hand_50", "charges": 100, "prob": 50 },
       { "group": "on_hand_50" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m250",
@@ -1754,7 +1896,8 @@
       { "item": "m250", "ammo-group": "on_hand_277", "charges": [ 0, 100 ] },
       { "item": "belt277", "ammo-group": "on_hand_277", "charges": 100, "prob": 50 },
       { "group": "on_hand_277" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm11b_sniper_rifle",
@@ -1767,7 +1910,8 @@
       { "group": "nested_rm103a_mag" },
       { "group": "nested_rm103a_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm298",
@@ -1780,7 +1924,8 @@
       { "group": "nested_rm298_mag" },
       { "group": "nested_rm298_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm51_assault_rifle",
@@ -1793,7 +1938,8 @@
       { "group": "nested_rm51_mag" },
       { "group": "nested_rm51_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm614_lmg",
@@ -1806,7 +1952,8 @@
       { "group": "nested_rm298_mag" },
       { "group": "nested_rm298_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm88_battle_rifle",
@@ -1819,7 +1966,8 @@
       { "group": "nested_rm51_mag" },
       { "group": "nested_rm51_mag", "prob": 50 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sig552",
@@ -1832,7 +1980,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_scar_h",
@@ -1845,7 +1994,8 @@
       { "group": "nested_scar_h_mag" },
       { "group": "nested_scar_h_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m7",
@@ -1858,7 +2008,8 @@
       { "group": "nested_m7_mag" },
       { "group": "nested_m7_mag", "prob": 50 },
       { "group": "on_hand_277" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m110a1",
@@ -1871,7 +2022,8 @@
       { "group": "nested_hk417_13_mag" },
       { "group": "nested_hk417_13_mag", "prob": 50 },
       { "group": "on_hand_308" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_acr_300blk",
@@ -1884,7 +2036,8 @@
       { "group": "nested_stanag_mag_300" },
       { "group": "nested_stanag_mag_300", "prob": 50 },
       { "group": "on_hand_300BLK" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_sig_mcx",
@@ -1897,7 +2050,8 @@
       { "group": "nested_stanag_mag_300" },
       { "group": "nested_stanag_mag_300", "prob": 50 },
       { "group": "on_hand_300BLK" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ak47",
@@ -1910,7 +2064,8 @@
       { "group": "nested_ak47_mag" },
       { "group": "nested_ak47_mag", "prob": 50 },
       { "group": "on_hand_762" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_SVD",
@@ -1923,7 +2078,8 @@
       { "item": "SVDmag", "ammo-group": "on_hand_762R" },
       { "item": "SVDmag", "ammo-group": "on_hand_762R", "prob": 50 },
       { "group": "on_hand_762R" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_bfg50",
@@ -1931,7 +2087,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "bfg50", "ammo-group": "on_hand_50", "charges": [ 0, 1 ] }, { "group": "on_hand_50" } ]
+    "entries": [ { "item": "bfg50", "ammo-group": "on_hand_50", "charges": [ 0, 1 ] }, { "group": "on_hand_50" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_carbine_flintlock",
@@ -1942,7 +2099,8 @@
     "entries": [
       { "item": "carbine_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_famas",
@@ -1955,7 +2113,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rifle_flintlock",
@@ -1966,7 +2125,8 @@
     "entries": [
       { "item": "rifle_flintlock", "ammo-group": "on_hand_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_flintlock" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_longrifle_flintlock",
@@ -1977,7 +2137,8 @@
     "entries": [
       { "item": "longrifle_flintlock", "ammo-group": "on_hand_longrifle_flintlock", "charges": [ 0, 1 ] },
       { "group": "on_hand_longrifle_flintlock" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_oa93",
@@ -1990,7 +2151,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_steyr_aug",
@@ -2003,7 +2165,8 @@
       { "group": "nested_steyr_aug_mag" },
       { "group": "nested_steyr_aug_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_arx160",
@@ -2016,7 +2179,8 @@
       { "group": "nested_ak47_mag" },
       { "group": "nested_ak47_mag", "prob": 50 },
       { "group": "on_hand_762" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mossberg_500",
@@ -2024,7 +2188,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "mossberg_500", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "mossberg_500", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_winchester_1897",
@@ -2032,7 +2197,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "winchester_1897", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "winchester_1897", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_winchester_1887",
@@ -2040,7 +2206,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "winchester_1887", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "winchester_1887", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_remington_870",
@@ -2048,7 +2215,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "remington_870", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "remington_870", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mossberg_500_security",
@@ -2056,7 +2224,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "mossberg_500_security", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "mossberg_500_security", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_remington_870_express",
@@ -2064,7 +2233,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "remington_870_express", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "remington_870_express", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_browning_a5",
@@ -2072,7 +2242,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "browning_a5", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "browning_a5", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_remington_1100",
@@ -2080,7 +2251,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "remington_1100", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "remington_1100", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mossberg_930",
@@ -2088,7 +2260,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "mossberg_930", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "mossberg_930", "ammo-group": "on_hand_shot", "charges": [ 0, 6 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_shotgun_410",
@@ -2096,7 +2269,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "shotgun_410", "ammo-group": "on_hand_410shot", "charges": [ 0, 1 ] }, { "group": "on_hand_410shot" } ]
+    "entries": [ { "item": "shotgun_410", "ammo-group": "on_hand_410shot", "charges": [ 0, 1 ] }, { "group": "on_hand_410shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_shotgun_d",
@@ -2104,7 +2278,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "shotgun_d", "ammo-group": "on_hand_shot", "charges": [ 0, 2 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "shotgun_d", "ammo-group": "on_hand_shot", "charges": [ 0, 2 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_shotgun_s",
@@ -2112,7 +2287,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "shotgun_s", "ammo-group": "on_hand_shot", "charges": [ 0, 1 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "shotgun_s", "ammo-group": "on_hand_shot", "charges": [ 0, 1 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_shotgun_paper",
@@ -2123,7 +2299,8 @@
     "entries": [
       { "item": "shotgun_paper", "ammo-group": "on_hand_shotpaper", "charges": [ 0, 1 ] },
       { "group": "on_hand_shotpaper" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ksg",
@@ -2131,7 +2308,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "ksg", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "ksg", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ksg-25",
@@ -2139,7 +2317,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "ksg-25", "charges": [ 0, 12 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "ksg-25", "charges": [ 0, 12 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_dp-12",
@@ -2147,7 +2326,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "dp-12", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "dp-12", "ammo-group": "on_hand_shot", "charges": [ 0, 7 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_tavor_12",
@@ -2155,7 +2335,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "tavor_12", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "tavor_12", "ammo-group": "on_hand_shot", "charges": [ 0, 5 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_m1014",
@@ -2163,7 +2344,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "m1014", "ammo-group": "on_hand_shot", "charges": [ 0, 8 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "m1014", "ammo-group": "on_hand_shot", "charges": [ 0, 8 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_SPAS_12",
@@ -2171,7 +2353,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "SPAS_12", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "SPAS_12", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm20",
@@ -2184,7 +2367,8 @@
       { "group": "nested_rm20_mag" },
       { "group": "nested_rm20_mag", "prob": 50 },
       { "group": "on_hand_20x66mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_mossberg_590",
@@ -2192,7 +2376,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "mossberg_590", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "mossberg_590", "ammo-group": "on_hand_shot", "charges": [ 0, 9 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_remington_870_breacher",
@@ -2200,7 +2385,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "remington_870_breacher", "ammo-group": "on_hand_shot", "charges": [ 0, 4 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "remington_870_breacher", "ammo-group": "on_hand_shot", "charges": [ 0, 4 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_saiga_12",
@@ -2213,7 +2399,8 @@
       { "group": "nested_saiga_12_mag" },
       { "group": "nested_saiga_12_mag", "prob": 50 },
       { "group": "on_hand_shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_bp_12",
@@ -2226,7 +2413,8 @@
       { "group": "nested_saiga_12_mag" },
       { "group": "nested_saiga_12_mag", "prob": 50 },
       { "group": "on_hand_shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_streetsweeper",
@@ -2234,7 +2422,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "streetsweeper", "ammo-group": "on_hand_shot", "charges": [ 0, 12 ] }, { "group": "on_hand_shot" } ]
+    "entries": [ { "item": "streetsweeper", "ammo-group": "on_hand_shot", "charges": [ 0, 12 ] }, { "group": "on_hand_shot" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_saiga_410",
@@ -2247,7 +2436,8 @@
       { "group": "nested_saiga_410_mag" },
       { "group": "nested_saiga_410_mag", "prob": 50 },
       { "group": "on_hand_410shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_needlepistol",
@@ -2260,7 +2450,8 @@
       { "group": "nested_needlepistol_mag" },
       { "group": "nested_needlepistol_mag", "prob": 50 },
       { "group": "on_hand_5x50mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm99_pistol",
@@ -2273,7 +2464,8 @@
       { "item": "8x40_speedloader5", "ammo-group": "on_hand_8x40", "prob": 50 },
       { "item": "8x40_speedloader5", "ammo-group": "on_hand_8x40", "prob": 25 },
       { "group": "on_hand_8x40" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_skorpion_61",
@@ -2286,7 +2478,8 @@
       { "item": "skorpion61mag", "ammo-group": "on_hand_32" },
       { "item": "skorpion61mag", "ammo-group": "on_hand_32", "prob": 50 },
       { "group": "on_hand_32" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_acr",
@@ -2299,7 +2492,8 @@
       { "group": "nested_stanag_mag" },
       { "group": "nested_stanag_mag", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_ar15_retool_300blk",
@@ -2312,7 +2506,8 @@
       { "group": "nested_stanag_mag_300" },
       { "group": "nested_stanag_mag_300", "prob": 50 },
       { "group": "on_hand_300BLK" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_needlegun",
@@ -2325,7 +2520,8 @@
       { "group": "nested_needlegun_mag" },
       { "group": "nested_needlegun_mag", "prob": 50 },
       { "group": "on_hand_5x50mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm120c",
@@ -2333,7 +2529,8 @@
     "//": "this is a distribution for the gun, reasonable number of backup mags, and some ammo to repack",
     "subtype": "collection",
     "ammo": 100,
-    "entries": [ { "item": "rm120c", "ammo-group": "on_hand_20x66mm", "charges": [ 0, 5 ] }, { "group": "on_hand_20x66mm" } ]
+    "entries": [ { "item": "rm120c", "ammo-group": "on_hand_20x66mm", "charges": [ 0, 5 ] }, { "group": "on_hand_20x66mm" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_rm228",
@@ -2346,7 +2543,8 @@
       { "item": "20x66_10_mag", "ammo-group": "on_hand_20x66mm" },
       { "item": "20x66_10_mag", "ammo-group": "on_hand_20x66mm", "prob": 50 },
       { "group": "on_hand_20x66mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_USAS_12",
@@ -2359,7 +2557,8 @@
       { "group": "nested_USAS_12_mag" },
       { "group": "nested_USAS_12_mag", "prob": 50 },
       { "group": "on_hand_shot" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_as50",
@@ -2372,7 +2571,8 @@
       { "item": "as50mag", "ammo-group": "on_hand_50" },
       { "item": "as50mag", "ammo-group": "on_hand_50", "prob": 50 },
       { "group": "on_hand_50" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_carbon_pistol",
@@ -2385,7 +2585,8 @@
       { "group": "nested_glock19_mag", "ammo-group": "on_hand_9mm" },
       { "group": "nested_glock19_mag", "ammo-group": "on_hand_9mm", "prob": 50 },
       { "group": "on_hand_9mm" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_carbon_rifle",
@@ -2398,28 +2599,32 @@
       { "group": "nested_stanag_carbon_mag", "ammo-group": "on_hand_223" },
       { "group": "nested_stanag_carbon_mag", "ammo-group": "on_hand_223", "prob": 50 },
       { "group": "on_hand_223" }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_pipe_rifle",
     "type": "item_group",
     "//": "Pipe rifle with a caliber conversion kit pre-installed.",
     "subtype": "distribution",
-    "entries": [ { "item": "pipe_rifle", "contents-group": "gunmod_pipe_conversion" } ]
+    "entries": [ { "item": "pipe_rifle", "contents-group": "gunmod_pipe_conversion" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_pipe_pistol",
     "type": "item_group",
     "//": "Pipe pistol with a caliber conversion kit pre-installed.",
     "subtype": "distribution",
-    "entries": [ { "item": "pipe_pistol", "contents-group": "gunmod_pipe_conversion" } ]
+    "entries": [ { "item": "pipe_pistol", "contents-group": "gunmod_pipe_conversion" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_2_shot_special",
     "type": "item_group",
     "//": "2-shot special with a caliber conversion kit pre-installed.",
     "subtype": "distribution",
-    "entries": [ { "item": "2_shot_special", "contents-group": "gunmod_pipe_conversion" } ]
+    "entries": [ { "item": "2_shot_special", "contents-group": "gunmod_pipe_conversion" } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_handmade_carbine",
@@ -2429,14 +2634,16 @@
     "entries": [
       { "item": "handmade_carbine", "contents-group": "gunmod_hc_mods", "prob": 50 },
       { "item": "handmade_carbine", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_smg_luty",
     "type": "item_group",
     "//": "Luty SMG with 50% chance of a caliber conversion kit installed.",
     "subtype": "distribution",
-    "entries": [ { "item": "smg_luty", "contents-group": "gunmod_luty_conversion", "prob": 50 }, { "item": "smg_luty", "prob": 50 } ]
+    "entries": [ { "item": "smg_luty", "contents-group": "gunmod_luty_conversion", "prob": 50 }, { "item": "smg_luty", "prob": 50 } ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   },
   {
     "id": "nested_handmade_revolver",
@@ -2446,6 +2653,7 @@
     "entries": [
       { "item": "handmade_revolver", "contents-group": "gunmod_hmr_conversion", "prob": 50 },
       { "item": "handmade_revolver", "prob": 50 }
-    ]
+    ],
+    "//design": { "roles": [ "weapon_stock" ], "activities": [  ], "placement": "component" }
   }
 ]

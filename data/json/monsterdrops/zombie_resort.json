@@ -1,12 +1,14 @@
 [
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_resort_dancer_death_drops",
     "entries": [ { "group": "private_resort_dancer_drop", "damage": [ 0, 4 ] } ]
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_resort_bouncer_death_drops",
     "entries": [
@@ -37,6 +39,7 @@
   },
   {
     "type": "item_group",
+    "//design": { "roles": [ "personal_effects", "clothing_stock" ], "activities": [  ], "placement": "non_location" },
     "subtype": "collection",
     "id": "mon_zombie_resort_staff_death_drops",
     "entries": [ { "group": "private_resort_staff_drop", "damage": [ 0, 4 ] } ]
