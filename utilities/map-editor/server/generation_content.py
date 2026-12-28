@@ -140,8 +140,13 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
     native_furniture = list(native_furniture)
     native_cells = {p for p, _, _ in native_furniture}
     placements = defaultdict(list)
+    # Native sealed items are symbol mappings, unlike the coordinate-based fixture operations.
+    seeds = {}
     for index, ((x, y, z), kind, placement) in enumerate((*objects, *native_furniture)):
-        placements[x // OMT_SIZE, y // OMT_SIZE, z].append((index, kind, placement))
+        if kind == "sealed_item":
+            seeds[x, y, z] = placement["seed"]
+        else:
+            placements[x // OMT_SIZE, y // OMT_SIZE, z].append((index, kind, placement))
     for floor in sorted(arch.floors, key=lambda f: f.z):
         z = floor.z
         omts = sorted(floor.occupied_tiles(), key=lambda p: p[::-1])
@@ -160,7 +165,7 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
         for left, top, width, height in groups:
             grid = [[terrain_ids[x, y, z] for x in range(left, left + width)] for y in range(top, top + height)]
             symbols = {}
-            terrain, furniture, rows = {}, {}, []
+            terrain, furniture, sealed, rows = {}, {}, {}, []
             available = iter(ascii_letters + digits + punctuation)
             ox, oy = left * OMT_SIZE, top * OMT_SIZE
             for y in range(oy, oy + height * OMT_SIZE):
@@ -168,18 +173,23 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
                 for x in range(ox, ox + width * OMT_SIZE):
                     point = x, y, z
                     tile = original.cells[point] if point in nested_cells else sketch.cells[point]
-                    pair = tile.terrain, None if point in native_cells else tile.furniture
+                    seed = seeds.pop(point, None)
+                    pair = tile.terrain, tile.furniture if seed or point not in native_cells else None, seed
                     if pair not in symbols:
                         symbol = next(available, None)
                         if symbol is None:
                             raise SpatialError("compile", f"Floor {z} has too many distinct terrain/furniture pairs.")
                         symbols[pair] = symbol
                         terrain[symbol] = tile.terrain
-                        if pair[1]:
+                        if seed:
+                            sealed[symbol] = {"furniture": tile.furniture, "item": {"item": seed}}
+                        elif pair[1]:
                             furniture[symbol] = pair[1]
                     row.append(symbols[pair])
                 rows.append("".join(row))
             obj = {"rows": rows, "terrain": terrain, "furniture": furniture}
+            if sealed:
+                obj["sealed_item"] = sealed
             operations = [op for y in range(top, top + height) for x in range(left, left + width)
                           for op in placements.pop((x, y, z), ())]
             for _, kind, placement in sorted(operations):
@@ -190,6 +200,8 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
                 obj.setdefault(kind, []).append(local)
             floor_maps.append({"type": "mapgen", "method": "json", "om_terrain": grid, "object": obj})
 
+    if seeds:
+        raise SpatialError("compile", f"Plant outside its floor at {min(seeds)}.")
     if placements:
         raise SpatialError("compile", f"Native placement is outside its floor at overmap tile {min(placements)}.")
     overmap = {

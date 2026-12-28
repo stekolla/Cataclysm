@@ -1,0 +1,433 @@
+"""Project construction facts and verified choices for the next model decision."""
+
+from collections import Counter, defaultdict, deque
+from functools import cache, cached_property
+
+from .construction import placement_cells
+from .design import DIRS, OMT_SIZE, nearby
+from .furnishing import Plant
+from .generation_content import native_tiles
+from .population import GroupStock, furniture_stock_tile, item_flags
+from .repository import mapgen_reuse
+
+from location_design import physical_requirements
+
+
+# Common building materials give the designer a starting palette. Search can expand it.
+BUILDING_MATERIALS = (
+    "t_grass", "t_dirt", "t_gravel", "t_pavement", "t_sidewalk", "t_concrete", "t_floor", "t_thconc_floor",
+    "t_dirtfloor", "t_open_air", "t_wall", "t_concrete_wall", "t_chainfence", "t_window", "t_door_c",
+    "t_door_metal_c", "t_door_glass_c", "t_chaingate_c", "t_stairs_up", "t_stairs_down",
+)
+
+
+def building_materials(repo):
+    return {ident: repo.tile_catalog[ident]["name"] for ident in BUILDING_MATERIALS if ident in repo.tile_catalog}
+
+
+def access(site):
+    property_access = []
+    for spec in site.plan.access:
+        record = spec.model_dump(exclude_defaults=True)
+        if spec.mode != "pedestrian":
+            xs, ys, _ = zip(*site.access_clearance[spec.id])
+            record["keep_clear_xyxy_inclusive"] = (min(xs), min(ys), max(xs), max(ys))
+        property_access.append(record)
+    return {
+        "openings": [
+            {"id": spec.id, "z": site.openings[spec.id][0][2], "from": spec.start, "to": spec.end,
+             "connects": spec.connects, "terrain": spec.terrain}
+            for spec in site.opening_specs
+        ],
+        "property_access": property_access,
+        "routes": [route.model_dump(exclude_defaults=True) for route in site.plan.routes],
+    }
+
+
+def furnishing_scale(cells, occupied):
+    """Compare the composition of workspaces without prescribing density or aisle widths."""
+    interior = {p for p in occupied if all(q in cells for q in nearby(p))}
+    return {"cells": len(cells), "furnished": len(occupied), "away_from_edges": len(interior)}
+
+
+def authored_groups(repo, physical, activities, fixtures=()):
+    """Show compact equipment relationships from the existing nested layout index."""
+    assets = {ident for activity in activities for ids in physical.get(activity, {}).values() for ident in ids}
+    if not assets and not fixtures:
+        return []
+    matches = []
+    try:
+        layouts = repo.reuse.catalog
+    except mapgen_reuse.ContractError:
+        # A broken reference catalog must not prevent construction with native assets.
+        return []
+    for layout in layouts:
+        if layout.kind not in {"equipment", "furnishings"}:
+            continue
+        try:
+            (width, height), variants = mapgen_reuse.resolve(repo.reuse.families, repo.reuse.palettes, layout.id)
+        except mapgen_reuse.ContractError:
+            continue
+        cells, _ = variants[0]
+        furniture = {asset for _, asset in cells.values() if asset}
+        shared = assets & furniture
+        same_use = set(activities).intersection(layout.activities)
+        same_fixture = furniture.intersection(fixtures)
+        if not furniture or not (same_use or shared or same_fixture):
+            continue
+        score = (len(same_use), len(same_fixture), len(shared), len(furniture))
+        legend = {asset: chr(65 + i) for i, asset in enumerate(sorted(furniture))}
+        rows = ["".join(legend.get(cells[x, y][1], ".") for x in range(width)) for y in range(height)]
+        footprint = {(x, y, 0) for x, y in cells}
+        occupied = {(x, y, 0) for (x, y), (_, asset) in cells.items() if asset}
+        example = {"reference": layout.id, "shared_fixtures": sorted(shared | same_fixture),
+                   "scale": furnishing_scale(footprint, occupied),
+                   "symbols": legend, "rows": rows}
+        matches.append((score, layout.activities, example))
+    distinct = {}
+    for _, uses, example in sorted(matches, key=lambda entry: entry[0], reverse=True):
+        distinct.setdefault(uses, example)
+    return list(distinct.values())[:2]
+
+
+def open_rectangle(cells):
+    """Largest empty axis-aligned run, inclusive. Its purpose is for the designer to judge."""
+    if not cells:
+        return None
+    xs, ys, _ = zip(*cells)
+    left, right = min(xs), max(xs)
+    z = next(iter(cells))[2]
+    heights = Counter()
+    best, rect = 0, None
+    for y in range(min(ys), max(ys) + 1):
+        stack = []
+        for x in range(left, right + 2):
+            height = heights[x] = heights[x] + 1 if (x, y, z) in cells else 0
+            start = x
+            while stack and stack[-1][1] > height:
+                start, h = stack.pop()
+                if (x - start) * h > best:
+                    best, rect = (x - start) * h, (start, y - h + 1, x - 1, y)
+            if height and (not stack or stack[-1][1] < height):
+                stack.append((start, height))
+    return rect
+
+
+def approach_distances(site, *, through_locks):
+    """Cardinal travel on clear floor through declared openings. No climbing or smashing."""
+    stairs = defaultdict(list)
+    for lower, upper in site.architecture.stairs:
+        stairs[lower].append(upper)
+        stairs[upper].append(lower)
+    blocked = set()
+    if not through_locks:
+        blocked = {p for p in site.thresholds
+                   if "LOCKED" in site.sketch.repo.tile_catalog[site.sketch.cells[p].terrain].get("flags", ())}
+    distance = {p: 0 for access in site.plan.access for p in site.access_starts(access) if p not in blocked}
+    queue = deque(distance)
+    while queue:
+        p = queue.popleft()
+        for q in (*nearby(p), *stairs.get(p, ())):
+            if q in distance or q in blocked or not (q in site.thresholds or site.walkable(q)):
+                continue
+            distance[q] = distance[p] + 1
+            queue.append(q)
+    return distance
+
+
+def spatial_evidence(site):
+    result = {}
+    direct = approach_distances(site, through_locks=False)
+    through_locks = approach_distances(site, through_locks=True)
+    for name, cells in site.sketch.regions.items():
+        reachable = site.approach_cells[name]
+        furniture = {p: site.sketch.cells[p].furniture for p in sorted(cells) if site.sketch.cells[p].furniture}
+        bare = reachable - furniture.keys()
+        x, y, z = site.approaches[name]
+        runs = []
+        for dx, dy in DIRS:
+            distance = 0
+            while (x + dx * (distance + 1), y + dy * (distance + 1), z) in bare:
+                distance += 1
+            runs.append(distance)
+        result[name] = {
+            "cells": len(cells), "reachable": len(reachable), "furniture": Counter(furniture.values()).most_common(16),
+            "clear_steps_from_frontage": direct.get(site.approaches[name]),
+            "steps_if_unlocked": through_locks.get(site.approaches[name]),
+            "largest_clear_xyxy": open_rectangle(bare), "clear_run_from_approach_NESW": runs,
+            "clear_terrain": Counter(site.sketch.cells[p].terrain for p in bare).most_common(5),
+            "furniture_without_reachable_neighbor": sum(not any(q in reachable for q in nearby(p)) for p in furniture),
+        }
+    return result
+
+
+def lot_evidence(site):
+    """Include the ground between and beyond named spaces, even on irregular properties."""
+    ground = {p for p in site.sketch.cells if p[2] == 0}
+    outside = ground.difference(site.boundaries, *site.sketch.regions.values())
+    base = dict(site.plan.levels())[0].base
+    bare = {p for p in outside if site.sketch.cells[p].terrain == base and not site.sketch.cells[p].furniture}
+    return {"ground_cells": len(ground), "unnamed_ground": len(outside), "base": base,
+            "unnamed_base_cells": len(bare), "largest_unnamed_base_xyxy": open_rectangle(bare)}
+
+
+def workspace(site, focus=None):
+    faces = {p for by_space in site.faces.values() for side in by_space.values() for p in side}
+    exclusions = site.sketch.reserved | site.access_points | faces
+    result = {}
+    for name, cells in site.sketch.regions.items():
+        if focus and name not in focus:
+            continue
+        closed = (cells & exclusions) | {p for p in cells if not site.walkable(p) or site.sketch.cells[p].furniture}
+        occupied = {p for p in cells if site.sketch.cells[p].furniture}
+        info = {"scale": furnishing_scale(cells, occupied), "clear_for_furniture": len(cells) - len(closed),
+                "largest_free_xyxy": open_rectangle(cells - closed)}
+        x, y, z = site.approaches[name]
+        xs, ys, _ = zip(*cells)
+        if (max(xs) - min(xs) + 1) * (max(ys) - min(ys) + 1) <= 1200:
+            def symbol(p):
+                if p not in cells:
+                    return " "
+                if site.sketch.cells[p].furniture:
+                    return "F"
+                if p == (x, y, z):
+                    return "@"
+                return "#" if p in closed else "."
+            info["rows_from_nw"] = [
+                "".join(symbol((u, v, z)) for u in range(min(xs), max(xs) + 1))
+                for v in range(min(ys), max(ys) + 1)
+            ]
+        else:
+            info["unavailable_xy"] = [p[:2] for p in sorted(closed)[:32]]
+        result[name] = info
+    return result
+
+
+def observed_contents(site, capture):
+    """Identify visible contents by room in the captured seed without sending every tile."""
+    positions = {tuple(tile["position"]): p for p, tile in native_tiles(capture).items()}
+    by_space = defaultdict(lambda: defaultdict(Counter))
+    items_at = defaultdict(Counter)
+    for kind in ("items", "deferred_spawns", "monsters", "vehicles", "fields", "traps"):
+        for record in capture.get(kind, ()):
+            p = positions.get(tuple(record["position"]))
+            if p in site.sketch.cells and record.get("id"):
+                space = site.space_at.get(p, "(outside named spaces)")
+                by_space[space][kind][record["id"]] += record.get("count", 1)
+                if kind == "items":
+                    items_at[p][record["id"]] += record.get("count", 1)
+    result = {space: {kind: counts.most_common(8) for kind, counts in groups.items()}
+              for space, groups in by_space.items()}
+    # A room-level histogram loses the relationship between a clue and its supporting prop.
+    plants = defaultdict(Counter)
+    for p, fixture in site.furnishings.native.items():
+        if isinstance(fixture, Plant):
+            plants[site.space_at[p]][fixture.seed] += 1
+            # Planted seeds have their own summary. Preserve space for loose tools and stock.
+            items_at[p].pop(fixture.seed, None)
+            if not items_at[p]:
+                del items_at[p]
+    for space, species in plants.items():
+        result.setdefault(space, {})["planted_seeds"] = species.most_common(12)
+    for p in sorted(items_at)[:48]:
+        space = site.space_at.get(p, "(outside named spaces)")
+        tile = site.sketch.cells[p]
+        result[space].setdefault("item_sites", []).append((p, tile.furniture or tile.terrain,
+                                                          items_at[p].most_common(4)))
+    return result
+
+
+def population_allocation(site):
+    return [{**row, "eligible_because": site.population_sources[tuple(row["omt"])]}
+            for row in site.design_summary["additional_population"]]
+
+
+def requirement_coverage(site):
+    coverage = {"location": site.design_summary["location_stock_coverage"], "by_space": {}}
+    for space, activities in site.design_summary["activity_coverage"].items():
+        if rules := {act: result["required_stock"] for act, result in activities.items() if result["required_stock"]}:
+            coverage["by_space"][space] = rules
+    return coverage
+
+
+class Choices:
+    def __init__(self, repo, contract):
+        self.index = repo.design
+        self.tiles = repo.tile_catalog
+        self.function = contract["function"]
+        self.difficulty = contract["difficulty"]
+        self.activities = {spec["id"]: spec for spec in contract["activities"]}
+        groups = {ident: self.index.metadata("item_group", ident) for ident in sorted(self.index.public["item_group"])}
+        # Only implicitly propose normally placed stock. Discovery can find authorized restricted stock.
+        self.groups = {ident: meta for ident, meta in groups.items() if meta.get("placement") == "normal"}
+        tier = self.difficulty["primary_reward_tier"]
+        self.tiered_groups = {ident: meta for ident, meta in groups.items() if meta.get("reward_tier") == tier}
+
+    @cached_property
+    def classified_tiles(self):
+        return {
+            kind: [ident for ident in sorted(self.index.public[kind])
+                   if ident in self.tiles and self.index.metadata(kind, ident).get("roles")]
+            for kind in ("furniture", "terrain")
+        }
+
+    def physical_assets(self, activities, *, optional):
+        result = {}
+        for activity in sorted(activities):
+            definition = self.activities[activity]
+            roles = dict.fromkeys(role for rule in physical_requirements(definition) for role in rule["any_of"])
+            if optional:
+                roles.update(dict.fromkeys(definition["suitable_roles"]))
+            choices = {}
+            for role in roles:
+                matches = [ident for kind, ids in self.classified_tiles.items() for ident in ids
+                           if self.index.suitable(kind, ident, activity=activity, role=role, placements=("normal",))]
+                if matches:
+                    choices[role] = matches[:4]
+            if choices:
+                result[activity] = choices
+        return result
+
+    def growing_assets(self, activities):
+        assets = [ident for ident in self.classified_tiles["furniture"]
+                  if "PLANT" in self.tiles[ident].get("flags", ())
+                  and any(self.index.suitable("furniture", ident, activity=activity, placements=("normal", "variant"))
+                          for activity in activities)]
+        if not assets:
+            return None
+        seeds = [ident for ident in sorted(self.index.public["item"])
+                 if any("seed_data" in row["definition"] for row in self.index.ancestry("item", ident))]
+        return {"require_native_plant": assets[:16], "seed_examples": seeds[:24]}
+
+    def stock_groups(self, activities):
+        return [ident for ident in self.groups if self.index.stock_eligible(
+            ident, activities, function=self.function["id"],
+        )]
+
+    def primary(self, ident, activities):
+        meta = self.groups[ident]
+        return (meta.get("reward_tier") == self.difficulty["primary_reward_tier"]
+                and bool(set(activities).intersection(meta.get("activities", ()))))
+
+    def primary_rewards(self, activities, current):
+        result = {act: {"item_groups": [], "exact_items": []} for act in sorted(activities)}
+        prioritized = {row["id"] for row in current}
+        groups = sorted(self.tiered_groups, key=lambda ident: (ident not in prioritized, ident))
+        for act, options in result.items():
+            matches = [ident for ident in groups if act in self.tiered_groups[ident]["activities"]
+                       and self.index.stock_eligible(ident, (act,), function=self.function["id"], allow_restricted=True)]
+            options["item_groups"] = matches[:6]
+            options["matching_item_groups"] = len(matches)
+            options["matching_exact_items"] = 0
+        for ident in sorted(self.index.public["item"], key=lambda ident: (ident not in prioritized, ident)):
+            meta = self.index.metadata("item", ident)
+            if meta.get("reward_tier") == self.difficulty["primary_reward_tier"]:
+                for act in result.keys() & set(meta.get("activities", ())):
+                    options = result[act]
+                    options["matching_exact_items"] += 1
+                    if len(options["exact_items"]) < 6:
+                        options["exact_items"].append(ident)
+        return result
+
+    def stock_roles(self, activities, *, performing=(), optional=False):
+        roles = dict.fromkeys(role for act in activities for rule in self.activities[act]["required_stock_roles"]
+                              if rule["scope"] == "location" or act in performing for role in rule["any_of"])
+        if optional:
+            roles.update(dict.fromkeys(role for act in activities for role in self.activities[act]["suitable_stock_roles"]))
+        return roles
+
+    def stock_fixtures(self, activities):
+        """Show which furniture can host required stock or the primary reward before fitting."""
+        result = {}
+        for activity in sorted(activities):
+            groups = self.stock_groups((activity,))
+            roles = self.stock_roles((activity,), performing=(activity,))
+            for role in (*roles, "primary_reward"):
+                usable = [meta for ident in groups if activity in (meta := self.groups[ident])["activities"]
+                          and (self.primary(ident, (activity,)) if role == "primary_reward" else role in meta["roles"])]
+                if not usable:
+                    continue
+                surfaces = {r for group in usable for r in group.get("storage_roles", ())}
+                matches = [ident for ident in self.classified_tiles["furniture"]
+                           if any(self.index.suitable("furniture", ident, role=r) for r in surfaces)
+                           and {"PLACE_ITEM", "FLAT_SURF"}.intersection(self.tiles[ident].get("flags", ()))]
+                if matches:
+                    matching_activity = [ident for ident in matches
+                                         if self.index.suitable("furniture", ident, activity=activity)]
+                    result.setdefault(activity, {})[role] = list(dict.fromkeys(matching_activity + matches))[:5]
+        return result
+
+    def stock(self, site):
+        """Join realized, stockable cells to the same eligibility checks used during construction."""
+        targets = defaultdict(set)
+        occupied = set().union(*(placement_cells(op) for spec, op in site.population_operations
+                                 if isinstance(spec, GroupStock)))
+        for spec in site.plan.arrangements:
+            for instance in site.furnishings.instances[spec.name].values():
+                for asset, cells in instance.items():
+                    targets[spec.space, "furniture", asset, spec.name].update(
+                        p for p in cells if furniture_stock_tile(site, p)
+                    )
+        terrain_hosts = set(self.classified_tiles["terrain"])
+        for point, space in site.space_at.items():
+            tile = site.sketch.cells[point]
+            if tile.furniture is None and tile.terrain in terrain_hosts and not (
+                {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, point)
+            ):
+                targets[space, "terrain", tile.terrain, None].add(point)
+
+        spaces = {spec.name: spec for _, level in site.plan.levels() for spec in level.spaces}
+
+        @cache
+        def stock_choices(space, kind, asset):
+            spec = spaces[space]
+            activities = (*spec.activities, *spec.supports)
+            groups = [ident for ident in self.stock_groups(activities) if self.index.compatible(
+                asset, ident, activities, kind=kind, function=self.function["id"],
+            )]
+            choices = {}
+            for role in self.stock_roles(activities, performing=spec.activities, optional=True):
+                if matches := [ident for ident in groups if role in self.groups[ident]["roles"]]:
+                    choices[role] = matches[:2]
+            if rewards := [ident for ident in groups if self.primary(ident, activities)]:
+                choices["primary_reward"] = rewards[:3]
+            needed = {}
+            for act in activities:
+                for role in self.stock_roles((act,), performing=spec.activities):
+                    if matches := [ident for ident in groups if role in self.groups[ident]["roles"]
+                                   and act in self.groups[ident]["activities"]]:
+                        needed.setdefault(act, {})[role] = matches[:3]
+            if needed:
+                choices["required_groups_by_activity"] = needed
+            return choices
+
+        result = {}
+        for (space, kind, asset, furnishing), cells in sorted(targets.items()):
+            if not cells or not (choices := stock_choices(space, kind, asset)):
+                continue
+            room = result.setdefault(space, {"targets": [], "groups_by_asset": {}})
+            free = sorted(cells - occupied)
+            # Points are absolute floor coordinates and can be passed directly to Stock.at.
+            room["targets"].append({"asset": asset, "furnishing": furnishing, "cells": len(cells),
+                                    "unstocked_xy": [p[:2] for p in free[:6]]})
+            room["groups_by_asset"][asset] = choices
+        return result
+
+    def encounter_groups(self, site):
+        if "group" not in self.difficulty["encounter_types"]:
+            return {}
+        groups = sorted(self.index.public["monstergroup"])
+        eligible = {tuple(record["omt"]) for record in site.design_summary["additional_population"]}
+        result = {}
+        for z, level in site.plan.levels():
+            for space in level.spaces:
+                cells = site.sketch.regions[space.name]
+                if not any((x // OMT_SIZE, y // OMT_SIZE, z) in eligible for x, y, _ in cells):
+                    continue
+                matches = [group for group in groups if self.index.monster_matches(
+                    group, use="encounter", context=self.function["placement_context"],
+                    difficulty=self.difficulty["id"], activities=space.activities, function=self.function["id"],
+                )]
+                if matches:
+                    result[space.name] = matches[:6]
+        return result

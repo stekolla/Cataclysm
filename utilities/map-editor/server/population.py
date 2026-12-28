@@ -27,9 +27,12 @@ class Stock(GroupStock):
     asset: Name
     each: StrictBool = True
     target: Rect | None = None
+    at: Position | None = None
 
     @model_validator(mode="after")
     def validate_target(self):
+        if self.at is not None and self.target is not None:
+            raise ValueError("Use either a floor coordinate (at) or an anchor-relative target.")
         if self.target is not None and self.each:
             raise ValueError("An explicit stock target is only for per-instance stocking (each: false).")
         return self
@@ -126,6 +129,13 @@ def exact_item_tile(sketch, p):
     )
 
 
+def furniture_stock_tile(site, p):
+    tile = site.sketch.cells[p]
+    flags = site.sketch.repo.tile_catalog.get(tile.furniture, {}).get("flags", ())
+    return (p not in site.furnishings.native and bool({"PLACE_ITEM", "FLAT_SURF"}.intersection(flags))
+            and not {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, p))
+
+
 def stock_operations(stock, targets, claimed):
     if overlap := targets & claimed:
         point = min(overlap)
@@ -154,6 +164,18 @@ def resolve_population(site):
         z = site.approaches[spec.space][2]
         offsets = None if stock.target is None else rectangle(stock.target, z)
         flags = sketch.asset("furniture", stock.asset).get("flags", ())
+        if not {"PLACE_ITEM", "FLAT_SURF"}.intersection(flags):
+            raise SpatialError("population", f"Furniture {stock.asset} is not a stock surface.")
+        if stock.at is not None:
+            point = (*stock.at, z)
+            if not any(point in instance.get(stock.asset, ()) for instance in instances.values()):
+                raise SpatialError("population", f"{stock.furnishing} has no {stock.asset} at {stock.at}.",
+                                   position=point)
+            if not furniture_stock_tile(site, point):
+                raise SpatialError("population", f"{stock.furnishing} cannot be stocked at {stock.at}.",
+                                   position=point)
+            yield from stock_operations(stock, {point}, claimed_stock)
+            continue
         for anchor, instance in instances.items():
             matching = instance.get(stock.asset)
             if not matching:
@@ -164,10 +186,8 @@ def resolve_population(site):
             if not targets <= matching:
                 raise SpatialError("population", f"Explicit stock target for {stock.furnishing} at {anchor} "
                                    f"includes cells without {stock.asset}.")
-            if not {"PLACE_ITEM", "FLAT_SURF"}.intersection(flags):
-                raise SpatialError("population", f"Furniture {stock.asset} is not a stock surface.")
             for p in sorted(targets):
-                if p in site.furnishings.native or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p):
+                if not furniture_stock_tile(site, p):
                     raise SpatialError("population", f"{stock.furnishing} cannot be stocked at {p[:2]}.", position=p)
             yield from stock_operations(stock, targets, claimed_stock)
 

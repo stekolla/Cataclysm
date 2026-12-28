@@ -172,8 +172,8 @@ on the same extent and floors. Relative crops and floor numbers use Map A coordi
 
 ## Configure AI on the server
 
-Set `OPENAI_API_KEY` in the server environment before starting the editor, optionally setting
-`MAP_EDITOR_OPENAI_MODEL` (default: `gpt-6-luna`). Do not put credentials in source files.
+Set `OPENAI_API_KEY` in the server environment before starting the editor. Optionally set
+`MAP_EDITOR_OPENAI_MODEL` to override the default model (`gpt-6.2-sol`). Keep credentials in the environment.
 
 ## Generate or redevelop a location
 
@@ -186,13 +186,39 @@ infer a matching function. Expand **Site constraints and references** to specify
 ground footprint, frontage, environmental notes, reference location IDs, or a content ID.
 
 After [configuring AI on the server](#configure-ai-on-the-server), selecting **Generate** sends
-the request and relevant game-data summaries to OpenAI. Visual review also sends rendered images
-of the generated location. Revisions use the same provider. Keep sensitive information out of the
-brief. The designer develops the functional program, builds the geometry, arranges furnishings,
-and sets stock and populations. It then
-validates the native mapgen and reviews an image of every occupied floor. Changes made during
-review go through native validation and visual review again. The designer uses the same
-[construction plan](#explicit-construction) as manual authoring.
+the request and relevant game-data summaries to OpenAI. The designer can also send rendered
+images of game tiles, reference locations and the generated draft for visual review. Revisions use the
+same provider. Keep sensitive information out of the brief.
+
+The designer studies how the place worked and chooses which activities, equipment and traces
+of use will make it recognizable at game scale. It can search game definitions by description
+and inspect authored examples. It compares footprints, accounts for the land across all
+tiles and sketches workspaces on a local grid. The first layout can trace walls around
+irregular rooms, fit openings and translate sketches into ordinary arrangements in the
+[construction plan](#explicit-construction) and checks them together with walls and routes.
+
+The designer develops related spaces together. It sees the assembled map and can compare
+the scale and placement of fixtures with authored workspaces. Each accepted area becomes
+a checkpoint. The designer can add fixtures to an area without replacing existing groups.
+The editor keeps the other areas intact and checks the combined layout. Stock and encounters
+use the resulting furniture, circulation and available rewards. The designer inspects the assembled
+property and can add ground treatments, equipment groups and physical clues together before
+native generation. After generation, a separate model call reads the floor images without
+the brief on every review pass. The designer compares that impression with the intended
+visit, the shape of the property, untouched ground outside named spaces, open floor,
+reachable equipment and sampled contents. The reviewer sees where items appeared and
+which surfaces held them. Before requesting corrections, a separate model call checks
+whether any finding only asks for an extra story the brief never required. The draft
+records those findings as limitations and keeps the reasons for inspection.
+Builders receive the diagnosis and suggested correction. The
+next reviewer gets only the observable outcomes to verify on the new map. Approach distances
+count clear cardinal steps from the nearest frontage and distinguish routes that require
+unlocking a door.
+Review can request changes to architecture, furnishings, population or environmental
+details. Each correction goes through validation and a fresh review. The designer has two
+correction rounds and can make one final scene edit if only one environmental detail
+remains. Unresolved significant or blocking issues stop the run. Resuming starts with
+the requested correction. The draft retains the last four detailed reviews for diagnosis.
 
 Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
 **Mapped spaces**, the room overlay, and the cell inspector to review activities, access,
@@ -204,11 +230,13 @@ Use **Back to current map** to revise after looking at an older checkpoint. Cons
 go through the conversation. To edit the plan by hand, export it and use the
 [manual construction commands](#construct-and-revise-an-architectural-draft).
 
-**Stop** keeps accepted work. **Resume** continues at the incomplete stage. Development uses up
-to 100 model calls, 400,000 tokens, and ten minutes by default. If a run reaches its limit, resume
-from the checkpoint with a fresh allowance. The activity panel identifies the limit and stage
-and shows the calls, tokens, and time used. The editor stores conversations and checkpoints
-under the checkout's ignored `out/location-drafts` directory and lists them under **Designs**.
+**Stop** keeps accepted work. **Resume** continues at the incomplete stage with its recent
+discovery results and validation feedback. Development uses up to 72 model calls, 400,000 tokens,
+and 15 minutes by default. If a run reaches a limit, resume from the checkpoint with a fresh
+allowance. Repeated failures at the same check can also stop a run. The activity panel identifies
+the stage and usage. Drafts store model time, lookups, and recent validation failures by stage
+alongside conversations and map checkpoints in the checkout's ignored `out/location-drafts`
+directory. Find saved drafts under **Designs**.
 
 After native validation, **Inspect native map** opens the captured generation in the
 [generated-map viewer](#inspect-a-generated-map). **Export validated bundle** downloads the
@@ -342,9 +370,11 @@ material with another barrier, but they cannot overwrite an opening or another f
 Space masks neither apply terrain nor enclose the space. Masks cannot overlap, but can include
 obstacles such as columns or internal partitions. Each opening must replace a boundary across
 its full span and have a clear approach on each in-bounds side, connected to the named space's
-approach point. `ns` crosses a horizontal boundary and `ew` crosses a vertical one. The order
-of `connects` does not matter. Use `null` for the unnamed exterior side; add `"at_map_edge": true`
-when that side is off the map. Separate spaces may also share an open border without an opening.
+approach point. `ns` crosses a horizontal boundary and `ew` crosses a vertical one. Omit
+`connects` to derive both sides and detect an opening at the map edge from the adjacent tiles.
+Every tile in the opening must have the same two distinct sides. You can also declare the sides
+in either order. In an explicit declaration, use `null` for the unnamed exterior side and
+`"at_map_edge": true` if it is off the map. Spaces may share an open border without an opening.
 
 Access spans are inclusive along the specified map `edge` (default `north`): use x for north
 or south and y for east or west. When `opening` is supplied, pedestrian access must connect
@@ -478,8 +508,9 @@ Stairs paint both endpoints. They need the same `[x, y]` on adjacent levels, app
 up/down terrain, and a reachable landing in each enclosing space. Do not duplicate the
 endpoints as `fixtures`. The optional `connects` names the lower and upper spaces in that
 order. Clear neighboring landing cells are reserved, along with the endpoints. Routes can
-cross seams and stairs, but still only through their listed spaces. Space names are unique
-throughout the location. A named route can use `[x, y, z]` for its origin; `[x, y]` means ground.
+cross seams and stairs through their listed spaces. Space names are unique throughout the location.
+A named route defaults to the approach of its first space. To start elsewhere, give a clear
+`origin` within a listed space. Use `[x, y, z]` or `[x, y]` for ground level.
 
 For frontage, `omt` is the ground overmap tile where the inclusive span starts. The first
 offset must be on that tile; the end can extend onto neighboring tiles along the same edge.
@@ -594,10 +625,13 @@ Ordinary furniture compiles to the mapgen palette. For a toilet with water, use 
 and `"native": { "kind": "toilet" }` on its part; optionally specify `amount` in charges.
 For a stocked reinforced vending machine, use `f_vending_reinforced` and
 `"native": { "kind": "vending", "reinforced": true, "item_group": "vending_medicine" }`.
+For furniture flagged `PLANT`, specify a seed on the part, such as
+`"native": { "kind": "plant", "seed": "seed_cabbage" }`. The compiler uses the game's
+`sealed_item` mapping so each growing plant contains its seed.
 The compiler emits one native operation per fixture tile instead of also painting static
 furniture there. For unreinforced vending, the preview shows `f_vending_c`; the engine can
 generate a damaged `f_vending_o` instead. Native validation checks the generated terrain,
-furniture, clear ground, and toilet water. It does not simulate character interactions.
+furniture, clear ground, planted seeds, and toilet water. It does not simulate character interactions.
 
 ### Populate a furnished draft
 
@@ -627,8 +661,9 @@ adding the workbench to the workshop, use:
   rolls once per arrangement instance per `repeat`, drawing a square from that instance's
   matching furniture. If the matching cells are not rectangular, provide an inclusive
   `target: [left, top, right, bottom]` relative to the anchor. It rotates and repeats with
-  the arrangement, and every selected cell must belong to the requested asset. Stock
-  requires an item surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
+  the arrangement, and every selected cell must belong to the requested asset. To stock a single
+  realized cell, use `at: [x, y]` in floor coordinates and omit `target`. Stock requires an item
+  surface (`PLACE_ITEM` or `FLAT_SURF`) and cannot claim a cell twice.
   The group must share a storage role with suitable furniture and, unless it is generic
   incidental stock or fixture contents, match a performed or supported space activity. Normal stock
   is eligible by default. Set `allow_restricted: true` on deliberately selected restricted
@@ -648,7 +683,7 @@ adding the workbench to the workshop, use:
 - **Exact items:** `at` is an absolute square, not an arrangement-relative offset. Use `[x, y, z]`
   off the ground floor. Use it for
   a deliberate object on suitable terrain or furniture. It does not claim that square for
-  stocking. An item that should move with a furnishing can instead use a stocking rule.
+  stocking. For stock that should move with a furnishing, use an anchor-relative stocking rule.
 - **Encounters:** Supply one `monster` or `group`, a named `space`, and either an absolute
   `at` or an **inclusive** `rect`. Every candidate must be clear and passable inside the
   space. Doorways, declared reserves, space approaches, named route origins, and reserved

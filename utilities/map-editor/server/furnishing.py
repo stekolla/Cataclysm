@@ -29,8 +29,13 @@ class Vending(Model):
         return "f_vending_c", ("f_vending_o",)
 
 
-Native = Annotated[Toilet | Vending, Field(discriminator="kind")]
-NATIVE_OPERATIONS = {"toilet": "place_toilets", "vending": "place_vendingmachines"}
+class Plant(Model):
+    kind: Literal["plant"]
+    seed: Name
+
+
+Native = Annotated[Toilet | Vending | Plant, Field(discriminator="kind")]
+NATIVE_OPERATIONS = {"toilet": "place_toilets", "vending": "place_vendingmachines", "plant": "sealed_item"}
 
 
 class Part(Model):
@@ -62,12 +67,15 @@ class Approach(Model):
     purpose: Description
 
 
-class FurnishingArrangement(Model):
+class ArrangementShape(Model):
     name: Name
     space: Name
     anchors: list[Position] = Field(min_length=1, max_length=576)
     rotation: Literal[0, 90, 180, 270] = 0
     parts: list[Part] = Field(min_length=1, max_length=576)
+
+
+class FurnishingArrangement(ArrangementShape):
     approaches: list[Approach] = Field(default_factory=list, max_length=576)
 
 
@@ -95,6 +103,26 @@ class FurnishingLayout:
             yield p, NATIVE_OPERATIONS[spec.kind], {"x": p[0], "y": p[1], **props}
 
 
+def check_part(sketch, part):
+    tile = sketch.asset("furniture", part.asset)
+    if "PLANT" in tile.get("flags", ()):
+        if not isinstance(part.native, Plant):
+            raise SpatialError("asset", f'{part.asset} needs native {{"kind":"plant","seed":"<seed item ID>"}}.')
+        seed = part.native.seed
+        if seed not in sketch.repo.assets["item"] or not any(
+            "seed_data" in row["definition"] for row in sketch.repo.design.ancestry("item", seed)
+        ):
+            raise SpatialError("asset", f"{seed} needs to be a seed item for {part.asset}.")
+    elif isinstance(part.native, Plant):
+        raise SpatialError("asset", f"{part.asset} lacks the PLANT flag. Remove native or choose a growing plant.")
+    elif part.native is not None:
+        expected, _ = part.native.furniture()
+        if part.asset != expected:
+            raise SpatialError("asset", f"Native {part.native.kind} requires {expected}, not {part.asset}.")
+        if isinstance(part.native, Vending) and part.native.item_group not in sketch.repo.assets["item_group"]:
+            raise SpatialError("asset", f"Unknown vending item group: {part.native.item_group}.")
+
+
 def furnish(sketch, arrangements, walkable, space_approaches):
     """Validate whole runs and repeats before applying any furniture to the sketch."""
     instances = {}
@@ -114,13 +142,7 @@ def furnish(sketch, arrangements, walkable, space_approaches):
         turns = spec.rotation // 90
         parts = []
         for part in spec.parts:
-            sketch.asset("furniture", part.asset)
-            if part.native is not None:
-                expected, _ = part.native.furniture()
-                if part.asset != expected:
-                    raise SpatialError("asset", f"Native {part.native.kind} requires {expected}, not {part.asset}.")
-                if isinstance(part.native, Vending) and part.native.item_group not in sketch.repo.assets["item_group"]:
-                    raise SpatialError("asset", f"Unknown vending item group: {part.native.item_group}.")
+            check_part(sketch, part)
             parts.append((part, part.offsets()))
         for anchor in spec.anchors:
             if (*anchor, z) not in sketch.cells:

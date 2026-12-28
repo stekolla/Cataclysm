@@ -11,7 +11,7 @@ from .design import (
     MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
     Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
 )
-from .furnishing import FurnishingArrangement, Toilet, Vending, furnish
+from .furnishing import FurnishingArrangement, Plant, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
 from .population import (
     ConstructionPopulation, Encounter, ExactItem, GroupStock, Stock, TerrainStock, resolve_population,
@@ -102,7 +102,7 @@ class Boundary(Model):
 class Opening(Boundary):
     id: Name
     axis: Axis
-    connects: tuple[Name | None, Name | None]
+    connects: tuple[Name | None, Name | None] | None = None
     at_map_edge: bool = False
 
 
@@ -150,10 +150,12 @@ class Route(Model):
 
 class NamedRoute(Model):
     name: Name
-    origin: Position | Position3
+    origin: Position | Position3 | None = None
     spaces: list[Name] = Field(min_length=1, max_length=36)
 
-    def start(self):
+    def start(self, approaches):
+        if self.origin is None:
+            return approaches.get(self.spaces[0])
         return (*self.origin, 0) if len(self.origin) == 2 else self.origin
 
 
@@ -376,7 +378,7 @@ class Construction:
         function = self.contract["function"]["definition"]
         required = set(function["required_activities"])
         defining = set(function["population_activities"])
-        eligible, missing, coverage, rewards, placements = set(), [], {}, [], []
+        eligible, missing, coverage, rewards, placements = defaultdict(set), [], {}, [], []
         supplied = {space: (*assigned, *spaces[space].supports) for space, assigned in activities.items()}
 
         def omt(point):
@@ -390,7 +392,8 @@ class Construction:
                 for rule in physical_requirements(definitions[activity]):
                     matches = self.physical_coverage(space, activity, rule)
                     if activity in defining:
-                        eligible.update(map(omt, matches))
+                        for point in matches:
+                            eligible[omt(point)].add(("activity", activity, space))
                     deficit = max(0, rule["minimum"] - len(matches))
                     roles = rule["any_of"]
                     if len(roles) == 1:
@@ -424,7 +427,7 @@ class Construction:
                     raise SpatialError("design", f"Primary reward {ident} in {space!r} must match a space activity "
                                        f"and reward tier {target_tier!r}; found {tier or 'unclassified'}.",
                                        position=point)
-                eligible.add(omt(point))
+                eligible[omt(point)].add(("primary_reward", ident, space))
             rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
                             "tier": tier, "status": "verified" if meta else "unclassified"})
 
@@ -460,6 +463,7 @@ class Construction:
         if not any(row["primary"] for row in rewards):
             missing.append(f"Missing primary reward of tier {target_tier!r}")
         populations, operations = site_population(self, eligible, activities)
+        self.population_sources = {tile: sorted(sources) for tile, sources in eligible.items()}
         return {
             "function": self.plan.location_function, "difficulty": self.plan.difficulty,
             "placement_context": function["placement_context"], "required_activities": sorted(required),
@@ -627,18 +631,20 @@ class Construction:
                 raise SpatialError("vertical", f"Stairs at {point} cannot reach the approach for {space}.")
         self.crossings = defaultdict(list)
         self.faces = {}
-        for opening in self.opening_specs:
-            self.check_opening(opening)
+        self.opening_specs = [self.check_opening(opening) for opening in self.opening_specs]
         access_ids = set()
         edge_spans = defaultdict(set)
         self.access_points = set()
+        self.access_clearance = {}
         self.access_openings = defaultdict(list)
         for access in self.plan.access:
             if access.id in access_ids:
                 raise SpatialError("access", f"Duplicate access ID: {access.id}.")
             access_ids.add(access.id)
             starts = self.access_starts(access)
-            self.check_access(access, starts)
+            clearance = self.check_access(access, starts)
+            self.access_clearance[access.id] = clearance
+            self.access_points.update(clearance)
             span = set(starts)
             if span & edge_spans[access.edge]:
                 raise SpatialError("access", f"Access {access.id} overlaps another {access.edge} span; "
@@ -651,7 +657,8 @@ class Construction:
                 self.access_openings[owner].append({
                     "side": access.edge, "range": (offsets[0], offsets[-1]), "mode": access.mode,
                 })
-        self.access_points.update(route.start() for route in self.plan.routes if isinstance(route, NamedRoute))
+        self.access_points.update(start for route in self.plan.routes if isinstance(route, NamedRoute)
+                                  and (start := route.start(self.approaches)) is not None)
 
     def check_routes(self):
         self.named_reach = {}
@@ -662,11 +669,19 @@ class Construction:
                 domain = set(route.spaces)
                 if len(domain) != len(route.spaces) or not domain <= self.approaches.keys():
                     raise SpatialError("access", f"Route {route.name} needs distinct, known spaces.")
-                reached = self.reachable_from(route.start(), domain)
+                start = route.start(self.approaches)
+                origin_space = self.space_at.get(start)
+                if origin_space not in domain or not self.walkable(start):
+                    raise SpatialError("access", f"Route {route.name} origin {start} is in {origin_space!r} and must "
+                                       "be on clear floor inside a space listed on the route. Omit origin to use the "
+                                       "first space's approach.", position=start)
+                reached = self.reachable_from(start, domain)
                 missing = [space for space in route.spaces if self.approaches[space] not in reached]
                 if missing:
-                    raise SpatialError("access", f"Route {route.name} from {route.origin} cannot reach "
-                                       f"{', '.join(missing)} on clear floor.")
+                    connected = [space for space in route.spaces if self.approaches[space] in reached]
+                    raise SpatialError("access", f"Route {route.name} from {start} cannot reach "
+                                       f"{', '.join(missing)} on clear floor. It reaches {', '.join(connected) or 'no approaches'}. "
+                                       "Check that intermediate spaces are listed and share open edges or openings.")
                 self.named_reach[route.name] = reached
                 continue
             a, b = route.connects
@@ -705,20 +720,26 @@ class Construction:
         return point not in self.boundaries and self.clear(point, mode)
 
     def check_opening(self, opening):
-        if opening.connects[0] == opening.connects[1] or any(
-            name is not None and name not in self.approaches for name in opening.connects
-        ):
+        connects = opening.connects
+        if connects is not None and (connects[0] == connects[1] or any(
+            name is not None and name not in self.approaches for name in connects
+        )):
             raise SpatialError("opening", f"Opening {opening.id} must connect distinct, known spaces or exterior.")
         dx, dy = NORMAL[opening.axis]
         sides = None
+        at_map_edge = opening.at_map_edge
         faces = defaultdict(list)
         for x, y, z in self.openings[opening.id]:
             a, b = (x - dx, y - dy, z), (x + dx, y + dy, z)
             names = self.space_at.get(a), self.space_at.get(b)
             outside = int(a not in self.sketch.cells) + int(b not in self.sketch.cells)
-            if ((names != opening.connects and names[::-1] != opening.connects)
-                    or (sides is not None and sides != names) or outside != int(opening.at_map_edge)):
-                raise SpatialError("opening", f"Opening {opening.id} does not connect its declared sides at {(x, y)}.")
+            if connects is None and sides is None:
+                at_map_edge = outside == 1
+            if (names[0] == names[1] or (connects is not None and connects not in (names, names[::-1]))
+                    or (sides is not None and sides != names) or outside != int(at_map_edge)):
+                raise SpatialError("opening", f"Opening {opening.id} does not connect its declared sides at {(x, y)}. "
+                                   f"The {opening.axis} faces are {a[:2]} in {names[0]!r} and {b[:2]} in {names[1]!r}.",
+                                   position=(x, y, z))
             sides = names
             for name, point in zip(names, (a, b)):
                 if point in self.sketch.cells and not self.walkable(point):
@@ -730,6 +751,9 @@ class Construction:
                 self.crossings[a].append(b)
                 self.crossings[b].append(a)
         self.faces[opening.id] = faces
+        return opening if connects is not None else opening.model_copy(update={
+            "connects": sides, "at_map_edge": at_map_edge,
+        })
 
     def reachable(self, start, spaces):
         return self.reachable_from(self.approaches[start], spaces)
@@ -745,7 +769,8 @@ class Construction:
         if not 0 <= lo < SIZE or not lo <= hi < MAX_FLOOR_SIDE or (
             self.plan.floors is None and hi >= SIZE
         ):
-            raise SpatialError("access", f"Access {access.id} needs a valid edge span.")
+            raise SpatialError("access", f"Access {access.id} needs a valid edge span. Span {access.span} starts at "
+                               f"an offset from OMT {access.omt or (0, 0)} and must start between 0 and {SIZE - 1}.")
         tx, ty = access.omt or (0, 0)
         dx, dy = DIRECTIONS[access.edge]
         edge = SIZE - 1 if dx + dy > 0 else 0
@@ -766,17 +791,18 @@ class Construction:
         dx, dy = DIRECTIONS[access.edge]
         across = 1 if dx else 0
         edge = starts[0][1 - across]
-        self.access_points.update(starts)
+        clearance = set(starts)
         if access.opening is None:
             if access.mode == "pedestrian":
                 if all(p in frontage for p in starts):
-                    return
+                    return clearance
                 raise SpatialError("access", f"Access {access.id} cannot reach the approach for {access.space} "
                                    "from its full edge span.")
             approach = self.approaches[access.space]
             if not starts[0][across] <= approach[across] <= starts[-1][across]:
                 raise SpatialError("access", f"Vehicular access {access.id} needs the approach for {access.space} "
-                                   "aligned with its span.")
+                                   f"aligned with its span. The approach is {approach[:2]}; the lane begins at "
+                                   f"{starts[0][:2]} through {starts[-1][:2]}.", position=approach)
             depth = abs(edge - approach[1 - across])
             for x, y, z in starts:
                 for i in range(depth + 1):
@@ -784,8 +810,8 @@ class Construction:
                     if p not in frontage or not self.clear(p, access.mode):
                         raise SpatialError("access", f"Vehicular access {access.id} lacks a clear aligned strip "
                                            f"at {p[:2]} within {access.space}.")
-                    self.access_points.add(p)
-            return
+                    clearance.add(p)
+            return clearance
 
         faces = self.faces.get(access.opening, {})
         if access.space not in faces:
@@ -795,10 +821,10 @@ class Construction:
             (x + dx, y + dy, z) in faces.get(None, ()) for x, y, z in starts
         )
         if at_edge and access.mode == "pedestrian":
-            return  # The opening check already verified the full inboard approach.
+            return clearance  # The opening check already verified the full inboard approach.
         if access.mode == "pedestrian":
             if all(p in frontage for p in starts):
-                return
+                return clearance
             raise SpatialError("access", f"Access {access.id} cannot reach {access.opening} through {access.space}.")
 
         # Preserve a full-width clear strip, not merely a route that could pinch down to one tile.
@@ -818,7 +844,8 @@ class Construction:
                 or any(p not in frontage or not self.clear(p, access.mode) for p in lane)
             ):
                 raise SpatialError("access", f"Vehicular access {access.id} has no clear aligned lane from {(x, y)}.")
-            self.access_points.update(lane)
+            clearance.update(lane)
+        return clearance
 
     def check_revision(self, baseline, scope: ConstructionScope):
         def footprint(site):
@@ -910,6 +937,15 @@ class Construction:
             if floor.base != bases[floor.z]:
                 check(f"base terrain on level {floor.z}", {p for p in self.sketch.cells if p[2] == floor.z})
 
+        before = [(self.openings[o.id][0][2], o) for o in self.opening_specs]
+        after = [(other.openings[o.id][0][2], o) for o in other.opening_specs]
+        for _, opening in removed(before, after, lambda pair: (pair[0], pair[1].model_dump_json())):
+            thresholds = self.openings[opening.id]
+            if opening.at_map_edge or opening.id in edge_openings:
+                scope.reject(f"property-edge opening {opening.id!r}", "must be preserved", thresholds[0])
+            faces = {p for side in self.faces[opening.id].values() for p in side}
+            check(f"opening {opening.id!r}", set(thresholds) | faces | space_cells(opening.connects))
+
         other_levels = dict(other.plan.levels())
         for z, level in self.plan.levels():
             revised = other_levels[z]
@@ -917,12 +953,6 @@ class Construction:
                 check(f"area {area.terrain!r}", points(area.outline(), z))
             for wall in differences(level.boundaries, revised.boundaries):
                 check(f"boundary {wall.terrain!r}", wall.span(z)[0])
-            for opening in differences(level.openings, revised.openings):
-                if opening.at_map_edge or opening.id in edge_openings:
-                    scope.reject(f"property-edge opening {opening.id!r}", "must be preserved",
-                                 self.openings[opening.id][0])
-                faces = {p for side in self.faces[opening.id].values() for p in side}
-                check(f"opening {opening.id!r}", set(self.openings[opening.id]) | faces | space_cells(opening.connects))
             for fixture in differences(level.fixtures, revised.fixtures):
                 check(f"fixture {fixture.terrain!r}", ((*fixture.at, z),))
             for space in differences(level.spaces, revised.spaces):
@@ -937,7 +967,8 @@ class Construction:
         for route in differences(self.plan.routes, other.plan.routes):
             if isinstance(route, NamedRoute):
                 label = f"route {route.name!r}"
-                check(label, {route.start()} | route_cells(label, route.spaces))
+                domain = route_cells(label, route.spaces)
+                check(label, {route.start(self.approaches)} | domain)
             else:
                 label = f"route {route.connects[0]!r} to {route.connects[1]!r}"
                 check(label, route_cells(label, (*route.connects, *route.through)))
@@ -1077,6 +1108,11 @@ class Construction:
         )
         capture = None
 
+        def canonical(layer, ident):
+            # The native inspector reports the registered ID even when the plan used a JSON alias.
+            declared = repo.definitions[layer].get(ident, {}).get("id")
+            return declared if isinstance(declared, str) else ident
+
         def verify(result):
             nonlocal capture
             generated = native_tiles(result)
@@ -1090,15 +1126,19 @@ class Construction:
             terrain_variants = regional.get("terrain", {})
             for p, tile in self.sketch.cells.items():
                 native = generated.get(p, {})
-                if not native or native["terrain"] not in terrain_variants.get(tile.terrain, {tile.terrain: 1}):
+                terrain = canonical("terrain", tile.terrain)
+                if not native or native["terrain"] not in terrain_variants.get(terrain, {terrain: 1}):
                     raise SpatialError("native_content", f"Engine terrain at {p}: "
                                        f"expected {tile.terrain}, got {native.get('terrain')}.")
                 if self.space_at.get(p) is not None and self.walkable(p) and not native["passable"]:
                     raise SpatialError("native_content", f"The engine obstructed clear circulation at {p}.")
                 operation = self.furnishings.native.get(p)
-                expected = tile.furniture or "f_null"
+                expected = canonical("furniture", tile.furniture or "f_null")
                 allowed = furniture_variants.get(expected, {expected: 1}).keys()
-                if operation is not None:
+                if isinstance(operation, Plant):
+                    if not any(i["id"] == operation.seed for i in items[tuple(native["position"])]):
+                        raise SpatialError("native_content", f"Plant at {p} lacks seed {operation.seed}.")
+                elif operation is not None:
                     _, alternatives = operation.furniture()
                     allowed = allowed | set(alternatives)
                 if native["furniture"] not in allowed:
