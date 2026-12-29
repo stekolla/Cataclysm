@@ -253,8 +253,24 @@ proposes five ways to organize the property within the requested style.
 It draws three of them and compares the rendered plans. The selected sketch
 becomes the working drawing for the architectural brief. An independent reviewer reads the
 detailed, unfurnished floors before the designer accepts the architecture.
-The designer can look up reference locations and floor plans on demand.
-The editor no longer supplies a set of example buildings automatically.
+Each decision gets its own context and tools. Sketching uses a small neutral palette.
+Detailing and architectural revisions start with common building materials, including
+doors, windows, finishes and roofs. The draft keeps discovered catalog IDs across
+decisions and resumes even when detailed search results expire. Independent reviewers
+receive no search history. Each drawing decision allows up to two rounds of lookups,
+with up to twelve searches per round, before the designer must submit its work.
+Furnishing sees the accepted floors and coordinate grids. Stocking sees the available
+surfaces and can use `stock_options` to check compatible groups, rewards and encounters
+by room.
+
+To work independently, include “Work without furnished examples or reference plans”
+in the brief or site notes. The editor also recognizes exclusions such as “no references”
+and “no furnished examples” in revisions. API clients can set
+`"reference_policy": {"plans": false, "furnished_examples": false}` on
+`POST /api/generation`. Either exclusion disables sources that mix complete plans and
+furnishings. Excluding furnished examples also disables fixture examples and library
+arrangements. The restriction follows the draft through retries and resumes, including
+saved lookups. The designer can still inspect game assets, its own plans and previews.
 
 Ordinary locations can appear many times in one world. Judge whether their purpose, scale
 and character remain clear with loose items hidden. Let the setting, construction, grouped
@@ -289,15 +305,19 @@ surroundings. Verify those relationships during
 
 The **Property program** entry records the users and everyday use of the
 site. Expand it to see the explicit requirements, how people and supplies
-arrive, and any additional uses, spaces or structures the designer chose
-for the property. The designer considers what belongs on the grounds as
-well as inside the building. Specify exclusions or limits in the request.
+arrive, and any additional uses, spaces or structures the designer chose.
+The designer considers what needs to be built into the architecture
+separately from what can be furnished later. Both lists are optional.
+The editor supplies the site scale, activity requirements and stock needs
+before sketching. Optional activities only carry those needs if selected.
+Specify exclusions or limits in the request.
 
 The designer contrasts two other architectural traditions on the same
 program and site. The grammar describes spatial qualities that make the
 requested style recognizable. It leaves room arrangements, circulation
 and building form open to interpretation within the request. The drawing
-calls get the property program and grammar without the contrasting examples.
+calls and sketch comparison get the program and grammar without the
+contrasting examples.
 
 For each of five alternatives, the designer makes one defining architectural
 decision, names its spatial anchor and describes two to five consequences.
@@ -309,20 +329,25 @@ Each drawing call gets one decision and the shared grammar. It sketches
 masses, approaches, circulation and spatial divisions at game scale in the
 [drawing workspace](server/drawing_workspace.py) using neutral terrain.
 The editor checks for identical geometry under translation, reflection and
-rotation. The designer compares the labeled images of all three alternatives
-without their written pitches, identifies tradeoffs and selects one. It
-can request one redraw if two organizations look too similar.
+rotation. Each architect can explain the spatial tradeoff and any planned
+connections between levels in `case_for`. The comparison checks the three
+proposals against their rendered floors and the grammar. It selects one or
+requests one redraw if two organizations look too similar.
 
 The designer checks the selected sketch against the program and can commit
 immediately or make up to three revisions, seeing the result each time.
-It can now add paired stairs
-to check vertical circulation. The designer can reconsider
+Street access and exterior ground stay at `z=0`. Each owned overmap tile
+provides 24×24 cells. The rough sketch can reserve landings. The designer
+can now add paired stairs at the same coordinates on successive whole
+levels to check vertical circulation. The designer can reconsider
 the decision and its dependencies during an edit or at commitment. The
 timeline records the original choice and any change of direction.
 
-Committing keeps the exact inspected geometry. The architect writes the
-final brief from that drawing, matching its owned ground parcels, and
-adds detail by editing the same elements. The editor offers no whole-plan
+Committing keeps the exact inspected geometry. The architect supplies a
+short assessment and siting matching the owned ground parcels. The editor
+assembles the brief from those, the program, the current decision and its
+resolved geometry. If siting is missing, only placement needs a separate
+decision. Detailing edits the same elements. The editor offers no whole-plan
 replacement after selection. An optional `floors` list declares
 the desired levels, tiles and bases. Existing elements stay with their
 elevation. New levels start empty and receive edits in the same submission.
@@ -338,9 +363,18 @@ are inclusive. Later terrain strokes win.
   The outline must be simple and enclose at least one interior tile.
 - `block` draws a rectangular shell. `paint` places points, lines and
   rectangles. `opening` replaces a span with a door, window or passage.
+- `on_wall` links an opening to the bounds of an earlier element on
+  this floor. Give its ID in `of`, the `side` and the opening `asset`.
+  The default is one centered tile. Set `width` to extend the opening
+  and `offset` to count from the west or north end, starting at zero.
+  Every cell in the span needs backing.
+- `finish` takes a floor `asset` and one interior floor cell in `at`.
+  It traces the enclosure as drawn so far. Doors, walls and windows
+  stop the fill. Use `paint` for open zones. Both `finish` and `on_wall`
+  are floor operations outside groups.
 - `stairs` places aligned endpoints on adjacent floors.
 - A group defines local elements. `transform` places, mirrors or repeats
-  them. Any element can use offsets from a corner of an earlier element.
+  them. Shapes can use offsets from a corner of an earlier element.
 - `guide` defines a point, line or region with an inclusive `rect`. It
   provides an anchor without painting any tiles.
 
@@ -360,10 +394,15 @@ puts the bounds on consecutive tiles. Positive gaps leave that many
 clear tiles. Alignment can be `start`, `center` or `end`. An optional
 `offset` shifts the shape along the side, positive east or south.
 
+An edit can use `adjust` on an existing element in place of a replacement.
+`edges` gives the changes to a block or guide in west, north, east and
+south order. Positive values expand outward and negative values shrink.
+`wall` and `floor` change shell materials. Links remain in place.
+
 The anchor and consequences each have a unique top-level element ID
 across floors. Only the anchor can be a guide among these elements.
 Every consequence must reference its declared source directly through
-an edge, `attach` or `relative_to`. The editor resolves the geometry
+an edge, `attach`, `on_wall` or `relative_to`. The editor resolves the geometry
 again on each revision. It reports unfinished links while exploring
 and requires complete links by the final sketch edit, at commitment and
 throughout detailing.
@@ -382,25 +421,18 @@ the list, and the designer must inspect the revision before acceptance.
 The timeline records the locations and reasons for accepted exceptions.
 
 The editor saves each revision, renders all floors and reports framing,
-landing and access issues. A separate model call receives only unlabeled
-floor images with their bounds and elevations. It infers the building
-type, style and organizing decision, cites visible evidence and describes
-weaknesses or uncertainty. It has no access to the request, brief, named
-elements, previous reviews or lookup tools.
+landing and access issues. An independent reviewer sees the first detailed
+plan alongside the request, program, grammar, decision, brief, stair pairs
+and structural observations. The reviewer checks the intent against the
+actual building, with no prior conversation or lookup tools. A critique
+is optional and should identify a concrete consequence.
 
-The designer sees this independent reading alongside its own brief and
-the rendered plan. It must explain its response when accepting or revising.
-Each detailed revision receives a fresh independent reading. Resuming the
-same drawing preserves an existing reading. The job budget applies throughout.
-Before accepting, the designer considers two questions.
-
-- What would a different architectural style change?
-- If the defining decision went away, how much would need redesign?
-
-The editor supplies the resolved bounds and checks the cited elements
-against the drawing and the selected consequences. The designer judges
-whether those dependencies have a meaningful visible effect. The timeline
-shows both answers and the elements involved.
+The architect can accept the plan or refine it further. Each edit returns
+to the architect for inspection with prior findings and responses. One
+optional `review_request` can ask for an independent opinion on a new
+question raised by a visible change. A short assessment is enough for
+acceptance. If the architect supplies additional style or decision
+evidence, the editor checks the cited elements and records the evidence.
 
 The furnishing decision adds to the accepted drawing using the same brief.
 An addition such as
@@ -420,7 +452,15 @@ from the drawing and validates the resulting [construction plan](#explicit-const
 An annotation can correct a mechanical conflict by replacing or deleting a
 numbered stroke or appending a new one. A rejected annotation can be patched
 without redrawing the property. Indices refer to the original records before
-deletions. Once accepted, the plan owns all subsequent edits.
+deletions. When a fault has a known position, the editor can send just the
+nearby records on that floor. A failed stock placement can be corrected
+from the affected room's declarations. The editor applies patches to the
+complete submission and restores wider context on repeated failures.
+For obstructed doors the editor identifies blocking furniture,
+the source stroke and any previous correction. It can suggest individual
+cell moves that restore local access. The designer chooses the repair,
+which goes through the usual construction checks. Once accepted, the plan
+owns all subsequent edits.
 
 The designer assigns required and relevant optional activities to the actual
 spaces. The `supports` field identifies stock for activities performed elsewhere.
@@ -428,7 +468,8 @@ Stocking follows immediately unless Construction identifies unmet physical
 requirements. Only those spaces enter furnishing. Earlier drafts with a saved
 functional program or architectural studies continue through their original stages.
 
-Within an unfinished area use `retain` for successful spaces, `shifts` to
+For an unfinished area the editor crops the preview to the active rooms
+and their immediate perimeter. Within the area use `retain` for successful spaces, `shifts` to
 reposition groups and `remove` to clear named arrangements. Construction
 checks the result on a copy.
 The designer can draw a whole room, add groups, paint ground and place specific
@@ -437,7 +478,8 @@ proposal against construction before submission. `preview_area` renders a
 space or a complete area proposal on a copy using seed 11 or 29. Each accepted area becomes a
 checkpoint. Later population edits can preserve its stock.
 
-For an unfinished area, the native preview worker samples up to 80 related OMT segments
+When the designer requests `room_example` for an unfinished area, the native preview
+worker samples up to 80 related OMT segments
 and seed combinations per location function, including nested placements.
 It caches distinct furnished rooms and partial views in memory until content
 changes or the entry expires. Fixture overlap, repeated runs, intended use,
@@ -466,9 +508,10 @@ to three native samples together. It accepts exact items, item groups on optiona
 furniture, verified nested layouts and vehicles with a specified condition.
 A hidden item or empty roll can leave a surface looking bare.
 
-During furnishing, the designer gets small diagrams of relevant
-[nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout). The shortlist
-uses the brief, site history, setting and installed furniture to show distinct groups.
+During furnishing, `fixture_options` finds game assets by activity, including stock
+surfaces and plants. When examples are allowed, the designer can request small diagrams
+of relevant [nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout)
+with `station_options`. The shortlist uses the brief, setting and installed furniture.
 Companion groups can serve a shared space without changing its activity contract.
 They must match the setting and use fixtures seen together in a single related
 map preview. Co-occurrence provides evidence for the choice of objects only.
@@ -502,8 +545,8 @@ maps. Adjacent objects may merge into one run, and random placements can differ.
 Construction still checks required working access, entrances and routes.
 
 `study_rooms` retrieves whole enclosed rooms and labeled crops from larger areas
-by map keywords and fixture IDs. The designer also sees examples and additional
-companions grouped by their game-defined roles during furnishing.
+by map keywords and fixture IDs. The designer can also request fixture groups
+and companions by their game-defined roles.
 These examples show relationships across open floor as well as touching groups.
 The editor estimates wall affinity from connected groups in related previews.
 It uses a small set of common wall fixtures from the broader survey when fewer
@@ -570,6 +613,14 @@ allowance. Repeated failures at the same check can also stop a run. The activity
 the stage and usage. Drafts store model time, lookups, and recent validation failures by stage
 alongside conversations and map checkpoints in the checkout's ignored `out/location-drafts`
 directory. Find saved drafts under **Designs**.
+
+The draft's `stage_usage` reports total input and output tokens, cached input
+when reported by the provider, and `peak_input_tokens` for the largest single
+request in each stage. Cached tokens are part of input. The
+`estimated_input_by_component` breakdown apportions reported input across
+instructions, context fields, tool schemas, lookup results, images and request
+overhead. It uses encoded text sizes and image dimensions. These shares are
+estimates and count repeated context each time the editor sends it.
 
 After native validation, **Inspect native map** opens the captured generation in the
 [generated-map viewer](#inspect-a-generated-map). **Export validated bundle** downloads the

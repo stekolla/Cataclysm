@@ -64,28 +64,57 @@ class Registration(Model):
     routes: list[Route | NamedRoute] = Field(default_factory=list, max_length=128)
 
 
+def _strokes(floor, changes):
+    """Keep both the original paint index and any superseding correction's record index."""
+    edits = [(i, c) for i, c in enumerate(changes) if c.z == floor.z]
+    replaced = {c.index: (i, c.value) for i, c in edits if c.index is not None}
+    for index, stroke in enumerate(floor.paint):
+        correction, value = replaced.get(index, (None, stroke))
+        if value:
+            yield index, correction, value
+    for i, change in edits:
+        if change.index is None:
+            yield None, i, change.value
+
+
 def corrected(drawing, changes):
     if not changes:
         return drawing
     result = drawing.model_copy(deep=True)
     floors = {f.z: f for f in result.floors}
-    replacements = {}
+    replacements = set()
     for change in changes:
         floor = floors.get(change.z)
         key = change.z, change.index
         if not floor or (change.index is not None and (key in replacements or change.index >= len(floor.paint))):
             raise SpatialError("geometry", f"Unknown or repeated paint index {key}.")
         if change.index is not None:
-            replacements[key] = change.value
+            replacements.add(key)
         elif not change.value:
             raise SpatialError("geometry", "Supply a stroke to append.")
     for f in result.floors:
-        strokes = [replacements.get((f.z, i), stroke) for i, stroke in enumerate(f.paint)]
-        strokes.extend(c.value for c in changes if c.z == f.z and c.index is None)
-        f.paint = [stroke for stroke in strokes if stroke is not None]
+        f.paint = [stroke for _, _, stroke in _strokes(f, changes)]
         if len(f.paint) > 576:
             raise SpatialError("geometry", "Combine strokes to stay within the drawing limit.")
     return result
+
+
+def paint_repairs(drawing, rejected, blockers):
+    """Locate the surviving furniture strokes in a rejected registration, including prior edits."""
+    changes = [Correction.model_validate(c) for c in rejected.get("corrections", [])]
+    floors = {f.z: f for f in drawing.floors}
+    repairs = []
+    for blocker in blockers:
+        x, y, z = blocker["at"]
+        for index, correction, stroke in reversed(list(_strokes(floors[z], changes))):
+            if stroke.asset != blocker["asset"]:
+                continue
+            if any(a <= x <= r and b <= y <= d for a, b, r, d in
+                   (c * 2 if len(c) == 2 else c for c in stroke.cells)):
+                repairs.append({"at": blocker["at"], "paint_index": index, "correction_index": correction,
+                                "stroke": stroke.model_dump(exclude_none=True)})
+                break
+    return repairs
 
 
 def layers(repo, floor, *, opening_indices=()):
@@ -109,15 +138,19 @@ def layers(repo, floor, *, opening_indices=()):
             for j in range(y, bottom + 1):
                 for i in range(x, right + 1):
                     if (i // OMT_SIZE, j // OMT_SIZE) not in owned:
-                        raise SpatialError("geometry", f"Stroke {index} at {(i, j, floor.z)} outside owned tiles.")
+                        raise SpatialError("geometry", f"Stroke {index} at {(i, j, floor.z)} outside owned tiles.",
+                                           position=(i, j, floor.z))
                     if layer == "furniture":
                         furniture[i, j] = index
                     else:
                         if index in opening_indices:
                             support = terrain.get((i, j), floor.base)
                             if repo.structural_families[support] not in WALL_FAMILIES:
-                                raise SpatialError("opening", f"Place {asset} on a wall at {(i, j, floor.z)} "
-                                                   "or use paint to change a surface.")
+                                nearby = sorted((u, v) for u in range(i - 2, i + 3) for v in range(j - 2, j + 3)
+                                                if repo.structural_families.get(terrain.get((u, v))) == "walls")
+                                raise SpatialError("opening", f"Place {asset} on a wall. Found {support} at "
+                                                   f"{(i, j, floor.z)}. Nearby wall cells: {nearby}. "
+                                                   "Use paint to change a surface.", position=(i, j, floor.z))
                         terrain[i, j] = asset
     return terrain, furniture
 
@@ -139,17 +172,17 @@ def rectangles(cells):
         yield x, y, right, bottom
 
 
-def enclosed_space(repo, sheet, terrain, label):
+def _enclosed_cells(repo, sheet, terrain, start, name):
     """Trace across terrain changes and furniture, stopping at walls, windows and thresholds."""
     tiles = set(sheet.tiles)
     cells = set()
-    pending = [label.approach]
+    pending = [start]
     while pending:
         x, y = pos = pending.pop()
         if pos in cells:
             continue
         if (x // OMT_SIZE, y // OMT_SIZE) not in tiles:
-            raise SpatialError("geometry", f"{label.name} reaches the site edge. Specify a rect or polygon.")
+            raise SpatialError("geometry", f"{name} reaches the site edge. Close the boundary or specify explicit bounds.")
         asset = terrain.get(pos, sheet.base)
         tile = repo.tile_catalog[asset]
         if (repo.structural_families.get(asset) in WALL_FAMILIES or doors(tile)
@@ -158,7 +191,28 @@ def enclosed_space(repo, sheet, terrain, label):
         cells.add(pos)
         pending.extend((x + dx, y + dy) for dx, dy in DIRS)
     if not cells:
-        raise SpatialError("geometry", f"Move the approach for {label.name} inside the room.")
+        raise SpatialError("geometry", f"Move the starting point for {name} inside the room.",
+                           position=(*start, sheet.z), space=name)
+    return cells
+
+
+def finish_cells(repo, sheet, start, asset):
+    terrain, _ = layers(repo, sheet)
+
+    def floor(pos):
+        return repo.structural_families.get(terrain.get(pos, sheet.base)) == "floor"
+
+    if repo.structural_families.get(asset) != "floor" or not floor(start):
+        raise SpatialError("geometry", f"Use a floor finish and seed it on an existing floor at {(*start, sheet.z)}.")
+    room = _enclosed_cells(repo, sheet, terrain, start, "Floor finish")
+    spans = [(x, y, r - 1, b - 1) for x, y, r, b in rectangles(pos for pos in room if floor(pos))]
+    if len(spans) > 128:
+        raise SpatialError("geometry", "Divide this complex finish into explicit paint strokes.")
+    return spans
+
+
+def enclosed_space(repo, sheet, terrain, label):
+    cells = _enclosed_cells(repo, sheet, terrain, label.approach, label.name)
     try:
         shape = study_geometry.outline(cells)
     except SpatialError as error:
@@ -177,12 +231,14 @@ def lower(repo, sheet, labels, groups):
         for x, y, _ in points(space.outline(), z):
             if (x, y) in owners:
                 raise SpatialError("geometry", f"{space.name} overlaps {owners[x, y]} at {(x, y, z)}. "
-                                   "Specify a rect or polygon for each zone sharing an open room.")
+                                   "Specify a rect or polygon for each zone sharing an open room.",
+                                   position=(x, y, z), space=space.name, other_space=owners[x, y])
             owners[x, y] = space.name
     by_stroke = defaultdict(list)
     for pos, index in furniture.items():
         if pos not in owners:
-            raise SpatialError("region", f"Include {sheet.paint[index].asset} at {(*pos, z)} in a named space.")
+            raise SpatialError("region", f"Include {sheet.paint[index].asset} at {(*pos, z)} in a named space.",
+                               position=(*pos, z))
         by_stroke[index, owners[pos]].append(pos)
     for (index, space), cells in by_stroke.items():
         stroke = sheet.paint[index]
@@ -213,13 +269,14 @@ def lower(repo, sheet, labels, groups):
         if pos in explicit:
             if not barrier(tile):
                 raise SpatialError("opening", f"The gap at {(*pos, z)} is already open. Omit that opening from "
-                                   "the registration. Explicit openings require a supporting wall.")
+                                   "the registration. Explicit openings require a supporting wall.", position=(*pos, z))
         elif door and pos in walls:
             x, y = pos
             horizontal = (x - 1, y) in walls and (x + 1, y) in walls
             vertical = (x, y - 1) in walls and (x, y + 1) in walls
             if horizontal == vertical:
-                raise SpatialError("opening", f"Frame door at {(*pos, z)} or declare an explicit opening over wall.")
+                raise SpatialError("opening", f"Frame door at {(*pos, z)} or declare an explicit opening over wall.",
+                                   position=(*pos, z))
             openings.append(Opening.model_validate({"id": f"door {x} {y} z{z}", "terrain": asset,
                                                     "from": pos, "to": pos, "axis": "ns" if horizontal else "ew"}))
             # Keep the original structural backing for subsequent opening edits.

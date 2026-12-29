@@ -29,6 +29,7 @@ from .generation_content import (
     survey_floor, target_from_map, static_registration, validate_draft,
 )
 from .locations import site_roles
+from .reference_policy import ReferencePolicy, enforce as enforce_reference_policy, for_draft
 from .repository import ConflictError, _stage, mapgen_reuse
 
 LOG = logging.getLogger(__name__)
@@ -90,6 +91,7 @@ class Start(Model):
     mode: Literal["develop", "redevelop"] | None = None
     content_id: ContentID | None = None
     references: list[Name] = Field(default_factory=list, max_length=3)
+    reference_policy: ReferencePolicy = Field(default_factory=ReferencePolicy)
     target: Target | None = None
     context_hint: ContextHint | None = None
     map_selection: MapSelection | None = None
@@ -129,6 +131,9 @@ class StageUsage(Model):
     calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    cached_input_tokens: int = 0
+    peak_input_tokens: int = 0
+    estimated_input_by_component: dict[str, int] = Field(default_factory=dict)
     model_seconds: float = 0
     lookups: int = 0
     rejections: int = 0
@@ -167,6 +172,7 @@ class Draft(Start):
     studio: development.Studio | None = None
     study_sources: list[str] = Field(default_factory=list, max_length=6)
     functional_program: development.Program | None = None
+    discovered_assets: dict[str, set[str]] = Field(default_factory=dict)
     decision: development.DecisionState | None = None
     construction_scope: ConstructionScope | None = None
     review_history: list[development.ReviewRecord] = Field(default_factory=list)
@@ -292,6 +298,7 @@ class Draft(Start):
             "protected_edits": len(self.protected_manual), "has_layout": self.architecture is not None or self.construction_plan is not None,
             "pinned_rooms": list(self.room_pins),
             "approach": self.approach, "references": self.references,
+            "reference_policy": self.reference_policy.model_dump(),
             "shell_source": self.shell_source,
             "scope": self.target.model_dump() if self.target else None,
             "completed": list(stages[:stages.index(active_stage)]) if active_stage in stages else
@@ -407,12 +414,24 @@ class Budget:
             usage.rejections += 1
             usage.recent_failures = [*usage.recent_failures[-3:], failure[:600]]
 
-    def record(self, input_tokens, output_tokens):
+    def record(self, input_tokens, output_tokens, *, cached=0, components=None):
         self.input += input_tokens
         self.output += output_tokens
         usage = self.stage_usage.setdefault(self.stage, StageUsage())
         usage.input_tokens += input_tokens
         usage.output_tokens += output_tokens
+        usage.cached_input_tokens += cached
+        usage.peak_input_tokens = max(usage.peak_input_tokens, input_tokens)
+        if components and (total := sum(components.values())):
+            # Only the total is metered. Apportion it by estimated size, rounding cumulative
+            # boundaries so the per-request estimates always sum to the actual input.
+            running = previous = 0
+            estimates = usage.estimated_input_by_component
+            for key, weight in components.items():
+                running += weight
+                boundary = round(input_tokens * running / total)
+                estimates[key] = estimates.get(key, 0) + boundary - previous
+                previous = boundary
         self.unreported -= self.in_flight
         self.in_flight = 0
         self.publish(self)
@@ -763,6 +782,18 @@ async def render_alternatives(repo, context, budget, port=None):
     context["_floor_images"] = images
 
 
+def area_crops(site, focus, bounds):
+    """One crop per active floor, retaining the room perimeter and absolute coordinates."""
+    cells = {}
+    for name in focus:
+        for x, y, z in site.sketch.regions[name]:
+            cells.setdefault(z, []).append((x, y))
+    for z, points in sorted(cells.items()):
+        xs, ys = zip(*points)
+        a, b, c, d = bounds[z]
+        yield z, (max(a, min(xs) - 1), max(b, min(ys) - 1), min(c, max(xs) + 1), min(d, max(ys) + 1))
+
+
 def preview_furnishings(repo, draft, cancelled):
     failures = []
     compositions = pending_furnishings(repo, draft, cancelled, failures)
@@ -946,14 +977,15 @@ def stage_result(repo, draft, model, cancelled):
             raise SpatialError("brief", "Choose an existing location to redevelop, or start a new construction.")
         if bool(model.target) == bool(model.content_id):
             raise SpatialError("intent", "Specify either a new content ID or one existing location to edit.")
+        references = model.references if for_draft(draft).full_plans else []
         try:
-            target, draft.sources = resolve_source(repo, model.content_id, model.target, model.references,
+            target, draft.sources = resolve_source(repo, model.content_id, model.target, references,
                                                    whole_floor=draft.semantic)
         except (ConflictError, ValueError) as error:
             raise SpatialError("intent", str(error)) from error
         draft.content_id = model.content_id
         draft.target = target
-        draft.references = list(dict.fromkeys(model.references))
+        draft.references = list(dict.fromkeys(references))
         draft.approach = model.rationale
         if draft.semantic:
             if draft.target and not draft.target.preserve_architecture:
@@ -1219,6 +1251,10 @@ class Generation:
         return draft
 
     def start(self, options, *, semantic=True):
+        policy = options.reference_policy.restrict(options.brief, options.site_constraints.notes
+                                                   if options.site_constraints else None)
+        options = options.model_copy(update={"reference_policy": policy,
+                                             "references": options.references if policy.full_plans else []})
         if selected := options.map_selection:
             if options.target or options.content_id:
                 raise ValueError("Choose either the open map selection or an explicit design target.")
@@ -1261,6 +1297,7 @@ class Generation:
         return self.launch(draft)
 
     def launch(self, draft):
+        enforce_reference_policy(draft)
         run = Run(draft.stage)
         draft.status = "running"
         draft.last_work = None
@@ -1423,6 +1460,7 @@ class Generation:
                                draft.seconds, draft.unreported_tokens)
 
     def prepare_revision(self, draft, instructions, *, reset_budget=True, focus=None):
+        draft.reference_policy = draft.reference_policy.restrict(instructions)
         if draft.construction_workflow:
             if reset_budget:
                 self.reset_budget(draft)
@@ -1765,10 +1803,7 @@ class Generation:
             plan = (development.compose_area(self.repo, draft, query.proposal) if query.proposal
                     else draft.construction_plan)
             site = Construction(self.repo, plan, restoring=True)
-            xs, ys, levels = zip(*site.sketch.regions[query.space])
-            z = levels[0]
-            a, b, c, d = development.floor_extents(site)[z]
-            extent = max(a, min(xs)-1), max(b, min(ys)-1), min(c, max(xs)+1), min(d, max(ys)+1)
+            (z, extent), = area_crops(site, [query.space], development.floor_extents(site))
             return site.compile(draft.content_id), z, extent
 
         outputs, z, extent = await asyncio.to_thread(compile_area)
@@ -1777,13 +1812,18 @@ class Generation:
         image.source = f"Engine preview of {query.space}, seed {query.seed}"
         return image
 
-    async def render_assembled(self, draft, bounds, budget):
+    async def render_assembled(self, draft, bounds, budget, *, crops=()):
         def compile_plan():
             return development.construct(self.repo, draft).compile(draft.content_id)
         outputs = await asyncio.to_thread(compile_plan)
         samples = await self.sample_construction(outputs, 11, budget)
-        images = await asyncio.to_thread(render_floor_images, self.repo.root, engine_preview.draft_floors(samples),
-                                         bounds, port=self.render_port, remaining=budget.remaining)
+        floors = engine_preview.draft_floors(samples)
+        images = []
+        for crop in crops or (None,):
+            images.extend(await asyncio.to_thread(
+                render_floor_images, self.repo.root, floors, bounds,
+                port=self.render_port, remaining=budget.remaining, crop=crop,
+            ))
         for image in images:
             image.source = "Engine preview, seed 11"
         return images
@@ -1881,6 +1921,13 @@ class Generation:
                         calls=previous.calls + current.calls,
                         input_tokens=previous.input_tokens + current.input_tokens,
                         output_tokens=previous.output_tokens + current.output_tokens,
+                        cached_input_tokens=previous.cached_input_tokens + current.cached_input_tokens,
+                        peak_input_tokens=max(previous.peak_input_tokens, current.peak_input_tokens),
+                        estimated_input_by_component={
+                            key: previous.estimated_input_by_component.get(key, 0)
+                            + current.estimated_input_by_component.get(key, 0)
+                            for key in previous.estimated_input_by_component.keys() | current.estimated_input_by_component.keys()
+                        },
                         model_seconds=round(previous.model_seconds + current.model_seconds, 2),
                         lookups=previous.lookups + current.lookups,
                         rejections=previous.rejections + current.rejections,
@@ -2090,33 +2137,46 @@ class Generation:
                                     for image in rendered:
                                         image.source = f"study {number} game rendering"
                                     context["_floor_images"].extend(rendered)
-                            if (stage == development.SCENE and "local_region" not in context) or (
+                            if "local_region" not in context and (stage == development.SCENE or (
                                 stage == development.FURNISH and (draft.drawing or draft.functional_program
                                 and draft.functional_program.study)
-                            ):
-                                if review_images is None:
+                            )):
+                                bounds = context["floor_bounds"]
+                                focus = context.get("develop_only")
+                                crops = list(area_crops(context["_site"], focus, bounds)) if focus else []
+                                if crops or review_images is None:
                                     run.update("Rendering the assembled property")
                                     display = context.get("_display_draft", draft)
                                     if self.validate:
-                                        review_images = await asyncio.to_thread(
-                                            self.render_floors, display, context["floor_bounds"], budget=budget,
-                                        )
+                                        rendered = []
+                                        for crop in crops or (None,):
+                                            rendered.extend(await asyncio.to_thread(
+                                                self.render_floors, display, bounds, budget=budget, crop=crop,
+                                            ))
                                     else:
-                                        review_images = await self.render_assembled(display, context["floor_bounds"], budget)
-                                context["_floor_images"] = review_images
+                                        rendered = await self.render_assembled(display, bounds, budget, crops=crops)
+                                    if not crops:
+                                        review_images = rendered
+                                context["_floor_images"] = rendered if crops else review_images
                                 if "_check_area" in context:
                                     async def preview_area(query):
                                         display = draft if query.proposal else context.get("_display_draft", draft)
                                         return await self.preview_area(display, query, budget, context["_render_reference"])
                                     context["_preview_area"] = preview_area
-                                    run.update("Finding a furnished room in generated maps")
-                                    try:
-                                        await asyncio.wait_for(
-                                            self.room_library.prepare(draft, context, context["_render_reference"]),
-                                            timeout=min(20, budget.remaining()),
-                                        )
-                                    except TimeoutError:
-                                        LOG.warning("Skipping room reference after preview timeout")
+                                    if draft.reference_policy.full_plans:
+                                        async def room_example():
+                                            # Keep reference images separate from the project's own renders.
+                                            sample = {**context, "_floor_images": []}
+                                            try:
+                                                await asyncio.wait_for(
+                                                    self.room_library.prepare(draft, sample, context["_render_reference"]),
+                                                    timeout=min(20, budget.remaining()),
+                                                )
+                                            except TimeoutError:
+                                                raise SpatialError("query", "Room example timed out.") from None
+                                            return sample.get("example"), sample["_floor_images"]
+
+                                        context["_room_example"] = room_example
                             if stage in {development.REVIEW, "conversation"} and draft.construction_plan:
                                 bounds = context["floor_bounds"]
                                 native = None
@@ -2184,6 +2244,7 @@ class Generation:
                             model = development.submission_model(draft)
                         else:
                             model = SEMANTIC_MODELS.get(stage) or MODELS[stage]
+                        context["_reference_policy"] = for_draft(draft)
                         run.update("Waiting for the designer")
                         run.request = asyncio.create_task(
                             self.decide(model_client, self.repo, stage, model, context, sketch, budget))
@@ -2231,7 +2292,9 @@ class Generation:
                             decision = draft.decision
                             if draft.baseline:
                                 draft.baseline.attempts += 1
-                            if isinstance(proposal, model):
+                            if isinstance(proposal, model) or (
+                                stage == development.POPULATE and isinstance(proposal, development.ConstructionPopulation)
+                            ):
                                 decision.rejected = proposal.model_dump(mode="json", by_alias=True, exclude_unset=True)
                             decision.issue = error.issue
                             message = error.issue["message"]

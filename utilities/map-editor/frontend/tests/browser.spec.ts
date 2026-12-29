@@ -461,7 +461,7 @@ test("the location designer develops a catalog function without a brief", async 
                             kind: "activity",
                             context: "Property program",
                             text: "A small repair team",
-                            details_label: "Requirements, arrivals and additions",
+                            details_label: "Requirements, arrivals and property features",
                             details: ["Receiving · Leave tools for repair."],
                             view: null,
                         }, {
@@ -519,8 +519,8 @@ test("the location designer develops a catalog function without a brief", async 
     await page.screenshot({ path: info.outputPath("construction-request-narrow.png") });
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
-    await expect(page.getByRole("status").filter({ hasText: "Drawing the architecture" })).toBeVisible();
-    await page.getByText("Requirements, arrivals and additions").click();
+    await expect(page.getByRole("status").filter({ hasText: "Inspecting the floor plan" })).toBeVisible();
+    await page.getByText("Requirements, arrivals and property features").click();
     await expect(page.getByText("Receiving · Leave tools for repair.")).toBeVisible();
     await page.getByText("What the style leaves open").click();
     await expect(page.getByText("Open design choices")).toBeVisible();

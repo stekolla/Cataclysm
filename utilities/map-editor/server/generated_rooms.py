@@ -161,6 +161,8 @@ class Library:
 
     async def prepare(self, draft, context, render):
         """Freeze the selected source and editable geometry for corrections and resumption."""
+        if (policy := context.get("_reference_policy")) and not policy.full_plans:
+            return
         decision = draft.decision
         if not decision or not context.get("workspace"):
             return

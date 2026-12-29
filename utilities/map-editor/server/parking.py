@@ -175,7 +175,9 @@ def place_equipment(site, spec):
         if (site.space_at.get(p) != spec.space or not site.walkable(p, "vehicle")
                 or p in site.sketch.reserved or p in site.sketch.protected
                 or (p[0] // OMT_SIZE, p[1] // OMT_SIZE) != (x // OMT_SIZE, y // OMT_SIZE)):
-            raise SpatialError("vehicle", f"{spec.prototype} needs clear floor in {spec.space} on one OMT at {p}.")
+            raise SpatialError("vehicle", f"{spec.prototype} needs clear floor in {spec.space} on one OMT at {p}.",
+                               position=p, space=spec.space, pivot=spec.at, rotation=spec.rotation,
+                               footprint=sorted(shape)[:48])
     site.sketch.reserved.update(shape)
     site.equipment_cells.update(shape)
     site.parked_vehicles.append(((x, y, z), "place_vehicles", dict(

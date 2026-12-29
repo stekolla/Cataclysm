@@ -543,7 +543,7 @@ def spacing(site, rooms, focus=None):
         notes = defaultdict(list)
         for asset, _, group in furniture_examples.groups(cells):
             edges = {q for x, y in group for q in nearby((x, y, z))}
-            if has_wall and rooms.prefers_wall(asset) and not edges & walls and len(notes["off_wall"]) < 2:
+            if has_wall and rooms and rooms.prefers_wall(asset) and not edges & walls and len(notes["off_wall"]) < 2:
                 x, y = group[0]
                 notes["off_wall"].append([asset, x - ox, y - oy])
             for x, y in group:

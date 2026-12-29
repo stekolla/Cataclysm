@@ -922,6 +922,53 @@ class Construction:
     def walkable(self, point, mode="pedestrian"):
         return point not in self.boundaries and self.clear(point, mode)
 
+    def _opening_error(self, opening, name, point, message):
+        """Identify furniture at the face or between its clear area and the room's approach."""
+        tile = self.sketch.cells[point]
+        error = SpatialError("access", message, opening=opening.id, space=name, position=point,
+                             terrain=tile.terrain, furniture=tile.furniture)
+        if name is None:
+            return error
+        mask = self.sketch.regions[name]
+        approach = self.approaches[name]
+        reached = self.approach_cells[name]
+        error.issue["approach"] = approach
+        if tile.furniture:
+            fringe = {point}
+        else:
+            side = reachable_points(point, lambda p: p in mask and self.walkable(p), {})
+            fringe = {p for cell in side for p in nearby(cell) if p in mask and self.sketch.cells[p].furniture}
+        if not fringe:
+            return error
+        # Keep all other door faces, stair landings and reserved work areas clear.
+        free = reached - self.sketch.reserved - self.sketch.protected
+        for spec in self.opening_specs:
+            dx, dy = NORMAL[spec.axis]
+            for x, y, z in self.openings[spec.id]:
+                free.discard((x - dx, y - dy, z))
+                free.discard((x + dx, y + dy, z))
+        free.difference_update(a.point for a in self.furnishings.approaches)
+
+        def distance(p):
+            return abs(p[0] - point[0]) + abs(p[1] - point[1]), p
+
+        candidates = sorted(free, key=distance)[:12]
+        blockers = []
+        for source in sorted(fringe, key=lambda p: (reached.isdisjoint(nearby(p)), distance(p)))[:3]:
+            item = {"at": source, "asset": self.sketch.cells[source].furniture, "move_options": []}
+            blockers.append(item)
+            # Furniture was installed on clear floor. Test each single-cell move without changing the site.
+            for target in candidates:
+                route = reachable_points(approach, lambda p: p == source or (
+                    p in mask and p != target and self.walkable(p)
+                ), {})
+                if point in route and (reached - {target}) <= route:
+                    item["move_options"].append(target)
+                    if len(item["move_options"]) == 3:
+                        break
+        error.issue["blockers"] = blockers
+        return error
+
     def check_opening(self, opening):
         connects = opening.connects
         if connects is not None and (connects[0] == connects[1] or any(
@@ -942,13 +989,15 @@ class Construction:
                     or (sides is not None and sides != names) or outside != int(at_map_edge)):
                 raise SpatialError("opening", f"Opening {opening.id} does not connect its declared sides at {(x, y)}. "
                                    f"The {opening.axis} faces are {a[:2]} in {names[0]!r} and {b[:2]} in {names[1]!r}.",
-                                   position=(x, y, z))
+                                   position=(x, y, z), space=names[0], other_space=names[1], opening=opening.id)
             sides = names
             for name, point in zip(names, (a, b)):
                 if point in self.sketch.cells and not self.walkable(point):
-                    raise SpatialError("access", f"Opening {opening.id} has an obstructed approach at {point[:2]}.")
+                    raise self._opening_error(opening, name, point,
+                                              f"Opening {opening.id} has an obstructed approach at {point[:2]}.")
                 if name is not None and point not in self.approach_cells[name]:
-                    raise SpatialError("access", f"Opening {opening.id} cannot reach the approach for {name}.")
+                    raise self._opening_error(opening, name, point,
+                                              f"Opening {opening.id} cannot reach the approach for {name}.")
                 faces[name].append(point)
             if None not in names:
                 self.crossings[a].append(b)
