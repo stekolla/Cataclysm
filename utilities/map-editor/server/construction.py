@@ -7,12 +7,12 @@ from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from . import parking, siting, structures
+from . import arrangements, parking, siting, structures
 from .design import (
     MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
     Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
 )
-from .furnishing import FurnishingArrangement, Plant, Toilet, Vending, furnish
+from .furnishing import FurnishingArrangement, Part, Plant, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
 from .parking import ParkingRow
 from .population import (
@@ -277,6 +277,8 @@ class PlanGeometry(Planar):
 
 
 class Plan(PlanGeometry):
+    equipment: list[parking.Equipment] = Field(default_factory=list, max_length=96)
+    nested: list[arrangements.NativeLayout] = Field(default_factory=list, max_length=96)
     siting: SiteIntent | None = None
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
     population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
@@ -330,6 +332,8 @@ def authored_placement_key(record):
 class Construction:
     def __init__(self, repo, plan: Plan, *, revision: tuple["Construction", ConstructionScope] | None = None,
                  final=False, restoring=False):
+        self.equipment_cells = set()
+        self.installations = {}
         self.parking_bays = set()
         self.plan = plan
         self.contract = None
@@ -430,7 +434,12 @@ class Construction:
         if final or not restoring:
             self.check_structure()
         self.parking_bays, self.parked_vehicles = parking.paint(self, fixed)
-        self.furnishings = furnish(self.sketch, plan.arrangements, self.walkable, self.approaches)
+        for spec in plan.equipment:
+            self.installations[spec.model_dump_json()] = parking.place_equipment(self, spec)
+        nests = [self.project_nested(spec, i) for i, spec in enumerate(plan.nested)]
+        self.furnishings = furnish(self.sketch, [*plan.arrangements, *nests], self.walkable, self.approaches)
+        for spec in plan.nested:
+            self.check_nested(spec)
         structures.check_controls(self)
         self.check_access_and_openings()
         parking.check_driveways(self)
@@ -443,6 +452,52 @@ class Construction:
             self.check_routes()
         if final and self.design_summary["missing"]:
             raise SpatialError("design", "; ".join(self.design_summary["missing"]))
+
+    def project_nested(self, spec, index):
+        from .planner import _host_matches
+
+        library = self.sketch.repo.arrangements
+        layout = library.layouts.get(spec.layout)
+        resolved = library.native(layout)
+        if not resolved or spec.turn not in resolved[1] or spec.space not in self.approaches:
+            raise SpatialError("arrangement", f"Choose a verified nested furnishing and turn for {spec.layout}.")
+        x, y = spec.at
+        z = self.approaches[spec.space][2]
+        cells, _ = resolved[1][spec.turn][0]
+        shape = {(x + a, y + b, z) for a, b in cells}
+        if (any(self.space_at.get(p) != spec.space or p in self.equipment_cells or p in self.parking_bays
+                or (p[0] // OMT_SIZE, p[1] // OMT_SIZE) != (x // OMT_SIZE, y // OMT_SIZE)
+                for p in shape) or not _host_matches(self.sketch, shape, layout.placement.host)
+                or any(shape & prior for prior in self.installations.values())):
+            raise SpatialError("arrangement", f"{spec.layout} needs {layout.placement.host} within one room and OMT.")
+        self.installations[spec.model_dump_json()] = shape
+        return FurnishingArrangement(name=f"Native {index} {spec.layout[:44]}", space=spec.space,
+                                     anchors=[spec.at], parts=[Part(asset=f, at=p) for p, (_, f) in cells.items() if f])
+
+    def check_nested(self, spec):
+        from .planner import _port_tile
+
+        library = self.sketch.repo.arrangements
+        layout = library.layouts[spec.layout]
+        size, rotations = library.native(layout)
+        x, y = spec.at
+        z = self.approaches[spec.space][2]
+        for (a, b), (_, f) in rotations[spec.turn][0][0].items():
+            if self.sketch.cells[x + a, y + b, z].furniture != f:
+                raise SpatialError("arrangement", f"Keep the complete footprint of {spec.layout} free.")
+        for group in layout.placement.alternatives():
+            if all(not port.role and all(cell["status"] == "clear" and cell["position"] not in self.equipment_cells
+                    for cell in mapgen_reuse.check_port(port, (x, y, z), spec.turn, size,
+                                                        lambda p: _port_tile(self.sketch, {}, p))) for port in group):
+                return
+        raise SpatialError("access", f"Leave an unobstructed approach to {spec.layout}.")
+
+    def nested_objects(self):
+        for spec in self.plan.nested:
+            x, y = spec.at
+            yield (x, y, self.approaches[spec.space][2]), "place_nested", dict(
+                x=x, y=y, chunks=[spec.layout], rotation=spec.turn,
+            )
 
     @property
     def population_objects(self):
@@ -856,7 +911,7 @@ class Construction:
 
     def clear(self, point, mode="pedestrian"):
         tile = self.sketch.cells.get(point)
-        if tile is None or tile.furniture or point in self.parking_bays:
+        if tile is None or tile.furniture or point in self.parking_bays or point in self.equipment_cells:
             return False
         terrain = self.sketch.repo.tile_catalog[tile.terrain]
         return mapgen_reuse.clear_for_mode({
@@ -1140,6 +1195,9 @@ class Construction:
                 label = f"route {route.connects[0]!r} to {route.connects[1]!r}"
                 check(label, route_cells(label, (*route.connects, *route.through)))
 
+        for spec in differences([*self.plan.nested, *self.plan.equipment],
+                                [*other.plan.nested, *other.plan.equipment]):
+            check("native installation", self.installations[spec.model_dump_json()])
         for spec in differences(self.plan.arrangements, other.plan.arrangements):
             z = self.approaches[spec.space][2]
             cells = {p for instance in self.furnishings.instances[spec.name].values()
@@ -1263,13 +1321,22 @@ class Construction:
 
     def compile(self, content_id):
         placement = self.contract["function"]["definition"] if self.contract else {}
-        return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, self.sketch,
+        sketch = self.sketch
+        if self.plan.nested:
+            # Keep the actual host terrain and omit only projected fixtures from the base palette.
+            from copy import copy
+            sketch = copy(sketch)
+            sketch.cells = sketch.cells.copy()
+            for spec in self.plan.nested:
+                for point in self.installations[spec.model_dump_json()]:
+                    sketch.cells[point] = sketch.cells[point].model_copy(update={"furniture": None})
+        return compile_new_draft(self.sketch.repo, content_id, self.plan.title, self.architecture, sketch,
                                  objects=self.population_objects, access_openings=self.access_openings,
-                                 native_furniture=self.furnishings.native_objects(),
+                                 native_furniture=[*self.furnishings.native_objects(), *self.nested_objects()],
                                  population_context=placement.get("placement_context"),
                                  settlement_role=placement.get("settlement_role"))
 
-    def validate_native(self, content_id, outputs, *, cancelled=lambda: False, remaining=None, progress=None):
+    def validate_native(self, content_id, outputs, *, samples=None, cancelled=lambda: False, remaining=None, progress=None):
         repo = self.sketch.repo
         regional = repo.definitions["region_settings"].get("default", {}).get(
             "terrain_and_furniture", {},
@@ -1323,6 +1390,15 @@ class Construction:
                     raise SpatialError("native_content", f"The engine lost the stair connection at {lower} and {upper}.")
             if capture is None:
                 capture = result
+
+        if samples is not None:
+            evidence = []
+            for sample in samples:
+                verify(sample)
+                generated = sample["generation"]
+                evidence.append(f"Content-only engine generation passed at seed {generated['seed']}, "
+                                f"rotation {generated['rotation']}.")
+            return evidence, capture
 
         _, evidence = validate_content(
             repo, content_id, outputs, cancelled, verify, find_naturally=False, suppress_map_extras=True,

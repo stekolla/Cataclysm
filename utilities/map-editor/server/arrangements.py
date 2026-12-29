@@ -1,12 +1,20 @@
 """Discover nested layouts and borrow deterministic furniture geometry for construction."""
 
 import re
+from typing import Literal
 from functools import cached_property
 
 from pydantic import Field
 
-from .design import DIRS, Model, Name, SpatialError
+from .design import DIRS, Model, Name, Position, SpatialError
 from .repository import mapgen_reuse
+
+
+class NativeLayout(Model):
+    space: Name
+    layout: Name
+    at: Position
+    turn: Literal[0, 1, 2, 3] = 0
 
 
 class Search(Model):
@@ -19,6 +27,21 @@ class Library:
     def __init__(self, index):
         self.index = index
         self._stamps = {}
+        self._native = {}
+
+    def native(self, layout):
+        if not layout or layout.kind != "furnishings" or not layout.placement:
+            return None
+        if layout.id not in self._native:
+            self._native[layout.id] = None
+            try:
+                size, rotations = self.index.verified(layout.placement)
+            except mapgen_reuse.ContractError:
+                return None
+            if all(cells == variants[0][0] and not effects - {"loot"}
+                   for variants in rotations.values() for cells, effects in variants):
+                self._native[layout.id] = size, rotations
+        return self._native[layout.id]
 
     @cached_property
     def layouts(self):
@@ -90,7 +113,11 @@ class Library:
                 row["capacity"] = layout.placement.capacity
             if stamp := self.stamp(layout):
                 row["stamp"] = stamp
-            else:
+            if native := self.native(layout):
+                size, rotations = native
+                row["nested"] = {"size": size, "turns": list(rotations), "host": layout.placement.host,
+                                 "stock": any(e for variants in rotations.values() for _, e in variants)}
+            elif "stamp" not in row:
                 row["reference_only"] = True
             results.append(row)
         return {"total": len(matches), "matches": results}

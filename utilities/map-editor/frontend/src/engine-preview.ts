@@ -6,8 +6,13 @@ type Sample = {
     width: number;
     height: number;
     seed: number;
-    cells: (Pick<Cell, "terrain" | "furniture"> & { items?: string[]; move_cost: number })[][];
-    vehicles: { id: string; footprint: [number, number][] }[];
+    cells: (Pick<Cell, "terrain" | "furniture" | "visual"> & { items?: string[]; move_cost: number })[][];
+    vehicles: {
+        id: string;
+        origin: number[];
+        installed: { id: string; offset: number[]; hp: number; broken: boolean; cargo?: string[] }[];
+        footprint: [number, number][];
+    }[];
     events: { position: number[]; category: string; mapgen?: string[] }[];
     warnings: string[];
     dropped: number;
@@ -74,8 +79,21 @@ export function setupEnginePreview(source: () => MapDocument | undefined, render
             const tiles = renderer();
             await tiles.definitions.loadCells(rows.flat());
             if (id !== serial) return;
-            image.src = renderPNG(tiles, data.width, data.height, ({ x, y }) => rows[y]?.[x], 2048);
-            image.alt = doc.id + " generated terrain and furniture";
+            const redraw = () => {
+                const mode = value("engine-mode");
+                image.src = renderPNG(tiles, data.width, data.height, ({ x, y }) => {
+                    const cell = rows[y]?.[x];
+                    if (!cell?.visual) return cell;
+                    if (mode === "structure") return { ...cell, visual: undefined };
+                    if (mode === "near" && cell.visual.access === "adjacent") {
+                        return { ...cell, visual: { ...cell.visual, access: "exposed" } };
+                    }
+                    return cell;
+                }, 2048);
+            };
+            el<HTMLSelectElement>("engine-mode").onchange = redraw;
+            redraw();
+            image.alt = doc.id + " engine preview";
             show("engine-image", true);
             sample = data;
             const nested = new Set<string>();
@@ -122,7 +140,19 @@ export function setupEnginePreview(source: () => MapDocument | undefined, render
                 `(${x}, ${y})`,
                 cell.terrain,
                 cell.furniture,
-                ...vehicles.map(v => v.id),
+                cell.visual?.access,
+                cell.visual?.state,
+                ...vehicles.flatMap(
+                    v => [
+                        v.id,
+                        ...v.installed.filter(p => p.offset[0] + v.origin[0] === x && p.offset[1] + v.origin[1] === y)
+                            .map(p =>
+                                [p.id, p.broken ? "broken" : p.hp + " HP", p.cargo?.join(", ")].filter(Boolean).join(
+                                    " ",
+                                )
+                            ),
+                    ]
+                ),
                 cell.items?.join(", "),
                 sources.get(y * sample.width + x),
             ].filter(Boolean).join(" · "),

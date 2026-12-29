@@ -15,7 +15,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .development import catalog
-from .engine_preview import PreviewEngine
 from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, Version
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
@@ -79,12 +78,11 @@ def create_app(root=None, *, render_port=None):
     repo = Repository(root)
     atlases = Tilesets(repo.root)
     generation = Generation(repo, render_port=render_port)
-    previews = PreviewEngine(repo.root)
+    previews = generation.room_library.engine
 
     @asynccontextmanager
     async def lifespan(_app):
         yield
-        await previews.close()
         await generation.shutdown()
 
     app = FastAPI(title="Cataclysm: Fault Lines Map Editor", docs_url=None, redoc_url=None, openapi_url=None,

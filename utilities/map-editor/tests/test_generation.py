@@ -2018,6 +2018,7 @@ def test_setting_intentions_are_scoped_and_recoverable(designed_site):
     development.apply(repo, draft, program)
     draft, _ = development.build_study(repo, draft, development.FirstLayout(**geometry))
     draft.stage = development.FURNISH
+    draft.pending_areas = program.study.areas.copy()
     _, context = development.context(repo, draft)
     assert [settings.Intent.model_validate(row) for row in context["setting_intentions"]] == [
         program.intentions[0], program.intentions[2],
@@ -2131,7 +2132,13 @@ def test_spatial_trial_is_isolated_and_replayed_on_resume(designed_site):
     moved = development.compose_area(repo, settled, shift)
     assert moved.arrangements[0].anchors == [(x + 1, y) for x, y in group.anchors]
     assert moved.arrangements[0].parts == group.parts
+    removal = development.ComposeArea(retain=["inside"], remove=[group.name])
+    assert not development.compose_area(repo, settled, removal).arrangements
+    assert settled.construction_plan.arrangements == [group]
     settled.pending_areas = [["front"]]
+    removal.retain = ["front"]
+    with pytest.raises(SpatialError, match="active spaces"):
+        development.compose_area(repo, settled, removal)
     shift.retain = ["front"]
     with pytest.raises(SpatialError, match="active area"):
         development.compose_area(repo, settled, shift)
@@ -2205,6 +2212,10 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     layout = development.submission_model(draft)(**geometry, shifts={"stations": (1, 1)})
     development.apply(repo, draft, layout)
     assert draft.construction_plan.arrangements[0].anchors == [(4, 8), (6, 8)]
+    assert draft.stage == development.POPULATE and not draft.pending_areas
+    # A persisted legacy area queue still resumes with its original vocabulary.
+    draft.stage = development.FURNISH
+    draft.pending_areas = program.study.areas.copy()
     _, context = development.context(repo, draft)
     prompt = construction_prompt(draft.stage, context)
     assert not prompt["provisions"]
@@ -2276,6 +2287,11 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
         {"furnishing": "stations", "asset": "f_desk", "at": [4, 8], "item_group": "test_stock", "primary_reward": True},
     ]})
     development.apply(repo, resumed, population)
+    assert resumed.stage == "compile"
+    assert development.SCENE not in resumed.summary()["completed"]
+    resumed.stage = development.REVISE
+    route = development.submission_model(resumed)(stage=development.SCENE, reason="Revise the grounds")
+    development.apply(repo, resumed, route)
     assert resumed.stage == development.SCENE
     _, context = development.context(repo, resumed)
     path, = context["reward_paths"]
@@ -2293,7 +2309,9 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
         assert shortcut["avoiding_first_opening"] == {"steps": path["steps"], "via": []}
     development.apply(repo, resumed, development.RevisionRoute(stage=development.FURNISH, reason="Adjust workstations"))
     development.apply(repo, resumed, development.Furnishings(arrangements=resumed.construction_plan.arrangements))
-    assert resumed.stage == development.SCENE
+    assert resumed.stage == "compile"
+    resumed.stage = development.REVISE
+    development.apply(repo, resumed, route)
     original = resumed.construction_plan
     scene = development.Scene.model_validate({
         "ground": [{"terrain": "t_paving", "points": [[12, 13]], "rectangles": [[8, 12, 10, 13]]}],
@@ -2352,11 +2370,11 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     retry = engine.resume(resumed.id, Resume(version=resumed.version))
     assert retry.stage == development.FURNISH and retry.review_findings == [finding]
     finding.stage = development.SCENE
-    development.apply(repo, resumed, development.Review(findings=[finding]))
-    assert resumed.stage == development.SCENE and resumed.repairs == development.MAX_REVIEW_CORRECTIONS + 1
-    another = resumed.model_copy(update={"stage": development.REVIEW})
     with pytest.raises(SpatialError, match="Unresolved"):
-        development.apply(repo, another, development.Review(findings=[finding]))
+        development.apply(repo, resumed, development.Review(findings=[finding]))
+    resumed.repairs = development.MAX_REVIEW_CORRECTIONS - 1
+    development.apply(repo, resumed, development.Review(findings=[finding]))
+    assert resumed.stage == development.SCENE and resumed.repairs == development.MAX_REVIEW_CORRECTIONS
     development.apply(repo, resumed, development.Scene())
     assert resumed.stage == "compile"
 
@@ -2412,6 +2430,9 @@ def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_
                 assert saved.baseline is None
                 raise budget.exhausted("tokens")
             assert saved.baseline.plan == plan
+            prompt = construction_prompt(stage, context)
+            assert list(prompt["records"]) == ["spaces:2"]
+            assert "bench" not in json.dumps(prompt)
             if choice == "adopt_candidate" and not interrupted:
                 interrupted = True
                 raise InterruptedError
@@ -2425,7 +2446,7 @@ def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_
             return model(**verdict, findings=[], choice=choice, comparison="Observed effect")
         return development.SiteVerdict(**verdict, findings=[dict(
             severity="blocking" if choice == "blocking" else "significant",
-            stage=development.SCENE, issue="Unclear use",
+            stage=development.SCENE, issue="Unclear use", region={"z": 0, "rect": [12, 12, 16, 16]},
             correction="Mark a path", player_test="Recognize the activity",
         )])
 
@@ -2609,7 +2630,7 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             if "function_and_scale" in request["tools"][0]["parameters"]["properties"]:
                 assert len(request["tools"]) == 1
                 assert "test_site" not in content[0]["text"] and "Workshop" not in content[0]["text"]
-                return stream(development.FirstImpression(function_and_scale="Uncertain", apparent_events="None",
+                return stream(development.FirstImpression(function_and_scale="Uncertain",
                                                           routes_risks_and_rewards="Unknown", weak_areas="Sparse"))
             assert ("Uncertain" in content[0]["text"]) == ("verify_after_changes" not in context)
             return stream(model(findings=findings))
@@ -2640,9 +2661,9 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             if stage == development.REVIEW:
                 assert sketch.cells[6, 8, 0].furniture == "f_desk"
                 prompt = construction_prompt(stage, context)
-                assert "current_plan" not in prompt and "spaces" not in prompt["program"]
-                assert prompt["working_spaces"][1]["intent"]["capacity"] == "One worker"
-                assert prompt["contract"]["activities"][0].keys() == {"id", "purpose"}
+                assert not {"current_plan", "contract", "working_spaces"} & prompt.keys()
+                assert set(prompt["program"]) == {"identity", "occupants", "player_experience"}
+                assert prompt["rooms"][1][0] == "inside" and prompt["rooms"][1][4] == [("f_desk", 1)]
                 return await check_review(_repo, model, context, sketch, budget, calls.count(stage) == 1)
             budget.request(100)
             budget.record(100, 20)
@@ -2746,7 +2767,7 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
         assert (interrupted_review.status, interrupted_review.stage) == ("failed", development.REVIEW)
         assert interrupted_review.repairs == 1
         run = SimpleNamespace(update=lambda *args, **kwargs: None)
-        assert engine.validate_construction(interrupted_review, lambda: False, None, run)[3] == capture
+        assert (await engine.validate_construction(interrupted_review, lambda: False, None, run))[3] == capture
         assert len(validated) == 2
         engine.resume(ident, Resume(version=interrupted_review.version))
         await engine.runs[ident].task
@@ -3147,7 +3168,59 @@ def study_inputs(designed_site):
     return repo, geometry, draft, program
 
 
-def test_site_sketch_survives_resume_and_only_guides_first_layout(designed_site):
+def test_direct_drawing_replays_through_construction_and_stocking(designed_site):
+    repo, geometry, draft, _ = study_inputs(designed_site)
+    draft.stage = development.DIRECTION
+    brief = draft.direction.model_dump(exclude={"composition"})
+    draft.direction = None
+    brief["drawing"] = {"title": "Shop", "floors": [{"z": 0, "tiles": [[0, 0]], "base": "t_floor", "paint": [
+        {"asset": "t_paving", "cells": [[3, 0, 6, 4]]},
+        {"asset": "t_wall", "cells": [[2, 5, 8, 5]]},
+        {"asset": "t_locked", "cells": [[4, 5], [5, 5]]},
+        {"asset": "f_desk", "cells": [[5, 6, 6, 6]]},
+    ]}]}
+    assert development.submission_model(draft) == development.DrawSite
+    context = development.context(repo, draft)[1]
+    assert "t_floor" in context["palette"]
+    assert "browse_tiles" in designer.construction_tools(repo, draft.stage, context, set())
+    model = development.submission_model(draft)
+    response_schema(model.model_json_schema(), compact=True)
+    development.apply(repo, draft, model.model_validate(brief))
+    resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    assert resumed.stage == development.ARCHITECTURE and not resumed.functional_program
+    assert not resumed.studio and not resumed.construction_plan
+    assert development.context(repo, resumed)[1]["drawing"]["title"] == "Shop"
+    labels = development.submission_model(resumed).model_validate({
+        "access": geometry["access"], "floors": [{"spaces": geometry["spaces"]}],
+    })
+    # Both door leaves need clear faces. Repair one stroke without repainting the building.
+    with pytest.raises(SpatialError, match="obstructed"):
+        development.apply(repo, resumed, labels)
+    patch = development.RegistrationPatch(edits=[{"collection": "corrections", "value": {
+        "index": 3, "value": {"asset": "f_desk", "cells": [[5, 8, 6, 8]]},
+    }}])
+    corrected = patch.apply(labels.model_dump(by_alias=True, exclude_unset=True))
+    site = development.apply(repo, resumed, corrected)
+    assert resumed.drawing == draft.drawing
+    assert resumed.stage == development.POPULATE and not resumed.pending_areas
+    assert not {development.PROGRAM, development.CRITIQUE, development.FURNISH} & set(resumed.summary()["completed"])
+    assert site.thresholds == {(4, 5, 0), (5, 5, 0)}
+    assert len(site.boundaries) == 7
+    assert site.sketch.cells[6, 4, 0].terrain == "t_paving"
+    assert site.sketch.cells[6, 6, 0].furniture is None
+    assert {p for p, tile in site.sketch.cells.items() if tile.furniture} == {(5, 8, 0), (6, 8, 0)}
+    fixture, = resumed.construction_plan.arrangements
+    assert fixture.space == "inside"
+    development.apply(repo, resumed, development.ConstructionPopulation.model_validate({"stock": [
+        {"furnishing": fixture.name, "asset": "f_desk", "item_group": "test_stock", "primary_reward": True},
+    ]}))
+    assert resumed.stage == "compile"
+    assert development.construct(repo, resumed, final=True).compile("test_direct")
+    resumed.stage = development.REVIEW
+    assert development.submission_model(resumed) == development.SiteVerdict
+
+
+def test_independent_sketch_selection_survives_resume(designed_site):
     repo, geometry, draft, program = study_inputs(designed_site)
     draft.stage = development.DIRECTION
     proposal = development.ComposedBrief(**draft.direction.model_dump(exclude={"composition"}), composition={
@@ -3160,8 +3233,20 @@ def test_site_sketch_survives_resume_and_only_guides_first_layout(designed_site)
     development.apply(repo, draft, proposal)
     draft = Draft.model_validate_json(draft.model_dump_json())
     _, context = development.context(repo, draft)
+    assert development.submission_model(draft) is development.Composition
+    assert not {"sketches", "site_sketch", "direction", "world"}.intersection(context)
+    alternate = proposal.composition.model_copy(deep=True)
+    alternate.paint[1].cells = [[21, 0]]
+    development.apply(repo, draft, alternate)
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    sketches = development.context(repo, draft)[1]["sketches"]
+    assert sketches[0]["panels"][0]["rows"][0].endswith("#+#")
+    development.apply(repo, draft, development.submission_model(draft)(
+        selected=2, comparison="Side entry", history_and_identity="Old shop",
+        approach_and_reveal="Entry", risk_reward_and_retreat="Exit"))
+    _, context = development.context(repo, draft)
     sketch = context["site_sketch"]
-    assert sketch["panels"][0]["rows"][0].endswith("#+#")
+    assert sketch == sketches[1] and context["alternate_sketch"] == sketches[0]
     assert "composition" not in context["direction"]
     development.apply(repo, draft, program)
     assert development.context(repo, draft)[1]["site_sketch"] == sketch
@@ -3181,7 +3266,17 @@ def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(
     ).apply(dict(first.model_dump(by_alias=True), shifts={"obsolete": [0, 1]}))
     trial, site = development.build_study(repo, draft, extension)
     assert site.sketch.cells[18, 18, 0].furniture == "f_chair"
-    assert "porch" in trial.pending_areas[-1] and not draft.pending_areas
+    assert trial.stage == development.POPULATE and not trial.pending_areas and not draft.pending_areas
+    assert development.FURNISH not in trial.summary()["completed"]
+    repo.vehicle_footprints["cart"] = {(0, 0)}
+    layout = development.StudyPatch(edits=[{"collection": "equipment", "value": {
+        "space": "porch", "prototype": "cart", "at": [20, 20], "rotation": 0, "status": 1, "fuel": 0,
+        "locked": False}}]).apply(extension.model_dump(by_alias=True))
+    fitted, equipped = development.build_study(repo, draft, layout)
+    assert fitted.stage == development.POPULATE and (20, 20, 0) in equipped.equipment_cells
+    _, incomplete = development.build_study(repo, draft, development.FirstLayout(
+        **geometry, redraw=[development.Drawing(space="inside", rows=["C"], legend={"C": "f_chair"})]))
+    assert development.unfinished_areas(incomplete, program) == [["inside"]]
     replacement = development.StudyPatch(
         redraw=[development.Drawing(space="inside", rows=[".", "D"], legend={"D": "f_desk"})],
     ).apply(dict(first.model_dump(by_alias=True), shifts={"desk": [1, 0]}))
@@ -3218,9 +3313,67 @@ def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(
     development.apply(repo, draft, alter(9))
     assert development.submission_model(draft) is development.Selection
     development.apply(repo, draft, development.Selection(**note, decision="accept"))
-    assert draft.stage == development.FURNISH and draft.construction_plan.spaces[1].rect == (3, 6, 9, 10)
+    assert draft.stage == development.POPULATE and draft.construction_plan.spaces[1].rect == (3, 6, 9, 10)
     assert draft.construction_plan.arrangements[0].anchors == [(4, 7)]
     assert draft.studio.layouts[0].spaces[1].rect == (3, 6, 8, 10)
+
+
+@pytest.mark.parametrize("stage,tool,payload", [
+    (development.ARCHITECTURE, "patch_shell", {"edits": [{"collection": "fixtures",
+                                                         "value": {"terrain": "t_paving", "at": [5, 8]}}]}),
+    (development.FURNISH, "patch_design", {}),
+    (development.POPULATE, "patch_design", {}),
+])
+def test_optional_patch_context_and_scope(designed_site, stage, tool, payload):
+    repo, plan = designed_site
+    plan["access"] = [{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
+    plan["arrangements"] = [fixture_arrangement("bench", "inside", [6, 8], {"asset": "f_desk", "at": [0, 0]})]
+    plan["population"] = {"stock": [
+        {"furnishing": "bench", "asset": "f_desk", "item_group": "test_stock", "primary_reward": True},
+    ]}
+    site = Construction(repo, Plan.model_validate(plan))
+    draft = Draft(id="test", provider_consent=True, construction_workflow=True, construction_plan=site.plan,
+                  location_function=site.plan.location_function, difficulty=site.plan.difficulty,
+                  validated_data="current", validated_output="verified", native_capture_revision=0)
+    verdict = development.SiteVerdict(
+        massing_and_approach="ok", largest_voids_and_working_scale="ok", response_to_blind_read="ok",
+        building_completeness="ok", brief_and_observable_evidence="ok",
+        findings=[dict(stage=stage, severity="significant", issue="Fit", correction="Improve bench",
+                       player_test="Work at bench", region={"z": 0, "rect": [3, 6, 8, 10]})])
+    development.apply_verdict(draft, site, verdict)
+    assert draft.stage == stage
+    sketch, context = development.context(repo, draft)
+
+    @asynccontextmanager
+    async def stream():
+        async def events():
+            call = SimpleNamespace(type="function_call", name=tool, arguments=json.dumps(payload))
+            response = SimpleNamespace(status="completed", output=[call],
+                                       usage=SimpleNamespace(input_tokens=500, output_tokens=20))
+            yield SimpleNamespace(type="response.completed", response=response)
+        yield events()
+
+    async def create(**request):
+        available = {entry["name"] for entry in request["tools"]}
+        assert tool in available and "submit_design" not in available
+        prompt = json.loads(request["input"][0]["content"])
+        assert set(prompt["records"]) == {"spaces:1", "arrangements:0", "stock:0"}
+        assert "current_plan" not in prompt and "isolated" not in str(prompt)
+        return stream()
+
+    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    proposal = asyncio.run(designer.decide(client, repo, stage, development.submission_model(draft), context,
+                                           sketch, Budget(Limits(), lambda _: None, construction=True)))
+    if isinstance(proposal, development.Edit):
+        proposal = development.edit_submission(repo, draft, proposal)
+    if stage == development.ARCHITECTURE:
+        outside = proposal.model_copy(deep=True)
+        outside.fixtures[0].at = (13, 12)
+        with pytest.raises(SpatialError, match="outside the editable region"):
+            development.apply(repo, draft.model_copy(deep=True), outside)
+    development.apply(repo, draft, proposal)
+    assert draft.construction_plan.population == site.plan.population
+    assert draft.stage == ("compile" if stage == development.ARCHITECTURE else development.PRESENT)
 
 
 def test_independent_study_equipment_and_verified_trial(designed_site):
@@ -3266,11 +3419,13 @@ def test_independent_study_equipment_and_verified_trial(designed_site):
     assert development.context(repo, draft)[1]["verify"] == ["Depth", "Remove two columns"]
     development.apply(repo, draft, development.Verification(
         comparison="Changed", weakest_relationship="Depth", selected=1,
-        decision="limited", outcome="outstanding", instruction="Review desk", evidence="One column left"))
+        decision="limited", outcome="outstanding", instruction="Review desk", evidence="One column left",
+        unfinished={"inside": "Add desk seating"}))
     assert draft.construction_plan.spaces[1].rect == (3, 6, 6, 10)
     site = development.construct(repo, draft)
     assert all(site.sketch.cells[3, y, 0].furniture == "f_desk" for y in (7, 8))
-    assert draft.pending_areas == [["front", "inside"]]
+    assert draft.pending_areas == [["inside"]] and draft.stage == development.FURNISH
+    assert development.context(repo, draft)[1]["unfinished"] == {"inside": "Add desk seating"}
     assert "outstanding_architecture" not in development.context(repo, draft)[1]
     scene = draft.model_copy(update={"stage": development.SCENE})
     assert "outstanding_architecture" not in development.context(repo, scene)[1]
@@ -3305,3 +3460,108 @@ def test_shape_changes_trace_masks_and_move_shared_thresholds(construction):
     with pytest.raises(ValueError, match="holes"):
         development.StudyPatch(reshape=[{"space": "isolated", "operation": "cut",
                                         "rect": [13, 13, 14, 14]}]).apply(plan)
+
+
+def test_borrowing_and_stock_follow_the_checkpoint(designed_site):
+    repo, geometry = designed_site
+    draft = Draft(id="test", provider_consent=True, stage=development.FURNISH, location_function="test_site",
+                  difficulty="test_difficulty", construction_workflow=True, construction_plan=Plan(**geometry),
+                  direction=site_direction(), pending_areas=[["inside"], ["front"]],
+                  decision=development.DecisionState(stage=development.FURNISH, room_example={
+                      "rows": ["..AB", "...."], "legend": {"A": "f_chair", "B": "f_test_bench"},
+                  }))
+    restored = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    proposal = development.ComposeArea(
+        borrow=[{"space": "inside", "name": "writing", "crop": [2, 0, 4, 1], "turn": 90,
+                 "mirror": True, "at": [1, 1], "replace": {"B": "f_desk"}}],
+        details=[{"space": "inside", "at": [1, 1], "kind": "item_group", "id": "test_stock"}],
+    )
+    site = development.apply(repo, restored, proposal)
+    assert not draft.construction_plan.arrangements
+    assert site.sketch.cells[4, 7, 0].furniture == "f_desk"
+    assert site.sketch.cells[4, 8, 0].furniture == "f_chair"
+    assert development.submission_model(restored) == development.ComposeArea
+    assert restored.construction_plan.population.stock[0].at == (4, 7)
+    retry = draft.model_copy(deep=True)
+    retry.decision.empty_workspace = True
+    retry.construction_plan.arrangements = site.plan.arrangements
+    kept = development.compose_area(repo, retry, development.ComposeArea(retain=["inside"]))
+    assert kept.arrangements == site.plan.arrangements
+    replacement = development.compose_area(repo, retry, proposal)
+    assert replacement.arrangements == site.plan.arrangements
+    assert not retry.construction_plan.population.stock
+    restored.decision = None
+    development.apply(repo, restored, development.ComposeArea(retain=["front"]))
+    assert development.submission_model(restored) == development.PopulationEdit
+    edit = development.PopulationEdit(base="accepted")
+    assert development.edit_submission(repo, restored, edit).stock == site.plan.population.stock
+    proposal.borrow[0].crop = (0, 0, 9, 9)
+    with pytest.raises(SpatialError, match="Crop inside"):
+        development.compose_area(repo, draft, proposal)
+
+
+@pytest.mark.parametrize("swap,winner,choice", [(0, "A", "keep_original"), (1, "A", "adopt_candidate"),
+                                               (1, "tie", "keep_original")])
+def test_room_comparison_keeps_labels_private(monkeypatch, swap, winner, choice):
+    async def decide(client, repo, stage, model, context, sketch, budget):
+        first, second = context["_floor_images"]
+        assert first.source == "Map A" and second.source == "Map B"
+        assert first.png == bytes([swap])
+        assert context["A"] == [swap] and context["B"] == [1 - swap]
+        assert "experiment" not in context
+        return model(winner=winner, comparison="Observed", findings=[], massing_and_approach="Built",
+                     largest_voids_and_working_scale="Fits", response_to_blind_read="Clear",
+                     building_completeness="Services", brief_and_observable_evidence="Work")
+
+    monkeypatch.setattr(designer, "decide", decide)
+    monkeypatch.setattr(designer.os, "urandom", lambda n: bytes([swap]))
+    images = [[FloorImage(0, (0, 0, 1, 1), name, bytes([i]))] for i, name in enumerate(("old", "new"))]
+    result = asyncio.run(designer.compare_rooms(None, None, {
+        "_compare_rooms": images, "_before_contents": [0], "sampled_contents_by_space": [1],
+        "brief": "Test", "experiment": "Can the player work here?",
+    }, None, None))
+    assert result.choice == choice
+
+
+def test_native_equipment_pivot_projection_and_occupancy(construction):
+    repo, geometry = construction
+    repo.vehicle_footprints["cart"] = {(0, 0), (-1, 0)}
+    spec = {"space": "inside", "prototype": "cart", "at": [6, 8], "rotation": 90,
+            "status": 1, "fuel": 0, "locked": False}
+    site = Construction(repo, Plan(**geometry, equipment=[spec]))
+    assert site.equipment_cells == {(6, 8, 0), (6, 7, 0)}
+    assert not site.walkable((6, 7, 0))
+    (_, raw), = site.compile("temporary_shop").values()
+    vehicle, = next(d["object"]["place_vehicles"] for d in json.loads(raw) if d["type"] == "mapgen")
+    assert vehicle == {"x": 6, "y": 8, "rotation": 90, "vehicle": "cart", "chance": 100,
+                       "merge_wrecks": False, "status": 1, "fuel": 0, "locked": False}
+    with pytest.raises(SpatialError, match="clear floor"):
+        Construction(repo, Plan(**geometry, equipment=[spec, {**spec, "at": [6, 9]}]))
+    with pytest.raises(SpatialError, match="clear floor"):
+        Construction(repo, Plan(**geometry, equipment=[{**spec, "at": [6, 6]}]))
+
+
+def test_nested_projection_preserves_native_roll_and_host_surface(construction, monkeypatch):
+    repo, geometry = construction
+    contract = SimpleNamespace(host=("clear", "walkable_floor"), alternatives=lambda: [()])
+    layout = SimpleNamespace(kind="furnishings", placement=contract, id="work")
+    repo.arrangements.layouts["work"] = layout
+    projection = {(0, 0): (None, "f_desk"), (1, 0): (None, None)}
+    monkeypatch.setattr(repo.reuse, "verified", lambda _: ((2, 1), {0: [(projection, {"loot"})]}))
+    site = Construction(repo, Plan(**geometry, nested=[{"layout": "work", "space": "front", "at": [4, 1]}]))
+    (_, raw), = site.compile("test_host").values()
+    obj = next(d["object"] for d in json.loads(raw) if d["type"] == "mapgen")
+    assert obj["place_nested"] == [{"x": 4, "y": 1, "chunks": ["work"], "rotation": 0}]
+    symbol = obj["rows"][1][4]
+    assert obj["terrain"][symbol] == "t_paving" and symbol not in obj["furniture"]
+    assert site.sketch.cells[4, 1, 0].furniture == "f_desk"
+
+
+def test_incompatible_draft_does_not_hide_current_checkpoints(tmp_path):
+    engine = Generation(fixture_repo(tmp_path))
+    current = Draft(id="1" * 32, brief="Draft", provider_consent=True)
+    engine.store(current)
+    old = engine.path("2" * 32)
+    old.write_text('{"schema_version":0}')
+    assert [draft["id"] for draft in engine.list()] == [current.id]
+    assert old.read_text() == '{"schema_version":0}'

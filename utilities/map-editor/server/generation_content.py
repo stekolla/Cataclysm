@@ -435,6 +435,28 @@ def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=
     )
 
 
+def static_registration(root, ident, outputs, cancelled, remaining):
+    """New construction adds files. Query those alongside the installed JSON without copying it."""
+    with tempfile.TemporaryDirectory() as directory:
+        for i, (old, new) in enumerate(outputs.values()):
+            if old is not None:
+                raise ConflictError("Construction registration requires new definitions.")
+            (Path(directory) / f"{i}.json").write_bytes(new)
+        if cancelled():
+            raise InterruptedError("Generation cancelled.")
+        args = [sys.executable, "scripts/data_query.py", "location", "validate", ident, "--json",
+                "--path", str(root / "data/json"), "--path", directory]
+        check_registration(command_json(args, root, min(60, remaining())))
+
+
+def check_registration(checks):
+    if len(checks) != 1 or checks[0]["registration"]["status"] != "registered":
+        raise SpatialError("static_content", "The draft has no unique fixed-special registration.")
+    errors = [entry["message"] for entry in checks[0]["findings"] if entry["severity"] == "error"]
+    if errors:
+        raise SpatialError("static_content", "Static validation: " + "; ".join(errors[:6]))
+
+
 def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find_naturally=True,
                      suppress_map_extras=False, remaining=None, progress=None):
     def report(action, *, done=None):
@@ -481,11 +503,7 @@ def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find
             [sys.executable, "scripts/data_query.py", "location", "validate", ident, "--json",
              "--path", str(isolated / "data/json")], 60,
         )
-        if len(checks) != 1 or checks[0]["registration"]["status"] != "registered":
-            raise SpatialError("static_content", "The draft has no unique fixed-special registration.")
-        errors = [entry["message"] for entry in checks[0]["findings"] if entry["severity"] == "error"]
-        if errors:
-            raise SpatialError("static_content", "Static validation: " + "; ".join(errors[:6]))
+        check_registration(checks)
         evidence.append("Static registration and references passed.")
         if suppress_map_extras:
             evidence.append("Ambient map extras suppressed only in the temporary generation samples.")

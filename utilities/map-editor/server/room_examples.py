@@ -1,4 +1,4 @@
-"""Local furniture relationships in static OMT previews, cached with the existing samples."""
+"""Local furniture relationships in OMT previews, cached with the existing samples."""
 
 from collections import Counter, defaultdict
 
@@ -31,7 +31,7 @@ class Rooms:
             return asset in BACKED
         return self.backed[asset] >= self.count[asset] * .8
 
-    def observe(self, repo, source, rows, cells, objects):
+    def observe(self, repo, source, rows, cells, objects, *, capture=None):
         if not cells:
             return
         plan = {(x, y): boundary(repo, tile["terrain"]) or ("." if tile["terrain"] else "?")
@@ -59,8 +59,8 @@ class Rooms:
                         enclosed = False
             fixtures = sorted(cells.keys() & set(area))
             xs, ys = zip(*area)
-            if enclosed and max(xs) - min(xs) < 14 and max(ys) - min(ys) < 12:
-                self.record(source, plan, cells, area, True)
+            if enclosed and max(xs) - min(xs) < (22 if capture else 14) and max(ys) - min(ys) < (22 if capture else 12):
+                self.record(source, plan, cells, area, True, capture)
             else:
                 remaining = set(fixtures)
                 for x, y in fixtures:
@@ -68,12 +68,12 @@ class Rooms:
                         continue
                     local = [p for p in area if abs(p[0] - x) <= 4 and abs(p[1] - y) <= 4]
                     remaining.difference_update(local)
-                    self.record(source, plan, cells, local, False)
+                    self.record(source, plan, cells, local, False, capture)
 
-    def record(self, source, plan, cells, area, whole):
+    def record(self, source, plan, cells, area, whole, capture=None):
         region = set(area)
         ids = frozenset(cells[p] for p in region & cells.keys())
-        if not 2 <= len(ids) <= 26:
+        if not 2 <= len(ids) <= 26 and not (capture and len(ids) == 1 and len(region & cells.keys()) >= 4):
             return
         for asset in ids:
             self.neighbors[asset].update(sorted(ids - {asset}))
@@ -90,6 +90,8 @@ class Rooms:
         grid = tuple("".join(symbol((x, y)) for x in columns)
                      for y in range(min(ys) - 1, max(ys) + 2))
         self.examples.append((source, whole, ids, grid))
+        if capture:
+            capture(whole, ids, grid, min(xs), min(ys))
 
     def select(self, repo, assets, installed=(), limit=2):
         relevant = set(assets)

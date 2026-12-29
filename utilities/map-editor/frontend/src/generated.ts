@@ -9,6 +9,7 @@ export type GeneratedCell = Omit<Cell, "terrain" | "furniture"> & {
     terrain: string;
     furniture: string;
     position: Position;
+    installed?: string[];
     passable: boolean;
     door?: Door;
     vertical: { count: number; labels: string[] };
@@ -145,7 +146,22 @@ export function parseGenerated(source: string): GeneratedMap {
             const vertical = tile.vertical === undefined ? [] : list(tile.vertical, `${at}.vertical`);
             if (!vertical.every(label => typeof label === "string")) invalid(`${at}.vertical`, "expected strings");
             floor.footprint.add(omtKey(p[0], p[1]));
+            const v = tile.visual === undefined ? undefined : object(tile.visual, at + ".visual");
             floor.tiles.set(k, {
+                ...(v
+                    ? {
+                        visual: {
+                            sprite: v.sprite ? id(v.sprite, at + ".visual.sprite") : undefined,
+                            item: v.item ? id(v.item, at + ".visual.item") : undefined,
+                            fallback: v.fallback ? id(v.fallback, at + ".visual.fallback") : undefined,
+                            multiple: v.multiple === true,
+                            access: v.access === "exposed" || v.access === "adjacent" ? v.access : "sealed",
+                            part: v.part ? id(v.part, at + ".visual.part") : undefined,
+                            state: v.state === "broken" || v.state === "open" ? v.state : "intact",
+                            direction: typeof v.direction === "number" ? v.direction : 0,
+                        },
+                    }
+                    : {}),
                 position: p,
                 terrain: id(tile.terrain, `${at}.terrain`),
                 furniture: id(tile.furniture, `${at}.furniture`),
@@ -204,6 +220,20 @@ export function parseGenerated(source: string): GeneratedMap {
                 if (count <= 0) invalid(`${path}.count`, "expected a positive count");
             }
             const item = { position: p, kind, id: id(entity.id, `${path}.id`), count };
+            if (kind === "vehicles" && entity.installed !== undefined) {
+                entries(entity.installed, path + ".installed").forEach((raw, j) => {
+                    const at = path + ".installed[" + j + "]";
+                    const part = object(raw, at);
+                    const [dx, dy, dz] = position(part.offset, at + ".offset");
+                    const tile = floors.get(p[2] + dz)?.tiles.get(key(p[0] + dx, p[1] + dy));
+                    if (!tile) return;
+                    const cargo = part.cargo === undefined
+                        ? []
+                        : list(part.cargo, at + ".cargo").map(i => id(i, at + ".cargo"));
+                    const state = part.broken === true ? "broken" : coordinate(part.hp, at + ".hp") + " HP";
+                    (tile.installed ??= []).push([item.id, id(part.id, at + ".id"), state, ...cargo].join(" · "));
+                });
+            }
             const stack = floor.entities.get(k);
             if (stack) stack.push(item);
             else floor.entities.set(k, [item]);

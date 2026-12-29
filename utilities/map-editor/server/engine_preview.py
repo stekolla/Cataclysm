@@ -3,11 +3,8 @@
 import asyncio
 import json
 import os
-import shutil
-from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from .design import OMT_SIZE
+from .design import OMT_SIZE, rotate
 from .generation_content import fingerprint
 from .repository import ConflictError
 
@@ -77,7 +74,7 @@ class PreviewEngine:
             raise ValueError("Preview worker exited. Check Docker and rebuild cata_inspect with preview support.")
         return json.loads(line)
 
-    async def run(self, requests):
+    async def run(self, requests, *, allow_errors=False):
         async with self.lock:
             data = await asyncio.to_thread(fingerprint, self.directory)
             if self.worker and (self.worker.returncode is not None or data != self.data):
@@ -95,7 +92,7 @@ class PreviewEngine:
                 except BaseException:
                     await self._stop()
                     raise
-                if "error" in result:
+                if "error" in result and not allow_errors:
                     raise ValueError(result["error"])
                 results.append(result)
             return results
@@ -144,7 +141,9 @@ class PreviewEngine:
             for dy, row in enumerate(result["cells"]):
                 cells[oy + dy][ox:ox + OMT_SIZE] = row
             for v in result["vehicles"]:
-                vehicles.append({**v, "footprint": [[a + ox, b + oy] for a, b in v["footprint"]]})
+                origin = v.get("origin")
+                vehicles.append({**v, **({"origin": [origin[0] + ox, origin[1] + oy]} if origin else {}),
+                                 "footprint": [[a + ox, b + oy] for a, b in v["footprint"]]})
             for event in result.get("events", []):
                 a, b, z = event["position"]
                 events.append({**event, "position": [a - p["x"] + ox, b - p["y"] + oy, z]})
@@ -154,42 +153,95 @@ class PreviewEngine:
                 "generation_us": sum(r["generation_us"] for r in results)}
 
 
-async def preview_draft(repo, outputs, seed):
-    """Load Construction's native output into a temporary content tree."""
-    if not 1 <= seed <= 2147483647:
-        raise ValueError("Use a positive 31-bit seed.")
-    base = repo.root / "out"
-    base.mkdir(exist_ok=True)
-    with TemporaryDirectory(dir=base) as directory:
-        root = Path(directory)
-        shutil.copytree(repo.root / "data", root / "data")
-        requests = []
-        for path, (old, new) in outputs.items():
-            name = path.relative_to(repo.root)
-            target = root / name
-            if (target.read_bytes() if target.exists() else None) != old:
-                raise ConflictError("Content changed while staging preview.")
-            target.write_bytes(new)
-            definitions = json.loads(new)
-            special = next(d for d in definitions if d["type"] == "overmap_special")
-            positions = {tuple(t["point"]): t["overmap"].removesuffix("_north") for t in special["overmaps"]}
-            for i, raw in enumerate(definitions):
-                if raw["type"] != "mapgen":
-                    continue
-                first = raw["om_terrain"]
-                while isinstance(first, list):
-                    first = first[0]
-                for part in segments({"file": name.as_posix(), "index": i, "kind": "overmap", "id": first}, raw):
-                    x, y, z = next(p for p, ident in positions.items() if ident == part["id"])
-                    neighbors = {k: positions[x + dx, y + dy, z] for k, (dx, dy) in DIRECTIONS.items()
-                                 if (x + dx, y + dy, z) in positions}
-                    for key, dz in (("above", 1), ("below", -1)):
-                        if (x, y, z + dz) in positions:
-                            neighbors[key] = positions[x, y, z + dz]
-                    requests.append({**part, "omt_x": x, "omt_y": y, "z": z, "seed": seed, "neighbors": neighbors})
-        engine = PreviewEngine(repo.root, root)
-        try:
-            return [{"omt": [p["omt_x"], p["omt_y"], p["z"]], **result}
-                    for p, result in zip(requests, await engine.run(requests))]
-        finally:
-            await engine.close()
+def draft_requests(outputs, seed, *, extent=None, level=None, rotation=0):
+    """Slice compiler output just as registered combined mapgens are sliced."""
+    if not 1 <= seed <= 2147483647 or rotation not in (0, 90, 180, 270):
+        raise ValueError("Use a positive 31-bit seed and cardinal rotation.")
+    for path, (old, new) in outputs.items():
+        if (path.read_bytes() if path.exists() else None) != old:
+            raise ConflictError("Content changed while preparing preview.")
+        definitions = json.loads(new)
+        special = next(d for d in definitions if d["type"] == "overmap_special")
+        positions = {t["overmap"].removesuffix("_north"): t["point"] for t in special["overmaps"]}
+        for raw in definitions:
+            if raw["type"] != "mapgen":
+                continue
+            grid = raw["om_terrain"]
+            if isinstance(grid, str):
+                grid = [[grid]]
+            for j, row in enumerate(grid):
+                for i, ident in enumerate(row):
+                    x, y, z = positions[ident]
+                    if level is not None and level != z:
+                        continue
+                    if extent and not (extent[0] // OMT_SIZE <= x <= extent[2] // OMT_SIZE and
+                                       extent[1] // OMT_SIZE <= y <= extent[3] // OMT_SIZE):
+                        continue
+                    a, b = rotate((x, y), rotation // 90)
+                    yield dict(id=ident, omt_x=a, omt_y=b, z=z, seed=seed, rotation=rotation,
+                               columns=len(row), rows=len(grid), x=i * OMT_SIZE, y=j * OMT_SIZE,
+                               draft=raw["object"])
+
+
+async def preview_draft(repo, outputs, seed, *, engine=None, **selection):
+    requests = list(draft_requests(outputs, seed, **selection))
+    if not requests:
+        raise ValueError("No map segments in this preview.")
+    worker = engine or PreviewEngine(repo.root)
+    try:
+        results = await worker.run(requests)
+        return [{"omt": [p["omt_x"], p["omt_y"], p["z"]], "rotation": p["rotation"], **result}
+                for p, result in zip(requests, results, strict=True)]
+    finally:
+        if engine is None:
+            await worker.close()
+
+
+def draft_capture(samples):
+    """Adapt scratch maps to the generated viewer without inventing world entities."""
+    floors, segments, items, vehicles, spawns = {}, [], [], [], []
+    for sample in samples:
+        x, y, z = sample["omt"]
+        segments.append({"position": [x, y, z], "terrain": sample["id"]})
+        tiles = floors.setdefault(z, [])
+        def absolute(a, b):
+            return [x * OMT_SIZE + a, y * OMT_SIZE + b, z]
+
+        for j, row in enumerate(sample["cells"]):
+            for i, cell in enumerate(row):
+                p = absolute(i, j)
+                furniture = cell.get("furniture", "f_null")
+                tiles.append({"position": p, "furniture": furniture,
+                              **{k: cell[k] for k in ("terrain", "visual", "passable", "vertical", "door") if k in cell}})
+                for ident, charges in zip(cell.get("items", ()), cell.get("charges", ()), strict=True):
+                    items.append(dict(position=p, id=ident, charges=charges, count=1, container=furniture,
+                                      storage="ground" if furniture == "f_null" else "furniture"))
+        for v in sample["vehicles"]:
+            vehicles.append({**v, "position": absolute(*v["origin"]),
+                             "footprint": [absolute(*p) for p in v["footprint"]]})
+        if sample.get("dropped"):
+            raise ValueError("Incomplete native preview trace.")
+        for event in sample.get("events", ()):
+            if event["category"] == "encounters":
+                spawns.append(dict(position=event["position"], id=event["value"], count=event.get("count", 1)))
+    axes = list(zip(*(s["omt"] for s in samples)))
+    scale = (OMT_SIZE, OMT_SIZE, 1)
+    return dict(format_version=1, warnings=sorted({w for s in samples for w in s["warnings"]}),
+                segments=segments, items=items, vehicles=vehicles, deferred_spawns=spawns,
+                generation=dict(origin=[0, 0, 0], rotation=samples[0].get("rotation", 0),
+                                seed=samples[0]["seed"], runtime="content-only"),
+                coverage=dict(monsters="unavailable", deferred_spawns="stored"),
+                bounds=dict(min=[min(a) * n for a, n in zip(axes, scale)],
+                            max=[(max(a) + 1) * n - 1 for a, n in zip(axes, scale)]),
+                floors=[dict(z=z, tiles=tiles) for z, tiles in sorted(floors.items())])
+
+
+def draft_floors(samples):
+    floors = {}
+    for sample in samples:
+        x, y, z = sample["omt"]
+        floor = floors.setdefault(z, {"segments": [], "docs": []})
+        key = sample["id"]
+        floor["segments"].append(dict(x=x * OMT_SIZE, y=y * OMT_SIZE, key=key))
+        floor["docs"].append(dict(key=key, cells=sample["cells"]))
+    return floors

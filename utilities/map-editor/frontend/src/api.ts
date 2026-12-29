@@ -5,6 +5,16 @@ export type CellChange = Point & { terrain?: string; furniture?: string | null }
 export type Placement = { kind: string; index?: number; data: Record<string, unknown> };
 export type PlacementChange = { kind: string; index?: number; data?: Record<string, unknown> };
 export type Cell = {
+    visual?: {
+        access?: "sealed" | "adjacent" | "exposed";
+        item?: string;
+        sprite?: string;
+        fallback?: string;
+        multiple?: boolean;
+        part?: string;
+        state?: "broken" | "open" | "intact";
+        direction?: number;
+    };
     terrain: string | null;
     furniture: string | null;
     symbol: string;

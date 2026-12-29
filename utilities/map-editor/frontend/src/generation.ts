@@ -134,7 +134,7 @@ const designSelect = (id: string) => el<HTMLSelectElement>(`generation-${id}`);
 const stageLabels: Record<string, string> = {
     resolve_contract: "Resolving the location contract",
     infer_function: "Identifying the location function",
-    site_concept: "Comparing site concepts",
+    site_concept: "Drawing the furnished site",
     functional_program: "Developing the functional program",
     construct_architecture: "Designing the architecture",
     construct_furnishings: "Arranging the furnishings",

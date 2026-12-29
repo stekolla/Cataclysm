@@ -61,7 +61,7 @@ export type SpriteDraw = {
     width: number;
     height: number;
     radians: number;
-    layer: Layer;
+    layer: Layer | "item" | "vehicle";
     id: string;
 };
 export type Display = { terrain: boolean; furniture: boolean };
@@ -269,31 +269,13 @@ export class Renderer {
         const commands: SpriteDraw[] = [];
         const r = random(p);
         let raised = 0;
-        for (const layer of ["terrain", "furniture"] as const) {
-            const id = cell[layer];
-            if (!visibility[layer] || !id || id === "t_null" || id === "f_null") continue;
-            let graphic = this.graphic(id);
-            if (!graphic) continue;
-            let rotation = 0;
-            let isSubtile = false;
-            if (graphic.subtiles.size) {
-                let bits = 0;
-                neighbors.forEach(([dx, dy], i) => {
-                    const neighbor = read({ x: p.x + dx, y: p.y + dy });
-                    if (
-                        [neighbor?.[layer], neighbor?.[layer === "terrain" ? "furniture" : "terrain"]].some(other =>
-                            other && this.connected(id, other)
-                        )
-                    ) bits |= 1 << i;
-                });
-                const [name, angle] = connections[bits];
-                const subtile = graphic.subtiles.get(name);
-                if (subtile) {
-                    graphic = subtile;
-                    rotation = angle;
-                    isSubtile = true;
-                }
-            }
+        const append = (
+            graphic: Graphic,
+            layer: SpriteDraw["layer"],
+            id: string,
+            rotation: number,
+            isSubtile = false,
+        ) => {
             for (const mode of ["bg", "fg"] as const) {
                 const ids = choose(graphic[mode], r);
                 const sprite = ids[rotation % ids.length];
@@ -320,16 +302,61 @@ export class Renderer {
                 });
             }
             raised += graphic.height3d;
+        };
+        for (const layer of ["terrain", "furniture"] as const) {
+            const id = cell[layer];
+            if (!visibility[layer] || !id || id === "t_null" || id === "f_null") continue;
+            let graphic = this.graphic(id);
+            if (!graphic) continue;
+            let rotation = 0;
+            let isSubtile = false;
+            if (graphic.subtiles.size) {
+                let bits = 0;
+                neighbors.forEach(([dx, dy], i) => {
+                    const neighbor = read({ x: p.x + dx, y: p.y + dy });
+                    if (
+                        [neighbor?.[layer], neighbor?.[layer === "terrain" ? "furniture" : "terrain"]].some(other =>
+                            other && this.connected(id, other)
+                        )
+                    ) bits |= 1 << i;
+                });
+                const [name, angle] = connections[bits];
+                const subtile = graphic.subtiles.get(name);
+                if (subtile) {
+                    graphic = subtile;
+                    rotation = angle;
+                    isSubtile = true;
+                }
+            }
+            append(graphic, layer, id, rotation, isSubtile);
+        }
+        const v = cell.visual;
+        if (visibility.furniture && v?.item && v.access === "exposed") {
+            const graphic = (v.sprite ? this.graphic(v.sprite) : undefined) ?? this.graphic(v.item)
+                ?? (v.fallback ? this.graphic(v.fallback) : undefined);
+            if (graphic) append(graphic, "item", v.item, 0);
+        }
+        if (visibility.furniture && v?.part) {
+            const graphic = this.graphic(v.part);
+            const state = v.state && v.state !== "intact" ? graphic?.subtiles.get(v.state) : undefined;
+            if (graphic) {
+                // Vehicle headings run clockwise from east. Tile frames run counterclockwise from north.
+                const turns = Math.round((v.direction ?? 0) / 90);
+                append(state ?? graphic, "vehicle", v.part, (3 - turns % 4 + 4) % 4, !!state);
+            }
         }
         return commands;
     }
     draw(ctx: CanvasRenderingContext2D, p: Point, read: CellReader, x: number, y: number, visibility: Display = both) {
         const cell = read(p);
         if (!cell) return;
-        const shown = new Set<Layer>();
+        const shown = new Set<SpriteDraw["layer"]>();
         const commands = this.sprites(p, read, visibility);
-        for (const layer of ["terrain", "furniture"] as const) {
-            if (!visibility[layer] || !cell[layer] || cell[layer] === "t_null" || cell[layer] === "f_null") continue;
+        for (const layer of ["terrain", "furniture", "item", "vehicle"] as const) {
+            const base = layer === "terrain" || layer === "furniture";
+            if (base && (!visibility[layer] || !cell[layer] || cell[layer] === "t_null" || cell[layer] === "f_null")) {
+                continue;
+            }
             for (const sprite of commands) {
                 if (sprite.layer !== layer) continue;
                 const img = this.images.get(sprite.file);
@@ -344,7 +371,20 @@ export class Renderer {
                 ctx.restore();
                 shown.add(layer);
             }
-            if (!shown.has(layer)) this.placeholder(ctx, x, y, layer, cell[layer], cell.symbol);
+            if (base && !shown.has(layer)) this.placeholder(ctx, x, y, layer, cell[layer]!, cell.symbol);
+        }
+        const v = cell.visual;
+        if (visibility.furniture && v) {
+            ctx.save();
+            if (v.item && v.access === "exposed" && (!shown.has("item") || v.multiple)) {
+                ctx.fillStyle = "#f6d483";
+                ctx.fillRect(x + this.width * .72, y + this.height * .72, this.width * .2, this.height * .2);
+            }
+            if (v.part && !shown.has("vehicle")) {
+                ctx.fillStyle = v.state === "broken" ? "#a35f49" : "#778696";
+                ctx.fillRect(x + this.width * .1, y + this.height * .1, this.width * .8, this.height * .8);
+            }
+            ctx.restore();
         }
     }
     swatch(canvas: HTMLCanvasElement, tile: Tile) {

@@ -58,6 +58,23 @@ def words(text):
 KINDS = ("furniture", "terrain", "item_group", "item", "vehicle")
 
 
+def related_states(repo, asset):
+    """Only offer actual targets of registered state transitions."""
+    tile = repo.tile_catalog.get(asset, {})
+    states = {k: tile.get(k) for k in ("open", "close", "transforms_into")}
+    for key in ("bash", "deconstruct"):
+        rule = tile.get(key)
+        if isinstance(rule, dict):
+            states[key] = rule.get("furn_set" if tile["layer"] == "furniture" else "ter_set")
+    return {k: v for k, v in states.items() if isinstance(v, str) and v in repo.tile_catalog
+            and v not in ("f_null", "t_null", asset)}
+
+
+def equipment_info(parts):
+    xs, ys = zip(*parts)
+    return {"bounds_from_pivot_east": [min(xs), min(ys), max(xs), max(ys)], "occupied": len(parts)}
+
+
 def index(repo):
     """Build only on first free-text search. Refresh with the underlying repository."""
     with repo.lock:
@@ -80,10 +97,11 @@ def index(repo):
                     postings[term].add((kind, asset))
         for layout in repo.arrangements.layouts.values():
             stamp = repo.arrangements.stamp(layout)
-            if not stamp:
+            if not stamp and not repo.arrangements.native(layout):
                 continue
-            labels = [layout.id, layout.purpose or "", *layout.tags, *layout.activities, *stamp["legend"].values()]
-            for asset in stamp["legend"].values():
+            assets = list(stamp["legend"].values()) if stamp else []
+            labels = [layout.id, layout.purpose or "", *layout.tags, *layout.activities, *assets]
+            for asset in assets:
                 labels.extend(repo.design.metadata("furniture", asset).get("roles", ()))
             for term in words(" ".join(labels)):
                 postings[term].add(("layout", layout.id))
@@ -137,9 +155,23 @@ def search(repo, request, function, activities):
             layout = repo.arrangements.layouts[layouts[0]]
             stamp = repo.arrangements.stamp(layout)
             info.update(station_ids=layouts, purpose=layout.purpose, activities=layout.activities, stamp=stamp)
-            fixtures.extend(a for a in stamp["legend"].values() if a not in fixtures)
+            if stamp:
+                fixtures.extend(a for a in stamp["legend"].values() if a not in fixtures)
+            else:
+                info.pop("stamp")
+                info["native_only"] = layout.id
+            native = repo.arrangements.native(layout)
+            if native:
+                info["nested"] = dict(layout=layout.id, size=native[0], turns=list(native[1]),
+                                      stock=any(e for vs in native[1].values() for _, e in vs))
         if matches:
             info["name_or_role_matches"] = dict(matches)
+        if vehicles := {v: equipment_info(parts) for v in matches.get("vehicle", [])
+                        if (parts := repo.vehicle_footprints.get(v))}:
+            info["equipment"] = vehicles
+        if states := {a: links for a in [*fixtures, *matches.get("terrain", [])]
+                      if (links := related_states(repo, a))}:
+            info["state_targets"] = states
         if fixtures:
             if example := rooms.select(repo, fixtures, limit=1):
                 sample = example["examples"][0]

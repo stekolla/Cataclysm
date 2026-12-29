@@ -13,12 +13,12 @@ from contextlib import AsyncExitStack
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
-from . import design_evidence, development, planner, shells
+from . import engine_preview, design_evidence, development, generated_rooms, planner, shells
 from .ai import designer
 from .cli import render_floor_images
-from .construction import ConstructionScope, Plan
+from .construction import Construction, ConstructionScope, Plan
 from .design import (
     Architecture, Composition, Concept, Damage, Entity, Finding, Furnishing, Model, Name, Population,
     Review, Scope, Sketch, SpatialError, XYZ, footprint, nested_effect, points, resolve_regions,
@@ -26,7 +26,7 @@ from .design import (
 from .design_session import Entry, MapPlacement, MapRoomOption, MapSpace, Views, checkpoint_scene, entry
 from .generation_content import (
     ContentID, Source, Target, compile_draft, draft_floor, fingerprint, output_fingerprint, read_source, source_maps,
-    survey_floor, target_from_map, validate_draft,
+    survey_floor, target_from_map, static_registration, validate_draft,
 )
 from .locations import site_roles
 from .repository import ConflictError, _stage, mapgen_reuse
@@ -151,6 +151,9 @@ class Draft(Start):
     composition: development.SpatialChoice | None = None
     pending_areas: list[list[Name]] = Field(default_factory=list)
     direction: development.Direction | development.SiteBrief | None = None
+    drawing: development.direct_drawing.Drawing | None = None
+    alternate_sketch: development.Composition | None = None
+    sketch_choice: development.SketchChoice | None = None
     studio: development.Studio | None = None
     study_sources: list[str] = Field(default_factory=list, max_length=6)
     functional_program: development.Program | None = None
@@ -249,6 +252,12 @@ class Draft(Start):
     def summary(self, *, conversation=True):
         content_id = self.target.id if self.target else self.content_id
         stages = development.STAGES if self.construction_workflow else STAGES
+        if self.construction_workflow:
+            optional = {development.SCENE, development.FURNISH}
+            if self.drawing:
+                optional.update({development.PROGRAM, development.CRITIQUE})
+            stages = tuple(stage for stage in stages
+                           if stage not in optional or stage == self.stage or stage in self.stage_usage)
         active_stage = development.RESOLVE if self.stage == development.INFER else self.stage
         result = {
             "id": self.id, "content_id": content_id,
@@ -1098,6 +1107,7 @@ class Generation:
         self.decide = decide
         self.validate = validate
         self.render_port = render_port
+        self.room_library = generated_rooms.Library(repo)
         self.runs = {}
 
     def path(self, ident):
@@ -1146,10 +1156,19 @@ class Generation:
             staged.unlink(missing_ok=True)
 
     def list(self):
-        drafts = (self.load(path.stem) for path in sorted(self.directory.glob("*.json"),
-                  key=lambda file: file.stat().st_mtime, reverse=True))
-        return [draft.summary(conversation=False) for draft in drafts
-                if draft.status != "saved" or any(item.view for item in draft.timeline)]
+        summaries = []
+        for path in sorted(self.directory.glob("*.json"), key=lambda file: file.stat().st_mtime, reverse=True):
+            if not re.fullmatch(r"[0-9a-f]{32}", path.stem):
+                continue
+            try:
+                draft = self.load(path.stem)
+            except ValidationError as error:
+                # Old experimental records may contain retired fields. Never rewrite them on discovery.
+                LOG.warning("Cannot list %s, %d validation errors. Kept the original draft.", path, error.error_count())
+                continue
+            if draft.status != "saved" or any(item.view for item in draft.timeline):
+                summaries.append(draft.summary(conversation=False))
+        return summaries
 
     def check(self, ident, version):
         draft = self.load(ident)
@@ -1372,6 +1391,8 @@ class Generation:
                     draft.construction_scope = development.construction_scope(site, focus)
                 draft.stage = development.REVISE
             else:
+                if draft.drawing:
+                    draft.drawing = draft.direction = None
                 # A changed brief invalidates candidates from the previous comparison.
                 if draft.studio is not None:
                     draft.studio = development.Studio()
@@ -1683,11 +1704,51 @@ class Generation:
         return render_floor_images(self.repo.root, source, bounds, port=self.render_port, origin=origin,
                                    crop=crop, remaining=budget.remaining)
 
-    def validate_construction(self, draft, cancelled, budget, run):
-        with self.repo.lock:
-            data_hash = fingerprint(self.repo.root)
-            site = development.construct(self.repo, draft, final=True)
-            outputs = site.compile(draft.content_id)
+    async def sample_construction(self, outputs, seed, budget, **selection):
+        return await asyncio.wait_for(
+            engine_preview.preview_draft(self.repo, outputs, seed, engine=self.room_library.engine, **selection),
+            timeout=budget.remaining(),
+        )
+
+    async def preview_area(self, draft, query, budget, render):
+        if not draft.pending_areas or query.space not in draft.pending_areas[0]:
+            raise ValueError("Select an active space.")
+
+        def compile_area():
+            plan = (development.compose_area(self.repo, draft, query.proposal) if query.proposal
+                    else draft.construction_plan)
+            site = Construction(self.repo, plan, restoring=True)
+            xs, ys, levels = zip(*site.sketch.regions[query.space])
+            z = levels[0]
+            a, b, c, d = development.floor_extents(site)[z]
+            extent = max(a, min(xs)-1), max(b, min(ys)-1), min(c, max(xs)+1), min(d, max(ys)+1)
+            return site.compile(draft.content_id), z, extent
+
+        outputs, z, extent = await asyncio.to_thread(compile_area)
+        samples = await self.sample_construction(outputs, query.seed, budget, extent=extent, level=z)
+        image = await asyncio.to_thread(render, z, engine_preview.draft_floors(samples)[z], extent)
+        image.source = f"Engine preview of {query.space}, seed {query.seed}"
+        return image
+
+    async def render_assembled(self, draft, bounds, budget):
+        def compile_plan():
+            return development.construct(self.repo, draft).compile(draft.content_id)
+        outputs = await asyncio.to_thread(compile_plan)
+        samples = await self.sample_construction(outputs, 11, budget)
+        images = await asyncio.to_thread(render_floor_images, self.repo.root, engine_preview.draft_floors(samples),
+                                         bounds, port=self.render_port, remaining=budget.remaining)
+        for image in images:
+            image.source = "Engine preview, seed 11"
+        return images
+
+    async def validate_construction(self, draft, cancelled, budget, run):
+        def compile_plan():
+            with self.repo.lock:
+                data_hash = fingerprint(self.repo.root)
+                site = development.construct(self.repo, draft, final=True)
+                return site, site.compile(draft.content_id), data_hash
+
+        site, outputs, data_hash = await asyncio.to_thread(compile_plan)
         # Reconsidering a finding without editing the plan should not reroll the sample.
         capture_path = self.capture_path(draft)
         if (draft.review_findings and capture_path and capture_path.is_file()
@@ -1697,14 +1758,29 @@ class Generation:
             return outputs, data_hash, draft.evidence, json.loads(capture_path.read_bytes())
         run.update("Checking the isolated evaluation location", done="Compiled the construction plan.")
         if self.validate:
-            validated, evidence, capture = self.validate(self.repo, draft, outputs, cancelled)
+            validated, evidence, capture = await asyncio.to_thread(self.validate, self.repo, draft, outputs, cancelled)
             if validated != data_hash:
                 raise ConflictError("Game data changed after compilation. Revalidate the draft.")
         else:
-            evidence, capture = site.validate_native(
-                draft.content_id, outputs, cancelled=cancelled, remaining=budget.remaining, progress=run.update,
-            )
-        if fingerprint(self.repo.root) != data_hash:
+            run.update("Checking static registration and references")
+            await asyncio.to_thread(static_registration, self.repo.root, draft.content_id, outputs,
+                                    cancelled, budget.remaining)
+            captures = []
+            for seed, rotation in ((11, 0), (29, 0), (11, 90), (11, 180), (11, 270)):
+                if cancelled():
+                    raise InterruptedError("Generation cancelled.")
+                run.update(f"Checking content-only engine sample at seed {seed}, {rotation}°")
+                try:
+                    samples = await self.sample_construction(outputs, seed, budget, rotation=rotation)
+                    captures.append(engine_preview.draft_capture(samples))
+                except ConflictError:
+                    raise
+                except ValueError as error:
+                    raise SpatialError("native_content", str(error)) from error
+            evidence, capture = site.validate_native(draft.content_id, outputs, samples=captures)
+            evidence.insert(0, "Static registration and references passed.")
+            evidence.extend(sorted({warning for c in captures for warning in c["warnings"]}))
+        if await asyncio.to_thread(fingerprint, self.repo.root) != data_hash:
             raise ConflictError("Game data changed after compilation. Revalidate the draft.")
         return outputs, data_hash, evidence, capture
 
@@ -1736,6 +1812,7 @@ class Generation:
         for run in self.runs.values():
             run.stop()
         await asyncio.gather(*(run.task for run in self.runs.values()))
+        await self.room_library.engine.close()
 
     async def execute(self, draft, run):
         cancelled = run.cancelled.is_set
@@ -1827,8 +1904,8 @@ class Generation:
                             run.update("Compiling a candidate without writing game data", stage="compile")
                             stopped = lambda: cancelled() or budget.remaining() <= 0
                             if draft.construction_workflow:
-                                outputs, data_hash, evidence, capture = await asyncio.to_thread(
-                                    self.validate_construction, draft, stopped, budget, run,
+                                outputs, data_hash, evidence, capture = await self.validate_construction(
+                                    draft, stopped, budget, run,
                                 )
                             else:
                                 outputs = await asyncio.to_thread(self.prepare, draft)
@@ -1947,10 +2024,21 @@ class Generation:
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
                             if stage in {development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
                                          development.FURNISH, development.SCENE}:
+                                context["_reference_engine"] = self.room_library.engine
                                 context["_render_reference"] = lambda z, floor, extent: render_floor_images(
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,
                                     remaining=budget.remaining, crop=(z, extent),
                                 )[0]
+                            if (stage == development.DIRECTION and development.submission_model(draft) == development.DrawSite
+                                    and not context.get("rejected_proposal")):
+                                run.update("Finding authored examples for the drawing")
+                                try:
+                                    await asyncio.wait_for(
+                                        self.room_library.properties(draft, context, context["_render_reference"]),
+                                        timeout=min(20, budget.remaining()),
+                                    )
+                                except (OSError, ValueError, TimeoutError) as error:
+                                    LOG.warning("Skipping property examples: %s", error)
                             if stage == development.CRITIQUE:
                                 run.update("Rendering architectural studies")
                                 for number, trial, bounds, images in context.pop("_render_studies"):
@@ -1959,16 +2047,33 @@ class Generation:
                                     for image in rendered:
                                         image.source = f"study {number} game rendering"
                                     context["_floor_images"].extend(rendered)
-                            if stage == development.SCENE or (
-                                stage == development.FURNISH and draft.functional_program
-                                and draft.functional_program.study
+                            if (stage == development.SCENE and "local_region" not in context) or (
+                                stage == development.FURNISH and (draft.drawing or draft.functional_program
+                                and draft.functional_program.study)
                             ):
                                 if review_images is None:
                                     run.update("Rendering the assembled property")
-                                    review_images = await asyncio.to_thread(
-                                        self.render_floors, draft, context["floor_bounds"], budget=budget,
-                                    )
+                                    display = context.get("_display_draft", draft)
+                                    if self.validate:
+                                        review_images = await asyncio.to_thread(
+                                            self.render_floors, display, context["floor_bounds"], budget=budget,
+                                        )
+                                    else:
+                                        review_images = await self.render_assembled(display, context["floor_bounds"], budget)
                                 context["_floor_images"] = review_images
+                                if "_check_area" in context:
+                                    async def preview_area(query):
+                                        display = draft if query.proposal else context.get("_display_draft", draft)
+                                        return await self.preview_area(display, query, budget, context["_render_reference"])
+                                    context["_preview_area"] = preview_area
+                                    run.update("Finding a furnished room in generated maps")
+                                    try:
+                                        await asyncio.wait_for(
+                                            self.room_library.prepare(draft, context, context["_render_reference"]),
+                                            timeout=min(20, budget.remaining()),
+                                        )
+                                    except TimeoutError:
+                                        LOG.warning("Skipping room reference after preview timeout")
                             if stage in {development.REVIEW, "conversation"} and draft.construction_plan:
                                 bounds = context["floor_bounds"]
                                 native = None
@@ -2001,6 +2106,10 @@ class Generation:
                                         for image in before:
                                             image.source = "original validated"
                                         context["_floor_images"] = [*review_images, *before]
+                                        if development.correction_stage(draft.baseline.findings) == development.FURNISH:
+                                            context["_compare_rooms"] = (before, review_images)
+                                            baseline = Construction(self.repo, draft.baseline.plan, restoring=True)
+                                            context["_before_contents"] = design_evidence.observed_contents(baseline, original)
                                     context["sampled_contents_by_space"] = await asyncio.to_thread(
                                         design_evidence.observed_contents, context["_site"], native,
                                     )
@@ -2086,7 +2195,7 @@ class Generation:
                             decision.failures = [*decision.failures[-5:], message]
                             budget.decision_activity(failure=message)
                             stop_retrying = decision.failures.count(message) >= 3 or draft.attempts >= 6
-                        if draft.baseline and draft.baseline.attempts >= 2:
+                        if draft.baseline and (draft.baseline.local_scope() or draft.baseline.attempts >= 2):
                             development.finish_trial(draft, False, message)
                             usage(budget)
                             continue
@@ -2142,6 +2251,9 @@ class Generation:
                             candidate.timeline.append(entry("activity", label, view=view))
                         if cancelled():
                             raise InterruptedError("Generation cancelled.")
+                        # Retaining a trial can advance the active area without changing the plan.
+                        if stage == development.FURNISH and candidate.pending_areas != draft.pending_areas:
+                            review_images = None
                         draft = checkpoint = candidate
                         if stage == "conversation" and draft.status != "running":
                             answered = True

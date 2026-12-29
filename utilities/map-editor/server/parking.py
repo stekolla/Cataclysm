@@ -13,10 +13,19 @@ def dimensions(parts):
     return {"width": max(ys) - min(ys) + 1, "depth": max(xs) - min(xs) + 1}
 
 
-class ParkedVehicle(Model):
-    bay: StrictInt = Field(ge=0, description="Zero-based, from west or north.")
+class Vehicle(Model):
     prototype: Name
-    chance: StrictInt = Field(ge=1, le=100)
+    chance: StrictInt = Field(default=100, ge=1, le=100)
+    status: Literal[-1, 0, 1] = Field(default=-1, description="-1 ordinary, 0 pristine, 1 randomized damage.")
+    fuel: StrictInt = Field(default=-1, ge=-1, le=100)
+    locked: bool | None = None
+
+    def condition(self):
+        return self.model_dump(include={"status", "fuel", "locked"}, exclude_defaults=True)
+
+
+class ParkedVehicle(Vehicle):
+    bay: StrictInt = Field(ge=0, description="Zero-based, from west or north.")
     backed_in: bool = False
 
 
@@ -70,7 +79,7 @@ class ParkingRow(Model):
                 raise SpatialError("parking", "Choose a vehicle with its origin within the footprint.")
             x, y = x - min(xs), y - min(ys)
             yield (x, y, 0), "place_vehicles", {
-                "x": x, "y": y, "vehicle": spec.prototype, "rotation": angle, "chance": spec.chance,
+                "x": x, "y": y, "vehicle": spec.prototype, "rotation": angle, "chance": spec.chance, **spec.condition(),
             }
 
 
@@ -142,7 +151,35 @@ def verify_native(site, generated, result):
             continue
         parts = site.sketch.repo.vehicle_footprints[spec["vehicle"]]
         parts = (rotate(p, spec["rotation"] // 90) for p in parts)
-        expected = {tuple(generated[point[0] + x, point[1] + y, 0]["position"]) for x, y in parts}
+        expected = {tuple(generated[point[0] + x, point[1] + y, point[2]]["position"]) for x, y in parts}
         if (not vehicle or vehicle["id"] != spec["vehicle"]
                 or set(map(tuple, vehicle["footprint"])) != expected):
             raise SpatialError("native_content", f"Engine vehicle at {point} differs from planned {spec['vehicle']}.")
+
+
+class Equipment(Vehicle):
+    """Place a registered vehicle by its actual pivot without constructing a parking bay."""
+    space: Name
+    at: Position
+    rotation: Literal[0, 90, 180, 270] = 0
+
+
+def place_equipment(site, spec):
+    parts = site.sketch.repo.vehicle_footprints.get(spec.prototype)
+    if not parts or spec.space not in site.approaches:
+        raise SpatialError("vehicle", f"Unknown equipment or space: {spec.prototype} in {spec.space}.")
+    x, y = spec.at
+    z = site.approaches[spec.space][2]
+    shape = {(x + a, y + b, z) for a, b in (rotate(p, spec.rotation // 90) for p in parts)}
+    for p in shape | {(x, y, z)}:
+        if (site.space_at.get(p) != spec.space or not site.walkable(p, "vehicle")
+                or p in site.sketch.reserved or p in site.sketch.protected
+                or (p[0] // OMT_SIZE, p[1] // OMT_SIZE) != (x // OMT_SIZE, y // OMT_SIZE)):
+            raise SpatialError("vehicle", f"{spec.prototype} needs clear floor in {spec.space} on one OMT at {p}.")
+    site.sketch.reserved.update(shape)
+    site.equipment_cells.update(shape)
+    site.parked_vehicles.append(((x, y, z), "place_vehicles", dict(
+        x=x, y=y, vehicle=spec.prototype, rotation=spec.rotation, chance=spec.chance,
+        merge_wrecks=False, **spec.condition(),
+    )))
+    return shape

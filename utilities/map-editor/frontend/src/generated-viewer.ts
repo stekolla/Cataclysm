@@ -187,6 +187,9 @@ function inspectSide(map: GeneratedMap, x: number, y: number, level: number) {
     if (tile) {
         detail(list, "Terrain", tile.terrain);
         detail(list, "Furniture", tile.furniture === "f_null" ? "None" : tile.furniture);
+        if (tile.visual?.access) detail(list, "Item visibility", tile.visual.access);
+        if (tile.visual?.part) detail(list, "Vehicle sprite", [tile.visual.part, tile.visual.state].join(" · "));
+        for (const part of tile.installed ?? []) detail(list, "Installed", part);
         detail(list, "Passable", tile.passable ? "Yes" : "No");
         if (tile.door || comparison) detail(list, "Door", tile.door ?? "None");
         if (tile.vertical.count) {

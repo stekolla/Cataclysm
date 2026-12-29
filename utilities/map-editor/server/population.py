@@ -157,7 +157,7 @@ def resolve_population(site):
     for stock in population.stock:
         if stock.item_group not in assets["item_group"]:
             raise SpatialError("asset", f"Unknown stocking item group: {stock.item_group}.")
-        if stock.furnishing not in site.furnishings.instances:
+        if stock.furnishing not in arrangements:
             raise SpatialError("population", f"Unknown furnishing arrangement: {stock.furnishing}.")
         spec = arrangements[stock.furnishing]
         instances = site.furnishings.instances[stock.furnishing]
@@ -205,7 +205,7 @@ def resolve_population(site):
                 raise SpatialError("population", f"Terrain stock at {p[:2]} is outside space {stock.space!r}.",
                                    position=p)
             tile = sketch.cells[p]
-            if (tile.furniture is not None or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p)
+            if (tile.furniture is not None or p in site.equipment_cells or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p)
                     or not any(index.suitable("terrain", tile.terrain, role=role) for role in roles)):
                 raise SpatialError("population", f"{stock.item_group} cannot stock terrain {tile.terrain} at {p[:2]}; "
                                    "choose an empty tile with a compatible terrain role.", position=p)
@@ -215,7 +215,7 @@ def resolve_population(site):
         if item.item not in assets["item"]:
             raise SpatialError("asset", f"Unknown exact item: {item.item}.")
         p = (*item.at, 0) if len(item.at) == 2 else item.at
-        if not exact_item_tile(sketch, p):
+        if p in site.equipment_cells or not exact_item_tile(sketch, p):
             raise SpatialError("population", f"Exact item {item.item} has no suitable tile at {item.at}.", position=p)
         entity = Entity(kind="item", asset=item.item, at=p, chance=item.chance, rotation=0)
         yield item, (p, *entity_properties(entity, *p[:2]))

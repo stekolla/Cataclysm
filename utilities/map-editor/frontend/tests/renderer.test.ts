@@ -57,3 +57,15 @@ it("uses directional frames rather than rotating their bitmaps and follows sprit
     const child = renderer.sprites({ x: 0, y: 0 }, () => cell("t_floor_child"));
     expect(child).toMatchObject([{ file: "base.png", sx: 0, sy: 0 }]);
 });
+
+it("renders exposed items and the selected vehicle state above the host tile", () => {
+    const renderer = new Renderer(raw);
+    const visual = { item: "missing", fallback: "f_desk", part: "t_wall", state: "broken", direction: 90 } as const;
+    const draw = (access: "exposed" | "adjacent" | "sealed") =>
+        renderer.sprites({ x: 0, y: 0 }, () => cell("t_floor", { visual: { ...visual, access } }));
+    expect(draw("exposed").map(s => s.layer)).toEqual(["terrain", "item", "vehicle"]);
+    for (const access of ["adjacent", "sealed"] as const) {
+        expect(draw(access).map(s => s.layer)).toEqual(["terrain", "vehicle"]);
+    }
+    expect(draw("exposed").at(-1)?.radians).toBe(-Math.PI);
+});

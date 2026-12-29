@@ -87,7 +87,7 @@ def _parser():
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
     architecture.add_argument("--preview-seed", type=int, help="include scratch engine previews of the compiled OMTs")
     architecture.add_argument("--validate-native", action="store_true", help="generate in isolated game data")
-    architecture.add_argument("--generated-map", type=Path, help="write a native capture (requires --validate-native)")
+    architecture.add_argument("--generated-map", type=Path, help="write the --preview-seed or --validate-native capture")
     return parser
 
 
@@ -183,7 +183,7 @@ def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), cr
                 path.write_text(json.dumps(source), encoding="utf-8")
             args = ["node", "render-generated.mjs", "--input", str(path)]
             if native:
-                args += ["--review", "--overlays", "items,monsters,vehicles"]
+                args += ["--review"]
             else:
                 args += ["--constructed"]
             if crop is None:
@@ -261,8 +261,8 @@ def _construction(repo, args):
     from .construction import Construction, ConstructionScope, Plan
     from .generation_content import ContentID
 
-    if args.generated_map and not args.validate_native:
-        raise ValueError("--generated-map requires --validate-native.")
+    if args.generated_map and not args.validate_native and args.preview_seed is None:
+        raise ValueError("--generated-map requires --preview-seed or --validate-native.")
     if (args.baseline is None) != (args.scope is None):
         raise ValueError("--baseline and --scope must be supplied together.")
     destinations = [path.resolve() for path in (args.mapgen_output, args.generated_map) if path is not None]
@@ -298,16 +298,18 @@ def _construction(repo, args):
     outputs = construction.compile(content_id)
     result = {"content_id": content_id, **construction.preview()}
     if args.preview_seed is not None:
-        from .engine_preview import preview_draft
+        from .engine_preview import draft_capture, preview_draft
 
         result["engine_preview"] = asyncio.run(preview_draft(repo, outputs, args.preview_seed))
     if args.validate_native:
         result["evidence"], capture = construction.validate_native(content_id, outputs)
-        if args.generated_map:
-            path = args.generated_map.resolve()
-            with path.open("x", encoding="utf-8") as file:
-                json.dump(capture, file, ensure_ascii=False)
-            result["generated_map"] = str(path)
+    if args.generated_map:
+        if not args.validate_native:
+            capture = draft_capture(result["engine_preview"])
+        path = args.generated_map.resolve()
+        with path.open("x", encoding="utf-8") as file:
+            json.dump(capture, file, ensure_ascii=False)
+        result["generated_map"] = str(path)
     if args.mapgen_output:
         path = args.mapgen_output.resolve()
         (_, native), = outputs.values()

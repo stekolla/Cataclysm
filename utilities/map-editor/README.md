@@ -50,8 +50,15 @@ either source.
 Open a saved JSON OMT or nested mapgen and choose **More → Engine preview**. The editor
 asks the native inspector to generate that exact definition, including nested placements.
 Change the seed or rotation and regenerate. Hover over a tile or use the arrow keys to
-inspect terrain, furniture, items, vehicle footprints and generation sources. The image
-renders terrain and furniture. The palette's **Inspect registered tile** button reads
+inspect terrain, furniture, item visibility, installed vehicle parts, damage, cargo
+and generation sources. Switch **View** without rerolling the map. The default
+view shows the uppermost exposed item and the exterior vehicle part. The near
+view also shows the contents of adjacent-only containers. Sealed contents are
+available in tile details. The structure view hides both item and vehicle sprites.
+A gold marker indicates a stack or a missing item sprite. A block indicates a
+missing vehicle sprite. The editor uses the engine's part and item selections
+with the editor tileset renderer. Lighting, sight, mannequin overlays and exact
+sprite fallback can differ from play. The palette's **Inspect registered tile** button reads
 the engine's loaded terrain or furniture definition.
 
 Build the inspector in the [Linux test environment](../../build-scripts/README.md)
@@ -68,8 +75,13 @@ bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh linux-tests 
 Use a listing key for an ambiguous ID. The browser reuses a worker until content changes
 or the editor closes. It loads bundled definitions and generates in temporary submaps
 without creating a game, player or world. For an unpublished construction plan, add
-`--preview-seed 12345` to [the architecture command](#explicit-construction). This loads
-compiled definitions in an isolated copy of the data tree.
+`--preview-seed 12345` to [the architecture command](#explicit-construction). The worker parses
+each compiled mapgen in memory for that request. It never registers the draft
+as a new OMT. Draft slices use field context and run independently. They share
+the registered content definitions with the editor's references.
+Add `--generated-map out/preview.json` to save a world-free capture for the
+generated viewer. If you also specify `--validate-native`, the saved capture
+comes from full world-backed validation.
 
 The preview uses local random rolls at turn zero. Standalone nested definitions start
 on `t_floor`. Combined maps use their own internal neighbors and generate each OMT
@@ -117,7 +129,9 @@ are not filled in.
 - `segments` records `{position, terrain}` use absolute **OMT** coordinates (24×24 map squares).
 - `items`, `monsters`, `deferred_spawns`, `npcs`, `vehicles`, `fields`, and `traps` use absolute
   **map-square** coordinates and `id`. Deferred spawns also require a positive `count`. Only
-  records inside the view bounds are drawn; a vehicle is represented at its exported origin.
+  records inside the view bounds are drawn. The vehicle overlay marks its origin.
+  New captures can include per-cell `visual` data and `vehicles[].installed` part records
+  with offsets relative to the vehicle pivot, HP, damage, broken state and cargo IDs.
 - Optional `roads` records `{position, terrain}` locate adjacent road OMT centers in absolute
   **map squares**. Road-like OMT IDs in `segments` can also be highlighted without this section.
 - `coverage.unavailable_segments` and `coverage.generated_segments` use absolute **OMT**
@@ -231,7 +245,12 @@ same provider. Keep sensitive information out of the brief.
 The designer studies how the place worked, how it changed over time and what to preserve
 at game scale. It can compare compact floor plans from the map catalog, including ordinary
 buildings outside fixed locations. The initial brief records site constraints,
-history, the intended player experience and a provisional drawing of the property.
+building character, the intended player experience and a furnished drawing of the property.
+
+Ordinary locations can appear many times in one world. Judge whether their purpose, scale
+and character remain clear with loose items hidden. Let the setting, construction, grouped
+furniture and equipment carry that first impression. Use item groups for varied supplies
+and searchable rewards. Specific events belong in briefs that call for them.
 
 For new drafts, the designer starts with the site. Describe the setting in the
 brief or environmental notes. For example, specify a downtown storefront, a suburban
@@ -259,104 +278,58 @@ not create a road, and the temporary evaluation special does not guarantee the r
 surroundings. Verify those relationships during
 [overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
 
-Before specifying rooms or equipment, the designer sketches the whole ground floor
-at game scale. It draws the grounds, structures and furnishings together, including
-the extent of repeated work or displays. Each stroke uses a printable mark and a
-meaning, with points or inclusive rectangles in site coordinates. Later marks cover
-earlier ones. The editor checks these marks against the owned parcels and saves the
-sketch with the site concept. It supplies a panel per drawn OMT to the programmer
-and the first architect. Only a construction plan can place actual assets.
+The first design decision paints the whole furnished property. The editor
+can show up to three authored OMTs generated by the native preview worker,
+including nested content, and supplies verified terrain and furniture IDs.
+Each floor records its OMT coordinates, base terrain and ordered paint strokes.
+A stroke such as `{"asset":"f_table","cells":[[4,6,5,6],[9,8]]}` paints three
+cells. Both endpoints are inclusive. Later paint wins within each layer.
+Coordinates continue across OMT seams. The draft saves this drawing before
+asking for room labels.
 
-The functional program records how the occupants used and maintained the site.
-Its `provisions` describe a need, the chosen representation, an optional host space
-and the expected asset IDs. A need can share a room or occupy a built-in recess.
-Assign a location activity when the design needs its capabilities and stock.
-An optional activity only imposes its physical and stocking requirements once
-assigned. The `supports` field is for supplying an activity performed elsewhere.
+The next decision labels spaces, activities, approaches and property access.
+Space rectangles use exclusive right and bottom edges. The designer also
+specifies mechanical details such as controlled openings, parking rows,
+stairs, drainage, equipment and verified nested layouts. The editor derives
+surfaces, boundaries, ordinary doors and editable furniture arrangements
+from the drawing and validates the resulting [construction plan](#explicit-construction).
+An annotation can correct a mechanical conflict by replacing or deleting a
+numbered stroke or appending a new one. A rejected annotation can be patched
+without redrawing the property. Indices refer to the original records before
+deletions. Once accepted, the plan owns all subsequent edits.
 
-The designer samples related maps and its own selected references. It counts
-recurring features, adjacent pairs, stock declarations and small enclosed areas
-once per preview. Roof and basement examples are separated from other floors.
-A small enclosure is a furnished region of up to six cells bounded by structural
-terrain or doors. The contents help distinguish a cupboard from a washroom.
-These are static examples. Palette choices, nested content and item rolls can
-vary in play. Later stages compare the chosen provisions with installed tiles
-and planned stock in the relevant space. Review can also bring up features
-that occur beside installed fixtures in related examples. The designer judges
-whether the underlying use belongs here.
+The designer assigns required and relevant optional activities to the actual
+spaces. The `supports` field identifies stock for activities performed elsewhere.
+Stocking follows immediately unless Construction identifies unmet physical
+requirements. Only those spaces enter furnishing. Earlier drafts with a saved
+functional program or architectural studies continue through their original stages.
 
-The functional program describes uses, capacities, provisions and equipment at
-game scale. The designer checks the sketch for missing uses and carries its
-working capacity into the station drawings. A library arrangement can repeat
-across a bank or row. The program's space names identify uses. Each equipment station has
-its own local origin. Only the architecture stage locates the stations relative
-to one another. The program proposes two different strategies for distributing
-uses across enclosed and outdoor spaces.
+Within an unfinished area use `retain` for successful spaces, `shifts` to
+reposition groups and `remove` to clear named arrangements. Construction
+checks the result on a copy.
+The designer can draw a whole room, add groups, paint ground and place specific
+items or compatible item groups alongside their fixtures. `check_area` tests a
+proposal against construction before submission. `preview_area` renders a
+space or a complete area proposal on a copy using seed 11 or 29. Each accepted area becomes a
+checkpoint. Later population edits can preserve its stock.
 
-The editor retrieves [architectural patterns](server/architectural_patterns.json)
-by function and search terms. Each entry gives an overmap source ID, tags, a
-relationship and its tradeoff. The editor reads the current authored preview to
-show the plan, contiguous floor areas, furniture counts and largest bare rectangles.
-A connected floor can span several activities. Static previews can miss vehicles,
-crops, nested pieces or generated contents. Use these observations for scale and
-design ideas. They impose no minimum density or required layout.
+For an unfinished area, the native preview worker samples up to 80 related OMT segments
+and seed combinations per location function, including nested placements.
+It caches distinct furnished rooms and partial views in memory until content
+changes or the entry expires. Fixture overlap, repeated runs, intended use,
+dimensions and openings help choose an example for a defining use. The search
+distinguishes outdoor surfaces from indoor flooring. A different use in the
+same batch can receive a second visual reference. When available the designer
+sees a rendered crop, furniture grid, source, nested provenance and sampled
+contents. A failed preview leaves the ordinary drawing and discovery tools
+available.
 
-Two independent calls receive the same uses and equipment. Each receives its own
-strategy and a relevant example. The first develops the sketch. The second
-works from the program alone to challenge the initial organization. Neither
-sees the other's plan. Each builds
-an ordinary [construction plan](#explicit-construction). In the layout, `assign`
-maps a use to its space, defaulting to the same name. Multiple uses can share a
-space. Activities, supporting roles and provisions follow the assignment.
-For each equipped use, `install` lists local positions in station order relative
-to the receiving space's northwest bounds. An optional third coordinate rotates
-the station clockwise in degrees. A full room drawing can replace those stations.
-
-A separate architectural review receives the brief, uses, neighbors, authored
-examples and game renders without the designers' arguments. Three aligned views
-show building mass, thresholds and partitioning, then spaces and equipment.
-The reviewer examines each candidate before comparing them. Open-ground evidence
-distinguishes walkable rectangles from smaller stretches away from door faces,
-equipment and reserved cells. A large clear area can be essential to the operation.
-
-The reviewer can use `test_study` to try changes on copies and inspect the resulting
-plans and construction checks. The designer uses the same edits on a selected or
-rejected layout. Record indices are zero-based within a collection and floor before
-deletions. The optional `reshape` operations work before wall tracing.
-
-- `cut` and `extend` subtract or add a half-open rectangle. Keep a single connected
-  mask without holes. A cut reaching an edge can make room for a recess or new room.
-- `resize` moves a rectangular room's edge by a signed number of cells. Positive
-  values enlarge the room. `partition` also moves a named neighbor's matching edge.
-  Both carry openings and fixtures on the moved face. Equipment follows the room's
-  origin. Check approaches, explicit boundaries and roof coverage after editing.
-
-The reviewer can accept a plan, promote a checked trial, request a refinement or
-ask for a fresh organization. One additional study can compete with the preferred
-plan. If an alternative repeatedly fails, validated work survives. Verification
-checks the original finding against the built result. Trials report affected
-spaces, openings, arrangements and the count of changed terrain or furniture cells.
-An empty patch of floor alone does not require a revision.
-
-Detailing works within the selected architecture. Reopening an earlier stage
-requires an unmet brief, game requirement or construction error and a reason the
-current stage cannot address it. The draft records those objectives and outcomes
-across interruptions. Only final review receives an outstanding architectural
-observation for verification. Suggested coordinates do not become requirements.
-
-For rejected layouts the editor groups mask overlaps and misplaced approaches
-and identifies nearby cells inside the intended space. On parking and access
-errors it can test nearby row positions on copies of the study. Each suggested
-move passes construction independently. The designer decides whether to use it.
-Local architectural patches can also edit stocked plans while retaining unchanged
-arrangements and population.
-
-During furnishing the designer sees the trial map and local grids showing the fitted
-equipment, clear cells and protected passages. It can keep a space intact, add more
-groups, paint ground or redraw the furnishings of a space. Oversized spaces
-can use explicit arrangements. When available, a crop from a studied reference shows
-how similar fixtures relate to nearby doors and aisles. The editor checks the combined
-layout and checkpoints each accepted area.
+The selected furniture grid and source request travel with the current decision.
+A `borrow` entry takes a zero-based crop [left, top, right exclusive, bottom
+exclusive] from the grid, optional letter substitutions (`.` removes a fixture),
+a mirror or clockwise turn and a local destination. Construction saves ordinary
+editable arrangements. Walls, vehicles and sampled contents stay with the
+reference. The designer supplies any desired stock explicitly.
 
 The designer can use `discover_settings` to explore up to four short concepts,
 activities or asset IDs together. The editor indexes the current game assets and
@@ -364,17 +337,12 @@ nested layouts on demand. It returns the leading station drawing separately
 from name and role matches, an example room or crop where available, observed
 footprints and compatible stock observed on the fixtures in related maps.
 Check placement restrictions before using a match. `compare_tiles` with
-`show_runs` also previews connected pairs of furniture.
+`show_runs` also previews connected pairs of furniture. `compare_props` renders up
+to three native samples together. It accepts exact items, item groups on optional
+furniture, verified nested layouts and vehicles with a specified condition.
+A hidden item or empty roll can leave a surface looking bare.
 
-The functional program can record a setting's name, space (or null for the
-whole property), emphasis and intended physical expression. These choices
-survive checkpoints and follow spaces when combined. Furnishing sees the
-active spaces and property-wide intentions. An accepted area submission can
-update those choices by name with `new_or_changed` or remove them with
-`drop_intentions`. These notes guide later decisions without creating new
-construction requirements or certifying that the setting was built.
-
-During programming and furnishing, the designer gets small diagrams of relevant
+During furnishing, the designer gets small diagrams of relevant
 [nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout). The shortlist
 uses the brief, site history, setting and installed furniture to show distinct groups.
 Companion groups can serve a shared space without changing its activity contract.
@@ -385,7 +353,7 @@ and adjoining spaces. Row and column two start local drawing coordinates at (0, 
 Passable furniture still occupies visual space. The editor distinguishes protected
 floor and working approaches from available floor.
 
-Each `station_options` entry gives up to two independent placements as local x, y,
+The `station_options` tool gives up to two independent placements as local x, y,
 clockwise degrees and the side with the most open contacts. The editor checks all
 four turns and ranks positions by nearby openings, corner contacts, observed wall
 backing and exposed sides. A transparent gap may share a reserved path. Combining
@@ -398,7 +366,7 @@ legend. Dots leave the underlying space untouched. Turn, mirror and repeat work 
 either form. The editor saves the expanded drawing so subsequent library changes
 cannot move accepted furniture. A furnishing correction can also add a station
 as an overlay while preserving existing stock. Construction checks fit and access.
-Stock and occupants are separate decisions.
+The population pass handles occupants and any additional stock.
 
 The designer can look up furniture footprints and small groups in related authored
 maps. The editor counts edge-connected runs of the same furniture ID in static map
@@ -411,7 +379,7 @@ Construction still checks required working access, entrances and routes.
 
 `study_rooms` retrieves whole enclosed rooms and labeled crops from larger areas
 by map keywords and fixture IDs. The designer also sees examples and additional
-companions grouped by their game-defined roles during programming and furnishing.
+companions grouped by their game-defined roles during furnishing.
 These examples show relationships across open floor as well as touching groups.
 The editor estimates wall affinity from connected groups in related previews.
 It uses a small set of common wall fixtures from the broader survey when fewer
@@ -424,9 +392,13 @@ usual backing and diagonal contacts between separate groups across two clear
 cells. They also appear before editing and during scene development. They are
 advisory. A deliberate island or a tight seating cluster may make sense.
 
-Before native generation the designer sees the assembled property. It can move whole
-fixture groups with their stock, add ground treatments and physical clues, or revisit
-earlier work. For up to three primary stock positions and four property accesses, the
+After stocking, the editor validates the assembled property and sends the generated
+sample to review. A user request or review finding can open a targeted edit to move
+fixture groups with their stock, revise grounds or equipment, or add specific details.
+Saved drafts retain the stage identifier `storytelling` for these edits. They share
+the same correction limit as other changes.
+
+For up to three primary stock positions and four property accesses, the
 editor traces a shortest clear cardinal walk into pickup range. It tries again with
 the first crossed opening blocked to reveal detours and shared thresholds. These paths
 prefer unlocked routes. If a walk requires unlocking doors, the editor reports its
@@ -435,7 +407,10 @@ or visibility.
 
 On the first generated sample review, a separate model call reads the floor images
 with the assumed surroundings, without the brief or frontage measurements. The
-reviewer weighs this first impression against the brief and the built location.
+reader describes visible furniture groups and how they relate. The reviewer
+weighs this first impression against the brief and the built location. It sees
+the generated floors with compact room summaries, approach and reward evidence,
+and a sample of contents. It receives no full construction plan or asset catalogs.
 It can accept the result without findings. The draft retains the last four
 detailed reviews and a revision history for diagnosis.
 
@@ -444,10 +419,14 @@ detailed reviews and a revision history for diagnosis.
   reports unresolved blockers for resumption.
 - A significant finding identifies a material improvement to a valid location.
   The editor keeps the validated plan and native capture while the designer tries
-  one focused change in one stage. A second rejected submission, failed native
+  one focused change in a specified region. The designer sees a local map and
+  indexed records, and Construction checks the resulting change against both the
+  region and any user scope. Missing or invalid regions become limitations.
+  A rejected submission, failed native
   validation or exhausted run budget ends the experiment. The reviewer compares
   the validated candidate with the original and keeps the original on a tie or
-  regression. The editor restores the matching capture without rerolling it.
+  regression. Furnishing trials show shuffled A and B views with matching
+  sampled contents and omit the proposed rationale. The editor restores the matching capture without rerolling it.
 - A limitation records a tradeoff or minor weakness without reopening the design.
 
 Accepted previews appear in the existing map viewer as work progresses. Use the floor selector,
@@ -471,8 +450,15 @@ directory. Find saved drafts under **Designs**.
 After native validation, **Inspect native map** opens the captured generation in the
 [generated-map viewer](#inspect-a-generated-map). **Export validated bundle** downloads the
 construction plan, native development definitions, capture, and validation evidence.
-Validation uses a temporary data snapshot and a current
-[Linux game inspector](../../docs/en/game-inspect.md#run-the-inspector). The editor uses the
+Autonomous construction checks static registration against the installed JSON
+and temporary draft files. The [Linux game inspector](../../docs/en/game-inspect.md#run-the-inspector)
+then generates scratch maps at seeds 11 and 29 and checks the other three
+cardinal rotations at seed 11. The retained seed 11 capture identifies its
+runtime as `content-only`. Review separates exposed items from inventory,
+and installed parts from visible vehicle damage. These checks never initialize
+a game. Forced overmap placement, world effects, NPCs and play remain separate
+production checks. The explicit CLI option `--validate-native` still runs the
+full world-backed inspector. The editor uses the
 existing inspector and never starts a build. Visual review requires a built editor frontend,
 working tileset, and [Playwright Chromium](#cli-and-screenshots). If rendering fails, the
 draft reports the problem and keeps the accepted plan. **Resume** retries visual review after
@@ -480,6 +466,24 @@ the dependency is fixed. You can export the editable plan while validation or re
 A change to game data or compiler output requires revalidation before
 exporting the native bundle. Use [production integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 to register a production location, including family membership and placement rules.
+
+### Evaluate repeatable locations
+
+Use fresh drafts at moderate difficulty with the usual north-facing road frontage.
+Read each ground floor at normal play scale before inspecting containers. Then check
+whether the stock, risks and rewards suit the location. Consider how it would feel to
+encounter the same layout in another town.
+
+- **Side-by-side duplex** (`dwelling`, one residential OMT). Design a modest older
+  duplex on a suburban street. Both households have comparable living space
+  and share a back yard. One half has been updated more recently than the other.
+- **Neighborhood grocery** (`grocery`, one downtown OMT). Design a busy independent
+  grocer on a narrow shopping street between other buildings. It supplies everyday
+  staples and fresh food. Deliveries and walk-in customers use the same street.
+- **Small-town clinic** (`outpatient_clinic`, two adjacent OMTs along a suburban road).
+  Design a family practice that expanded from a converted house into a purpose-built
+  addition. Several clinicians see patients at once. The original building remains
+  in daily use. Include off-street parking.
 
 ### Redevelop an existing location
 
@@ -766,8 +770,8 @@ Use an unused `--id`, even for a reconstruction that will keep existing IDs in p
 `--mapgen-output` writes native terrain, mapgen, and a fixed special outside game data.
 Neither the export nor validation registers or overwrites a location in the checkout.
 Paths passed to `--mapgen-output` and `--generated-map` must not already exist.
-Construction supports parked vehicles through marked rows. It does not expose arbitrary
-vehicle placements, nested mapgen, fields, traps, or mission updates. Add those during
+Construction supports marked parking and [native arrangements and equipment](#native-arrangements-and-equipment).
+Add unsupported nested effects, fields, traps or mission updates during
 [native integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 and preserve them when merging later exports.
 
@@ -775,8 +779,9 @@ With Docker and a [current native inspector](../../docs/en/game-inspect.md#run-t
 `--validate-native` checks registration and forced generation in temporary game data and
 compares the terrain, furniture, and declared stairs against the draft at representative
 seeds and rotations. It suppresses ambient map extras on the draft terrain in those samples
-only. It does not sample natural placement. `--generated-map` requires native validation
-and writes one sample to open in the [generated map viewer](#inspect-a-generated-map).
+only. It does not sample natural placement. `--generated-map` saves one sample for
+the [generated map viewer](#inspect-a-generated-map) with either `--preview-seed`
+or `--validate-native`.
 
 ### Plan a multi-tile or multi-story location
 
@@ -958,6 +963,35 @@ The compiler emits one native operation per fixture tile instead of also paintin
 furniture there. For unreinforced vending, the preview shows `f_vending_c`; the engine can
 generate a damaged `f_vending_o` instead. Native validation checks the generated terrain,
 furniture, clear ground, planted seeds, and toilet water. It does not simulate character interactions.
+
+### Native arrangements and equipment
+
+The optional `plan.nested` and `plan.equipment` lists use named spaces and
+absolute floor coordinates. The corresponding area design tools take local
+coordinates from the space's northwest corner. Scene edits use absolute coordinates.
+
+- A nested placement such as
+  `{"space":"shop","layout":"service_reception_4x6","at":[2,5],"turn":1}`
+  uses the northwest corner of its rotated rectangle. `turn` counts clockwise
+  quarter turns. `find_arrangements` reports supported turns and hosting requirements.
+  Construction verifies the footprint and access, then emits `place_nested` once.
+  The engine rolls any included stock. Only verified furnishing contracts with
+  fixed geometry and no effects beyond loot qualify. Geometry-only stamps and
+  editable drawings remain available for adaptations.
+- An equipment placement such as
+  `{"space":"shop","prototype":"car_chassis","at":[16,17],"rotation":90,"status":1,"fuel":0,"locked":false}`
+  uses the vehicle's actual pivot. Rotation is clockwise in degrees from east.
+  Construction reserves its entire footprint, including for optional spawns.
+  Both placement types must fit in one OMT. Use parking rows for marked stalls.
+- Both stall vehicles and equipment accept `chance` (1–100), `fuel` (percentage
+  or −1 for the engine default), optional `locked` and `status`. Status −1 uses
+  ordinary generation, 0 requests pristine condition and 1 rolls damage.
+  A damage roll does not guarantee a particular missing part or visible change.
+  Select an existing chassis prototype for an incomplete vehicle.
+- Use registered furniture IDs for condition changes. Discovery reports
+  `state_targets` from existing transitions. The scene tool `replace_fixture`
+  changes all matching ordinary, unstocked parts in a named arrangement.
+  It does not simulate bashing or create debris.
 
 ### Populate a furnished draft
 

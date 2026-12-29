@@ -222,7 +222,11 @@ def inventories(repo, function):
     return samples(repo, related_maps(function)).inventories
 
 
-def room_samples(repo, function):
+def room_queries(function):
     queries = {"plant_nursery": ["s_gardening", "greenhouse", "s_garage"],
                "equipment_workshop": ["s_garage", "s_lightindustry", "craft_shop"]}
-    return samples(repo, queries.get(function, related_maps(function))).rooms
+    return queries.get(function, related_maps(function))
+
+
+def room_samples(repo, function):
+    return samples(repo, room_queries(function)).rooms

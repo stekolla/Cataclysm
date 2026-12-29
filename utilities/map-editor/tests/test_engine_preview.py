@@ -45,3 +45,83 @@ def test_interrupted_preview_discards_worker(tmp_path):
     with pytest.raises(ValueError, match="interrupted"):
         asyncio.run(engine.run([{"id": "example"}]))
     assert len(stopped) == 1 and stopped[0] is not None
+
+
+def test_resolved_reference_preserves_geometry_and_filters_contents(tmp_path, monkeypatch):
+    from threading import Lock
+    from types import SimpleNamespace
+
+    from server import generated_rooms
+
+    entry = {"key": "a", "id": "sample", "kind": "overmap", "file": "a.json", "index": 0}
+    repo = SimpleNamespace(root=tmp_path, lock=Lock(), assets={"item": {"available"}},
+                           structural_families={"edge": "walls"}, maps=lambda q, n: [entry],
+                           raw_map=lambda key: {"method": "json", "om_terrain": [["null", "sample"]],
+                                                "object": {"place_nested": [{}]}})
+    monkeypatch.setattr(generated_rooms.furniture_examples, "room_queries", lambda f: ["sample"])
+    monkeypatch.setattr(generated_rooms, "fingerprint", lambda root: "current")
+    library = generated_rooms.Library(repo)
+    rows = [[{"terrain": "edge" if x in (0, 5) or y in (0, 4) else "floor"}
+             for x in range(6)] for y in range(5)]
+    for x in range(1, 5):
+        rows[1][x].update(furniture="fixture", items=["available", "unknown"])
+    result = {"cells": rows, "warnings": [], "vehicles": [{"id": "van", "footprint": [[1, 2]]}],
+              "events": [{"position": [OMT_SIZE + 1, 1, 0], "mapgen": ["parent", "child"]}]}
+    batches = []
+
+    async def generate(requests, *, allow_errors=False):
+        batches.append(len(requests))
+        return [result for req in requests]
+
+    library.engine.run = generate
+    draft = SimpleNamespace(location_function="sample", decision=SimpleNamespace(room_example=None))
+    context = {"workspace": {"shop": {"rows_from_minus_one": ["......", ".AAAA.", "......"],
+                                      "legend": {"A": "fixture"}, "footprints": {"fixture": []}}}}
+
+    async def check():
+        await library.prepare(draft, context, lambda *args: SimpleNamespace())
+        assert len(await library.examples("sample")) == 1
+        assert batches == [2, 1]
+        assert context["example"]["rows"] == ["AAAA", "....", "...."]
+        assert context["example"]["nested"] == ["child"]
+        assert context["example"]["vehicles"] == ["van"]
+        assert context["example"]["stock_samples"] == {"A": ["available"]}
+        assert draft.decision.room_example["request"]["x"] == OMT_SIZE
+
+    asyncio.run(check())
+
+
+def test_reference_selection_uses_fitted_groups_and_surface_context():
+    from types import SimpleNamespace
+
+    from server.generated_rooms import Example, rank
+
+    spaces = [SimpleNamespace(name="approach", activities=[]), SimpleNamespace(name="work", activities=["use"])]
+    sketch = SimpleNamespace(repo=SimpleNamespace(structural_families={"path": "outside", "floor": "floor"}),
+                             regions={"approach": [0], "work": [1]},
+                             cells=[SimpleNamespace(terrain="path"), SimpleNamespace(terrain="floor")])
+    site = SimpleNamespace(plan=SimpleNamespace(levels=lambda: [(0, SimpleNamespace(spaces=spaces))]),
+                           sketch=sketch, contract={"function": {"definition": {"required_activities": ["use"]}}})
+    grid = ("||||", "|AB|", "||||")
+    refs = [Example({"id": "out"}, False, frozenset({"a", "b"}), grid, 0, 0, True),
+            Example({"id": "in"}, True, frozenset({"a", "b"}), grid, 0, 0, False)]
+    workspace = {s.name: {"footprints": {"a": [], "b": []}, "rows_from_minus_one": grid} for s in spaces}
+    intentions = [{"space": "approach", "emphasis": "defining", "expression": "a"}]
+    assert list(rank(refs, workspace, intentions, site)) == [("work", refs[1]), ("approach", refs[0])]
+
+
+def test_preview_capture_preserves_footprints_and_hidden_items():
+    from server.engine_preview import draft_capture
+
+    sample = {"omt": [2, 1, -1], "seed": 11, "id": "draft", "warnings": [],
+              "vehicles": [{"id": "cart", "origin": [1, 0], "footprint": [[1, 0], [2, 0]]}],
+              "events": [{"category": "encounters", "position": [48, 24, -1], "value": "test", "count": 2}],
+              "cells": [[{"terrain": "floor", "passable": True, "furniture": "locker",
+                          "items": ["wrench"], "charges": [0], "visual": {"access": "sealed"}}]]}
+    capture = draft_capture([sample])
+    assert capture["vehicles"][0]["footprint"] == [[49, 24, -1], [50, 24, -1]]
+    assert capture["vehicles"][0]["position"] == [49, 24, -1]
+    assert capture["items"][0]["position"] == [48, 24, -1]
+    assert capture["items"][0]["container"] == "locker"
+    assert capture["floors"][0]["tiles"][0]["visual"] == {"access": "sealed"}
+    assert capture["deferred_spawns"] == [{"id": "test", "position": [48, 24, -1], "count": 2}]

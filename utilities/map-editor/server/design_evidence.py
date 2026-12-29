@@ -472,6 +472,11 @@ def composition(site, focus=None):
         info["movable"] = {a.name: [(x - left, y - top) for x, y in a.anchors[:4]]
                            for a in site.plan.arrangements if a.space == name}
         info["footprints"] = furniture_examples.footprints(site, name)
+        for field in ("equipment", "nested"):
+            installed = [{**s.model_dump(exclude_defaults=True), "at": [s.at[0]-left, s.at[1]-top]}
+                         for s in getattr(site.plan, field) if s.space == name]
+            if installed:
+                info[field] = installed
         if rect := info.pop("largest_free_xyxy"):
             x, y, right, bottom = rect
             info["local_free_xyxy"] = (x - left, y - top, right - left, bottom - top)
@@ -559,7 +564,8 @@ def spacing(site, rooms, focus=None):
 
 def observed_contents(site, capture):
     """Identify visible contents by room in the captured seed without sending every tile."""
-    positions = {tuple(tile["position"]): p for p, tile in native_tiles(capture).items()}
+    tiles = native_tiles(capture)
+    positions = {tuple(tile["position"]): p for p, tile in tiles.items()}
     by_space = defaultdict(lambda: defaultdict(Counter))
     items_at = defaultdict(Counter)
     for kind in ("items", "deferred_spawns", "monsters", "vehicles", "fields", "traps"):
@@ -583,6 +589,23 @@ def observed_contents(site, capture):
                 del items_at[p]
     for space, species in plants.items():
         result.setdefault(space, {})["planted_seeds"] = species.most_common(12)
+    for vehicle in capture.get("vehicles", []):
+        p = positions.get(tuple(vehicle["position"]))
+        if p and (parts := vehicle.get("installed")):
+            space = site.space_at.get(p, "(outside named spaces)")
+            result.setdefault(space, {}).setdefault("equipment", []).append({
+                "at": p, "prototype": vehicle["id"], "installed": len(parts),
+                "broken": Counter(part["id"] for part in parts if part["broken"]).most_common(6),
+                "damaged": sum(part["damage"] > 0 and not part["broken"] for part in parts),
+                "cargo": Counter(i for part in parts for i in part.get("cargo", ())).most_common(4),
+            })
+    for p, tile in tiles.items():
+        v = tile.get("visual", {})
+        if v.get("access") == "exposed" and v.get("item"):
+            space = site.space_at.get(p, "(outside named spaces)")
+            visible = result.setdefault(space, {}).setdefault("exposed", [])
+            if len(visible) < 8:
+                visible.append((p, v["item"]))
     for p in sorted(items_at)[:48]:
         space = site.space_at.get(p, "(outside named spaces)")
         tile = site.sketch.cells[p]
@@ -711,6 +734,43 @@ class Choices:
                     result.setdefault(activity, {})[role] = list(dict.fromkeys(matching_activity + matches))[:5]
         return result
 
+    def surface_options(self, site, focus, assets):
+        """Offer eligible stock for possible surfaces before choosing any furniture."""
+        options = {}
+        for _, level in site.plan.levels():
+            for space in level.spaces:
+                if space.name not in focus:
+                    continue
+                activities = (*space.activities, *space.supports)
+                groups = [g for g in self.stock_groups(activities) if not self.primary(g, activities)]
+                for asset in sorted({a for act in activities for ids in assets.get(act, {}).values() for a in ids}):
+                    if asset not in self.classified_tiles["furniture"]:
+                        continue
+                    eligible = [g for g in groups if self.index.compatible(
+                        asset, g, activities, function=self.function["id"])]
+                    if eligible:
+                        options.setdefault(space.name, {})[asset] = eligible[:3]
+                        if len(options[space.name]) == 6:
+                            break
+        return options
+
+    def detail_groups(self, site, focus):
+        """Only advertise a small number of already compatible groups on local surfaces."""
+        options = {}
+        for name, room in self.stock(site).items():
+            if name not in focus:
+                continue
+            for target in room["targets"]:
+                if not target["furnishing"] or not target["unstocked_xy"]:
+                    continue
+                asset = target["asset"]
+                choices = room["groups_by_asset"][asset]
+                groups = list(dict.fromkeys(g for role, ids in choices.items() if isinstance(ids, list)
+                                            and role != "primary_reward" for g in ids))
+                if groups:
+                    options.setdefault(name, {})[asset] = groups[:3]
+        return options
+
     def stock(self, site, observed=None):
         """Join realized, stockable cells to the same eligibility checks used during construction."""
         targets = defaultdict(set)
@@ -725,7 +785,7 @@ class Choices:
         terrain_hosts = set(self.classified_tiles["terrain"])
         for point, space in site.space_at.items():
             tile = site.sketch.cells[point]
-            if tile.furniture is None and tile.terrain in terrain_hosts and not (
+            if point not in site.equipment_cells and tile.furniture is None and tile.terrain in terrain_hosts and not (
                 {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, point)
             ):
                 targets[space, "terrain", tile.terrain, None].add(point)
