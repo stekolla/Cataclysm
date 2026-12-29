@@ -229,6 +229,11 @@ Set `OPENAI_API_KEY` in the server environment before starting the editor. Optio
 
 ## Generate or redevelop a location
 
+Before changing the autonomous designer, read the
+[location design experiment history](../../docs/en/location-design-history.md).
+It records the approaches already tried, the evidence for retaining or retiring them,
+and the difference between viewing a precedent and adapting its geometry.
+
 ### Develop a new location
 
 In **Location designer**, choose **Develop a new location**, then select a function and difficulty

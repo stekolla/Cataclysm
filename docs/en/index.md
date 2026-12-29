@@ -27,6 +27,9 @@ For the current flow and its validation checklist, see [character creation](char
 For the overmap pipeline, road hierarchy, and saved neighborhood context, see
 [how settlements and roads generate](settlement-generation.md).
 
+For work on the map editor's autonomous designer, see the
+[location design experiment history](location-design-history.md).
+
 ## Maintain a page
 
 Read the current owner and check the claim against code, data, tests, or an established design
