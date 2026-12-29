@@ -320,15 +320,39 @@ can use explicit arrangements. When available, a crop from a studied reference s
 how similar fixtures relate to nearby doors and aisles. The editor checks the combined
 layout and checkpoints each accepted area.
 
+The designer can use `discover_settings` to explore up to four short concepts,
+activities or asset IDs together. The editor indexes the current game assets and
+nested layouts on demand. It returns the leading station drawing separately
+from name and role matches, an example room or crop where available, observed
+footprints and compatible stock observed on the fixtures in related maps.
+Check placement restrictions before using a match. `compare_tiles` with
+`show_runs` also previews connected pairs of furniture.
+
+The functional program can record a setting's name, space (or null for the
+whole property), emphasis and intended physical expression. These choices
+survive checkpoints and follow spaces when combined. Furnishing sees the
+active spaces and property-wide intentions. An accepted area submission can
+update those choices by name with `new_or_changed` or remove them with
+`drop_intentions`. These notes guide later decisions without creating new
+construction requirements or certifying that the setting was built.
+
 During programming and furnishing, the designer gets small diagrams of relevant
 [nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout). The shortlist
 uses the brief, site history, setting and installed furniture to show distinct groups.
 Companion groups can serve a shared space without changing its activity contract.
 They must match the setting and use fixtures seen together in a single related
 map preview. Co-occurrence provides evidence for the choice of objects only.
-Each `example_fits` entry shows one local position and rotation where the full
-rectangle fits on clear floor. The examples are independent. The designer chooses
-the position and working side and can move existing groups with `shifts`.
+The area workspace includes a one-cell margin of actual walls, glazing, openings
+and adjoining spaces. Row and column two start local drawing coordinates at (0, 0).
+Passable furniture still occupies visual space. The editor distinguishes protected
+floor and working approaches from available floor.
+
+Each `station_options` entry gives up to two independent placements as local x, y,
+clockwise degrees and the side with the most open contacts. The editor checks all
+four turns and ranks positions by nearby openings, corner contacts, observed wall
+backing and exposed sides. A transparent gap may share a reserved path. Combining
+options still requires a construction check. The designer chooses the position and
+working side and can move existing groups with `shifts`.
 `find_arrangements` searches by activity, description, tags, capacity name or furniture
 ID. A station can borrow a result marked `stamp`, for example
 `{"name":"owners","layout":"double_bed_tables","at":[0,0]}`, or adapt its rows and
@@ -346,6 +370,21 @@ directly, or adapt them to the occupants and the setting. Repeated parallel runs
 a common surface also supply examples of spacing. Counts describe the sampled
 maps. Adjacent objects may merge into one run, and random placements can differ.
 Construction still checks required working access, entrances and routes.
+
+`study_rooms` retrieves whole enclosed rooms and labeled crops from larger areas
+by map keywords and fixture IDs. The designer also sees examples and additional
+companions grouped by their game-defined roles during programming and furnishing.
+These examples show relationships across open floor as well as touching groups.
+The editor estimates wall affinity from connected groups in related previews.
+It uses a small set of common wall fixtures from the broader survey when fewer
+than ten examples are available.
+
+The optional `check_area` tool projects an area submission through Construction
+without changing the draft. The designer can inspect the resulting room and any
+missing requirements. Spacing observations identify fixtures away from their
+usual backing and diagonal contacts between separate groups across two clear
+cells. They also appear before editing and during scene development. They are
+advisory. A deliberate island or a tight seating cluster may make sense.
 
 Before native generation the designer sees the assembled property. It can move whole
 fixture groups with their stock, add ground treatments and physical clues, or revisit

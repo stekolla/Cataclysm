@@ -4,7 +4,7 @@ from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 
 from .construction import placement_cells, wall_member
-from . import furniture_examples, structures
+from . import furniture_examples, room_examples, structures
 from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
@@ -429,7 +429,8 @@ def lot_evidence(site):
 
 def workspace(site, focus=None):
     faces = {p for by_space in site.faces.values() for side in by_space.values() for p in side}
-    exclusions = site.sketch.reserved | site.access_points | faces
+    exclusions = site.sketch.reserved | site.access_points | faces | site.sketch.protected
+    exclusions.update(a.point for a in site.furnishings.approaches)
     result = {}
     for name, cells in site.sketch.regions.items():
         if focus and name not in focus:
@@ -477,24 +478,82 @@ def composition(site, focus=None):
         if "rows_from_nw" not in info:
             continue
         symbols = {}
-        rows = []
-        for j, row in enumerate(info["rows_from_nw"]):
-            line = []
-            for i, char in enumerate(row):
-                point = (left + i, top + j, z)
-                if char == "F":
-                    tile = site.sketch.cells[point]
-                    native = site.furnishings.native.get(point)
-                    key = (tile.furniture, getattr(native, "seed", None))
-                    # Continue beyond the ASCII alphabet without using punctuation or control characters.
-                    n = len(symbols)
-                    char = symbols.setdefault(key, alphabet[n] if n < len(alphabet) else chr(0x4E00 + n))
-                line.append(char)
-            rows.append("".join(line))
-        info["rows_from_nw"] = rows
+        adjacent = set()
+        walkable = set()
+        rows = info.pop("rows_from_nw")
+
+        def symbol(i, j):
+            p = left + i, top + j, z
+            tile = site.sketch.cells.get(p)
+            if tile is None:
+                return " "
+            if p not in cells:
+                if not any(q in cells for q in nearby(p)):
+                    return " "
+                if edge := room_examples.boundary(site.sketch.repo, tile.terrain):
+                    return edge
+                if other := site.space_at.get(p):
+                    adjacent.add(other)
+            if tile.furniture:
+                native = site.furnishings.native.get(p)
+                key = (tile.furniture, getattr(native, "seed", None))
+                n = len(symbols)
+                glyph = symbols.setdefault(key, alphabet[n] if n < len(alphabet) else chr(0x4E00 + n))
+                if site.sketch.passable(p, allow_open=False):
+                    walkable.add(glyph)
+                return glyph
+            if p in cells:
+                return rows[j][i] if site.walkable(p) else "!"
+            return ("," if p in site.space_at else "~") if site.walkable(p) else "!"
+
+        info["rows_from_minus_one"] = [
+            "".join(symbol(i, j) for i in range(-1, len(rows[0]) + 1))
+            for j in range(-1, len(rows) + 1)
+        ]
+        if adjacent:
+            info["neighbor_spaces"] = sorted(adjacent)
+        if walkable:
+            info["passable_furniture"] = sorted(walkable)
         info["legend"] = {symbol: asset for (asset, _), symbol in symbols.items()}
         if seeds := {symbol: seed for (_, seed), symbol in symbols.items() if seed}:
             info["seeds"] = seeds
+    return result
+
+
+def spacing(site, rooms, focus=None):
+    """Report visual relationships, separately from required path and access checks."""
+    owners = {p: (name, anchor) for name, instances in site.furnishings.instances.items()
+              for anchor, parts in instances.items() for points in parts.values() for p in points}
+    fixtures = {p: t.furniture for p, t in site.sketch.cells.items() if t.furniture}
+    walls = {p for p, t in site.sketch.cells.items() if room_examples.boundary(site.sketch.repo, t.terrain) == "|"}
+    result = {}
+    seen = set()
+    for name, region in site.sketch.regions.items():
+        if focus and name not in focus:
+            continue
+        z = site.approaches[name][2]
+        ox, oy = min(p[0] for p in region), min(p[1] for p in region)
+        cells = {(x, y): fixtures[x, y, z] for x, y, z in sorted(region & fixtures.keys())}
+        has_wall = any(q in walls for p in region for q in nearby(p))
+        notes = defaultdict(list)
+        for asset, _, group in furniture_examples.groups(cells):
+            edges = {q for x, y in group for q in nearby((x, y, z))}
+            if has_wall and rooms.prefers_wall(asset) and not edges & walls and len(notes["off_wall"]) < 2:
+                x, y = group[0]
+                notes["off_wall"].append([asset, x - ox, y - oy])
+            for x, y in group:
+                p = x, y, z
+                for dx in (-1, 1):
+                    for dy in (-1, 1):
+                        q = x + dx, y + dy, z
+                        if q not in fixtures or owners.get(p) == owners.get(q) or (q, p) in seen:
+                            continue
+                        if site.walkable((x + dx, y, z)) and site.walkable((x, y + dy, z)):
+                            seen.add((p, q))
+                            if len(notes["corner_touch"]) < 3:
+                                notes["corner_touch"].append([asset, x - ox, y - oy, fixtures[q], x + dx - ox, y + dy - oy])
+        if notes:
+            result[name] = dict(notes)
     return result
 
 

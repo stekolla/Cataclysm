@@ -5,7 +5,7 @@ from functools import cached_property
 
 from pydantic import Field
 
-from .design import Model, Name, SpatialError
+from .design import DIRS, Model, Name, SpatialError
 from .repository import mapgen_reuse
 
 
@@ -141,20 +141,68 @@ class Library:
         return result
 
 
-def fits(rows, suggestions):
-    """Measure whole footprints on unoccupied floor. Construction still checks interactions and routes."""
+OPEN = ".#@,~"
+
+
+def placements(rows, existing, diagram, backed):
+    """Scan the framed grid. Return local origins with the strongest exposed side."""
+    shape = diagram.split("/")
+    seen = set()
+    for angle in range(0, 360, 90):
+        if angle:
+            shape = ["".join(row) for row in zip(*reversed(shape))]
+        if tuple(shape) in seen:
+            continue
+        seen.add(tuple(shape))
+        w, h = len(shape[0]), len(shape)
+        parts = [(x, y, c) for y, line in enumerate(shape) for x, c in enumerate(line) if c != "."]
+        for j in range(1, len(rows) - h):
+            for i in range(1, len(rows[0]) - w):
+                if not all(rows[j + y][i + x] == "." for x, y, _ in parts):
+                    continue
+                if any(rows[j + y][i + x] not in ".#@" for y in range(h) for x in range(w)):
+                    continue
+                points = {(i + x, j + y): c for x, y, c in parts}
+                faces = [0] * 4
+                support = pinch = blocked = 0
+                for (u, v), c in points.items():
+                    sides = [rows[v + dy][u + dx] if (u + dx, v + dy) not in points else "-"
+                             for dx, dy in DIRS]
+                    support += c in backed and "|" in sides
+                    blocked += "+" in sides
+                    for k, edge in enumerate(sides):
+                        if edge in OPEN:
+                            faces[k] += 1
+                            # The two cardinal neighbors of this corner must both be open.
+                            if sides[k - 1] in OPEN:
+                                dx, dy = DIRS[k]
+                                ax, ay = DIRS[k - 1]
+                                pinch += rows[v + dy + ay][u + dx + ax] in existing
+                if max(faces):
+                    score = (not blocked, not pinch, support, max(faces), sum(faces))
+                    face = "NESW"[faces.index(max(faces))]
+                    yield score, [i - 1, j - 1, angle, face]
+
+
+def fits(info, suggestions, rooms):
+    """Rank independent placements. Transparent gaps may share protected clear floor."""
+    rows = info.get("rows_from_minus_one")
     if not rows:
         return {}
     result = {}
     for options in suggestions.values():
-        for ident, (diagram, _) in options.items():
-            shape = diagram.split("/")
-            w, h = len(shape[0]), len(shape)
-            for turn, width, height in ((0, w, h), (90, h, w)):
-                origin = next(((x, y) for y in range(len(rows) - height + 1)
-                               for x in range(len(rows[0]) - width + 1)
-                               if all(line[x:x + width] == "." * width for line in rows[y:y + height])), None)
-                if origin:
-                    result[ident] = [*origin, turn]
+        for ident, (diagram, legend) in options.items():
+            backed = {c for c, asset in legend.items() if rooms.prefers_wall(asset)}
+            candidates = sorted(placements(rows, info["legend"], diagram, backed),
+                                key=lambda pair: pair[0], reverse=True)
+            if not candidates:
+                continue
+            top, best = candidates[0]
+            result[ident] = [best]
+            for score, option in candidates[1:]:
+                if score[:3] != top[:3]:
+                    break
+                if abs(best[0] - option[0]) + abs(best[1] - option[1]) >= 3:
+                    result[ident].append(option)
                     break
     return result

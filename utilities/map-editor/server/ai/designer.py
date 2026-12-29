@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationError
 
-from .. import arrangements, design_evidence, development, furniture_examples, parking, planner, precedents, siting, structures
+from .. import arrangements, design_evidence, development, furniture_examples, parking, planner, precedents, settings, siting, structures
 from ..cli import FloorImage
 from ..construction import Construction, Plan
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile
@@ -187,11 +187,13 @@ STAGE_GUIDANCE = {
 
 MAX_STAGE_LOOKUPS = 9
 LOOKUP_ACTIONS = {
+    "discover_settings": ("Exploring physical settings", "Compared game representations."),
     "find_asset": ("Searching for matching game assets", "Looked up game assets."),
     "inspect_asset": ("Checking game asset properties", "Checked game asset properties."),
     "find_arrangements": ("Looking up station arrangements", "Checked authored arrangements."),
     "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
     "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
+    "check_area": ("Checking furniture spacing", "Checked the proposed area."),
     "compare_layout": ("Testing a spatial alternative", "Compared the provisional layout."),
     "study_placement": ("Checking nearby terrain and settlement patterns", "Compared placement definitions."),
     "study_sites": ("Reading authored floor plans", "Compared authored layouts."),
@@ -413,6 +415,7 @@ class Palette(Model):
 
 class TileSamples(Model):
     ids: list[Name] = Field(min_length=1, max_length=24)
+    show_runs: bool = Field(default=False, description="Also show connected pairs for furniture.")
 
 
 def tile_samples(repo, query, render):
@@ -422,10 +425,14 @@ def tile_samples(repo, query, render):
         tile = repo.tile(ident)
         row, column = divmod(i, 6)
         cells[3 * row + 1][3 * column + 1][tile["layer"]] = ident
+        if query.show_runs and tile["layer"] == "furniture":
+            cells[3 * row + 1][3 * column + 2]["furniture"] = ident
     preview = {"segments": [{"key": "samples", "x": 0, "y": 0}], "docs": [{"key": "samples", "cells": cells}]}
     bounds = (0, 0, 3 * min(6, len(query.ids)) - 1, 3 * ceil(len(query.ids) / 6) - 1)
     image = render(0, preview, bounds)
     image.source = "tile samples in row order (six per row): " + ", ".join(query.ids)
+    if query.show_runs:
+        image.source += " (furniture shown in pairs for visual comparison only)"
     return image
 
 
@@ -639,6 +646,16 @@ def construction_tools(repo, stage, context, selected):
         "review_construction": (ConstructionReviewQuery, "Review the built draft's requirements and access, "
                                 "or inspect a named space's coverage and realized placements.", review),
     }
+    if contract and stage in {development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
+                               development.FURNISH, development.POPULATE, development.SCENE}:
+        function = contract["function"]
+        active = {a["id"] for a in contract["activities"]}
+        discovery["discover_settings"] = (
+            settings.Search, "Explore up to four concepts together, such as rolling tool storage or staff lunch. "
+            "Search short terms or IDs for nested drawings, assets, authored examples and observed stock. "
+            "Confirm mechanics and stock eligibility separately. Vehicle suggestions are references only.",
+            lambda q: settings.search(repo, q, function["id"], active),
+        )
     if stage == development.DIRECTION:
         tools = {
             "study_placement": (SiteQueries, "Find catalog variants by family, form, preference or ID and "
@@ -652,6 +669,8 @@ def construction_tools(repo, stage, context, selected):
         }
         if "_render_reference" in context:
             tools["view_reference"] = (ReferenceFloor, "See a selected or discovered fixed site.", render_reference)
+        if "discover_settings" in discovery:
+            tools["discover_settings"] = discovery["discover_settings"]
         return tools
     if stage in {development.ARCHITECTURE, development.PROGRAM, development.SCENE}:
         discovery["browse_structures"] = (
@@ -678,6 +697,8 @@ def construction_tools(repo, stage, context, selected):
         discovery["view_reference"] = (ReferenceFloor, "View a selected authored floor using game tiles. "
                                        "Static preview only, random placements may differ.", render_reference)
         eligible.add("view_reference")
+    if "discover_settings" in discovery:
+        eligible.add("discover_settings")
     if "browse_structures" in discovery:
         eligible.add("browse_structures")
     if context.get("current_plan"):
@@ -688,6 +709,16 @@ def construction_tools(repo, stage, context, selected):
             arrangements.Search, "Search nested layouts by activity ID and/or words for purpose, setting, "
             "capacity, furniture or exact ID. Returns six matches per page. Use only stamps as station layouts.",
             repo.arrangements.search,
+        )
+        if "_check_area" in context:
+            tools["check_area"] = (
+                development.ComposeArea, "Optional dry run of a complete active area submission. Returns its grid, "
+                "corner contacts and wall relationships without applying edits.", context["_check_area"],
+            )
+        tools["study_rooms"] = (
+            FurnitureExamples, "Inspect rooms, open areas and nearby fixtures around specific furniture IDs "
+            "in up to three map searches. Use for other ways of organizing the same activity.",
+            lambda q: furniture_examples.samples(repo, q.queries).rooms.select(repo, q.assets, limit=3),
         )
         tools["furniture_examples"] = (
             FurnitureExamples, "Measure connected furniture footprints and get usable station rows for exact "
@@ -1428,16 +1459,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "household activity happen? Show its equipment and its relationship to existing groups. "
             "A token sample of a product line or a single work surface can leave most of an operation absent. "
             "Allow clear space for a specific use. Don't reserve the entire middle for walking. "
-            "example_fits shows one collision-free rectangle per option as [x,y,turn] on the original grid. "
-            "These are independent size checks. Choose the best position and facing yourself and check access. "
+            "Read the room as a player. Tie fixed equipment to real wall runs, keep a usable working side. "
+            "Connect things meant as one ensemble. Separate unrelated groups by visibly clear cardinal "
+            "floor rather than a diagonal squeeze. Deliberate islands, back-to-back runs and clutter are fine. "
+            "station_options are independent [local x,y,turn,most open side NESW] suggestions for adding to "
+            "the original. Check the actual working face and combined fit. Use check_area only if uncertain. "
             "Compare the visible capacity to what this operation or household needs. Use the room for "
             "the range and quantity of things it would hold. Work from the center of activity out to its edges. "
             "Use connected runs, back-to-back islands, working sides, nearby supplies and small personal "
             "clusters. Make a player turn, discover, choose and take shelter. Compose outdoor space in "
             "the same drawing pass and shape terrain around "
             "the building and approaches, give leftover land its own use, contours and obstructions. "
-            "Rows from NW one cell per character. In the workspace blank means outside, # and @ must stay "
-            "clear. In your drawings use dot for all such cells and for untouched ground. Every other symbol "
+            "Draw from local (0,0), omitting the surrounding context frame. Only . is free to add to. "
+            "In drawings use dot for untouched ground, protected or outside cells. Every other symbol "
             "places one verified furniture ID or paints a terrain ID (t_) via legend. Use seeds for PLANT "
             "symbols. Draw complete working groups. Revisit architecture "
             "if the shell prevents a convincing layout."
@@ -1504,6 +1538,31 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             " planned_activities_absent were selected earlier but are no longer declared in any space. "
             "Check if this was intentional. Restore needed activities through architecture before stocking."
         )
+    if stage in {development.DIRECTION, development.PROGRAM}:
+        instructions += (
+            " Imagine the particular people, their routines, equipment "
+            "and accumulated possessions before compressing them to game scale. Use discover_settings for "
+            "unfamiliar uses or to explore several concepts together. Invent other settings as appropriate."
+        )
+    if model == development.DesignProgram:
+        instructions += (
+            " Record important settings in intentions before drawing. A setting is a recognizable group within "
+            "or across rooms. Describe the visible relationship that expresses its purpose and history. "
+            "Preserve what could be lost in later work, including important support or unfinished work. "
+            "For visual alternatives, compare_tiles can show pairs with show_runs. "
+            "Use short names of your own. Avoid duplicating provisions or listing individual assets."
+        )
+    if context.get("setting_intentions"):
+        instructions += (
+            " setting_intentions records the designer's choices. Keep these "
+            "relationships in mind for the current task. A null space applies across the property."
+        )
+    if model == development.ComposeArea:
+        instructions += (
+            " Use new_or_changed only to record a new idea "
+            "or change an intention by its exact name. Use the same objects as setting_intentions, with the physical "
+            "description in expression. drop_intentions abandons a choice. Omit both for normal work."
+        )
     if context.get("provisions"):
         instructions += (
             " Check provisions against the actual place. present means an ID occurs in that space or stock "
@@ -1520,9 +1579,30 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "(including floors and sidewalks) within the approach space. Unpaved paths may be deliberate. "
             "Use display_names for material identity. Internal asset IDs can be misleading."
         )
+    if model in {development.ComposeArea, development.SpatialChoice}:
+        instructions += (
+            " rows_from_minus_one includes one context cell around the room. Its top left is (-1,-1), "
+            "local (0,0) is row TWO column TWO. | wall, = window, + opening, # reserved, @ approach, "
+            "! blocked, comma adjacent space, ~ other open land, blank beyond site. Furniture even if "
+            "passable occupies visual space. Only edit inside the space."
+        )
+    if context.get("spacing"):
+        instructions += (
+            " spacing shows local [asset,x,y] off-wall fixtures and pairs meeting only at a corner. "
+            "Check whether they belong together or interrupt a visible aisle. These are observations, "
+            "never mandatory fixes. Keep intentional arrangements."
+        )
+    if context.get("room_references") or stage in {development.PROGRAM, development.FURNISH}:
+        instructions += (
+            " In room_references and study_rooms, A_onward lists A,B,... in order. | wall, + door, "
+            "= glazing, . unfurnished, blank outside study, ? unknown. Compare how whole settings use "
+            "the edges, opposite sides and intervening floor. Borrow relationships selectively. "
+            "Consider nearby_by_role for distinctive supporting uses beyond contract minima. "
+            "usually_wall_backed is an observed tendency, not a constraint."
+        )
     if context.get("station_library"):
         instructions += (
-            " Start from station_library. Each activity maps layout IDs to [north-first rows separated "
+            " Use station_library where it suits the room. Each activity maps layout IDs to [north-first rows separated "
             "by /, local legend]. Prefer a matching layout over redrawing the same objects. For example, "
             '{"name":"Work","layout":"<id>","at":[0,0]} places a complete group. '
             "companions are optional furnishings for shared space, never new contract activity IDs. "
@@ -1541,7 +1621,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "their local legends, rotate or repeat as needed. repeat_example shows observed spacing between "
             "parallel runs of A. Size repeated production and display banks at that scale. Account for all "
             "the people, different lines of goods and work in progress the place served. Companions are examples. "
-            "Keep related equipment close. Natural crowding, furniture touching and tight corners are fine. "
+            "Keep related equipment close. Distinguish intentional clusters from incidental corner contacts. "
             "Do not demand access to every tile, only actual interactions and important destinations."
         )
         if "f_bed" in context["furniture_examples"]:

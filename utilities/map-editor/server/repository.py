@@ -225,6 +225,7 @@ class Repository:
             self.asset_details = asset_details
             self.vehicle_footprints = footprints
             self.furniture_samples = {}
+            self.setting_index = None
             self.map_index = maps
             self.maps_by_id = maps_by_id
             self.reuse = mapgen_reuse.Index(reuse_entries)

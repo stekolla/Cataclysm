@@ -5,6 +5,7 @@ from typing import NamedTuple
 
 from .building_details import Observations
 from .design import DIRS
+from .room_examples import Rooms
 
 
 def groups(cells):
@@ -70,11 +71,13 @@ class Sample(NamedTuple):
     floors: dict
     inventories: Counter
     buildings: dict
+    rooms: Rooms
 
 
 def sample(repo, queries):
     """Each source definition votes once per actual object, even across overlapping searches."""
     seen = set()
+    rooms = Rooms(queries)
     inventories = Counter()
     buildings = defaultdict(Observations)
     floors = {q: defaultdict(Counter) for q in queries}
@@ -109,6 +112,8 @@ def sample(repo, queries):
                     if terrain := rows[y][x]["terrain"]:
                         floors[query][asset][terrain] += 1
             objects = list(groups(cells))
+            if "roof" not in item["id"] and any(q.replace(" ", "_") in item["id"] for q in queries):
+                rooms.observe(repo, item["id"], rows, cells, objects)
             for asset, pair in parallel_runs(rows, cells, objects):
                 pairs[asset][pair] += 1
                 sources.setdefault((asset, pair), item["id"])
@@ -135,7 +140,7 @@ def sample(repo, queries):
                 key = (tuple(stamp), tuple(glyphs))
                 stamps[asset][key] += 1
                 sources.setdefault(key, item["id"])
-    return Sample(sizes, stamps, pairs, sources, floors, inventories, buildings)
+    return Sample(sizes, stamps, pairs, sources, floors, inventories, buildings, rooms)
 
 
 def samples(repo, queries):
@@ -151,7 +156,7 @@ def samples(repo, queries):
 def examples(repo, queries, assets, limit=8, *, priority=()):
     if not assets:
         return {}
-    sizes, stamps, pairs, sources, _, _, _ = samples(repo, queries)
+    sizes, stamps, pairs, sources, *_ = samples(repo, queries)
     selected = set(assets)
 
     # Favor the defining equipment over generic surfaces from optional activities.
@@ -215,3 +220,9 @@ def references(repo, function, assets, priority=()):
 
 def inventories(repo, function):
     return samples(repo, related_maps(function)).inventories
+
+
+def room_samples(repo, function):
+    queries = {"plant_nursery": ["s_gardening", "greenhouse", "s_garage"],
+               "equipment_workshop": ["s_garage", "s_lightindustry", "craft_shop"]}
+    return samples(repo, queries.get(function, related_maps(function))).rooms

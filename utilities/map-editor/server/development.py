@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from . import architecture_study, arrangements, building_details, design_evidence, furniture_examples, precedents, siting, structures
+from . import architecture_study, arrangements, building_details, design_evidence, furniture_examples, precedents, settings, siting, structures
 from .construction import (
     Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, Space,
 )
@@ -393,6 +393,7 @@ class Program(Model):
     loot: Description
     threats: Description
     site: Description
+    intentions: list[settings.Intent] = Field(default_factory=list, max_length=24)
     provisions: list[building_details.Provision] = Field(default_factory=list, max_length=24)
     spaces: list[Purpose] = Field(min_length=1, max_length=36)
     study: Study | None = None
@@ -431,6 +432,8 @@ class SpatialChoice(Model):
 
 
 class ComposeArea(LayoutChange):
+    new_or_changed: list[settings.Intent] = Field(default_factory=list, max_length=8)
+    drop_intentions: list[Name] = Field(default_factory=list, max_length=8)
     shifts: dict[Name, Position] = Field(default_factory=dict, max_length=96)
     compare: bool = False
     retain: list[Name] = Field(default_factory=list, max_length=36)
@@ -1057,7 +1060,7 @@ def organize(program, layout):
         raise SpatialError("design", "Combine repeated equipment into fewer stations.")
     study.drawings = []
     study.strategies = []
-    for provision in program.provisions:
+    for provision in [*program.provisions, *program.intentions]:
         if provision.space:
             provision.space = targets[provision.space]
     merged = {}
@@ -1375,6 +1378,15 @@ def alternative_plan(repo, draft, change):
     return develop_scene(plan, Scene(shifts=change.shifts)) if change.shifts else plan
 
 
+def check_area(repo, draft, proposal, rooms):
+    """Dry-run exactly the same edits as submission without touching the checkpoint."""
+    site = Construction(repo, compose_area(repo, draft, proposal))
+    focus = draft.pending_areas[0]
+    return {"spaces": design_evidence.composition(site, focus),
+            "spacing": design_evidence.spacing(site, rooms, focus),
+            "missing": physical_deficits(site, focus)}
+
+
 def preview(repo, draft, change):
     plan = alternative_plan(repo, draft, change)
     site = Construction(repo, plan)
@@ -1613,7 +1625,7 @@ def context(repo, draft):
     if draft.direction and draft.stage != DIRECTION:
         data["direction"] = draft.direction.intent()
     if draft.functional_program:
-        data["program"] = draft.functional_program
+        data["program"] = draft.functional_program.model_dump(exclude={"intentions"})
     if site:
         data["current_plan"] = site.plan.model_dump(
             mode="json", by_alias=True, exclude_defaults=True, exclude_none=True,
@@ -1633,7 +1645,7 @@ def context(repo, draft):
             data["trial_fit"] = trial_fit(repo, draft.functional_program)
         if any(isinstance(d, StationPlan) for d in draft.functional_program.study.drawings):
             # See the realized stations instead of redundant stamp instructions.
-            data["program"] = draft.functional_program.model_dump(exclude={"study": {"drawings"}})
+            data["program"] = draft.functional_program.model_dump(exclude={"study": {"drawings"}, "intentions": True})
     if stage in {PROGRAM, ARCHITECTURE, SCENE}:
         buildings = furniture_examples.building_samples(repo, draft.location_function)
         # Carry unexpected analogues from the designer's own site study into the program.
@@ -1661,6 +1673,9 @@ def context(repo, draft):
             data["structural_review"] = interfaces
     if stage == SCENE:
         data["workspace"] = design_evidence.workspace(site)
+        rooms = furniture_examples.room_samples(repo, draft.location_function)
+        if notes := design_evidence.spacing(site, rooms):
+            data["spacing"] = notes
         data["terrain_layers"] = [
             {"z": z, "base": level.base, "areas": [area.model_dump(exclude_none=True) for area in level.areas],
              "remaining_areas": 128 - len(level.areas)} for z, level in site.plan.levels()
@@ -1722,6 +1737,7 @@ def context(repo, draft):
                         terms.append(draft.direction.options[draft.direction.selected - 1].legend)
                 if focus and draft.functional_program:
                     terms.extend(s.purpose for s in draft.functional_program.spaces if s.name in focus)
+                    terms.extend(s.expression for s in draft.functional_program.intentions if s.space in focus)
                 suggestions = repo.arrangements.suggestions(
                     performing, " ".join(terms), setting=choices.function.get("placement_context", ""),
                     installed=fixtures, inventories=furniture_examples.inventories(repo, draft.location_function),
@@ -1729,6 +1745,14 @@ def context(repo, draft):
                 )
                 if suggestions:
                     data["station_library"] = suggestions
+            rooms = furniture_examples.room_samples(repo, draft.location_function)
+            anchors = fixtures or (priority & relevant)
+            if references := rooms.select(repo, anchors or relevant, fixtures):
+                data["room_references"] = references
+            candidates = relevant | {asset for options in suggestions.values() for _, legend in options.values()
+                                     for asset in legend.values()}
+            if backed := sorted(a for a in candidates if rooms.prefers_wall(a)):
+                data["usually_wall_backed"] = backed
             if not suggestions:
                 examples = design_evidence.authored_groups(
                     repo, data["physical_assets"], choices.function["required_activities"] if not site else performing,
@@ -1739,14 +1763,17 @@ def context(repo, draft):
         if stage == FURNISH:
             if submission_model(draft) == ComposeArea:
                 data["workspace"] = design_evidence.composition(site, focus)
+                data["_check_area"] = lambda proposal: check_area(repo, draft, proposal, rooms)
+                if notes := design_evidence.spacing(site, rooms, focus):
+                    data["spacing"] = notes
                 for _, level in site.plan.levels():
                     for space in level.spaces:
                         if space.name not in data["workspace"]:
                             continue
                         info = data["workspace"][space.name]
                         options = {k: v for k, v in suggestions.items() if k in space.activities or k == "companions"}
-                        if fits := arrangements.fits(info.get("rows_from_nw"), options):
-                            info["example_fits"] = fits
+                        if fits := arrangements.fits(info, options, rooms):
+                            info["station_options"] = fits
             else:
                 data["workspace"] = design_evidence.workspace(site, focus)
         if stage == REVIEW:
@@ -1833,7 +1860,12 @@ def context(repo, draft):
     if site and draft.functional_program and draft.functional_program.provisions:
         active = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
         data["provisions"] = building_details.progress(draft.functional_program, site, active)
-        data["program"] = draft.functional_program.model_dump(exclude={"provisions"})
+        data["program"] = draft.functional_program.model_dump(exclude={"provisions", "intentions"})
+    if draft.functional_program and stage in {ARCHITECTURE, FURNISH, POPULATE, SCENE}:
+        active = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
+        intentions = draft.functional_program.intentions
+        if visible := settings.project(intentions, active):
+            data["setting_intentions"] = visible
     # Preserve the intended outcome without presenting old coordinates as current evidence.
     if draft.review_findings and stage == REVIEW:
         data["verify_after_changes"] = [
@@ -1934,6 +1966,7 @@ def apply(repo, draft, proposal):
             raise SpatialError("design", "Give each proposed space a distinct name.")
         check_activities(contract, {act for space in proposal.spaces for act in space.activities},
                          {act for space in proposal.spaces for act in space.supports})
+        settings.amend([], proposal.intentions, [], {s.name for s in proposal.spaces})
         building_details.validate(repo, proposal)
         if isinstance(proposal, DesignProgram):
             proposal = Program.model_validate(proposal.model_dump())
@@ -2104,6 +2137,9 @@ def apply(repo, draft, proposal):
                                    + ", ".join(sorted(unmatched)) + ".")
             if program and "provisions" not in updated.model_fields_set:
                 updated.provisions = program.provisions
+            if program and "intentions" not in updated.model_fields_set:
+                updated.intentions = program.intentions
+            settings.amend([], updated.intentions, [], names)
             building_details.validate(repo, updated)
             program = updated
         if not plan.access:
@@ -2121,6 +2157,10 @@ def apply(repo, draft, proposal):
         draft.comparing = False
     elif stage == FURNISH and isinstance(proposal, ComposeArea):
         plan = compose_area(repo, draft, proposal)
+        if program and (proposal.new_or_changed or proposal.drop_intentions):
+            intentions = settings.amend(program.intentions, proposal.new_or_changed,
+                                        proposal.drop_intentions, draft.pending_areas[0])
+            program = program.model_copy(update={"intentions": intentions})
     elif stage == FURNISH:
         arrangements = proposal.arrangements
         if draft.pending_areas:
@@ -2171,6 +2211,7 @@ def apply(repo, draft, proposal):
     if stage == FURNISH and len(draft.pending_areas) > 1:
         if missing := physical_deficits(site, draft.pending_areas[0]):
             raise SpatialError("physical_requirements", "; ".join(missing))
+        draft.functional_program = program
         draft.pending_areas.pop(0)
         draft.construction_plan = plan
         draft.revision_route = None

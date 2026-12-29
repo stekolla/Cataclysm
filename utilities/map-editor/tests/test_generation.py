@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, shells, siting, structures
+from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, settings, shells, siting, structures
 from server.ai import designer
 from server.ai.designer import construction_prompt, response_schema
 from server.app import create_app
@@ -1995,6 +1995,65 @@ def test_drawings_and_traced_walls_use_plan_cells(construction):
     assert cells[5, 8, 0].terrain == cells[3, 9, 0].terrain == "t_floor"
 
 
+def test_setting_discovery_uses_repository_and_refreshes(designed_site):
+    repo, _ = designed_site
+    query = settings.Search(concepts=["test surface", "unrelated"],
+                            context="The counter has only two tiles available on the approach side of the entrance. "
+                                    "Keep the staff worktop clear.")
+    result = settings.search(repo, query, "test_site", ["test_service"])
+    assert "f_test_bench" in result["test surface"]["name_or_role_matches"]["furniture"]
+    assert "gap" in result["unrelated"]
+    repo.refresh()
+    assert repo.setting_index is None
+
+
+def test_setting_intentions_are_scoped_and_recoverable(designed_site):
+    repo, geometry, draft, program = study_inputs(designed_site)
+    program.intentions = [
+        settings.Intent(name="Arrival", space="front", expression="Greet visitors"),
+        settings.Intent(name="Workbench", space="inside", expression="Serve from behind the desk"),
+        settings.Intent(name="Shared use", space=None, expression="Separate staff and visitors"),
+    ]
+    program.study.areas = [["front"], ["inside", "isolated"]]
+    development.apply(repo, draft, program)
+    draft, _ = development.build_study(repo, draft, development.FirstLayout(**geometry))
+    draft.stage = development.FURNISH
+    _, context = development.context(repo, draft)
+    assert [settings.Intent.model_validate(row) for row in context["setting_intentions"]] == [
+        program.intentions[0], program.intentions[2],
+    ]
+    assert "intentions" not in context["program"]
+    with pytest.raises(SpatialError, match="active spaces"):
+        development.apply(repo, draft, development.ComposeArea(retain=["front"], drop_intentions=["Workbench"]))
+    entry = settings.Intent(name="Waiting", space="front", expression="A pause beside the entrance")
+    development.apply(repo, draft, development.ComposeArea(retain=["front"], drop_intentions=["Arrival"],
+                                                            new_or_changed=[entry]))
+    resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    assert resumed.functional_program.intentions == [*program.intentions[1:], entry]
+    assert [row["name"] for row in development.context(repo, resumed)[1]["setting_intentions"]] == [
+        "Workbench", "Shared use",
+    ]
+    resumed.stage = development.POPULATE
+    assert len(development.context(repo, resumed)[1]["setting_intentions"]) == 3
+
+
+def test_room_examples_separate_enclosures_and_keep_open_crops(designed_site):
+    repo, _ = designed_site
+    layout = ["|||||||", "|D.C|.D", "+...|C.", "|||||||"]
+    terrain = {"|": "t_wall", "+": "t_locked"}
+    furniture = {"C": "f_chair", "D": "f_desk"}
+    cells = {(x, y): furniture[c] for y, row in enumerate(layout) for x, c in enumerate(row) if c in furniture}
+    rows = [[{"terrain": terrain.get(c, "t_floor")} for c in row] for row in layout]
+    rooms = furniture_examples.Rooms()
+    rooms.observe(repo, "source", rows, cells, furniture_examples.groups(cells))
+    assert rooms.count["f_desk"] == 2 and rooms.backed["f_desk"] == 2
+    assert [whole for _, whole, _, _ in rooms.examples] == [True, False]
+    sample, = rooms.select(repo, ["f_chair"])["examples"]
+    assert sample["room"] == ("|||||", "|B.A|", "+...|", "|||||")
+    assert sample["A_onward"] == ["f_chair", "f_desk"]
+    assert not rooms.select(repo, ["absent"])
+
+
 def test_furniture_examples_preserve_connections_and_can_be_placed(designed_site, monkeypatch):
     repo, _ = designed_site
     cells = ["DD...", "CC.D.", "...D.", "....D"]
@@ -2162,6 +2221,18 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     area = resumed.model_copy(deep=True)
     area.direction = site_direction()
     assert development.submission_model(area) is development.ComposeArea
+    _, editor = development.context(repo, area)
+    before = area.model_dump()
+    checked = editor["_check_area"](development.ComposeArea(retain=["inside"]))
+    assert checked["spaces"]["inside"]["rows_from_minus_one"][3][1:-1] == ".A.A."
+    assert checked["spaces"]["inside"]["rows_from_minus_one"][0][1:-1] == "|++||"
+    diagonal = development.Drawing(space="inside", rows=[".....", "D....", ".C..."],
+                                   legend={"D": "f_desk", "C": "f_chair"})
+    check = editor["_check_area"](development.ComposeArea(drawings=[diagonal]))
+    assert check["spacing"]["inside"]["corner_touch"] == [["f_desk", 0, 1, "f_chair", 1, 2]]
+    joined = diagonal.model_copy(update={"rows": [".....", "DD...", ".C..."]})
+    assert not editor["_check_area"](development.ComposeArea(drawings=[joined]))["spacing"]
+    assert area.model_dump() == before
     with pytest.raises(SpatialError, match="active space"):
         development.apply(repo, area, development.ComposeArea(drawings=[], retain=["front"]))
     outside = development.Drawing(space="inside", rows=[".....p"], legend={"p": "t_paving"})
@@ -2755,6 +2826,10 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
     repo = fixture_repo(tmp_path, [nest, reference, variant, other])
     library = repo.arrangements
     assert list(library.suggestions(["office"])["office"]) == ["pair"]
+    discovery = settings.search(repo, settings.Search(concepts=["writing desk", "f_chair"]), "office", ["office"])
+    for example in discovery.values():
+        assert example["station_ids"] == ["pair"]
+        assert example["stamp"] == library.drawing("pair")
     inventories = {frozenset(["f_chair"]): 1, frozenset(["f_desk"]): 1}
     assert not library.suggestions([], setting="study", inventories=inventories)
     inventories[frozenset(["f_chair", "f_desk"])] = 1
@@ -2782,8 +2857,18 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
 
 def test_library_fit_hints_preserve_clearance_and_workspace_markers():
     options = {"office": {"pair": ["DD./.C.", {"D": "f_desk", "C": "f_chair"}]}}
-    assert arrangements.fits([" @..", "#...", "DD.."], options) == {"pair": [2, 0, 90]}
-    assert not arrangements.fits([" @..", "#...", "DD.#"], options)
+    rooms = furniture_examples.Rooms()
+    info = {"rows_from_minus_one": ["      ", "  @.. ", " #... ", " DD.. ", "      "], "legend": {"D": "f_desk"}}
+    assert arrangements.fits(info, options, rooms)["pair"][0][:3] == [2, 0, 270]
+    info["rows_from_minus_one"][3] = " DD.# "
+    assert arrangements.fits(info, options, rooms)["pair"][0][:3] == [2, 0, 270]
+    info["rows_from_minus_one"][2] = " #### "
+    assert not arrangements.fits(info, options, rooms)
+    rooms.count["f_desk"] = rooms.backed["f_desk"] = 12
+    info["rows_from_minus_one"] = [" ===== ", " ..... ", " ..... ", " ..... ", " ||||| "]
+    options = {"office": {"desk": ["D", {"D": "f_desk"}]}}
+    positions = arrangements.fits(info, options, rooms)["desk"]
+    assert len(positions) == 2 and all(y == 2 for x, y, turn, facing in positions)
 
 
 def test_structural_contacts_and_jambs_use_finished_terrain(construction):
@@ -3140,6 +3225,7 @@ def test_architectural_studies_survive_checkpoint_and_commit_only_the_selection(
 
 def test_independent_study_equipment_and_verified_trial(designed_site):
     repo, geometry, draft, program = study_inputs(designed_site)
+    program.intentions = [settings.Intent(name="Extra", space="isolated", expression="A second use")]
     program.study.strategies = ["shared counter", "separate service"]
     program.study.patterns = []
     program.study.drawings = [development.StationPlan(space="inside", legend={"D": "f_desk"}, stations=[
@@ -3150,6 +3236,8 @@ def test_independent_study_equipment_and_verified_trial(designed_site):
     assert first["strategy"] == "shared counter" and "trial_fit" not in first
     combined = development.FirstLayout(**geometry, assign={"isolated": "inside"}, install={"inside": [[0, 1, 90]]})
     combined.spaces.pop()
+    assert development.organize(program, combined).intentions[0].space == "inside"
+    assert program.intentions[0].space == "isolated"
     development.apply(repo, draft, combined)
     _, second = development.context(repo, draft)
     assert second["strategy"] == "separate service" and "preceding_spaces" not in second
