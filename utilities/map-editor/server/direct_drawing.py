@@ -4,11 +4,13 @@ from collections import defaultdict
 
 from pydantic import Field, StrictInt, ValidationError
 
-from . import arrangements
+from . import arrangements, study_geometry
 from .construction import Access, GutterRun, Level, NamedRoute, Opening, Plan, Route, Space, Stair, barrier, doors
-from .design import MAX_FLOOR_SIDE, OMT_SIZE, Model, Name, Position, Sketch, SpatialError, points
+from .design import DIRS, MAX_FLOOR_SIDE, OMT_SIZE, Model, Name, Position, Sketch, SpatialError, points
 from .furnishing import Native, Part, check_part
 from .parking import Equipment, ParkingRow
+
+WALL_FAMILIES = {"walls", "windows", "doors", "gates", "perimeter"}
 
 
 class Paint(Model):
@@ -35,9 +37,17 @@ class Correction(Model):
     value: Paint | None = None
 
 
+class RoomLabel(Model):
+    """A semantic label inside a room whose perimeter is already drawn."""
+    name: Name
+    approach: Position
+    activities: list[Name] = Field(default_factory=list)
+    supports: list[Name] = Field(default_factory=list)
+
+
 class Labels(Model):
     z: int = 0
-    spaces: list[Space] = Field(max_length=36)
+    spaces: list[RoomLabel | Space] = Field(max_length=36)
     openings: list[Opening] = Field(default_factory=list, max_length=576)
     reserves: list[Position] = Field(default_factory=list, max_length=576)
 
@@ -78,7 +88,7 @@ def corrected(drawing, changes):
     return result
 
 
-def layers(repo, floor):
+def layers(repo, floor, *, opening_indices=()):
     sketch = Sketch(repo)
     sketch.asset("terrain", floor.base)
     terrain, furniture = {}, {}
@@ -103,6 +113,11 @@ def layers(repo, floor):
                     if layer == "furniture":
                         furniture[i, j] = index
                     else:
+                        if index in opening_indices:
+                            support = terrain.get((i, j), floor.base)
+                            if repo.structural_families[support] not in WALL_FAMILIES:
+                                raise SpatialError("opening", f"Place {asset} on a wall at {(i, j, floor.z)} "
+                                                   "or use paint to change a surface.")
                         terrain[i, j] = asset
     return terrain, furniture
 
@@ -124,14 +139,45 @@ def rectangles(cells):
         yield x, y, right, bottom
 
 
+def enclosed_space(repo, sheet, terrain, label):
+    """Trace across terrain changes and furniture, stopping at walls, windows and thresholds."""
+    tiles = set(sheet.tiles)
+    cells = set()
+    pending = [label.approach]
+    while pending:
+        x, y = pos = pending.pop()
+        if pos in cells:
+            continue
+        if (x // OMT_SIZE, y // OMT_SIZE) not in tiles:
+            raise SpatialError("geometry", f"{label.name} reaches the site edge. Specify a rect or polygon.")
+        asset = terrain.get(pos, sheet.base)
+        tile = repo.tile_catalog[asset]
+        if (repo.structural_families.get(asset) in WALL_FAMILIES or doors(tile)
+                or asset == "t_open_air" or "NO_FLOOR" in tile["flags"]):
+            continue
+        cells.add(pos)
+        pending.extend((x + dx, y + dy) for dx, dy in DIRS)
+    if not cells:
+        raise SpatialError("geometry", f"Move the approach for {label.name} inside the room.")
+    try:
+        shape = study_geometry.outline(cells)
+    except SpatialError as error:
+        raise SpatialError("geometry", f"Divide {label.name} into explicit rectangles or polygons. {error}") from error
+    return Space(**label.model_dump(), **shape)
+
+
 def lower(repo, sheet, labels, groups):
     terrain, furniture = layers(repo, sheet)
     z = sheet.z
     owners = {}
-    for space in labels.spaces:
+    spaces = []
+    for label in labels.spaces:
+        space = enclosed_space(repo, sheet, terrain, label) if isinstance(label, RoomLabel) else label
+        spaces.append(space)
         for x, y, _ in points(space.outline(), z):
             if (x, y) in owners:
-                raise SpatialError("geometry", f"{space.name} overlaps {owners[x, y]} at {(x, y, z)}.")
+                raise SpatialError("geometry", f"{space.name} overlaps {owners[x, y]} at {(x, y, z)}. "
+                                   "Specify a rect or polygon for each zone sharing an open room.")
             owners[x, y] = space.name
     by_stroke = defaultdict(list)
     for pos, index in furniture.items():
@@ -150,7 +196,7 @@ def lower(repo, sheet, labels, groups):
     openings = list(labels.openings)
     explicit = {(x, y) for op in openings for x, y, _ in op.span(z)[0]}
     walls = {p for p, asset in terrain.items() if barrier(repo.tile_catalog[asset])
-             and (repo.structural_families.get(asset) in {"walls", "windows", "doors", "gates", "perimeter"}
+             and (repo.structural_families.get(asset) in WALL_FAMILIES
                   or doors(repo.tile_catalog[asset]) or p in explicit)}
     for pos, asset in terrain.items():
         tile = repo.tile_catalog[asset]
@@ -178,7 +224,7 @@ def lower(repo, sheet, labels, groups):
         boundaries.append({"terrain": asset, "from": pos, "to": pos})
     areas = [dict(terrain=asset, rect=rect) for asset, cells in surfaces.items() for rect in rectangles(cells)]
     return Level(z=z, tiles=sheet.tiles, base=sheet.base, areas=areas, boundaries=boundaries,
-                 openings=openings, spaces=labels.spaces, reserves=labels.reserves)
+                 openings=openings, spaces=spaces, reserves=labels.reserves)
 
 
 def plan(repo, drawing, registration):

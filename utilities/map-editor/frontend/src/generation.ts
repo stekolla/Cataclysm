@@ -61,6 +61,7 @@ type TimelineEntry = {
     text: string;
     view: MapCheckpoint | null;
     details: string[];
+    details_label?: string | null;
     context?: string | null;
 };
 type ManualCell = Omit<CellChange, "x" | "y"> & { at: [number, number, number] };
@@ -134,9 +135,13 @@ const designSelect = (id: string) => el<HTMLSelectElement>(`generation-${id}`);
 const stageLabels: Record<string, string> = {
     resolve_contract: "Resolving the location contract",
     infer_function: "Identifying the location function",
-    site_concept: "Drawing the furnished site",
+    architectural_grammar: "Defining the architectural style",
+    architectural_premise: "Exploring design premises",
+    architectural_brief: "Writing the architectural brief",
+    site_concept: "Drawing the architecture",
+    furnish_drawing: "Furnishing the accepted drawing",
     functional_program: "Developing the functional program",
-    construct_architecture: "Designing the architecture",
+    construct_architecture: "Defining construction details",
     construct_furnishings: "Arranging the furnishings",
     construct_population: "Developing stock and populations",
     construction_review: "Reviewing and correcting the location",
@@ -982,7 +987,7 @@ export class GenerationPanel {
                         ? "What happened"
                         : item.kind === "result"
                         ? "Validation details"
-                        : "Room details",
+                        : item.details_label ?? "Room details",
                 ),
                 list,
             );

@@ -15,7 +15,7 @@ from uuid import uuid4
 
 from pydantic import Field, ValidationError
 
-from . import engine_preview, design_evidence, development, generated_rooms, planner, shells
+from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells
 from .ai import designer
 from .cli import render_floor_images
 from .construction import Construction, ConstructionScope, Plan
@@ -150,8 +150,11 @@ class Draft(Start):
     comparing: bool = False
     composition: development.SpatialChoice | None = None
     pending_areas: list[list[Name]] = Field(default_factory=list)
-    direction: development.Direction | development.SiteBrief | None = None
+    grammar: drawing_workspace.ArchitecturalGrammar | None = None
+    direction: drawing_workspace.ArchitecturalBrief | development.Direction | development.SiteBrief | None = None
     drawing: development.direct_drawing.Drawing | None = None
+    premises: drawing_workspace.Selection | None = None
+    workspace: drawing_workspace.Workspace | None = None
     alternate_sketch: development.Composition | None = None
     sketch_choice: development.SketchChoice | None = None
     studio: development.Studio | None = None
@@ -253,9 +256,9 @@ class Draft(Start):
         content_id = self.target.id if self.target else self.content_id
         stages = development.STAGES if self.construction_workflow else STAGES
         if self.construction_workflow:
-            optional = {development.SCENE, development.FURNISH}
-            if self.drawing:
-                optional.update({development.PROGRAM, development.CRITIQUE})
+            optional = {development.SCENE, development.FURNISH, development.DRESS, *development.BRIEFING}
+            if self.functional_program or self.studio or self.stage in {development.PROGRAM, development.CRITIQUE}:
+                stages = development.LEGACY_STAGES
             stages = tuple(stage for stage in stages
                            if stage not in optional or stage == self.stage or stage in self.stage_usage)
         active_stage = development.RESOLVE if self.stage == development.INFER else self.stage
@@ -721,6 +724,17 @@ def room_bounds(cells):
 
 def map_room_option(seed, cells, reason):
     return MapRoomOption(seed=seed, bounds=room_bounds(cells), reason=reason)
+
+
+async def render_drawing(repo, context, budget, port=None):
+    floors, bounds = context.pop("_drawing_render")
+    images = await asyncio.to_thread(render_floor_images, repo.root, floors, bounds, port=port,
+                                     remaining=budget.remaining)
+    if {image.z: image.bounds for image in images} != bounds:
+        raise SpatialError("rendering", "The drawing preview must include every complete floor.")
+    for image in images:
+        image.source = f"Unfurnished drawing revision {context['revision_number']}"
+    context["_floor_images"] = images
 
 
 def preview_furnishings(repo, draft, cancelled):
@@ -1238,6 +1252,9 @@ class Generation:
 
     def resume(self, ident, request):
         draft = self.check(ident, request.version)
+        # A draft paused before proposing any premises can still start with the style.
+        if draft.stage == development.PREMISE and draft.grammar is None:
+            draft.stage = development.GRAMMAR
         if scope_issue := next((issue for issue in draft.issues if issue["code"] == "population_scope"), None):
             raise SpatialError("population_scope", scope_issue["message"])
         if draft.construction_workflow and any(issue["code"] == "budget" for issue in draft.issues):
@@ -1391,8 +1408,10 @@ class Generation:
                     draft.construction_scope = development.construction_scope(site, focus)
                 draft.stage = development.REVISE
             else:
-                if draft.drawing:
-                    draft.drawing = draft.direction = None
+                draft.grammar = None
+                draft.premises = None
+                if draft.drawing or draft.workspace or isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
+                    draft.drawing = draft.direction = draft.workspace = None
                 # A changed brief invalidates candidates from the previous comparison.
                 if draft.studio is not None:
                     draft.studio = development.Studio()
@@ -1869,7 +1888,7 @@ class Generation:
                         run.update(development.ACTIONS[draft.stage], stage=draft.stage)
                         if draft.location_function:
                             self.repo.design.resolve(draft.location_function, draft.difficulty)
-                            draft.stage = development.DIRECTION
+                            draft.stage = development.GRAMMAR
                         else:
                             draft.stage = development.INFER
                         usage(budget)
@@ -2022,23 +2041,16 @@ class Generation:
                             if stage != "conversation" and (draft.decision is None or draft.decision.stage != stage):
                                 draft.decision = development.DecisionState(stage=stage)
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
-                            if stage in {development.DIRECTION, development.PROGRAM, development.ARCHITECTURE,
-                                         development.FURNISH, development.SCENE}:
+                            if stage in {development.DIRECTION, development.DRESS, development.PROGRAM,
+                                         development.ARCHITECTURE, development.FURNISH, development.SCENE}:
                                 context["_reference_engine"] = self.room_library.engine
                                 context["_render_reference"] = lambda z, floor, extent: render_floor_images(
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,
                                     remaining=budget.remaining, crop=(z, extent),
                                 )[0]
-                            if (stage == development.DIRECTION and development.submission_model(draft) == development.DrawSite
-                                    and not context.get("rejected_proposal")):
-                                run.update("Finding authored examples for the drawing")
-                                try:
-                                    await asyncio.wait_for(
-                                        self.room_library.properties(draft, context, context["_render_reference"]),
-                                        timeout=min(20, budget.remaining()),
-                                    )
-                                except (OSError, ValueError, TimeoutError) as error:
-                                    LOG.warning("Skipping property examples: %s", error)
+                            if "_drawing_render" in context:
+                                run.update("Rendering the unfurnished architecture")
+                                await render_drawing(self.repo, context, budget, self.render_port)
                             if stage == development.CRITIQUE:
                                 run.update("Rendering architectural studies")
                                 for number, trial, bounds, images in context.pop("_render_studies"):

@@ -6,12 +6,15 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
-from . import direct_drawing, parking, architecture_study, arrangements, building_details, design_evidence, furniture_examples, precedents, settings, siting, structures
+from . import (
+    architecture_study, arrangements, building_details, design_evidence, direct_drawing, drawing_workspace,
+    furniture_examples, parking, precedents, settings, siting, structures,
+)
 from .construction import (
     Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, ScopeRegion, Space,
 )
 from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Sketch, SpatialError, points
-from .design_session import MapSpace
+from .design_session import MapSpace, entry
 from .furnishing import ArrangementShape, FurnishingArrangement, Plant, check_part, project
 from .population import ConstructionPopulation, ExactItem, Stock
 from .siting import SiteIntent
@@ -19,7 +22,11 @@ from .study_geometry import ShapeChange
 
 RESOLVE = "resolve_contract"
 INFER = "infer_function"
+GRAMMAR = "architectural_grammar"
+PREMISE = "architectural_premise"
+BRIEF = "architectural_brief"
 DIRECTION = "site_concept"
+DRESS = "furnish_drawing"
 PROGRAM = "functional_program"
 ARCHITECTURE = "construct_architecture"
 CRITIQUE = "architecture_review"
@@ -31,14 +38,20 @@ REVISE = "construction_revision"
 PRESENT = "finish_construction"
 MAX_REVIEW_CORRECTIONS = 2
 MAX_BACKTRACKS = 3
-STAGES = (RESOLVE, DIRECTION, PROGRAM, ARCHITECTURE, CRITIQUE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
+BRIEFING = (GRAMMAR, PREMISE, BRIEF)
+STAGES = (RESOLVE, *BRIEFING, DIRECTION, DRESS, ARCHITECTURE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
+LEGACY_STAGES = (RESOLVE, DIRECTION, PROGRAM, ARCHITECTURE, CRITIQUE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
 ACTIONS = {
     RESOLVE: "Resolving the location contract",
     INFER: "Identifying the location function",
-    DIRECTION: "Drawing the furnished site",
+    GRAMMAR: "Defining the architectural style",
+    PREMISE: "Exploring design premises",
+    BRIEF: "Writing the architectural brief",
+    DIRECTION: "Drawing the architecture",
+    DRESS: "Furnishing the accepted drawing",
     CRITIQUE: "Comparing constructed architectural studies",
     PROGRAM: "Developing the functional program",
-    ARCHITECTURE: "Designing the architecture",
+    ARCHITECTURE: "Defining construction details",
     FURNISH: "Arranging the furnishings",
     POPULATE: "Developing stock and populations",
     SCENE: "Revising grounds, equipment and details",
@@ -112,6 +125,15 @@ class SiteBrief(Model):
 
 class DrawSite(SiteBrief):
     drawing: direct_drawing.Drawing
+    composition: None = None
+
+
+class FurnishDrawing(Model):
+    floors: list[drawing_workspace.Additions] = Field(min_length=1, max_length=5)
+
+
+class FurnishSite(SiteBrief, FurnishDrawing):
+    """Resume drawings saved before the site was decided in the first brief."""
     composition: None = None
 
 
@@ -1007,9 +1029,11 @@ def spatial_checks(rejected):
 
 MODELS = {
     INFER: FunctionChoice,
-    DIRECTION: DrawSite,
-    CRITIQUE: ArchitecturalReview,
-    PROGRAM: DesignProgram,
+    GRAMMAR: drawing_workspace.ArchitecturalGrammar,
+    PREMISE: drawing_workspace.Premises,
+    BRIEF: drawing_workspace.ArchitecturalBrief,
+    DIRECTION: drawing_workspace.Plan,
+    DRESS: FurnishDrawing,
     ARCHITECTURE: ArchitecturalSubmission,
     FURNISH: FurnishingFit,
     POPULATE: ConstructionPopulation,
@@ -1407,21 +1431,37 @@ def develop_scene(current, proposal):
     return plan
 
 
-def submission_model(draft):
-    if draft.stage == ARCHITECTURE and draft.drawing and not draft.construction_plan:
-        return direct_drawing.Registration
+def _legacy_design_model(draft):
+    """Only saved sketches and functional programs can enter the former study workflows."""
+    if draft.stage == DRESS:
+        return FurnishSite
     if (draft.stage == DIRECTION and draft.decision and draft.decision.rejected
             and draft.decision.rejected.get("composition") and not draft.direction):
         return ComposedBrief
     if draft.stage == DIRECTION and isinstance(draft.direction, SiteBrief) and draft.direction.composition:
         return SketchChoice if draft.alternate_sketch else Composition
-    if draft.stage == CRITIQUE and draft.functional_program.study.strategies:
-        return Verification if draft.studio.reviews else Comparison
-    if draft.stage == CRITIQUE and draft.studio.reviews:
-        return Selection
+    if (draft.stage == DIRECTION and draft.decision and draft.decision.rejected
+            and "drawing" in draft.decision.rejected):
+        return DrawSite
+    if draft.stage == PROGRAM:
+        return DesignProgram
+    if draft.stage == CRITIQUE:
+        if draft.functional_program.study.strategies:
+            return Verification if draft.studio.reviews else Comparison
+        return Selection if draft.studio.reviews else ArchitecturalReview
     if (draft.stage == ARCHITECTURE and not draft.construction_plan
             and draft.functional_program and draft.functional_program.study):
         return FirstLayout
+
+
+def submission_model(draft):
+    if draft.stage == ARCHITECTURE and draft.drawing and not draft.construction_plan:
+        return direct_drawing.Registration
+    if draft.stage == DIRECTION and draft.workspace:
+        return drawing_workspace.Review
+    if not isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
+        if legacy := _legacy_design_model(draft):
+            return legacy
     if draft.stage == FURNISH and draft.comparing:
         return SpatialChoice
     if draft.construction_plan is not None:
@@ -1801,8 +1841,46 @@ def context(repo, draft):
             "difficulty": contract["difficulty"]["definition"],
             "placement_context": contract["placement_context"]["definition"],
         }
+    if draft.stage in BRIEFING:
+        # Establish the style before introducing a premise. Only the chosen idea reaches the brief.
+        function = data["contract"]["function"]
+        context_data = {
+            "construction_workflow": True, "references": [], "brief": draft.brief, "revision": draft.revision,
+            "site_constraints": draft.site_constraints.model_dump(exclude_none=True) if draft.site_constraints else None,
+            "use": {k: function[k] for k in ("id", "purpose", "required_activities") if k in function},
+        }
+        if draft.stage != GRAMMAR and draft.grammar:
+            context_data["architectural_grammar"] = draft.grammar.model_dump()
+        if draft.stage == BRIEF:
+            context_data.update(design_premise=draft.premises.chosen.model_dump(), world=siting.knowledge(repo),
+                                issue=issue, rejected_proposal=data.get("rejected_proposal"))
+        return Sketch(repo), context_data
+    brief = draft.direction if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief) else None
+    if draft.grammar and not site:
+        data["architectural_grammar"] = draft.grammar.model_dump()
+    if brief and not site:
+        data["architectural_brief"] = {**brief.model_dump(exclude_none=True),
+                                       "premise": draft.premises.chosen.model_dump()}
+    elif draft.stage in {DIRECTION, DRESS, "conversation"} and draft.premises and not site:
+        if grammar := draft.premises.grammar:
+            data["architectural_grammar"] = grammar.model_dump()
+        data["design_premise"] = draft.premises.chosen.model_dump()
+    if draft.stage in {DIRECTION, DRESS} and draft.workspace:
+        workspace = draft.workspace
+        feedback, floors, bounds = drawing_workspace.inspect(repo, workspace)
+        data.update(architecture=workspace.plan.model_dump(exclude_defaults=True),
+                    revision_number=workspace.revision, drawing_feedback=feedback,
+                    _drawing_render=(floors, bounds))
+        if workspace.character:
+            data["architectural_character"] = workspace.character.model_dump()
+        if workspace.influence:
+            data["premise_effect"] = workspace.influence.model_dump()
     if draft.stage == ARCHITECTURE and submission_model(draft) == direct_drawing.Registration:
         data["drawing"] = draft.drawing.model_dump(exclude_defaults=True)
+        if draft.workspace:
+            if draft.workspace.plan.principles:
+                data["architectural_intent"] = draft.workspace.plan.principles
+            data["drawn_stairs"] = [s.model_dump(exclude_none=True) for s in draft.workspace.stairs]
         data["surroundings"] = siting.surroundings(draft.direction.siting)
         return Sketch(repo), {k: v.model_dump(mode="json") if isinstance(v, Model) and not k.startswith("_")
                               else v for k, v in data.items()}
@@ -1824,7 +1902,7 @@ def context(repo, draft):
                     current_plan=site.plan.model_dump(mode="json", by_alias=True, exclude_defaults=True),
                     floor_bounds=floor_extents(site))
         return site.sketch, data
-    if draft.stage == DIRECTION:
+    if draft.stage in {DIRECTION, DRESS}:
         if submission_model(draft) in {Composition, SketchChoice}:
             # No first-author rationale, drawing or discovery history in the independent study.
             intent = draft.direction.siting
@@ -1837,21 +1915,28 @@ def context(repo, draft):
                 data["rejected_proposal"] = decision.rejected
             return Sketch(repo), {k: v.model_dump(mode="json") if isinstance(v, Model) and not k.startswith("_")
                                   else v for k, v in data.items()}
-        data["world"] = siting.knowledge(repo)
-        if submission_model(draft) == DrawSite:
-            data["palette"] = list(design_evidence.building_materials(repo))
+        data["palette"] = list(design_evidence.building_materials(repo))
+        if submission_model(draft) in {DrawSite, FurnishSite, FurnishDrawing}:
+            if not brief:
+                data["world"] = siting.knowledge(repo)
             choices = design_evidence.Choices(repo, data["contract"])
             required = choices.function["required_activities"]
-            data["physical_assets"] = choices.physical_assets(required, optional=False)
+            data["physical_assets"] = choices.physical_assets(choices.activities, optional=True)
             data["growing_assets"] = choices.growing_assets(required)
-    intent = site.plan.siting if site else draft.direction.siting if draft.direction else None
+        else:
+            data["architectural_drawing"] = True
+    intent = site.plan.siting if site else draft.direction.siting if draft.direction and not brief else None
     if intent:
         data["site_intent"] = intent.model_dump(exclude_none=True, exclude={"neighbors"})
         data["surroundings"] = siting.surroundings(intent)
         if site and draft.stage in {ARCHITECTURE, SCENE, REVIEW, REVISE}:
             data["frontage_observed"] = design_evidence.frontage(site)
-    if draft.direction and draft.stage != DIRECTION:
+    if draft.direction and draft.stage != DIRECTION and "architectural_brief" not in data:
         data["direction"] = draft.direction.intent()
+        if brief:
+            if draft.grammar:
+                data["direction"]["grammar"] = draft.grammar.model_dump()
+            data["direction"]["premise"] = draft.premises.chosen.model_dump()
     if draft.functional_program:
         data["program"] = draft.functional_program.model_dump(exclude={"intentions"})
     if site:
@@ -2185,16 +2270,10 @@ def apply_verdict(draft, site, verdict):
     draft.stage = stage
 
 
-def apply(repo, draft, proposal):
+def _apply_legacy_design(repo, draft, proposal):
+    """Finish an already started sketch, program or pair of studies on its original terms."""
     stage = draft.stage
-    if stage == INFER:
-        if not proposal.location_function:
-            raise SpatialError("brief", proposal.explanation)
-        repo.design.resolve(proposal.location_function, draft.difficulty)
-        draft.location_function = proposal.location_function
-        draft.stage = DIRECTION
-        return
-    if stage == DIRECTION:
+    if stage in {DIRECTION, DRESS}:
         if isinstance(proposal, Composition):
             proposal.drawing(draft.direction.siting)
             draft.alternate_sketch = proposal
@@ -2214,7 +2293,7 @@ def apply(repo, draft, proposal):
         if isinstance(proposal, DrawSite):
             direct_drawing.validate(repo, proposal.drawing, proposal.siting)
             draft.drawing = proposal.drawing
-            draft.direction = SiteBrief.model_validate(proposal.model_dump(exclude={"drawing"}))
+            draft.direction = SiteBrief.model_validate(proposal.model_dump(include=set(SiteBrief.model_fields)))
             draft.stage = ARCHITECTURE
             return
         if isinstance(proposal, SiteBrief) and proposal.composition:
@@ -2229,8 +2308,8 @@ def apply(repo, draft, proposal):
         if not isinstance(proposal, ComposedBrief):
             draft.stage = PROGRAM
         return
-    contract = repo.design.resolve(draft.location_function, draft.difficulty)
     if stage == PROGRAM:
+        contract = repo.design.resolve(draft.location_function, draft.difficulty)
         if len({space.name for space in proposal.spaces}) != len(proposal.spaces):
             raise SpatialError("design", "Give each proposed space a distinct name.")
         check_activities(contract, {act for space in proposal.spaces for act in space.activities},
@@ -2252,11 +2331,6 @@ def apply(repo, draft, proposal):
             draft.studio = Studio()
         draft.stage = ARCHITECTURE
         return
-    if stage == REVISE:
-        draft.stage = proposal.stage
-        draft.revision_route = proposal.reason
-        return
-
     if isinstance(proposal, Replan):
         if stage != ARCHITECTURE or draft.construction_plan or draft.backtracks >= MAX_BACKTRACKS:
             raise SpatialError("construction_review", "Cannot restart the initial study. " + proposal.reason)
@@ -2266,31 +2340,6 @@ def apply(repo, draft, proposal):
         draft.stage = PROGRAM
         return
 
-    if isinstance(proposal, RevisionRoute):
-        if draft.baseline:
-            finish_trial(draft, False, "Would reopen another stage: " + proposal.reason)
-            return
-        if STAGES.index(proposal.stage) >= STAGES.index(stage):
-            raise SpatialError("design", "Revisit is for earlier stages. Submit the current stage to continue forward.")
-        if draft.backtracks >= MAX_BACKTRACKS:
-            raise SpatialError("construction_review", "Development repeatedly revisited earlier stages. " + proposal.reason)
-        objective, evidence = proposal.reason, f"Requested from {stage}"
-        if isinstance(proposal, RequiredRevisit):
-            objective = proposal.requirement
-            evidence = f"{proposal.source}: {proposal.blocked_because}"
-            if any(record.stage == proposal.stage and record.objective == objective
-                   and record.evidence == evidence for record in draft.revision_log):
-                raise SpatialError("design", "That intervention was already attempted. Supply new evidence "
-                                   "of an unmet requirement or address the issue locally.")
-        draft.backtracks += 1
-        draft.revision_log.append(RevisionRecord(stage=proposal.stage, objective=objective,
-                                                 outcome="attempted", evidence=evidence))
-        draft.comparing = False
-        draft.revision_route = objective + " — " + evidence if isinstance(proposal, RequiredRevisit) else objective
-        draft.stage = proposal.stage
-        return
-
-    current = draft.construction_plan
     if stage == CRITIQUE:
         studio = draft.studio
         order = studio.order(draft.id)
@@ -2323,6 +2372,129 @@ def apply(repo, draft, proposal):
             draft.stage = ARCHITECTURE
             return
         return adopt_study(repo, draft)
+
+
+def apply(repo, draft, proposal):
+    stage = draft.stage
+    if stage == INFER:
+        if not proposal.location_function:
+            raise SpatialError("brief", proposal.explanation)
+        repo.design.resolve(proposal.location_function, draft.difficulty)
+        draft.location_function = proposal.location_function
+        draft.stage = GRAMMAR
+        return
+    if stage == GRAMMAR:
+        draft.grammar = proposal
+        draft.timeline.append(entry(
+            "activity", proposal.principles, context="Architectural grammar",
+            details_label="What the style leaves open", details=[proposal.freedoms],
+        ))
+        draft.stage = PREMISE
+        return
+    if stage == PREMISE:
+        # Persist this draw independently of retries of the subsequent site and form decisions.
+        draft.premises = choice = proposal.select()
+        draft.timeline.append(entry(
+            "activity", f"{choice.chosen.premise} {choice.chosen.design_question}",
+            context=f"Selected premise · {choice.chosen.title}",
+            details_label="All five premises",
+            details=[f"{idea.title}{' (selected)' if i == choice.index else ''} — {idea.premise} {idea.design_question}"
+                     for i, idea in enumerate(choice.ideas)],
+        ))
+        draft.stage = BRIEF
+        return
+    if stage == BRIEF:
+        siting.orient(proposal.siting, draft.site_constraints)
+        siting.validate(repo, proposal.siting, draft.site_constraints)
+        draft.direction = proposal
+        design = proposal.design
+        draft.timeline.append(entry(
+            "activity", design.identity, context="Architectural brief",
+            details_label="History, site and form",
+            details=[proposal.history_and_identity, proposal.siting.setting, proposal.siting.setback_and_orientation,
+                     design.form, design.organization],
+        ))
+        draft.stage = DIRECTION
+        return
+    if stage == DIRECTION and isinstance(proposal, (drawing_workspace.Plan, drawing_workspace.Review)):
+        previous = draft.workspace
+        if isinstance(proposal, drawing_workspace.Review):
+            if previous is None:
+                raise SpatialError("geometry", "Draw the architecture before reviewing it.")
+            if proposal.decision == "accept":
+                previous.accept(repo, proposal, require_influence=bool(draft.premises),
+                                require_character=bool(draft.grammar or draft.premises and draft.premises.grammar)
+                                or isinstance(draft.direction, drawing_workspace.ArchitecturalBrief))
+                if exceptions := previous.plan.wall_exceptions:
+                    draft.timeline.append(entry(
+                        "activity", "The drawing retains walls thicker than one tile.",
+                        details_label="Wall locations and reasons",
+                        details=[f"Level {wall.z} · {list(wall.rect)} — {wall.reason}" for wall in exceptions],
+                    ))
+                if character := proposal.character:
+                    draft.timeline.append(entry(
+                        "activity", character.observed, context="Architectural style in the drawing",
+                        details_label="What if the style changed but the premise stayed the same?",
+                        details=[character.different_style, f"Level {character.z} · {', '.join(character.elements)}"],
+                    ))
+                if effect := proposal.influence:
+                    draft.timeline.append(entry(
+                        "activity", effect.observed, context="Influence of the premise",
+                        details_label="What if the premise changed but the style stayed the same?",
+                        details=[effect.different_premise, f"Level {effect.z} · {', '.join(effect.elements)}"],
+                    ))
+                draft.stage = DRESS
+                return
+            proposal = proposal.revised(previous.plan)
+        workspace = drawing_workspace.draw(repo, proposal, draft.site_constraints,
+                                           previous.revision + 1 if previous else 1)
+        if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
+            direct_drawing.validate(repo, workspace.drawing, draft.direction.siting)
+        draft.workspace = workspace
+        return
+    if stage == DRESS:
+        if not draft.workspace or not draft.workspace.assessment:
+            raise SpatialError("geometry", "Review the drawing before adding furnishings.")
+        drawing = draft.workspace.furnish(repo, proposal.floors)
+        if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
+            direct_drawing.validate(repo, drawing, draft.direction.siting)
+            draft.drawing = drawing
+            draft.stage = ARCHITECTURE
+            return
+        proposal = DrawSite(drawing=drawing, **proposal.model_dump(exclude={"floors"}))
+    if stage in {DIRECTION, DRESS, PROGRAM, CRITIQUE} or isinstance(proposal, Replan):
+        return _apply_legacy_design(repo, draft, proposal)
+    if stage == REVISE:
+        draft.stage = proposal.stage
+        draft.revision_route = proposal.reason
+        return
+
+    if isinstance(proposal, RevisionRoute):
+        if draft.baseline:
+            finish_trial(draft, False, "Would reopen another stage: " + proposal.reason)
+            return
+        if STAGES.index(proposal.stage) >= STAGES.index(stage):
+            raise SpatialError("design", "Revisit is for earlier stages. Submit the current stage to continue forward.")
+        if draft.backtracks >= MAX_BACKTRACKS:
+            raise SpatialError("construction_review", "Development repeatedly revisited earlier stages. " + proposal.reason)
+        objective, evidence = proposal.reason, f"Requested from {stage}"
+        if isinstance(proposal, RequiredRevisit):
+            objective = proposal.requirement
+            evidence = f"{proposal.source}: {proposal.blocked_because}"
+            if any(record.stage == proposal.stage and record.objective == objective
+                   and record.evidence == evidence for record in draft.revision_log):
+                raise SpatialError("design", "That intervention was already attempted. Supply new evidence "
+                                   "of an unmet requirement or address the issue locally.")
+        draft.backtracks += 1
+        draft.revision_log.append(RevisionRecord(stage=proposal.stage, objective=objective,
+                                                 outcome="attempted", evidence=evidence))
+        draft.comparing = False
+        draft.revision_route = objective + " — " + evidence if isinstance(proposal, RequiredRevisit) else objective
+        draft.stage = proposal.stage
+        return
+
+    contract = repo.design.resolve(draft.location_function, draft.difficulty)
+    current = draft.construction_plan
     if stage == REVIEW:
         site = construct(repo, draft)
         if site.design_summary["missing"]:
@@ -2333,6 +2505,8 @@ def apply(repo, draft, proposal):
     program = draft.functional_program
     if stage == ARCHITECTURE:
         if isinstance(proposal, direct_drawing.Registration):
+            if draft.workspace and draft.workspace.stairs and not proposal.stairs:
+                proposal = proposal.model_copy(update={"stairs": draft.workspace.stairs})
             proposal = direct_drawing.plan(repo, draft.drawing, proposal)
         original_layout = proposal
         if ((proposal.location_function is not None and proposal.location_function != draft.location_function)

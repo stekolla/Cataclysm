@@ -1,7 +1,7 @@
 # Autonomous location design history and experiment results
 
 This is the decision record for the Cataclysm: Fault Lines location designer through
-`994e066f` and the subsequent spatial editing and blind judgment experiments. Start here
+`994e066f` and the subsequent spatial editing, blind judgment and architectural drawing experiments. Start here
 before proposing another experiment. For current behavior and commands, see the
 [map editor guide](../../utilities/map-editor/README.md#generate-or-redevelop-a-location).
 
@@ -437,6 +437,134 @@ Other gaps remain. The isolated direct probes do not give a full fresh-run compa
 for the integrated path. Placement concerns require evidence about actual approaches,
 rotations and neighbors. The extent to which intent is lost during drawing, conversion,
 repair or selection varies by example. A final screenshot alone cannot locate that loss.
+
+## Drawing the architecture before furnishing
+
+The early house examples used hand-authored layouts. The first integrated
+house tool exposed only style, reflection and setback. Its repeated ranch
+plan was a consequence of the tool design. Those examples provide no
+evidence of autonomous floor planning.
+
+The [drawing workspace](../../utilities/map-editor/README.md#generate-or-redevelop-a-location)
+lets the designer specify the actual geometry, inspect rendered floors and
+revise individual elements. Three independent jobs used the same brief for
+a two-bedroom 1970s suburban ranch on one north-facing lot. All three
+stopped intentionally after architectural approval, before furnishing. There
+were no resumes or discarded runs. The designer revised one plan once and
+accepted the other two on first inspection.
+
+Visual comparison found different circulation and bathroom locations but
+little variation in the overall plan. Each house occupied a rectangle 20
+cells wide with a red-carpeted living room at front left and both bedrooms
+on the right. All 2,304 terrain cells across three ground floors and one
+roof matched local scratch generation at seed 11. That check establishes
+faithful execution. The runs leave architectural variety unresolved. Local
+drawings and captures are under `out/location-agent-evaluation/architect-drawing/`.
+
+## Choosing an architectural premise before drawing
+
+Would an architect's motivation change the plan, or just its description?
+Three independent jobs repeated the same ranch brief and site constraints.
+Before seeing reference maps, each designer proposed five motivations and
+the spatial problems they posed. The editor selected one uniformly at random
+per job. The designer saw only that choice when drawing and reviewing.
+All three jobs resumed after a local recording error before the first model
+call. No proposals or plans were discarded. Each stopped before furnishing.
+
+Visual review found three different ways to enter and move through the house.
+
+- **Winter sunlight.** The entry hall leads straight to the south windows.
+  Living and dining share the rear wall. The first drawing was accepted.
+- **Hosting potlucks.** The designer revised the plan twice. It widened
+  the dining area from four to six cells, moved the patio door to its edge
+  and widened the turn from the lounge. Guests can bypass the kitchen.
+- **Limited mobility.** Both bedrooms and the bathroom open directly onto
+  the shared space through double doors. The first drawing was accepted.
+
+The interior differences went beyond finishes. All three footprints were
+still similar rectangles, and all three sets of proposals included daylight,
+quiet sleeping space, entertaining and construction cost. The second house
+alone included a roof drawing. All 2,304 terrain cells matched local scratch
+generation at seed 11. This comparison does not establish how often the
+choices will diverge or how the routes will work after furnishing. The
+proposals, revisions and captures are under
+`out/location-agent-evaluation/ranch-premises/`.
+
+## Letting the architect choose the building form
+
+The earlier ranch comparison improved interior circulation but left the
+exterior question open. Three independent jobs revisited the original house
+requests without the former house tools. Each had one north-facing 24×24
+lot and two bedrooms per household. The row house request explicitly included
+both attached neighbors. The designer wrote the history, siting and grammar
+together before drawing. Each job kept its random premise. Automatic reference
+maps were removed. All three stopped before furnishing, with no resumes or
+discarded jobs.
+
+Visual review found a strong distinction between attached and detached
+housing. The brick row has three private stairs, front parlors and upper
+bedrooms. The ranch separates piano pupils from the family hall at a recessed
+entrance. The farmhouse puts the kitchen and living room on the same yard and
+adds a side work entrance. The two detached houses still occupy very similar
+18×13 and 17×13 main rectangles. Both briefs explicitly chose compact
+rectangles. This comparison does not isolate the effect of the grammar or
+establish that either era is recognizable from the plan alone.
+
+The agent corrected a ranch opening and a farmhouse parcel reference before
+rendering. It accepted the first rendered ranch and revised the other two
+once each. Across four occupied floors and two roofs, all 3,456 terrain
+cells matched local scratch generation at seed 11 after resolving 57 fence
+aliases. Briefs, revisions and captures are in
+`out/location-agent-evaluation/agent-briefs/`.
+
+## Choosing a premise before the footprint
+
+The same three requests and lots tested whether the two detached houses
+would still converge. The editor selected one of five premises at random
+before the agent wrote its architectural brief. The prompts discouraged
+inventing construction or cost limits. A single drawing operation could
+now enclose and fill an orthogonal polygon as easily as a rectangle.
+
+All three agents used polygons. Visual review found that the two detached
+houses had traded similar rectangles for similar Ls. Both independent
+draws picked a harvest premise. Both briefs put bedrooms in the east and
+a work wing in the southwest. The ranch extends four cells for canning
+and jar storage. The farmhouse extends seven for washing and drying seed.
+The row steps back two cells behind the middle home to shelter a night
+nurse’s garden. The similarity was already present in the briefs, before
+the drawing tool ran. The comparison cannot isolate the three changes.
+
+The agent accepted the first ranch drawing and revised the farmhouse and
+row once each after visual review. All three stopped before furnishing
+without resumes or discarded attempts. All 4,032 terrain cells across
+four occupied floors and three roofs matched scratch generation at seed 11.
+The briefs, revisions and comparison with the previous ground floors are in
+`out/location-agent-evaluation/premise-first-homes/`.
+
+## Defining the style before the premise
+
+The two harvest briefs raised a question about which decision comes first.
+Can a premise produce variation within a style while preserving the
+differences between styles? The designer now records the principles and
+open choices of the style before proposing premises. Review asks what
+would change if only the style changed, then if only the premise changed.
+
+This change awaits evaluation. A plan that transfers unchanged between
+styles would still suggest weak architectural identity. Premises that
+change only the story would leave the original variation problem unresolved.
+
+## Wall thickness at game scale
+
+The saved hospital row drawing and generated tiles showed three cells
+of depth at each party wall. The designer had added one full tile of
+lining to each side of the masonry, using 48 tiles per occupied floor
+for linings alone. Architectural review accepted them. The run stopped
+before furnishing, so the later review never assessed these walls.
+
+The drawing stage now treats material layers as implicit and checks
+continuous thick walls before acceptance. Whether the designer corrects
+such errors and reserves exceptions for structures that need the depth
+remains untested.
 
 ## Evidence trail and future updates
 

@@ -428,7 +428,7 @@ test("the location designer develops a catalog function without a brief", async 
                         content_id: null,
                         title: brief,
                         status: stopped ? "failed" : "running",
-                        stage: stopped ? "construct_furnishings" : "site_concept",
+                        stage: stopped ? "furnish_drawing" : "site_concept",
                         version: stopped ? 2 : 1,
                         floors: [],
                         completed: [],
@@ -437,7 +437,7 @@ test("the location designer develops a catalog function without a brief", async 
                                 code: "budget",
                                 message: "Token budget reached for this run.",
                                 limit: "tokens",
-                                stage: "construct_furnishings",
+                                stage: "furnish_drawing",
                                 calls: 24,
                                 call_limit: 36,
                                 input_tokens: 228_000,
@@ -456,7 +456,37 @@ test("the location designer develops a catalog function without a brief", async 
                         target: false,
                         has_layout: false,
                         protected_edits: 0,
-                        timeline: [{ id: "user", kind: "user", text: brief, view: null, details: [] }],
+                        timeline: [{ id: "user", kind: "user", text: brief, view: null, details: [] }, {
+                            id: "grammar",
+                            kind: "activity",
+                            context: "Architectural grammar",
+                            text: "Shared principles",
+                            details_label: "What the style leaves open",
+                            details: ["Open design choices"],
+                            view: null,
+                        }, {
+                            id: "premises",
+                            kind: "activity",
+                            context: "Selected premise · Test",
+                            text: "Chosen design idea",
+                            details_label: "All five premises",
+                            details: [
+                                "First option",
+                                "Second option",
+                                "Test (selected)",
+                                "Fourth option",
+                                "Fifth option",
+                            ],
+                            view: null,
+                        }, {
+                            id: "brief",
+                            kind: "activity",
+                            context: "Architectural brief",
+                            text: "Test identity",
+                            details_label: "History, site and form",
+                            details: ["History of the site", "Placement", "Form", "Organization"],
+                            view: null,
+                        }],
                     } satisfies LocationDraft,
                 });
             }
@@ -473,12 +503,23 @@ test("the location designer develops a catalog function without a brief", async 
     await page.screenshot({ path: info.outputPath("construction-request-narrow.png") });
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
-    await expect(page.getByRole("status").filter({ hasText: "Drawing the furnished site" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Drawing the architecture" })).toBeVisible();
+    await page.getByText("What the style leaves open").click();
+    await expect(page.getByText("Open design choices")).toBeVisible();
+    await page.getByText("History, site and form").click();
+    await expect(page.getByText("History of the site")).toBeVisible();
+    await page.getByText("All five premises").click();
+    await expect(page.getByText("Test (selected)")).toBeVisible();
+    await page.screenshot({ path: info.outputPath("premises-narrow.png") });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.screenshot({ path: info.outputPath("premises.png") });
     await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeEnabled();
     stopped = true;
     const activity = page.getByRole("region", { name: "Design activity" });
     await expect(activity).toContainText("Token budget reached");
-    await expect(activity).toContainText("Arranging the furnishings · 24/36 calls · 235,000/240,000 tokens · 103/600s");
+    await expect(activity).toContainText(
+        "Furnishing the accepted drawing · 24/36 calls · 235,000/240,000 tokens · 103/600s",
+    );
     await expect(page.getByRole("button", { name: "Resume", exact: true })).toBeEnabled();
     expect(errors).toEqual([]);
 });

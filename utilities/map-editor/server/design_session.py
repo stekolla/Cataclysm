@@ -54,11 +54,13 @@ class Entry(Model):
     text: str
     view: MapView | None = None
     details: list[str] = Field(default_factory=list)
+    details_label: str | None = None
     context: str | None = None
 
 
-def entry(kind, text, *, view=None, details=(), context=None):
-    return Entry(id=uuid4().hex, kind=kind, text=text, view=view, details=list(details), context=context)
+def entry(kind, text, *, view=None, details=(), details_label=None, context=None):
+    return Entry(id=uuid4().hex, kind=kind, text=text, view=view, details=list(details),
+                 details_label=details_label, context=context)
 
 
 def _cells(floor):

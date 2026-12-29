@@ -31,22 +31,21 @@ class Example:
                 "legend": {chr(65 + i): a for i, a in enumerate(sorted(self.assets))}}
 
 
-def candidates(repo, function, keywords=()):
+def candidates(repo, function):
     """Interleave related property types so prolific families cannot crowd out others."""
     families = [q.replace(" ", "_") for q in furniture_examples.room_queries(function)]
-    queries = [*keywords, *families]
     seen = set()
     with repo.lock:
-        for group in zip_longest(*(repo.maps(q, 100) for q in queries)):
+        for group in zip_longest(*(repo.maps(q, 100) for q in families)):
             for item in group:
                 if not item or item["kind"] != "overmap" or item["key"] in seen:
                     continue
                 seen.add(item["key"])
                 if "roof" in item["id"]:
                     continue
-                if item["id"] not in keywords and not any(q in item["id"] for q in families):
+                if not any(q in item["id"] for q in families):
                     continue
-                if "house" in families and item["id"] not in keywords and not item["id"].startswith(("house", "cabin")):
+                if "house" in families and not item["id"].startswith(("house", "cabin")):
                     continue
                 raw = repo.raw_map(item["key"])
                 try:
@@ -159,47 +158,6 @@ class Library:
                     self.cache.pop(next(iter(self.cache)))
                 self.cache[function] = examples
             return self.cache[function]
-
-    async def properties(self, draft, context, render):
-        """Give the first drawing whole, resolved examples before any room labels exist."""
-        def select():
-            terms = words(draft.brief or "")
-            families = furniture_examples.room_queries(draft.location_function)
-            # A brief may mention delivery, parking or a narrow street. Search for subtypes
-            # only where the catalog relates the term to this function's property family.
-            keys = [key for key in self.repo.maps_by_id if any(q in key for q in families)]
-            keywords = sorted(word for word in terms if len(word) >= 4 and any(
-                word in key for key in keys
-            ))
-            pool = {}
-            for request in islice(candidates(self.repo, draft.location_function, keywords[:4]), 80):
-                pool.setdefault(request["id"], request)
-
-            def score(key):
-                return sum(word in key for word in keywords), -len(key)
-
-            return [pool[key] for key in sorted(pool, key=score, reverse=True)[:3]]
-
-        requests = await asyncio.to_thread(select)
-        if not requests:
-            return
-        samples = await self.engine.run(requests, allow_errors=True)
-        for request, sample in zip(requests, samples, strict=True):
-            if "error" in sample:
-                continue
-            key = request["id"]
-            cells = sample["cells"]
-            for row in cells:
-                for cell in row:
-                    cell.pop("items", None)
-                    cell.pop("charges", None)
-                    for asset in (cell["terrain"], cell.get("furniture")):
-                        if asset and asset in self.repo.tile_catalog and asset not in context["palette"]:
-                            context["palette"].append(asset)
-            preview = {"segments": [{"key": key, "x": 0, "y": 0}], "docs": [{"key": key, "cells": cells}]}
-            image = await asyncio.to_thread(render, 0, preview, (0, 0, OMT_SIZE - 1, OMT_SIZE - 1))
-            image.source = f"Authored reference {key}"
-            context.setdefault("_floor_images", []).append(image)
 
     async def prepare(self, draft, context, render):
         """Freeze the selected source and editable geometry for corrections and resumption."""

@@ -2570,6 +2570,7 @@ def test_construction_revisions_coordinate_furnishings_population_and_intent(des
 
 def test_construction_development_resumes_and_validates_scoped_revisions(designed_site, monkeypatch):
     repo, geometry = designed_site
+    repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
     geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
     geometry["spaces"][0]["supports"] = ["test_service"]
     geometry["floors"] = [
@@ -2667,6 +2668,12 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
                 return await check_review(_repo, model, context, sketch, budget, calls.count(stage) == 1)
             budget.request(100)
             budget.record(100, 20)
+            if stage == development.GRAMMAR:
+                return model(**architectural_proposal()["grammar"])
+            if stage == development.PREMISE:
+                return model(ideas=architectural_proposal()["ideas"])
+            if stage == development.BRIEF:
+                return model(**architectural_proposal()["brief"])
             if stage == development.DIRECTION:
                 return site_direction()
             if stage == development.PROGRAM and calls.count(stage) == 1:
@@ -2737,6 +2744,7 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
         ))
         ident = started["id"]
         await asyncio.wait_for(reached_furnishing.wait(), 5)
+        assert calls[:3] == [development.GRAMMAR, development.PREMISE, development.BRIEF]
         task = engine.runs[ident].task
         engine.stop(ident)
         await task
@@ -3168,6 +3176,354 @@ def study_inputs(designed_site):
     return repo, geometry, draft, program
 
 
+def test_drawing_groups_use_local_offsets_and_replay_after_moving_the_anchor(construction):
+    from server import direct_drawing, drawing_workspace as workspace
+
+    repo, _ = construction
+    source = workspace.Plan(
+        title="Test", principles="Test relative geometry.",
+        groups=[{"id": "pair", "elements": [
+            {"op": "paint", "id": "a", "asset": "t_wall", "cells": [[0, 0, 2, 0]]},
+            {"op": "opening", "id": "b", "relative_to": "a", "asset": "t_locked", "cells": [[0, 0]]},
+        ]}],
+        levels=[{"base": "t_floor", "elements": [
+            {"op": "block", "id": "outer", "wall": "t_wall", "floor": "t_floor", "rect": [1, 2, 5, 6]},
+            {"op": "transform", "id": "copies", "group": "pair", "relative_to": "outer", "corner": "se",
+             "mirror": "x", "at": [1, 0], "count": 2, "step": [4, 0]},
+        ]}],
+    )
+    review = workspace.Review(decision="revise", assessment="Move the anchor.", edits=[
+        {"id": "outer", "value": {"op": "block", "id": "outer", "wall": "t_wall", "floor": "t_floor",
+                                   "rect": [1, 4, 5, 8]}},
+    ])
+    for plan, y in ((review.revised(source), 8), (source, 6)):
+        cells, _ = direct_drawing.layers(repo, workspace.draw(repo, plan).drawing.floors[0])
+        assert cells[6, y] == "t_wall"
+        assert {p for p, asset in cells.items() if asset == "t_locked"} == {(8, y), (12, y)}
+    with pytest.raises(SpatialError, match="Define outer"):
+        workspace.draw(repo, workspace.Review(decision="revise", assessment="Delete.", edits=[
+            {"id": "outer"},
+        ]).revised(source))
+
+
+def test_polygon_shell_preserves_concavities_openings_and_group_transforms(construction):
+    from server import direct_drawing, drawing_workspace as workspace
+
+    repo, _ = construction
+    vertices = [(0, 0), (7, 0), (7, 3), (4, 3), (4, 6), (0, 6)]
+    plan = workspace.Plan(title="Test", groups=[{"id": "unit", "elements": [
+        {"op": "polygon", "id": "shell", "vertices": vertices, "wall": "t_wall", "floor": "t_floor"},
+        {"op": "opening", "id": "door", "relative_to": "shell", "asset": "t_locked", "cells": [[4, 4]]},
+    ]}], levels=[{"base": "t_paving", "elements": [
+        {"op": "transform", "id": "first", "group": "unit", "at": [1, 1]},
+        {"op": "transform", "id": "second", "group": "unit", "relative_to": "first",
+         "corner": "ne", "at": [2, 0], "mirror": "x"},
+    ]}])
+    rendered = workspace.draw(repo, plan)
+    cells, _ = direct_drawing.layers(repo, rendered.drawing.floors[0])
+    expected = [
+        "########",
+        "#......#",
+        "#......#",
+        "#...####",
+        "#...+   ",
+        "#...#   ",
+        "#####   ",
+    ]
+    key = {"#": "t_wall", ".": "t_floor", "+": "t_locked", " ": None}
+    for y, row in enumerate(expected, 1):
+        for x, glyph in enumerate(row):
+            assert cells.get((1 + x, y)) == cells.get((17 - x, y)) == key[glyph]
+    shell = plan.groups[0].elements[0]
+    shell.vertices = [*reversed(vertices), vertices[-1]]
+    assert direct_drawing.layers(repo, workspace.draw(repo, plan).drawing.floors[0])[0] == cells
+    shell.vertices = [(0, 0), (4, 0), (5, 3), (0, 3)]
+    with pytest.raises(SpatialError, match="axis-aligned"):
+        workspace.draw(repo, plan)
+    shell.vertices = [(0, 0), (1, 0), (1, 4), (0, 4)]
+    with pytest.raises(SpatialError, match="interior"):
+        workspace.draw(repo, plan)
+
+
+def test_wall_depth_uses_the_finished_grid_across_tile_seams(tmp_path):
+    from server import drawing_workspace as workspace
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": ident, "move_cost": 0, "flags": ["WALL"]}
+        for ident in ("t_wall", "t_brick_wall", "t_rock", "t_fence")
+    ])
+    plan = workspace.Plan(title="Test", groups=[{"id": "layer", "elements": [
+        {"op": "paint", "id": "line", "asset": "t_wall", "cells": [[0, 0, 0, 6]]},
+    ]}], levels=[
+        {"z": -1, "base": "t_rock", "elements": []},
+        {"base": "t_floor", "tiles": [[0, 0], [1, 0]], "elements": [
+            {"op": "paint", "id": "shared", "asset": "t_brick_wall", "cells": [[23, 4, 23, 10]]},
+            {"op": "transform", "id": "layers", "group": "layer", "at": [22, 4], "count": 2, "step": [2, 0]},
+            {"op": "paint", "id": "junction", "asset": "t_wall", "cells": [[6, 5, 12, 5], [9, 3, 9, 7]]},
+            {"op": "paint", "id": "post", "asset": "t_wall", "cells": [[3, 3, 4, 4]]},
+            {"op": "paint", "id": "fence", "asset": "t_fence", "cells": [[6, 6, 12, 6]]},
+        ]},
+        {"z": 1, "base": "t_floor", "elements": [
+            {"op": "paint", "id": "band", "asset": "t_wall", "cells": [[3, 4, 7, 5]]},
+            {"op": "opening", "id": "passage", "asset": "t_floor", "cells": [[5, 4, 5, 5]]},
+        ]},
+    ])
+    drawing = workspace.draw(repo, plan)
+    issue, = workspace.inspect(repo, drawing)[0]["errors"]
+    assert "z=0" in issue and "[22, 4, 24, 10]" in issue
+    accept = workspace.Review(decision="accept", assessment="Ready.")
+    with pytest.raises(SpatialError, match="thick wall"):
+        drawing.accept(repo, accept, require_character=False, require_influence=False)
+    assert drawing.assessment is None
+    fix = workspace.Review(decision="revise", assessment="Share the central line.", edits=[{"id": "layers"}])
+    fixed = workspace.draw(repo, fix.revised(plan))
+    fixed.accept(repo, accept, require_character=False, require_influence=False)
+
+
+def test_wall_exception_requires_review_and_matches_only_one_current_span(construction):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    draft = Draft(id="test", provider_consent=True, construction_workflow=True, stage=development.DIRECTION)
+    plan = workspace.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
+        {"op": "paint", "id": "barrier", "asset": "t_wall", "cells": [[2, 4, 4, 5]]},
+    ]}])
+    development.apply(repo, draft, plan)
+    exception = {"z": 0, "rect": [2, 4, 4, 5], "reason": "A breach must penetrate two separate barriers."}
+    with pytest.raises(ValueError, match="exact drawing"):
+        workspace.Review(decision="accept", assessment="Ready.", wall_exceptions=[exception])
+    with pytest.raises(ValueError, match="reason"):
+        workspace.WallException(**{**exception, "reason": " "})
+    accept = workspace.Review(decision="accept", assessment="Ready.")
+    for wrong in ({"z": 1}, {"rect": [0, 0, 23, 23]}):
+        development.apply(repo, draft, workspace.Review(
+            decision="revise", assessment="Check.", wall_exceptions=[{**exception, **wrong}]))
+        with pytest.raises(SpatialError, match="thick wall"):
+            development.apply(repo, draft, accept)
+        assert draft.stage == development.DIRECTION
+    development.apply(repo, draft, workspace.Review(
+        decision="revise", assessment="Retain the barrier.", wall_exceptions=[exception]))
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    development.apply(repo, draft, accept)
+    assert draft.stage == development.DRESS
+    assert any(exception["reason"] in detail for item in draft.timeline for detail in item.details)
+
+
+def test_drawing_checks_vertical_access_and_opening_support(tmp_path):
+    from server import drawing_workspace as workspace
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_up", "move_cost": 2, "flags": ["GOES_UP"]},
+        {"type": "terrain", "id": "t_down", "move_cost": 2, "flags": ["GOES_DOWN"]},
+        {"type": "terrain", "id": "t_open_air", "move_cost": 0, "flags": ["NO_FLOOR"]},
+    ])
+    plan = workspace.Plan(title="Test", principles="Check stairs.", levels=[
+        {"base": "t_floor", "elements": [{"op": "stairs", "id": "steps", "at": [4, 4],
+                                         "up": "t_up", "down": "t_down"}]},
+        {"z": 1, "base": "t_open_air", "elements": [
+            {"op": "paint", "id": "landing", "asset": "t_floor", "cells": [[4, 4, 5, 4]]},
+        ]},
+    ])
+    drawing = workspace.draw(repo, plan)
+    feedback, _, bounds = workspace.inspect(repo, drawing)
+    assert set(bounds) == {0, 1} and not feedback["errors"] and not feedback["isolated_from_site_edge"]
+    assert drawing.stairs[0].upper == (4, 4, 1)
+    plan.levels[1].elements[0].cells = [(4, 4)]
+    assert "landing" in workspace.inspect(repo, workspace.draw(repo, plan))[0]["errors"][0]
+    plan.levels[1].elements[0].cells = [(5, 4)]
+    with pytest.raises(SpatialError, match="clear floor"):
+        workspace.draw(repo, plan)
+    plan.levels[1].elements[0].op = "opening"
+    with pytest.raises(SpatialError, match="on a wall"):
+        workspace.draw(repo, plan)
+
+
+def architectural_proposal():
+    return {
+        "grammar": {"principles": "Enclosed work spaces.", "freedoms": "How visitors reach the team."},
+        "brief": {
+            "siting": {"setting": "Edge", "placement": "independent", "neighbors": [],
+                       "parcels": [{"omt": [0, 0], "location": "lot"}], "setback_and_orientation": "Face trail"},
+            "history_and_identity": "Occupied by a small team.",
+            "design": {"identity": "Test identity", "form": "Compact enclosure", "organization": "Direct access"},
+        },
+        "ideas": [{"title": f"Title {i}", "premise": f"Motivation {i}", "design_question": f"Question {i}?"}
+                  for i in range(5)],
+    }
+
+
+def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed_site, monkeypatch):
+    from server import direct_drawing, drawing_workspace as workspace, generation
+
+    repo, _, draft, _ = study_inputs(designed_site)
+    draft.direction = None
+    draft.location_function = None
+    draft.stage = development.INFER
+    development.apply(repo, draft, development.FunctionChoice(location_function="test_site", explanation="Matches."))
+    draft.references = ["withhold_until_drawing"]
+    picks = []
+
+    def choose(count):
+        picks.append(count)
+        return 3
+
+    monkeypatch.setattr(workspace.secrets, "randbelow", choose)
+    intent = architectural_proposal()
+    with pytest.raises(ValueError, match="distinct"):
+        workspace.Premises(ideas=[intent["ideas"][0]] * 5)
+    png = PNG_HEADER + b"\x00\x00\x00\x0dIHDR" + pack(">II", 480, 480)
+
+    def render(root, floors, bounds, **options):
+        assert floors[0]["docs"][0]["cells"][3][3]["terrain"] == "t_floor"
+        return [FloorImage(0, bounds[0], "", png)]
+
+    monkeypatch.setattr(generation, "render_floor_images", render)
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    responses = [
+        intent["grammar"],
+        {"ideas": intent["ideas"]},
+        intent["brief"],
+        {"title": "Test", "levels": [
+            {"base": "t_paving", "elements": [
+                {"op": "polygon", "id": "box", "wall": "t_wall", "floor": "t_floor",
+                 "vertices": [[2, 2], [6, 2], [6, 6], [2, 6]]},
+            ]},
+        ]},
+        {"decision": "revise", "assessment": "Connect it.", "edits": [
+            {"id": "gap", "value": {"op": "opening", "id": "gap", "asset": "t_locked", "cells": [[4, 2]]}},
+        ]},
+        {"decision": "accept", "assessment": "Now accessible.",
+         "character": {"elements": ["box"], "observed": "Compact walls set back from the edge.",
+                       "different_style": "Open the work space to the street."},
+         "influence": {"elements": ["gap"], "observed": "Direct route.", "different_premise": "Move the entry."}},
+        {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[3, 4]]}]}]},
+    ]
+
+    @asynccontextmanager
+    async def stream(payload):
+        async def events():
+            call = SimpleNamespace(type="function_call", name="submit_design", arguments=json.dumps(payload))
+            response = SimpleNamespace(status="completed", output=[call],
+                                       usage=SimpleNamespace(input_tokens=500, output_tokens=20))
+            yield SimpleNamespace(type="response.completed", response=response)
+        yield events()
+
+    async def create(**request):
+        content = request["input"][0]["content"]
+        if draft.workspace:
+            assert content[-1]["type"] == "input_image"
+            prompt = json.loads(content[0]["text"])
+            assert bool(prompt["drawing_feedback"]["isolated_from_site_edge"]) == (draft.workspace.revision == 1)
+        else:
+            prompt = json.loads(content)
+        if draft.stage == development.GRAMMAR:
+            assert not {"architectural_grammar", "design_premise", "world"} & prompt.keys()
+            assert prompt["use"]["id"] == "test_site" and not picks
+        else:
+            assert prompt["architectural_grammar"] == intent["grammar"]
+        if draft.stage in development.BRIEFING:
+            assert [tool["name"] for tool in request["tools"]] == ["submit_design"]
+            assert "palette" not in prompt and "withhold_until_drawing" not in str(prompt)
+            fields = set(request["tools"][0]["parameters"]["properties"])
+            if draft.stage == development.GRAMMAR:
+                assert fields == {"principles", "freedoms"}
+            elif draft.stage == development.PREMISE:
+                assert fields == {"ideas"} and not picks
+                assert "world" not in prompt and "design_premise" not in prompt
+            else:
+                assert fields == {"history_and_identity", "siting", "design"}
+                assert "lot" in prompt["world"]["locations"]
+                assert prompt["design_premise"] == intent["ideas"][3]
+        else:
+            assert prompt["architectural_brief"] == {**intent["brief"], "premise": intent["ideas"][3]}
+            assert not {"direction", "world", "site_intent"} & prompt.keys()
+        assert "Motivation 0" not in str(prompt) and "Question 0?" not in str(prompt)
+        if draft.stage in {*development.BRIEFING, development.DIRECTION}:
+            assert "physical_assets" not in prompt and "difficulty" not in prompt
+        else:
+            assert "physical_assets" in prompt
+            submit = next(t for t in request["tools"] if t["name"] == "submit_design")
+            assert set(submit["parameters"]["properties"]) == {"floors"}
+            assert prompt["architectural_character"]["elements"] == ["box"]
+            assert prompt["architectural_character"]["different_style"] == "Open the work space to the street."
+            assert prompt["premise_effect"]["elements"] == ["gap"]
+            assert prompt["premise_effect"]["different_premise"] == "Move the entry."
+        return stream(responses.pop(0))
+
+    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    for expected in (workspace.ArchitecturalGrammar, workspace.Premises, workspace.ArchitecturalBrief, workspace.Plan,
+                     workspace.Review, workspace.Review, development.FurnishDrawing):
+        assert development.submission_model(draft) is expected
+        sketch, context = development.context(repo, draft)
+        if draft.workspace:
+            asyncio.run(generation.render_drawing(repo, context, budget))
+        proposal = asyncio.run(designer.decide(client, repo, draft.stage, expected, context, sketch, budget))
+        if expected is workspace.ArchitecturalBrief:
+            assert picks == [5] and draft.direction is None
+            invalid = proposal.model_copy(deep=True)
+            invalid.siting.parcels[0].location = "invalid"
+            with pytest.raises(SpatialError, match="invalid"):
+                development.apply(repo, draft, invalid)
+            assert draft.stage == development.BRIEF and draft.direction is None and draft.premises.index == 3
+            assert draft.grammar.model_dump() == intent["grammar"]
+        if expected is workspace.Review and proposal.decision == "accept":
+            missing_character = proposal.model_copy(update={"character": None})
+            with pytest.raises(SpatialError, match="grammar"):
+                development.apply(repo, draft, missing_character)
+            legacy = draft.model_copy(deep=True)
+            legacy.direction = legacy.grammar = None
+            legacy.premises = workspace.Selection(ideas=[{"title": x["title"], "premise": x["premise"]}
+                                                         for x in intent["ideas"]], index=3)
+            development.apply(repo, legacy, missing_character)
+            assert development.submission_model(legacy) is development.FurnishSite
+            with pytest.raises(SpatialError, match="premise"):
+                development.apply(repo, draft, proposal.model_copy(update={"influence": None}))
+            for field in ("character", "influence"):
+                invalid = proposal.model_copy(deep=True)
+                getattr(invalid, field).elements = ["invented"]
+                with pytest.raises(SpatialError, match="invented"):
+                    development.apply(repo, draft, invalid)
+            assert draft.workspace.character is None and draft.workspace.assessment is None
+        if expected is development.FurnishDrawing:
+            invalid = proposal.model_copy(deep=True)
+            invalid.floors[0].paint[0].cells = [(4, 2)]
+            with pytest.raises(SpatialError, match="t_locked"):
+                development.apply(repo, draft, invalid)
+        development.apply(repo, draft, proposal)
+        draft = Draft.model_validate_json(draft.model_dump_json())
+    assert picks == [5] and draft.premises.index == 3
+    assert draft.workspace.assessment == "Now accessible."
+    assert draft.workspace.character.elements == ["box"]
+    assert any(event.text == intent["grammar"]["principles"] for event in draft.timeline)
+    assert any(event.text == intent["brief"]["design"]["identity"] for event in draft.timeline)
+    assert any(event.text == draft.workspace.character.observed for event in draft.timeline)
+    assert any(draft.workspace.character.different_style in event.details for event in draft.timeline)
+    assert any(draft.workspace.influence.different_premise in event.details for event in draft.timeline)
+    changed = draft.model_copy(deep=True)
+    Generation(repo).prepare_revision(changed, "Use a different period.")
+    assert changed.stage == development.RESOLVE and changed.grammar is changed.premises is changed.direction is None
+    assert development.submission_model(draft) is direct_drawing.Registration
+    assert not direct_drawing.layers(repo, draft.workspace.drawing.floors[0])[1]
+    assert (3, 4) in direct_drawing.layers(repo, draft.drawing.floors[0])[1]
+    labels = direct_drawing.Registration(
+        access=[{"id": "path", "mode": "pedestrian", "span": [3, 5], "space": "front"}],
+        floors=[{"spaces": [
+            {"name": "front", "rect": [3, 0, 6, 2], "approach": [4, 1], "activities": ["test_support"]},
+            {"name": "inside", "approach": [4, 3], "activities": ["test_service"]},
+        ]}],
+    )
+    unbounded = labels.model_copy(deep=True)
+    unbounded.floors[0].spaces.pop(0)
+    unbounded.floors[0].spaces[0].approach = (4, 1)
+    with pytest.raises(SpatialError, match="site edge"):
+        development.apply(repo, draft, unbounded)
+    site = development.apply(repo, draft, labels)
+    assert site.plan.floors[0].spaces[1].rect == (3, 3, 6, 6)
+    assert site.plan.siting == draft.direction.siting
+    assert site.thresholds == {(4, 2, 0)} and site.sketch.cells[3, 4, 0].furniture == "f_desk"
+    assert draft.stage == development.POPULATE
+
+
 def test_direct_drawing_replays_through_construction_and_stocking(designed_site):
     repo, geometry, draft, _ = study_inputs(designed_site)
     draft.stage = development.DIRECTION
@@ -3179,6 +3535,8 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site)
         {"asset": "t_locked", "cells": [[4, 5], [5, 5]]},
         {"asset": "f_desk", "cells": [[5, 6, 6, 6]]},
     ]}]}
+    # A pre-workspace draft with rejected paint must remain repairable.
+    draft.decision = development.DecisionState(stage=draft.stage, rejected=brief)
     assert development.submission_model(draft) == development.DrawSite
     context = development.context(repo, draft)[1]
     assert "t_floor" in context["palette"]
@@ -3186,6 +3544,7 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site)
     model = development.submission_model(draft)
     response_schema(model.model_json_schema(), compact=True)
     development.apply(repo, draft, model.model_validate(brief))
+    draft.decision = None
     resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
     assert resumed.stage == development.ARCHITECTURE and not resumed.functional_program
     assert not resumed.studio and not resumed.construction_plan

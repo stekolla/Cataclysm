@@ -48,7 +48,7 @@ def knowledge(repo):
         "form_guidance": (
             "Usually omit form. It imposes a hard exclusion. street_front means continuous or attached "
             "development, parking_front a dominant vehicle forecourt, compact_housing duplex-like density. "
-            "A normal detached house or shop with modest parking needs no form. Preferences are soft."
+            "This placement filter is independent of the building footprint. Preferences are soft."
         ),
         "forms": sorted({e["form"] for e in entries if "form" in e}),
         "preferences": sorted({v for e in entries for v in e.get("preferences", [])}),
