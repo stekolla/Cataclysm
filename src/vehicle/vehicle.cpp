@@ -28,6 +28,7 @@
 #include "item_category.h"
 #include "item_contents.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "itype.h"
 #include "json.h"
 #include "locations.h"
@@ -343,7 +344,9 @@ public:
         debugmsg("Tried to spawn animal from vehicle part during mapgen!");
     }
     auto part_location(const vehicle& veh, const int part) const -> tripoint_bub_ms override {
-        return veh.bub_part_location(part);
+        // The handler's coordinates are relative to this OMT, not the player's bubble.
+        const auto local = veh.abs_part_location(part) - project_to<coords::ms>(m.get_abs_omt());
+        return tripoint_bub_ms(local.x(), local.y(), m.get_abs_omt().z());
     }
 };
 
@@ -2116,9 +2119,12 @@ auto vehicle::install_part(const tripoint_mnt_veh& dp, vehicle_part&& new_part) 
     }
 
     refresh();
-    get_map().invalidate_lightmap_caches();
-    get_map().get_mapbuffer().refresh_vehicle_footprint(this);
-    get_map().set_vehicle_cache_dirty(abs_sm_pos.z());
+    // Prototypes and scratch vehicles have no live map caches to invalidate.
+    if (attached) {
+        get_map().invalidate_lightmap_caches();
+        get_map().get_mapbuffer().refresh_vehicle_footprint(this);
+        get_map().set_vehicle_cache_dirty(abs_sm_pos.z());
+    }
     coeff_air_changed = true;
     return parts.size() - 1;
 }
@@ -2436,7 +2442,7 @@ auto vehicle::remove_part(const int p, RemovePartHandler& handler) -> bool {
         }
     }
     refresh();
-    get_map().invalidate_lightmap_caches();
+    if (attached) { get_map().invalidate_lightmap_caches(); }
     coeff_air_changed = true;
     return shift_if_needed();
 }
@@ -5947,7 +5953,9 @@ auto vehicle::remove_item(int part, vehicle_stack::const_iterator it, detached_p
 }
 
 auto vehicle::get_items(const int part) -> vehicle_stack {
-    return vehicle_stack(&parts[part].items, bub_part_location(part), this, part);
+    return vehicle_stack(
+        &parts[part].items, attached ? bub_part_location(part) : tripoint_bub_ms::zero(), this,
+        part);
 }
 
 auto vehicle::get_items(const int part) const -> vehicle_stack {
@@ -6005,7 +6013,7 @@ void vehicle::place_spawn_items() {
             if (e->is_null()) { return true; }
             if (broken && e->mod_damage(rng(1, e->max_damage()))) { return true; }
 
-            const auto category_rate = ::get_player_map().item_category_spawn_rate(*e);
+            const auto category_rate = item_spawn::category_rate(*e);
             const auto final_rate = std::min(global_spawn_rate * category_rate, 1.0f);
 
             return rng_float(0, 1) >= final_rate;
@@ -6247,7 +6255,9 @@ void vehicle::refresh() {
         } else if (!camera_on && vpi.has_flag("CAMERA")) {
             vp.part().enabled = false;
         }
-        if (vpi.has_flag("TURRET") && !has_part(bub_part_location(vp.part()), "TURRET_CONTROLS")) {
+        if (vpi.has_flag("TURRET")
+            && !(attached ? has_part(bub_part_location(vp.part()), "TURRET_CONTROLS")
+                          : part_with_feature(vp.mount(), "TURRET_CONTROLS", true) >= 0)) {
             vp.part().enabled = false;
         }
     }
@@ -6911,7 +6921,7 @@ void vehicle::shift_parts(const tripoint_rel_veh& delta) {
     pivot_anchor[0] -= delta;
     refresh();
     // Need to also update the map after this
-    ::get_player_map().reset_vehicle_cache();
+    if (attached) { ::get_player_map().reset_vehicle_cache(); }
 }
 
 /**
@@ -7482,7 +7492,7 @@ void vehicle::calc_mass_center(bool use_precalc) const {
         const int weight_modifier = vp.part().info().weight_modifier;
         const int cargo_weight_modifier = vp.part().info().cargo_weight_modifier;
         if (weight_modifier != 100) { m_part *= static_cast<float>(weight_modifier) / 100.0f; }
-        for (const auto& j : get_items(i)) { m_part_items += j->weight(); }
+        for (const auto& j : vp.part().items) { m_part_items += j->weight(); }
         if (cargo_weight_modifier != 100) {
             m_part_items *= static_cast<float>(cargo_weight_modifier) / 100.0f;
         }

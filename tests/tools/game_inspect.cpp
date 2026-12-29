@@ -8,11 +8,18 @@
 #include "game/active_world.h"
 #include "game/savegame_format.h"
 #include "init.h"
+#include "init_content.h"
+#include "item.h"
 #include "json.h"
+#include "json_source_location.h"
 #include "loading_ui.h"
 #include "map/map_inspection.h"
 #include "map/mapbuffer.h"
+#include "map/mapdata.h"
+#include "mapgen/mapgen_constructor.h"
+#include "mapgen/mapgen_preview.h"
 #include "mapgen/mapgen_trace.h"
+#include "mod_manager.h"
 #include "options.h"
 #include "output.h"
 #include "overmap/city_layout_observer.h"
@@ -26,6 +33,7 @@
 #include "path_info.h"
 #include "rng.h"
 #include "scenario.h"
+#include "vehicle/vehicle.h"
 #include "world.h"
 #include "worldfactory.h"
 
@@ -40,6 +48,7 @@
 #include <mutex>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -697,10 +706,195 @@ void inspect(
     if (!output) { throw std::runtime_error("Could not write inspection result"); }
 }
 
+auto source_for(const JsonObject& req) -> json_source_location {
+    const auto path = req.get_string("file");
+    const auto index = req.get_int("index");
+    if (!path.starts_with("data/json/") || path.find("..") != std::string::npos
+        || !path.ends_with(".json") || index < 0) {
+        throw std::invalid_argument("Invalid map source");
+    }
+    std::ifstream file(path, std::ios::binary);
+    if (!file) { throw std::runtime_error("Missing source " + path); }
+    JsonIn in(file, path);
+    if (in.test_array()) {
+        auto list = in.get_array();
+        if (static_cast<size_t>(index) >= list.size()) {
+            throw std::invalid_argument("Definition index out of range");
+        }
+        auto entry = list.get_object(index);
+        entry.allow_omitted_members();
+        return entry.get_member_source_location("object");
+    }
+    if (index != 0) { throw std::invalid_argument("Expected one source definition"); }
+    auto entry = in.get_object();
+    entry.allow_omitted_members();
+    return entry.get_member_source_location("object");
+}
+
+void write_asset(JsonOut& out, const std::string& id) {
+    const auto describe = [&](const auto& entry) {
+        out.member("id", entry.id.str());
+        out.member("name", entry.name());
+        out.member("description", entry.description.translated());
+        out.member("movement_cost", entry.movecost);
+        out.member("coverage", entry.coverage);
+        out.member("flags", entry.get_flags());
+        if (!entry.open.is_null()) { out.member("open", entry.open.str()); }
+        if (!entry.close.is_null()) { out.member("close", entry.close.str()); }
+    };
+    if (ter_str_id(id).is_valid()) {
+        describe(ter_str_id(id).obj());
+    } else if (furn_str_id(id).is_valid()) {
+        describe(furn_str_id(id).obj());
+    } else {
+        throw std::invalid_argument("Unknown terrain or furniture " + id);
+    }
+}
+
+void write_preview(const JsonObject& req, JsonOut& out) {
+    if (req.has_string("asset")) {
+        write_asset(out, req.get_string("asset"));
+        return;
+    }
+    mapgen_preview::request input;
+    input.id = req.get_string("id");
+    const auto seed = req.get_int("seed", 1);
+    const auto rotation = req.get_int("rotation", 0);
+    if (seed <= 0 || rotation < 0 || rotation >= 360 || rotation % 90 != 0) {
+        throw std::invalid_argument("Invalid seed or rotation");
+    }
+    input.seed = seed;
+    input.turns = rotation / 90;
+    input.nested = req.get_bool("nested", false);
+    input.terrain = req.get_string("terrain", "");
+    input.background = req.get_string("background", "t_floor");
+    const auto src = req.has_string("file") ? std::optional(source_for(req)) : std::nullopt;
+    if (src) { input.source = &*src; }
+    input.grid_origin = point_rel_ms(req.get_int("x", 0), req.get_int("y", 0));
+    input.position =
+        tripoint_abs_omt(req.get_int("omt_x", 0), req.get_int("omt_y", 0), req.get_int("z", 0));
+    if (req.has_object("neighbors")) {
+        const auto neighbors = req.get_object("neighbors");
+        constexpr std::array names =
+            {"north",     "east",      "south",     "west",  "northeast",
+             "southeast", "southwest", "northwest", "above", "below"};
+        for (size_t i = 0; i < names.size(); ++i) {
+            input.neighbors[i] = neighbors.get_string(names[i], "");
+        }
+    }
+    req.read("parameters", input.parameters);
+    mapbuffer buffer;
+    std::vector<std::string> warnings;
+    mapgen_constructor scratch(buffer, warnings, input.seed);
+    mapgen_trace::capture
+        trace{.categories = 15, .relative = std::nullopt, .position = std::nullopt, .segments = {}};
+    point_rel_ms size;
+    const auto start = std::chrono::steady_clock::now();
+    {
+        const mapgen_trace::segment_scope
+            capture(req.get_bool("trace", false) ? &trace : nullptr, input.position);
+        size = mapgen_preview::generate(scratch, input);
+    }
+    out.member(
+        "generation_us",
+        static_cast<int>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - start)
+                .count()));
+    out.member("id", input.id);
+    out.member("seed", seed);
+    out.member("width", size.x());
+    out.member("height", size.y());
+    int unfilled = 0;
+    out.member("cells");
+    out.start_array();
+    for (int y = 0; y < size.y(); ++y) {
+        out.start_array();
+        for (int x = 0; x < size.x(); ++x) {
+            const point_omt_ms p(x, y);
+            out.start_object();
+            const auto& id = scratch.ter(p).obj().id.str();
+            if (id == "t_null") { ++unfilled; }
+            out.member("terrain", id);
+            if (scratch.has_furn(p)) { out.member("furniture", scratch.furn(p).id().str()); }
+            out.member("move_cost", scratch.move_cost(p));
+            auto stack = scratch.i_at(p);
+            if (!stack.empty()) {
+                out.member("items");
+                out.start_array();
+                for (const auto* it : stack) { out.write(it->typeId().str()); }
+                out.end_array();
+            }
+            out.end_object();
+        }
+        out.end_array();
+    }
+    out.end_array();
+    out.member("vehicles");
+    out.start_array();
+    for (auto* v : scratch.get_vehicles()) {
+        out.start_object();
+        out.member("id", v->type.str());
+        out.member("footprint");
+        out.start_array();
+        for (const auto& p : v->get_points(true)) {
+            const auto rel = p - project_to<coords::ms>(input.position);
+            out.write(std::array{rel.x(), rel.y()});
+        }
+        out.end_array();
+        out.end_object();
+    }
+    out.end_array();
+    if (unfilled) {
+        warnings.push_back("Cells without terrain (t_null) · " + std::to_string(unfilled));
+    }
+    out.member("warnings", warnings);
+    if (!trace.segments.empty()) { trace.write(out); }
+}
+
+auto previews() -> int {
+    test_mode = true;
+    setupDebug(DebugOutput::std_err);
+    PATH_INFO::init_base_path("");
+    PATH_INFO::init_user_dir("/tmp/cataclysm-preview/");
+    PATH_INFO::set_standard_filenames();
+    if (!init_locale()) { throw std::runtime_error("Unable to initialize locale"); }
+    get_options().init();
+    init_colors();
+    loading_ui ui(false);
+    const on_out_of_scope cleanup([] { DynamicDataLoader::get_instance().unload_data(); });
+    init::load_content_packs(ui, init::content_catalog().get_default_mods());
+    if (g || world_generator) {
+        throw std::logic_error("Content loading initialized a game or world factory");
+    }
+    std::string line;
+    while (std::getline(std::cin, line)) {
+        std::ostringstream result;
+        try {
+            std::istringstream stream(line);
+            JsonIn in(stream);
+            JsonOut out(result);
+            out.start_object();
+            write_preview(in.get_object(), out);
+            out.end_object();
+        } catch (const std::exception& e) {
+            result.str("");
+            JsonOut out(result);
+            out.start_object();
+            out.member("error", e.what());
+            out.end_object();
+        }
+        if (g || world_generator) { throw std::logic_error("Mapgen initialized game state"); }
+        std::cout << result.str() << std::endl;
+    }
+    return 0;
+}
+
 } // namespace
 
 auto main(int argc, char** argv) -> int {
     try {
+        if (argc == 2 && std::string_view(argv[1]) == "preview") { return previews(); }
         if (argc != 8 && argc != 10 && argc != 13
             && !((argc == 11 || argc == 12) && argv[1] == std::string_view("region"))) {
             throw std::runtime_error(

@@ -14,6 +14,7 @@
 #include "type_id.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 void mapgen_arguments::merge(const mapgen_arguments& other) {
     for (const std::pair<const std::string, cata_variant>& p : other.map) {
@@ -25,10 +26,28 @@ void mapgen_arguments::serialize(JsonOut& jo) const { jo.write(map); }
 
 void mapgen_arguments::deserialize(JsonIn& ji) { ji.read(map, true); }
 
+auto mapgendata::get_overmapbuffer() const -> overmapbuffer& {
+    if (!omapbuf_) { throw std::runtime_error("This generator needs a live overmap"); }
+    return *omapbuf_;
+}
+
+mapgendata::mapgendata(
+    mapgen_constructor& mp, const oter_id& terrain, const time_point& when, const oter_id& fallback)
+    : terrain_type_(terrain),
+      when_(when),
+      mission_(nullptr),
+      omapbuf_(nullptr),
+      t_above(fallback),
+      t_below(fallback),
+      pos(mp.get_abs_omt()),
+      m(mp) {
+    std::ranges::fill(t_nesw, fallback);
+}
+
 mapgendata::mapgendata(mapgen_constructor& mp, dummy_settings_t)
     : when_(calendar::turn),
       mission_(nullptr),
-      omapbuf_(get_primary_overmapbuffer()),
+      omapbuf_(&get_primary_overmapbuffer()),
       pos(tripoint_zero),
       m(mp) {
     oter_id any = oter_id("field");
@@ -42,7 +61,7 @@ mapgendata::mapgendata(
     : terrain_type_(omap.ter(over)),
       when_(when),
       mission_(miss),
-      omapbuf_(omap),
+      omapbuf_(&omap),
       t_above(omap.ter(over + tripoint_above)),
       t_below(omap.ter(over + tripoint_below)),
       pos(over),

@@ -250,7 +250,9 @@ std::string fac_combat_ability_text(int val) {
     return pgettext("Faction combat lvl", "Worthless");
 }
 
-void npc_factions::finalize() { ::get_faction_manager().create_if_needed(); }
+void npc_factions::finalize() {
+    if (g) { ::get_faction_manager().create_if_needed(); }
+}
 
 void faction_manager::clear() { factions.clear(); }
 
@@ -334,6 +336,11 @@ template <> const faction& string_id<faction>::obj() const {
 }
 
 template <> bool string_id<faction>::is_valid() const {
+    if (!g) {
+        return std::ranges::any_of(npc_factions::all_templates, [this](const faction_template& f) {
+            return f.id == *this || (is_null() && f.id == faction_id("no_faction"));
+        });
+    }
     return ::get_faction_manager().get(*this, false) != nullptr;
 }
 

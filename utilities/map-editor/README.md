@@ -45,6 +45,44 @@ Use **More → Updates** to compare a base map with supported operations from a 
 overmap tile you want to preview. This is an overlay, not a quest simulation or a change to
 either source.
 
+## Preview with the engine
+
+Open a saved JSON OMT or nested mapgen and choose **More → Engine preview**. The editor
+asks the native inspector to generate that exact definition, including nested placements.
+Change the seed or rotation and regenerate. Hover over a tile or use the arrow keys to
+inspect terrain, furniture, items, vehicle footprints and generation sources. The image
+renders terrain and furniture. The palette's **Inspect registered tile** button reads
+the engine's loaded terrain or furniture definition.
+
+Build the inspector in the [Linux test environment](../../build-scripts/README.md)
+before first use and after engine changes. Run the following from the repository root
+with the Linux tests preset configured.
+
+```sh
+bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh linux-tests --target cata_inspect
+./map-editor list --search cabin_lake
+./map-editor preview --id cabin_lake --seed 12345 --rotation 90 --trace
+./map-editor preview --id service_reception_4x6 --seed 12345
+```
+
+Use a listing key for an ambiguous ID. The browser reuses a worker until content changes
+or the editor closes. It loads bundled definitions and generates in temporary submaps
+without creating a game, player or world. For an unpublished construction plan, add
+`--preview-seed 12345` to [the architecture command](#explicit-construction). This loads
+compiled definitions in an isolated copy of the data tree.
+
+The preview uses local random rolls at turn zero. Standalone nested definitions start
+on `t_floor`. Combined maps use their own internal neighbors and generate each OMT
+separately with the requested seed. Other neighbors default to field. Supply external
+neighbors before rotation with e.g. `--neighbors '{"north":"field","south":"lake_surface"}'`.
+Use `--parameters` with a JSON object of string values to set special parameters.
+Named helpers without a matching terrain use field context and report a warning.
+
+Check warnings for omitted world effects such as NPC creation and tank contents.
+World-dependent generators and unregistered variants can return errors. A seed here
+does not replay the random sequence of a world. Use the [generated map viewer](#inspect-a-generated-map)
+for actual overmap placement, world effects and cross-tile interactions.
+
 ## Inspect a generated map
 
 Open **More → Repository → Generated map viewer** and choose an inspector export JSON.
@@ -1056,7 +1094,7 @@ for observed population distributions, not to invent legacy room or arrangement 
 
 ## Preview limits and tests
 
-The preview shows source orientation and uses representative alternatives for random
+The static authoring preview shows source orientation and uses representative alternatives for random
 sprites, weighted symbols, and shared terrain and furniture placeholders. It marks nested generation and complex
 placements rather than simulating them. Restricted cells show a reason in the inspector.
 The connectivity check is a static approximation, not proof that a player can traverse

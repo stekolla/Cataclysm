@@ -16,6 +16,7 @@
 #include "item_category.h"
 #include "item_factory.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "line.h"
 #include "map/field.h"
 #include "map/field_type.h"
@@ -96,6 +97,17 @@ mapgen_constructor::mapgen_constructor(mapbuffer& buffer): buffer_(buffer) {}
 mapgen_constructor::mapgen_constructor(mapbuffer& buffer, const tripoint_abs_omt& omt_pos)
     : buffer_(buffer) {
     bind_omt_for_hook(omt_pos);
+}
+
+mapgen_constructor::mapgen_constructor(
+    mapbuffer& buffer, std::vector<std::string>& warnings, unsigned seed)
+    : buffer_(buffer),
+      preview_seed_(seed),
+      warnings_(&warnings) {}
+void mapgen_constructor::preview_warning(std::string message) const {
+    if (warnings_ && std::ranges::find(*warnings_, message) == warnings_->end()) {
+        warnings_->push_back(std::move(message));
+    }
 }
 
 mapgen_constructor::~mapgen_constructor() = default;
@@ -679,19 +691,7 @@ auto mapgen_constructor::edit_item_for_spawn_rate(item& itm) -> int {
 }
 
 auto mapgen_constructor::item_category_spawn_rate(const item& itm) -> float {
-    const std::string& cat = itm.get_category().id.c_str();
-    float spawn_rate = get_option<float>("SPAWN_RATE_" + cat);
-
-    // strictly search for canned foods only in the first check
-    if (itm.goes_bad_after_opening(true)) {
-        float spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables_canned");
-        spawn_rate *= spawn_rate_mod;
-    } else if (itm.goes_bad()) {
-        float spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables");
-        spawn_rate *= spawn_rate_mod;
-    }
-
-    return spawn_rate;
+    return item_spawn::category_multiplier(itm);
 }
 
 auto mapgen_constructor::flammable_items_at(const point_omt_ms& p, const int threshold) -> bool {
@@ -715,6 +715,10 @@ auto mapgen_constructor::place_items(
     if (!item_group::group_is_defined(loc)) {
         it = itype_id(loc.str());
         if (!it.is_valid()) {
+            if (previewing()) {
+                preview_warning("Invalid item group " + loc.str());
+                return res;
+            }
             const oter_id& oid = get_overmapbuffer(get_bound_dimension()).ter(get_abs_omt());
             debugmsg("place_items: invalid item group / item '%s', om_terrain = '%s' (%s)",
                      loc.c_str(), oid.id().c_str(), oid->get_mapgen_id().c_str());
@@ -875,26 +879,27 @@ auto mapgen_constructor::rotate(int turns, const bool setpos_safe) -> void {
     if (turns == 0) { return; }
 
     mapgen_trace::rotate(*this, turns);
-    const auto abs_omt = get_abs_omt();
-    constexpr auto radius = coords::map_squares_per(coords::scale::overmap_terrain);
-    auto& omap = get_overmapbuffer(get_bound_dimension());
-    const auto npcs = omap.get_npcs_near(project_to<coords::sm>(abs_offset_), radius);
-    std::ranges::for_each(npcs, [&](const shared_ptr_fast<npc>& i) {
-        npc& np = *i;
-        const auto proj = project_remain<coords::omt>(np.abs_pos());
-        if (proj.quotient_tripoint != abs_omt) { return; }
-        const auto new_pos =
-            project_combine(abs_omt, proj.remainder.rotate(turns, {SEEX * 2, SEEY * 2}));
-        if (setpos_safe) {
-            np.setpos(new_pos);
-            return;
-        }
-        shared_ptr_fast<npc> npc_ptr = omap.remove_npc(np.getID());
-        const auto split = project_remain<coords::sm>(new_pos);
-        np.spawn_at_precise(split.quotient, split.remainder_tripoint);
-        omap.insert_npc(npc_ptr);
-    });
-
+    if (!previewing()) {
+        const auto abs_omt = get_abs_omt();
+        constexpr auto radius = coords::map_squares_per(coords::scale::overmap_terrain);
+        auto& omap = get_overmapbuffer(get_bound_dimension());
+        const auto npcs = omap.get_npcs_near(project_to<coords::sm>(abs_offset_), radius);
+        std::ranges::for_each(npcs, [&](const shared_ptr_fast<npc>& i) {
+            npc& np = *i;
+            const auto proj = project_remain<coords::omt>(np.abs_pos());
+            if (proj.quotient_tripoint != abs_omt) { return; }
+            const auto new_pos =
+                project_combine(abs_omt, proj.remainder.rotate(turns, {SEEX * 2, SEEY * 2}));
+            if (setpos_safe) {
+                np.setpos(new_pos);
+                return;
+            }
+            shared_ptr_fast<npc> npc_ptr = omap.remove_npc(np.getID());
+            const auto split = project_remain<coords::sm>(new_pos);
+            np.spawn_at_precise(split.quotient, split.remainder_tripoint);
+            omap.insert_npc(npc_ptr);
+        });
+    }
     const auto swap_submaps = [&](const point_omt_sm& p1, const point_omt_sm& p2) {
         auto* const sm1 = submap_at_grid(p1);
         auto* const sm2 = submap_at_grid(p2);
@@ -931,6 +936,10 @@ auto mapgen_constructor::place_spawns(
     const float density, const bool individual, const bool friendly, const std::string& name,
     const int mission_id) -> void {
     if (!group.is_valid()) {
+        if (previewing()) {
+            preview_warning("Invalid spawn group " + group.str());
+            return;
+        }
         const oter_id& oid = get_overmapbuffer(get_bound_dimension()).ter(get_abs_omt());
         debugmsg("place_spawns: invalid mongroup '%s', om_terrain = '%s' (%s)", group.c_str(),
                  oid.id().c_str(), oid->get_mapgen_id().c_str());
@@ -1128,7 +1137,7 @@ auto mapgen_constructor::add_vehicle(
     veh->sm_ms_pos = split.remainder;
     veh->place_spawn_items();
     veh->set_facing_and_pivot(dir, tripoint_mnt_veh::zero(), false);
-    veh->attach();
+    if (!previewing()) { veh->attach(); }
     veh->refresh_position();
 
     if (vehicle_terrain_filter_ && std::ranges::any_of(veh->all_standalone_parts(), [&](int part) {
@@ -1339,6 +1348,10 @@ void mapgen_constructor::bash_items(const point_omt_ms& p) {
 void mapgen_constructor::bash_vehicle(const point_omt_ms& p, int str) {
     // Smash vehicle if present
     if (const optional_vpart_position vp = veh_at(p)) {
+        if (previewing()) {
+            preview_warning("Vehicle damage from rubble omitted");
+            return;
+        }
         vp->vehicle().damage(vp->part_index(), str, DT_BASH, true);
     }
 }

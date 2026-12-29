@@ -60,6 +60,7 @@
 #include "item_contents.h"
 #include "item_factory.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "itype.h"
 #include "iuse.h"
 #include "iuse_actor.h"
@@ -5102,6 +5103,10 @@ auto map::spawn_an_item(
 }
 
 auto map::item_category_spawn_rate(const item& itm) -> float {
+    return item_spawn::category_rate(itm);
+}
+
+auto item_spawn::category_multiplier(const item& itm) -> float {
     const std::string& cat = itm.get_category().id.c_str();
     float spawn_rate = get_option<float>("SPAWN_RATE_" + cat);
 
@@ -5114,6 +5119,10 @@ auto map::item_category_spawn_rate(const item& itm) -> float {
         spawn_rate *= spawn_rate_mod;
     }
 
+    return spawn_rate;
+}
+auto item_spawn::category_rate(const item& itm) -> float {
+    const auto spawn_rate = category_multiplier(itm);
     return spawn_rate > 1.0f ? roll_remainder(spawn_rate) : spawn_rate;
 }
 

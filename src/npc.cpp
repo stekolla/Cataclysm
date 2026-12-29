@@ -3217,7 +3217,7 @@ void npc::set_attitude(npc_attitude new_attitude) {
             .to = new_attitude,
             .before_activity = before_activity,
         });
-    if (change && !is_fake() && ::get_avatar().sees(*this)) {
+    if (change && !is_fake() && g && ::get_avatar().sees(*this)) {
         switch (change->to) {
             case attitude_group::hostile:
                 add_msg_if_npc(m_bad, _("<npcname> gets angry!"));

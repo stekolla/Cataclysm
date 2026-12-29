@@ -5,6 +5,10 @@ overmap generators without starting the browser or loading a player save. It doe
 turns or activate gameplay. Use browser testing to check behavior such as encounters, lock
 interactions, and traversal by a particular character.
 
+For a single JSON definition, the [editor engine preview](../../utilities/map-editor/README.md#preview-with-the-engine)
+runs the inspector's scratch generator without constructing a game or world. It resolves nested
+mapgens and supports inspecting individual registered terrain and furniture definitions.
+
 ## Choose the cheapest check
 
 | Question                                                             | Check                                                                                                      |

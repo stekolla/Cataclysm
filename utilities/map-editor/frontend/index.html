@@ -40,6 +40,7 @@
           <div class="menu-actions">
             <button id="new">New source map</button><button id="save">Save source map</button>
             <button id="validate">Validate</button><button id="reload" title="Discard changes and reload the visible maps">Reload</button>
+            <button id="engine-preview" aria-haspopup="dialog" title="Generate the selected saved definition with Docker">Engine preview…</button>
             <button id="generation-unlock" type="button" hidden>Unlock direct edits</button>
             <button id="copy">Copy selection</button><button id="paste">Paste here</button><button id="replace">Replace tiles…</button>
           </div>
@@ -269,6 +270,17 @@
       <span id="notice" role="status"></span>
       <small id="pan-hint">Space + drag to pan</small>
     </footer>
+    <dialog id="engine-dialog" aria-labelledby="engine-title">
+      <div class="drawer-heading"><h2 id="engine-title"></h2><button id="engine-close">Close</button></div>
+      <form id="engine-form" class="controls">
+        <label>Seed <input id="engine-seed" type="number" min="1" max="2147483647" value="1" required></label>
+        <label>Rotate <select id="engine-rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+        <button id="engine-run">Generate</button>
+      </form>
+      <p role="status" id="engine-status"></p>
+      <img id="engine-image" hidden tabindex="0" alt="" aria-describedby="engine-cell">
+      <p id="engine-cell" aria-live="polite"></p>
+    </dialog>
     <dialog id="new-dialog">
       <form id="new-form">
         <h2>New static map</h2>

@@ -35,6 +35,7 @@ import {
     value,
 } from "./dom";
 import { bounds, type EditingPlacement, Editor, flood, line, placementKey, pointKey, rectangle } from "./editor";
+import { inspectAsset, setupEnginePreview } from "./engine-preview";
 import { GenerationPanel, type LocationDraft, type MapCheckpoint, type RoomPlan, spaceLabel } from "./generation";
 import { pickTileset, type RawTileset, Renderer, renderMapPNG, TileDefinitions } from "./renderer";
 import { type View, Viewport } from "./viewport";
@@ -123,6 +124,7 @@ const navigationTool = (tool: string) => tool === "select" || tool === "pan";
 const tool = () => frozen() && !navigationTool(activeTool) ? "select" : activeTool;
 const single = () => editor.segments.length === 1;
 const activeDoc = () => editor.documents.get(editor.segments[selectedSegment]?.key);
+setupEnginePreview(activeDoc, () => renderer);
 const showingSourcePreview = () => !!generation?.current && activeLocation?.id !== generation.current.id;
 const frozen = () => {
     const draft = generation?.current;
@@ -205,6 +207,8 @@ function refreshControls() {
     show("reload", !design);
     show("validate", !design);
     show("update-menu", !design);
+    show("engine-preview", !design);
+    enabled("engine-preview", loaded && !busy && !editor.dirty && activeDoc()?.kind !== "update");
     enabled("save", loaded && editor.dirty && !blocked);
     enabled("undo", !!editor.undoLabel && !blocked);
     enabled("redo", !!editor.redoLabel && !blocked);
@@ -411,6 +415,7 @@ function renderTiles() {
                 create("strong", tile.name || tile.id),
                 ...(tile.description ? [create("p", tile.description)] : []),
                 ...(tile.flags?.length ? [create("small", tile.flags.join(" · "))] : []),
+                inspectAsset(tile.id),
             ]
             : []),
     );

@@ -8,6 +8,7 @@
 #include "assign.h"
 #include "avatar.h"
 #include "calendar.h"
+#include "cata_utility.h"
 #include "catacharset.h"
 #include "catalua.h"
 #include "catalua_hooks.h"
@@ -34,6 +35,7 @@
 #include "item_group.h"
 #include "itype.h"
 #include "json.h"
+#include "json_source_location.h"
 #include "line.h"
 #include "magic/magic_ter_furn_transform.h"
 #include "map/field_type.h"
@@ -49,6 +51,7 @@
 #include "mapgen_color_palette.h"
 #include "mapgen_constructor.h"
 #include "mapgen_functions.h"
+#include "mapgen_preview.h"
 #include "mapgen_trace.h"
 #include "mapgendata.h"
 #include "mapgenformat.h"
@@ -94,6 +97,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <functional>
 #include <latch>
 #include <list>
@@ -277,6 +281,13 @@ auto mapgen_constructor::generate(
 void mapgen_function_builtin::generate(mapgendata& mgd) {
     ZoneScopedN("mapgen_builtin_generate");
     const mapgen_trace::source_scope trace({.operation = "builtin", .definition = true});
+    if (mgd.m.previewing() && fptr != &mapgen_field && fptr != &mapgen_open_air
+        && fptr != &mapgen_rock && fptr != &mapgen_forest && fptr != &mapgen_river_center
+        && fptr != &mapgen_river_shore && fptr != &mapgen_river_straight
+        && fptr != &mapgen_river_curved && fptr != &mapgen_river_curved_not
+        && fptr != &mapgen_lake_shore) {
+        throw std::runtime_error("Unsupported world-dependent builtin mapgen");
+    }
     (*fptr)(mgd);
 }
 
@@ -285,6 +296,11 @@ void mapgen_function_builtin::generate(mapgendata& mgd) {
 ///// mapgen_function class.
 ///// all sorts of ways to apply our hellish reality to a grid-o-squares
 
+namespace mapgen_preview {
+namespace {
+auto matches(const mapgen_function_json_base& fn, const request& input) -> bool;
+}
+} // namespace mapgen_preview
 class mapgen_basic_container {
 private:
     std::vector<std::shared_ptr<mapgen_function>> mapgens_;
@@ -314,6 +330,9 @@ public:
         if (!ptr) { return false; }
         {
             ZoneScopedN("mapgen_container_dispatch");
+            if (dat.m.previewing() && ptr->is_lua_generator()) {
+                throw std::runtime_error("Scripted mapgen requires gameplay");
+            }
             ptr->generate(dat);
         }
         return true;
@@ -331,6 +350,14 @@ public:
         if (!ptr) { return nullptr; }
         assert(*ptr);
         return *ptr;
+    }
+    auto preview_variant(const mapgen_preview::request& input) const
+        -> std::shared_ptr<mapgen_function> {
+        for (const auto& entry : weights_) {
+            const auto* fn = dynamic_cast<const mapgen_function_json*>(entry.obj.get());
+            if (fn && mapgen_preview::matches(*fn, input)) { return entry.obj; }
+        }
+        return nullptr;
     }
     auto has_direct_lua_generator() const -> bool {
         auto found = false;
@@ -469,6 +496,11 @@ public:
         if (iter == mapgens_.end()) { return nullptr; }
         return iter->second.pick(hardcoded_weight);
     }
+    auto preview_variant(const std::string& key, const mapgen_preview::request& input) const
+        -> std::shared_ptr<mapgen_function> {
+        const auto it = mapgens_.find(key);
+        return it == mapgens_.end() ? nullptr : it->second.preview_variant(input);
+    }
     auto has_direct_lua_generator(const std::string& key) const -> bool {
         const auto iter = mapgens_.find(disable_mapgen ? "test" : key);
         if (iter == mapgens_.end()) { return false; }
@@ -504,6 +536,109 @@ struct nested_mapgen_ref {
 };
 
 using nested_mapgen_ref_list = weighted_int_list<nested_mapgen_ref>;
+
+namespace mapgen_preview {
+namespace {
+auto resolve_terrain(const std::string& name) -> oter_id {
+    const oter_str_id id(name);
+    if (id.is_valid()) { return id.id(); }
+    const oter_type_str_id type(name);
+    if (type.is_valid()) { return type->get_first(); }
+    // Linear mapgen keys (e.g. a straight road) name a family of rotated terrain IDs.
+    for (const auto& candidate : overmap_terrains::get_all()) {
+        if (candidate.get_mapgen_id() == name) { return candidate.id.id(); }
+    }
+    throw std::invalid_argument("Unknown overmap terrain: " + name);
+}
+
+auto matches(const mapgen_function_json_base& fn, const request& input) -> bool {
+    const auto& src = *input.source;
+    const auto* path = fn.source_path();
+    return path && src.path
+        && std::filesystem::path(*path).lexically_normal()
+               == std::filesystem::path(*src.path).lexically_normal()
+        && fn.source_offset() == src.offset && fn.grid_origin() == input.grid_origin;
+}
+} // namespace
+
+auto generate(mapgen_constructor& scratch, const request& input) -> point_rel_ms {
+    if (!scratch.previewing() || !input.seed || input.turns < 0 || input.turns > 3) {
+        throw std::invalid_argument("Expected a preview constructor, positive seed and 0–3 turns");
+    }
+    auto restore = restore_on_out_of_scope(rng_get_engine());
+    rng_get_engine().seed(input.seed);
+    oter_id terrain;
+    try {
+        terrain = resolve_terrain(
+            input.terrain.empty() ? (input.nested ? "field" : input.id) : input.terrain);
+    } catch (const std::invalid_argument&) {
+        // Helper functions invoked by other generators need not have their own OMT type.
+        if (!input.source || input.nested || !input.terrain.empty()) { throw; }
+        terrain = oter_id("field");
+        scratch.preview_warning("No matching OMT. Using field context for " + input.id);
+    }
+    const ter_str_id background(input.background);
+    if (!background.is_valid()) {
+        throw std::invalid_argument("Unknown background: " + input.background);
+    }
+    scratch.reset_scratch_omt(
+        input.position, input.nested ? background.id() : t_null, f_null, tr_null);
+    mapgendata context(scratch, terrain, calendar::turn_zero, oter_id("field"));
+    for (size_t i = 0; i < input.neighbors.size(); ++i) {
+        if (input.neighbors[i].empty()) { continue; }
+        auto& neighbor = i < 8 ? context.t_nesw[i] : (i == 8 ? context.t_above : context.t_below);
+        neighbor = resolve_terrain(input.neighbors[i]);
+    }
+    const mapgen_trace::source_scope trace({.id = input.id});
+    if (input.nested) {
+        const auto it = nested_mapgen.find(input.id);
+        if (it == nested_mapgen.end()) {
+            throw std::invalid_argument("Unknown nested mapgen: " + input.id);
+        }
+        const auto& functions = it->second;
+        std::shared_ptr<mapgen_function_json_nested> selected;
+        if (input.source) {
+            for (const auto& entry : functions) {
+                if (matches(*entry.obj, input)) {
+                    selected = entry.obj;
+                    break;
+                }
+            }
+        } else if (const auto* choice = functions.pick()) {
+            selected = *choice;
+        }
+        if (!selected) {
+            throw std::invalid_argument("No registered nested variant for " + input.id);
+        }
+        const auto size = selected->extent();
+        if (size.x() > 2 * SEEX || size.y() > 2 * SEEY) {
+            throw std::invalid_argument("Nested definition exceeds one OMT");
+        }
+        selected->nest(context, point_rel_ms::zero(), input.turns);
+        return input.turns % 2 ? point_rel_ms(size.y(), size.x()) : size;
+    }
+    const auto key = input.source ? input.id : terrain->get_mapgen_id();
+    auto function = input.source ? oter_mapgen.preview_variant(key, input) : pick_mapgen_func(key);
+    if (!function || function->is_lua_generator()) {
+        throw std::invalid_argument("No supported registered mapgen variant for " + key);
+    }
+    const auto params = function->get_mapgen_params(mapgen_parameter_scope::overmap_special);
+    auto args = params.get_args(context, mapgen_parameter_scope::overmap_special);
+    for (const auto& [name, value] : input.parameters) {
+        const auto it = params.map.find(name);
+        if (it == params.map.end()) {
+            throw std::invalid_argument("Unknown special parameter: " + name);
+        }
+        auto arg = cata_variant::from_string(it->second.type(), std::string(value));
+        if (!arg.is_valid()) { throw std::invalid_argument("Invalid value for " + name); }
+        args.map.insert_or_assign(name, std::move(arg));
+    }
+    mapgendata active(context, args);
+    function->generate(active);
+    scratch.rotate(input.turns);
+    return point_rel_ms(2 * SEEX, 2 * SEEY);
+}
+} // namespace mapgen_preview
 
 void call_mapgen_function(std::string name, mapgendata& dat, bool nested, const point_rel_ms& pos) {
     if (nested) {
@@ -1773,7 +1908,12 @@ public:
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
         string_id<npc_template> chosen_id = npc_class.get(dat);
         if (chosen_id.is_null()) { return; }
-        character_id npc_id = dat.m.place_npc(point_omt_ms(x.get(), y.get()), chosen_id);
+        const point_omt_ms square(x.get(), y.get());
+        if (dat.m.previewing()) {
+            dat.m.preview_warning("NPC omitted: " + chosen_id.str());
+            return;
+        }
+        character_id npc_id = dat.m.place_npc(square, chosen_id);
         if (dat.mission() && target) { dat.mission()->set_target_npc_id(npc_id); }
         if (dat.mission() && !mission_target.empty()) {
             dat.mission()->register_npc(mission_target, npc_id);
@@ -1842,7 +1982,8 @@ public:
             std::string cityname = "illegible city name";
             auto abs_sub = project_to<coords::sm>(dat.m.get_abs_omt());
             // TODO: fix point types
-            const city* c = dat.get_overmapbuffer().closest_city(abs_sub).city;
+            const city* c =
+                dat.m.previewing() ? nullptr : dat.get_overmapbuffer().closest_city(abs_sub).city;
             if (c != nullptr) { cityname = c->name; }
             signtext = apply_all_tags(signtext, cityname);
         }
@@ -1892,7 +2033,10 @@ public:
             std::string cityname = "illegible city name";
             auto abs_sub = project_to<coords::sm>(dat.m.get_abs_omt());
             // TODO: fix point types
-            const city* c = dat.get_overmapbuffer().closest_city(tripoint_abs_sm(abs_sub)).city;
+            const city* c =
+                dat.m.previewing()
+                    ? nullptr
+                    : dat.get_overmapbuffer().closest_city(tripoint_abs_sm(abs_sub)).city;
             if (c != nullptr) { cityname = c->name; }
             graffiti = apply_all_tags(graffiti, cityname);
         }
@@ -2041,6 +2185,10 @@ public:
             const auto& furn = dat.m.furn(target).obj();
             if (furn.fluid_grid && furn.fluid_grid->role == fluid_grid_role::tank
                 && furn.fluid_grid->allows_liquid(migrated)) {
+                if (dat.m.previewing()) {
+                    dat.m.preview_warning("Tank contents omitted");
+                    return;
+                }
                 const auto added = fluid_grid::seed_liquid_charges_for_mapgen({
                     .p = dat.m.get_abs_omt(),
                     .liquid_type = migrated,

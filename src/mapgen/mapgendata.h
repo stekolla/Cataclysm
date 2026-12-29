@@ -62,7 +62,7 @@ private:
     // Explicit overmapbuffer for this generation context.
     // Stored as a reference so worker threads use the dimension-specific
     // buffer (get_overmapbuffer(dim)) rather than the active-dimension global.
-    overmapbuffer& omapbuf_;
+    overmapbuffer* omapbuf_;
 
 public:
     oter_id t_nesw[8];
@@ -89,7 +89,11 @@ public:
     static constexpr dummy_settings_t dummy_settings = {};
 
     /** Return the overmapbuffer bound to this generation context. */
-    auto get_overmapbuffer() const -> overmapbuffer& { return omapbuf_; }
+    auto get_overmapbuffer() const -> overmapbuffer&;
+    // Explicit, already oriented local neighborhood. No overmap lookup or world mutation.
+    mapgendata(
+        mapgen_constructor&, const oter_id& terrain, const time_point& when,
+        const oter_id& fallback);
 
     mapgendata(mapgen_constructor&, dummy_settings_t);
 

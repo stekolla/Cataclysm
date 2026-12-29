@@ -1,6 +1,7 @@
 """Command line interface for the standalone Cataclysm: Fault Lines map editor."""
 
 import argparse
+import asyncio
 import base64
 import json
 import os
@@ -60,6 +61,12 @@ def _parser():
     maps.add_argument("--search", default="")
     maps.add_argument("--limit", type=int, default=100)
     command("inspect", "inspect a normalized map document", map_id=True)
+    preview = command("preview", "generate a saved OMT or nested definition without a game", map_id=True)
+    preview.add_argument("--seed", type=int, default=1)
+    preview.add_argument("--rotation", type=int, choices=(0, 90, 180, 270), default=0)
+    preview.add_argument("--trace", action="store_true")
+    preview.add_argument("--neighbors", type=json.loads, default={}, help="external direction to OMT ID as JSON")
+    preview.add_argument("--parameters", type=json.loads, default={}, help="special parameter values as JSON strings")
     render = command("render", "render an existing map with the browser renderer", map_id=True)
     render.add_argument("--output", type=Path, required=True)
     render.add_argument("--tileset")
@@ -78,6 +85,7 @@ def _parser():
     architecture.add_argument("--baseline", type=Path, help="approved architecture draft JSON (requires --scope)")
     architecture.add_argument("--scope", type=Path, help="editable regions and protected cells JSON (requires --baseline)")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
+    architecture.add_argument("--preview-seed", type=int, help="include scratch engine previews of the compiled OMTs")
     architecture.add_argument("--validate-native", action="store_true", help="generate in isolated game data")
     architecture.add_argument("--generated-map", type=Path, help="write a native capture (requires --validate-native)")
     return parser
@@ -289,6 +297,10 @@ def _construction(repo, args):
     construction = Construction(repo, plan, revision=revision, final=not args.draft)
     outputs = construction.compile(content_id)
     result = {"content_id": content_id, **construction.preview()}
+    if args.preview_seed is not None:
+        from .engine_preview import preview_draft
+
+        result["engine_preview"] = asyncio.run(preview_draft(repo, outputs, args.preview_seed))
     if args.validate_native:
         result["evidence"], capture = construction.validate_native(content_id, outputs)
         if args.generated_map:
@@ -326,6 +338,18 @@ def _run(args):
     if args.command == "architecture":
         return _construction(repo, args)
     key = repo.resolve(args.id)
+    if args.command == "preview":
+        from .engine_preview import PreviewEngine
+
+        async def preview():
+            engine = PreviewEngine(repo.root)
+            try:
+                return await engine.source(repo, key, seed=args.seed, rotation=args.rotation, trace=args.trace,
+                                           neighbors=args.neighbors, parameters=args.parameters)
+            finally:
+                await engine.close()
+
+        return asyncio.run(preview())
     if args.command == "render":
         return _render(args.root, key, args.tileset, args.output)
     doc = repo.document(key)

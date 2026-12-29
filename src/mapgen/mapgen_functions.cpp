@@ -3233,7 +3233,9 @@ void mapgen_lake_shore(mapgendata& dat) {
     // with submerged shore, to do so we'll jitter shore lines using deterministic
     // random seeded with x\y coordinates
     // NOLINTNEXTLINE(cata-determinism)
-    std::mt19937 prng(std::hash<point_abs_omt>()(dat.pos.xy()) ^ g->get_seed());
+    std::mt19937 prng(
+        std::hash<point_abs_omt>()(dat.pos.xy())
+        ^ (dat.m.previewing() ? dat.m.preview_seed() : g->get_seed()));
 
     // Given two points, return a point that is midway between the two points and then
     // jittered by a random amount in proportion to the length of the line segment.

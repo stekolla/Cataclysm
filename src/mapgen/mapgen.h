@@ -413,6 +413,9 @@ public:
 
     /// File holding this mapgen's definition, or null if unknown.
     auto source_path() const -> const std::string*;
+    auto source_offset() const -> int;
+    auto grid_origin() const -> point_rel_ms { return m_offset; }
+    auto extent() const -> point_rel_ms { return mapgensize; }
     /// Parses the definition unless that was done already. Throws on malformed JSON.
     void setup_common();
 
@@ -422,7 +425,7 @@ private:
 protected:
     explicit mapgen_function_json_base(const json_source_location& jsrcloc);
     virtual ~mapgen_function_json_base();
-    auto source_offset() const -> int;
+
 
     auto setup_common(const JsonObject& jo) -> bool;
     void setup_setmap(const JsonArray& parray);

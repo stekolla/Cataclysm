@@ -6,6 +6,7 @@
 #include "dependency_tree.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
+#include "init_content.h"
 #include "json.h"
 #include "options.h"
 #include "path_info.h"
@@ -23,8 +24,14 @@
 
 static const std::string MOD_SEARCH_FILE("modinfo.json");
 
+auto init::content_catalog() -> const mod_manager& {
+    if (world_generator) { return world_generator->get_mod_manager(); }
+    static const mod_manager standalone;
+    return standalone;
+}
+
 template <> const MOD_INFORMATION& string_id<MOD_INFORMATION>::obj() const {
-    const auto& map = world_generator->get_mod_manager().mod_map;
+    const auto& map = init::content_catalog().mod_map;
     const auto iter = map.find(*this);
     if (iter == map.end()) {
         debugmsg("Invalid mod %s requested", str());
@@ -35,7 +42,7 @@ template <> const MOD_INFORMATION& string_id<MOD_INFORMATION>::obj() const {
 }
 
 template <> bool string_id<MOD_INFORMATION>::is_valid() const {
-    return world_generator->get_mod_manager().mod_map.contains(*this);
+    return init::content_catalog().mod_map.contains(*this);
 }
 
 auto MOD_INFORMATION::name() const -> std::string {

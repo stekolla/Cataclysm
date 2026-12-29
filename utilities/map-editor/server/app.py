@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .development import catalog
+from .engine_preview import PreviewEngine
 from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, Version
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
@@ -35,6 +36,14 @@ class MapEdit(BaseModel):
 
 class Batch(BaseModel):
     maps: list[MapEdit] = Field(min_length=1, max_length=128)
+
+
+class EnginePreview(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    key: str
+    revision: str
+    seed: int = Field(ge=1, le=2147483647)
+    rotation: Literal[0, 90, 180, 270] = 0
 
 
 class UpdatePreview(MapEdit):
@@ -70,10 +79,12 @@ def create_app(root=None, *, render_port=None):
     repo = Repository(root)
     atlases = Tilesets(repo.root)
     generation = Generation(repo, render_port=render_port)
+    previews = PreviewEngine(repo.root)
 
     @asynccontextmanager
     async def lifespan(_app):
         yield
+        await previews.close()
         await generation.shutdown()
 
     app = FastAPI(title="Cataclysm: Fault Lines Map Editor", docs_url=None, redoc_url=None, openapi_url=None,
@@ -131,6 +142,19 @@ def create_app(root=None, *, render_port=None):
     @app.get("/api/map")
     def document(key: str):
         return repo.document(key)
+
+    @app.post("/api/preview")
+    async def preview(request: EnginePreview):
+        result = await previews.source(repo, **request.model_dump(), trace=True)
+        # The tile inspector only uses the stack and location. Keep the full trace in the CLI.
+        result["events"] = [{k: event[k] for k in ("position", "category", "mapgen")}
+                            for event in result["events"] if event.get("mapgen")]
+        return result
+
+    @app.post("/api/preview/asset")
+    async def preview_asset(asset: Annotated[str, Query(max_length=256)]):
+        repo.tile(asset)
+        return (await previews.run([{"asset": asset}]))[0]
 
     @app.get("/api/tiles")
     def tiles(q: str = "", layer: Literal["", "terrain", "furniture"] = "",

@@ -266,3 +266,10 @@ main > #inspector-pane { inset: auto calc(var(--conversation-width) + .5rem) 2.6
     .map-editor main { --conversation-width: 0px; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
     .map-editor .right { grid-column: 1; grid-row: 2; border-left: 0; border-top: 1px solid var(--edge); }
 }
+
+#engine-dialog { width: min(calc(100% - 2rem), 58rem); }
+#engine-title, #engine-cell, #engine-status { overflow-wrap: anywhere; }
+#engine-form { flex-wrap: wrap; }
+#engine-seed { width: 9rem; }
+#engine-image:not([hidden]) { display: block; margin: auto; width: auto; max-width: 100%; max-height: 60vh; image-rendering: pixelated; cursor: crosshair; }
+#engine-cell { min-height: 2.6em; }

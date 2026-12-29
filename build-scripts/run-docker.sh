@@ -153,6 +153,8 @@ else
 
     if [[ "${CATA_DOCKER_INTERACTIVE:-}" == "1" ]]; then
         cata_docker_args+=(--interactive --tty)
+    elif [[ "${CATA_DOCKER_STDIN:-}" == "1" ]]; then
+        cata_docker_args+=(--interactive)
     fi
 fi
 

@@ -43,6 +43,12 @@ struct mapgen_generate_options {
 class mapgen_constructor {
 public:
     explicit mapgen_constructor(mapbuffer& buffer);
+    // Scratch previews report skipped world effects to the caller.
+    mapgen_constructor(
+        mapbuffer& buffer, std::vector<std::string>& preview_warnings, unsigned seed);
+    auto preview_seed() const -> unsigned { return preview_seed_; }
+    auto previewing() const -> bool { return warnings_ != nullptr; }
+    void preview_warning(std::string message) const;
     mapgen_constructor(mapbuffer& buffer, const tripoint_abs_omt& omt_pos);
     ~mapgen_constructor();
 
@@ -220,6 +226,8 @@ private:
     auto discard_generated_submaps() -> void;
 
     mapbuffer& buffer_;
+    unsigned preview_seed_ = 0;
+    std::vector<std::string>* warnings_ = nullptr;
     tripoint_abs_omt abs_offset_ = tripoint_abs_omt::zero();
     std::vector<std::unique_ptr<submap>> owned_submaps_;
     bool (*vehicle_terrain_filter_)(const ter_id&) = nullptr;

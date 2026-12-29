@@ -8120,7 +8120,8 @@ auto item::invalidate_processing_cache_upwards() -> void {
         top = current;
     }
 
-    if (!top->has_position()) { return; }
+    // Detached mapgen objects have no live map processing list.
+    if (!g || !top->has_position()) { return; }
 
     switch (top->where()) {
         case item_location_type::map:
