@@ -457,6 +457,14 @@ test("the location designer develops a catalog function without a brief", async 
                         has_layout: false,
                         protected_edits: 0,
                         timeline: [{ id: "user", kind: "user", text: brief, view: null, details: [] }, {
+                            id: "property",
+                            kind: "activity",
+                            context: "Property program",
+                            text: "A small repair team",
+                            details_label: "Requirements, arrivals and additions",
+                            details: ["Receiving · Leave tools for repair."],
+                            view: null,
+                        }, {
                             id: "grammar",
                             kind: "activity",
                             context: "Architectural grammar",
@@ -465,26 +473,34 @@ test("the location designer develops a catalog function without a brief", async 
                             details: ["Open design choices"],
                             view: null,
                         }, {
-                            id: "premises",
+                            id: "decisions",
                             kind: "activity",
-                            context: "Selected premise · Test",
-                            text: "Chosen design idea",
-                            details_label: "All five premises",
+                            context: "Three approaches to sketch",
+                            text: "Differences in arrival and circulation",
+                            details_label: "All five architectural decisions",
                             details: [
-                                "First option",
+                                "A · First option",
                                 "Second option",
-                                "Test (selected)",
+                                "B · Test",
                                 "Fourth option",
-                                "Fifth option",
+                                "C · Fifth option",
                             ],
+                            view: null,
+                        }, {
+                            id: "comparison",
+                            kind: "activity",
+                            context: "Selected sketch B · Test",
+                            text: "Clearest entrance",
+                            details_label: "Compare the three sketches",
+                            details: ["A · Shared entry", "B · Separate entrance", "C · Side entrance"],
                             view: null,
                         }, {
                             id: "brief",
                             kind: "activity",
                             context: "Architectural brief",
                             text: "Test identity",
-                            details_label: "History, site and form",
-                            details: ["History of the site", "Placement", "Form", "Organization"],
+                            details_label: "Use, site and form",
+                            details: ["Use of the site", "Placement", "Form", "Organization"],
                             view: null,
                         }],
                     } satisfies LocationDraft,
@@ -504,15 +520,19 @@ test("the location designer develops a catalog function without a brief", async 
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
     await expect(page.getByRole("status").filter({ hasText: "Drawing the architecture" })).toBeVisible();
+    await page.getByText("Requirements, arrivals and additions").click();
+    await expect(page.getByText("Receiving · Leave tools for repair.")).toBeVisible();
     await page.getByText("What the style leaves open").click();
     await expect(page.getByText("Open design choices")).toBeVisible();
-    await page.getByText("History, site and form").click();
-    await expect(page.getByText("History of the site")).toBeVisible();
-    await page.getByText("All five premises").click();
-    await expect(page.getByText("Test (selected)")).toBeVisible();
-    await page.screenshot({ path: info.outputPath("premises-narrow.png") });
+    await page.getByText("Use, site and form").click();
+    await expect(page.getByText("Use of the site")).toBeVisible();
+    await page.getByText("All five architectural decisions").click();
+    await expect(page.getByText("B · Test", { exact: true })).toBeVisible();
+    await page.getByText("Compare the three sketches").click();
+    await expect(page.getByText("B · Separate entrance")).toBeVisible();
+    await page.screenshot({ path: info.outputPath("decisions-narrow.png") });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.screenshot({ path: info.outputPath("premises.png") });
+    await page.screenshot({ path: info.outputPath("decisions.png") });
     await expect(page.getByRole("button", { name: "Stop", exact: true })).toBeEnabled();
     stopped = true;
     const activity = page.getByRole("region", { name: "Design activity" });

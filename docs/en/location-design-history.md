@@ -545,13 +545,12 @@ The briefs, revisions and comparison with the previous ground floors are in
 
 The two harvest briefs raised a question about which decision comes first.
 Can a premise produce variation within a style while preserving the
-differences between styles? The designer now records the principles and
-open choices of the style before proposing premises. Review asks what
+differences between styles? In `6f4bd271` the designer recorded the principles and
+open choices of the style before proposing premises. Review asked what
 would change if only the style changed, then if only the premise changed.
 
-This change awaits evaluation. A plan that transfers unchanged between
-styles would still suggest weak architectural identity. Premises that
-change only the story would leave the original variation problem unresolved.
+That version was superseded before evaluation. A plan that transfers
+unchanged between styles would still suggest weak architectural identity.
 
 ## Wall thickness at game scale
 
@@ -565,6 +564,158 @@ The drawing stage now treats material layers as implicit and checks
 continuous thick walls before acceptance. Whether the designer corrects
 such errors and reserves exceptions for structures that need the depth
 remains untested.
+
+## Deriving the drawing from an architectural decision
+
+The designer proposed five ways to organize a property within the
+style. Each named a spatial anchor and the parts that depended on it.
+The editor originally selected one at random. The designer must use those relationships
+in actual drawing operations. References to edges and centers, attachments
+and unpainted guides let the editor recalculate dependent geometry on edits.
+
+Review asks what would need redesign if the defining decision disappeared.
+The editor can check the links between elements. The decision stage was
+first exercised together with the sketch and independent review below.
+
+## Developing one sketch through independent review
+
+Two full editor jobs repeated the 1970s suburban ranch and 1990s rural
+farmhouse requests on single north-facing lots. Each designer could
+reconsider the selected idea while editing the sketch and inspected it
+before writing the final brief. A separate call saw only the unfurnished
+floor images and their coordinate bounds. The designer received that
+reading before deciding whether to revise. Both kept the original idea.
+
+- The ranch designer extended one bedroom wing to shelter the terrace
+  and adjusted its paving twice. The reviewer recognized circulation
+  around the central service core and the private hall.
+- The farmhouse designer revised the porch and work yard, then corrected
+  a landing that had overwritten part of the kitchen. The reviewer
+  recognized the north–south partition and separate routes on each side.
+
+Neither independent reading established the requested period. Both
+houses still put public rooms on the west and bedrooms on the east.
+These runs demonstrate continuity from sketch to building. They leave
+style recognition and spontaneous changes of direction open.
+
+Replaying the detail edits reproduced both accepted plans. All 124 ranch
+and 98 farmhouse ground-floor wall, door and window positions matched
+the corresponding feature types in the engine captures. Both jobs
+completed furnishing, stocking, five engine samples and final visual
+review without resumes. The ranch used 29 calls and the farmhouse 33.
+Both needed retries to register open passages. The tool guidance was
+clarified afterward. Local sketches, readings, exports and the comparison
+are under `out/location-agent-evaluation/sketch-through-review/`.
+
+## Comparing styles and sketching three interpretations
+
+The editor replaced random selection with two comparisons. The designer
+first chooses two other architectural traditions and explains how each
+would handle the same program and site. It uses that contrast to identify
+the distinguishing features and open choices of the requested style.
+It then proposes five organizing decisions within that style and selects
+three to draw. Each sketch call gets one decision. All three use the
+same ground parcels, scale and neutral materials.
+
+The comparison sees all floors labeled by option without the proposals
+or their titles. It identifies a strength and a tradeoff for each sketch
+and can request one redraw for overlap. The selected drawing becomes
+the editable plan. Only that plan goes through detailing, independent
+review and furnishing. The independent reviewer still receives only
+unlabeled floor images and their bounds.
+
+The three north-facing, single-parcel requests produced the following
+choices without any designer-supplied floor plans.
+
+- **1970s suburban ranch.** The agent selected a dining room between two
+  wings overlooking a recessed terrace. The alternatives used a straight
+  rear wall or a circulation loop around a service core. All three placed
+  living space to the west and bedrooms to the east.
+- **1990s rural farmhouse.** The agent selected the compact two-story
+  house with the stair beside dining. It judged the single-story garden
+  wings too close to a ranch and the split levels inconvenient for trips
+  between kitchen and dining.
+- **1950s urban row house.** The agent selected three attached homes
+  with sheltered rear doors and separate yard recesses. The alternatives
+  used staggered party walls or split levels.
+
+The selected geometry and the first working drawing matched on every
+floor. Replaying the accepted edits reproduced all three furnished
+drawings. In engine captures, all ground-floor wall, window and door
+positions matched the detailed plans by type (108 ranch, 90 farmhouse,
+162 row house). Each job passed five engine samples and final review.
+The row-house review treated the rear courts as private yards. Onward
+travel through the rear fences was unverified.
+
+The ranch took 39 calls and the row house 40. The farmhouse reached the
+token limit after 38 calls and finished with nine more on resume. The
+architect had repeatedly revised the same two thresholds. On resume the
+architect received its recent responses to critiques. The independent
+reviewer stayed blind. The row house also cycled through seven edits
+before acceptance in the original process. These runs do not establish
+how much the added history helps.
+
+During refinement, the editor rejected attempts to test actual stairs in
+the selected farmhouse and row house. It now permits paired stairs after
+selection. The ranch also exposed an error in registering already-open
+door leaves. Replaying the original annotation with the corrected editor
+connected dining to the terrace through both leaves without changing
+any terrain.
+
+The blind readings recognized the attached row and the farmhouse's two
+stories. They did not reliably identify ranch or farmhouse style, or date
+any of the three. These alternatives show variation within a shortlist.
+One winner per brief cannot establish how often repeated runs choose the
+same design. Local records and the gallery are under
+`out/location-agent-evaluation/contrast-homes/`.
+
+## Deciding what belongs on the property before sketching
+
+The previous ranch comparison made a short hall to a quiet wing a
+principle of the style. All three shortlisted ideas put the bedrooms
+on the east before the drawing calls began. None of the fifteen proposals
+across the three briefs considered a garage, carport or driveway.
+
+The agent now determines the property program first. It distinguishes
+requirements from its own additions, considering users, everyday activities,
+arrivals and service across the grounds. The grammar describes the
+architectural qualities that different solutions could achieve. The agent
+questions assumptions shared by its proposals before shortlisting. Each
+sketch call sees the program, the grammar and one decision. The examples
+used for contrast stay out of the drawing calls.
+
+The same three requests and single north-facing parcels were used again.
+The agent chose a single-car carport for the ranch, pickup parking and
+unloading for the farmhouse, and bicycle storage with no on-site car
+parking for the row. The requests did not mention any of these features.
+
+- The ranch alternatives placed the bedrooms across a garden court,
+  off one side of a service core, or at opposite ends of the house.
+  The comparison selected the last for its carport and unloading route
+  but misread both bedrooms as being on the east. The designer kept the
+  split. The generated beds occupied opposite ends, and the roof covered
+  the open carport.
+- The farmhouse again used a compact two-story block. A deep porch
+  links the pedestrian approach to the pickup apron. The service entry
+  leads into a mudroom with laundry. A yard store stands separately.
+- The row-house comparison requested one redraw before choosing three
+  narrow bays beside a shared garden. All three back doors reach the
+  same path to the garden, cycle store and front gate.
+
+The ranch used 43 calls and the farmhouse 47. Each resumed twice after
+rejected submissions and a token limit. The editor clarified the rules
+for downspouts and how to request more storage when mandatory stock
+competes for one cell. The row house finished in 34 calls without
+resuming. Each job passed five engine samples. All 385 ground-floor
+wall, door and window positions matched the accepted plans by type.
+The reviews left outbuilding lock operation and the farmhouse road
+connection unverified. The blind readings recognized the row most
+clearly and still could not reliably identify the periods.
+
+The new ranch options varied more in how they arranged private space.
+These three runs changed both programming and grammar, so they cannot
+isolate the effect of either change. The gallery and exports are under
+`out/location-agent-evaluation/property-homes/`.
 
 ## Evidence trail and future updates
 

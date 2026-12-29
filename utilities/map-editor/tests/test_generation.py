@@ -65,6 +65,7 @@ def construction(tmp_path):
         {"type": "terrain", "id": "t_paving", "name": "paving", "move_cost": 2,
          "//design": {"activities": ["test_support"], "roles": ["surface"]}},
         {"type": "terrain", "id": "t_locked", "name": "locked door", "move_cost": 0, "flags": ["LOCKED"]},
+        {"type": "terrain", "id": "t_door_open", "name": "open door", "move_cost": 2, "close": "t_locked"},
     ])
     plan = {
         "title": "Test construction", "base": "t_floor",
@@ -2569,6 +2570,8 @@ def test_construction_revisions_coordinate_furnishings_population_and_intent(des
 
 
 def test_construction_development_resumes_and_validates_scoped_revisions(designed_site, monkeypatch):
+    from server.generation import ConstructionLimits
+
     repo, geometry = designed_site
     repo.definitions["overmap_location"]["lot"] = {"id": "lot"}
     geometry["access"] = [{"id": "entry_path", "mode": "pedestrian", "span": [3, 5], "space": "front"}]
@@ -2668,12 +2671,6 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
                 return await check_review(_repo, model, context, sketch, budget, calls.count(stage) == 1)
             budget.request(100)
             budget.record(100, 20)
-            if stage == development.GRAMMAR:
-                return model(**architectural_proposal()["grammar"])
-            if stage == development.PREMISE:
-                return model(ideas=architectural_proposal()["ideas"])
-            if stage == development.BRIEF:
-                return model(**architectural_proposal()["brief"])
             if stage == development.DIRECTION:
                 return site_direction()
             if stage == development.PROGRAM and calls.count(stage) == 1:
@@ -2739,12 +2736,14 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             return fingerprint(repo.root), ["Test validation evidence."], capture
 
         engine = Generation(repo, provider=provider, decide=decide, validate=validate)
-        started = engine.start(Start(
-            location_function="test_site", difficulty="test_difficulty", provider_consent=True,
+        # The program-based workflow resumes from an older draft, before direct drawing.
+        started = engine.launch(Draft(
+            id="a" * 32, content_id="draft_test_site", construction_workflow=True, stage=development.DIRECTION,
+            location_function="test_site", difficulty="test_difficulty", provider_consent=True, limits=ConstructionLimits(),
         ))
         ident = started["id"]
         await asyncio.wait_for(reached_furnishing.wait(), 5)
-        assert calls[:3] == [development.GRAMMAR, development.PREMISE, development.BRIEF]
+        assert calls[0] == development.DIRECTION
         task = engine.runs[ident].task
         engine.stop(ident)
         await task
@@ -3206,6 +3205,64 @@ def test_drawing_groups_use_local_offsets_and_replay_after_moving_the_anchor(con
         ]).revised(source))
 
 
+def test_derived_geometry_replays_shared_faces_spans_and_floor_alignment(construction):
+    from server import direct_drawing, drawing_workspace as workspace
+
+    repo, _ = construction
+    base = {"op": "block", "id": "a", "wall": "t_wall", "floor": "t_floor", "rect": [2, 2, 8, 8]}
+    plan = workspace.Plan(title="Test", levels=[
+        {"base": "t_floor", "elements": [
+            base,
+            {**base, "id": "b", "rect": [0, 0, 4, 4],
+             "attach": {"to": "a", "side": "east", "align": "center", "gap": -1}},
+            {"op": "opening", "id": "link", "asset": "t_locked",
+             "cells": [[{"of": "a", "edge": "east"}, {"of": "b", "edge": "center_y"}]]},
+            {"op": "paint", "id": "span", "asset": "t_paving",
+             "cells": [[{"of": "a", "edge": "west", "offset": 1}, 14, {"of": "b", "edge": "east"}, 14]]},
+            {"op": "paint", "id": "end", "asset": "t_paving", "cells": [[0, 0]],
+             "attach": {"to": "span", "side": "south", "align": "end", "gap": 2, "offset": -1}},
+        ]},
+        {"z": 1, "base": "t_floor", "elements": [
+            {"op": "paint", "id": "above", "asset": "t_paving",
+             "cells": [[{"of": "span", "edge": "center_x", "z": 0}, {"of": "link", "edge": "north", "z": 0}]]},
+        ]},
+    ])
+    edit = workspace.Review(decision="revise", assessment="Move and resize.", edits=[
+        {"id": "a", "value": {**base, "rect": [3, 4, 12, 12]}},
+    ])
+    for source, x, y, start in ((plan, 8, 5, 3), (edit.revised(plan), 12, 8, 4)):
+        lower, upper = workspace.draw(repo, source).drawing.floors
+        cells, _ = direct_drawing.layers(repo, lower)
+        assert cells[x, y] == "t_locked"
+        assert [cells[i, y - 1] for i in range(x - 1, x + 2)] == ["t_floor", "t_wall", "t_floor"]
+        assert {i for i, j in cells if j == 14} == set(range(start, x + 5))
+        assert cells[x + 3, 17] == "t_paving"
+        assert upper.paint[0].cells == [((start + x + 4) // 2, y)]
+
+
+def test_drawing_references_must_be_unambiguous_and_already_defined(construction):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    plan = workspace.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
+        {"op": "guide", "id": "a", "rect": [2, 2, 4, 4]},
+        {"op": "paint", "id": "b", "asset": "t_paving", "cells": [[{"of": "a", "edge": "east"}, 3]]},
+    ]}])
+    stroke = plan.levels[0].elements[1]
+    stroke.relative_to = "a"
+    with pytest.raises(SpatialError, match="without relative_to"):
+        workspace.draw(repo, plan)
+    stroke.relative_to = None
+    edge = stroke.cells[0][0]
+    edge.edge = "south"
+    with pytest.raises(SpatialError, match="axis"):
+        workspace.draw(repo, plan)
+    edge.edge = "east"
+    plan.levels[0].elements.reverse()
+    with pytest.raises(SpatialError, match="Define a"):
+        workspace.draw(repo, plan)
+
+
 def test_polygon_shell_preserves_concavities_openings_and_group_transforms(construction):
     from server import direct_drawing, drawing_workspace as workspace
 
@@ -3273,11 +3330,11 @@ def test_wall_depth_uses_the_finished_grid_across_tile_seams(tmp_path):
     assert "z=0" in issue and "[22, 4, 24, 10]" in issue
     accept = workspace.Review(decision="accept", assessment="Ready.")
     with pytest.raises(SpatialError, match="thick wall"):
-        drawing.accept(repo, accept, require_character=False, require_influence=False)
+        drawing.accept(repo, accept, require_character=False)
     assert drawing.assessment is None
     fix = workspace.Review(decision="revise", assessment="Share the central line.", edits=[{"id": "layers"}])
     fixed = workspace.draw(repo, fix.revised(plan))
-    fixed.accept(repo, accept, require_character=False, require_influence=False)
+    fixed.accept(repo, accept, require_character=False)
 
 
 def test_wall_exception_requires_review_and_matches_only_one_current_span(construction):
@@ -3324,6 +3381,10 @@ def test_drawing_checks_vertical_access_and_opening_support(tmp_path):
             {"op": "paint", "id": "landing", "asset": "t_floor", "cells": [[4, 4, 5, 4]]},
         ]},
     ])
+    # Stairs are available when refining the selected sketch, before detailing.
+    with pytest.raises(ValueError, match="stairs"):
+        workspace.RoughSketch.model_validate(plan.model_dump(exclude={"principles", "wall_exceptions"}))
+    workspace.check_sketch(repo, plan)
     drawing = workspace.draw(repo, plan)
     feedback, _, bounds = workspace.inspect(repo, drawing)
     assert set(bounds) == {0, 1} and not feedback["errors"] and not feedback["isolated_from_site_edge"]
@@ -3347,9 +3408,83 @@ def architectural_proposal():
             "history_and_identity": "Occupied by a small team.",
             "design": {"identity": "Test identity", "form": "Compact enclosure", "organization": "Direct access"},
         },
-        "ideas": [{"title": f"Title {i}", "premise": f"Motivation {i}", "design_question": f"Question {i}?"}
-                  for i in range(5)],
+        "ideas": [{"title": f"Title {i}", "decision": f"Arrangement {i}", "anchor": "axis", "consequences": [
+            {"id": "box", "derived_from": "axis", "effect": "Center the enclosure on the axis."},
+            {"id": "path", "derived_from": "box", "effect": "Meet the enclosure at its midpoint."},
+        ]} for i in range(5)],
     }
+
+
+def test_decision_links_must_be_drawn_and_survive_revisions(construction):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    ideas = architectural_proposal()["ideas"]
+    draft = Draft(id="test", provider_consent=True, stage=development.DIRECTION, construction_workflow=True,
+                  architectural_choice=workspace.DecisionSelection(ideas=ideas, index=0))
+    invalid = ideas[0]
+    invalid["consequences"][0]["derived_from"] = "path"
+    with pytest.raises(ValueError, match="derive"):
+        workspace.ArchitecturalDecision(**invalid)
+    plan = workspace.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
+        {"op": "guide", "id": "axis", "rect": [5, 0, 5, 7]},
+        {"op": "block", "id": "box", "wall": "t_wall", "floor": "t_floor",
+         "rect": [{"of": "axis", "edge": "west", "offset": -2}, 2,
+                  {"of": "axis", "edge": "east", "offset": 2}, 7]},
+        {"op": "paint", "id": "path", "asset": "t_paving", "relative_to": "box", "cells": [[2, -2, 2, -1]]},
+    ]}])
+    development.apply(repo, draft, plan)
+    # The same painted cells cannot replace the relationship, even on a full redraw.
+    detached = workspace.Review(decision="revise", assessment="Disconnect.", edits=[
+        {"id": "path", "value": {"op": "paint", "id": "path", "asset": "t_paving", "cells": [[5, 0, 5, 1]]}},
+    ])
+    for proposal in (detached, detached.revised(plan)):
+        with pytest.raises(SpatialError, match="Derive path directly from box"):
+            development.apply(repo, draft, proposal)
+    with pytest.raises(SpatialError, match="path exactly once"):
+        development.apply(repo, draft, workspace.Review(decision="revise", assessment="Drop.", edits=[{"id": "path"}]))
+    assert draft.workspace.revision == 1
+    assert draft.workspace.resolved["path"].bounds == (5, 0, 5, 1)
+
+
+def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(construction):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    proposals = workspace.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[4, 1, 2],
+                                    differences="Different patterns of circulation.")
+    draft = Draft(id="test", provider_consent=True, stage=development.DECISIONS, construction_workflow=True)
+    development.apply(repo, draft, proposals)
+
+    def block(rect, base="t_paving"):
+        return workspace.RoughSketch(title="Option", levels=[{"base": base, "elements": [
+            {"op": "block", "id": "box", "rect": rect},
+        ]}])
+
+    with pytest.raises(SpatialError, match="neutral"):
+        development.apply(repo, draft, block([0, 0, 5, 7], "t_locked"))
+    development.apply(repo, draft, block([0, 0, 5, 7]))
+    with pytest.raises(SpatialError, match="repeats"):
+        development.apply(repo, draft, block([3, 5, 10, 10]))
+    development.apply(repo, draft, block([2, 2, 7, 10]))
+    development.apply(repo, draft, block([2, 2, 9, 9]))
+    assert draft.stage == development.COMPARE
+    readings = [{"option": option, "organization": "Centered.", "strength": "Access.", "tradeoff": "Depth."}
+                for option in "CBA"]
+    redraw = workspace.SketchComparison(readings=readings, replace="B", reason="A and B differ only in length.")
+    first, second, third = draft.exploration.sketches
+    development.apply(repo, draft, redraw)
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    assert draft.stage == development.OPTIONS and draft.exploration.pending() == "B"
+    development.apply(repo, draft, block([3, 2, 15, 7]))
+    assert draft.stage == development.COMPARE
+    assert draft.exploration.sketches[::2] == [first, third]
+    assert draft.exploration.sketches[1] != second
+    with pytest.raises(SpatialError, match="already used"):
+        development.apply(repo, draft, redraw)
+    development.apply(repo, draft, workspace.SketchComparison(readings=readings, selected="B", reason="Clear path."))
+    assert draft.workspace.plan == draft.exploration.sketches[1]
+    assert draft.architectural_decision == proposals.ideas[0]
 
 
 def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed_site, monkeypatch):
@@ -3361,16 +3496,19 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     draft.stage = development.INFER
     development.apply(repo, draft, development.FunctionChoice(location_function="test_site", explanation="Matches."))
     draft.references = ["withhold_until_drawing"]
-    picks = []
-
-    def choose(count):
-        picks.append(count)
-        return 3
-
-    monkeypatch.setattr(workspace.secrets, "randbelow", choose)
+    program = {"users_and_use": "A small repair team.", "requirements": "Equipment service.",
+               "arrivals_and_service": "Visitors carry tools on foot.",
+               "additions": [{"name": "Receiving", "purpose": "Leave tools for repair."}]}
+    study = {"target": "Test", "identity": "Elongated enclosure", "contrasts": [
+        {"style": name, "approach": "Shared space", "distinction": "Direct entry"}
+        for name in ("A", "B")
+    ]}
     intent = architectural_proposal()
+    shortlist = {"ideas": intent["ideas"], "shortlist": [5, 4, 2], "differences": "Which edge controls arrival."}
+    with pytest.raises(ValueError):
+        workspace.Shortlist.model_validate({**shortlist, "shortlist": [5, 5, 2]})
     with pytest.raises(ValueError, match="distinct"):
-        workspace.Premises(ideas=[intent["ideas"][0]] * 5)
+        workspace.ArchitecturalDecisions(ideas=[intent["ideas"][0]] * 5)
     png = PNG_HEADER + b"\x00\x00\x00\x0dIHDR" + pack(">II", 480, 480)
 
     def render(root, floors, bounds, **options):
@@ -3379,23 +3517,53 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
 
     monkeypatch.setattr(generation, "render_floor_images", render)
     budget = Budget(Limits(), lambda _: None, construction=True)
+    updated = deepcopy(intent["ideas"][3])
+    updated["decision"] = "Let the axis control the approach and enclosure independently."
+    updated["consequences"][1].update(derived_from="axis", effect="Follow the axis from the site edge.")
+    reading = {"style": "An enclosure of uncertain age.", "organization": "Centered access.",
+               "evidence": "A path at the middle.", "critique": "The edge is ambiguous."}
+
+    def mass(rect):
+        return {"title": "Test", "levels": [{"base": "t_paving", "elements": [
+            {"op": "block", "id": "box", "rect": rect},
+        ]}]}
+
     responses = [
+        program,
+        study,
         intent["grammar"],
-        {"ideas": intent["ideas"]},
-        intent["brief"],
+        shortlist,
+        mass([1, 2, 8, 9]),
         {"title": "Test", "levels": [
             {"base": "t_paving", "elements": [
-                {"op": "polygon", "id": "box", "wall": "t_wall", "floor": "t_floor",
-                 "vertices": [[2, 2], [6, 2], [6, 6], [2, 6]]},
+                {"op": "guide", "id": "axis", "rect": [4, 0, 4, 6]},
+                {"op": "polygon", "id": "box", "wall": "t_wall", "floor": "t_floor", "relative_to": "axis",
+                 "vertices": [[-2, 2], [2, 2], [2, 6], [-2, 6]]},
             ]},
         ]},
-        {"decision": "revise", "assessment": "Connect it.", "edits": [
-            {"id": "gap", "value": {"op": "opening", "id": "gap", "asset": "t_locked", "cells": [[4, 2]]}},
+        mass([2, 2, 11, 6]),
+        {"readings": [{"option": option, "organization": "Centered.", "strength": "Access.", "tradeoff": "Depth."}
+                      for option in "ABC"], "selected": "B", "reason": "Clearest entrance."},
+        {"decision": "revise", "assessment": "Connect the approach.", "reconsider": updated, "edits": [
+            {"id": "path", "value": {"op": "paint", "id": "path", "asset": "t_floor",
+             "relative_to": "axis", "cells": [[0, 0, 0, 1]]}},
         ]},
-        {"decision": "accept", "assessment": "Now accessible.",
+        {"decision": "commit", "assessment": "The approach works."},
+        intent["brief"],
+        {"edits": [
+            {"id": "gap", "value": {"op": "opening", "id": "gap", "asset": "t_locked",
+                                    "cells": [[{"of": "path", "edge": "center_x"}, {"of": "box", "edge": "north"}]]}},
+        ]},
+        reading,
+        {"decision": "revise", "assessment": "Improve clarity.", "response_to_review": "Mark the edge.", "edits": [
+            {"id": "mark", "value": {"op": "paint", "id": "mark", "asset": "t_floor", "cells": [[5, 1]]}},
+        ]},
+        {**reading, "critique": "The edge is clear."},
+        {"decision": "accept", "assessment": "Now accessible.", "response_to_review": "The edge now reads.",
          "character": {"elements": ["box"], "observed": "Compact walls set back from the edge.",
                        "different_style": "Open the work space to the street."},
-         "influence": {"elements": ["gap"], "observed": "Direct route.", "different_premise": "Move the entry."}},
+         "influence": {"elements": ["box", "path"], "observed": "Direct route.",
+                       "without_decision": "Reposition the enclosure and reroute the approach."}},
         {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[3, 4]]}]}]},
     ]
 
@@ -3410,35 +3578,82 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
 
     async def create(**request):
         content = request["input"][0]["content"]
-        if draft.workspace:
+        if draft.stage == development.COMPARE:
+            prompt = json.loads(content[0]["text"])
+            assert len([c for c in content if c["type"] == "input_image"]) == 3
+            assert all(f"Sketch {letter}" in str(content) for letter in "ABC")
+            assert prompt["can_replace"] and "architectural_decision" not in prompt
+        elif draft.workspace:
             assert content[-1]["type"] == "input_image"
             prompt = json.loads(content[0]["text"])
-            assert bool(prompt["drawing_feedback"]["isolated_from_site_edge"]) == (draft.workspace.revision == 1)
+            if draft.stage == development.INDEPENDENT:
+                assert set(prompt) <= {"references", "construction_workflow", "tool_results", "remaining_lookups"}
+                assert [t["name"] for t in request["tools"]] == ["submit_design"]
+                assert "secret" not in str(content) and "test_site" not in str(content)
+                assert not draft.workspace.independent
+                return stream(responses.pop(0))
+            feedback = prompt["drawing_feedback"]
+            assert bool(feedback["isolated_from_site_edge"]) == (draft.workspace.revision < 3)
+            if draft.workspace.revision == 1:
+                assert "path" in feedback["before_commit"]
+            else:
+                assert feedback["resolved"]["path"] == {"bounds": [4, 0, 4, 1], "z": 0}
+            if draft.stage == development.DIRECTION:
+                assert "redraw_architecture" not in {t["name"] for t in request["tools"]}
+                assert prompt["independent_review"]["critique"] == (
+                    reading["critique"] if draft.workspace.revision == 3 else "The edge is clear."
+                )
+                assert prompt.get("prior_responses", []) == ([] if draft.workspace.revision == 3 else ["Mark the edge."])
         else:
             prompt = json.loads(content)
-        if draft.stage == development.GRAMMAR:
-            assert not {"architectural_grammar", "design_premise", "world"} & prompt.keys()
-            assert prompt["use"]["id"] == "test_site" and not picks
+        assert prompt.get("property_program") == (
+            None if draft.stage in {development.PROPERTY, development.GRAMMAR} else program
+        )
+        assert prompt.get("style_study") == (
+            study if draft.stage in {development.GRAMMAR, development.COMPARE} else None
+        )
+        if draft.stage in {development.PROPERTY, development.CONTRAST, development.GRAMMAR}:
+            assert not {"architectural_grammar", "architectural_decision", "world"} & prompt.keys()
+            assert prompt["use"]["id"] == "test_site"
         else:
             assert prompt["architectural_grammar"] == intent["grammar"]
         if draft.stage in development.BRIEFING:
             assert [tool["name"] for tool in request["tools"]] == ["submit_design"]
-            assert "palette" not in prompt and "withhold_until_drawing" not in str(prompt)
+            assert ("palette" in prompt) == (draft.stage == development.OPTIONS)
+            assert "withhold_until_drawing" not in str(prompt)
             fields = set(request["tools"][0]["parameters"]["properties"])
-            if draft.stage == development.GRAMMAR:
+            if draft.stage == development.PROPERTY:
+                assert fields == set(program)
+            elif draft.stage == development.CONTRAST:
+                assert fields == {"target", "contrasts", "identity"}
+            elif draft.stage == development.GRAMMAR:
                 assert fields == {"principles", "freedoms"}
-            elif draft.stage == development.PREMISE:
-                assert fields == {"ideas"} and not picks
-                assert "world" not in prompt and "design_premise" not in prompt
+            elif draft.stage == development.DECISIONS:
+                assert fields == {"ideas", "shortlist", "differences"}
+                assert "world" not in prompt and "architectural_decision" not in prompt
+            elif draft.stage == development.OPTIONS:
+                assert fields == {"title", "groups", "levels"}
+                slot = len(draft.exploration.sketches)
+                assert prompt["option"] == "ABC"[slot]
+                assert prompt["architectural_decision"] == intent["ideas"][shortlist["shortlist"][slot] - 1]
+                assert "f_desk" not in prompt["palette"] and "architecture" not in prompt
+            elif draft.stage == development.COMPARE:
+                assert fields == {"readings", "selected", "replace", "reason"}
             else:
                 assert fields == {"history_and_identity", "siting", "design"}
                 assert "lot" in prompt["world"]["locations"]
-                assert prompt["design_premise"] == intent["ideas"][3]
+                assert prompt["architectural_decision"] == updated
+        elif draft.stage == development.SKETCH:
+            assert "architectural_brief" not in prompt
+            assert prompt["architectural_decision"] == (
+                updated if draft.reconsidered else intent["ideas"][3]
+            )
         else:
-            assert prompt["architectural_brief"] == {**intent["brief"], "premise": intent["ideas"][3]}
+            assert prompt["architectural_brief"] == intent["brief"]
+            assert prompt["architectural_decision"] == updated
             assert not {"direction", "world", "site_intent"} & prompt.keys()
-        assert "Motivation 0" not in str(prompt) and "Question 0?" not in str(prompt)
-        if draft.stage in {*development.BRIEFING, development.DIRECTION}:
+        assert "Arrangement 0" not in str(prompt) and "Title 0" not in str(prompt)
+        if draft.stage != development.DRESS:
             assert "physical_assets" not in prompt and "difficulty" not in prompt
         else:
             assert "physical_assets" in prompt
@@ -3446,37 +3661,63 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert set(submit["parameters"]["properties"]) == {"floors"}
             assert prompt["architectural_character"]["elements"] == ["box"]
             assert prompt["architectural_character"]["different_style"] == "Open the work space to the street."
-            assert prompt["premise_effect"]["elements"] == ["gap"]
-            assert prompt["premise_effect"]["different_premise"] == "Move the entry."
+            assert prompt["design_effect"]["elements"] == ["box", "path"]
+            assert prompt["design_effect"]["without_decision"] == "Reposition the enclosure and reroute the approach."
         return stream(responses.pop(0))
 
     client = SimpleNamespace(responses=SimpleNamespace(create=create))
-    for expected in (workspace.ArchitecturalGrammar, workspace.Premises, workspace.ArchitecturalBrief, workspace.Plan,
-                     workspace.Review, workspace.Review, development.FurnishDrawing):
+    for expected in (workspace.PropertyProgram, workspace.StyleStudy, workspace.ArchitecturalGrammar, workspace.Shortlist,
+                     workspace.RoughSketch, workspace.RoughSketch, workspace.RoughSketch, workspace.SketchComparison,
+                     workspace.SketchReview, workspace.SketchReview, workspace.ArchitecturalBrief, workspace.Detail,
+                     workspace.IndependentReview, workspace.Review, workspace.IndependentReview, workspace.Review,
+                     development.FurnishDrawing):
         assert development.submission_model(draft) is expected
         sketch, context = development.context(repo, draft)
+        if "_sketch_renders" in context:
+            asyncio.run(generation.render_alternatives(repo, context, budget))
         if draft.workspace:
             asyncio.run(generation.render_drawing(repo, context, budget))
+        if expected is workspace.IndependentReview:
+            assert set(context) == {"construction_workflow", "references", "_floor_images"}
+            context["brief"] = context["_floor_images"][0].source = "secret"
         proposal = asyncio.run(designer.decide(client, repo, draft.stage, expected, context, sketch, budget))
+        if expected is workspace.SketchReview and proposal.decision == "revise":
+            with pytest.raises(SpatialError, match="path exactly once"):
+                development.apply(repo, draft, workspace.SketchReview(decision="commit", assessment="Too soon."))
+            assert draft.reconsidered is None
         if expected is workspace.ArchitecturalBrief:
-            assert picks == [5] and draft.direction is None
+            assert draft.direction is None
+            assert draft.sketch_revision == draft.workspace.revision == 2
+            committed = draft.workspace.plan
             invalid = proposal.model_copy(deep=True)
             invalid.siting.parcels[0].location = "invalid"
             with pytest.raises(SpatialError, match="invalid"):
                 development.apply(repo, draft, invalid)
-            assert draft.stage == development.BRIEF and draft.direction is None and draft.premises.index == 3
+            assert draft.stage == development.BRIEF and draft.direction is None
+            assert draft.architectural_choice.index == 3
             assert draft.grammar.model_dump() == intent["grammar"]
+        if expected is workspace.Detail:
+            with pytest.raises(SpatialError, match="element edits"):
+                development.apply(repo, draft, committed)
+        if expected is workspace.Review:
+            with pytest.raises(SpatialError, match="response_to_review"):
+                development.apply(repo, draft, proposal.model_copy(update={"response_to_review": None}))
         if expected is workspace.Review and proposal.decision == "accept":
             missing_character = proposal.model_copy(update={"character": None})
             with pytest.raises(SpatialError, match="grammar"):
                 development.apply(repo, draft, missing_character)
-            legacy = draft.model_copy(deep=True)
-            legacy.direction = legacy.grammar = None
-            legacy.premises = workspace.Selection(ideas=[{"title": x["title"], "premise": x["premise"]}
-                                                         for x in intent["ideas"]], index=3)
-            development.apply(repo, legacy, missing_character)
+            old = draft.model_dump(mode="json", exclude={
+                "architectural_choice", "grammar", "direction", "reconsidered", "sketch_revision",
+            })
+            old["premises"] = {"ideas": [{"title": x["title"], "premise": x["decision"]} for x in intent["ideas"]],
+                               "index": 3}
+            old["workspace"].pop("resolved")
+            old["workspace"].pop("independent")
+            legacy = Draft.model_validate_json(json.dumps(old))
+            assert legacy.architectural_choice.chosen.premise == "Arrangement 3"
+            development.apply(repo, legacy, missing_character.model_copy(update={"influence": None}))
             assert development.submission_model(legacy) is development.FurnishSite
-            with pytest.raises(SpatialError, match="premise"):
+            with pytest.raises(SpatialError, match="defining decision"):
                 development.apply(repo, draft, proposal.model_copy(update={"influence": None}))
             for field in ("character", "influence"):
                 invalid = proposal.model_copy(deep=True)
@@ -3491,17 +3732,28 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                 development.apply(repo, draft, invalid)
         development.apply(repo, draft, proposal)
         draft = Draft.model_validate_json(draft.model_dump_json())
-    assert picks == [5] and draft.premises.index == 3
+    assert draft.architectural_choice.index == 3 and draft.exploration.comparison.selected == "B"
+    assert draft.exploration.sketches[1].levels[0].elements == committed.levels[0].elements[:2]
+    assert draft.workspace.plan.levels[0].elements[:3] == committed.levels[0].elements
+    assert draft.workspace.revision == 4 and draft.reconsidered.decision == updated["decision"]
     assert draft.workspace.assessment == "Now accessible."
     assert draft.workspace.character.elements == ["box"]
+    assert draft.property_program.model_dump() == program
+    assert any("Receiving · Leave tools for repair." in event.details for event in draft.timeline)
     assert any(event.text == intent["grammar"]["principles"] for event in draft.timeline)
     assert any(event.text == intent["brief"]["design"]["identity"] for event in draft.timeline)
     assert any(event.text == draft.workspace.character.observed for event in draft.timeline)
     assert any(draft.workspace.character.different_style in event.details for event in draft.timeline)
-    assert any(draft.workspace.influence.different_premise in event.details for event in draft.timeline)
+    assert any(draft.workspace.influence.without_decision in event.details for event in draft.timeline)
+    assert any(event.text == shortlist["differences"] and len(event.details) == 5 for event in draft.timeline)
+    assert any(event.context.startswith("Selected sketch B") and len(event.details) == 3 for event in draft.timeline
+               if event.context)
     changed = draft.model_copy(deep=True)
     Generation(repo).prepare_revision(changed, "Use a different period.")
-    assert changed.stage == development.RESOLVE and changed.grammar is changed.premises is changed.direction is None
+    assert changed.stage == development.RESOLVE
+    assert changed.property_program is changed.style_study is changed.exploration is None
+    assert changed.grammar is changed.architectural_choice is changed.direction is None
+    assert changed.reconsidered is changed.sketch_revision is changed.workspace is None
     assert development.submission_model(draft) is direct_drawing.Registration
     assert not direct_drawing.layers(repo, draft.workspace.drawing.floors[0])[1]
     assert (3, 4) in direct_drawing.layers(repo, draft.drawing.floors[0])[1]
@@ -3524,7 +3776,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     assert draft.stage == development.POPULATE
 
 
-def test_direct_drawing_replays_through_construction_and_stocking(designed_site):
+@pytest.mark.parametrize("door", ["t_locked", "t_door_open"])
+def test_direct_drawing_replays_through_construction_and_stocking(designed_site, door):
     repo, geometry, draft, _ = study_inputs(designed_site)
     draft.stage = development.DIRECTION
     brief = draft.direction.model_dump(exclude={"composition"})
@@ -3532,7 +3785,7 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site)
     brief["drawing"] = {"title": "Shop", "floors": [{"z": 0, "tiles": [[0, 0]], "base": "t_floor", "paint": [
         {"asset": "t_paving", "cells": [[3, 0, 6, 4]]},
         {"asset": "t_wall", "cells": [[2, 5, 8, 5]]},
-        {"asset": "t_locked", "cells": [[4, 5], [5, 5]]},
+        {"asset": door, "cells": [[4, 5], [5, 5]]},
         {"asset": "f_desk", "cells": [[5, 6, 6, 6]]},
     ]}]}
     # A pre-workspace draft with rejected paint must remain repairable.
@@ -3550,7 +3803,7 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site)
     assert not resumed.studio and not resumed.construction_plan
     assert development.context(repo, resumed)[1]["drawing"]["title"] == "Shop"
     labels = development.submission_model(resumed).model_validate({
-        "access": geometry["access"], "floors": [{"spaces": geometry["spaces"]}],
+        "access": geometry["access"], "floors": [{"spaces": geometry["spaces"]}], "routes": geometry["routes"],
     })
     # Both door leaves need clear faces. Repair one stroke without repainting the building.
     with pytest.raises(SpatialError, match="obstructed"):
@@ -3564,6 +3817,7 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site)
     assert resumed.stage == development.POPULATE and not resumed.pending_areas
     assert not {development.PROGRAM, development.CRITIQUE, development.FURNISH} & set(resumed.summary()["completed"])
     assert site.thresholds == {(4, 5, 0), (5, 5, 0)}
+    assert all(site.sketch.cells[p].terrain == door for p in site.thresholds)
     assert len(site.boundaries) == 7
     assert site.sketch.cells[6, 4, 0].terrain == "t_paving"
     assert site.sketch.cells[6, 6, 0].furniture is None

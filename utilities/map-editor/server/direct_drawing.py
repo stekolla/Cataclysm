@@ -195,16 +195,26 @@ def lower(repo, sheet, labels, groups):
     boundaries = []
     openings = list(labels.openings)
     explicit = {(x, y) for op in openings for x, y, _ in op.span(z)[0]}
-    walls = {p for p, asset in terrain.items() if barrier(repo.tile_catalog[asset])
-             and (repo.structural_families.get(asset) in WALL_FAMILIES
-                  or doors(repo.tile_catalog[asset]) or p in explicit)}
+    walls = {}
+    for pos, asset in terrain.items():
+        tile = repo.tile_catalog[asset]
+        family = repo.structural_families.get(asset)
+        if barrier(tile):
+            if family in WALL_FAMILIES or doors(tile) or pos in explicit:
+                walls[pos] = asset
+        elif family == "doors" and (closed := tile.get("close")):
+            # An open leaf still separates two named spaces. Its closed state provides
+            # backing even for the middle of a multi-tile doorway. Leave bare gaps alone.
+            if closed in repo.tile_catalog and barrier(repo.tile_catalog[closed]):
+                walls[pos] = closed
     for pos, asset in terrain.items():
         tile = repo.tile_catalog[asset]
         door = doors(tile) and "WINDOW" not in tile.get("flags", ())
         if pos in explicit:
             if not barrier(tile):
-                raise SpatialError("opening", f"Paint a supporting wall beneath explicit opening at {(*pos, z)}.")
-        elif door and barrier(tile):
+                raise SpatialError("opening", f"The gap at {(*pos, z)} is already open. Omit that opening from "
+                                   "the registration. Explicit openings require a supporting wall.")
+        elif door and pos in walls:
             x, y = pos
             horizontal = (x - 1, y) in walls and (x + 1, y) in walls
             vertical = (x, y - 1) in walls and (x, y + 1) in walls
@@ -213,6 +223,7 @@ def lower(repo, sheet, labels, groups):
             openings.append(Opening.model_validate({"id": f"door {x} {y} z{z}", "terrain": asset,
                                                     "from": pos, "to": pos, "axis": "ns" if horizontal else "ew"}))
             # Keep the original structural backing for subsequent opening edits.
+            asset = walls[pos]
             for neighbor in ((x - 1, y), (x + 1, y)) if horizontal else ((x, y - 1), (x, y + 1)):
                 if not doors(repo.tile_catalog[terrain[neighbor]]):
                     asset = terrain[neighbor]

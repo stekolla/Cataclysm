@@ -247,11 +247,14 @@ the request and relevant game-data summaries to OpenAI. The designer can also se
 images of game tiles, reference locations and the generated draft for visual review. Revisions use the
 same provider. Keep sensitive information out of the brief.
 
-The designer defines an architectural grammar, proposes five premises
-within that style and writes a brief for the selected idea. It draws the
-empty property and reviews the rendered floors before furnishing.
-It can look up reference locations and floor plans on demand. The editor
-no longer supplies a set of example buildings automatically.
+The designer first decides what belongs on the whole property. It
+contrasts the requested style with two alternatives, then
+proposes five ways to organize the property within the requested style.
+It draws three of them and compares the rendered plans. The selected sketch
+becomes the working drawing for the architectural brief. An independent reviewer reads the
+detailed, unfurnished floors before the designer accepts the architecture.
+The designer can look up reference locations and floor plans on demand.
+The editor no longer supplies a set of example buildings automatically.
 
 Ordinary locations can appear many times in one world. Judge whether their purpose, scale
 and character remain clear with loose items hidden. Let the setting, construction, grouped
@@ -284,25 +287,46 @@ not create a road, and the temporary evaluation special does not guarantee the r
 surroundings. Verify those relationships during
 [overmap integration](../../docs/en/place-a-location-on-the-overmap.md).
 
-The designer starts with the request, intended use and site constraints.
-Before proposing any premises, it identifies the principles that make
-the style recognizable and the design choices that could vary across
-examples of that style. The editor saves this grammar separately from
-the design of the individual property.
+The **Property program** entry records the users and everyday use of the
+site. Expand it to see the explicit requirements, how people and supplies
+arrive, and any additional uses, spaces or structures the designer chose
+for the property. The designer considers what belongs on the grounds as
+well as inside the building. Specify exclusions or limits in the request.
 
-The designer then proposes five circumstances. Each raises an open
-design question rooted in the grammar. The editor selects one uniformly
-at random. The architect sees the saved grammar and only the selected
-premise when writing the brief. It decides how this particular property
-answers the question through its form, siting and organization. It assumes
-cost or construction limits only when requested.
+The designer contrasts two other architectural traditions on the same
+program and site. The grammar describes spatial qualities that make the
+requested style recognizable. It leaves room arrangements, circulation
+and building form open to interpretation within the request. The drawing
+calls get the property program and grammar without the contrasting examples.
 
-The timeline shows the grammar, alternatives, selection and brief. Site
-corrections and resumes retain the grammar and selected premise. Both
-carry through drawing, review and furnishing.
+For each of five alternatives, the designer makes one defining architectural
+decision, names its spatial anchor and describes two to five consequences.
+Each consequence names the anchor or an earlier consequence that determines
+its geometry. The timeline shows all five ideas and marks the three the
+designer expects to produce the most distinct viable plans.
 
-The designer then receives a terrain palette and draws the
-unfurnished property in the [drawing workspace](server/drawing_workspace.py).
+Each drawing call gets one decision and the shared grammar. It sketches
+masses, approaches, circulation and spatial divisions at game scale in the
+[drawing workspace](server/drawing_workspace.py) using neutral terrain.
+The editor checks for identical geometry under translation, reflection and
+rotation. The designer compares the labeled images of all three alternatives
+without their written pitches, identifies tradeoffs and selects one. It
+can request one redraw if two organizations look too similar.
+
+The designer checks the selected sketch against the program and can commit
+immediately or make up to three revisions, seeing the result each time.
+It can now add paired stairs
+to check vertical circulation. The designer can reconsider
+the decision and its dependencies during an edit or at commitment. The
+timeline records the original choice and any change of direction.
+
+Committing keeps the exact inspected geometry. The architect writes the
+final brief from that drawing, matching its owned ground parcels, and
+adds detail by editing the same elements. The editor offers no whole-plan
+replacement after selection. An optional `floors` list declares
+the desired levels, tiles and bases. Existing elements stay with their
+elevation. New levels start empty and receive edits in the same submission.
+
 Each floor has owned OMTs, a base terrain and an ordered list of named
 elements. Coordinates continue across OMT seams. Both ends of a rectangle
 are inclusive. Later terrain strokes win.
@@ -317,6 +341,32 @@ are inclusive. Later terrain strokes win.
 - `stairs` places aligned endpoints on adjacent floors.
 - A group defines local elements. `transform` places, mirrors or repeats
   them. Any element can use offsets from a corner of an earlier element.
+- `guide` defines a point, line or region with an inclusive `rect`. It
+  provides an anchor without painting any tiles.
+
+Each coordinate in an element's `vertices`, `rect`, `cells` or `at` can
+be a number or a reference to an earlier element's bounds. For example,
+`{"of":"a","edge":"east","offset":1}` is one tile east of `a`. Use
+`west`, `center_x` and `east` for x, or `north`, `center_y` and `south`
+for y. Centers round down. Omit `offset` for exact alignment. Specify
+`z` to reference a floor listed earlier. Group references stay local.
+Referencing two different elements lets a span resize as either moves.
+
+To position a whole shape drawn in local integer coordinates, use
+`relative_to` and `corner`, or `attach`. For example,
+`"attach":{"to":"a","side":"east","align":"center","gap":-1}` places the
+shape against the east side of `a` with a shared boundary. A zero gap
+puts the bounds on consecutive tiles. Positive gaps leave that many
+clear tiles. Alignment can be `start`, `center` or `end`. An optional
+`offset` shifts the shape along the side, positive east or south.
+
+The anchor and consequences each have a unique top-level element ID
+across floors. Only the anchor can be a guide among these elements.
+Every consequence must reference its declared source directly through
+an edge, `attach` or `relative_to`. The editor resolves the geometry
+again on each revision. It reports unfinished links while exploring
+and requires complete links by the final sketch edit, at commitment and
+throughout detailing.
 
 Ordinary walls occupy one tile of depth. Adjoining buildings share the
 same wall cells. Insulation, linings and finishes are implicit. The editor
@@ -332,18 +382,25 @@ the list, and the designer must inspect the revision before acceptance.
 The timeline records the locations and reasons for accepted exceptions.
 
 The editor saves each revision, renders all floors and reports framing,
-landing and access issues. The designer can change elements by ID and
-inspect the new drawing until it accepts the architecture or exhausts the
-job budget. Before accepting, the designer considers two questions.
+landing and access issues. A separate model call receives only unlabeled
+floor images with their bounds and elevations. It infers the building
+type, style and organizing decision, cites visible evidence and describes
+weaknesses or uncertainty. It has no access to the request, brief, named
+elements, previous reviews or lookup tools.
 
-- With the same premise, what would a different architectural style change?
-- Within the same style, what would a different premise change?
+The designer sees this independent reading alongside its own brief and
+the rendered plan. It must explain its response when accepting or revising.
+Each detailed revision receives a fresh independent reading. Resuming the
+same drawing preserves an existing reading. The job budget applies throughout.
+Before accepting, the designer considers two questions.
 
-The designer cites visible evidence for each answer on the current drawing.
-The timeline shows both comparisons and the cited elements. The editor
-checks that the elements exist on the specified floor.
-The designer judges how well they express the intended character. Moving an
-element also moves its relative dependents.
+- What would a different architectural style change?
+- If the defining decision went away, how much would need redesign?
+
+The editor supplies the resolved bounds and checks the cited elements
+against the drawing and the selected consequences. The designer judges
+whether those dependencies have a meaningful visible effect. The timeline
+shows both answers and the elements involved.
 
 The furnishing decision adds to the accepted drawing using the same brief.
 An addition such as
