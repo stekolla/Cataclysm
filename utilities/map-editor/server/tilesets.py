@@ -7,8 +7,9 @@ from urllib.parse import urlencode
 
 
 class Tilesets:
-    def __init__(self, root):
+    def __init__(self, root, overlays=()):
         self.root = root / "gfx"
+        overlay_root = root / "data/json/external_tileset"
         self.configs = {}
         self.warnings = []
         if not self.root.is_dir():
@@ -35,9 +36,17 @@ class Tilesets:
                 if not parts:
                     parts = [{"file": info.get("TILESET", "tiles.png"), "tiles": config["tiles"]}]
                     config["tiles-new"] = parts
-                for part in parts:
+                base_count = len(parts)
+                for group in overlays:
+                    if info.get("NAME") in group.get("compatibility", ()):
+                        parts.extend({**part, "overlay_start": n == 0}
+                                     for n, part in enumerate(group["tiles-new"]))
+                for index, part in enumerate(parts):
                     key = part["file"]
-                    path = self._file(folder, key)
+                    if index < base_count:
+                        path = self._file(folder, key)
+                    else:
+                        path = self._file(overlay_root, str(Path(key).relative_to("external_tileset")))
                     if not path.exists() and part.get("ascii") and not part.get("tiles"):
                         continue
                     if path.suffix.lower() != ".png":
@@ -55,12 +64,13 @@ class Tilesets:
             except (OSError, ValueError, KeyError, TypeError) as error:
                 self.warnings.append(f"Could not index tileset {descriptor.parent.name}: {error}")
 
-    def _file(self, folder, name):
+    @staticmethod
+    def _file(folder, name):
         if not isinstance(name, str):
             raise ValueError("Invalid tileset filename.")
         relative = Path(name)
         path = (folder / relative).resolve()
-        if relative.is_absolute() or ".." in relative.parts or not path.is_relative_to(folder) or not path.is_relative_to(self.root):
+        if relative.is_absolute() or ".." in relative.parts or not path.is_relative_to(folder):
             raise ValueError("Tileset file escapes its directory.")
         return path
 

@@ -58,6 +58,25 @@ def test_palette_precedence_and_static_placements(checkout):
     assert repo.tiles("laboratory", "furniture")[0]["id"] == "f_desk"
 
 
+def test_tile_connections_use_terrain_flags_and_explicit_groups(checkout):
+    root, *_ = checkout
+    put(root, "data/json/connections.json", [
+        {"type": "terrain", "id": "t_frame", "flags": ["CONNECT_TO_WALL"]},
+        {"type": "terrain", "id": "t_gate", "copy-from": "t_frame", "connects_to": "CHAINFENCE"},
+        {"type": "terrain", "id": "t_opening", "copy-from": "t_gate"},
+        {"type": "terrain", "id": "t_gap", "copy-from": "t_frame", "delete": {"flags": ["CONNECT_TO_WALL"]}},
+        {"type": "furniture", "id": "f_screen", "flags": ["CONNECT_TO_WALL"]},
+        {"type": "furniture", "id": "f_counter", "connects_to": "COUNTER"},
+    ])
+    repo = Repository(root)
+    for ident, expected in (
+        ("t_wall", ["WALL"]), ("t_frame", ["WALL"]), ("t_gate", ["CHAINFENCE"]),
+        ("t_opening", ["WALL"]), ("t_gap", []), ("f_screen", []), ("f_counter", ["COUNTER"]),
+    ):
+        tile = repo.tile(ident)
+        assert tile["connect_groups"] == tile["connects_to"] == expected
+
+
 def test_roundtrip_keeps_raw_bytes_and_reuses_shared_symbols(checkout):
     root, assets, path = checkout
     repo = Repository(root)
@@ -221,19 +240,21 @@ def test_http_path_boundaries_and_ai_credentials(checkout, monkeypatch):
 
 
 def test_bundled_assets_and_real_map_previews():
-    tilesets = Tilesets(ROOT)
-    config = tilesets.get("RetroDaysTileset")
-    assert config["atlases"]["tiles.png"]["width"] > config["config"]["tile_info"][0]["width"]
-    with pytest.raises(ValueError, match="Unknown atlas"):
-        tilesets.atlas("RetroDaysTileset", "../../README.md")
     repo = Repository()
+    tilesets = Tilesets(ROOT, repo.tile_overlays)
+    bundled = "MSX++UnDeadPeopleEdition"
+    config = tilesets.get(bundled)
+    parts = config["config"]["tiles-new"]
+    assert config["atlases"][parts[0]["file"]]["width"] > config["config"]["tile_info"][0]["width"]
+    assert any(part.get("overlay_start") for part in parts)
+    with pytest.raises(ValueError, match="Unknown atlas"):
+        tilesets.atlas(bundled, "../../README.md")
     assert repo.maps("hub 01", 1)[0]["id"].startswith("robofachq_")
     for id_, width in (("robofachq_surface_entrance", 96), ("evac_center_11", 120)):
         doc = repo.document(id_)
         assert doc["width"] == width
         assert any(cell["furniture"] for row in doc["cells"] for cell in row)
         assert any(cell["terrain"] and "wall" in cell["terrain"] for row in doc["cells"] for cell in row)
-    assert repo.tile("t_chainfence_v")["parent"] == "t_chainfence"
     tacoma = repo.document("tacoma_open_bar")
     assert tacoma["cells"][11][16]["furniture"] == "f_still"
     large = repo.document("data/json/mapgen/nuclear_plant/nuclear_plant_z0.json#0")

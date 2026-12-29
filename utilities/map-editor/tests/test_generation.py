@@ -624,7 +624,7 @@ def test_blocked_door_reports_local_moves_without_moving_furniture(construction,
 def test_registration_reports_original_paint_indices_after_corrections():
     from server import direct_drawing
 
-    drawing = direct_drawing.Drawing(title="Test", floors=[{"base": "t_floor", "tiles": [[0, 0]], "paint": [
+    drawing = direct_drawing.Drawing(title="Test", floors=[{"z": 0, "base": "t_floor", "tiles": [[0, 0]], "paint": [
         {"asset": "f_desk", "cells": [[1, 2]]}, {"asset": "f_desk", "cells": [[2, 2]]},
     ]}])
     rejected = {"corrections": [{"index": 0}, {"index": 1, "value": {"asset": "f_desk", "cells": [[3, 2, 4, 2]]}},

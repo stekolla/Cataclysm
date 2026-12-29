@@ -76,7 +76,7 @@ class AssistantRequest(MapEdit):
 
 def create_app(root=None, *, render_port=None):
     repo = Repository(root)
-    atlases = Tilesets(repo.root)
+    atlases = Tilesets(repo.root, repo.tile_overlays)
     generation = Generation(repo, render_port=render_port)
     previews = generation.room_library.engine
 
@@ -130,7 +130,7 @@ def create_app(root=None, *, render_port=None):
     def refresh():
         nonlocal atlases
         repo.refresh()
-        atlases = Tilesets(repo.root)
+        atlases = Tilesets(repo.root, repo.tile_overlays)
         return status()
 
     @app.get("/api/maps")

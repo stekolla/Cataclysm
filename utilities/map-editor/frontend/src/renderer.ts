@@ -14,6 +14,7 @@ type RawTile = {
 type RawAtlas = {
     file: string;
     tiles: RawTile[];
+    overlay_start?: boolean;
     sprite_width?: number;
     sprite_height?: number;
     sprite_offset_x?: number;
@@ -67,9 +68,9 @@ export type SpriteDraw = {
 export type Display = { terrain: boolean; furniture: boolean };
 const both = { terrain: true, furniture: true };
 
-function variants(raw?: SpriteList): Variant[] {
+function variants(raw: SpriteList | undefined, offset: number): Variant[] {
     const list = (sprite: number | number[]) =>
-        (Array.isArray(sprite) ? sprite : [sprite]).filter(i => Number.isInteger(i) && i >= 0);
+        (Array.isArray(sprite) ? sprite : [sprite]).filter(i => Number.isInteger(i) && i >= 0).map(i => i + offset);
     if (typeof raw === "number") return [{ weight: 1, sprites: list(raw) }];
     if (!raw?.length) return [];
     if (typeof raw[0] === "number") return [{ weight: 1, sprites: list(raw as number[]) }];
@@ -87,11 +88,14 @@ export function normalizeTileset(raw: RawTileset) {
     const sheets: Sheet[] = [];
     const graphics = new Map<string, Graphic>();
     let start = 0;
+    let spriteOffset = 0;
     const parts = raw.config["tiles-new"]
         ?? Object.keys(raw.atlases).slice(0, 1).map(
             file => ({ file, tiles: raw.config.tiles ?? [] } satisfies RawAtlas)
         );
     for (const part of parts as RawAtlas[]) {
+        // Built-in overlays number sprites from zero at the start of each group.
+        if (part.overlay_start) spriteOffset = start;
         const atlas = raw.atlases[part.file];
         if (!atlas) continue;
         const widthPerSprite = part.sprite_width ?? info.width;
@@ -111,8 +115,8 @@ export function normalizeTileset(raw: RawTileset) {
         });
         start = end;
         const graphic = (tile: RawTile, subtile = false, height3d = tile.height_3d ?? 0): Graphic => ({
-            fg: variants(tile.fg),
-            bg: variants(tile.bg),
+            fg: variants(tile.fg, spriteOffset),
+            bg: variants(tile.bg, spriteOffset),
             offsetX: part.sprite_offset_x ?? 0,
             offsetY: part.sprite_offset_y ?? 0,
             scale: part.pixelscale ?? 1,
@@ -313,12 +317,8 @@ export class Renderer {
             if (graphic.subtiles.size) {
                 let bits = 0;
                 neighbors.forEach(([dx, dy], i) => {
-                    const neighbor = read({ x: p.x + dx, y: p.y + dy });
-                    if (
-                        [neighbor?.[layer], neighbor?.[layer === "terrain" ? "furniture" : "terrain"]].some(other =>
-                            other && this.connected(id, other)
-                        )
-                    ) bits |= 1 << i;
+                    const other = read({ x: p.x + dx, y: p.y + dy })?.[layer];
+                    if (other && this.connected(id, other)) bits |= 1 << i;
                 });
                 const [name, angle] = connections[bits];
                 const subtile = graphic.subtiles.get(name);

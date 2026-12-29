@@ -157,6 +157,7 @@ class Repository:
             maps = {}
             maps_by_id = defaultdict(list)
             reuse_entries = []
+            overlays = []
             warnings = []
             design = DesignIndex()
             for path in json_paths([self.root / "data/json"], include_special=True):
@@ -171,6 +172,9 @@ class Repository:
                         continue
                     kind = entry.get("type")
                     if not isinstance(kind, str):
+                        continue
+                    if kind == "mod_tileset":
+                        overlays.append(entry)
                         continue
                     design.add({"file": file, "index": index}, entry)
                     if ("reuse" in entry or "nested_mapgen_id" in entry
@@ -233,6 +237,12 @@ class Repository:
             self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
+            # Keep each group intact. Sprite numbers span all its sheets.
+            self.tile_overlays = [
+                group for group in overlays
+                if any(ident in self.tile_catalog for sheet in group.get("tiles-new", ())
+                       for tile in sheet.get("tiles", ()) for ident in ids(tile.get("id")))
+            ]
             self.structural_families = {key: structural_family(tile) for key, tile in self.tile_catalog.items()}
             self.map_locations = self._map_locations()
             self.palette_revision = digest(json.dumps(definitions["palette"], ensure_ascii=False).encode("utf-8"))
@@ -278,7 +288,11 @@ class Repository:
                 variants = distributions.get(layer, {}).get(id_, {})
                 if variants:
                     parent = max(variants, key=variants.get)
-                conn = resolved.get("connects_to") or ("WALL" if "WALL" in resolved["flags"] else None)
+                # mapdata.cpp resets the connection group on load. Terrain flags supply
+                # the default group, then an explicit group on this definition wins.
+                conn = raw.get("connects_to")
+                if conn is None and layer == "terrain" and {"WALL", "CONNECT_TO_WALL"}.intersection(resolved["flags"]):
+                    conn = "WALL"
                 groups = [conn] if isinstance(conn, str) and conn != "NONE" else []
                 catalog[id_] = {
                     **resolved, **self.sources[layer, id_], "id": id_, "layer": layer,
