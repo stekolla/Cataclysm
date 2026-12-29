@@ -78,7 +78,7 @@
         "b": "t_carpet_red",
         ")": "t_carpet_red",
         "?": "t_carpet_red",
-        "{": "t_railing_v",
+        "{": "t_railing",
         "~": "t_floor_noroof",
         "/": "t_linoleum_gray",
         "Y": "t_linoleum_gray",
@@ -196,7 +196,7 @@
         "........................",
         "........................"
       ],
-      "terrain": { "_": "t_linoleum_gray", "=": "t_shingle_flat_roof", ",": "t_gutter_south", "0": "t_gutter_drop", ".": "t_open_air" },
+      "terrain": { "_": "t_linoleum_gray", "=": "t_shingle_flat_roof", ",": "t_gutter", "0": "t_gutter_drop", ".": "t_open_air" },
       "furniture": { "$": "f_clothing_rail" },
       "items": {
         "$": [ { "item": "dress_shop", "chance": 30, "repeat": [ 1, 2 ] }, { "item": "jackets", "chance": 30, "repeat": [ 1, 2 ] } ]

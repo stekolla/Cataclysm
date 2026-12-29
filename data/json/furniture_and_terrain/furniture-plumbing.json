@@ -207,7 +207,7 @@
     "//design": { "roles": [  ], "placement": "normal", "contexts": [ "commercial", "industrial", "agricultural" ] },
     "copy-from": "f_water_heater",
     "name": "water dispenser",
-    "looks_like": "t_water_dispenser",
+    "looks_like": "f_sink",
     "description": "A machine with several taps that dispenses clean water.  Also known as a water cooler, it's still useful so long as the tank is full.",
     "symbol": "W",
     "color": "light_blue",

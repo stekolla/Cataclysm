@@ -34,7 +34,7 @@
         "......g..........g......"
       ],
       "palettes": [ "lab_palette", "lab_loot_research" ],
-      "furniture": { "R": "f_rack", "P": "t_dimensional_portal" },
+      "furniture": { "R": "f_rack", "P": "f_dimensional_portal" },
       "terrain": { "?": "t_nanofab", "r": "t_metal_floor", "/": "t_nanofab_body" },
       "mapping": { "r": { "item": { "item": "standard_template_construct" } }, "R": { "item": { "item": "nanomaterial" } } },
       "place_nested": [ { "chunks": [ "lab_finale_loot_ice" ], "x": 6, "y": 11 } ],
@@ -85,7 +85,7 @@
         ".................g......"
       ],
       "palettes": [ "lab_palette", "lab_loot_research" ],
-      "furniture": { "R": "f_rack", "m": [ "f_cardboard_box", "f_crate_c" ], "y": "f_crate_c", "P": "t_dimensional_portal" },
+      "furniture": { "R": "f_rack", "m": [ "f_cardboard_box", "f_crate_c" ], "y": "f_crate_c", "P": "f_dimensional_portal" },
       "terrain": { "?": "t_nanoforge", "r": "t_metal_floor", "/": "t_nanoforge_body" },
       "mapping": { "R": { "item": { "item": "nanomaterial" } } },
       "place_nested": [ { "chunks": [ "lab_finale_loot_ice" ], "x": 7, "y": 15 } ],
@@ -137,7 +137,7 @@
         "CCC..................CCC"
       ],
       "palettes": [ "lab_palette", "lab_loot_research" ],
-      "furniture": { "R": "f_rack", "P": "t_dimensional_portal" },
+      "furniture": { "R": "f_rack", "P": "f_dimensional_portal" },
       "terrain": { ",": "t_metal_floor" },
       "place_nested": [ { "chunks": [ "lab_finale_loot_ice" ], "x": 4, "y": 11 } ],
       "place_loot": [ { "item": "id_science", "x": 19, "y": [ 11, 13 ] } ],
@@ -180,7 +180,7 @@
         "........................"
       ],
       "palettes": [ "lab_palette", "lab_loot_research" ],
-      "furniture": { "R": "f_rack", "D": "f_desk", "A": "f_artifact_analyzer_console", "P": "t_dimensional_portal" },
+      "furniture": { "R": "f_rack", "D": "f_desk", "A": "f_artifact_analyzer_console", "P": "f_dimensional_portal" },
       "mapping": {
         "R": { "item": [ { "item": "dimensional_anchor" }, { "item": "phase_immersion_suit" } ] },
         "r": { "items": [ { "item": "portal_room_gear", "chance": 100 } ] },
@@ -240,7 +240,7 @@
         "/": "f_sandbag_wall",
         "O": "f_locker",
         "p": "f_control_station",
-        "P": "t_dimensional_portal"
+        "P": "f_dimensional_portal"
       },
       "terrain": {
         "?": "t_strconc_floor",
@@ -296,7 +296,7 @@
       "place_nested": [ { "chunks": [ "lab_finale_loot_ice" ], "x": 5, "y": 8 } ],
       "monster": { "?": { "monster": "mon_turret_medium" } },
       "terrain": { "a": "t_thconc_floor", "b": "t_thconc_floor", "y": "t_thconc_y" },
-      "furniture": { "O": "f_standing_tank", "P": "t_dimensional_portal" },
+      "furniture": { "O": "f_standing_tank", "P": "f_dimensional_portal" },
       "liquids": { "O": { "liquid": "mutagen", "amount": [ 100, 200 ] } },
       "place_loot": [ { "item": "id_science", "x": [ 8, 10 ], "y": 10 } ],
       "mapping": {

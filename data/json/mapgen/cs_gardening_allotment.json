@@ -56,8 +56,8 @@
       ],
       "terrain": {
         ".": "t_grass",
-        "-": "t_chainfence_h",
-        "|": "t_chainfence_v",
+        "-": "t_chainfence",
+        "|": "t_chainfence",
         "=": "t_chaingate_c",
         "T": "t_tree_apple",
         "s": "t_shrub",

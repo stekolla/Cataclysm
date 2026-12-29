@@ -45,8 +45,8 @@
         "d": "t_dirt",
         "g": "t_grass",
         "r": "t_grass",
-        "P": "t_chainfence_v",
-        "|": "t_chainfence_v"
+        "P": "t_chainfence",
+        "|": "t_chainfence"
       },
       "place_signs": [ { "signage": "Empty lot, great for your small business! Call <full_name> at 555-2117!", "x": 9, "y": 3 } ]
     },
@@ -187,7 +187,7 @@
         ".||||||||||||||||||||||.",
         ".........._........_...."
       ],
-      "terrain": { "+": "t_chaingate_l", "'": "t_dirt", ".": "t_grass", "P": "t_chainfence_v", "_": "t_dirt", "|": "t_chainfence_v" },
+      "terrain": { "+": "t_chaingate_l", "'": "t_dirt", ".": "t_grass", "P": "t_chainfence", "_": "t_dirt", "|": "t_chainfence" },
       "place_signs": [ { "signage": "SOLD!", "x": 14, "y": 2 }, { "signage": "East <city> Realty!", "x": 15, "y": 2 } ]
     },
     "om_terrain": "emptycommerciallot_gate",
@@ -229,10 +229,10 @@
         "+": "t_chaingate_l",
         "'": "t_dirt",
         ".": "t_concrete",
-        "P": "t_chainfence_v",
+        "P": "t_chainfence",
         "_": "t_grass",
         "d": "t_dirt",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       },
       "place_signs": [ { "signage": "Lot for sale!", "x": 7, "y": 2 }, { "signage": "Call for more info. 555-7723", "x": 8, "y": 2 } ]
     },

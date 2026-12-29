@@ -518,17 +518,5 @@
     "color": "light_gray",
     "move_cost": 2,
     "flags": [ "ROAD", "RAMP_UP" ]
-  },
-  {
-    "type": "terrain",
-    "id": "t_concrete_ramp_up_low",
-    "//design": { "contexts": [ "commercial", "industrial", "transportation", "parking" ] },
-    "name": "concrete ramp up (low end)",
-    "looks_like": "t_sidewalk_ramp_up_low",
-    "description": "The lower end of a concrete ramp leading up.",
-    "symbol": "<",
-    "color": "light_gray",
-    "move_cost": 2,
-    "flags": [ "TRANSPARENT", "ROAD" ]
   }
 ]

@@ -101,7 +101,7 @@
           "t_tree_young"
         ],
         "_": "t_linoleum_gray",
-        "[": "t_railing_v",
+        "[": "t_railing",
         "0": "t_pavement",
         "`": "t_floor_noroof",
         "~": "t_door_glass_c",

@@ -43,7 +43,7 @@
         ".": "t_floor",
         ":": "t_door_glass_c",
         ";": "t_door_locked",
-        "=": "t_chainfence_h",
+        "=": "t_chainfence",
         "?": "t_linoleum_white",
         "O": "t_window",
         "R": "t_linoleum_white",

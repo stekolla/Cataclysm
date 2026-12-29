@@ -225,7 +225,7 @@
         "F": "t_floor",
         "t": "t_floor",
         "|": "t_wall",
-        "~": "t_chainfence_v"
+        "~": "t_chainfence"
       },
       "furniture": {
         "$": "f_vending_c",

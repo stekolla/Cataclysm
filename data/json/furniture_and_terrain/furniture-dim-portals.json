@@ -1,8 +1,9 @@
 [
   {
     "type": "furniture",
-    "id": "t_dimensional_portal",
+    "id": "f_dimensional_portal",
     "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "looks_like": "t_dimensional_portal",
     "name": "dimensional portal",
     "description": "A shimmering aperture in space, held open by an arcane-industrial framework. Unlinked.",
     "symbol": "O",
@@ -39,25 +40,9 @@
   },
   {
     "type": "furniture",
-    "id": "t_dimensional_portal_linked",
+    "id": "f_dimensional_portal_closed",
     "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
-    "looks_like": "t_dimensional_portal",
-    "name": "dimensional portal (active)",
-    "description": "A shimmering aperture in space, held open by an arcane-industrial framework. Examining it will transport you to the linked dimension.",
-    "symbol": "O",
-    "color": "magenta_white",
-    "move_cost_mod": -1,
-    "coverage": 40,
-    "required_str": -1,
-    "active": [ "portal", { "load_radius": 2, "allow_bionic_tap": true } ],
-    "examine_action": "portal",
-    "flags": [ "TRANSPARENT" ]
-  },
-  {
-    "type": "furniture",
-    "id": "t_dimensional_portal_closed",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
-    "looks_like": "t_dimensional_portal",
+    "looks_like": "f_dimensional_portal",
     "name": "dimensional portal (closed)",
     "description": "The arcane-industrial framework of a dimensional portal, its aperture now sealed. The dimensional connection it once maintained has collapsed.",
     "symbol": "O",
@@ -117,37 +102,5 @@
       ],
       "ranged": { "reduction": [ 10, 20 ], "destroy_threshold": 20, "block_unaimed_chance": "40%" }
     }
-  },
-  {
-    "type": "furniture",
-    "id": "f_power_portal_linked",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
-    "looks_like": "t_dimensional_portal",
-    "name": "power portal (active)",
-    "description": "A large arcane-industrial apparatus forming a persistent electrical bridge to a paired node. The hum of power flowing through the dimensional membrane is faintly audible.",
-    "symbol": "O",
-    "color": "cyan_white",
-    "move_cost_mod": -1,
-    "coverage": 60,
-    "required_str": -1,
-    "active": [ "grid_link", {  } ],
-    "examine_action": "power_portal",
-    "flags": [ "TRANSPARENT" ]
-  },
-  {
-    "type": "furniture",
-    "id": "f_power_portal_paused",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
-    "looks_like": "t_dimensional_portal",
-    "name": "power portal (paused)",
-    "description": "A large arcane-industrial apparatus configured to form an electrical bridge, but currently inactive due to insufficient power or a manual pause.",
-    "symbol": "O",
-    "color": "cyan_red",
-    "move_cost_mod": -1,
-    "coverage": 60,
-    "required_str": -1,
-    "active": [ "grid_link", {  } ],
-    "examine_action": "power_portal",
-    "flags": [ "TRANSPARENT" ]
   }
 ]

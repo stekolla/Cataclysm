@@ -36,12 +36,12 @@
       "terrain": {
         "&": "t_atm",
         "+": "t_chaingate_l",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         ".": "t_pavement",
         "'": "t_pavement",
         "5": "t_gas_pump",
         "s": "t_little_column",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       },
       "furniture": { "'": "f_street_light", "9": "f_aut_gas_console" },
       "signs": { "P": { "signage": "Danger!  Do not smoke!  Risk of explosion!" } },
@@ -205,10 +205,10 @@
         "3": "t_door_locked",
         "=": "t_rock_floor",
         "O": "t_dirt",
-        "[": "t_fence_v",
+        "[": "t_fence",
         "_": "t_pavement",
         "'": "t_pavement",
-        "~": "t_fence_h",
+        "~": "t_fence",
         "4": "t_gutter_downspout"
       },
       "furniture": {

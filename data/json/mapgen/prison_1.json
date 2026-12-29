@@ -291,8 +291,8 @@
       "terrain": {
         "A": "t_open_air",
         ".": "t_flat_roof",
-        "1": "t_gutter_north",
-        "4": "t_gutter_west",
+        "1": "t_gutter",
+        "4": "t_gutter",
         "5": "t_gutter_drop",
         "^": "t_concrete",
         "6": "t_concrete",
@@ -398,8 +398,8 @@
         ".": [ "t_flat_roof" ],
         "(": [ "t_metal_railing" ],
         "^": [ "t_concrete" ],
-        "1": [ "t_gutter_north" ],
-        "4": [ "t_gutter_west" ],
+        "1": [ "t_gutter" ],
+        "4": [ "t_gutter" ],
         "5": [ "t_gutter_drop" ],
         "q": [ "t_floor" ]
       }
@@ -625,7 +625,7 @@
         "C": [ "f_bed" ],
         "I": [ "f_dresser" ],
         "J": [ "f_pinball_machine" ],
-        "K": [ "f_floor_canvas" ],
+        "K": [ "f_punching_bag" ],
         "L": [ "f_drill_press" ],
         "M": [ "f_heavy_lathe" ],
         "N": [ "f_utility_shelf" ],
@@ -807,8 +807,8 @@
         ".": [ "t_flat_roof" ],
         "(": [ "t_metal_railing" ],
         "^": [ "t_concrete" ],
-        "1": [ "t_gutter_north" ],
-        "4": [ "t_gutter_west" ],
+        "1": [ "t_gutter" ],
+        "4": [ "t_gutter" ],
         "5": [ "t_gutter_drop" ],
         "q": [ "t_floor" ]
       },

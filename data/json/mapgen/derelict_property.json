@@ -32,7 +32,7 @@
         ".....#..............#..."
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_winter",
+        "#": "t_underbrush_harvested",
         "+": "t_door_c",
         ".": "t_grass",
         "1": "t_tree_young",
@@ -40,7 +40,7 @@
         "7": "t_tree_birch_harvested",
         "H": "t_floor",
         "S": "t_shrub_blueberry_harvested",
-        "U": "t_underbrush_harvested_summer",
+        "U": "t_underbrush_harvested",
         "^": "t_grass",
         "_": "t_floor",
         "a": "t_shrub_strawberry_harvested",
@@ -94,7 +94,7 @@
         "........................"
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_summer",
+        "#": "t_underbrush_harvested",
         "&": "t_dirt",
         ".": "t_grass",
         "0": "t_window_empty",
@@ -181,7 +181,7 @@
         "...........#............"
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_summer",
+        "#": "t_underbrush_harvested",
         "+": "t_door_locked_interior",
         ".": "t_grass",
         "0": "t_window_empty",
@@ -190,7 +190,7 @@
         "7": "t_tree_dead",
         "C": "t_floor",
         "D": "t_floor",
-        "U": "t_underbrush_harvested_spring",
+        "U": "t_underbrush_harvested",
         "W": "t_wall_half_domestic",
         "^": "t_dirt",
         "_": "t_floor",
@@ -246,7 +246,7 @@
         "._..........._.........."
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_summer",
+        "#": "t_underbrush_harvested",
         "-": "t_door_boarded",
         ".": "t_grass",
         "4": "t_tree_pine",

@@ -404,7 +404,7 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "-": "t_gutter_south",
+        "-": "t_gutter",
         "5": "t_gutter_drop",
         "}": "t_ladder_down",
         "R": "t_radio_tower"

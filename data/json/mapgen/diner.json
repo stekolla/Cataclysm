@@ -145,10 +145,10 @@
       "terrain": {
         ".": "t_tar_flat_roof",
         " ": "t_open_air",
-        "|": "t_gutter_west",
-        "2": "t_gutter_south",
-        "-": "t_gutter_north",
-        "3": "t_gutter_east",
+        "|": "t_gutter",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
         "5": "t_gutter_drop"
       },
       "furniture": { "&": "f_roof_turbine_vent" },

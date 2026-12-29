@@ -145,8 +145,8 @@
       "terrain": {
         "?": [ "t_concrete_wall", "t_concrete_wall", "t_door_glass_frosted_lab_c" ],
         "P": "t_generator_broken",
-        "F": "t_chainfence_h",
-        "f": "t_chainfence_v",
+        "F": "t_chainfence",
+        "f": "t_chainfence",
         "H": "t_chaingate_c"
       },
       "mapping": { "r": { "items": [ { "item": "hardware", "chance": 10 }, { "item": "robots", "chance": 10 } ] } },
@@ -470,8 +470,8 @@
       "palettes": [ "lab_palette" ],
       "furniture": { "^": "f_indoor_plant", "f": "f_null", "R": "f_rack" },
       "terrain": {
-        "F": "t_chainfence_h",
-        "f": "t_chainfence_v",
+        "F": "t_chainfence",
+        "f": "t_chainfence",
         "H": "t_chaingate_c",
         "?": [ "t_concrete_wall", "t_concrete_wall", "t_door_glass_frosted_lab_c" ]
       },
@@ -772,8 +772,8 @@
       "palettes": [ "lab_palette" ],
       "furniture": { "^": "f_indoor_plant", "f": "f_null" },
       "terrain": {
-        "F": "t_chainfence_h",
-        "f": "t_chainfence_v",
+        "F": "t_chainfence",
+        "f": "t_chainfence",
         "H": "t_chaingate_c",
         "&": "t_radio_tower",
         "P": "t_generator_broken",
@@ -902,7 +902,7 @@
       ],
       "palettes": [ "lab_palette", "lab_loot_home_office" ],
       "furniture": { "r": "f_null" },
-      "terrain": { ",": "t_floor_blue", "&": "t_radio_tower", "g": "t_wall_glass", "G": "t_door_glass_lab_c", "r": "t_railing_h" },
+      "terrain": { ",": "t_floor_blue", "&": "t_radio_tower", "g": "t_wall_glass", "G": "t_door_glass_lab_c", "r": "t_railing" },
       "computers": {
         "6": {
           "name": "Mk IV Algorithmic Data Analyzer",

@@ -79,7 +79,7 @@
         "...|-|-|-|-|--------|.|   vh           nn|Xr|...........X- -|- -|- -|- -"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "R": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "R": "t_metal_floor", "X": "t_grate" },
       "furniture": { "1": "f_counter", "R": "f_rack" },
       "set": [
         { "square": "radiation", "amount": [ 25, 50 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -246,7 +246,7 @@
         "|- -|- -|        |- -|- -|- -|- -|- -|- -|.........................|   |"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "furniture": { "1": "f_locker" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -426,7 +426,7 @@
         "..................................|  |.................................."
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "C": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "C": "t_metal_floor", "X": "t_grate" },
       "furniture": { "1": "f_locker", "C": "f_counter" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -603,7 +603,7 @@
         ".......................................|    5|.........................."
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "$": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "$": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "furniture": { "$": "f_pool_table" },
       "set": [
         { "square": "radiation", "amount": [ 25, 50 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -781,7 +781,7 @@
         "|EE|        G         |EE|                                              "
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -956,7 +956,7 @@
         "           PP                                             G   b|........"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -1127,7 +1127,7 @@
         "|-------------------|.|   |.|-------------------|.|-|--|       b|L @|L @"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "R": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "R": "t_metal_floor", "X": "t_grate" },
       "furniture": { "1": "f_rack", "R": "f_rack" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -1313,7 +1313,7 @@
         "|L @|S|@@|      |Lc|t|L @|L @|L @|b       |--|-|........|     |     cc  "
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "C": "t_metal_floor", "R": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "C": "t_metal_floor", "R": "t_metal_floor", "X": "t_grate" },
       "furniture": { "C": "f_counter", "R": "f_rack" },
       "set": [
         { "square": "radiation", "amount": [ 25, 50 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -1491,7 +1491,7 @@
         "                      cc     |     |.|--|  |L@| L| L| L|L |L |L |  |--|."
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -1665,7 +1665,7 @@
         "|                    v    |.................|-------|        G        |-"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -1840,7 +1840,7 @@
         "|   |-|.......................|------|   |.|rrrrr8///__6///$$/,       Vk"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "R": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "R": "t_metal_floor", "X": "t_grate" },
       "furniture": { "R": "f_rack" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -2016,7 +2016,7 @@
         "6 |.|EE=    |.|b  ,    ,         ,    ,  b|  |.|1 b 1|1 b 1|.|  |  X..|."
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence_h", "C": "t_metal_floor", "X": "t_grate" },
+      "terrain": { "1": "t_metal_floor", "2": "t_sewage_pipe", "7": "t_chainfence", "C": "t_metal_floor", "X": "t_grate" },
       "furniture": { "1": "f_locker", "C": "f_counter" },
       "set": [
         { "square": "radiation", "amount": [ 25, 50 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
@@ -2169,7 +2169,7 @@
         "........................................................................"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -2266,7 +2266,7 @@
         "........................................................................"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "3": "t_machinery_heavy", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "3": "t_machinery_heavy", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },
@@ -2362,7 +2362,7 @@
         "........................................................................"
       ],
       "palettes": [ "necropolis_b3" ],
-      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence_h", "X": "t_grate" },
+      "terrain": { "2": "t_sewage_pipe", "7": "t_chainfence", "X": "t_grate" },
       "set": [
         { "square": "radiation", "amount": [ 5, 10 ], "x": 0, "x2": 23, "y": 0, "y2": 23 },
         { "square": "radiation", "amount": [ 5, 10 ], "x": 24, "x2": 47, "y": 0, "y2": 23 },

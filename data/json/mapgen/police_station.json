@@ -137,10 +137,10 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         "5": "t_gutter_drop"
       },
       "furniture": { "&": "f_roof_turbine_vent", ":": "f_cellphone_booster", "X": "f_small_satelitte_dish", "=": "f_vent_pipe" },
@@ -430,10 +430,10 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         "5": "t_gutter_drop"
       },
       "furniture": {
@@ -598,10 +598,10 @@
         ".": "t_flat_roof",
         "_": "t_floor",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         ">": "t_ladder_down",
         "4": "t_gutter_downspout",
         "#": "t_brick_wall",
@@ -672,10 +672,10 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         "5": "t_gutter_drop"
       },
       "furniture": { ":": "f_cellphone_booster", "X": "f_small_satelitte_dish" }

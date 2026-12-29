@@ -31,7 +31,7 @@
       "O": "t_wall_glass",
       "C": "t_conveyor",
       "_": "t_pavement",
-      "f": "t_chainfence_h",
+      "f": "t_chainfence",
       "s": "t_sidewalk",
       "w": "t_window",
       "x": "t_console_broken",

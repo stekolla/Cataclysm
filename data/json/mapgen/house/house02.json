@@ -195,7 +195,7 @@
         "#": "t_floor",
         "&": "t_floor",
         "+": [ [ "t_door_locked_peep", 2 ], "t_door_locked_alarm", [ "t_door_locked", 10 ], "t_door_c" ],
-        "-": "t_fence_v",
+        "-": "t_fence",
         ".": "t_dirt",
         "C": "t_floor",
         "D": "t_door_c",

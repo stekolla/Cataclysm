@@ -39,7 +39,7 @@
       ],
       "terrain": {
         "=": "t_door_metal_locked",
-        "0": "t_railing_v",
+        "0": "t_railing",
         ")": "t_floor_noroof",
         "?": "t_gates_mech_control",
         "N": "t_thconc_floor",

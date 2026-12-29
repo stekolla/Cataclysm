@@ -39,7 +39,7 @@
         "<": "t_stairs_up",
         "^": "t_column",
         "r": "t_railroad_rubble",
-        "-": "t_railroad_tie_h",
+        "-": "t_railroad_tie",
         "X": "t_railroad_track",
         "x": "t_railroad_track_on_tie",
         "W": "t_buffer_stop"

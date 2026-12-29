@@ -129,12 +129,6 @@
             "rotates":false
         },
         {
-            "id":"t_hole",
-            "bg":2,
-            "fg":87,
-            "rotates":false
-        },
-        {
             "id":"t_dirt",
             "fg":2,
             "rotates":false
@@ -1040,13 +1034,7 @@
             "rotates":false
         },
         {
-            "id":["t_underbrush_harvested_spring","t_underbrush_harvested_summer","t_underbrush_harvested_fall"],
-            "fg":1185,
-            "bg":2,
-            "rotates":false
-        },
-        {
-            "id":"t_underbrush_harvested_winter",
+            "id":[ "t_underbrush_harvested", "t_underbrush_harvested_fall" ],
             "fg":1185,
             "bg":2,
             "rotates":false
@@ -1088,7 +1076,7 @@
             "rotates":false
         },
         {
-            "id":"t_fence_v",
+            "id": "t_fence",
             "fg":384,
             "bg":2,
             "multitile":true,
@@ -1128,87 +1116,7 @@
             "rotates":false
         },
         {
-            "id": [ "t_fence", "t_fence_h" ],
-            "fg":384,
-            "bg":2,
-            "multitile":true,
-            "additional_tiles":
-            [
-                {
-                    "id": "center",
-                    "fg": 384,
-					"bg": 2
-                },
-                {
-                    "id": "corner",
-                    "fg": 385,
-					"bg": 2
-                },
-                {
-                    "id": "edge",
-                    "fg": 386,
-					"bg": 2
-                },
-                {
-                    "id": "t_connection",
-                    "fg": 387,
-					"bg": 2
-                },
-                {
-                    "id": "end_piece",
-                    "fg": 388,
-					"bg": 2
-                },
-                {
-                    "id": "unconnected",
-                    "fg": 389,
-					"bg": 2
-                }
-            ],
-            "rotates":false
-        },
-        {
-            "id":"t_chainfence_v",
-            "fg":368,
-            "bg":82,
-            "multitile":true,
-            "additional_tiles":
-            [
-                {
-                    "id": "center",
-                    "fg": 368,
-					"bg": 82
-                },
-                {
-                    "id": "corner",
-                    "fg": 369,
-					"bg": 82
-                },
-                {
-                    "id": "edge",
-                    "fg": 370,
-					"bg": 82
-                },
-                {
-                    "id": "t_connection",
-                    "fg": 371,
-					"bg": 82
-                },
-                {
-                    "id": "end_piece",
-                    "fg": 372,
-					"bg": 82
-                },
-                {
-                    "id": "unconnected",
-                    "fg": 373,
-					"bg": 82
-                }
-            ],
-            "rotates":false
-        },
-        {
-            "id": [ "t_chainfence", "t_chainfence_h" ],
+            "id": "t_chainfence",
             "fg":368,
             "bg":82,
             "multitile":true,
@@ -1278,47 +1186,7 @@
             "rotates":false
         },
         {
-            "id":"t_railing_v",
-            "fg":416,
-            "bg":82,
-            "multitile":true,
-            "additional_tiles":
-            [
-                {
-                    "id": "center",
-                    "fg": 416,
-					"bg": 82
-                },
-                {
-                    "id": "corner",
-                    "fg": 417,
-					"bg": 82
-                },
-                {
-                    "id": "edge",
-                    "fg": 418,
-					"bg": 82
-                },
-                {
-                    "id": "t_connection",
-                    "fg": 419,
-					"bg": 82
-                },
-                {
-                    "id": "end_piece",
-                    "fg": 420,
-					"bg": 82
-                },
-                {
-                    "id": "unconnected",
-                    "fg": 421,
-					"bg": 82
-                }
-            ],
-            "rotates":false
-        },
-        {
-            "id": [ "t_railing", "t_railing_h" ],
+            "id": "t_railing",
             "fg": 416,
             "bg": 82,
             "multitile":true,
@@ -1634,7 +1502,7 @@
             "rotates":false
         },
         {
-            "id":"t_centrifuge",
+            "id":"f_centrifuge",
         "bg":60,
         "fg":63,
             "rotates":false

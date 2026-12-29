@@ -45,7 +45,7 @@
         "_": "t_sidewalk",
         "c": "t_carpet_red",
         "g": "t_grass",
-        "u": "t_underbrush_harvested_spring",
+        "u": "t_underbrush_harvested",
         "<": "t_stairs_up",
         "|": "t_wall_w"
       },

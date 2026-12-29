@@ -158,7 +158,7 @@
         "%": "t_railroad_track_on_tie",
         ";": "t_rock_floor",
         "4": "t_railroad_rubble",
-        "-": "t_railroad_tie_h",
+        "-": "t_railroad_tie",
         "{": "t_linoleum_gray",
         "Y": "t_linoleum_gray",
         "}": "t_linoleum_white",

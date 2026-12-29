@@ -246,11 +246,6 @@
   },
   {
     "type": "construction_group",
-    "id": "build_diagonal_small_railroad_track",
-    "name": "Build Diagonal Small Railroad Track"
-  },
-  {
-    "type": "construction_group",
     "id": "build_door",
     "name": "Build Door"
   },
@@ -706,8 +701,8 @@
   },
   {
     "type": "construction_group",
-    "id": "build_straight_small_railroad_track",
-    "name": "Build Straight Small Railroad Track"
+    "id": "build_small_railroad_track",
+    "name": "Build Small Railroad Track"
   },
   {
     "type": "construction_group",

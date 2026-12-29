@@ -316,13 +316,13 @@
         "S": "t_shrub_strawberry",
         "T": "t_tree",
         "W": "t_water_dp",
-        "[": "t_fence_v",
+        "[": "t_fence",
         "^": "t_tree_young",
         "_": "t_rock_floor",
         "w": "t_water_sh",
         "z": "t_underbrush",
         "{": "t_door_glass_c",
-        "~": "t_fence_h"
+        "~": "t_fence"
       },
       "furniture": {
         "6": [ [ "f_table", 9 ], "f_table_flipped" ],
@@ -398,13 +398,13 @@
         "S": [ "t_shrub_strawberry", "t_underbrush" ],
         "T": "t_tree",
         "W": "t_water_dp",
-        "[": "t_fence_v",
+        "[": "t_fence",
         "^": "t_tree_young",
         "_": "t_rock_floor",
         "w": "t_water_sh",
         "z": "t_underbrush",
         "{": "t_door_glass_c",
-        "~": "t_fence_h"
+        "~": "t_fence"
       },
       "furniture": {
         "6": [ [ "f_table", 9 ], "f_table_flipped" ],
@@ -472,12 +472,12 @@
       "terrain": {
         " ": "t_dirt",
         "W": "t_water_dp",
-        "[": "t_fence_v",
+        "[": "t_fence",
         "s": "t_underbrush",
         "w": "t_water_sh",
         "z": "t_shrub_strawberry",
         "^": "t_dirt",
-        "~": "t_fence_h",
+        "~": "t_fence",
         "T": "t_dirt"
       },
       "place_items": [ { "item": "forest", "x": [ 2, 21 ], "y": [ 5, 19 ], "chance": 80, "repeat": [ 0, 20 ] } ]
@@ -529,13 +529,13 @@
         "S": "t_shrub_strawberry",
         "T": "t_tree",
         "W": "t_water_dp",
-        "[": "t_fence_v",
+        "[": "t_fence",
         "^": "t_tree_young",
         "_": "t_rock_floor",
         "w": "t_water_sh",
         "z": "t_underbrush",
         "{": "t_door_glass_c",
-        "~": "t_fence_h"
+        "~": "t_fence"
       },
       "furniture": {
         "6": [ [ "f_table", 9 ], "f_table_flipped" ],

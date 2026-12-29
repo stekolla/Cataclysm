@@ -37,7 +37,7 @@
       "terrain": {
         "{": "t_chainfence",
         ",": "t_chaingate_c",
-        "/": "t_railing_h",
+        "/": "t_railing",
         "_": "t_linoleum_gray",
         "=": "t_carpet_green",
         "0": "t_floor_noroof",
@@ -96,7 +96,7 @@
         "{": "t_chainfence",
         ",": "t_chaingate_c",
         "`": "t_floor",
-        "/": "t_railing_h",
+        "/": "t_railing",
         "_": "t_linoleum_gray",
         "=": "t_carpet_purple",
         "0": "t_floor_noroof",

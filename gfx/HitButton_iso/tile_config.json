@@ -21,7 +21,7 @@
           "fg": 1
         },
         {
-          "id": ["lighting_hidden", "t_hole", "tr_ledge" ],
+          "id": [ "lighting_hidden", "tr_ledge" ],
           "bg": 2
         },
         {
@@ -1852,7 +1852,7 @@
           "fg": 489
         },
         {
-          "id": ["t_centrifuge" ],
+          "id": "f_centrifuge",
           "fg": 490
         },
         {
@@ -1881,7 +1881,7 @@
           "fg": 496
         },
         {
-          "id": ["t_cvdmachine" ],
+          "id": "f_cvdmachine",
           "fg": 497
         },
         {
@@ -1956,7 +1956,7 @@
           "fg": [ 526 , 527 ]
         },
         {
-          "id":[ "t_chainfence", "t_chainfence_v", "t_chainfence_h" ],
+          "id":"t_chainfence",
           "fg": [ 528 , 529 ],
           "rotates": true,
           "multitile": true,
@@ -2206,7 +2206,7 @@
           "fg": 636
         },
         {
-          "id": [ "t_fence", "t_fence_v", "t_fence_h", "t_wall_log_half" ],
+          "id": [ "t_fence", "t_wall_log_half" ],
           "fg": [ 640 , 641 ],
           "height_3d": 3,
           "bg": 13,
@@ -2340,7 +2340,7 @@
           "fg": 687
         },
         {
-          "id": [ "t_railing", "t_railing_v", "t_railing_h" ],
+          "id": "t_railing",
           "fg": [ 688 , 689 ],
           "bg": 13,
           "rotates": true,
@@ -2886,7 +2886,7 @@
           "bg": 903
         },
         {
-          "id": ["t_underbrush_harvested_spring", "t_underbrush_harvested_summer", "t_underbrush_harvested_autumn", "t_underbrush_harvested_winter" ],
+          "id": "t_underbrush_harvested",
           "fg": 906
         },
         {
@@ -3381,7 +3381,7 @@
           "fg": 1122
         },
         {
-          "id": ["f_floor_canvas" ],
+          "id": "f_punching_bag",
           "fg": 1123
         },
         {
@@ -8628,7 +8628,7 @@
           "fg": 2508
         },
         {
-          "id": ["t_gutter_west", "t_gutter_east", "t_gutter_north", "t_gutter_south" ],
+          "id": "t_gutter",
           "bg": [ 2509 , 2510 ],
           "multitile": true,
           "height_3d": 0,

@@ -133,7 +133,7 @@
         "v................................................:::::::::::::::::::::::^X^^X^::::::::^X^^X^:::v",
         "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv:=H==H=:vvvvvv:=H==H=:vvv"
       ],
-      "terrain": { ":": "t_thconc_floor_nofloor", "u": "t_thconc_y_no_roof" },
+      "terrain": { ":": "t_thconc_floor_no_roof", "u": "t_thconc_y_no_roof" },
       "palettes": [ "steel_mill_palette" ],
       "place_monsters": [
         {

@@ -36,7 +36,7 @@
         " ": "t_concrete",
         "*": "t_floor",
         "+": "t_chaingate_c",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         "8": "t_potential_trans",
         "B": "t_oil_circ_brkr_l",
         "C": "t_console_broken",
@@ -53,7 +53,7 @@
         "w": "t_wall_b",
         "x": "t_chainfence_posts",
         "{": "t_current_trans",
-        "|": "t_chainfence_v",
+        "|": "t_chainfence",
         "}": "t_lgtn_arrest",
         "4": "t_gutter_downspout"
       },
@@ -144,7 +144,7 @@
         " ": "t_concrete",
         "*": "t_floor",
         "+": "t_chaingate_c",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         "8": "t_potential_trans",
         "C": "t_console_broken",
         "S": "t_switchgear_l",
@@ -159,7 +159,7 @@
         "v": "t_wall_b",
         "w": "t_wall_b",
         "x": "t_chainfence_posts",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       },
       "furniture": { "c": "f_counter", "a": "f_stool", "$": "f_sink", "i": "f_utility_pole" },
       "toilets": { "&": {  } },
@@ -242,7 +242,7 @@
       ],
       "terrain": {
         " ": "t_concrete",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         "8": "t_potential_trans",
         "B": "t_oil_circ_brkr_l",
         "S": "t_switchgear_l",
@@ -250,7 +250,7 @@
         "h": "t_station_disc",
         "x": "t_chainfence_posts",
         "{": "t_current_trans",
-        "|": "t_chainfence_v",
+        "|": "t_chainfence",
         "}": "t_lgtn_arrest"
       }
     }
@@ -291,7 +291,7 @@
       "terrain": {
         " ": "t_concrete",
         "+": "t_chaingate_c",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         "8": "t_potential_trans",
         "B": "t_oil_circ_brkr_l",
         "T": "t_support_l",
@@ -299,7 +299,7 @@
         "s": "t_switchgear_s",
         "x": "t_chainfence_posts",
         "{": "t_current_trans",
-        "|": "t_chainfence_v",
+        "|": "t_chainfence",
         "}": "t_lgtn_arrest"
       },
       "place_monster": [

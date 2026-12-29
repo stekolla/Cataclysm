@@ -270,7 +270,7 @@
       "terrain": {
         "#": "t_wall_g",
         "_": "t_linoleum_gray",
-        "{": "t_railing_v",
+        "{": "t_railing",
         "Y": "t_linoleum_gray",
         ".": "t_open_air",
         "?": "t_open_air_rooved"
@@ -320,7 +320,7 @@
       "terrain": {
         "#": "t_wall_g",
         "_": "t_linoleum_gray",
-        "{": "t_railing_v",
+        "{": "t_railing",
         ".": "t_open_air",
         "?": "t_open_air_rooved",
         "Q": "t_floor",

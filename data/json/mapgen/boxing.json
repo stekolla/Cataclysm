@@ -54,7 +54,7 @@
       "furniture": {
         "`": "f_street_light",
         "#": "f_table",
-        "0": "f_floor_canvas",
+        "0": "f_punching_bag",
         "5": "f_canvas_floor",
         "B": "f_bench",
         "C": "f_chair",
@@ -116,10 +116,10 @@
         " ": "t_open_air",
         "#": "t_wall_g",
         "+": "t_door_locked",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         ">": "t_stairs_down",
         "5": "t_gutter_drop",
         "_": "t_floor",
@@ -136,7 +136,7 @@
         "b": "f_bench",
         "s": "f_sofa",
         "t": "f_table",
-        "0": "f_floor_canvas"
+        "0": "f_punching_bag"
       },
       "place_loot": [ { "item": "television", "x": 16, "y": 19 } ],
       "place_nested": [
@@ -197,10 +197,10 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         "5": "t_gutter_drop"
       }
     }

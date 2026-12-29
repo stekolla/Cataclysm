@@ -98,7 +98,7 @@
       ],
       "terrain": {
         "*": "t_missile",
-        "`": "t_hole",
+        "`": "t_open_air",
         "|": "t_metal_railing",
         "-": "t_metal_railing",
         "~": "t_metal_floor",
@@ -198,7 +198,7 @@
       ],
       "terrain": {
         "*": "t_missile",
-        "`": "t_hole",
+        "`": "t_open_air",
         "|": "t_metal_railing",
         "-": "t_metal_railing",
         "~": "t_metal_floor",
@@ -313,7 +313,7 @@
       ],
       "terrain": {
         "*": "t_missile",
-        "`": "t_hole",
+        "`": "t_open_air",
         "|": "t_metal_railing",
         "-": "t_metal_railing",
         "~": "t_metal_floor",
@@ -388,7 +388,7 @@
       ],
       "terrain": {
         "*": "t_missile",
-        "`": "t_hole",
+        "`": "t_open_air",
         "|": "t_metal_railing",
         "-": "t_metal_railing",
         "~": "t_metal_floor",
@@ -419,7 +419,7 @@
       "furniture": {
         "4": "f_speaker_cabinet",
         "a": "f_air_conditioner",
-        "%": "f_floor_canvas",
+        "%": "f_punching_bag",
         "&": "f_tatami",
         "b": "f_bed",
         "B": "f_bench",

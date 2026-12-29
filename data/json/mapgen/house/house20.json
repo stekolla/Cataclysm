@@ -228,7 +228,7 @@
       ],
       "terrain": {
         "+": "t_door_metal_pickable",
-        "-": "t_fence_v",
+        "-": "t_fence",
         ".": "t_grass",
         "A": "t_grass",
         "C": "t_grass",

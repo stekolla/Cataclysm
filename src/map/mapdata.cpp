@@ -659,8 +659,8 @@ ter_id t_null,
     t_diesel_pump_smashed, t_atm, t_generator_broken, t_missile, t_missile_exploded, t_radio_tower,
     t_radio_controls, t_console_broken, t_console, t_gates_mech_control, t_gates_control_concrete,
     t_gates_control_brick, t_barndoor, t_palisade_pulley, t_gates_control_metal, t_sewage_pipe,
-    t_sewage_pump, t_centrifuge, t_column, t_vat, t_rootcellar, t_cvdbody, t_cvdmachine, t_nanofab,
-    t_nanofab_body, t_water_pump, t_conveyor, t_machinery_light, t_machinery_heavy, t_machinery_old,
+    t_sewage_pump, t_column, t_vat, t_rootcellar, t_cvdbody, t_nanofab, t_nanofab_body,
+    t_water_pump, t_conveyor, t_machinery_light, t_machinery_heavy, t_machinery_old,
     t_machinery_electronic, t_improvised_shelter,
     // Staircases etc.
     t_stairs_down, t_stairs_up, t_manhole, t_ladder_up, t_ladder_down, t_slope_down, t_slope_up,
@@ -674,10 +674,8 @@ ter_id t_null,
     t_pavement_y_bg_dp, t_sidewalk_bg_dp, t_guardrail_bg_dp, t_rad_platform,
     // Railroad and subway
     t_railroad_rubble, t_buffer_stop, t_railroad_crossing_signal, t_crossbuck_wood,
-    t_crossbuck_metal, t_railroad_tie, t_railroad_tie_h, t_railroad_tie_v, t_railroad_tie_d,
-    t_railroad_track, t_railroad_track_h, t_railroad_track_v, t_railroad_track_d,
-    t_railroad_track_d1, t_railroad_track_d2, t_railroad_track_on_tie, t_railroad_track_h_on_tie,
-    t_railroad_track_v_on_tie, t_railroad_track_d_on_tie, t_pd_border, t_rock_border;
+    t_crossbuck_metal, t_railroad_tie, t_railroad_track, t_railroad_track_on_tie, t_pd_border,
+    t_rock_border;
 
 // TODO: Put this crap into an inclusion, which should be generated automatically using JSON data
 
@@ -916,12 +914,10 @@ void set_ter_ids() {
     t_gates_control_metal = ter_id("t_gates_control_metal");
     t_sewage_pipe = ter_id("t_sewage_pipe");
     t_sewage_pump = ter_id("t_sewage_pump");
-    t_centrifuge = ter_id("t_centrifuge");
     t_column = ter_id("t_column");
     t_vat = ter_id("t_vat");
     t_rootcellar = ter_id("t_rootcellar");
     t_cvdbody = ter_id("t_cvdbody");
-    t_cvdmachine = ter_id("t_cvdmachine");
     t_nanofab = ter_id("t_nanofab");
     t_nanofab_body = ter_id("t_nanofab_body");
     t_stairs_down = ter_id("t_stairs_down");
@@ -974,19 +970,8 @@ void set_ter_ids() {
     t_crossbuck_metal = ter_id("t_crossbuck_metal");
     t_crossbuck_wood = ter_id("t_crossbuck_wood");
     t_railroad_tie = ter_id("t_railroad_tie");
-    t_railroad_tie_h = ter_id("t_railroad_tie_h");
-    t_railroad_tie_v = ter_id("t_railroad_tie_v");
-    t_railroad_tie_d = ter_id("t_railroad_tie_d");
     t_railroad_track = ter_id("t_railroad_track");
-    t_railroad_track_h = ter_id("t_railroad_track_h");
-    t_railroad_track_v = ter_id("t_railroad_track_v");
-    t_railroad_track_d = ter_id("t_railroad_track_d");
-    t_railroad_track_d1 = ter_id("t_railroad_track_d1");
-    t_railroad_track_d2 = ter_id("t_railroad_track_d2");
     t_railroad_track_on_tie = ter_id("t_railroad_track_on_tie");
-    t_railroad_track_h_on_tie = ter_id("t_railroad_track_h_on_tie");
-    t_railroad_track_v_on_tie = ter_id("t_railroad_track_v_on_tie");
-    t_railroad_track_d_on_tie = ter_id("t_railroad_track_d_on_tie");
     t_pd_border = ter_id("t_pd_border");
     t_rock_border = ter_id("t_rock_border");
 
@@ -1019,12 +1004,11 @@ furn_id f_null, f_hay, f_rubble, f_rubble_rock, f_wreckage, f_ash, f_barricade_r
     f_lake_pondweed, f_lake_detritus, f_lake_liverwort, f_lake_eelgrass, f_lake_hornwort,
     f_cave_mushrooms, f_safe_c, f_safe_l, f_safe_o, f_plant_seed, f_plant_seedling, f_plant_mature,
     f_plant_harvest, f_fvat_empty, f_fvat_full, f_wood_keg, f_standing_tank, f_statue, f_egg_sackbw,
-    f_egg_sackcs, f_egg_sackws, f_egg_sacke, f_flower_marloss, f_floor_canvas, f_tatami,
-    f_kiln_empty, f_kiln_full, f_kiln_metal_empty, f_kiln_metal_full, f_arcfurnace_empty,
-    f_arcfurnace_full, f_smoking_rack, f_smoking_rack_active, f_metal_smoking_rack,
-    f_metal_smoking_rack_active, f_water_mill, f_water_mill_active, f_wind_mill, f_wind_mill_active,
-    f_robotic_arm, f_vending_reinforced, f_brazier, f_firering, f_tourist_table, f_camp_chair,
-    f_sign;
+    f_egg_sackcs, f_egg_sackws, f_egg_sacke, f_flower_marloss, f_tatami, f_kiln_empty, f_kiln_full,
+    f_kiln_metal_empty, f_kiln_metal_full, f_arcfurnace_empty, f_arcfurnace_full, f_smoking_rack,
+    f_smoking_rack_active, f_metal_smoking_rack, f_metal_smoking_rack_active, f_water_mill,
+    f_water_mill_active, f_wind_mill, f_wind_mill_active, f_robotic_arm, f_vending_reinforced,
+    f_brazier, f_firering, f_tourist_table, f_camp_chair, f_sign;
 
 void set_furn_ids() {
     f_null = furn_id("f_null");
@@ -1127,7 +1111,6 @@ void set_furn_ids() {
     f_egg_sackws = furn_id("f_egg_sackws");
     f_egg_sacke = furn_id("f_egg_sacke");
     f_flower_marloss = furn_id("f_flower_marloss");
-    f_floor_canvas = furn_id("f_floor_canvas");
     f_kiln_empty = furn_id("f_kiln_empty");
     f_kiln_full = furn_id("f_kiln_full");
     f_kiln_metal_empty = furn_id("f_kiln_metal_empty");

@@ -184,7 +184,7 @@
         "1": "t_generator_broken",
         "2": "t_sewage_pipe",
         "4": "t_water_pump",
-        "7": "t_chainfence_h",
+        "7": "t_chainfence",
         "9": "t_chaingate_l",
         "s": "t_sidewalk",
         "w": "t_window",
@@ -293,9 +293,9 @@
       "terrain": {
         "!": "t_bars",
         "2": "t_sewage_pipe",
-        "A": "t_railing_h",
+        "A": "t_railing",
         "R": "t_rock",
-        "a": "t_railing_v",
+        "a": "t_railing",
         "x": "t_bridge",
         "~": "t_sewage"
       }
@@ -374,11 +374,11 @@
         "!": "t_bars",
         "*": "t_door_bar_locked",
         "2": "t_sewage_pipe",
-        "A": "t_railing_h",
+        "A": "t_railing",
         "L": "t_rock_floor",
         "R": "t_rock",
         "^": "t_ladder_up",
-        "a": "t_railing_v",
+        "a": "t_railing",
         "c": "t_rock_floor",
         "x": "t_bridge",
         "~": "t_sewage"

@@ -1599,7 +1599,7 @@ void mapgen_subway(mapgendata& dat) {
                 "..^DX^^DX^....^XD^^XD^..\n"
                 "...^X^^^X^....^X^^^X^...",
                 mapf::ter_bind(". # ^ D X", t_rock_floor, t_rock, t_railroad_rubble,
-                               t_railroad_track_d, t_railroad_track),
+                               t_railroad_track, t_railroad_track),
                 mapf::furn_bind(". # ^ D X", f_null, f_null, f_null, f_null, f_null));
             break;
         case 3:
@@ -1632,7 +1632,7 @@ void mapgen_subway(mapgendata& dat) {
                 "........................",
                 mapf::ter_bind(
                     ". # ^ | X x D", t_rock_floor, t_rock, t_railroad_rubble, t_railroad_tie,
-                    t_railroad_track, t_railroad_track_on_tie, t_railroad_track_d),
+                    t_railroad_track, t_railroad_track_on_tie, t_railroad_track),
                 mapf::furn_bind(
                     ". # ^ | X x D", f_null, f_null, f_null, f_null, f_null, f_null, f_null));
             break;
@@ -1666,7 +1666,7 @@ void mapgen_subway(mapgendata& dat) {
                     "##################......\n"
                     "###################.....",
                     mapf::ter_bind(
-                        ". # ^ D", t_rock_floor, t_rock, t_railroad_rubble, t_railroad_track_d),
+                        ". # ^ D", t_rock_floor, t_rock, t_railroad_rubble, t_railroad_track),
                     mapf::furn_bind(". # ^ D", f_null, f_null, f_null, f_null));
             } else { // normal subway drawing
                 mapf::formatted_set_simple(
@@ -1730,7 +1730,7 @@ void mapgen_subway(mapgendata& dat) {
                 "########################",
                 mapf::ter_bind(
                     ". # S ^ - D X x", t_rock_floor, t_rock, t_buffer_stop, t_railroad_rubble,
-                    t_railroad_tie, t_railroad_track_d, t_railroad_track, t_railroad_track_on_tie),
+                    t_railroad_tie, t_railroad_track, t_railroad_track, t_railroad_track_on_tie),
                 mapf::furn_bind(". # S ^ - D X x", f_null, f_null, f_null, f_null, f_null, f_null,
                                 f_null, f_null));
             VehicleSpawn::apply(vspawn_id("default_subway_deadend"), *m, "subway");
@@ -1947,7 +1947,7 @@ void mapgen_railroad(mapgendata& dat) {
                 "D^^DD^............^DD^^D\n"
                 "DD^^DD^..........^DD^^DD\n"
                 ".DD^^DD^........^DD^^DD.",
-                mapf::ter_bind(". ^ D", t_dirt, t_railroad_rubble, t_railroad_track_d),
+                mapf::ter_bind(". ^ D", t_dirt, t_railroad_rubble, t_railroad_track),
                 mapf::furn_bind(". ^ D", f_null, f_null, f_null));
             break;
         case 3:
@@ -1980,7 +1980,7 @@ void mapgen_railroad(mapgendata& dat) {
                 "........................",
                 mapf::ter_bind(
                     ". ^ | X x / D", t_dirt, t_railroad_rubble, t_railroad_tie, t_railroad_track,
-                    t_railroad_track_on_tie, t_railroad_tie_d, t_railroad_track_d),
+                    t_railroad_track_on_tie, t_railroad_tie, t_railroad_track),
                 mapf::furn_bind(
                     ". ^ | X x / D", f_null, f_null, f_null, f_null, f_null, f_null, f_null));
             break;
@@ -2014,7 +2014,7 @@ void mapgen_railroad(mapgendata& dat) {
                     "......................^D\n"
                     ".......................^\n"
                     "........................",
-                    mapf::ter_bind(". ^ D", t_dirt, t_railroad_rubble, t_railroad_track_d),
+                    mapf::ter_bind(". ^ D", t_dirt, t_railroad_rubble, t_railroad_track),
                     mapf::furn_bind(". ^ D", f_null, f_null, f_null));
             } else { // normal railroads drawing
                 mapf::formatted_set_simple(

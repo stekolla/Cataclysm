@@ -134,7 +134,7 @@
             "rotates":false
         },
         {
-            "id":"t_hole",
+            "id":"t_open_air",
             "rotates":false
         },
         {
@@ -307,7 +307,7 @@
             "rotates":false
         },
         {
-            "id":"t_wall_v",
+            "id":"t_wall",
             "fg":17,
             "bg":2,
             "multitile":true,
@@ -341,77 +341,23 @@
             "rotates":false
         },
         {
-            "id":"t_wall_h",
-            "fg":18,
-            "bg":2,
-            "multitile":true,
-            "additional_tiles":
-            [
-                {
-                    "id": "center",
-                    "fg": 36
-                },
-                {
-                    "id": "corner",
-                    "fg": 37
-                },
-                {
-                    "id": "edge",
-                    "fg": 38
-                },
-                {
-                    "id": "t_connection",
-                    "fg": 39
-                },
-                {
-                    "id": "end_piece",
-                    "fg": 40
-                },
-                {
-                    "id": "unconnected",
-                    "fg": 41
-                }
-            ],
+            "id":"t_concrete_wall",
             "rotates":false
         },
         {
-            "id":"t_concrete_v",
+            "id":"t_wall_metal",
             "rotates":false
         },
         {
-            "id":"t_concrete_h",
+            "id":"t_wall_glass",
             "rotates":false
         },
         {
-            "id":"t_wall_metal_v",
+            "id":"t_wall_glass_alarm",
             "rotates":false
         },
         {
-            "id":"t_wall_metal_h",
-            "rotates":false
-        },
-        {
-            "id":"t_wall_glass_v",
-            "rotates":false
-        },
-        {
-            "id":"t_wall_glass_h",
-            "rotates":false
-        },
-        {
-            "id":"t_wall_glass_v_alarm",
-            "rotates":false
-        },
-        {
-            "id":"t_wall_glass_h_alarm",
-            "rotates":false
-        },
-        {
-            "id":"t_reinforced_glass_v",
-            "rotates":false
-        },
-        {
-            "id":"t_reinforced_glass_h",
+            "id":"t_reinforced_glass",
             "rotates":false
         },
         {
@@ -677,19 +623,11 @@
             "rotates":false
         },
         {
-            "id":"t_fence_v",
+            "id": "t_fence",
             "rotates":true
         },
         {
-            "id": [ "t_fence", "t_fence_h" ],
-            "rotates":true
-        },
-        {
-            "id": "t_chainfence_v",
-            "rotates":true
-        },
-        {
-            "id": [ "t_chainfence", "t_chainfence_h" ],
+            "id": "t_chainfence",
             "rotates":true
         },
         {
@@ -713,11 +651,7 @@
             "rotates":false
         },
         {
-            "id":"t_railing_v",
-            "rotates":true
-        },
-        {
-            "id": [ "t_railing", "t_railing_h" ],
+            "id": "t_railing",
             "rotates":true
         },
         {
@@ -829,7 +763,7 @@
             "rotates":false
         },
         {
-            "id":"t_centrifuge",
+            "id":"f_centrifuge",
             "rotates":false
         },
         {

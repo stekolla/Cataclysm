@@ -40,7 +40,7 @@
       "terrain": {
         "#": "t_wall_g",
         "~": "t_door_glass_c",
-        "?": "t_railing_v",
+        "?": "t_railing",
         "=": "t_floor_noroof",
         ",": "t_carpet_red",
         "`": "t_carpet_purple",

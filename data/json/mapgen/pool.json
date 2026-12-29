@@ -755,7 +755,7 @@
       ],
       "terrain": {
         "+": "t_concrete",
-        "-": "t_chainfence_v",
+        "-": "t_chainfence",
         "x": "t_grass",
         ".": [ [ "t_grass", 5 ], [ "t_grass_long", 2 ], "t_dirt" ],
         "'": "t_dirt",

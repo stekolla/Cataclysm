@@ -1816,19 +1816,7 @@ void iexamine::fault(player&, const tripoint_bub_ms&) {
 }
 
 /**
- * Display popup message pulled from the object's message property
- */
-void iexamine::notify(player&, const tripoint_bub_ms& pos) {
-    std::string message =
-        ::get_player_map().has_furn(pos)
-            ? ::get_player_map().furn(pos).obj().message
-            : ::get_player_map().ter(pos).obj().message;
-    if (!message.empty()) { popup(_(message)); }
-}
-
-/**
- * Transform the examined object into the object specified by its transforms_into property. If the
- * new object has a message property, it is displayed as if the notify examine_action was used.
+ * Transform the examined object into its transforms_into target and display its message.
  */
 void iexamine::transform(player& p, const tripoint_bub_ms& pos) {
     std::string message;
@@ -3038,59 +3026,6 @@ void iexamine::autoclave_empty(player& p, const tripoint_bub_ms&) {
     } else {
         add_msg(_("Never mind."));
     }
-}
-
-void iexamine::autoclave_full(player&, const tripoint_bub_ms& examp) {
-    map& here = get_map();
-    furn_id cur_autoclave_type = here.furn(examp);
-    furn_id next_autoclave_type = f_null;
-    if (cur_autoclave_type == furn_id("f_autoclave_full")) {
-        next_autoclave_type = furn_id("f_autoclave");
-    } else {
-        debugmsg("Examined furniture has action autoclave_full, but is of type %s",
-                 here.furn(examp).id().c_str());
-        return;
-    }
-
-    map_stack items = here.i_at(examp);
-    bool cbms = std::ranges::all_of(items, [](const item* const& i) { return i->is_bionic(); });
-
-    bool cbms_not_packed = std::ranges::all_of(items, [](const item* const& i) {
-        return i->is_bionic() && i->has_flag(flag_NO_PACKED);
-    });
-
-    if (items.empty()) {
-        add_msg(_("This autoclave is empty…"));
-        here.furn_set(examp, next_autoclave_type);
-        return;
-    }
-    if (!cbms) {
-        add_msg(m_bad, _("ERROR Autoclave can't process non CBM items."));
-        return;
-    }
-    add_msg(_("The autoclave is running."));
-
-    const item& clock = **items.begin();
-    const time_duration Cycle_time = 90_minutes;
-    const time_duration time_left = Cycle_time - clock.age();
-
-    if (time_left > 0_turns) {
-        add_msg(_("The cycle will be complete in %s."), to_string(time_left));
-        return;
-    }
-
-    here.furn_set(examp, next_autoclave_type);
-    for (item* const& it : items) {
-        if (!it->has_flag(flag_NO_PACKED)) { it->unset_flag(flag_NO_STERILE); }
-    }
-    add_msg(m_good, _("The cycle is complete, the CBMs are now sterile."));
-
-    if (cbms_not_packed) {
-        add_msg(
-            m_info,
-            _("CBMs in direct contact with the environment will almost immediately become contaminated."));
-    }
-    here.furn_set(examp, next_autoclave_type);
 }
 
 void iexamine::fireplace(player& p, const tripoint_bub_ms& examp) {
@@ -8211,7 +8146,6 @@ iexamine_function iexamine_function_from_string(const std::string& function_name
         {"slot_machine", &iexamine::slot_machine},
         {"safe", &iexamine::safe},
         {"fault", &iexamine::fault},
-        {"notify", &iexamine::notify},
         {"transform", &iexamine::transform},
         {"pedestal_wyrm", &iexamine::pedestal_wyrm},
         {"pedestal_temple", &iexamine::pedestal_temple},
@@ -8262,7 +8196,6 @@ iexamine_function iexamine_function_from_string(const std::string& function_name
         {"arcfurnace_empty", &iexamine::arcfurnace_empty},
         {"arcfurnace_full", &iexamine::arcfurnace_full},
         {"autoclave_empty", &iexamine::autoclave_empty},
-        {"autoclave_full", &iexamine::autoclave_full},
         {"fireplace", &iexamine::fireplace},
         {"ledge", &iexamine::ledge},
         {"autodoc", &iexamine::autodoc},

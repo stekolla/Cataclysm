@@ -110,7 +110,7 @@
         "d": "t_dirt",
         "t": "t_concrete",
         "{": "t_grass",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       },
       "furniture": { "&": "f_trashcan", "H": "f_ladder", "c": "f_chair", "t": "f_table", "{": "f_dumpster" },
       "items": { "{": { "item": "trash_dumpster", "chance": 80 } },

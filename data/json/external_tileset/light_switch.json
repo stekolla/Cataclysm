@@ -5,7 +5,7 @@
     "tiles-new": [
       {
         "file": "external_tileset/light_switch.png",
-        "tiles": [ { "id": "f_light_switch_off", "fg": 0 }, { "id": "f_light_switch_on", "fg": 1 } ],
+        "tiles": [ { "id": "f_light_switch", "fg": 0 }, { "id": "f_light_switch_on", "fg": 1 } ],
         "sprite_width": 32,
         "sprite_height": 32
       }

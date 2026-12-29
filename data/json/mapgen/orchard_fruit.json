@@ -32,9 +32,9 @@
         "||||||||||||||||||||||||"
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_spring",
+        "#": "t_underbrush_harvested",
         "+": "t_door_c",
-        "-": "t_fence_h",
+        "-": "t_fence",
         ".": "t_grass",
         "4": "t_tree_pine",
         "7": "t_tree_apple",
@@ -53,7 +53,7 @@
         "t": "t_tree_plum",
         "u": "t_underbrush",
         "w": "t_wall_log",
-        "|": "t_fence_v"
+        "|": "t_fence"
       },
       "furniture": { "'": "f_street_light", "C": "f_chair", "D": "f_desk", "H": "f_sofa", "b": "f_bench" },
       "place_items": [
@@ -112,7 +112,7 @@
         "#": "t_shrub_strawberry",
         "&": "t_grass",
         "+": "t_door_c",
-        "-": "t_fence_h",
+        "-": "t_fence",
         ".": "t_grass",
         "4": "t_tree_pine",
         "7": "t_tree_cherry",
@@ -131,9 +131,9 @@
         "p": "t_grass",
         "s": "t_shrub_blueberry",
         "t": "t_tree_apricot",
-        "u": "t_underbrush_harvested_spring",
+        "u": "t_underbrush_harvested",
         "w": "t_wall_log",
-        "|": "t_fence_v"
+        "|": "t_fence"
       },
       "furniture": {
         "'": "f_street_light",

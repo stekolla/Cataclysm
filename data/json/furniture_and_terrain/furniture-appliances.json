@@ -3356,7 +3356,6 @@
       "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
     },
     "name": "light switch (off)",
-    "looks_like": "f_light_switch_off",
     "symbol": "{",
     "color": "light_gray",
     "move_cost_mod": 0,
@@ -3390,7 +3389,6 @@
       "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
     },
     "name": "light switch (on)",
-    "looks_like": "f_light_switch_on",
     "symbol": "{",
     "color": "yellow",
     "copy-from": "f_light_switch",

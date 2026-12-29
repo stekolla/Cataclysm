@@ -40,7 +40,7 @@
       "terrain": {
         "#": "t_rock_wall",
         ",": "t_floor_noroof",
-        ")": "t_railing_v",
+        ")": "t_railing",
         "~": "t_carpet_green",
         "i": "t_floor_noroof",
         "l": "t_carpet_green",

@@ -89,7 +89,7 @@
         "s": "t_sidewalk",
         "t": "t_tree_maple",
         "w": "t_window_domestic",
-        "|": "t_fence_v",
+        "|": "t_fence",
         "X": "t_grave"
       }
     },
@@ -148,7 +148,7 @@
         "a": "t_dirt",
         "g": "t_grass",
         "s": "t_sidewalk",
-        "|": "t_fence_v",
+        "|": "t_fence",
         "X": "t_grave"
       }
     },

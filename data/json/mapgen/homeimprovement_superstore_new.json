@@ -227,7 +227,7 @@
       "~": "t_woodchips",
       "n": "t_dirtmound",
       "-": "t_wall_wood",
-      "f": "t_chainfence_h",
+      "f": "t_chainfence",
       "F": "t_chaingate_c",
       "#": "t_door_metal_locked",
       "g": "t_gates_mech_control",

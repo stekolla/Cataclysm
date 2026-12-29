@@ -658,7 +658,7 @@
         { "id": "f_exercise", "fg": 272, "rotates": false },
         { "id": "f_fema_groundsheet", "bg": 321, "rotates": false },
         { "id": "f_fireplace", "fg": 332, "rotates": false },
-        { "id": "f_floor_canvas", "fg": 262, "rotates": false },
+        { "id": "f_punching_bag", "fg": 262, "rotates": false },
         { "id": "f_flower_fungal", "fg": 235, "rotates": false },
         { "id": "f_flower_marloss", "fg": 261, "rotates": false },
         { "id": "f_forge", "fg": 502, "rotates": false, "multitile": false },
@@ -5665,9 +5665,9 @@
         { "id": "t_carpet_purple", "bg": 1775, "rotates": false },
         { "id": "t_carpet_red", "bg": 1947, "rotates": false },
         { "id": "t_carpet_yellow", "bg": 1774, "rotates": false },
-        { "id": "t_centrifuge", "fg": 1934, "rotates": false },
+        { "id": "f_centrifuge", "fg": 1934, "rotates": false },
         {
-          "id": "t_chainfence_h",
+          "id": "t_chainfence",
           "fg": 2089,
           "multitile": true,
           "additional_tiles": [
@@ -5681,56 +5681,12 @@
           "rotates": false
         },
         { "id": "t_chainfence_posts", "fg": 1980, "bg": 1924, "rotates": false },
-        {
-          "id": "t_chainfence_v",
-          "fg": 2089,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 2011 },
-            { "id": "corner", "fg": 1971 },
-            { "id": "edge", "fg": 2089 },
-            { "id": "t_connection", "fg": 1982 },
-            { "id": "end_piece", "fg": 2017 },
-            { "id": "unconnected", "fg": 2089 }
-          ],
-          "rotates": false
-        },
         { "id": "t_chaingate_c", "fg": 2090, "bg": 1924, "rotates": false },
         { "id": "t_chaingate_l", "fg": 2090, "bg": 1924, "rotates": false },
         { "id": "t_chaingate_o", "fg": 1760, "bg": 1924, "rotates": false },
         { "id": "t_claymound", "bg": 1824, "rotates": false },
         { "id": "t_column", "fg": 2002, "rotates": false },
-        {
-          "id": "t_concrete_h",
-          "fg": 1970,
-          "bg": 1924,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1970 },
-            { "id": "corner", "fg": 1968 },
-            { "id": "edge", "fg": 1970 },
-            { "id": "t_connection", "fg": 1969 },
-            { "id": "end_piece", "fg": 1970 },
-            { "id": "unconnected", "fg": 1970 }
-          ],
-          "rotates": false
-        },
         { "id": [ "t_concrete", "t_concrete_floor" ], "bg": 1752, "rotates": false },
-        {
-          "id": "t_concrete_v",
-          "fg": 1970,
-          "bg": 1924,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1970 },
-            { "id": "corner", "fg": 1968 },
-            { "id": "edge", "fg": 1970 },
-            { "id": "t_connection", "fg": 1969 },
-            { "id": "end_piece", "fg": 1970 },
-            { "id": "unconnected", "fg": 1970 }
-          ],
-          "rotates": false
-        },
         {
           "id": [ "t_concrete_wall", "t_rock_smooth" ],
           "fg": 1970,
@@ -5766,7 +5722,7 @@
           ],
           "rotates": false
         },
-        { "id": "t_cvdmachine", "fg": 1785, "rotates": false },
+        { "id": "f_cvdmachine", "fg": 1785, "rotates": false },
         { "id": "t_diesel_pump", "fg": 1862, "rotates": false },
         { "id": "t_diesel_pump_smashed", "fg": 1863, "rotates": false },
         { "id": "t_dirtfloor", "bg": 1924, "rotates": false },
@@ -5823,7 +5779,14 @@
           ],
           "rotates": false
         },
-        { "id": "t_fence_h", "fg": 2088, "bg": 1924, "rotates": false },
+        {
+          "id": "t_fence",
+          "fg": 2088,
+          "bg": 1924,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [ { "id": "edge", "fg": [ 338, 2088 ], "bg": 1924 }, { "id": "end_piece", "fg": [ 338, 2088 ], "bg": 1924 } ]
+        },
         { "id": "t_fence_post", "fg": 1973, "rotates": false },
         {
           "id": "t_fence_rope",
@@ -5839,7 +5802,6 @@
           ],
           "rotates": false
         },
-        { "id": "t_fence_v", "fg": 338, "bg": 1924, "rotates": false },
         {
           "id": "t_fence_wire",
           "fg": 2089,
@@ -5867,8 +5829,6 @@
         { "id": "t_fungus_floor_sup", "fg": 1985, "rotates": false },
         { "id": "t_fungus_mound", "fg": 1990, "rotates": false },
         { "id": "t_fungus_wall", "fg": 1987, "rotates": false },
-        { "id": "t_fungus_wall_h", "fg": 1989, "rotates": false },
-        { "id": "t_fungus_wall_v", "fg": 1988, "rotates": false },
         { "id": "t_gas_pump", "fg": 1942, "bg": 2004, "rotates": false },
         { "id": "t_gas_pump_a", "fg": 1865, "rotates": false },
         { "id": "t_gas_pump_smashed", "fg": 1943, "bg": 2004, "rotates": false },
@@ -5886,7 +5846,6 @@
         { "id": "t_grass_white", "fg": 1891, "bg": 1516, "rotates": false },
         { "id": "t_grate", "fg": 2093, "rotates": false },
         { "id": "t_guardrail_bg_dp", "fg": 1959, "rotates": true },
-        { "id": "t_hole", "bg": [  ], "rotates": false },
         { "id": "t_improvised_shelter", "fg": 1839, "rotates": false, "multitile": false },
         { "id": "t_ind_drill", "fg": 1919, "rotates": false, "multitile": false },
         { "id": "t_ind_furnace", "fg": 1918, "rotates": false, "multitile": false },
@@ -6028,8 +5987,13 @@
         { "id": "t_potential_trans", "fg": 1835, "rotates": false, "multitile": false },
         { "id": "t_radio_controls", "fg": 1819, "rotates": false },
         { "id": "t_radio_tower", "fg": 1817, "bg": 2004, "rotates": false },
-        { "id": "t_railing_h", "fg": 1960, "rotates": false },
-        { "id": "t_railing_v", "fg": 1959, "rotates": false },
+        {
+          "id": "t_railing",
+          "fg": 1960,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [ { "id": "edge", "fg": [ 1959, 1960 ] }, { "id": "end_piece", "fg": [ 1959, 1960 ] } ]
+        },
         { "id": "t_rdoor_boarded", "fg": 1841, "rotates": false },
         { "id": "t_rdoor_boarded_damaged", "fg": 1840, "rotates": false },
         { "id": "t_rdoor_b", "fg": 1769, "rotates": false },
@@ -6051,21 +6015,6 @@
         },
         { "id": "t_recycler", "fg": 1812, "rotates": false },
         {
-          "id": "t_reinforced_glass_h",
-          "fg": 1967,
-          "bg": 2058,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1967 },
-            { "id": "corner", "fg": 1965 },
-            { "id": "edge", "fg": 1967 },
-            { "id": "t_connection", "fg": 1966 },
-            { "id": "end_piece", "fg": 1967 },
-            { "id": "unconnected", "fg": 1967 }
-          ],
-          "rotates": false
-        },
-        {
           "id": "t_reinforced_glass_shutter",
           "fg": 1911,
           "bg": 1924,
@@ -6082,21 +6031,6 @@
         },
         {
           "id": [ "t_reinforced_glass", "t_reinforced_glass_shutter_open" ],
-          "fg": 1967,
-          "bg": 2058,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1967 },
-            { "id": "corner", "fg": 1965 },
-            { "id": "edge", "fg": 1967 },
-            { "id": "t_connection", "fg": 1966 },
-            { "id": "end_piece", "fg": 1967 },
-            { "id": "unconnected", "fg": 1967 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_reinforced_glass_v",
           "fg": 1967,
           "bg": 2058,
           "multitile": true,
@@ -6338,10 +6272,7 @@
         { "id": "t_tree_young_season_winter", "fg": 1873, "bg": 1924, "rotates": false },
         { "id": "t_trunk", "fg": 1936, "rotates": false },
         { "id": "t_underbrush", "fg": 1937, "bg": 1924, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn", "fg": 1883, "bg": 1924, "rotates": false },
-        { "id": "t_underbrush_harvested_spring", "fg": 1883, "bg": 1924, "rotates": false },
-        { "id": "t_underbrush_harvested_summer", "fg": 1883, "bg": 1924, "rotates": false },
-        { "id": "t_underbrush_harvested_winter", "fg": 1883, "bg": 1924, "rotates": false },
+        { "id": "t_underbrush_harvested", "fg": 1883, "bg": 1924, "rotates": false },
         { "id": "t_utility_light", "bg": 1822, "rotates": false },
         { "id": "t_vat", "fg": 1933, "rotates": false },
         {
@@ -6405,66 +6336,6 @@
           "rotates": false
         },
         {
-          "id": "t_wall_glass_h",
-          "fg": 1974,
-          "bg": [  ],
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1974 },
-            { "id": "corner", "fg": 1975 },
-            { "id": "edge", "fg": 1974 },
-            { "id": "t_connection", "fg": 1753 },
-            { "id": "end_piece", "fg": 1974 },
-            { "id": "unconnected", "fg": 1974 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_glass_h_alarm",
-          "fg": 1967,
-          "bg": 2058,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1967 },
-            { "id": "corner", "fg": 1965 },
-            { "id": "edge", "fg": 1967 },
-            { "id": "t_connection", "fg": 1966 },
-            { "id": "end_piece", "fg": 1967 },
-            { "id": "unconnected", "fg": 1967 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_glass_v",
-          "fg": 1974,
-          "bg": [  ],
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1974 },
-            { "id": "corner", "fg": 1975 },
-            { "id": "edge", "fg": 1974 },
-            { "id": "t_connection", "fg": 1753 },
-            { "id": "end_piece", "fg": 1974 },
-            { "id": "unconnected", "fg": 1974 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_glass_v_alarm",
-          "fg": 1967,
-          "bg": 2058,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1967 },
-            { "id": "corner", "fg": 1965 },
-            { "id": "edge", "fg": 1967 },
-            { "id": "t_connection", "fg": 1966 },
-            { "id": "end_piece", "fg": 1967 },
-            { "id": "unconnected", "fg": 1967 }
-          ],
-          "rotates": false
-        },
-        {
           "id": "t_wall_g",
           "fg": 1800,
           "bg": 1935,
@@ -6480,111 +6351,6 @@
           "rotates": false
         },
         { "id": "t_wall_half", "fg": 2077, "rotates": false },
-        {
-          "id": "t_wall_h",
-          "fg": 2085,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 2085 },
-            { "id": "corner", "fg": 1955 },
-            { "id": "edge", "fg": 2085 },
-            { "id": "t_connection", "fg": 1956 },
-            { "id": "end_piece", "fg": 2085 },
-            { "id": "unconnected", "fg": 2085 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_b",
-          "fg": 1797,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1797 },
-            { "id": "corner", "fg": 1798 },
-            { "id": "edge", "fg": 1797 },
-            { "id": "t_connection", "fg": 1799 },
-            { "id": "end_piece", "fg": 1797 },
-            { "id": "unconnected", "fg": 1797 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_g",
-          "fg": 1800,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1800 },
-            { "id": "corner", "fg": 1801 },
-            { "id": "edge", "fg": 1800 },
-            { "id": "t_connection", "fg": 1802 },
-            { "id": "end_piece", "fg": 1800 },
-            { "id": "unconnected", "fg": 1800 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_p",
-          "fg": 1806,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1806 },
-            { "id": "corner", "fg": 1807 },
-            { "id": "edge", "fg": 1806 },
-            { "id": "t_connection", "fg": 1808 },
-            { "id": "end_piece", "fg": 1806 },
-            { "id": "unconnected", "fg": 1806 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_r",
-          "fg": 1794,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1794 },
-            { "id": "corner", "fg": 1795 },
-            { "id": "edge", "fg": 1794 },
-            { "id": "t_connection", "fg": 1796 },
-            { "id": "end_piece", "fg": 1794 },
-            { "id": "unconnected", "fg": 1794 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_w",
-          "fg": 2085,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 2085 },
-            { "id": "corner", "fg": 1955 },
-            { "id": "edge", "fg": 2085 },
-            { "id": "t_connection", "fg": 1956 },
-            { "id": "end_piece", "fg": 2085 },
-            { "id": "unconnected", "fg": 2085 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_h_y",
-          "fg": 1803,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1803 },
-            { "id": "corner", "fg": 1804 },
-            { "id": "edge", "fg": 1803 },
-            { "id": "t_connection", "fg": 1805 },
-            { "id": "end_piece", "fg": 1803 },
-            { "id": "unconnected", "fg": 1803 }
-          ],
-          "rotates": false
-        },
         {
           "id": "t_wall_log",
           "fg": 2078,
@@ -6618,36 +6384,6 @@
           "rotates": false
         },
         {
-          "id": "t_wall_metal_h",
-          "fg": 1964,
-          "bg": 1924,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1964 },
-            { "id": "corner", "fg": 1962 },
-            { "id": "edge", "fg": 1964 },
-            { "id": "t_connection", "fg": 1963 },
-            { "id": "end_piece", "fg": 1964 },
-            { "id": "unconnected", "fg": 1964 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_metal_v",
-          "fg": 1964,
-          "bg": 1924,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1964 },
-            { "id": "corner", "fg": 1962 },
-            { "id": "edge", "fg": 1964 },
-            { "id": "t_connection", "fg": 1963 },
-            { "id": "end_piece", "fg": 1964 },
-            { "id": "unconnected", "fg": 1964 }
-          ],
-          "rotates": false
-        },
-        {
           "id": "t_wall_p",
           "fg": 1806,
           "bg": 1935,
@@ -6674,111 +6410,6 @@
             { "id": "t_connection", "fg": 1796 },
             { "id": "end_piece", "fg": 1794 },
             { "id": "unconnected", "fg": 1794 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v",
-          "fg": 2085,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 2085 },
-            { "id": "corner", "fg": 1955 },
-            { "id": "edge", "fg": 2085 },
-            { "id": "t_connection", "fg": 1956 },
-            { "id": "end_piece", "fg": 2085 },
-            { "id": "unconnected", "fg": 2085 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_b",
-          "fg": 1797,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1797 },
-            { "id": "corner", "fg": 1798 },
-            { "id": "edge", "fg": 1797 },
-            { "id": "t_connection", "fg": 1799 },
-            { "id": "end_piece", "fg": 1797 },
-            { "id": "unconnected", "fg": 1797 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_g",
-          "fg": 1800,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1800 },
-            { "id": "corner", "fg": 1801 },
-            { "id": "edge", "fg": 1800 },
-            { "id": "t_connection", "fg": 1802 },
-            { "id": "end_piece", "fg": 1800 },
-            { "id": "unconnected", "fg": 1800 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_p",
-          "fg": 1806,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1806 },
-            { "id": "corner", "fg": 1807 },
-            { "id": "edge", "fg": 1806 },
-            { "id": "t_connection", "fg": 1808 },
-            { "id": "end_piece", "fg": 1806 },
-            { "id": "unconnected", "fg": 1806 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_r",
-          "fg": 1794,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1794 },
-            { "id": "corner", "fg": 1795 },
-            { "id": "edge", "fg": 1794 },
-            { "id": "t_connection", "fg": 1796 },
-            { "id": "end_piece", "fg": 1794 },
-            { "id": "unconnected", "fg": 1794 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_w",
-          "fg": 2085,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 2085 },
-            { "id": "corner", "fg": 1955 },
-            { "id": "edge", "fg": 2085 },
-            { "id": "t_connection", "fg": 1956 },
-            { "id": "end_piece", "fg": 2085 },
-            { "id": "unconnected", "fg": 2085 }
-          ],
-          "rotates": false
-        },
-        {
-          "id": "t_wall_v_y",
-          "fg": 1803,
-          "bg": 1935,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 1803 },
-            { "id": "corner", "fg": 1804 },
-            { "id": "edge", "fg": 1803 },
-            { "id": "t_connection", "fg": 1805 },
-            { "id": "end_piece", "fg": 1803 },
-            { "id": "unconnected", "fg": 1803 }
           ],
           "rotates": false
         },

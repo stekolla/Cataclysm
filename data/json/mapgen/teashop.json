@@ -148,10 +148,10 @@
       "terrain": {
         ".": "t_flat_roof",
         " ": "t_open_air",
-        "2": "t_gutter_north",
-        "-": "t_gutter_south",
-        "3": "t_gutter_east",
-        "|": "t_gutter_west",
+        "2": "t_gutter",
+        "-": "t_gutter",
+        "3": "t_gutter",
+        "|": "t_gutter",
         ">": "t_stairs_down",
         "5": "t_gutter_drop"
       },
@@ -231,10 +231,10 @@
         "{": "t_floor",
         "|": "t_wall_g",
         "w": "t_wall_log",
-        "W": "t_railing_v",
+        "W": "t_railing",
         "Q": "t_fencegate_c",
         "<": "t_stairs_up",
-        "q": "t_fence_v"
+        "q": "t_fence"
       },
       "furniture": {
         "'": "f_street_light",

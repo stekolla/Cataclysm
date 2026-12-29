@@ -178,14 +178,7 @@
   {
     "type": "terrain",
     "id": "t_window_empty_domestic_taped",
-    "looks_like": "t_window_taped",
-    "copy-from": "t_window_taped",
-    "name": "taped window",
-    "description": "An empty window.  This one has been blocked out with duct tape.  You could remove the duct tape by cutting it off.",
-    "//": "Taped window without curtains",
-    "symbol": "\"",
-    "color": "dark_gray",
-    "move_cost": 0,
+    "copy-from": "t_window_empty_taped",
     "delete": { "flags": [ "TRANSPARENT", "NO_SCENT", "BARRICADABLE_WINDOW", "CONNECT_TO_WALL" ] },
     "extend": { "flags": [ "WALL" ] }
   },
@@ -380,38 +373,8 @@
   {
     "type": "terrain",
     "id": "t_window_empty_domestic",
-    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
-    "looks_like": "t_window_empty",
-    "name": "empty domestic window",
-    "roof": "t_flat_roof",
-    "description": "An empty window frame consisting of two by fours and nails.  You could install a sheet of glass, or even board it up for protection.  You could also convert it into a wall if you took the time to construct it.",
-    "symbol": "0",
-    "color": "yellow",
-    "move_cost": 4,
-    "coverage": 60,
-    "flags": [
-      "TRANSPARENT",
-      "NOITEM",
-      "FLAMMABLE",
-      "SUPPORTS_ROOF",
-      "MOUNTABLE",
-      "CONNECT_TO_WALL",
-      "THIN_OBSTACLE",
-      "SMALL_PASSAGE",
-      "PERMEABLE"
-    ],
-    "bash": {
-      "str_min": 10,
-      "str_max": 70,
-      "sound": "crunch!",
-      "sound_fail": "whump!",
-      "ter_set": "t_null",
-      "items": [
-        { "item": "2x4", "count": [ 0, 5 ] },
-        { "item": "nail", "charges": [ 0, 5 ] },
-        { "item": "splinter", "count": [ 5, 10 ] }
-      ]
-    }
+    "copy-from": "t_window_empty",
+    "name": "empty domestic window"
   },
   {
     "type": "terrain",
@@ -439,26 +402,8 @@
   {
     "type": "terrain",
     "id": "t_window_frame_domestic",
-    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
-    "looks_like": "t_window_frame",
-    "name": "domestic window frame",
-    "description": "A wooden window frame that has shattered glass around it.  You'll probably get hurt if you crawled through the sharp and jagged shards.  You could smash out the remaining pieces, or take your time and quietly clean them up.",
-    "symbol": "0",
-    "color": "light_cyan",
-    "move_cost": 8,
-    "coverage": 60,
-    "roof": "t_flat_roof",
-    "bash": {
-      "str_min": 1,
-      "str_max": 1,
-      "sound": "glass crunching!",
-      "sound_fail": "whack!",
-      "sound_vol": "70 dB",
-      "sound_fail_vol": "70 dB",
-      "ter_set": "t_window_empty",
-      "items": [ { "item": "glass_shard", "count": [ 0, 1 ] } ]
-    },
-    "flags": [ "TRANSPARENT", "SHARP", "FLAMMABLE", "NOITEM", "MOUNTABLE", "CONNECT_TO_WALL", "SMALL_PASSAGE", "PERMEABLE" ]
+    "copy-from": "t_window_frame",
+    "name": "domestic window frame"
   },
   {
     "type": "terrain",
@@ -906,14 +851,9 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain",
-    "//design": { "contexts": [ "protected", "specialized" ] },
-    "name": "Window with metal grate",
+    "copy-from": "t_metal_grate_window",
     "description": "Metal bars made into a grate for a window with a closed curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_curtains",
-    "symbol": "#",
-    "color": "light_gray",
-    "move_cost": 0,
-    "roof": "t_flat_roof",
     "oxytorch": {
       "result": "t_window_reinforced",
       "duration": "9 seconds",
@@ -926,40 +866,17 @@
       "byproducts": [ { "item": "pipe", "count": [ 1, 12 ] }, { "item": "sheet_metal", "count": 4 } ]
     },
     "flags": [ "NOITEM", "CONNECT_TO_WALL", "THIN_OBSTACLE", "BARRICADABLE_WINDOW_CURTAINS", "BLOCK_WIND", "NO_SCENT", "WINDOW" ],
-    "curtain_transform": "t_window_bars",
+    "curtain_transform": "t_metal_grate_window",
     "examine_action": "curtains",
-    "open": "t_metal_grate_window_with_curtain_open",
-    "deconstruct": {
-      "ter_set": "t_window_reinforced",
-      "items": [ { "item": "pipe", "count": 12 }, { "item": "sheet_metal_small", "count": 40 } ]
-    },
-    "bash": {
-      "str_min": 50,
-      "str_max": 75,
-      "sound": "metal screeching!",
-      "sound_fail": "clang!",
-      "ter_set": "t_window_empty",
-      "items": [
-        { "item": "steel_lump", "prob": 25 },
-        { "item": "steel_chunk", "count": [ 1, 4 ] },
-        { "item": "scrap", "count": [ 1, 5 ] },
-        { "item": "glass_shard", "count": [ 5, 12 ] }
-      ],
-      "//": "Variable reduction since might hit more or less material.",
-      "ranged": { "reduction": [ 25, 50 ], "destroy_threshold": 75 }
-    }
+    "open": "t_metal_grate_window_with_curtain_open"
   },
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_open",
+    "copy-from": "t_metal_grate_window",
     "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
-    "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window with an open curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_domestic",
-    "symbol": "#",
-    "color": "light_gray",
-    "move_cost": 0,
-    "roof": "t_flat_roof",
     "flags": [
       "TRANSPARENT",
       "NOITEM",
@@ -981,28 +898,9 @@
       "message": "You finish cutting the metal.",
       "byproducts": [ { "item": "pipe", "count": [ 1, 12 ] }, { "item": "sheet_metal", "count": 4 } ]
     },
-    "curtain_transform": "t_window_bars",
+    "curtain_transform": "t_metal_grate_window",
     "examine_action": "curtains",
-    "close": "t_metal_grate_window_with_curtain",
-    "deconstruct": {
-      "ter_set": "t_window_reinforced",
-      "items": [ { "item": "pipe", "count": 12 }, { "item": "sheet_metal_small", "count": 40 } ]
-    },
-    "bash": {
-      "str_min": 50,
-      "str_max": 75,
-      "sound": "metal screeching!",
-      "sound_fail": "clang!",
-      "ter_set": "t_window_empty",
-      "items": [
-        { "item": "steel_lump", "prob": 25 },
-        { "item": "steel_chunk", "count": [ 1, 4 ] },
-        { "item": "scrap", "count": [ 1, 5 ] },
-        { "item": "glass_shard", "count": [ 5, 12 ] }
-      ],
-      "//": "Variable reduction since might hit more or less material.",
-      "ranged": { "reduction": [ 25, 50 ], "destroy_threshold": 75 }
-    }
+    "close": "t_metal_grate_window_with_curtain"
   },
   {
     "type": "terrain",
@@ -1028,7 +926,7 @@
       "byproducts": [ { "item": "pipe", "count": [ 1, 12 ] }, { "item": "sheet_metal", "count": 4 } ]
     },
     "deconstruct": {
-      "ter_set": "t_window_reinforced",
+      "ter_set": "t_window_reinforced_noglass",
       "items": [ { "item": "pipe", "count": 12 }, { "item": "sheet_metal_small", "count": 40 } ]
     },
     "bash": {
@@ -1050,14 +948,9 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_noglass",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
-    "name": "Window with metal grate",
+    "copy-from": "t_metal_grate_window_noglass",
     "description": "Metal bars made into a grate for a window with a closed curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_curtains",
-    "symbol": "#",
-    "color": "light_gray",
-    "move_cost": 0,
-    "roof": "t_flat_roof",
     "hacksaw": {
       "result": "t_window_reinforced_noglass",
       "duration": "10 minutes",
@@ -1072,38 +965,14 @@
       "duration": "9 seconds",
       "byproducts": [ { "item": "pipe", "count": [ 1, 12 ] }, { "item": "sheet_metal", "count": 4 } ]
     },
-    "open": "t_metal_grate_window_with_curtain_open",
-    "deconstruct": {
-      "ter_set": "t_window_reinforced",
-      "items": [ { "item": "pipe", "count": 12 }, { "item": "sheet_metal_small", "count": 40 } ]
-    },
-    "bash": {
-      "str_min": 50,
-      "str_max": 75,
-      "sound": "metal screeching!",
-      "sound_fail": "clang!",
-      "ter_set": "t_window_empty",
-      "items": [
-        { "item": "steel_lump", "prob": 25 },
-        { "item": "steel_chunk", "count": [ 1, 4 ] },
-        { "item": "scrap", "count": [ 1, 5 ] },
-        { "item": "glass_shard", "count": [ 5, 12 ] }
-      ],
-      "//": "Variable reduction since might hit more or less material.",
-      "ranged": { "reduction": [ 25, 50 ], "destroy_threshold": 75 }
-    }
+    "open": "t_metal_grate_window_with_curtain_open_noglass"
   },
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_open_noglass",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
-    "name": "Window with metal grate",
+    "copy-from": "t_metal_grate_window_noglass",
     "description": "Metal bars made into a grate for a window with an open curtain, highly durable and will stand against any foe",
     "looks_like": "t_window_bars_domestic",
-    "symbol": "#",
-    "color": "light_gray",
-    "move_cost": 0,
-    "roof": "t_flat_roof",
     "flags": [
       "TRANSPARENT",
       "NOITEM",
@@ -1127,26 +996,7 @@
     },
     "curtain_transform": "t_metal_grate_window_noglass",
     "examine_action": "curtains",
-    "close": "t_metal_grate_window_with_curtain",
-    "deconstruct": {
-      "ter_set": "t_window_reinforced",
-      "items": [ { "item": "pipe", "count": 12 }, { "item": "sheet_metal_small", "count": 40 } ]
-    },
-    "bash": {
-      "str_min": 50,
-      "str_max": 75,
-      "sound": "metal screeching!",
-      "sound_fail": "clang!",
-      "ter_set": "t_window_empty",
-      "items": [
-        { "item": "steel_lump", "prob": 25 },
-        { "item": "steel_chunk", "count": [ 1, 4 ] },
-        { "item": "scrap", "count": [ 1, 5 ] },
-        { "item": "glass_shard", "count": [ 5, 12 ] }
-      ],
-      "//": "Variable reduction since might hit more or less material.",
-      "ranged": { "reduction": [ 25, 50 ], "destroy_threshold": 75 }
-    }
+    "close": "t_metal_grate_window_with_curtain_noglass"
   },
   {
     "type": "terrain",

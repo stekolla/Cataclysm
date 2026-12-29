@@ -21425,11 +21425,9 @@
         { "id": "tool_small_primitive_fragmentation_device", "fg": 10451 },
         { "id": "overlay_wielded_tool_small_primitive_fragmentation_device_act", "fg": 10452 },
         { "id": "tool_small_primitive_fragmentation_device_act", "fg": 10452 },
-        { "id": "overlay_wielded_t_centrifuge", "fg": 10457, "rotates": false },
-        { "id": "t_centrifuge", "fg": 10457, "bg": 9161, "rotates": false },
         { "id": "overlay_wielded_t_console", "fg": 10458, "rotates": false },
         { "id": [ "t_console", "nanofab_item" ], "fg": 10458, "rotates": false },
-        { "id": [ "t_console_broken", "t_console_broken_test" ], "fg": 10459, "rotates": false },
+        { "id": "t_console_broken", "fg": 10459, "rotates": false },
         { "id": "overlay_wielded_t_diesel_tank", "fg": 10460 },
         { "id": "t_diesel_tank", "fg": 10460, "bg": 9162 },
         { "id": "overlay_wielded_t_diesel_tank_smashed", "fg": 10461, "rotates": false },
@@ -22909,7 +22907,6 @@
         { "id": "f_xedra_antenna", "fg": 11581, "rotates": false },
         { "id": "f_anesthetic", "fg": 11582, "rotates": false },
         { "id": [ "f_autoclave", "hub_cbm_tissue_stabilizer" ], "fg": 11583, "rotates": false },
-        { "id": "f_autoclave_full", "fg": 11584, "rotates": false },
         { "id": "f_autodoc", "fg": [ 11587, 11588, 11586, 11585 ], "rotates": true },
         { "id": "vp_autodoc", "fg": [ 11587, 11588, 11586, 11585 ], "bg": 9122, "rotates": true, "multitile": true },
         { "id": "f_autodoc_couch", "fg": [ 11591, 11592, 11590, 11589 ], "rotates": true },
@@ -28969,7 +28966,7 @@
             { "id": "center", "fg": 14717 }
           ]
         },
-        { "id": "t_cvdmachine", "fg": 14723, "bg": 9162 },
+        { "id": "f_cvdmachine", "fg": 14723, "bg": 9162 },
         { "id": "t_diesel_pump", "fg": 14724, "bg": 9162 },
         { "id": "t_diesel_pump_a", "fg": 14725, "bg": 9162 },
         { "id": "t_diesel_pump_smashed", "fg": 14726, "bg": 9162, "rotates": false },
@@ -29143,11 +29140,11 @@
         { "id": "t_station_disc", "fg": 14807, "bg": 9130, "rotates": false },
         { "id": "t_switchgear_l", "fg": 14808, "bg": 9130, "rotates": false },
         { "id": "t_switchgear_s", "fg": 14809, "bg": 9130, "rotates": false },
-        { "id": "t_tarptent", "fg": 14810, "bg": 9131, "rotates": false },
+        { "id": "f_tarptent", "fg": 14810, "bg": 9131, "rotates": false },
         { "id": "t_ticket_machine", "fg": 14811, "bg": 13469, "rotates": false },
         { "id": "t_ticket_vendor", "fg": 14812, "bg": 13469, "rotates": false },
         { "id": "t_vat", "fg": 14813, "bg": 9161, "rotates": false },
-        { "id": "t_water_dispenser", "fg": 14814, "bg": 13469, "rotates": false },
+        { "id": "f_water_dispenser", "fg": 14814, "bg": 13469, "rotates": false },
         { "id": "t_water_pump", "fg": 14815, "bg": 9161, "rotates": false },
         { "id": "t_card_fp", "fg": 14816 },
         { "id": "t_card_industrial", "fg": 14817, "rotates": false },
@@ -29294,81 +29291,6 @@
           ]
         },
         {
-          "id": "t_railroad_tie_d",
-          "fg": 14947,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 14948, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 14949, 14950, 14951, 14952 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 14959, 14960, 14961, 14962 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 14953, 14954 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 14955, 14956, 14957, 14958 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 14963, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_tie_d1",
-          "fg": 14964,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 14965, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 14966, 14967, 14968, 14969 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 14976, 14977, 14978, 14979 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 14970, 14971 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 14972, 14973, 14974, 14975 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 14980, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_tie_d2",
-          "fg": 14981,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 14982, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 14983, 14984, 14985, 14986 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 14993, 14994, 14995, 14996 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 14987, 14988 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 14989, 14990, 14991, 14992 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 14997, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_tie_h",
-          "fg": 14998,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 14999, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15000, 15001, 15002, 15003 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15010, 15011, 15012, 15013 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15004, 15005 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15006, 15007, 15008, 15009 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15014, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_tie_v",
-          "fg": 15015,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15016, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15017, 15018, 15019, 15020 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15027, 15028, 15029, 15030 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15021, 15022 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15023, 15024, 15025, 15026 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15031, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
           "id": "t_railroad_track",
           "fg": 15032,
           "bg": [ 14929, 9156 ],
@@ -29381,96 +29303,6 @@
             { "id": "edge", "fg": [ 15038, 15039 ], "bg": [ 14929, 9156 ] },
             { "id": "end_piece", "fg": [ 15040, 15041, 15042, 15043 ], "bg": [ 14929, 9156 ] },
             { "id": "unconnected", "fg": 15048, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_d",
-          "fg": 15049,
-          "bg": [ 14929, 9156 ],
-          "rotates": true,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15050, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15051, 15052, 15053, 15054 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15061, 15062, 15063, 15064 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15055, 15056 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15057, 15058, 15059, 15060 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15065, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_d1",
-          "fg": 15066,
-          "bg": [ 14929, 9156 ],
-          "rotates": true,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15067, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15068, 15069, 15070, 15071 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15078, 15079, 15080, 15081 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15072, 15073 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15074, 15075, 15076, 15077 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15082, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_d2",
-          "fg": 15083,
-          "bg": [ 14929, 9156 ],
-          "rotates": true,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15084, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15085, 15086, 15087, 15088 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15095, 15096, 15097, 15098 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15089, 15090 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15091, 15092, 15093, 15094 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15099, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_d_on_tie",
-          "fg": 15100,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15101, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15102, 15103, 15104, 15105 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15112, 15113, 15114, 15115 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15106, 15107 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15108, 15109, 15110, 15111 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15116, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_h",
-          "fg": 15117,
-          "bg": [ 14929, 9156 ],
-          "rotates": true,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15118, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15119, 15120, 15121, 15122 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15129, 15130, 15131, 15132 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15123, 15124 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15125, 15126, 15127, 15128 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15133, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_h_on_tie",
-          "fg": 15134,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15135, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15136, 15137, 15138, 15139 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15146, 15147, 15148, 15149 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15140, 15141 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15142, 15143, 15144, 15145 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15150, "bg": [ 14929, 9156 ] }
           ]
         },
         {
@@ -29504,7 +29336,7 @@
           ]
         },
         {
-          "id": [ "t_railroad_track_small_d", "subway" ],
+          "id": "subway",
           "fg": 15185,
           "bg": [ 14929, 9156 ],
           "rotates": true,
@@ -29516,36 +29348,6 @@
             { "id": "edge", "fg": [ 15191, 15192 ], "bg": [ 14929, 9156 ] },
             { "id": "end_piece", "fg": [ 15193, 15194, 15195, 15196 ], "bg": [ 14929, 9156 ] },
             { "id": "unconnected", "fg": 15201, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_v",
-          "fg": 15202,
-          "bg": [ 14929, 9156 ],
-          "rotates": true,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15203, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15204, 15205, 15206, 15207 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15214, 15215, 15216, 15217 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15208, 15209 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15210, 15211, 15212, 15213 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15218, "bg": [ 14929, 9156 ] }
-          ]
-        },
-        {
-          "id": "t_railroad_track_v_on_tie",
-          "fg": 15219,
-          "bg": [ 14929, 9156 ],
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15220, "bg": [ 14929, 9156 ] },
-            { "id": "corner", "fg": [ 15221, 15222, 15223, 15224 ], "bg": [ 14929, 9156 ] },
-            { "id": "t_connection", "fg": [ 15231, 15232, 15233, 15234 ], "bg": [ 14929, 9156 ] },
-            { "id": "edge", "fg": [ 15225, 15226 ], "bg": [ 14929, 9156 ] },
-            { "id": "end_piece", "fg": [ 15227, 15228, 15229, 15230 ], "bg": [ 14929, 9156 ] },
-            { "id": "unconnected", "fg": 15235, "bg": [ 14929, 9156 ] }
           ]
         },
         {
@@ -29786,62 +29588,6 @@
           ]
         },
         {
-          "id": "t_gutter_east",
-          "fg": 15322,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15323, "bg": 9162 },
-            { "id": "corner", "fg": [ 15324, 15325, 15326, 15327 ], "bg": 9162 },
-            { "id": "t_connection", "fg": [ 15334, 15335, 15336, 15337 ], "bg": 9162 },
-            { "id": "edge", "fg": [ 15328, 15329 ], "bg": 9162 },
-            { "id": "end_piece", "fg": [ 15330, 15331, 15332, 15333 ], "bg": 9162 },
-            { "id": "unconnected", "fg": 15338, "bg": 9162 }
-          ]
-        },
-        {
-          "id": "t_gutter_north",
-          "fg": 15322,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15323, "bg": 9162 },
-            { "id": "corner", "fg": [ 15324, 15325, 15326, 15327 ], "bg": 9162 },
-            { "id": "t_connection", "fg": [ 15334, 15335, 15336, 15337 ], "bg": 9162 },
-            { "id": "edge", "fg": [ 15328, 15329 ], "bg": 9162 },
-            { "id": "end_piece", "fg": [ 15330, 15331, 15332, 15333 ], "bg": 9162 },
-            { "id": "unconnected", "fg": 15338, "bg": 9162 }
-          ]
-        },
-        {
-          "id": "t_gutter_south",
-          "fg": 15322,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15323, "bg": 9162 },
-            { "id": "corner", "fg": [ 15324, 15325, 15326, 15327 ], "bg": 9162 },
-            { "id": "t_connection", "fg": [ 15334, 15335, 15336, 15337 ], "bg": 9162 },
-            { "id": "edge", "fg": [ 15328, 15329 ], "bg": 9162 },
-            { "id": "end_piece", "fg": [ 15330, 15331, 15332, 15333 ], "bg": 9162 },
-            { "id": "unconnected", "fg": 15338, "bg": 9162 }
-          ]
-        },
-        {
-          "id": "t_gutter_west",
-          "fg": 15322,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15323, "bg": 9162 },
-            { "id": "corner", "fg": [ 15324, 15325, 15326, 15327 ], "bg": 9162 },
-            { "id": "t_connection", "fg": [ 15334, 15335, 15336, 15337 ], "bg": 9162 },
-            { "id": "edge", "fg": [ 15328, 15329 ], "bg": 9162 },
-            { "id": "end_piece", "fg": [ 15330, 15331, 15332, 15333 ], "bg": 9162 },
-            { "id": "unconnected", "fg": 15338, "bg": 9162 }
-          ]
-        },
-        {
           "id": "t_metal_flat_roof",
           "fg": 15356,
           "rotates": false,
@@ -29988,20 +29734,6 @@
             { "id": "edge", "fg": [ 15396, 15397 ] },
             { "id": "end_piece", "fg": [ 15398, 15399, 15400, 15401 ] },
             { "id": "unconnected", "fg": 15406 }
-          ]
-        },
-        {
-          "id": "t_open_air_rooved_outside",
-          "fg": 15407,
-          "rotates": false,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "center", "fg": 15408 },
-            { "id": "corner", "fg": [ 15409, 15410, 15411, 15412 ] },
-            { "id": "t_connection", "fg": [ 15419, 15420, 15421, 15422 ] },
-            { "id": "edge", "fg": [ 15413, 15414 ] },
-            { "id": "end_piece", "fg": [ 15415, 15416, 15417, 15418 ] },
-            { "id": "unconnected", "fg": 15423 }
           ]
         },
         { "id": "t_rock_roof", "fg": 15424, "rotates": false },
@@ -30207,19 +29939,6 @@
             { "id": "edge", "fg": [ 15603, 15604 ], "bg": 9132 },
             { "id": "end_piece", "fg": [ 15605, 15606, 15607, 15608 ], "bg": 9132 },
             { "id": "unconnected", "fg": 15613, "bg": 9132 }
-          ]
-        },
-        {
-          "id": "t_hole",
-          "fg": 15621,
-          "multitile": true,
-          "additional_tiles": [
-            { "id": "unconnected", "fg": 15627 },
-            { "id": "center", "fg": 15622 },
-            { "id": "corner", "fg": 15623 },
-            { "id": "edge", "fg": 15624 },
-            { "id": "end_piece", "fg": 15625 },
-            { "id": "t_connection", "fg": 15626 }
           ]
         },
         {
@@ -31346,11 +31065,6 @@
           ]
         },
         { "id": "t_curtains", "fg": 16676, "rotates": false },
-        { "id": "t_double_pane_glass", "fg": 16677, "rotates": false },
-        { "id": "t_double_pane_glass_open", "fg": 16678, "rotates": false },
-        { "id": "t_double_pane_glass_with_curtain", "fg": 16679, "rotates": false },
-        { "id": "t_double_pane_glass_with_curtain_open", "fg": 16680, "rotates": false },
-        { "id": "t_double_pane_glass_with_curtain_open_window_closed", "fg": 16681, "rotates": false },
         { "id": "t_metal_grate_window", "fg": 16682, "bg": 9190 },
         { "id": "t_metal_grate_window_noglass", "fg": 16683, "bg": 9190, "rotates": false },
         { "id": "t_metal_grate_window_with_curtain", "fg": 16684, "bg": 9190, "rotates": false },
@@ -31363,45 +31077,11 @@
         { "id": "t_plastic_window_with_curtain_open", "fg": 16691, "rotates": false },
         { "id": "t_plastic_window_with_curtain_open_window_closed", "fg": 16692, "rotates": false },
         { "id": "t_porthole", "fg": 16693, "rotates": false },
-        { "id": "t_quadruple_pane_glass", "fg": 16694, "rotates": false },
-        { "id": "t_quadruple_pane_glass_open", "fg": 16695, "rotates": false },
-        { "id": "t_quadruple_pane_glass_with_curtain", "fg": 16696, "rotates": false },
-        { "id": "t_quadruple_pane_glass_with_curtain_open", "fg": 16697, "rotates": false },
-        { "id": "t_quadruple_pane_glass_with_curtain_open_window_closed", "fg": 16698, "rotates": false },
-        { "id": "t_reinforced_double_pane_glass", "fg": 16699, "rotates": false },
-        { "id": "t_reinforced_double_pane_glass_open", "fg": 16700, "rotates": false },
-        { "id": "t_reinforced_double_pane_glass_with_curtain", "fg": 16701, "rotates": false },
-        { "id": "t_reinforced_double_pane_glass_with_curtain_open", "fg": 16702, "rotates": false },
-        { "id": "t_reinforced_double_pane_glass_with_curtain_open_window_closed", "fg": 16703, "rotates": false },
         { "id": "t_reinforced_plastic_window", "fg": 16704, "rotates": false },
         { "id": "t_reinforced_plastic_window_open", "fg": 16705, "rotates": false },
         { "id": "t_reinforced_plastic_window_with_curtain", "fg": 16706, "rotates": false },
         { "id": "t_reinforced_plastic_window_with_curtain_open", "fg": 16707, "rotates": false },
         { "id": "t_reinforced_plastic_window_with_curtain_open_window_closed", "fg": 16708, "rotates": false },
-        {
-          "id": "t_reinforced_quadruple_double_pane_glass_with_curtain_open_window_closed",
-          "fg": 16709,
-          "rotates": false
-        },
-        { "id": "t_reinforced_quadruple_pane_glass", "fg": 16710, "rotates": false },
-        { "id": "t_reinforced_quadruple_pane_glass_open", "fg": 16711, "rotates": false },
-        { "id": "t_reinforced_quadruple_pane_glass_with_curtain", "fg": 16712, "rotates": false },
-        { "id": "t_reinforced_quadruple_pane_glass_with_curtain_open", "fg": 16713, "rotates": false },
-        { "id": "t_reinforced_single_pane_glass", "fg": 16714, "bg": 9190 },
-        { "id": "t_reinforced_single_pane_glass_open", "fg": 16715, "bg": 9190 },
-        { "id": "t_reinforced_single_pane_glass_with_curtain", "fg": 16716, "bg": 9190 },
-        { "id": "t_reinforced_single_pane_glass_with_curtain_open", "fg": 16717, "bg": 9190 },
-        { "id": "t_reinforced_single_pane_glass_with_curtain_open_window_closed", "fg": 16718, "bg": 9190 },
-        { "id": "t_reinforced_triple_pane_glass", "fg": 16719, "rotates": false },
-        { "id": "t_reinforced_triple_pane_glass_open", "fg": 16720, "rotates": false },
-        { "id": "t_reinforced_triple_pane_glass_with_curtain", "fg": 16721, "rotates": false },
-        { "id": "t_reinforced_triple_pane_glass_with_curtain_open", "fg": 16722, "rotates": false },
-        { "id": "t_reinforced_triple_pane_glass_with_curtain_open_window_closed", "fg": 16723, "rotates": false },
-        { "id": "t_single_pane_glass", "fg": 16724, "bg": 9190 },
-        { "id": "t_single_pane_glass_open", "fg": 16725, "bg": 9190 },
-        { "id": "t_single_pane_glass_with_curtain", "fg": 16726, "bg": 9190 },
-        { "id": "t_single_pane_glass_with_curtain_open", "fg": 16727, "bg": 9190 },
-        { "id": "t_single_pane_glass_with_curtain_open_window_closed", "fg": 16728, "bg": 9190 },
         {
           "id": "t_skylight_frame",
           "fg": 16729,
@@ -31421,11 +31101,6 @@
         { "id": "t_tempered_glass_with_curtain", "fg": 16748, "rotates": false },
         { "id": "t_tempered_glass_with_curtain_open", "fg": 16749, "rotates": false },
         { "id": "t_tempered_glass_with_curtain_open_window_closed", "fg": 16750, "rotates": false },
-        { "id": "t_triple_pane_glass", "fg": 16751, "rotates": false },
-        { "id": "t_triple_pane_glass_open", "fg": 16752, "rotates": false },
-        { "id": "t_triple_pane_glass_with_curtain", "fg": 16753, "rotates": false },
-        { "id": "t_triple_pane_glass_with_curtain_open", "fg": 16754, "rotates": false },
-        { "id": "t_triple_pane_glass_with_curtain_open_window_closed", "fg": 16755, "rotates": false },
         { "id": "t_window", "fg": 16756, "rotates": false },
         { "id": "t_window_alarm", "fg": 16757, "rotates": false },
         { "id": "t_window_alarm_taped", "fg": 16758, "bg": 9190, "rotates": false },
@@ -36209,26 +35884,11 @@
         { "id": "t_underbrush_season_spring", "fg": 19007, "bg": 18113, "rotates": false },
         { "id": "t_underbrush_season_summer", "fg": 19008, "bg": 18113, "rotates": false },
         { "id": "t_underbrush_season_winter", "fg": 19009, "bg": 18123, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn", "fg": 19010, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn_season_autumn", "fg": 19011, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn_season_spring", "fg": 19012, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn_season_summer", "fg": 19013, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_autumn_season_winter", "fg": 19014, "bg": 18123, "rotates": false },
-        { "id": "t_underbrush_harvested_spring", "fg": 19015, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_spring_season_autumn", "fg": 19016, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_spring_season_spring", "fg": 19017, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_spring_season_summer", "fg": 19018, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_spring_season_winter", "fg": 19019, "bg": 18123, "rotates": false },
-        { "id": "t_underbrush_harvested_summer", "fg": 19020, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_summer_season_autumn", "fg": 19021, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_summer_season_spring", "fg": 19022, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_summer_season_summer", "fg": 19023, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_summer_season_winter", "fg": 19024, "bg": 18123, "rotates": false },
-        { "id": "t_underbrush_harvested_winter", "fg": 19025, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_winter_season_autumn", "fg": 19026, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_winter_season_spring", "fg": 19027, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_winter_season_summer", "fg": 19028, "bg": 18113, "rotates": false },
-        { "id": "t_underbrush_harvested_winter_season_winter", "fg": 19029, "bg": 18123, "rotates": false },
+        { "id": "t_underbrush_harvested", "fg": 19010, "bg": 18113, "rotates": false },
+        { "id": "t_underbrush_harvested_season_autumn", "fg": 19011, "bg": 18113, "rotates": false },
+        { "id": "t_underbrush_harvested_season_spring", "fg": 19012, "bg": 18113, "rotates": false },
+        { "id": "t_underbrush_harvested_season_summer", "fg": 19013, "bg": 18113, "rotates": false },
+        { "id": "t_underbrush_harvested_season_winter", "fg": 19014, "bg": 18123, "rotates": false },
         { "id": "t_marloss_tree", "fg": 19030, "bg": 18116, "rotates": false },
         { "id": "t_marloss_tree_season_autumn", "fg": 19031, "bg": 18116, "rotates": false },
         { "id": "t_marloss_tree_season_spring", "fg": 19032, "bg": 18116, "rotates": false },

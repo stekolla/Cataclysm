@@ -782,9 +782,9 @@ extern ter_id t_null,
     t_diesel_pump_smashed, t_atm, t_generator_broken, t_missile, t_missile_exploded, t_radio_tower,
     t_radio_controls, t_console_broken, t_console, t_gates_mech_control, t_gates_control_concrete,
     t_gates_control_brick, t_barndoor, t_palisade_pulley, t_gates_control_metal, t_sewage_pipe,
-    t_sewage_pump, t_centrifuge, t_column, t_vat, t_rootcellar, t_cvdbody, t_cvdmachine,
-    t_water_pump, t_conveyor, t_machinery_light, t_machinery_heavy, t_machinery_old,
-    t_machinery_electronic, t_improvised_shelter,
+    t_sewage_pump, t_column, t_vat, t_rootcellar, t_cvdbody, t_water_pump, t_conveyor,
+    t_machinery_light, t_machinery_heavy, t_machinery_old, t_machinery_electronic,
+    t_improvised_shelter,
     // Staircases etc.
     t_stairs_down, t_stairs_up, t_manhole, t_ladder_up, t_ladder_down, t_slope_down, t_slope_up,
     t_rope_up, t_manhole_cover,
@@ -799,10 +799,8 @@ extern ter_id t_null,
     t_guardrail_bg_dp, t_linoleum_white, t_linoleum_gray, t_rad_platform,
     // Railroad and subway
     t_railroad_rubble, t_buffer_stop, t_railroad_crossing_signal, t_crossbuck_wood,
-    t_crossbuck_metal, t_railroad_tie, t_railroad_tie_h, t_railroad_tie_v, t_railroad_tie_d,
-    t_railroad_track, t_railroad_track_h, t_railroad_track_v, t_railroad_track_d,
-    t_railroad_track_d1, t_railroad_track_d2, t_railroad_track_on_tie, t_railroad_track_h_on_tie,
-    t_railroad_track_v_on_tie, t_railroad_track_d_on_tie, t_pd_border, t_rock_border;
+    t_crossbuck_metal, t_railroad_tie, t_railroad_track, t_railroad_track_on_tie, t_pd_border,
+    t_rock_border;
 
 /*
 runtime index: furn_id

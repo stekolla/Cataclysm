@@ -1619,7 +1619,6 @@
         },
         { "id": "f_cardboard_box", "fg": 1434 },
         { "id": "f_centrifuge", "fg": 1435 },
-        { "id": "t_centrifuge", "fg": 1435, "bg": 3325 },
         { "id": "f_chair", "rotates": true, "fg": [ 1438, 1439, 1437, 1436 ] },
         { "id": "f_chamomile", "fg": 1440 },
         { "id": "f_compact_ASRG_containment", "fg": 1442 },
@@ -5984,12 +5983,9 @@
           ]
         },
         { "id": "t_underbrush", "fg": 4158, "bg": 3428 },
-        { "id": "t_underbrush_harvested_spring", "fg": 4159, "bg": 3428 },
+        { "id": "t_underbrush_harvested", "fg": 4159, "bg": 3428 },
         { "id": "t_underbrush_season_summer", "fg": 4158, "bg": 3438 },
-        { "id": "t_underbrush_harvested_summer", "fg": 4159, "bg": 3438 },
         { "id": "t_underbrush_season_autumn", "fg": 4158, "bg": 3433 },
-        { "id": "t_underbrush_harvested_autumn", "fg": 4159, "bg": 3433 },
-        { "id": "t_underbrush_harvested_winter", "fg": 4159, "bg": 2906 },
         { "id": "t_underbrush_season_winter", "fg": 4158, "bg": 2906 },
         {
           "id": "t_wall",
@@ -12009,22 +12005,7 @@
           ]
         },
         {
-          "id": [
-            "t_railroad_track",
-            "t_railroad_track_h",
-            "t_railroad_track_v",
-            "t_railroad_track_d",
-            "t_railroad_track_d1",
-            "t_railroad_track_d2",
-            "t_railroad_tie",
-            "t_railroad_tie_h",
-            "t_railroad_tie_v",
-            "t_railroad_tie_d",
-            "t_railroad_track_on_tie",
-            "t_railroad_track_h_on_tie",
-            "t_railroad_track_v_on_tie",
-            "t_railroad_track_d_on_tie"
-          ],
+          "id": [ "t_railroad_track", "t_railroad_tie", "t_railroad_track_on_tie" ],
           "fg": 7858,
           "multitile": true,
           "additional_tiles": [

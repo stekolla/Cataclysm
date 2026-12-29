@@ -1683,30 +1683,25 @@ void activity_handlers::forage_finish(player_activity* act, player* p) {
     bool found_something = false;
 
     item_group_id loc;
-    ter_str_id next_ter;
 
     switch (season_of_year(calendar::turn)) {
         case SPRING:
             loc = item_group_id("forage_spring");
-            next_ter = ter_str_id("t_underbrush_harvested_spring");
             break;
         case SUMMER:
             loc = item_group_id("forage_summer");
-            next_ter = ter_str_id("t_underbrush_harvested_summer");
             break;
         case AUTUMN:
             loc = item_group_id("forage_autumn");
-            next_ter = ter_str_id("t_underbrush_harvested_autumn");
             break;
         case WINTER:
             loc = item_group_id("forage_winter");
-            next_ter = ter_str_id("t_underbrush_harvested_winter");
             break;
         default:
             debugmsg("Invalid season");
     }
 
-    here.ter_set(abs_to_bub(act->placement), next_ter);
+    here.ter_set(abs_to_bub(act->placement), ter_str_id("t_underbrush_harvested"));
 
     // Survival gives a bigger boost, and Perception is leveled a bit.
     // Both survival and perception affect time to forage

@@ -206,7 +206,7 @@
             "multitile":false
         },
         {
-            "id": "t_hole",
+            "id": "t_open_air",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -503,84 +503,42 @@
             "multitile":false
         },
         {
-            "id": "t_wall_v",
+            "id": "t_wall",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "t_wall_h",
+            "id": "t_concrete_wall",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "t_concrete_v",
+            "id": "t_wall_metal",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "t_concrete_h",
+            "id": "t_wall_glass",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "t_wall_metal_v",
+            "id": "t_wall_glass_alarm",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "t_wall_metal_h",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_wall_glass_v",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_wall_glass_h",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_wall_glass_v_alarm",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_wall_glass_h_alarm",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_reinforced_glass_v",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "t_reinforced_glass_h",
+            "id": "t_reinforced_glass",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -966,28 +924,14 @@
             "multitile":false
         },
         {
-            "id": "t_fence_v",
+            "id": "t_fence",
             "fg":-1,
             "bg":-1,
             "rotates":true,
             "multitile":false
         },
         {
-            "id": [ "t_fence", "t_fence_h" ],
-            "fg":-1,
-            "bg":-1,
-            "rotates":true,
-            "multitile":false
-        },
-        {
-            "id": "t_chainfence_v",
-            "fg":-1,
-            "bg":-1,
-            "rotates":true,
-            "multitile":false
-        },
-        {
-            "id": [ "t_chainfence", "t_chainfence_h" ],
+            "id": "t_chainfence",
             "fg":-1,
             "bg":-1,
             "rotates":true,
@@ -1029,14 +973,7 @@
             "multitile":false
         },
         {
-            "id": "t_railing_v",
-            "fg":-1,
-            "bg":-1,
-            "rotates":true,
-            "multitile":false
-        },
-        {
-            "id": [ "t_railing", "t_railing_h" ],
+            "id": "t_railing",
             "fg":-1,
             "bg":-1,
             "rotates":true,
@@ -1235,7 +1172,7 @@
             "multitile":false
         },
         {
-            "id": "t_centrifuge",
+            "id": "f_centrifuge",
             "fg":-1,
             "bg":-1,
             "rotates":false,

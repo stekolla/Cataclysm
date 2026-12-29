@@ -1400,7 +1400,7 @@
     "name": "tarp lean-to",
     "description": "A small shelter covered by waterproof tarp, that can be used to take refuge from the elements.",
     "symbol": ";",
-    "looks_like": "t_tarptent",
+    "looks_like": "t_leanto",
     "color": [ "light_blue" ],
     "move_cost_mod": 0,
     "required_str": -1,

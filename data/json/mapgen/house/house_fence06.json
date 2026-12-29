@@ -114,7 +114,7 @@
         "#": "t_rock_wall",
         "}": "t_privacy_fencegate_c",
         "=": "t_floor_noroof",
-        "(": "t_railing_v"
+        "(": "t_railing"
       },
       "items": { "$": { "item": "clothing_outdoor_shoes", "chance": 40, "repeat": [ 1, 2 ] } },
       "furniture": { "$": "f_rack" },
@@ -155,7 +155,7 @@
         "........................",
         "........................"
       ],
-      "terrain": { "#": "t_rock_wall", ",": "t_shingle_flat_roof", ".": "t_open_air", "-": "t_gutter_south", "?": "t_gutter_drop" }
+      "terrain": { "#": "t_rock_wall", ",": "t_shingle_flat_roof", ".": "t_open_air", "-": "t_gutter", "?": "t_gutter_drop" }
     }
   },
   {

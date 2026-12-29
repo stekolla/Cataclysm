@@ -374,7 +374,7 @@
         "........................"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "terrain": { "¦": "t_gutter_west" },
+      "terrain": { "¦": "t_gutter" },
       "toilets": { "T": {  } },
       "items": {
         " ": { "item": "office", "chance": 1 },

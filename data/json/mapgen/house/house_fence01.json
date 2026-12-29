@@ -165,7 +165,7 @@
         "/": "t_gates_mech_control",
         "_": "t_linoleum_gray",
         ")": "t_linoleum_gray",
-        "}": "t_fence_v",
+        "}": "t_fence",
         "©": "t_carpet_yellow",
         "-": "t_concrete",
         "$": "t_thconc_floor",

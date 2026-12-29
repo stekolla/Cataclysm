@@ -141,7 +141,7 @@
         ".": "t_open_air",
         "_": "t_linoleum_gray",
         "(": "t_shingle_flat_roof",
-        "{": "t_railing_v",
+        "{": "t_railing",
         ",": "t_floor_noroof",
         "₸": "t_floor_noroof"
       }

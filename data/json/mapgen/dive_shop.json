@@ -169,8 +169,8 @@
         "4": "t_gutter_downspout",
         "<": "t_ladder_up",
         "|": "t_wall_w",
-        "=": "t_wall_glass_h",
-        ":": "t_wall_glass_v"
+        "=": "t_wall_glass",
+        ":": "t_wall_glass"
       },
       "furniture": {
         "#": "f_counter",

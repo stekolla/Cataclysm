@@ -162,7 +162,7 @@
         "?": "t_floor_noroof",
         "K": "t_floor_noroof",
         "▒": "t_floor_noroof",
-        "{": "t_railing_v",
+        "{": "t_railing",
         "Ш": "t_glass_railing"
       },
       "furniture": { "?": "f_deckchair" },

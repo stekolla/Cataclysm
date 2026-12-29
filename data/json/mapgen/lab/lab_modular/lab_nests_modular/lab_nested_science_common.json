@@ -203,7 +203,7 @@
         "     ",
         "     "
       ],
-      "terrain": { "-": "t_chaingate_c", "X": "t_chainfence_h" }
+      "terrain": { "-": "t_chaingate_c", "X": "t_chainfence" }
     }
   },
   {

@@ -290,8 +290,6 @@
     "type": "furniture",
     "id": "f_punching_bag",
     "//design": { "roles": [ "exercise_equipment" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
-    "alias": "f_floor_canvas",
-    "looks_like": "f_floor_canvas",
     "name": "heavy punching bag",
     "description": "Punch Punch!  Exercise those arms!  Main selling point: it doesn't fight back!  Examine it to practice your Unarmed skill.",
     "symbol": "0",

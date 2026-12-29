@@ -46,7 +46,7 @@
       },
       "terrain": {
         "=": "t_chaingate_c",
-        "_": "t_chainfence_h",
+        "_": "t_chainfence",
         "8": "t_potential_trans",
         "P": "t_generator_broken",
         "!": "t_sewage_pump",

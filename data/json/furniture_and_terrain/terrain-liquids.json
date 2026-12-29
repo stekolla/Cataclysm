@@ -245,36 +245,13 @@
   {
     "type": "terrain",
     "id": "t_water_pool_outdoors",
-    "//design": {
-      "roles": [ "swimming_water" ],
-      "activities": [ "swimming" ],
-      "contexts": [ "institutional", "developed_recreation", "recreational" ]
-    },
-    "name": "pool water",
-    "description": "A deep pool full of water.  Never swim without a lifeguard present.  Even though monsters probably ate them.",
-    "symbol": "~",
-    "looks_like": "t_water_pool",
-    "color": "light_blue",
-    "move_cost": 5,
-    "flags": [ "TRANSPARENT", "LIQUID", "SWIMMABLE", "DEEP_WATER" ],
-    "examine_action": "water_source"
+    "copy-from": "t_water_pool",
+    "looks_like": "t_water_pool"
   },
   {
     "type": "terrain",
     "id": "t_water_pool_shallow_outdoors",
-    "//design": {
-      "roles": [ "swimming_water" ],
-      "activities": [ "swimming" ],
-      "contexts": [ "institutional", "developed_recreation", "recreational" ]
-    },
-    "name": "shallow pool water",
-    "description": "A shallow pool of water.",
-    "symbol": "~",
-    "looks_like": "t_water_pool",
-    "color": "light_blue",
-    "move_cost": 5,
-    "flags": [ "TRANSPARENT", "LIQUID", "SWIMMABLE" ],
-    "examine_action": "water_source"
+    "copy-from": "t_water_pool_shallow"
   },
   {
     "type": "terrain",

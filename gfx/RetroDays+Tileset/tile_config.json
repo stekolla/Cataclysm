@@ -7,7 +7,7 @@
       "file": "tiles.png",
       "tiles": [
         { "id": [ "nothing", "tr_ledge" ], "fg": 0 },
-        { "id": [ "t_hole", "lighting_hidden" ], "fg": 1, "rotates": false },
+        { "id": "lighting_hidden", "fg": 1, "rotates": false },
         { "id": "lighting_lowlight_dark", "fg": 2, "rotates": false },
         { "id": "lighting_lowlight_light", "fg": 3, "rotates": false },
         { "id": "lighting_boomered_dark", "fg": 4, "rotates": false },
@@ -137,50 +137,10 @@
         { "id": "mon_minecraft_charged", "fg": 85, "rotates": false },
         { "id": "mon_minecraft_season_winter", "fg": 86, "rotates": false },
         { "id": "mon_minecraft_charged_season_winter", "fg": 87, "rotates": false },
-        {
-          "id": [
-            "t_underbrush_harvested_spring",
-            "t_underbrush_harvested_spring_season_spring",
-            "t_underbrush_harvested_summer",
-            "t_underbrush_harvested_summer_season_spring",
-            "t_underbrush_harvested_autumn",
-            "t_underbrush_harvested_autumn_season_spring",
-            "t_underbrush_harvested_winter",
-            "t_underbrush_harvested_winter_season_spring"
-          ],
-          "fg": 88,
-          "rotates": false
-        },
-        {
-          "id": [
-            "t_underbrush_harvested_spring_season_summer",
-            "t_underbrush_harvested_summer_season_summer",
-            "t_underbrush_harvested_autumn_season_summer",
-            "t_underbrush_harvested_winter_season_summer"
-          ],
-          "fg": 89,
-          "rotates": false
-        },
-        {
-          "id": [
-            "t_underbrush_harvested_spring_season_autumn",
-            "t_underbrush_harvested_summer_season_autumn",
-            "t_underbrush_harvested_autumn_season_autumn",
-            "t_underbrush_harvested_winter_season_autumn"
-          ],
-          "fg": 90,
-          "rotates": false
-        },
-        {
-          "id": [
-            "t_underbrush_harvested_spring_season_winter",
-            "t_underbrush_harvested_summer_season_winter",
-            "t_underbrush_harvested_autumn_season_winter"
-          ],
-          "fg": 91,
-          "rotates": false
-        },
-        { "id": "t_underbrush_harvested_winter_season_winter", "fg": 92, "rotates": false },
+        { "id": [ "t_underbrush_harvested", "t_underbrush_harvested_season_spring" ], "fg": 88, "rotates": false },
+        { "id": "t_underbrush_harvested_season_summer", "fg": 89, "rotates": false },
+        { "id": "t_underbrush_harvested_season_autumn", "fg": 90, "rotates": false },
+        { "id": "t_underbrush_harvested_season_winter", "fg": 91, "rotates": false },
         {
           "id": [
             "t_shrub",
@@ -638,7 +598,7 @@
           "additional_tiles": [ { "id": "broken", "fg": 225 } ]
         },
         {
-          "id": [ "t_fence_h", "t_fence_v", "t_fence" ],
+          "id": "t_fence",
           "fg": 238,
           "rotates": true,
           "multitile": true,
@@ -673,7 +633,7 @@
           ]
         },
         {
-          "id": [ "t_chainfence_v", "t_chainfence", "t_chainfence_h", "t_fence_wire" ],
+          "id": [ "t_chainfence", "t_fence_wire" ],
           "fg": 263,
           "rotates": true,
           "multitile": true,
@@ -820,7 +780,7 @@
         { "id": [ "t_sliding_concrete_wall_c", "t_secretdoor_concrete_wall_c" ], "fg": 311, "rotates": true },
         { "id": "t_secretdoor_concrete_wall_o", "fg": 314, "rotates": true },
         {
-          "id": [ "t_railing_h", "t_railing_v", "t_guardrail_bg_dp", "t_railing" ],
+          "id": [ "t_guardrail_bg_dp", "t_railing" ],
           "fg": 315,
           "rotates": true,
           "multitile": true,
@@ -834,7 +794,7 @@
           ]
         },
         {
-          "id": [ "t_glass_railing", "t_glass_railing_h", "t_glass_railing_v" ],
+          "id": "t_glass_railing",
           "fg": 321,
           "rotates": true,
           "multitile": true,
@@ -862,14 +822,7 @@
           ]
         },
         {
-          "id": [
-            "t_railroad_track",
-            "t_railroad_track_h",
-            "t_railroad_track_v",
-            "t_railroad_track_d",
-            "t_railroad_track_d1",
-            "t_railroad_track_d2"
-          ],
+          "id": "t_railroad_track",
           "fg": 333,
           "rotates": true,
           "multitile": true,
@@ -884,7 +837,7 @@
         },
         { "id": "t_railroad_track_on_tie", "fg": 340 },
         {
-          "id": [ "t_railroad_tie_h", "t_railroad_tie_v", "t_railroad_tie" ],
+          "id": "t_railroad_tie",
           "fg": 341,
           "rotates": true,
           "multitile": true,
@@ -1092,7 +1045,7 @@
           ]
         },
         {
-          "id": [ "t_gutter", "t_gutter_north", "t_gutter_east", "t_gutter_south", "t_gutter_west" ],
+          "id": "t_gutter",
           "fg": 428,
           "rotates": true,
           "multitile": true,
@@ -1392,7 +1345,7 @@
           "multitile": true,
           "additional_tiles": [ { "id": "center", "fg": 543 }, { "id": "corner", "fg": 544 }, { "id": "t_connection", "fg": 545 } ]
         },
-        { "id": "t_centrifuge", "fg": 546, "rotates": false },
+        { "id": "f_centrifuge", "fg": 546, "rotates": false },
         {
           "id": "t_cvdbody",
           "fg": 547,
@@ -1479,7 +1432,7 @@
           "rotates": false
         },
         { "id": "f_home_furnace", "fg": 589, "rotates": false },
-        { "id": "t_cvdmachine", "fg": 590, "rotates": false },
+        { "id": "f_cvdmachine", "fg": 590, "rotates": false },
         {
           "id": [
             "t_radio_controls",
@@ -1580,7 +1533,7 @@
         { "id": [ "f_large_canvas_door", "f_canvas_door" ], "fg": 648, "rotates": false },
         { "id": [ "f_large_canvas_door_o", "f_canvas_door_o" ], "fg": 649, "rotates": false },
         { "id": "t_leanto", "fg": 650, "rotates": false },
-        { "id": "t_tarptent", "fg": 651, "rotates": false },
+        { "id": "f_tarptent", "fg": 651, "rotates": false },
         { "id": "t_recycler", "fg": 652, "rotates": false },
         {
           "id": [ "f_recycle_bin", "f_dumpster" ],
@@ -1890,7 +1843,7 @@
         { "id": "f_ergometer", "fg": 821, "rotates": false },
         { "id": "f_treadmill", "fg": 822, "rotates": false },
         { "id": "f_exercise", "fg": 823, "rotates": false },
-        { "id": "f_floor_canvas", "fg": 824, "rotates": false },
+        { "id": "f_punching_bag", "fg": 824, "rotates": false },
         { "id": "f_vending_reinforced", "fg": 825, "rotates": false },
         { "id": "f_vending_c", "fg": 826, "rotates": false },
         { "id": "f_vending_o", "fg": 827, "rotates": false },
@@ -7789,7 +7742,7 @@
         { "id": "f_planter_mature", "fg": 2971, "rotates": false },
         { "id": "f_planter_harvest", "fg": 2972, "rotates": false },
         { "id": "vp_autoclave", "fg": 2973, "rotates": false },
-        { "id": [ "f_autoclave", "f_autoclave_full" ], "fg": 2974, "rotates": false },
+        { "id": "f_autoclave", "fg": 2974, "rotates": false },
         { "id": "vp_dishwasher", "fg": 2975, "rotates": false },
         { "id": "t_door_gray_o", "fg": 2976, "rotates": false },
         { "id": "t_door_gray_c", "fg": 2977, "rotates": false },

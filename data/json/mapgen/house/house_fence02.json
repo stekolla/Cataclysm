@@ -93,7 +93,7 @@
       "terrain": {
         "#": "t_wall_b",
         "_": "t_linoleum_gray",
-        ")": "t_railing_v",
+        ")": "t_railing",
         ",": "t_floor_noroof",
         "`": "t_door_locked",
         "₸": "t_floor_noroof",

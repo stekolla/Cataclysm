@@ -94,7 +94,7 @@
         "#": "t_dirt",
         "$": "t_fence_barbed",
         "&": "t_dirt",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         ".": "t_dirt",
         "9": "t_dirt",
         "B": "t_dirt",
@@ -115,7 +115,7 @@
         "v": "t_wall_metal",
         "w": "t_wall_metal",
         "{": "t_dirt",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       }
     },
     "om_terrain": [ "smallscrapyard", "smallscrapyard_wide_gate" ],
@@ -225,7 +225,7 @@
         "_": "t_floor",
         "a": "t_floor",
         "b": "t_window_domestic",
-        "c": "t_chainfence_h",
+        "c": "t_chainfence",
         "d": "t_wall_metal",
         "e": "t_dirt",
         "f": "t_dirt",
@@ -240,7 +240,7 @@
         "v": "t_floor",
         "w": "t_wall_metal",
         "{": "t_dirt",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       }
     },
     "om_terrain": "smallscrapyard_narrow_gate",
@@ -315,7 +315,7 @@
       "terrain": {
         "#": "t_dirt",
         "&": "t_dirt",
-        "-": "t_chainfence_h",
+        "-": "t_chainfence",
         ".": "t_dirt",
         "1": "t_tree_young",
         "4": "t_tree_deadpine",
@@ -337,7 +337,7 @@
         "v": "t_dirt",
         "w": "t_wall_metal",
         "{": "t_dirt",
-        "|": "t_chainfence_v"
+        "|": "t_chainfence"
       }
     },
     "om_terrain": "smallscrapyard_setback_gate",

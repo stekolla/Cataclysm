@@ -734,7 +734,6 @@
     "type": "terrain",
     "id": "t_thconc_floor_no_roof",
     "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
-    "alias": "t_thconc_floor_nofloor",
     "name": "concrete floor",
     "description": "A bare and cold concrete floor.",
     "symbol": ".",

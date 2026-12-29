@@ -159,7 +159,7 @@
       ],
       "terrain": {
         "+": "t_door_metal_locked",
-        "-": "t_fence_h",
+        "-": "t_fence",
         ".": "t_grass",
         "D": "t_door_o",
         "P": "t_grass",

@@ -6,7 +6,7 @@
     "liquids": { "g": { "liquid": "water_clean", "amount": [ 0, 100 ] } },
     "terrain": {
       "ɱ": "t_console_broken",
-      "‡": "t_railroad_track_small_d",
+      "‡": "t_railroad_track_small",
       "Ŧ": "t_railroad_track_small",
       "$": "t_secretdoor_metal_c",
       "⁴": "t_conveyor",

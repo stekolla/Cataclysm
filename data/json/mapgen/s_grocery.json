@@ -47,7 +47,7 @@
         "R": "t_carpet_red",
         "S": "t_linoleum_gray",
         "T": "t_linoleum_gray",
-        "W": "t_chainfence_h",
+        "W": "t_chainfence",
         "[": "t_door_glass_c",
         "]": "t_floor",
         "^": "t_linoleum_white",
@@ -60,7 +60,7 @@
         "s": "t_sidewalk",
         "'": "t_sidewalk",
         "t": "t_linoleum_white",
-        "w": "t_chainfence_v",
+        "w": "t_chainfence",
         "4": "t_gutter_downspout",
         "|": "t_wall_w"
       },

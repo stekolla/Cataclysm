@@ -926,7 +926,6 @@
     "id": "f_centrifuge",
     "//design": { "roles": [ "sample_processing" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
     "name": "centrifuge",
-    "looks_like": "t_centrifuge",
     "description": "This is a centrifuge, a liquid separating device with an automated analyzer unit.  For some reason, this one has an attached battery pack.  It could be used to analyze a medical fluid sample, such as blood, if a test tube was placed in it.    It could also be used for separating and analyzing other samples, if you have a use for that.",
     "symbol": "{",
     "color": "magenta",

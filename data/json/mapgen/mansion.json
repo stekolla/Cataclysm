@@ -337,7 +337,7 @@
         "'''::::::::::::::::::'''"
       ],
       "palettes": [ "mansion_palette_common", "mansion_palette_outdoors" ],
-      "terrain": { "!": "t_concrete", "/": "t_grass", "|": "t_chainfence_v", "~": "t_water_dp" },
+      "terrain": { "!": "t_concrete", "/": "t_grass", "|": "t_chainfence", "~": "t_water_dp" },
       "furniture": { "!": "f_dive_block" },
       "items": {
         ",": { "item": "clutter_yard" },
@@ -576,7 +576,7 @@
         "########################"
       ],
       "palettes": [ "mansion_palette_common", "mansion_palette_basement" ],
-      "terrain": { "[": "t_chaingate_l", "|": "t_chainfence_v" },
+      "terrain": { "[": "t_chaingate_l", "|": "t_chainfence" },
       "items": {
         "(": { "item": "trash_cart", "chance": 40 },
         ".": { "item": "clutter_basement" },
@@ -737,7 +737,7 @@
         "########################"
       ],
       "palettes": [ "mansion_palette_common", "mansion_palette_basement" ],
-      "terrain": { "[": "t_chaingate_l", "|": "t_chainfence_v" },
+      "terrain": { "[": "t_chaingate_l", "|": "t_chainfence" },
       "place_liquids": [
         { "liquid": "wine_cabernet", "x": [ 0, 11 ], "y": [ 8, 12 ], "repeat": [ 4, 12 ] },
         { "liquid": "wine_chardonnay", "x": [ 0, 11 ], "y": [ 8, 12 ], "repeat": [ 2, 6 ] }

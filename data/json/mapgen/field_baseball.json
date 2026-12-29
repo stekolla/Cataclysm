@@ -70,7 +70,7 @@
       " ": "t_floor",
       "+": "t_door_c",
       "x": "t_dirt",
-      "-": "t_wall_h",
+      "-": "t_wall",
       ".": "t_grass",
       "'": "t_grass",
       "`": "t_pavement",
@@ -79,8 +79,8 @@
       "3": "t_tree_young",
       "4": "t_chaingate_l",
       "5": "t_wall_wood",
-      "6": "t_chainfence_h",
-      "7": "t_chainfence_v",
+      "6": "t_chainfence",
+      "7": "t_chainfence",
       "A": "t_floor",
       "B": "t_sidewalk",
       "C": "t_floor",
@@ -93,7 +93,7 @@
       "Y": "t_sand",
       "r": "t_pavement",
       "y": "t_pavement_y",
-      "|": "t_wall_v"
+      "|": "t_wall"
     },
     "furniture": {
       "'": "f_street_light",

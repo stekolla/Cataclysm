@@ -166,20 +166,6 @@ shared_ptr_fast<mm_submap> map_memory::find_submap(const tripoint_abs_sm& sm_pos
     }
 }
 
-// FIXME: This is to fix old (mid 2022) saves. It can be removed at some point.
-static void temp_remove_open_air(const shared_ptr_fast<mm_submap>& sm) {
-    if (sm->is_empty()) { return; }
-    for (const auto sm_ms : submap_tiles()) {
-        const memorized_terrain_tile& t = sm->tile(sm_ms);
-
-        if (!t.tile.empty()
-            && (t.tile == "t_open_air" || t.tile == "t_open_air_rooved"
-                || t.tile == "t_open_air_rooved_outside")) {
-            sm->set_tile(sm_ms, mm_submap::default_tile);
-        }
-    }
-}
-
 shared_ptr_fast<mm_submap> map_memory::load_submap(const tripoint_abs_sm& sm_pos) {
     if (test_mode) { return nullptr; }
 
@@ -208,8 +194,6 @@ shared_ptr_fast<mm_submap> map_memory::load_submap(const tripoint_abs_sm& sm_pos
             const auto pos = project_combine(reg, point_mmr_sm(x, y));
             shared_ptr_fast<mm_submap>& sm = mmr.submaps[x][y];
             if (pos == sm_pos) { ret = sm; }
-
-            temp_remove_open_air(mmr.submaps[x][y]);
 
             submaps.insert(std::make_pair(pos, sm));
         }

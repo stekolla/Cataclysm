@@ -32,7 +32,7 @@
         "........................"
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_summer",
+        "#": "t_underbrush_harvested",
         ".": "t_grass",
         "0": "t_fortification_wood",
         "1": "t_tree_young",
@@ -88,7 +88,7 @@
         "..___........._..__....."
       ],
       "terrain": {
-        "#": "t_underbrush_harvested_winter",
+        "#": "t_underbrush_harvested",
         ".": "t_grass",
         "0": "t_window_empty",
         "1": "t_tree_young",
@@ -101,7 +101,7 @@
         "f": "t_floor",
         "s": "t_shrub_blueberry_harvested",
         "t": "t_tree_deadpine",
-        "u": "t_underbrush_harvested_spring",
+        "u": "t_underbrush_harvested",
         "|": "t_wall_wood"
       },
       "furniture": { "c": "f_chair", "d": "f_dandelion" },
