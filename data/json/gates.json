@@ -102,5 +102,13 @@
     },
     "moves": 1200,
     "bashing_damage": 60
+  },
+  {
+    "type": "gate",
+    "id": "t_gates_control_metal_lab",
+    "copy-from": "t_gates_control_metal",
+    "door": "t_door_metal_locked",
+    "floor": "t_thconc_floor",
+    "walls": [ "t_wall_metal", "t_concrete_wall", "t_strconc_wall" ]
   }
 ]
