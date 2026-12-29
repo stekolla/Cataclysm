@@ -3409,7 +3409,8 @@ auto vehicle::part_displayed_at(const tripoint_mnt_veh& dp) const -> int {
 
     if (parts_in_square.empty()) { return -1; }
 
-    bool in_vehicle = ::get_avatar().in_vehicle;
+    // Content-only previews have no occupant or active game.
+    bool in_vehicle = g && ::get_avatar().in_vehicle;
     if (in_vehicle) {
         // They're in a vehicle, but are they in /this/ vehicle?
         std::vector<int> psg_parts = boarded_parts();

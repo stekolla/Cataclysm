@@ -61,6 +61,7 @@
 #include "item_factory.h"
 #include "item_group.h"
 #include "item_spawn_rate.h"
+#include "item_visibility.h"
 #include "itype.h"
 #include "iuse.h"
 #include "iuse_actor.h"
@@ -5742,11 +5743,9 @@ auto map::could_see_items(const tripoint_bub_ms& p, const tripoint_bub_ms& from)
     static const std::string container_string("CONTAINER");
     const bool container = has_flag_ter_or_furn(container_string, p);
     const bool sealed = has_flag_ter_or_furn(TFLAG_SEALED, p);
-    if (sealed && container) {
-        // never see inside of sealed containers
-        return false;
-    }
-    if (container) {
+    const auto visibility = item_visibility_for(container, sealed);
+    if (visibility == item_visibility::sealed) { return false; }
+    if (visibility == item_visibility::adjacent) {
         // can see inside of containers if adjacent or
         // on top of the container
         return (std::abs(p.x() - from.x()) <= 1 && std::abs(p.y() - from.y()) <= 1

@@ -4,7 +4,9 @@
 #include "game.h"
 #include "get_version.h"
 #include "item.h"
+#include "itype.h"
 #include "json.h"
+#include "map/item_visibility.h"
 #include "map/mapbuffer.h"
 #include "map/mapdata.h"
 #include "map/submap.h"
@@ -20,8 +22,10 @@
 #include "overmap/overmapbuffer.h"
 #include "overmap/site_location.h"
 #include "trap.h"
+#include "vehicle/veh_type.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
+#include "vehicle/vpart_position.h"
 
 #include <algorithm>
 #include <array>
@@ -108,6 +112,68 @@ auto find_segments(
 }
 
 } // namespace
+
+void write_visual(JsonOut& out, mapgen_constructor& map, const point_omt_ms& p) {
+    auto stack = map.i_at(p);
+    const auto vp = map.veh_at(p);
+    if (stack.empty() && !vp) { return; }
+    out.member("visual");
+    out.start_object();
+    if (!stack.empty()) {
+        const auto access =
+            item_visibility_for(map.has_flag("CONTAINER", p), map.has_flag(TFLAG_SEALED, p));
+        out.member(
+            "access",
+            access == item_visibility::sealed ? "sealed"
+            : access == item_visibility::adjacent
+                ? "adjacent"
+                : "exposed");
+        if (access != item_visibility::sealed) {
+            const item& top = **stack.rbegin();
+            out.member("item", top.typeId().str());
+            out.member("multiple", stack.size() > 1);
+            if (top.is_corpse() && top.get_mtype()) {
+                out.member("sprite", "corpse_" + top.get_mtype()->id.str());
+            }
+            if (!top.type->looks_like.str().empty()) {
+                out.member("fallback", top.type->looks_like.str());
+            }
+        }
+    }
+    if (vp) {
+        const vehicle& veh = vp->vehicle();
+        const int idx = static_cast<int>(vp->part_index());
+        char state = 0;
+        const auto id = veh.part_id_string(idx, false, state);
+        if (!id.is_null()) {
+            out.member("part", "vp_" + id.str());
+            out.member("state", state == 1 ? "open" : state == 2 ? "broken" : "intact");
+            out.member("direction", units::to_degrees(veh.part_display_direction(idx)));
+        }
+    }
+    out.end_object();
+}
+
+void write_parts(JsonOut& out, vehicle& veh) {
+    write_array(out, "installed", [&] {
+        for (int i = 0; i < veh.part_count(); ++i) {
+            const vehicle_part& part = veh.part(i);
+            if (part.removed) { continue; }
+            out.start_object();
+            out.member("id", part.info().get_id().str());
+            out.member("offset", xyz(veh.abs_part_location(i) - veh.abs_ms_location()));
+            out.member("hp", part.hp());
+            out.member("damage", part.damage());
+            out.member("broken", part.is_broken());
+            if (!part.get_items().empty()) {
+                write_array(out, "cargo", [&] {
+                    for (auto* it : part.get_items()) { out.write(it->typeId().str()); }
+                });
+            }
+            out.end_object();
+        }
+    });
+}
 
 void write_generation(
     JsonOut& out, const context& capture, const std::optional<tripoint_abs_omt>& origin,
@@ -269,6 +335,7 @@ void write_map(
                         out.member("position", xyz(base + p.raw()));
                         out.member("terrain", ter.id().str());
                         out.member("furniture", furn.id().str());
+                        write_visual(out, map, p);
                         out.member("passable", map.passable(p) && !map.has_flag(TFLAG_NO_FLOOR, p));
                         if (const auto* door = door_state(ter.obj(), furn.obj())) {
                             out.member("door", door);
@@ -344,6 +411,7 @@ void write_map(
                 out.member("name", v->name);
                 out.member("rotation", units::to_degrees(v->face.dir()));
                 out.member("parts", v->part_count());
+                write_parts(out, *v);
                 write_array(out, "footprint", [&] {
                     for (const auto& p : v->get_points()) { out.write(xyz(p)); }
                 });

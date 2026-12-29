@@ -758,6 +758,12 @@ void write_preview(const JsonObject& req, JsonOut& out) {
     }
     mapgen_preview::request input;
     input.id = req.get_string("id");
+    const auto draft =
+        req.has_object("draft") ? std::optional(req.get_object("draft")) : std::nullopt;
+    if (draft) {
+        input.draft = &*draft;
+        input.dimensions = point_rel_omt(req.get_int("columns", 1), req.get_int("rows", 1));
+    }
     const auto seed = req.get_int("seed", 1);
     const auto rotation = req.get_int("rotation", 0);
     if (seed <= 0 || rotation < 0 || rotation >= 360 || rotation % 90 != 0) {
@@ -788,11 +794,17 @@ void write_preview(const JsonObject& req, JsonOut& out) {
     mapgen_constructor scratch(buffer, warnings, input.seed);
     mapgen_trace::capture
         trace{.categories = 15, .relative = std::nullopt, .position = std::nullopt, .segments = {}};
+    // Draft validation only needs the stored spawns. Avoid tracing every cell
+    // in every rotation unless the caller explicitly asks for provenance.
+    const bool trace_all = req.get_bool("trace", false);
+    if (!trace_all) {
+        trace.categories = static_cast<unsigned>(mapgen_trace::category::encounters);
+    }
     point_rel_ms size;
     const auto start = std::chrono::steady_clock::now();
     {
         const mapgen_trace::segment_scope
-            capture(req.get_bool("trace", false) ? &trace : nullptr, input.position);
+            capture(trace_all || draft ? &trace : nullptr, input.position);
         size = mapgen_preview::generate(scratch, input);
     }
     out.member(
@@ -818,12 +830,33 @@ void write_preview(const JsonObject& req, JsonOut& out) {
             out.member("terrain", id);
             if (scratch.has_furn(p)) { out.member("furniture", scratch.furn(p).id().str()); }
             out.member("move_cost", scratch.move_cost(p));
+            map_inspection::write_visual(out, scratch, p);
+            if (draft) {
+                out.member("passable", scratch.passable(p) && !scratch.has_flag(TFLAG_NO_FLOOR, p));
+                if (const auto* door =
+                        map_inspection::door_state(scratch.ter(p).obj(), scratch.furn(p).obj())) {
+                    out.member("door", door);
+                }
+                if (scratch.has_flag(TFLAG_GOES_UP, p) || scratch.has_flag(TFLAG_GOES_DOWN, p)) {
+                    out.member("vertical");
+                    out.start_array();
+                    if (scratch.has_flag(TFLAG_GOES_UP, p)) { out.write("up"); }
+                    if (scratch.has_flag(TFLAG_GOES_DOWN, p)) { out.write("down"); }
+                    out.end_array();
+                }
+            }
             auto stack = scratch.i_at(p);
             if (!stack.empty()) {
                 out.member("items");
                 out.start_array();
                 for (const auto* it : stack) { out.write(it->typeId().str()); }
                 out.end_array();
+                if (draft) {
+                    out.member("charges");
+                    out.start_array();
+                    for (const auto* it : stack) { out.write(it->charges); }
+                    out.end_array();
+                }
             }
             out.end_object();
         }
@@ -835,6 +868,10 @@ void write_preview(const JsonObject& req, JsonOut& out) {
     for (auto* v : scratch.get_vehicles()) {
         out.start_object();
         out.member("id", v->type.str());
+        map_inspection::write_parts(out, *v);
+        const auto pos = v->abs_ms_location() - project_to<coords::ms>(input.position);
+        out.member("origin", std::array{pos.x(), pos.y()});
+        out.member("rotation", units::to_degrees(v->face.dir()));
         out.member("footprint");
         out.start_array();
         for (const auto& p : v->get_points(true)) {

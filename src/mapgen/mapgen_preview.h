@@ -8,6 +8,7 @@
 #include <string>
 
 struct json_source_location;
+class JsonObject;
 
 // Generate a registered definition on an isolated scratch OMT. The caller owns
 // the scratch map and may inspect items, vehicles and traces before discarding it.
@@ -15,6 +16,9 @@ namespace mapgen_preview {
 struct request {
     std::string id;
     bool nested = false;
+    // A compiled, temporary JSON OMT. It never enters the mapgen registry.
+    const JsonObject* draft = nullptr;
+    point_rel_omt dimensions = point_rel_omt(1, 1);
     const json_source_location* source = nullptr;
     point_rel_ms grid_origin = point_rel_ms::zero();
     unsigned seed = 1;

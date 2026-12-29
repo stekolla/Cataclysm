@@ -539,6 +539,7 @@ using nested_mapgen_ref_list = weighted_int_list<nested_mapgen_ref>;
 
 namespace mapgen_preview {
 namespace {
+auto draft_function(const request& input) -> std::shared_ptr<mapgen_function>;
 auto resolve_terrain(const std::string& name) -> oter_id {
     const oter_str_id id(name);
     if (id.is_valid()) { return id.id(); }
@@ -570,7 +571,9 @@ auto generate(mapgen_constructor& scratch, const request& input) -> point_rel_ms
     oter_id terrain;
     try {
         terrain = resolve_terrain(
-            input.terrain.empty() ? (input.nested ? "field" : input.id) : input.terrain);
+            input.terrain.empty()
+                ? (input.nested || input.draft ? "field" : input.id)
+                : input.terrain);
     } catch (const std::invalid_argument&) {
         // Helper functions invoked by other generators need not have their own OMT type.
         if (!input.source || input.nested || !input.terrain.empty()) { throw; }
@@ -618,7 +621,11 @@ auto generate(mapgen_constructor& scratch, const request& input) -> point_rel_ms
         return input.turns % 2 ? point_rel_ms(size.y(), size.x()) : size;
     }
     const auto key = input.source ? input.id : terrain->get_mapgen_id();
-    auto function = input.source ? oter_mapgen.preview_variant(key, input) : pick_mapgen_func(key);
+    auto function =
+        input.draft ? draft_function(input)
+        : input.source
+            ? oter_mapgen.preview_variant(key, input)
+            : pick_mapgen_func(key);
     if (!function || function->is_lua_generator()) {
         throw std::invalid_argument("No supported registered mapgen variant for " + key);
     }
@@ -807,6 +814,44 @@ thread_local std::string message;
 thread_local bool defer;
 thread_local JsonObject jsi;
 } // namespace mapgen_defer
+
+namespace mapgen_preview {
+namespace {
+// Use the normal parser and object ordering, with request-local lifetime. The
+// editor sends the compiler's palette and rows, never a new content pack.
+class draft_mapgen final: public mapgen_function_json {
+public:
+    explicit draft_mapgen(const request& input)
+        : mapgen_function(1),
+          mapgen_function_json(
+              {}, 1,
+              point_rel_omt(input.grid_origin.x() / (2 * SEEX), input.grid_origin.y() / (2 * SEEY)),
+              input.dimensions) {
+        const on_out_of_scope clear([] {
+            mapgen_defer::jsi = JsonObject();
+            mapgen_defer::defer = false;
+        });
+        mapgen_defer::defer = false;
+        if (!setup_common(*input.draft) || mapgen_defer::defer) {
+            throw std::invalid_argument("Invalid preview definition: " + mapgen_defer::message);
+        }
+        finalize_parameters();
+    }
+};
+
+auto draft_function(const request& input) -> std::shared_ptr<mapgen_function> {
+    const auto dims = input.dimensions;
+    const auto origin = input.grid_origin;
+    if (dims.x() < 1 || dims.y() < 1 || dims.x() > 128 || dims.y() > 128
+        || dims.x() * dims.y() > 128 || origin.x() < 0 || origin.y() < 0 || origin.x() % (2 * SEEX)
+        || origin.y() % (2 * SEEY) || origin.x() >= dims.x() * 2 * SEEX
+        || origin.y() >= dims.y() * 2 * SEEY) {
+        throw std::invalid_argument("Invalid draft OMT slice");
+    }
+    return std::make_shared<draft_mapgen>(input);
+}
+} // namespace
+} // namespace mapgen_preview
 
 namespace {
 

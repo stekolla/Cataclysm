@@ -7,6 +7,8 @@
 #include <vector>
 
 class JsonOut;
+class mapgen_constructor;
+class vehicle;
 class mapbuffer;
 class overmapbuffer;
 struct furn_t;
@@ -34,6 +36,8 @@ struct context {
     bool live = false;
 };
 
+void write_visual(JsonOut& out, mapgen_constructor& map, const point_omt_ms& p);
+void write_parts(JsonOut& out, vehicle& veh);
 void write_generation(
     JsonOut& out, const context& capture, const std::optional<tripoint_abs_omt>& origin = {},
     int rotation = -1, const std::string& dimension = {});
