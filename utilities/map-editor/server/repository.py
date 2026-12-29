@@ -18,7 +18,7 @@ from .validation import changes_for, connectivity, encode_cells
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cata_json import json_paths  # noqa: E402
-from location_design import ITEM_TYPES, DesignIndex  # noqa: E402
+from location_design import ITEM_TYPES, DesignIndex, tile_terms  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
@@ -321,7 +321,8 @@ class Repository:
         for item in self.tile_catalog.values():
             if layer and item["layer"] != layer:
                 continue
-            haystack = " ".join([item["id"], item["layer"], item["name"], item["description"], *item["flags"]]).casefold()
+            haystack = " ".join([item["id"], item["layer"], item["name"], item["description"],
+                                 *item["flags"], *tile_terms(item.get("//design", {}))]).casefold()
             if all(term in haystack for term in terms):
                 matches.append(item)
         matches.sort(key=lambda item: (item["id"] != q, not item["name"].casefold().startswith(q.casefold()), item["id"]))

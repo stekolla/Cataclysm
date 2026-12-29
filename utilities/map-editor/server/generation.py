@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+from functools import lru_cache
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 from contextlib import AsyncExitStack
@@ -773,6 +774,24 @@ async def render_drawing(repo, context, budget, port=None):
     label = (f"Unfurnished drawing revision {context['revision_number']}"
              if "revision_number" in context else "Unfurnished floor")
     context["_floor_images"] = await _render_plan(repo, *context.pop("_drawing_render"), budget, port, label)
+
+
+def render_palette(root, layer, ids, *, port, remaining):
+    """Render every entry, paging only to keep the ID labels readable."""
+    if not ids:
+        return []
+    columns, size = 5, 60
+    pages, bounds = {}, {}
+    for i, start in enumerate(range(0, len(ids), size)):
+        page = ids[start:start + size]
+        pages[i] = {"contactSheet": {"layer": layer, "ids": page}}
+        bounds[i] = (0, 0, min(columns, len(page)) - 1, (len(page) - 1) // columns)
+    images = render_floor_images(root, pages, bounds, port=port, remaining=remaining)
+    for image in images:
+        image.source = (f"tile samples · {layer} · sheet {image.z + 1}/{len(pages)}. "
+                        "Palette order, left to right. Single tile on the left, three adjacent copies on the right. "
+                        "The run illustrates joins. Choose the footprint separately.")
+    return images
 
 
 async def render_alternatives(repo, context, budget, port=None):
@@ -1946,6 +1965,11 @@ class Generation:
             spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
         budget = Budget(limits, usage, spent, semantic=draft.semantic,
                         construction=draft.construction_workflow, progress=run.update)
+
+        @lru_cache(maxsize=2)
+        def palette_images(layer, ids):
+            return render_palette(self.repo.root, layer, ids, port=self.render_port, remaining=budget.remaining)
+
         answered = False
         try:
             async with AsyncExitStack() as stack:
@@ -2118,6 +2142,7 @@ class Generation:
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
                             if stage in {*development.DRAWING_STAGES, development.PROGRAM,
                                          development.ARCHITECTURE, development.FURNISH, development.SCENE}:
+                                context["_render_palette"] = palette_images
                                 context["_reference_engine"] = self.room_library.engine
                                 context["_render_reference"] = lambda z, floor, extent: render_floor_images(
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,

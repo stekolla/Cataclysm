@@ -31,6 +31,10 @@ def distinct_names(value):
     return isinstance(value, list) and names(value) == value and all(value) and len(set(value)) == len(value)
 
 
+def tile_terms(meta):
+    return [*names(meta.get("material")), *names(meta.get("uses"))]
+
+
 def context_independent_stock(data):
     roles = data.get("roles", ())
     return (data.get("placement") == "normal" and data.get("activities") == []
@@ -41,6 +45,14 @@ def physical_requirements(definition):
     for role, rule in definition["requirements"].items():
         yield {"any_of": [role], **rule}
     yield from definition["alternative_requirements"]
+
+
+def physical_roles(definition, *, optional=True):
+    """Ordered physical capabilities for validation or discovery, including inherited alternatives."""
+    roles = dict.fromkeys(role for rule in physical_requirements(definition) for role in rule["any_of"])
+    if optional:
+        roles.update(dict.fromkeys(definition["suitable_roles"]))
+    return roles.keys()
 
 
 class DesignIndex:
@@ -204,6 +216,16 @@ class DesignIndex:
             raise ValueError(f"Expected an object for {META} on {kind} {ident!r}.")
         return meta
 
+    def context_tiles(self, kind, context):
+        """Only declared IDs enter a palette. Aliases and other contexts remain available to explicit lookups."""
+        for ident in sorted(self.public[kind]):
+            if not any(ident in names(row["definition"].get("id")) for row in self.records[kind][ident]):
+                continue
+            meta = self.metadata(kind, ident)
+            contexts = meta.get("contexts", ())
+            if contexts == ["universal"] or ("universal" not in contexts and context in contexts):
+                yield ident, meta
+
     def suitable(self, kind, ident, *, activity=None, role=None, placements=()):
         if kind == "item_group":
             return self.stock_matches(ident, activity=activity, role=role, placements=placements or ("normal",))
@@ -224,21 +246,20 @@ class DesignIndex:
                 return False
             if placement == "internal" and (activity or not placements):
                 return False
+            if not activity:
+                return True
+            supported = physical_roles(self.activity(activity)["definition"])
+            return role in supported if role else bool(supported & roles)
         if kind == "terrain" and meta.get("placement", "normal") not in (placements or ("normal", "restricted")):
             return False
         if not activity or activity in meta.get("activities", ()):
             return True
-        if kind not in {"furniture", "terrain"}:
+        if kind != "terrain":
             return False
         definition = self.activity(activity)["definition"]
-        if definition.get("furniture_activity") in meta.get("activities", ()):
-            return True
-        if meta.get("activities") != []:
-            return False
-        if role:
-            return True
-        return (bool(set(roles).intersection(definition["suitable_roles"]))
-                or any(set(roles).intersection(rule["any_of"]) for rule in physical_requirements(definition)))
+        if meta.get("activities"):
+            return definition.get("furniture_activity") in meta["activities"]
+        return bool(role or physical_roles(definition) & roles)
 
     def stock_matches(self, ident, *, activity=None, role=None, storage_role=None, terrain_role=None,
                       placements=("normal",), tier=None):
@@ -277,6 +298,8 @@ class DesignIndex:
             labels = name.values() if isinstance(name, dict) else (name,)
             if any(isinstance(label, str) and text in label.casefold() for label in labels):
                 return True
+        if kind in {"terrain", "furniture"}:
+            return any(text in term.casefold() for term in tile_terms(self.metadata(kind, ident)))
         return False
 
     def resolve(self, function, difficulty=None):
@@ -369,7 +392,7 @@ class DesignIndex:
                 check(kind, ident, validate)
         for kind in ASSETS:
             for ident, rows in sorted(self.records[kind].items()):
-                if (kind in {"furniture", "item_group", "monstergroup"} and ident in self.public[kind]
+                if (kind in {"terrain", "furniture", "item_group", "monstergroup"} and ident in self.public[kind]
                         or any(META in row["definition"] for row in rows)):
                     check(kind, ident, lambda name: self.validate_metadata(kind, name))
         return errors
@@ -382,28 +405,35 @@ class DesignIndex:
         if kind == "monstergroup":
             self.validate_monster(ident, data)
             return
-        activities = data.get("activities")
-        if not distinct_names(activities) or (kind not in {"furniture", "terrain"} and not activities):
-            raise ValueError("Expected activities (nonempty except for generic furniture and terrain).")
+        if kind == "furniture" and "activities" in data:
+            raise ValueError("Furniture uses roles and contexts. Declare activities on the location function.")
+        activities = data.get("activities", [])
+        if not distinct_names(activities) or (kind == "item" and not activities):
+            raise ValueError("Expected distinct activities, nonempty for items.")
         for activity in activities:
             self.activity(activity)
-        field = "roles" if kind in ("terrain", "furniture") else None
-        if field:
-            empty_variant = kind == "furniture" and data.get("placement") == "variant"
-            if not distinct_names(data.get(field)) or (not data[field] and not empty_variant):
-                raise ValueError(f"Expected {field} (nonempty except for nonfunctional variants).")
-            for role in data[field]:
+        if kind in ("terrain", "furniture"):
+            if "material" in data and (not isinstance(data["material"], str) or not data["material"].strip()):
+                raise ValueError("Expected a material description.")
+            uses = data.get("uses")
+            if "uses" in data and (not uses or not distinct_names(uses) or not all(s.strip() for s in uses)):
+                raise ValueError("Expected distinct nonblank uses.")
+            roles = data.get("roles", [] if kind == "terrain" else None)
+            if not distinct_names(roles):
+                raise ValueError("Expected a list of distinct physical roles.")
+            for role in roles:
                 self.role(role)
-        if kind == "furniture":
-            placement = data.get("placement")
+            placement = data.get("placement", "normal" if kind == "terrain" else None)
             if placement not in PLACEMENTS:
-                raise ValueError("Expected a known furniture placement classification.")
-            if ("internal" in data["roles"]) != (placement == "internal") or (
-                placement == "internal" and (data["roles"] != ["internal"] or activities)
-            ):
-                raise ValueError("Internal furniture must have only the internal role and no activities.")
-            if activities and not data["roles"]:
-                raise ValueError("Furniture without a functional role cannot support activities.")
+                raise ValueError("Expected a known tile placement classification.")
+            contexts = data.get("contexts")
+            if not distinct_names(contexts) or (not contexts and placement != "internal"):
+                raise ValueError("Expected distinct placement contexts or ['universal'].")
+            if placement == "internal" and (roles or contexts or activities):
+                raise ValueError("Internal tiles cannot have roles, contexts or activities.")
+            if contexts != ["universal"]:
+                for context in contexts:
+                    self.context(context)
         if "reward_tier" in data and data["reward_tier"] not in TIERS:
             raise ValueError("Expected a known reward tier.")
 

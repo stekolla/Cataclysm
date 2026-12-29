@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_marloss",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "marloss bush",
     "description": "This alien plant superficially resembles a blueberry bush, and hangs with large, juicy pink pomes that emit a heady, fruity aroma.",
     "symbol": "#",
@@ -15,6 +16,7 @@
   {
     "type": "terrain",
     "id": "t_fungus",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal bed",
     "description": "Fungus grows thick here, obscuring the ground beneath it.",
     "symbol": ".",
@@ -34,6 +36,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_floor_in",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal floor",
     "description": "Grayish mold coats both the floor and the roof here, silent and still.  Stray spores waft through the air.",
     "//": "roofed",
@@ -46,6 +49,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_floor_sup",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal floor",
     "description": "Grayish mold coats the floor here, silent and still.",
     "//": "supports",
@@ -58,6 +62,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_floor_out",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal floor",
     "description": "Grayish mold coats the ground here, silent and still.",
     "//": "outside",
@@ -70,6 +75,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_wall",
+    "//design": { "contexts": [ "specialized" ] },
     "alias": [ "t_fungus_wall_h", "t_fungus_wall_v" ],
     "name": "fungal wall",
     "description": "Several thick, large tendrils of fungus perforate the wall here, piercing straight through it from the outside.  Despite the apparent damage, the wall is still structurally sound.",
@@ -90,6 +96,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_wall_transformed",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal wall",
     "description": "The fungus here has grown thickly and tightly enough to form a solid wall.  It feels very stiff to the touch, and seems to be very strong.",
     "symbol": "LINE_OXOX",
@@ -109,6 +116,7 @@
   {
     "type": "terrain",
     "id": "t_fungus_mound",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal mound",
     "description": "A mound of fungal matter, intertwined in itself.",
     "symbol": "#",
@@ -120,6 +128,7 @@
   {
     "type": "terrain",
     "id": "t_shrub_fungal",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal shrub",
     "description": "This shrub has been completely absorbed by the mushrooms.  Its branches droop and have lost much of their structure, and its leaves have vanished, replaced by fleshy gray sacks that visibly expand and contract.",
     "symbol": "#",
@@ -132,6 +141,7 @@
   {
     "type": "terrain",
     "id": "t_tree_fungal",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "fungal tree",
     "description": "Once tall and majestic, this tree is now a slave to the fungus like the landscape around it.  Its bark is penetrated by and covered with fungal tendrils, and the canopy has rotted away, leaving only the branches, stretching forlornly to the sky as if to escape the infection overrunning it.",
     "symbol": "7",
@@ -151,6 +161,7 @@
   {
     "type": "terrain",
     "id": "t_tree_fungal_young",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "young fungal tree",
     "description": "A small sapling poking through the ground, infested by fungal mold.",
     "symbol": "1",
@@ -162,6 +173,7 @@
   {
     "type": "terrain",
     "id": "t_marloss_tree",
+    "//design": { "contexts": [ "specialized" ] },
     "name": "marloss tree",
     "description": "This tree stands as a stark outlier to the landscape around it.  Despite its infestation, its leaves wave proudly in the wind, colored pinkish-white.  Its branches are heavy with pink fruit that looks both mutated and delicious.",
     "symbol": "7",

@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_hay",
-    "//design": { "roles": [ "bulk_material" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "agricultural", "farmland" ] },
     "name": "bale of hay",
     "description": "A bale of hay.  You could sleep on it, if desperate.",
     "symbol": "#",
@@ -24,7 +24,7 @@
   {
     "type": "furniture",
     "id": "f_woodchips",
-    "//design": { "roles": [ "bulk_material" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
     "name": "pile of woodchips",
     "symbol": "X",
     "description": "Pile of chipped wood pieces.  You can move it with a shovel.",
@@ -56,7 +56,7 @@
   {
     "type": "furniture",
     "id": "f_hive_young",
-    "//design": { "roles": [ "beehive" ], "activities": [ "beekeeping" ], "placement": "normal" },
+    "//design": { "roles": [ "beehive" ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
     "name": "empty beehive",
     "description": "A traditional beehive, baited to attract bees.  It will take a while before any bees decide to make use of it.",
     "symbol": "^",
@@ -84,7 +84,7 @@
   {
     "type": "furniture",
     "id": "f_hive_growing",
-    "//design": { "roles": [ "beehive" ], "activities": [ "beekeeping" ], "placement": "variant" },
+    "//design": { "roles": [ "beehive" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "copy-from": "f_hive_young",
     "name": "growing beehive",
     "description": "A traditional beehive, buzzing with slight activity.  Some bees have started work on this hive, but it won't be ready just yet.",
@@ -109,7 +109,7 @@
   {
     "type": "furniture",
     "id": "f_hive_ready",
-    "//design": { "roles": [ "beehive" ], "activities": [ "beekeeping" ], "placement": "variant" },
+    "//design": { "roles": [ "beehive" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "copy-from": "f_hive_young",
     "name": "mature beehive",
     "description": "A traditional beehive, buzzing with activity.  The colony is doing well enough that you could harvest a good amount without the hive dying off, except during the winter.",
@@ -138,7 +138,7 @@
   {
     "type": "furniture",
     "id": "f_hive_recovering",
-    "//design": { "roles": [ "beehive" ], "activities": [ "beekeeping" ], "placement": "variant" },
+    "//design": { "roles": [ "beehive" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "copy-from": "f_hive_young",
     "name": "recovering beehive",
     "description": "A traditional beehive, buzzing with activity.  The colony is still recovering from last harvest.",

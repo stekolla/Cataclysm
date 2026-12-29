@@ -2,7 +2,13 @@
   {
     "type": "furniture",
     "id": "f_bed",
-    "//design": { "roles": [ "bed", "patient_bed" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "bed", "patient_bed" ],
+      "placement": "normal",
+      "material": "wood frame and mattress",
+      "uses": [ "sleeping", "patient care" ],
+      "contexts": [ "residential", "mixed_use", "institutional" ]
+    },
     "name": "bed",
     "symbol": "#",
     "description": "This is a bed.  A luxury in these times.  Quite comfortable to sleep in.",
@@ -33,7 +39,13 @@
   {
     "type": "furniture",
     "id": "f_bunkbed",
-    "//design": { "roles": [ "bunk", "bed" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "bunk", "bed" ],
+      "placement": "normal",
+      "material": "wood",
+      "uses": [ "two stacked sleeping places" ],
+      "contexts": [ "residential", "mixed_use", "institutional" ]
+    },
     "name": "bunk bed",
     "symbol": "#",
     "looks_like": "f_bed",
@@ -65,7 +77,7 @@
   {
     "type": "furniture",
     "id": "f_triple_bunkbed",
-    "//design": { "roles": [ "bunk", "bed" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": { "roles": [ "bunk", "bed" ], "placement": "normal", "contexts": [ "institutional", "transportation" ] },
     "name": "triple berth",
     "symbol": "#",
     "description": "This bunk bed can hold 3 people at once - a perfect solution for places with a lack of free space.",
@@ -103,7 +115,7 @@
   {
     "type": "furniture",
     "id": "f_bed_frame",
-    "//design": { "roles": [ "bed_frame" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential" ] },
     "name": "bed frame",
     "symbol": "#",
     "description": "This is an empty bed frame.  With a mattress on it, it would be a nice place to sleep.  Sleeping on it right now wouldn't be great.",
@@ -130,7 +142,7 @@
   {
     "type": "furniture",
     "id": "f_floor_mattress",
-    "//design": { "roles": [ "mattress", "bed" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": { "roles": [ "bed" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "institutional" ] },
     "name": "mattress",
     "description": "A comfortable mattress has been tossed on the floor for sleeping here.  It's not quite as comfy as a real bed, but it's pretty close.",
     "looks_like": "f_bed",
@@ -156,7 +168,7 @@
   {
     "type": "furniture",
     "id": "f_down_mattress",
-    "//design": { "roles": [ "mattress", "bed" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": { "roles": [ "bed" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "institutional" ] },
     "name": "down mattress",
     "description": "A comfortable feather down mattress has been tossed on the floor for sleeping here.  It's not quite as comfy as a real bed, but it's pretty close.",
     "symbol": "0",
@@ -185,7 +197,7 @@
   {
     "type": "furniture",
     "id": "f_makeshift_bed",
-    "//design": { "roles": [ "bed" ], "activities": [ "bedroom" ], "placement": "restricted" },
+    "//design": { "roles": [ "bed" ], "placement": "restricted", "contexts": [ "open_country", "recreational" ] },
     "name": "makeshift bed",
     "symbol": "#",
     "description": "Not as comfortable as a real bed, but it will suffice.",
@@ -215,7 +227,7 @@
   {
     "type": "furniture",
     "id": "f_straw_bed",
-    "//design": { "roles": [ "bed" ], "activities": [ "bedroom" ], "placement": "restricted" },
+    "//design": { "roles": [ "bed" ], "placement": "restricted", "contexts": [ "agricultural", "farmland" ] },
     "name": "straw bed",
     "symbol": "#",
     "description": "Kinda itches when you lay on it.",
@@ -244,7 +256,7 @@
   {
     "type": "furniture",
     "id": "f_wool_mattress",
-    "//design": { "roles": [ "mattress", "bed" ], "activities": [ "bedroom" ], "placement": "normal" },
+    "//design": { "roles": [ "bed" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "institutional" ] },
     "name": "wool mattress",
     "looks_like": "f_floor_mattress",
     "description": "A comfortable wool mattress has been tossed on the floor for sleeping here.  It's not quite as comfy as a real bed, but it's pretty close.",
@@ -270,7 +282,7 @@
   {
     "type": "furniture",
     "id": "f_bathtub_money",
-    "//design": { "roles": [ "decoration" ], "activities": [ "exhibition" ], "placement": "restricted" },
+    "//design": { "roles": [ "decoration", "exhibit" ], "placement": "restricted", "contexts": [ "specialized" ] },
     "name": "bathtub full of money",
     "symbol": "~",
     "description": "You could lay in and take a soothing bath, if there were running water.  Instead, you have a bathtub full of cash.  Now you can lay in it and take a scrooge mcduck-style slumber.",

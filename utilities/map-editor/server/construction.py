@@ -711,8 +711,7 @@ class Construction:
             if role := rule.get("unless_physical_role"):
                 for point in sorted(self.sketch.regions[space]):
                     ident = self.sketch.cells[point].furniture
-                    meta = index.metadata("furniture", ident) if ident is not None else {}
-                    if role in meta.get("roles", ()) and activity in meta.get("activities", ()):
+                    if ident is not None and index.suitable("furniture", ident, role=role):
                         report.update(status="installed", source_space=space, at=point)
                         return
             requests.append((activity, space, rule))

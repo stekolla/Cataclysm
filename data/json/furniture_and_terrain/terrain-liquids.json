@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_water_sh",
+    "//design": { "contexts": [ "water" ] },
     "name": "shallow water",
     "description": "The water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
     "symbol": "~",
@@ -14,6 +15,7 @@
   {
     "type": "terrain",
     "id": "t_water_sh_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "shallow water",
     "description": "The water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
     "//": "for caverns and other natural underground formations.",
@@ -29,6 +31,7 @@
   {
     "type": "terrain",
     "id": "t_water_dp",
+    "//design": { "contexts": [ "water" ] },
     "name": "deep water",
     "description": "You're having trouble seeing the bottom through the deep water here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
     "symbol": "~",
@@ -42,6 +45,7 @@
   {
     "type": "terrain",
     "id": "t_water_dp_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "deep water",
     "//": "for caverns and other natural underground formations.",
     "description": "You're having trouble seeing the bottom through the deep water here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -57,6 +61,7 @@
   {
     "type": "terrain",
     "id": "t_water_murky",
+    "//design": { "contexts": [ "water" ] },
     "name": "murky shallow water",
     "description": "The water isn't too deep here but is murky with organic matter.  With a watertight container, you could gather fetid water from here.  Not safe to drink as is.",
     "symbol": "~",
@@ -70,6 +75,7 @@
   {
     "type": "terrain",
     "id": "t_water_sh_murky_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "murky shallow water",
     "description": "The water isn't too deep here but it is murky with organic matter.  With a watertight container, you could gather fetid water from here.  Not safe to drink as is.",
     "//": "for caverns and other natural underground formations.",
@@ -85,6 +91,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_sh",
+    "//design": { "contexts": [ "water" ] },
     "name": "flowing shallow water",
     "description": "The streaming water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "looks_like": "t_water_sh",
@@ -98,6 +105,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_sh_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "flowing shallow water",
     "description": "The streaming water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "//": "for caverns and other natural underground formations.",
@@ -113,6 +121,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_dp",
+    "//design": { "contexts": [ "water" ] },
     "name": "flowing deep water",
     "description": "The streaming water looks deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "looks_like": "t_water_dp",
@@ -126,6 +135,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_dp_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "flowing deep water",
     "description": "The streaming water looks deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "looks_like": "t_water_dp",
@@ -141,6 +151,7 @@
   {
     "type": "terrain",
     "id": "t_swater_sh",
+    "//design": { "contexts": [ "water" ] },
     "name": "shallow water",
     "description": "The water isn't too deep here.  With a watertight container, you could gather salt water from here.",
     "symbol": "~",
@@ -154,6 +165,7 @@
   {
     "type": "terrain",
     "id": "t_swater_sh_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "shallow water",
     "description": "The water isn't too deep here.  With a watertight container, you could gather salt water from here.",
     "//": "for caverns and other natural underground formations.",
@@ -169,6 +181,7 @@
   {
     "type": "terrain",
     "id": "t_swater_dp",
+    "//design": { "contexts": [ "water" ] },
     "name": "deep water",
     "description": "You're having trouble seeing the bottom through the deep water here.  With a watertight container, you could gather salt water from here.",
     "symbol": "~",
@@ -182,6 +195,7 @@
   {
     "type": "terrain",
     "id": "t_swater_dp_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "deep water",
     "//": "for caverns and other natural underground formations.",
     "description": "You're having trouble seeing the bottom through the deep water here.  With a watertight container, you could gather salt water from here.",
@@ -197,7 +211,11 @@
   {
     "type": "terrain",
     "id": "t_water_pool",
-    "//design": { "roles": [ "swimming_water" ], "activities": [ "swimming" ] },
+    "//design": {
+      "roles": [ "swimming_water" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+    },
     "name": "pool water",
     "description": "A deep pool full of water.  Never swim without a lifeguard present.  Even though monsters probably ate them.",
     "symbol": "~",
@@ -210,7 +228,11 @@
   {
     "type": "terrain",
     "id": "t_water_pool_shallow",
-    "//design": { "roles": [ "swimming_water" ], "activities": [ "swimming" ] },
+    "//design": {
+      "roles": [ "swimming_water" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+    },
     "name": "shallow pool water",
     "description": "A shallow pool of water.",
     "symbol": "~",
@@ -223,7 +245,11 @@
   {
     "type": "terrain",
     "id": "t_water_pool_outdoors",
-    "//design": { "roles": [ "swimming_water" ], "activities": [ "swimming" ] },
+    "//design": {
+      "roles": [ "swimming_water" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+    },
     "name": "pool water",
     "description": "A deep pool full of water.  Never swim without a lifeguard present.  Even though monsters probably ate them.",
     "symbol": "~",
@@ -236,7 +262,11 @@
   {
     "type": "terrain",
     "id": "t_water_pool_shallow_outdoors",
-    "//design": { "roles": [ "swimming_water" ], "activities": [ "swimming" ] },
+    "//design": {
+      "roles": [ "swimming_water" ],
+      "activities": [ "swimming" ],
+      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+    },
     "name": "shallow pool water",
     "description": "A shallow pool of water.",
     "symbol": "~",
@@ -249,7 +279,11 @@
   {
     "type": "terrain",
     "id": "t_sewage",
-    "//design": { "activities": [ "waste_collection", "water_treatment" ], "roles": [ "environmental_hazard" ] },
+    "//design": {
+      "activities": [ "waste_collection", "water_treatment" ],
+      "roles": [ "environmental_hazard" ],
+      "contexts": [ "sewer" ]
+    },
     "name": "sewage",
     "description": "Gross.  Sewage water flows through here.  As if it needed saying, this isn't safe to drink.",
     "symbol": "~",
@@ -262,6 +296,7 @@
   {
     "type": "terrain",
     "id": "t_lava",
+    "//design": { "contexts": [ "cave" ] },
     "name": "lava",
     "description": "An extremely hot, glowing liquid, composed of molten rock and/or metal.  In some places, lava-grilled steak is a delicacy.",
     "symbol": "~",
@@ -275,6 +310,7 @@
   {
     "type": "terrain",
     "id": "t_water_cube",
+    "//design": { "contexts": [ "water" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.",
     "name": "submersed water",
     "description": "You are submerged below the surface of the water, your feet can't touch the ground.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -288,7 +324,7 @@
   {
     "type": "terrain",
     "id": "t_lake_bed",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.",
     "name": "lake bed",
     "description": "You are standing at the bottom of a body of fresh water.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -303,6 +339,7 @@
   {
     "type": "terrain",
     "id": "t_lake_moss",
+    "//design": { "contexts": [ "water" ] },
     "name": "water moss",
     "looks_like": "t_moss",
     "description": "Moist spongy water moss.",
@@ -326,7 +363,7 @@
   {
     "type": "terrain",
     "id": "t_ocean_bed",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.",
     "name": "ocean bed",
     "description": "You are standing at the bottom of a body of salt water.  With a watertight container, you could gather salt water from here.  Not safe to drink as is.",
@@ -341,6 +378,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_roof",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.  Roof for submerged structures.",
     "name": "bulkhead",
     "description": "The top of a submerged structure.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -355,6 +393,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_floor",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "bulkhead",
     "description": "The interior of a submerged structure.  At least this part hasn't flooded yet.",
     "symbol": "#",
@@ -378,7 +417,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_floor_underwater",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "name": "underwater bulkhead",
     "description": "The interior of a submerged structure.  This part has been flooded.",
     "symbol": "#",
@@ -402,7 +441,7 @@
   {
     "type": "terrain",
     "id": "t_bulkhead_floor_underwater_no_roof",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "name": "underwater bulkhead",
     "description": "The interior of a submerged structure.  This part has been flooded.",
     "symbol": "#",
@@ -426,6 +465,7 @@
   {
     "type": "terrain",
     "id": "t_lake_bed_concrete",
+    "//design": { "contexts": [ "water" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.  Cement on the lake floor.",
     "name": "submerged concrete",
     "description": "You are standing at the bottom of a body of fresh water on a pad of concrete.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
@@ -447,6 +487,7 @@
   {
     "type": "terrain",
     "id": "t_lake_bed_concrete_yellow",
+    "//design": { "contexts": [ "water" ] },
     "//": "for eventual use with water z levels.  Currently non-functional.  Cement on the lake floor.",
     "name": "submerged concrete",
     "description": "You are standing at the bottom of a body of fresh water on a pad of concrete with yellow paint.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",

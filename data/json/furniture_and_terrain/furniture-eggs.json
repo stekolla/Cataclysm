@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_egg_sackbw",
-    "//design": { "roles": [ "nest" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "nest" ], "placement": "restricted", "contexts": [ "forest", "dense_forest" ] },
     "name": "spider egg sack",
     "description": "Much too large, off-white egg sack.  Kind of icky.  Something IS moving in there.",
     "symbol": "O",
@@ -16,7 +16,7 @@
   {
     "type": "furniture",
     "id": "f_egg_sackcs",
-    "//design": { "roles": [ "nest" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "nest" ], "placement": "restricted", "contexts": [ "forest", "dense_forest" ] },
     "name": "spider egg sack",
     "description": "Bulbous mass of spider eggs.  More than kind of icky.  Something IS moving in there.",
     "symbol": "O",
@@ -30,7 +30,7 @@
   {
     "type": "furniture",
     "id": "f_egg_sackws",
-    "//design": { "roles": [ "nest" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "nest" ], "placement": "restricted", "contexts": [ "forest", "dense_forest" ] },
     "name": "spider egg sack",
     "description": "A horrifyingly oversized egg sack.  Something IS moving in there.  If you're seeing this, you're already too close to it.",
     "symbol": "O",
@@ -44,7 +44,7 @@
   {
     "type": "furniture",
     "id": "f_egg_sacke",
-    "//design": { "roles": [ "nest" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "nest" ], "placement": "restricted", "contexts": [ "forest", "dense_forest" ] },
     "name": "ruptured egg sack",
     "description": "Super icky.  Spider stuff's spilling out.",
     "symbol": "X",

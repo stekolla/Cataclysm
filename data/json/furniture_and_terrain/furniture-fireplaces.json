@@ -2,7 +2,11 @@
   {
     "type": "furniture",
     "id": "f_fireplace",
-    "//design": { "roles": [ "fireplace", "heating" ], "activities": [ "heating", "lounging" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "fireplace", "heating" ],
+      "placement": "normal",
+      "contexts": [ "residential", "mixed_use", "developed_recreation" ]
+    },
     "name": "fireplace",
     "symbol": "#",
     "description": "Ah.  The relaxation of sitting in front of a fire as the world around you crumbles.  Towards the End, you could also get this service on your television.",
@@ -28,8 +32,8 @@
     "id": "f_woodstove",
     "//design": {
       "roles": [ "cooking_appliance", "heating" ],
-      "activities": [ "kitchen", "food_service", "heating" ],
-      "placement": "normal"
+      "placement": "normal",
+      "contexts": [ "residential", "mixed_use", "agricultural" ]
     },
     "name": "wood stove",
     "symbol": "#",
@@ -54,7 +58,7 @@
   {
     "type": "furniture",
     "id": "f_brazier",
-    "//design": { "roles": [ "fire_pit" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
     "name": "brazier",
     "description": "A raised metal dish in which to safely burn things.",
     "symbol": "#",
@@ -81,7 +85,7 @@
   {
     "type": "furniture",
     "id": "f_hobo_stove",
-    "//design": { "roles": [ "cooking_appliance" ], "activities": [ "kitchen", "food_service" ], "placement": "restricted" },
+    "//design": { "roles": [ "cooking_appliance" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "hobo stove",
     "description": "This is a small improvised wood stove, made from a metal can.  It's too small to fit anything much larger than splintered wood.",
     "symbol": "#",
@@ -107,7 +111,7 @@
   {
     "type": "furniture",
     "id": "f_55gal_firebarrel",
-    "//design": { "roles": [ "fire_pit" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "fire barrel (200L)",
     "description": "A large metal barrel used to contain a fire.  It has multiple holes punched in its walls for air supply.  Fires set in a fire barrel will not spread to surrounding flammable objects.",
     "symbol": "#",
@@ -135,7 +139,7 @@
   {
     "type": "furniture",
     "id": "f_30gal_firebarrel",
-    "//design": { "roles": [ "fire_pit" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "fire barrel (100L)",
     "description": "A large metal barrel used to contain a fire.  It has multiple holes punched in its walls for air supply.  Fires set in a fire barrel will not spread to surrounding flammable objects.",
     "symbol": "#",
@@ -163,7 +167,7 @@
   {
     "type": "furniture",
     "id": "f_firering",
-    "//design": { "roles": [ "fire_pit" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
     "name": "fire ring",
     "description": "A ring of stones to safely contain a fire.",
     "symbol": "#",

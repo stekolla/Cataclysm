@@ -2,7 +2,7 @@
   {
     "type": "terrain",
     "id": "t_dirt",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "universal" ] },
     "name": "dirt",
     "description": "It's dirt.  Looks like some fine soil for tillage.  Could also be dug out for construction projects.",
     "symbol": ".",
@@ -15,7 +15,7 @@
   {
     "type": "terrain",
     "id": "t_sand",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "sand",
     "description": "A large area of fine sand that could be useful in a number of ways, if it was extracted properly.  Dig a shallow pit here to harvest the sand.",
     "symbol": ".",
@@ -35,7 +35,7 @@
   {
     "type": "terrain",
     "id": "t_mud",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "mud",
     "description": "An area of wet, slick mud.",
     "symbol": ".",
@@ -49,7 +49,7 @@
   {
     "type": "terrain",
     "id": "t_clay",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "clay",
     "description": "A field full of malleable clay, suitable for kiln firing if it was extracted properly.  Dig a shallow pit here to harvest the clay.",
     "symbol": ".",
@@ -69,6 +69,7 @@
   {
     "type": "terrain",
     "id": "t_claymound",
+    "//design": { "contexts": [ "undeveloped", "open_country" ] },
     "name": "mound of clay",
     "description": "A mound of clay soil.  Dig a shallow pit here to harvest the clay.",
     "looks_like": "t_dirtmound",
@@ -89,6 +90,7 @@
   {
     "type": "terrain",
     "id": "t_sandmound",
+    "//design": { "contexts": [ "undeveloped", "open_country" ] },
     "name": "mound of sand",
     "description": "A mound of sand.  Dig a shallow pit here to harvest the sand.",
     "looks_like": "t_dirtmound",
@@ -109,6 +111,7 @@
   {
     "type": "terrain",
     "id": "t_bog_iron",
+    "//design": { "contexts": [ "wetland" ] },
     "name": "bog iron",
     "description": "A wet pit with exposed hints of iron-rich earth.  Dig a shallow pit here to stake your claim on the ore.",
     "symbol": "*",
@@ -129,7 +132,7 @@
   {
     "type": "terrain",
     "id": "t_alluvial_deposit",
-    "//design": { "activities": [ "foraging" ], "roles": [ "natural_feature", "outdoor_ground" ] },
+    "//design": { "activities": [ "foraging" ], "roles": [ "natural_feature", "outdoor_ground" ], "contexts": [ "wetland" ] },
     "copy-from": "t_bog_iron",
     "name": "alluvial deposit",
     "description": "A patch of wet sediment washed ashore by the steady flow of a river, often containing mineral deposits.  And washed-up litter, thanks to pre-cataclysm humanity.  Dig a shallow pit here to see if you strike paydirt.",
@@ -153,7 +156,11 @@
   {
     "type": "terrain",
     "id": "t_dirtmound",
-    "//design": { "activities": [ "cultivation" ], "roles": [ "planting_bed" ] },
+    "//design": {
+      "activities": [ "cultivation" ],
+      "roles": [ "planting_bed" ],
+      "contexts": [ "residential", "agricultural", "commercial" ]
+    },
     "name": "mound of dirt",
     "description": "An area of heaped dirt, not easily traversable.  If examined more closely, it's quite favorable for planting seeds and the like.",
     "symbol": "#",
@@ -169,6 +176,7 @@
   {
     "type": "terrain",
     "id": "t_dirtmoundfloor",
+    "//design": { "contexts": [ "residential", "agricultural", "commercial" ] },
     "name": "mound of dirt",
     "description": "A giant hill of dirt that looks like you could crawl inside for shelter.",
     "looks_like": "t_dirtmound",
@@ -191,6 +199,7 @@
   {
     "type": "terrain",
     "id": "t_paddy",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "paddy field",
     "description": "A damp, muddy field used to grow crops that require a lot of water.  The clay holds moisture, making it perfect for the crops.",
     "symbol": "#",
@@ -212,6 +221,7 @@
   {
     "type": "terrain",
     "id": "t_clay_bog",
+    "//design": { "contexts": [ "wetland" ] },
     "name": "ooze bog",
     "description": "A pit filled with muddy water.  With additional work, some clay could be separated from the silt.",
     "symbol": "O",
@@ -225,6 +235,7 @@
   {
     "type": "terrain",
     "id": "t_fault",
+    "//design": { "contexts": [ "cave" ] },
     "name": "odd fault",
     "description": "An unnaturally humanoid-shaped hole, it seems oddly familiar.  There's a strange sensation to examine it closer, as if it belongs to you somehow.",
     "symbol": "#",
@@ -238,6 +249,7 @@
   {
     "type": "terrain",
     "id": "t_grave",
+    "//design": { "contexts": [ "cemetery" ] },
     "name": "grave",
     "looks_like": "t_dirtmound",
     "description": "A dirt grave, with some grass growing on it.  At least some of the dead do actually rest in peace.",
@@ -251,6 +263,7 @@
   {
     "type": "terrain",
     "id": "t_grave_new",
+    "//design": { "contexts": [ "cemetery" ] },
     "name": "grave",
     "looks_like": "t_dirtmound",
     "description": "A fresh grave, covered with stones, either to keep something from digging it out or to keep one inside from digging out of it.  Two planks mark this place of someone's eternal rest.",
@@ -264,7 +277,7 @@
   {
     "type": "terrain",
     "id": "t_rock_floor_no_roof",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "rock floor",
     "description": "A relatively flat area of rock and stone.  Looks stable enough to be mined with the proper mining gear.",
     "symbol": ".",
@@ -277,7 +290,13 @@
   {
     "type": "terrain",
     "id": "t_pavement",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "outdoor_ground" ],
+      "material": "asphalt",
+      "uses": [ "driveways", "parking", "roads" ],
+      "contexts": [ "universal" ]
+    },
     "name": "pavement",
     "connects_to": "PAVEMENT",
     "description": "A segment of asphalt, slowly degrading from cracks, frost heaves and lack of maintenance.",
@@ -296,7 +315,13 @@
   {
     "type": "terrain",
     "id": "t_pavement_y",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "outdoor_ground" ],
+      "material": "yellow stripe on asphalt",
+      "uses": [ "lane markings", "parking bays" ],
+      "contexts": [ "commercial", "industrial", "transportation", "parking" ]
+    },
     "name": "yellow pavement",
     "connects_to": "PAVEMENT",
     "description": "Streaks of carefully aligned yellow paint mark the road to inform drivers not to cross.  No one is enforcing these rules anymore.",
@@ -349,6 +374,13 @@
   {
     "type": "terrain",
     "id": "t_pavement_w",
+    "//design": {
+      "activities": [  ],
+      "roles": [ "outdoor_ground" ],
+      "material": "asphalt",
+      "uses": [ "driveways", "parking", "roads" ],
+      "contexts": [ "commercial", "industrial", "transportation", "parking" ]
+    },
     "copy-from": "t_pavement",
     "name": "white-marked pavement",
     "description": "A dashed white line marks the boundary between traffic lanes.",
@@ -365,7 +397,7 @@
   {
     "type": "terrain",
     "id": "t_sidewalk",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "universal" ] },
     "name": "sidewalk",
     "description": "An area of common poured concrete, damaged by frost heaves and large cracks due to lack of maintenance.",
     "symbol": ".",
@@ -384,6 +416,7 @@
   {
     "type": "terrain",
     "id": "t_strconc_floor_no_roof",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "reinforced concrete floor",
     "description": "Extremely resilient floor made from carefully placed rebar and poured concrete, capable of providing protection from the elements.  As for the matching roof, it still requires supporting walls, otherwise it may very well cave in.",
     "symbol": ".",
@@ -407,7 +440,13 @@
   {
     "type": "terrain",
     "id": "t_concrete",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "outdoor_ground" ],
+      "material": "finished poured concrete",
+      "uses": [ "walks", "patios", "aprons" ],
+      "contexts": [ "universal" ]
+    },
     "name": "concrete",
     "description": "A newer segment of poured concrete with surface finishes for aesthetics and resistance to freeze-thaw cycles.",
     "symbol": ".",
@@ -426,6 +465,7 @@
   {
     "type": "terrain",
     "id": "t_concrete_y",
+    "//design": { "contexts": [ "commercial", "industrial", "transportation", "parking" ] },
     "name": "concrete",
     "description": "A newer segment of poured concrete with surface finishes for aesthetics and resistance to freeze-thaw cycles.  Covered with a streak of yellow paint.",
     "symbol": ".",
@@ -444,6 +484,7 @@
   {
     "type": "terrain",
     "id": "t_floor_noroof",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "wooden floor",
     "description": "Wooden floor created from boards, packed tightly together and nailed down.  Common in patios.",
     "symbol": ".",
@@ -463,7 +504,7 @@
   {
     "type": "terrain",
     "id": "t_floor_wood_underwater",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "copy-from": "t_floor_noroof",
     "name": "underwater wooden floor",
     "description": "Rotting old floorboards long since repurposed as Davy Jones's patio.",
@@ -484,6 +525,7 @@
   {
     "type": "terrain",
     "id": "t_metal_floor_no_roof",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "metal floor",
     "looks_like": "t_metal_floor",
     "description": "High-quality and tough checkered flooring to reduce risk of slips and falls.",
@@ -508,6 +550,7 @@
   {
     "type": "terrain",
     "id": "t_junk_floor_noroof",
+    "//design": { "contexts": [ "undeveloped", "open_country" ] },
     "name": "junk metal floor",
     "description": "A simple floor of rusty scrap metal bolted and wire-tied to a makeshift frame.  Very fashionable in post-apocalyptic shantytowns.",
     "symbol": "`",
@@ -529,6 +572,7 @@
   {
     "type": "terrain",
     "id": "t_linoleum_white_no_roof",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "linoleum tile",
     "looks_like": "t_linoleum_white",
     "description": "A section of flooring made out of a tough, rubbery material.  Colored a simple white.",
@@ -548,6 +592,7 @@
   {
     "type": "terrain",
     "id": "t_linoleum_gray_no_roof",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "linoleum tile",
     "looks_like": "t_linoleum_gray",
     "description": "A section of flooring made out of a tough, gray, rubbery material.",
@@ -567,6 +612,7 @@
   {
     "type": "terrain",
     "id": "t_dirtfloor_no_roof",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "dirt floor",
     "description": "Floor consisting of finely mixed earth that has been tamped down.",
     "symbol": ".",
@@ -580,6 +626,7 @@
   {
     "type": "terrain",
     "id": "t_orifice",
+    "//design": { "contexts": [ "cave" ] },
     "name": "orifice",
     "description": "A large round orifice with trails of fresh and dried up strange green liquid with a strong acid odor covering its inner sides.",
     "symbol": "O",
@@ -592,6 +639,7 @@
   {
     "type": "terrain",
     "id": "t_elevator_no_roof",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "elevator",
     "description": "An elevator section of the flight deck.",
     "symbol": ".",
@@ -603,6 +651,7 @@
   {
     "type": "terrain",
     "id": "t_deck_coating_no_roof",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "deck coating",
     "description": "Thick metal coating of a hull, covered with a military grade epoxy mix.  Used for runways, and can't be melted by jet engine nozzles.",
     "symbol": ".",
@@ -660,6 +709,7 @@
   {
     "type": "terrain",
     "id": "t_thconc_y_no_roof",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "looks_like": "t_thconc_y",
     "name": "concrete floor",
     "description": "A bare and cold concrete floor with a streak of yellow paint.",
@@ -683,6 +733,7 @@
   {
     "type": "terrain",
     "id": "t_thconc_floor_no_roof",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "alias": "t_thconc_floor_nofloor",
     "name": "concrete floor",
     "description": "A bare and cold concrete floor.",
@@ -707,6 +758,7 @@
   {
     "type": "terrain",
     "id": "t_adobe_brick_floor_noroof",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "adobe floor",
     "description": "Adobe bricks and mortar smoothed out to make a clean fireproof floor.",
     "symbol": ".",
@@ -725,6 +777,7 @@
   },
   {
     "id": "t_floating_plastic",
+    "//design": { "contexts": [ "water" ] },
     "type": "terrain",
     "name": "trash island",
     "looks_like": "t_window_taped",
@@ -747,6 +800,7 @@
   {
     "type": "terrain",
     "id": "t_floating_plastic_sand",
+    "//design": { "contexts": [ "water" ] },
     "name": "sandy trash island",
     "looks_like": "t_sand",
     "description": "A small section of floating trash debris, neatly tied and packed together.  This section has been covered with sand and soil, making it more stable and able to sustain certain plants.",
@@ -767,6 +821,7 @@
   {
     "type": "terrain",
     "id": "t_od_metal_floor",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "looks_like": "t_metal_floor",
     "name": "metal floor",
     "description": "High-quality and tough checkered flooring to reduce risk of slips and falls.",

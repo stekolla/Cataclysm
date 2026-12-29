@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_laminated_door_glass_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed laminated glass door",
     "description": "A closed laminated glass door is composed of layers of glass and plastic held together by an interlayer.",
     "symbol": "+",
@@ -27,6 +28,7 @@
   {
     "type": "terrain",
     "id": "t_laminated_door_glass_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open laminated glass door",
     "description": "Laminated glass door is composed of layers of glass and plastic held together by an interlayer.  Yep, it's open.",
     "symbol": "'",
@@ -50,6 +52,7 @@
   {
     "type": "terrain",
     "id": "t_ballistic_door_glass_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed ballistic glass door",
     "description": "Ballistic glass consists of layers of laminated glass.",
     "symbol": "+",
@@ -75,6 +78,7 @@
   {
     "type": "terrain",
     "id": "t_ballistic_door_glass_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open ballistic glass door",
     "description": "Ballistic glass consists of layers of laminated glass.  Yep, it's open.",
     "symbol": "'",
@@ -98,7 +102,11 @@
   {
     "type": "terrain",
     "id": "t_reinforced_door_glass_c",
-    "//design": { "roles": [ "containment_barrier" ], "activities": [ "specimen_containment" ] },
+    "//design": {
+      "roles": [ "containment_barrier" ],
+      "activities": [ "specimen_containment" ],
+      "contexts": [ "protected", "specialized" ]
+    },
     "name": "closed reinforced glass door",
     "description": "A closed glass door reinforced with woven steel wires in a stylish, but practical pattern.",
     "symbol": "+",
@@ -124,7 +132,11 @@
   {
     "type": "terrain",
     "id": "t_reinforced_door_glass_lab_c",
-    "//design": { "roles": [ "containment_barrier" ], "activities": [ "specimen_containment" ] },
+    "//design": {
+      "roles": [ "containment_barrier" ],
+      "activities": [ "specimen_containment" ],
+      "contexts": [ "protected", "specialized" ]
+    },
     "name": "closed reinforced glass door",
     "description": "A closed glass door reinforced with woven steel wires in a stylish, but practical pattern.",
     "symbol": "+",
@@ -150,6 +162,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_door_glass_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open reinforced glass door",
     "description": "A glass door reinforced with woven steel wires in a stylish, but practical pattern.  Yep, it's open.",
     "symbol": "'",
@@ -173,6 +186,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_door_glass_lab_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open reinforced glass door",
     "description": "A glass door reinforced with woven steel wires in a stylish, but practical pattern.  Yep, it's open.",
     "symbol": "'",
@@ -196,6 +210,7 @@
   {
     "type": "terrain",
     "id": "t_door_c",
+    "//design": { "contexts": [ "universal" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -234,6 +249,7 @@
   {
     "type": "terrain",
     "id": "t_door_lab_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -273,6 +289,7 @@
   {
     "type": "terrain",
     "id": "t_door_white_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -312,6 +329,7 @@
   {
     "type": "terrain",
     "id": "t_door_gray_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -351,6 +369,7 @@
   {
     "type": "terrain",
     "id": "t_door_red_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -390,6 +409,7 @@
   {
     "type": "terrain",
     "id": "t_door_green_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -429,6 +449,7 @@
   {
     "type": "terrain",
     "id": "t_door_white_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -466,6 +487,7 @@
   {
     "type": "terrain",
     "id": "t_door_gray_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -503,6 +525,7 @@
   {
     "type": "terrain",
     "id": "t_door_red_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -540,6 +563,7 @@
   {
     "type": "terrain",
     "id": "t_door_green_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -577,6 +601,7 @@
   {
     "type": "terrain",
     "id": "t_door_white_b",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -614,6 +639,7 @@
   {
     "type": "terrain",
     "id": "t_door_gray_b",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -651,6 +677,7 @@
   {
     "type": "terrain",
     "id": "t_door_red_b",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -688,6 +715,7 @@
   {
     "type": "terrain",
     "id": "t_door_green_b",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -725,6 +753,7 @@
   {
     "type": "terrain",
     "id": "t_door_white_frame",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from two by fours and nails.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -750,6 +779,7 @@
   {
     "type": "terrain",
     "id": "t_door_gray_frame",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from two by fours and nails.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -775,6 +805,7 @@
   {
     "type": "terrain",
     "id": "t_door_red_frame",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from two by fours and nails.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -800,6 +831,7 @@
   {
     "type": "terrain",
     "id": "t_door_green_frame",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from two by fours and nails.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -825,6 +857,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_red_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -851,6 +884,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_green_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -875,6 +909,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_white_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -901,6 +936,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_gray_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -927,6 +963,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_red_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -951,6 +988,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_green_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -975,6 +1013,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_white_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -999,6 +1038,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_gray_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -1023,6 +1063,7 @@
   {
     "type": "terrain",
     "id": "t_door_c_peep",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door with peephole",
     "description": "A regular door made of ordinary wood, except this one has a peephole.  If you examined it more closely, you'd be able to peek through the hole.",
     "symbol": "+",
@@ -1063,6 +1104,10 @@
   {
     "type": "terrain",
     "id": "t_door_b",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -1100,6 +1145,7 @@
   {
     "type": "terrain",
     "id": "t_door_lab_b",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -1137,6 +1183,7 @@
   {
     "type": "terrain",
     "id": "t_door_b_peep",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "damaged wood door with peephole",
     "//": "There's no need for a use-peephole, because the door is transparent",
     "description": "Bad news is the peephole is broken and you can't look outside the door.  Good news is the door is nearly broken down, so there's nothing blocking the view.  A few planks, nails and the right tools could patch up all the damage.",
@@ -1176,6 +1223,7 @@
   {
     "type": "terrain",
     "id": "t_door_o",
+    "//design": { "placement": "variant", "contexts": [ "universal" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -1212,6 +1260,7 @@
   {
     "type": "terrain",
     "id": "t_door_lab_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -1248,6 +1297,7 @@
   {
     "type": "terrain",
     "id": "t_door_o_peep",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door with peephole",
     "description": "A regular door made of ordinary wood, except this one has a peephole.  If you examined it more closely, you'd be able to peek through the hole.  Although, you don't need to peek through it since the door is open anyway.",
     "symbol": "'",
@@ -1287,6 +1337,7 @@
   {
     "type": "terrain",
     "id": "t_rdoor_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed reinforced wood door",
     "description": "Just like other wooden doors, except this one has layers of nailed in two by fours and additional hinge for reinforcement.  It might be barricaded, but still susceptible to fire.",
     "symbol": "+",
@@ -1320,6 +1371,10 @@
   {
     "type": "terrain",
     "id": "t_rdoor_b",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "damaged reinforced wood door",
     "description": "There are splintering planks and visible holes in the wood, it looks like it could be smashed apart if not repaired.",
     "symbol": "&",
@@ -1357,6 +1412,10 @@
   {
     "type": "terrain",
     "id": "t_rdoor_o",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open reinforced wood door",
     "description": "Just like other wooden doors, except this one has layers of nailed in two by fours for reinforcement.  It might be fortified, but still susceptible to fire.  It's open so it's not stopping anything right now.",
     "symbol": "'",
@@ -1389,6 +1448,7 @@
   {
     "type": "terrain",
     "id": "t_door_locked_interior",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has an extra keyhole, so it's likely locked.  You could pry it open or pick the lock.",
     "symbol": "+",
@@ -1440,6 +1500,7 @@
   {
     "type": "terrain",
     "id": "t_door_locked",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has a deadbolt keyhole, so it's likely locked.  You could pry it open or pick the lock, or unlock the deadbolt from the inside.",
     "symbol": "+",
@@ -1501,6 +1562,7 @@
   {
     "type": "terrain",
     "id": "t_door_locked_peep",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A regular door made of ordinary wood, except this one has a peephole.  If you examined it more closely, you'd be able to peek through the hole.  This one has a deadbolt keyhole, so it's likely locked.  You could pry it open or pick the lock, or unlock the deadbolt from the inside.",
     "symbol": "+",
@@ -1562,6 +1624,7 @@
   {
     "type": "terrain",
     "id": "t_door_locked_alarm",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has an extra keyhole, so it's likely locked.  You could pry it open or pick the lock.",
     "symbol": "+",
@@ -1614,6 +1677,7 @@
   {
     "type": "terrain",
     "id": "t_door_curtain_c",
+    "//design": { "contexts": [ "residential", "mixed_use" ] },
     "name": "closed door curtain",
     "description": "Repurposed curtains from a window acting as a door.  Could be easily taken down for supplies or placed somewhere else.",
     "symbol": "+",
@@ -1649,6 +1713,7 @@
   {
     "type": "terrain",
     "id": "t_door_makeshift_c",
+    "//design": { "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "closed makeshift door",
     "description": "A makeshift screen consisting of two by fours bound together with vertical rope hanging from the top of the doorway.  Could be easily taken down and re-purposed.",
     "symbol": "+",
@@ -1680,6 +1745,7 @@
   {
     "type": "terrain",
     "id": "t_door_curtain_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use" ] },
     "name": "open door curtain",
     "description": "Repurposed curtains from a window acting as a door.  Could be easily taken down for supplies or placed somewhere else.  These curtains are open, bundled and tied next to the doorway.",
     "symbol": "'",
@@ -1712,6 +1778,7 @@
   {
     "type": "terrain",
     "id": "t_door_makeshift_o",
+    "//design": { "placement": "variant", "contexts": [ "undeveloped", "open_country" ] },
     "name": "open makeshift door",
     "description": "A makeshift screen consisting of two by fours bound together with rope hanging from the top of the doorway.  Could be easily taken down and re-purposed.  The planks have been rolled up and attached to the top of the doorway, allowing free movement through.",
     "symbol": "'",
@@ -1741,6 +1808,7 @@
   {
     "type": "terrain",
     "id": "t_door_frame",
+    "//design": { "placement": "variant", "contexts": [ "universal" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from wood.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1766,6 +1834,7 @@
   {
     "type": "terrain",
     "id": "t_door_lab_frame",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "empty door frame",
     "description": "An empty door frame made from two by fours and nails.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1791,6 +1860,10 @@
   {
     "type": "terrain",
     "id": "t_mdoor_frame",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "empty metal door frame",
     "description": "An empty door frame made of steel and assorted metal.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1811,6 +1884,7 @@
   {
     "type": "terrain",
     "id": "t_mdoor_lab_frame",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "empty metal door frame",
     "description": "An empty door frame made of steel and assorted metal.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1831,6 +1905,10 @@
   {
     "type": "terrain",
     "id": "t_m_frame",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "empty metal window frame",
     "description": "An empty window frame constructed from assembled metal and carefully braced with various hardware.",
     "symbol": ".",
@@ -1851,6 +1929,7 @@
   {
     "type": "terrain",
     "id": "t_door_boarded",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up door",
     "description": "A standard wooden door that has several planks across it, nailed down to board it up and increase its durability.  Still flammable though.",
     "symbol": "#",
@@ -1882,6 +1961,7 @@
   {
     "type": "terrain",
     "id": "t_door_boarded_damaged",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up damaged door",
     "description": "A boarded up wooden door, except some of the planks are fractured or coming loose.  Without repairs, it could be broken down easily.",
     "symbol": "#",
@@ -1913,6 +1993,7 @@
   {
     "type": "terrain",
     "id": "t_door_boarded_peep",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up door with peephole",
     "description": "A boarded up door made of ordinary wood, except this one has a peephole.  Although it's been covered up in planks, you could still examine the peephole.",
     "symbol": "#",
@@ -1944,6 +2025,7 @@
   {
     "type": "terrain",
     "id": "t_rdoor_boarded",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up reinforced door",
     "description": "An additionally reinforced door of layered two by fours that has been boarded up with more wood to prevent it from opening.  Still susceptible to fire.",
     "symbol": "#",
@@ -1975,6 +2057,7 @@
   {
     "type": "terrain",
     "id": "t_rdoor_boarded_damaged",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up damaged reinforced door",
     "description": "A battered and torn reinforced door with planks bursting from the joints.  The boarded up two by fours are fragmented and in pieces, this doesn't look like an easy repair.",
     "symbol": "#",
@@ -2006,6 +2089,7 @@
   {
     "type": "terrain",
     "id": "t_door_boarded_damaged_peep",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up damaged door with peephole",
     "description": "A wrecked door made of ordinary wood, except this one has a peephole.  Although it's been covered up in planks, the peephole was damaged and can't be used to see through.",
     "symbol": "#",
@@ -2039,6 +2123,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.",
     "symbol": "+",
@@ -2075,6 +2160,7 @@
   {
     "type": "terrain",
     "id": "t_secretdoor_metal_c",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "metal wall",
     "description": "An industrially fabricated thick sheet carefully positioned and joined seamlessly with perimeter sealant, this wall is capable of resisting extreme elements as well as hostile forces.  Blast load rated and extremely fire-retardant, breaching will require specialized tools or industrial vehicles.",
     "symbol": "LINE_OXOX",
@@ -2097,6 +2183,7 @@
   {
     "type": "terrain",
     "id": "t_secretdoor_metal_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "copy-from": "t_secretdoor_metal_c",
     "name": "open secret door",
     "looks_like": "t_mdoor_frame",
@@ -2111,6 +2198,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_lab_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.",
     "symbol": "+",
@@ -2148,6 +2236,10 @@
   {
     "type": "terrain",
     "id": "t_door_metal_o",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  It's open, so no tools are needed to break in.",
     "symbol": "'",
@@ -2173,6 +2265,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_lab_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  It's open, so no tools are needed to break in.",
     "symbol": "'",
@@ -2198,6 +2291,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_c_peep",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed metal door with peephole",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  If you examined it more closely, you'd be able to peek through the hole.",
     "symbol": "+",
@@ -2238,6 +2332,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_o_peep",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open metal door with peephole",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  If you examined it more closely, you'd be able to peek through the hole.  Although, you don't need to peek through it since the door is open anyway.",
     "symbol": "'",
@@ -2264,6 +2359,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed metal door",
     "description": "A galvanized steel door, forged to withstand punishment and impede anyone or anything.  Typically used in conjunction with automated electronic locking mechanisms that require an external source to unlock.",
     "//": "Actually locked",
@@ -2300,6 +2396,10 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked_o",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open metal door",
     "description": "A hanging metal gate.  Typically used in conjunction with mechanical winch.  Probably shouldn't be underneath when it comes down.",
     "symbol": "'",
@@ -2324,6 +2424,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked_underwater",
+    "//design": { "contexts": [ "water" ] },
     "name": "underwater closed metal door",
     "description": "A galvanized steel door, forged to withstand punishment and impede anyone or anything.  Typically used in conjunction with automated electronic locking mechanisms that require an external source to unlock.",
     "//": "Actually locked",
@@ -2360,6 +2461,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked_o_underwater",
+    "//design": { "placement": "variant", "contexts": [ "water" ] },
     "name": "underwater open metal door",
     "description": "A hanging metal gate.  Typically used in conjunction with mechanical winch.  Probably shouldn't be underneath when it comes down.",
     "symbol": "+",
@@ -2426,6 +2528,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_pickable",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  This one has an extra keyhole, so it's likely locked.  You could probably pick the lock, or a very strong tool could pry it open.",
     "//": "Actually pickable, but locked",
@@ -2475,6 +2578,7 @@
   {
     "type": "terrain",
     "id": "t_junk_door_c",
+    "//design": { "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "closed junk metal door",
     "description": "A makeshift door made of rusty scrap metal bolted together, with metal wires for hinges.  Very fashionable in post-apocalyptic shantytowns.",
     "symbol": "+",
@@ -2507,6 +2611,7 @@
   {
     "type": "terrain",
     "id": "t_junk_door_o",
+    "//design": { "placement": "variant", "contexts": [ "undeveloped", "open_country" ] },
     "name": "open junk metal door",
     "description": "A makeshift door made of rusty scrap metal bolted together, with metal wires for hinges.  Very fashionable in post-apocalyptic shantytowns.  Somehow even draftier now that it's open.",
     "symbol": "'",
@@ -2532,6 +2637,7 @@
   {
     "type": "terrain",
     "id": "t_door_bar_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed bar door",
     "description": "A detention door made up of crisscrossed stainless steel bars.  The locking mechanism doesn't appear to be engaged.",
     "//": "Unlocked, only created at map gen",
@@ -2572,6 +2678,7 @@
   {
     "type": "terrain",
     "id": "t_door_bar_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open bar door",
     "description": "A detention door made up of crisscrossed stainless steel bars.  It's swung wide open.  Freedom!",
     "symbol": "'",
@@ -2599,7 +2706,7 @@
   {
     "type": "terrain",
     "id": "t_door_bar_locked",
-    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ] },
+    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ], "contexts": [ "protected", "specialized" ] },
     "name": "closed bar door",
     "description": "A detention door made up of crisscrossed stainless steel bars.  The locking mechanism appears to be engaged.  The mechanism could be picked open with enough skill.",
     "//": "Locked",
@@ -2650,6 +2757,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -2676,6 +2784,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_lab_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -2702,6 +2811,10 @@
   {
     "type": "terrain",
     "id": "t_door_glass_o",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -2726,6 +2839,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_lab_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -2750,6 +2864,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed frosted glass door",
     "description": "A sliding door of frosted white glass.",
     "symbol": "+",
@@ -2762,6 +2877,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_lab_c",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "closed frosted glass door",
     "description": "A sliding door of frosted white glass.",
     "symbol": "+",
@@ -2774,6 +2890,7 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open frosted glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -2798,6 +2915,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_bulkhead_c",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "closed bulkhead door",
     "description": "An extremely resilient door of cast metal, it is watertight and opened using the fly wheel.",
     "symbol": "+",
@@ -2827,6 +2945,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_bulkhead_o",
+    "//design": { "placement": "variant", "contexts": [ "industrial", "transportation" ] },
     "name": "open bulkhead door",
     "description": "An extremely resilient door of cast metal, it is watertight and opened using the fly wheel.",
     "symbol": "'",
@@ -2849,6 +2968,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_bulkhead_c_underwater",
+    "//design": { "placement": "variant", "contexts": [ "water" ] },
     "name": "underwater closed bulkhead door",
     "description": "An extremely resilient door of cast metal, opened using the fly wheel.  It's technically still watertight, but that's a moot point when both sides are flooded.",
     "symbol": "+",
@@ -2889,6 +3009,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_bulkhead_o_underwater",
+    "//design": { "placement": "variant", "contexts": [ "water" ] },
     "name": "underwater open bulkhead door",
     "description": "An extremely resilient door of cast metal, currently open and letting all the fish in.",
     "symbol": "'",
@@ -2911,6 +3032,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_welded",
+    "//design": { "placement": "variant", "contexts": [ "industrial", "protected" ] },
     "copy-from": "t_door_metal_locked",
     "name": "welded metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  It's been welded shut, that oughta hold 'em.",
@@ -2980,6 +3102,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_welded_lab",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "copy-from": "t_door_metal_welded",
     "looks_like": "t_door_metal_lab_c",
     "name": "welded metal door",
@@ -3012,6 +3135,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_welded_bulkhead",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "copy-from": "t_door_metal_welded",
     "looks_like": "t_door_metal_bulkhead_c",
     "name": "welded bulkhead door",
@@ -3039,6 +3163,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_welded_bars",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "copy-from": "t_door_metal_welded",
     "looks_like": "t_door_bar_locked",
     "name": "welded bar door",
@@ -3073,6 +3198,7 @@
   {
     "type": "terrain",
     "id": "t_screen_door_c",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "closed screen door",
     "description": "A simple wooden doorway with screen mesh.",
     "symbol": "+",
@@ -3108,6 +3234,7 @@
   {
     "type": "terrain",
     "id": "t_screen_door_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "open screen door",
     "description": "A simple wooden doorway with screen mesh.",
     "symbol": "'",
@@ -3143,6 +3270,7 @@
   {
     "type": "terrain",
     "id": "t_door_window_c",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "closed wood windowed door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too. This one has a window.",
     "symbol": "+",
@@ -3183,6 +3311,7 @@
   {
     "type": "terrain",
     "id": "t_door_window_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open, and has a window.",
     "symbol": "'",

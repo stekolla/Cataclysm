@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_wall_resin",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin wall",
     "description": "This wall is made of a glistening, nearly opaque, plastic-like substance.  Deep within the material making it up, you can barely see a network of pulsating green conduits, snaking like blood vessels through it.  The material is hard, warm to the touch, and slightly damp.",
     "symbol": "LINE_OXOX",
@@ -23,6 +24,7 @@
   {
     "type": "terrain",
     "id": "t_wall_resin_cage",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin cage",
     "description": "This resin wall opens into a series of small honeycomb-like hexagons, allowing the passage of air and light.  While still made of the same sturdy material, it is thinner and more delicate in appearance.",
     "symbol": "#",
@@ -44,6 +46,7 @@
   {
     "type": "terrain",
     "id": "t_floor_resin",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin floor",
     "description": "This nearly opaque, plastic-like floor has a gentle curve from wall to wall, but in the central areas is quite flat.  The material is hard, warm to the touch, and slightly damp.",
     "symbol": "~",
@@ -63,6 +66,7 @@
   {
     "type": "terrain",
     "id": "t_platform_resin",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin floor",
     "description": "This nearly opaque, plastic-like floor is smooth and flat.  The material is hard, warm to the touch, and slightly damp.",
     "symbol": "~",
@@ -82,6 +86,7 @@
   {
     "type": "terrain",
     "id": "t_resin_roof",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin roof",
     "description": "A wide, domed section of nearly opaque, plastic-like material.  When the light hits it, a network of multicolored conduits like blood vessels can be seen snaking through its glistening interior.",
     "symbol": "~",
@@ -94,6 +99,7 @@
   {
     "type": "terrain",
     "id": "t_resin_hole_c",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "closed resin portal",
     "description": "A tricuspid hatch of some sort of damp, flexible, resinous material.  This one is closed tightly, but it looks like a firm push would cause it to snap open.",
     "symbol": "Y",
@@ -117,6 +123,7 @@
   {
     "type": "terrain",
     "id": "t_resin_hole_o",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "open resin portal",
     "description": "A tricuspid hatch of some sort of damp, flexible, resinous material.  This one is open, the flaps held out by some sort of stringy mucus-like substance.",
     "symbol": "D",
@@ -138,6 +145,7 @@
   {
     "type": "terrain",
     "id": "t_resin_hole",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "resin-lined hole",
     "description": "An open hole in the resin wall, large enough to pass through.",
     "symbol": "O",

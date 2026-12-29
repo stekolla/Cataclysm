@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_pavement_hw_air",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "bridge pavement",
     "description": "A bridge section made out of metal and concrete.",
     "looks_like": "t_pavement",
@@ -20,6 +21,7 @@
   {
     "type": "terrain",
     "id": "t_pavement_y_hw_air",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "bridge yellow pavement",
     "description": "A bridge section made out of metal and concrete.  It's painted yellow.",
     "looks_like": "t_pavement_y",
@@ -38,6 +40,7 @@
   {
     "type": "terrain",
     "id": "t_sidewalk_hw_air",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "bridge sidewalk",
     "description": "The sidewalk section of a concrete bridge.",
     "looks_like": "t_sidewalk",

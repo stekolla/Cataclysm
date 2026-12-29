@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_recycler",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "metal compactor",
     "description": "A hydraulic compactor that can accept items made of various metals, and press them into basic shapes, ready for further crafting.  If you're very careful, you can even uninstall it to transport it elsewhere.",
     "looks_like": "t_machinery_heavy",
@@ -35,6 +36,7 @@
   {
     "type": "terrain",
     "id": "t_gas_pump",
+    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
     "name": "gasoline pump",
     "looks_like": "t_machinery_heavy",
     "description": "Precious GASOLINE.  The former world bowed to their petroleum god as it led them to their ruin.  There's plenty left over to fuel your inner road warrior.  If this gas dispenser doesn't give up the goods for free, you may have to pay at a nearby terminal.",
@@ -58,7 +60,7 @@
   {
     "type": "terrain",
     "id": "t_gas_tank",
-    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fuel_storage" ] },
+    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fuel_storage" ], "contexts": [ "commercial", "industrial", "road" ] },
     "name": "fuel tank",
     "description": "A tank filled with gasoline.",
     "looks_like": "f_standing_tank",
@@ -81,6 +83,7 @@
   {
     "type": "terrain",
     "id": "t_gas_tank_smashed",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "road" ] },
     "name": "broken fuel tank",
     "description": "A broken tank which was filled with gasoline.",
     "looks_like": "f_wreckage",
@@ -107,6 +110,7 @@
   {
     "type": "terrain",
     "id": "t_gas_pump_a",
+    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
     "name": "gasoline pump",
     "description": "Precious GASOLINE.  The former world bowed to their petroleum god as it led them to their ruin.  There's plenty left over to fuel your inner road warrior.  If this gas dispenser doesn't give up the goods for free, you may have to pay at a nearby terminal.",
     "//": "clone of t_gas_pump, but other color, must be clone every time",
@@ -131,6 +135,7 @@
   {
     "type": "terrain",
     "id": "t_gas_pump_smashed",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "road" ] },
     "name": "smashed gas pump",
     "description": "The horror!  This gasoline pump has been destroyed, denying you access to the liquid gold.",
     "looks_like": "f_wreckage",
@@ -158,6 +163,7 @@
   {
     "type": "terrain",
     "id": "t_diesel_pump",
+    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
     "name": "diesel pump",
     "description": "This is a diesel fuel pump.  This roadside attraction provides all the thick, gloopy liquid POWER you need to move your sensibly oversized APOCALYPTIC SUPERTRUCK from point A to points beyond.  If it doesn't dispense fuel immediately, try banging on it or grunt your way over the nearby payment terminal.",
     "symbol": "&",
@@ -181,6 +187,7 @@
   {
     "type": "terrain",
     "id": "t_diesel_pump_smashed",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "road" ] },
     "name": "smashed diesel pump",
     "description": "You're not getting any diesel out of this pump any time soon.  Some barbarian decided to take their frustration out on it.",
     "symbol": "&",
@@ -208,6 +215,7 @@
   {
     "type": "terrain",
     "id": "t_atm",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "ATM",
     "description": "For your banking convenience, this Automated Teller Machine is fully capable of operating autonomously in the event of complete network failure.  You can deposit funds from cash cards and migrate all of your inflation-adjusted earnings to a single card.  These things have seen better days.  There's been a run on the bank, and this machine has the dents and cracks to prove it.",
     "symbol": "&",
@@ -231,6 +239,7 @@
   {
     "type": "terrain",
     "id": "t_ticket_vendor",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "name": "ticket vendor",
     "description": "This machine has a little screen, and slots intended to take your money and provide you with a ticket.",
     "symbol": "&",
@@ -252,6 +261,7 @@
   {
     "type": "terrain",
     "id": "t_ticket_machine",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "name": "ticket machine",
     "looks_like": "t_ticket_vendor",
     "description": "This machine will provide you access to whatever is beyond it - for the price of a ticket, of course.",
@@ -273,6 +283,7 @@
   {
     "type": "terrain",
     "id": "t_metal_ventilation_shutter",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "ventilation shutters",
     "description": "A large wall mounted panel, covered with fragile metal sheets that regulate airflow.",
     "symbol": "=",
@@ -295,6 +306,7 @@
   {
     "type": "terrain",
     "id": "t_generator_broken",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "broken generator",
     "description": "This generator is broken and will not help you produce usable electricity.",
     "symbol": "&",
@@ -333,6 +345,7 @@
   {
     "type": "terrain",
     "id": "t_missile",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "missile",
     "description": "This is a section of an ICBM, an Intercontinental Ballistic Missile.  This isn't the kind of rocket that goes to the moon.",
     "symbol": "#",
@@ -354,6 +367,7 @@
   {
     "type": "terrain",
     "id": "t_missile_exploded",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "blown-out missile",
     "description": "This is a section of an ICBM, an Intercontinental Ballistic Missile.  This isn't the kind of rocket that's going anywhere.",
     "symbol": "#",
@@ -378,6 +392,7 @@
   {
     "type": "terrain",
     "id": "t_radio_tower",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "radio tower",
     "description": "This is the structure of a radio transmission tower.",
     "symbol": "&",
@@ -400,6 +415,7 @@
   {
     "type": "terrain",
     "id": "t_radio_controls",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "radio controls",
     "description": "This console appears to control a nearby radio transmission tower.  It doesn't seem to be fully operational.",
     "symbol": "6",
@@ -448,6 +464,7 @@
   {
     "type": "terrain",
     "id": "t_sewage_pipe",
+    "//design": { "contexts": [ "sewer" ] },
     "name": "high gauge pipe",
     "description": "This is a section of high gauge pipe.",
     "symbol": "1",
@@ -472,6 +489,7 @@
   {
     "type": "terrain",
     "id": "t_sewage_pump",
+    "//design": { "contexts": [ "sewer" ] },
     "name": "high gauge pump",
     "description": "This unpowered pump previously would have moved fluids around in a hurry.",
     "symbol": "&",
@@ -505,6 +523,7 @@
   {
     "type": "terrain",
     "id": "t_cvdbody",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "CVD machine",
     "description": "The bulk of a highly technical-looking apparatus controlled by a nearby console.",
     "symbol": "%",
@@ -530,6 +549,7 @@
   {
     "type": "terrain",
     "id": "t_nanofab_body",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "nanofabricator",
     "symbol": "%",
     "description": "A great column of advanced machinery.  Within this self-contained, miniaturized factory, several 3d printers work in tandem with a robotic assembler to manufacture nearly any inorganic object.",
@@ -571,6 +591,7 @@
   {
     "type": "terrain",
     "id": "t_nanofab",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "nanofabricator control panel",
     "symbol": "&",
     "description": "A small computer panel attached to a nanofabricator.  It has a single slot for reading templates.",
@@ -613,6 +634,7 @@
   {
     "type": "terrain",
     "id": "t_nanoforge_body",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "superalloy forge",
     "symbol": "%",
     "description": "A great column of advanced machinery.  Within this self-contained, miniaturized factory, several specialized 3d printers work in tandem with robotic forge units to efficiently manufacture superalloy sheets from steel sheets and nanomaterial.",
@@ -646,6 +668,7 @@
   {
     "type": "terrain",
     "id": "t_nanoforge",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "superalloy forge control panel",
     "symbol": "&",
     "description": "A small computer panel attached to a superalloy forge.",
@@ -680,6 +703,7 @@
   {
     "type": "terrain",
     "id": "t_vat",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
     "name": "cloning vat",
     "description": "A vat full of solution, probably intended to hold growing clones of people or other life forms.",
     "symbol": "0",
@@ -705,6 +729,7 @@
   {
     "type": "terrain",
     "id": "t_slot_machine",
+    "//design": { "contexts": [ "commercial", "developed_recreation" ] },
     "name": "slot machine",
     "description": "A machine with a bright screen flashing hypnotic promises of wealth.  If gambling with your life on a daily basis isn't enough for you, you can also gamble with this.",
     "symbol": "6",
@@ -739,6 +764,7 @@
   {
     "type": "terrain",
     "id": "t_water_pump",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "water pump",
     "looks_like": "t_machinery_heavy",
     "description": "Deep well collecting ground water.  Installed water pump allows you to draw water from it.",
@@ -765,6 +791,7 @@
   {
     "type": "terrain",
     "id": "t_plut_generator",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "plutonium generator",
     "description": "This imposing apparatus harnesses the power of the atom, configured to provide nearly limitless backup power from the nuclear fuel installed in it.  It's not doing much good here though.  It has a complicated security system that is dangerous and difficult to bypass without authorization; a small slot suggests that it can accept some form of ID card.",
     "symbol": "0",
@@ -801,6 +828,7 @@
   {
     "type": "terrain",
     "id": "t_sai_box",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "telecom cabinet",
     "description": "A cabinet full of telecoms equipment.  With the lines down, you might be able to take it apart for its useful electronics.",
     "symbol": "#",
@@ -836,6 +864,7 @@
   {
     "type": "terrain",
     "id": "t_sai_box_damaged",
+    "//design": { "placement": "variant", "contexts": [ "agricultural", "industrial" ] },
     "name": "damaged telecom cabinet",
     "description": "A damaged telecoms cabinet.  Might still be able to salvage some useful electronics scrap from it.",
     "symbol": "#",
@@ -877,6 +906,7 @@
   {
     "type": "terrain",
     "id": "t_oil_circ_brkr_l",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "HV oil circuit breaker",
     "description": "A circuit breaker that uses oil in its arc suppression chamber.",
     "symbol": "B",
@@ -916,6 +946,7 @@
   {
     "type": "terrain",
     "id": "t_oil_circ_brkr_s",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "small HV oil circuit breaker",
     "description": "A small circuit breaker that uses oil in its arc suppression chamber.",
     "symbol": "b",
@@ -955,6 +986,7 @@
   {
     "type": "terrain",
     "id": "t_switchgear_l",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "large switchgear",
     "description": "A switchgear panel.  It's covered in breaker switches, fuses, and gauges.",
     "symbol": "H",
@@ -996,6 +1028,7 @@
   {
     "type": "terrain",
     "id": "t_switchgear_s",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "small switchgear",
     "description": "A small switchgear panel.  It's covered in breaker switches, fuses, and gauges.",
     "symbol": "L",
@@ -1041,6 +1074,7 @@
   {
     "type": "terrain",
     "id": "t_lgtn_arrest",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "lightning arrester",
     "description": "A component designed to protect insulation and conductors in an electrical system by directing lightning through itself and into the ground.",
     "symbol": "}",
@@ -1074,6 +1108,7 @@
   {
     "type": "terrain",
     "id": "t_station_disc",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "disconnect switch",
     "description": "A switch used to make sure an electrical system doesn't have any current flowing through it, for maintenance periods.",
     "symbol": "h",
@@ -1116,6 +1151,7 @@
   {
     "type": "terrain",
     "id": "t_current_trans",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "current transformer",
     "description": "An electronic component used to transform the voltage of a current.",
     "symbol": "{",
@@ -1156,6 +1192,7 @@
   {
     "type": "terrain",
     "id": "t_potential_trans",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "potential transformer",
     "description": "A specialized type of electrical transformer.",
     "symbol": "8",
@@ -1196,6 +1233,7 @@
   {
     "type": "terrain",
     "id": "t_conveyor",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "conveyor belt",
     "description": "A conveyor belt.  Used to transport things.",
     "symbol": "=",
@@ -1227,6 +1265,7 @@
   {
     "type": "terrain",
     "id": "t_machinery_light",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "light machinery",
     "description": "Assorted light machinery.  You could scavenge it for parts.",
     "symbol": "$",
@@ -1273,6 +1312,7 @@
   {
     "type": "terrain",
     "id": "t_machinery_heavy",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "heavy machinery",
     "description": "Assorted heavy machinery.  You could scavenge it for parts.",
     "symbol": "%",
@@ -1325,6 +1365,7 @@
   {
     "type": "terrain",
     "id": "t_machinery_old",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "old machinery",
     "description": "Assorted old machinery.  You could scavenge it for parts.",
     "symbol": "&",
@@ -1375,6 +1416,7 @@
   {
     "type": "terrain",
     "id": "t_machinery_electronic",
+    "//design": { "contexts": [ "agricultural", "industrial" ] },
     "name": "electronic machinery",
     "description": "Assorted electronic machinery.  You could scavenge it for parts.",
     "symbol": "$",
@@ -1431,6 +1473,7 @@
   },
   {
     "id": "t_milking_machine",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "type": "terrain",
     "name": "milking machine",
     "description": "A machine used in the dairy industry to milk cows.",
@@ -1463,6 +1506,7 @@
   },
   {
     "id": "t_bulk_tank",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "type": "terrain",
     "name": "bulk tank",
     "description": "A heavy, high capacity tank.",
@@ -1501,6 +1545,7 @@
   {
     "type": "terrain",
     "id": "t_rootcellar",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "root cellar",
     "symbol": "=",
     "description": "A cellar dug into the earth for storing food in a cool environment.",
@@ -1524,6 +1569,7 @@
   {
     "type": "terrain",
     "id": "t_covered_well",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "covered well",
     "description": "Deep well collecting ground water.  Requires a method to draw water from.",
     "symbol": "#",
@@ -1548,6 +1594,7 @@
   {
     "type": "terrain",
     "id": "t_improvised_shelter",
+    "//design": { "contexts": [ "undeveloped", "open_country" ] },
     "name": "improvised shelter",
     "description": "Improvised shelter providing little bit of protection, that can be used to take refuge from the elements, or conceal you from view.",
     "symbol": "#",
@@ -1576,6 +1623,7 @@
   },
   {
     "id": "t_leanto",
+    "//design": { "contexts": [ "undeveloped", "open_country" ] },
     "type": "terrain",
     "name": "pine lean-to",
     "description": "A small shelter roofed with pine leaves, that can be used to take refuge from the elements.",
@@ -1599,6 +1647,7 @@
   {
     "type": "terrain",
     "id": "t_niter_bed_fresh",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "unfinished niter bed",
     "description": "A wet heap of fertilizer and plant matter covered in soil for traditional saltpeter production.  In about a season, enough potassium nitrate will leach through and crystallize to be harvestable.",
     "symbol": "#",
@@ -1620,6 +1669,7 @@
   {
     "type": "terrain",
     "id": "t_niter_bed_ready",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "mature niter bed",
     "description": "This heap of nitrated compost has leached out and crystallized a bunch of niter.  Dig here to extract it.",
     "symbol": "#",
@@ -1640,6 +1690,7 @@
   {
     "type": "terrain",
     "id": "t_drill_string",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "drill string",
     "description": "An extremely resistant length of mechanical tubing used to reach deep under water and drill into pockets of oil.",
     "looks_like": "t_little_column",
@@ -1664,6 +1715,7 @@
   {
     "type": "terrain",
     "id": "t_underwater_drill_string",
+    "//design": { "contexts": [ "water" ] },
     "name": "drill string",
     "description": "An extremely resistant length of mechanical tubing used to reach deep under water and drill into pockets of oil.",
     "looks_like": "t_little_column",

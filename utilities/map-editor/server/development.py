@@ -2090,13 +2090,16 @@ def _context(repo, draft, rules):
                 data["rejected_proposal"] = decision.rejected
             return Sketch(repo), {k: v.model_dump(mode="json") if isinstance(v, Model) and not k.startswith("_")
                                   else v for k, v in data.items()}
-        data["palette"] = (list(design_evidence.building_materials(repo)) if draft.stage in {DETAIL, DIRECTION}
-                           else drawing_workspace.sketch_palette(repo))
+        neutral = drawing_workspace.sketch_palette(repo)
+        data["palette"] = (design_evidence.building_materials(repo, data.get("contract"), sketch=neutral)
+                           if draft.stage in {DETAIL, DIRECTION} else neutral)
         if submission_model(draft) in {DrawSite, FurnishSite, FurnishDrawing}:
             if not brief:
                 data["world"] = siting.knowledge(repo)
+            choices = design_evidence.Choices(repo, data["contract"])
+            if draft.stage == DRESS:
+                data["fixture_palette"] = choices.furnishing_palette()
             if not draft.workspace:
-                choices = design_evidence.Choices(repo, data["contract"])
                 data["physical_assets"] = choices.physical_assets(choices.activities, optional=True)
                 data["growing_assets"] = choices.growing_assets(choices.function["required_activities"])
         else:
@@ -2152,7 +2155,7 @@ def _context(repo, draft, rules):
         if stage == ARCHITECTURE:
             data["structural_examples"] = structures.profile(repo, buildings)
     if stage == ARCHITECTURE and not site:
-        data["building_materials"] = design_evidence.building_materials(repo)
+        data["building_materials"] = design_evidence.building_materials(repo, data["contract"])
     if stage == REVIEW:
         data["lot_evidence"] = design_evidence.lot_evidence(site)
     if stage in {POPULATE, REVIEW}:
@@ -2194,6 +2197,10 @@ def _context(repo, draft, rules):
             performing = {a for _, level in site.plan.levels() for space in level.spaces
                           if space.name in focus for a in space.activities}
             data["outstanding_requirements"] = physical_deficits(site, focus)
+        if stage == FURNISH and site and not draft.comparing:
+            supported = {a for _, level in site.plan.levels() for space in level.spaces
+                         if not focus or space.name in focus for a in space.supports}
+            data["fixture_palette"] = choices.furnishing_palette((performing | supported) & choices.activities.keys())
         if stage == PROGRAM or stage == ARCHITECTURE and not site:
             data["physical_assets"] = choices.physical_assets(performing, optional=stage != ARCHITECTURE)
         if rules.full_plans and (stage == PROGRAM or stage == ARCHITECTURE and not site):

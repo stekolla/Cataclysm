@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_palisade_gate",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "palisade gate",
     "description": "A large doorway consisting of long logs cabled together, that could be expanded upon.  Can act as a door if some type of pulley system were rigged on an adjacent palisade wall.",
     "symbol": "+",
@@ -22,6 +23,7 @@
   {
     "type": "terrain",
     "id": "t_palisade_gate_o",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open palisade gate",
     "description": "A hanging palisade gate, hoisted by a nearby pulley system.  Probably shouldn't be underneath when it comes down.",
     "symbol": ".",
@@ -40,6 +42,7 @@
   {
     "type": "terrain",
     "id": "t_portcullis",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "makeshift portcullis",
     "description": "An immense gateway scraped together with various bits of steel and metal scraps.",
     "symbol": "&",
@@ -60,6 +63,7 @@
   {
     "type": "terrain",
     "id": "t_chaingate_l",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "locked wire gate",
     "description": "A gate for a chain link fence.  This one has a locked padlock on the latch system.  With the right tools, you could cut the metal fence, pick the lock, or pry the whole thing open.  You could also examine the fence to see if it looks climbable.",
     "symbol": "+",
@@ -110,6 +114,7 @@
   {
     "type": "terrain",
     "id": "t_chaingate_c",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "closed wire gate",
     "description": "A gate for a chain link fence with a latch system to stay closed.",
     "symbol": "+",
@@ -147,6 +152,10 @@
   {
     "type": "terrain",
     "id": "t_chaingate_o",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "open wire gate",
     "description": "A gate for a chain link fence with a latch system to stay closed.  The latch is undone, so the gate has swung open.",
     "symbol": ".",
@@ -171,6 +180,7 @@
   {
     "type": "terrain",
     "id": "t_fencegate_c",
+    "//design": { "contexts": [ "residential", "agricultural", "commercial" ] },
     "name": "closed wooden gate",
     "description": "A commercial quality gate made of wood with a latch system.",
     "symbol": "+",
@@ -209,6 +219,7 @@
   {
     "type": "terrain",
     "id": "t_fencegate_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "agricultural", "commercial" ] },
     "name": "open wooden gate",
     "description": "A commercial quality gate made of wood with a latch system.  The gate is wide open, allowing anything to travel through.",
     "symbol": ".",
@@ -243,6 +254,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_gate_c",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "closed chickenwire gate",
     "description": "A gate for a chickenwire fence with a simple latch system to stay closed.",
     "symbol": "+",
@@ -275,6 +287,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_gate_o",
+    "//design": { "placement": "variant", "contexts": [ "agricultural", "farmland" ] },
     "name": "open chickenwire gate",
     "description": "A gate for a chickenwire fence with a simple latch system to stay closed.  The latch is undone, so the gate has swung open.",
     "symbol": ".",
@@ -305,7 +318,11 @@
   {
     "type": "terrain",
     "id": "t_fence",
-    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
+    "//design": {
+      "roles": [ "animal_enclosure" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "alias": [ "t_fence_h", "t_fence_v" ],
     "name": "picket fence",
     "description": "A barrier made of wood, it's nothing complicated.  Mildly suggests where not to go.",
@@ -342,7 +359,11 @@
   {
     "type": "terrain",
     "id": "t_chainfence",
-    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
+    "//design": {
+      "roles": [ "animal_enclosure" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "alias": [ "t_chainfence_h", "t_chainfence_v" ],
     "name": "chain link fence",
     "description": "A tall fence made of woven wires.  It doesn't suggest to stop, it just stops.",
@@ -381,6 +402,10 @@
   {
     "type": "terrain",
     "id": "t_chainfence_posts",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "metal post",
     "description": "Set of metal posts, that can hold more serious fences.",
     "symbol": "#",
@@ -406,7 +431,11 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_fence",
-    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
+    "//design": {
+      "roles": [ "animal_enclosure" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ]
+    },
     "alias": [ "t_chickenwire_fence_h", "t_chickenwire_fence_v" ],
     "name": "chickenwire fence",
     "description": "A rather flimsy tall fence made of 2x4s and woven wire, suitable for containing small livestock like chickens.",
@@ -433,6 +462,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_fence_post",
+    "//design": { "placement": "variant", "contexts": [ "agricultural", "farmland" ] },
     "name": "chickenwire fence post",
     "description": "A couple of posts that support the fence.  They look alone without the fence.",
     "symbol": "#",
@@ -453,6 +483,10 @@
   {
     "type": "terrain",
     "id": "t_fence_post",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "fence post",
     "description": "A couple of posts that support the fence.  They look alone without the fence.",
     "symbol": "#",
@@ -472,7 +506,11 @@
   {
     "type": "terrain",
     "id": "t_fence_wire",
-    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
+    "//design": {
+      "roles": [ "animal_enclosure" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "agricultural", "farmland" ]
+    },
     "name": "wire fence",
     "description": "A barrier made of wire, it's nothing complicated.  Mildly suggests where not to go.",
     "symbol": "$",
@@ -498,6 +536,7 @@
   {
     "type": "terrain",
     "id": "t_fence_barbed",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "barbed wire fence",
     "description": "A barrier made of sharp barbed wire.  More persuasive brother of wire fence.",
     "symbol": "$",
@@ -523,6 +562,7 @@
   {
     "type": "terrain",
     "id": "t_fence_rope",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "rope fence",
     "description": "A barrier made of rope, it's nothing complicated.  Mildly suggests where not to go.",
     "symbol": "$",
@@ -546,7 +586,11 @@
   {
     "type": "terrain",
     "id": "t_splitrail_fence",
-    "//design": { "roles": [ "animal_enclosure" ], "activities": [ "animal_care", "animal_husbandry" ] },
+    "//design": {
+      "roles": [ "animal_enclosure" ],
+      "activities": [ "animal_care", "animal_husbandry" ],
+      "contexts": [ "residential", "mixed_use", "agricultural" ]
+    },
     "alias": [ "t_splitrail_fence_h", "t_splitrail_fence_v" ],
     "name": "split rail fence",
     "description": "A rather stout fence made of split logs with notches, held together by gravity and suitable for containing livestock like horses, cows and pigs.",
@@ -581,6 +625,7 @@
   {
     "type": "terrain",
     "id": "t_splitrail_fencegate_c",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "closed wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.",
     "symbol": "+",
@@ -620,6 +665,7 @@
   {
     "type": "terrain",
     "id": "t_splitrail_fencegate_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "open wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.  The gate is wide open, allowing anything to travel through.",
     "symbol": ".",
@@ -642,6 +688,7 @@
   {
     "type": "terrain",
     "id": "t_fence_metal",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "metal fence",
     "description": "A simple metal fence.",
     "symbol": "LINE_OXOX",
@@ -678,6 +725,7 @@
   {
     "type": "terrain",
     "id": "t_gate_metal_c",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "closed metal gate",
     "description": "A closed metal gate.",
     "symbol": "+",
@@ -718,6 +766,7 @@
   {
     "type": "terrain",
     "id": "t_gate_metal_o",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "open metal gate",
     "description": "An open metal gate.",
     "symbol": ",",
@@ -757,6 +806,7 @@
   {
     "type": "terrain",
     "id": "t_privacy_fence",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "alias": [ "t_privacy_fence_h", "t_privacy_fence_v" ],
     "name": "wooden privacy fence",
     "description": "A rather stout fence made of 2x4s and fence posts, it is tall and prevents people from seeing into your yard.",
@@ -781,6 +831,7 @@
   {
     "type": "terrain",
     "id": "t_privacy_fencegate_c",
+    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "closed wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.",
     "symbol": "+",
@@ -820,6 +871,7 @@
   {
     "type": "terrain",
     "id": "t_privacy_fencegate_o",
+    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "open wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.  The gate is wide open, allowing anything to travel through.",
     "symbol": ".",
@@ -842,6 +894,7 @@
   {
     "type": "terrain",
     "id": "t_railing",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "alias": [ "t_railing_h", "t_railing_v" ],
     "name": "railing",
     "description": "A section of wooden railing.",
@@ -869,6 +922,7 @@
   {
     "type": "terrain",
     "id": "t_railing_underwater",
+    "//design": { "contexts": [ "water" ] },
     "copy-from": "t_railing",
     "name": "underwater railing",
     "description": "A flooded section of wooden railing.  Much less effective at stopping you from jumping overboard, now.",
@@ -893,6 +947,7 @@
   {
     "type": "terrain",
     "id": "t_glass_railing",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "alias": [ "t_glass_railing_h", "t_glass_railing_v" ],
     "name": "glass railing",
     "description": "A section of railing made out of glass.",
@@ -920,6 +975,7 @@
   {
     "type": "terrain",
     "id": "t_metal_railing",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "alias": [ "t_metal__railing_h", "t_metal__railing_v" ],
     "name": "metal railing",
     "description": "A section of metal railing.",
@@ -948,6 +1004,7 @@
   {
     "type": "terrain",
     "id": "t_metal_railing_underwater",
+    "//design": { "contexts": [ "water" ] },
     "looks_like": "t_metal_railing",
     "name": "underwater metal railing",
     "description": "A section of metal railing.",
@@ -989,6 +1046,7 @@
   {
     "type": "terrain",
     "id": "t_concrete_railing",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "alias": [ "t_concrete_railing_h", "t_concrete_railing_v" ],
     "name": "concrete railing",
     "description": "A section of cemented concrete railing.",
@@ -1016,6 +1074,7 @@
   {
     "type": "terrain",
     "id": "t_guardrail_hw_air",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "guard rail",
     "description": "A section of metal railing, put in place to prevent people from falling or taking the easy way out.",
     "symbol": "#",
@@ -1037,6 +1096,7 @@
   {
     "type": "terrain",
     "id": "t_guardrail_bg_dp",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "guard rail",
     "description": "A section of metal railing, put in place to prevent people from falling or taking the easy way out.",
     "symbol": "#",
@@ -1057,6 +1117,7 @@
   {
     "type": "terrain",
     "id": "t_guardrail",
+    "//design": { "contexts": [ "road", "transportation" ] },
     "name": "guard rail",
     "description": "A section of metal railing, put in place to prevent people from falling or taking the easy way out.",
     "symbol": "#",

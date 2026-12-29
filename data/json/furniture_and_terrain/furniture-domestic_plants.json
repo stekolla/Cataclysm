@@ -2,7 +2,11 @@
   {
     "type": "furniture",
     "id": "f_indoor_plant",
-    "//design": { "roles": [ "ornamental_plant", "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration" ],
+      "placement": "normal",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "indoor plant",
     "symbol": "^",
     "color": "green",
@@ -39,7 +43,11 @@
   {
     "type": "furniture",
     "id": "f_indoor_plant_y",
-    "//design": { "roles": [ "ornamental_plant", "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration" ],
+      "placement": "normal",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "yellow indoor plant",
     "description": "A variety of plant for decoration.  It's yellow.",
     "symbol": "^",
@@ -76,7 +84,7 @@
   {
     "type": "furniture",
     "id": "f_plant_harvest",
-    "//design": { "roles": [ "cultivated_plant" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "harvestable plant",
     "description": "This plant is ready for harvest.  Examine it more closely to identify how to harvest the plant appropriately.",
     "symbol": "#",
@@ -91,7 +99,7 @@
   {
     "type": "furniture",
     "id": "f_plant_mature",
-    "//design": { "roles": [ "cultivated_plant" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "maturing plant",
     "description": "This plant is maturing.",
     "symbol": "#",
@@ -106,7 +114,7 @@
   {
     "type": "furniture",
     "id": "f_plant_seed",
-    "//design": { "roles": [ "cultivated_plant" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "seed",
     "description": "A humble planted seed.  Actions are the seed of fate deeds grow into destiny.",
     "symbol": "^",
@@ -121,7 +129,7 @@
   {
     "type": "furniture",
     "id": "f_plant_seedling",
-    "//design": { "roles": [ "cultivated_plant" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "seedling",
     "description": "This plant is just getting started.",
     "symbol": "^",
@@ -136,7 +144,7 @@
   {
     "type": "furniture",
     "id": "f_planter",
-    "//design": { "roles": [ "planting_bed" ], "activities": [ "cultivation" ], "placement": "normal" },
+    "//design": { "roles": [ "planting_bed" ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
     "name": "planter",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.",
     "symbol": "^",
@@ -173,7 +181,7 @@
   {
     "type": "furniture",
     "id": "f_planter_harvest",
-    "//design": { "roles": [ "planting_bed" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "planter with harvestable plant",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seed",
     "symbol": "#",
@@ -210,7 +218,7 @@
   {
     "type": "furniture",
     "id": "f_planter_mature",
-    "//design": { "roles": [ "planting_bed" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "planter with maturing plant",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seed",
     "symbol": "#",
@@ -247,7 +255,7 @@
   {
     "type": "furniture",
     "id": "f_planter_seed",
-    "//design": { "roles": [ "planting_bed" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "planter with seed",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seed",
     "symbol": "^",
@@ -284,7 +292,7 @@
   {
     "type": "furniture",
     "id": "f_planter_seedling",
-    "//design": { "roles": [ "planting_bed" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
     "name": "planter with seedling",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seedling",
     "symbol": "^",
@@ -321,7 +329,7 @@
   {
     "type": "furniture",
     "id": "f_rack_mushroom",
-    "//design": { "roles": [ "cultivation_equipment" ], "activities": [ "cultivation" ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "commercial", "agricultural" ] },
     "name": "mushroom rack",
     "description": "A rack specifically made for raising mushrooms.  You can plant mushroom cultures in here.",
     "symbol": "}",
@@ -345,7 +353,7 @@
   {
     "type": "furniture",
     "id": "f_rack_mushroom_seed",
-    "//design": { "roles": [ "cultivation_equipment" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "commercial", "agricultural" ] },
     "copy-from": "f_rack_mushroom",
     "name": "freshly-planted mushroom rack",
     "description": "A rack specifically made for raising mushrooms.  This one contains a mushroom culture that was recently planted.",
@@ -360,7 +368,7 @@
   {
     "type": "furniture",
     "id": "f_rack_mushroom_seedling",
-    "//design": { "roles": [ "cultivation_equipment" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "commercial", "agricultural" ] },
     "copy-from": "f_rack_mushroom",
     "name": "young mushroom rack",
     "description": "A rack specifically made for raising mushrooms.  This one contains a mushroom culture that's just started to grow.",
@@ -375,7 +383,7 @@
   {
     "type": "furniture",
     "id": "f_rack_mushroom_mature",
-    "//design": { "roles": [ "cultivation_equipment" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "commercial", "agricultural" ] },
     "copy-from": "f_rack_mushroom",
     "name": "maturing mushroom rack",
     "description": "A rack specifically made for raising mushrooms.  This one contains a growing mushroom culture, that'll be ready to harvest soon.",
@@ -390,7 +398,7 @@
   {
     "type": "furniture",
     "id": "f_rack_mushroom_harvest",
-    "//design": { "roles": [ "cultivation_equipment" ], "activities": [ "cultivation" ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "commercial", "agricultural" ] },
     "copy-from": "f_rack_mushroom",
     "name": "harvestable mushroom rack",
     "description": "A rack specifically made for raising mushrooms.  This one has mushrooms ready to be picked growing in it.",

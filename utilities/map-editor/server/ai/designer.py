@@ -357,8 +357,8 @@ def inspect_asset(repo, query):
     tile = repo.tile(query.id)
     if tile["layer"] != query.kind:
         raise ValueError("Asset belongs to a different layer.")
-    return {key: tile[key] for key in ("id", "name", "move_cost", "move_cost_mod", "open", "flags", "connect_groups")
-            if key in tile}
+    fields = ("id", "name", "move_cost", "move_cost_mod", "open", "flags", "connect_groups", "workbench")
+    return {key: tile[key] for key in fields if key in tile}
 
 
 def reference_summary(repo, ident):
@@ -722,11 +722,12 @@ def _construction_tools(repo, stage, context, selected):
                 ident = tile["id"]
                 if ident in {"t_null", "f_null"} or ident not in index.public[query.layer]:
                     continue
-                if index.metadata(query.layer, ident).get("placement") == "internal":
+                meta = index.metadata(query.layer, ident)
+                if meta.get("placement") == "internal":
                     continue
-                result[ident] = [tile["name"], tile.get("description", "")[:90]]
-                if "PLANT" in tile.get("flags", ()):
-                    result[ident].append("PLANT")
+                result[ident] = [design_evidence.tile_description(repo.tile_catalog[ident], meta)]
+                if not meta.get("uses") and tile.get("description"):
+                    result[ident].append(tile["description"][:90])
                 if len(result) >= 36:
                     return result
         return result
@@ -819,7 +820,7 @@ def _construction_tools(repo, stage, context, selected):
             if context.get("architectural_drawing"):
                 tools["browse_tiles"] = (Palette, "Look up missing building materials by short search terms.", palette)
                 return tools
-            tools["browse_tiles"] = (Palette, "Find terrain or furniture IDs by terms.", palette)
+            tools["browse_tiles"] = (Palette, "Find terrain or furniture by name, material or use.", palette)
             tools["find_arrangements"] = (arrangements.Search, "Find verified native layouts and furniture stamps.",
                                           repo.arrangements.search)
             tools["furniture_examples"] = (FurnitureExamples, "Inspect actual fixture footprints and groupings.",
@@ -844,8 +845,8 @@ def _construction_tools(repo, stage, context, selected):
                  development.POPULATE, development.SCENE}:
         eligible.update(("inspect_activities", "find_classified_assets", "inspect_asset"))
     if stage in {development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.SCENE}:
-        discovery["browse_tiles"] = (Palette, "Search game names, descriptions and flags by several alternative "
-                                     "terms. Returns ID, name and description. Check mechanics with inspect_asset.", palette)
+        discovery["browse_tiles"] = (Palette, "Search names, materials, uses, descriptions and flags by several "
+                                     "alternative terms. Check mechanics with inspect_asset.", palette)
         eligible.add("browse_tiles")
         if "_render_reference" in context:
             discovery["compare_tiles"] = (TileSamples, "Compare up to 24 terrain or furniture IDs in the game tileset.",
@@ -2317,7 +2318,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "Decide the massing, proportions, placement, organization, circulation and openings yourself. "
             "Include the grounds and approaches. Reserve space for later furnishing and gameplay. "
             "Use terrain IDs from palette or discovered_assets. Batch missing materials in browse_tiles. "
-            "Batch missing materials. If a finish is unavailable, choose a suitable known ID and proceed. "
+            "If a finish is unavailable, choose a suitable known ID and proceed. "
             "North up, x east, y south, each owned OMT 24x24, origin NW, tiles default [[0,0]]. Face the approach "
             "north unless constrained. Public streets and neighbors stay off site. Each floor has ordered elements "
             "with short unique IDs. Later strokes win. Compose shells with polygon or block. Both place "
@@ -2634,8 +2635,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             )
         else:
             instructions += " Use patch_shell. Keep approaches and access clear."
+    for field, layer in (("palette", "terrain"), ("building_materials", "terrain"), ("fixture_palette", "furniture")):
+        catalog = prompt.get(field)
+        if not construction or not isinstance(catalog, dict) or not catalog:
+            continue
+        instructions += (
+            f" {field} lists unranked {layer} options by function. Choose what fits your design. "
+            "Uses are suggestions. Observe actual roles and clearances. Search for missing options."
+        )
+        if render := context.get("_render_palette"):
+            sheets = await asyncio.to_thread(render, layer, tuple(catalog))
+            images = [*images, *sheets]
     if "fixture_options" in handlers:
-        instructions += " Request fixture_options by activity ID for suitable fixtures, stock surfaces and seeds."
+        instructions += " Use fixture_options by activity ID for missing fixtures, stock surfaces and seeds."
     discovered = {}
     if construction and handlers.keys() & {
         "browse_tiles", "browse_structures", "fixture_options", "find_classified_assets", "inspect_asset",

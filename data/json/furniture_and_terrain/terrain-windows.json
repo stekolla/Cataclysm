@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_window",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "window",
     "description": "A giant sheet of glass inserted into a window, typically found on the side of shops to showcase goods.",
     "symbol": "\"",
@@ -27,6 +28,7 @@
   {
     "type": "terrain",
     "id": "t_window_taped",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "copy-from": "t_window",
     "name": "taped window",
     "description": "Duct tape covers this window, blocking sunlight and visibility.  You could remove the duct tape by cutting it off.",
@@ -130,6 +132,7 @@
   {
     "type": "terrain",
     "id": "t_window_no_curtains_open",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "copy-from": "t_window",
     "name": "open window without curtains",
     "description": "A smaller window typically found in residential homes.  It's open and can be crawled through.",
@@ -241,6 +244,7 @@
   {
     "type": "terrain",
     "id": "t_window_open",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "copy-from": "t_window",
     "name": "open window with curtains",
     "description": "A window with fancy curtains on the inside that can be drawn closed to block visibility and shut out any light.  It's open and you can crawl through.",
@@ -341,6 +345,7 @@
   {
     "type": "terrain",
     "id": "t_window_empty",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "empty window",
     "roof": "t_flat_roof",
     "description": "An empty window frame consisting of two by fours and nails.  You could install a sheet of glass, or even board it up for protection.  You could also convert it into a wall if you took the time to construct it.",
@@ -375,6 +380,7 @@
   {
     "type": "terrain",
     "id": "t_window_empty_domestic",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "looks_like": "t_window_empty",
     "name": "empty domestic window",
     "roof": "t_flat_roof",
@@ -410,6 +416,7 @@
   {
     "type": "terrain",
     "id": "t_window_frame",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "window frame",
     "description": "A wooden window frame that has shattered glass around it.  You'll probably get hurt if you crawled through the sharp and jagged shards.  You could smash out the remaining pieces, or take your time and quietly clean them up.",
     "symbol": "0",
@@ -432,6 +439,7 @@
   {
     "type": "terrain",
     "id": "t_window_frame_domestic",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "looks_like": "t_window_frame",
     "name": "domestic window frame",
     "description": "A wooden window frame that has shattered glass around it.  You'll probably get hurt if you crawled through the sharp and jagged shards.  You could smash out the remaining pieces, or take your time and quietly clean them up.",
@@ -455,6 +463,7 @@
   {
     "type": "terrain",
     "id": "t_window_boarded",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up window",
     "description": "A glass window that has been covered with nailed down planks, blocking sunlight and visibility.  It's not much stronger, but it could be further reinforced with strategically placed two by fours.",
     "symbol": "#",
@@ -480,6 +489,7 @@
   {
     "type": "terrain",
     "id": "t_window_boarded_noglass",
+    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "boarded up window",
     "looks_like": "t_window_boarded",
     "description": "An empty window frame that has been covered with nailed down planks, blocking sunlight and visibility.  It's not much stronger, but it could be further reinforced with strategically placed two by fours.",
@@ -506,6 +516,7 @@
   {
     "type": "terrain",
     "id": "t_window_reinforced",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "reinforced boarded up window",
     "looks_like": "t_window_boarded",
     "description": "A heavily fortified glass window with carefully placed planks across the glass to block vision.  Adding a few spikes and metal plating would further increase its durability.",
@@ -530,6 +541,7 @@
   {
     "type": "terrain",
     "id": "t_window_reinforced_noglass",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "reinforced boarded up window",
     "looks_like": "t_window_reinforced",
     "description": "A heavily fortified window with carefully placed planks across the open frame to block vision.  Adding a few spikes and metal plating would further increase its durability.",
@@ -554,6 +566,7 @@
   {
     "type": "terrain",
     "id": "t_window_enhanced",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "armored boarded up window",
     "looks_like": "t_window_reinforced",
     "description": "This once normal glass window now menaces with spikes along the edges, with laboriously placed metal sheeting to further strengthen the wooden reinforcements underneath.",
@@ -587,6 +600,7 @@
   {
     "type": "terrain",
     "id": "t_window_enhanced_noglass",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "armored boarded up window",
     "looks_like": "t_window_enhanced",
     "description": "This once normal window frame now menaces with spikes along the edges, with laboriously placed metal sheeting to further strengthen the wooden reinforcements underneath.",
@@ -620,6 +634,7 @@
   {
     "type": "terrain",
     "id": "t_window_bars",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "window frame with metal bars",
     "looks_like": "t_bars",
     "description": "A window frame with thick security grilles, making it impossible to crawl through.  Typically installed for high-value stores, or at least stores in bad neighborhoods.",
@@ -651,6 +666,7 @@
   {
     "type": "terrain",
     "id": "t_window_bars_alarm",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "window with metal bars",
     "looks_like": "t_window_bars",
     "description": "A giant sheet of glass inserted into a window with thick security grilles, making it impossible to crawl through.  Typically installed for high-value stores, or at least stores in bad neighborhoods.  This one has a small sticker in a corner stating, 'Protected by AtmoWeb, leading AI in terminating crime'.",
@@ -683,6 +699,7 @@
   {
     "type": "terrain",
     "id": "t_window_bars_curtains",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "window with metal bars and curtains",
     "description": "A barred window with fancy curtains that have been drawn shut, blocking sunlight and visibility.  The curtains can only be opened on the inside.  If you examined the curtains more closely, you could peek through the drapes or tear down everything.",
     "symbol": "\"",
@@ -723,6 +740,7 @@
   {
     "type": "terrain",
     "id": "t_window_bars_domestic",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "window with metal bars and curtains",
     "description": "A giant sheet of glass inserted into a window with thick security grilles, making it impossible to crawl through.  Typically installed for high-value stores, or at least stores in bad neighborhoods.  This one has been retrofitted with curtains.",
     "symbol": "#",
@@ -770,6 +788,7 @@
   {
     "type": "terrain",
     "id": "t_window_stained_green",
+    "//design": { "contexts": [ "developed_recreation", "commercial", "institutional" ] },
     "name": "high stained glass window",
     "description": "Breathtaking craftsmanship of stained glass featuring an elegant emerald landscape.",
     "symbol": "\"",
@@ -791,6 +810,7 @@
   {
     "type": "terrain",
     "id": "t_window_stained_red",
+    "//design": { "contexts": [ "developed_recreation", "commercial", "institutional" ] },
     "name": "high stained glass window",
     "description": "Breathtaking craftsmanship of stained glass featuring an otherworldly radiant ruby flower blooming.",
     "symbol": "\"",
@@ -812,6 +832,7 @@
   {
     "type": "terrain",
     "id": "t_window_stained_blue",
+    "//design": { "contexts": [ "developed_recreation", "commercial", "institutional" ] },
     "name": "high stained glass window",
     "description": "Breathtaking craftsmanship of stained glass featuring an alluring azure oceanic abyss.",
     "symbol": "\"",
@@ -833,6 +854,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars",
@@ -884,6 +906,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window with a closed curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_curtains",
@@ -929,6 +952,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_open",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window with an open curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_domestic",
@@ -983,6 +1007,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_noglass",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars",
@@ -1025,6 +1050,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_noglass",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window with a closed curtain, highly durable and will stand against any foe.",
     "looks_like": "t_window_bars_curtains",
@@ -1070,6 +1096,7 @@
   {
     "type": "terrain",
     "id": "t_metal_grate_window_with_curtain_open_noglass",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "Window with metal grate",
     "description": "Metal bars made into a grate for a window with an open curtain, highly durable and will stand against any foe",
     "looks_like": "t_window_bars_domestic",
@@ -1124,6 +1151,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "plastic window",
     "description": "A makeshift window comprising a sheet of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains",
@@ -1160,6 +1188,10 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_open",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open plastic window",
     "description": "An opened makeshift window comprising a sheet of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains_open",
@@ -1196,6 +1228,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "plastic window with closed curtains",
     "description": "A makeshift window with a closed curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame.  There are sheets drawn across it to block the light.  It'll do in a pinch.",
     "looks_like": "t_curtains",
@@ -1247,6 +1280,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain_open_window_closed",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "plastic window with curtains",
     "description": "A makeshift window with an opened curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame, with sheets strung about it to block the light as required.  It'll do in a pinch.",
     "looks_like": "t_window_domestic",
@@ -1299,6 +1333,10 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain_open",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "open plastic window with curtains",
     "description": "An opened makeshift window with an opened curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame, with sheets strung about it to block the light as required.  It'll do in a pinch.",
     "looks_like": "t_window_open",
@@ -1351,6 +1389,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_plastic_window",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "reinforced plastic window",
     "description": "A makeshift window comprising three sheets of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains",
@@ -1387,6 +1426,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_plastic_window_open",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open reinforced plastic window",
     "description": "An open makeshift window comprising three sheets of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains_open",
@@ -1423,6 +1463,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_plastic_window_with_curtain",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "reinforced plastic window with closed curtains",
     "description": "A makeshift window with a closed curtain.  Comprising three sheets of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_curtains",
@@ -1474,6 +1515,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_plastic_window_with_curtain_open_window_closed",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "reinforced plastic window with curtains",
     "description": "A makeshift window with an opened curtain.  Comprising three sheets of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_domestic",
@@ -1526,6 +1568,7 @@
   {
     "type": "terrain",
     "id": "t_reinforced_plastic_window_with_curtain_open",
+    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
     "name": "open reinforced plastic window with curtains",
     "description": "An open makeshift window with an open curtain.  Comprising three sheets of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_open",
@@ -1578,6 +1621,10 @@
   {
     "type": "terrain",
     "id": "t_skylight_frame",
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "Skylight frame",
     "description": "A wooden skylight frame.",
     "looks_like": "t_window_empty",
@@ -1601,6 +1648,7 @@
   {
     "type": "terrain",
     "id": "t_tempered_glass_window",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "Tempered glass window",
     "description": "A giant sheet of tempered glass inserted into a window frame.",
     "looks_like": "t_window_no_curtains",
@@ -1642,6 +1690,7 @@
   {
     "type": "terrain",
     "id": "t_tempered_glass_open",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "Tempered glass window open",
     "description": "A giant sheet of tempered glass inserted into a window frame.",
     "looks_like": "t_window_no_curtains_open",
@@ -1681,6 +1730,7 @@
   {
     "type": "terrain",
     "id": "t_tempered_glass_with_curtain",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "tempered glass window with a curtain",
     "description": "A tempered window with fancy curtains on the inside that are closed to block visibility and shut out any light.",
     "looks_like": "t_curtains",
@@ -1728,6 +1778,7 @@
   {
     "type": "terrain",
     "id": "t_tempered_glass_with_curtain_open_window_closed",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "Tempered glass window with a curtain",
     "description": "A tempered window with fancy curtains on the inside that can be drawn closed to block visibility and shut out any light.",
     "looks_like": "t_window_domestic",
@@ -1776,6 +1827,7 @@
   {
     "type": "terrain",
     "id": "t_tempered_glass_with_curtain_open",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "Tempered glass window with a curtain",
     "description": "A tempered window with fancy curtains on the inside that can be drawn closed to block visibility and shut out any light.",
     "looks_like": "t_window_open",
@@ -1823,6 +1875,7 @@
   {
     "type": "terrain",
     "id": "t_porthole",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "porthole",
     "description": "A thick round window surrounded with a strong metal frame, the window is sealed closed.",
     "looks_like": "t_laminated_glass",
@@ -1850,6 +1903,7 @@
   {
     "type": "terrain",
     "id": "t_porthole_underwater",
+    "//design": { "contexts": [ "water" ] },
     "copy-from": "t_porthole",
     "name": "underwater porthole",
     "description": "A thick round window surrounded with a strong metal frame, the window seems to be leaking a bit.",

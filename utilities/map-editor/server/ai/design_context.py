@@ -9,7 +9,7 @@ STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
 SKETCH = INTENT | {"site_scale", "use", "architecture", "drawing_feedback"}
 CHANGE = {"revision_reason", "revision_scope", "review_findings", "revision_history", "map_focus", "experiment"}
-FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract",
+FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract", "fixture_palette",
                     "empty_workspace", "setting_intentions", "provisions", "program", "last_area", "spacing",
                     "unfinished"}
 
@@ -42,7 +42,7 @@ DECISIONS = {
     drawing_workspace.Detail: SKETCH | {"architectural_brief", "case_for", "space_needs", "palette"},
     drawing_workspace.Review: SKETCH | {"architectural_brief", "independent_review", "review_focus",
                                         "prior_responses", "addressed_findings", "revision_number", "palette"},
-    dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs",
+    dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs", "fixture_palette",
                                   "architectural_character", "design_effect", "use"},
     direct_drawing.Registration: {"drawing", "drawn_stairs", "contract", "surroundings", "paint_repairs",
                                   "architectural_intent"},
@@ -173,7 +173,9 @@ def with_discoveries(repo, stage, prompt, discovered, lookups):
         kinds = kinds & {"item", "item_group", "monstergroup"}
     missing = {kind: discovered[kind].copy() for kind in kinds}
     if "terrain" in missing:
-        missing["terrain"].difference_update(prompt.get("palette", ()))
+        missing["terrain"].difference_update(prompt.get("palette", ()), prompt.get("building_materials", ()))
+    if "furniture" in missing:
+        missing["furniture"].difference_update(prompt.get("fixture_palette", ()))
     for row in lookups:
         for kind, ident in lookup_assets(repo, row):
             if kind in missing:

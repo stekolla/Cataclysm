@@ -78,6 +78,7 @@
   {
     "type": "terrain",
     "id": "t_tacoma_water_pump",
+    "//design": { "placement": "restricted", "contexts": [ "agricultural", "industrial" ] },
     "copy-from": "t_water_pump",
     "looks_like": "t_water_pump",
     "examine_action": "clean_water_source"

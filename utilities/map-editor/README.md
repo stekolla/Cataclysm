@@ -254,10 +254,21 @@ It draws three of them and compares the rendered plans. The selected sketch
 becomes the working drawing for the architectural brief. An independent reviewer reads the
 detailed, unfurnished floors before the designer accepts the architecture.
 Each decision gets its own context and tools. Sketching uses a small neutral palette.
-Detailing and architectural revisions start with common building materials, including
-doors, windows, finishes and roofs. The draft keeps discovered catalog IDs across
-decisions and resumes even when detailed search results expire. Independent reviewers
-receive no search history. Each drawing decision allows up to two rounds of lookups,
+Detailing and architectural revisions get an unranked palette of building materials
+from terrain roles, construction properties and the property's setting. Both palettes
+include normal tiles tagged for the function's placement context or as universal.
+Aliases stay out of the palettes. Whole-property furnishing includes all matching
+fixtures, including details with no validation role. When working by area, the editor
+narrows fixtures to roles required or supported by the active spaces' activities.
+Each palette groups IDs by function and shows materials,
+possible uses and crafting multipliers where available. The accompanying tileset
+contact sheets label each ID and show a single tile beside three adjacent copies
+to illustrate joins. These samples contain no rooms or reference layouts.
+
+The designer can search beyond the palette by name, material or use. The draft keeps
+discovered IDs across decisions and resumes even when detailed search results expire.
+Independent architectural reviewers receive neither palettes nor search history.
+Each drawing decision allows up to two rounds of lookups,
 with up to twelve searches per round, before the designer must submit its work.
 Furnishing sees the accepted floors and coordinate grids. Stocking sees the available
 surfaces and can use `stock_options` to check compatible groups, rewards and encounters

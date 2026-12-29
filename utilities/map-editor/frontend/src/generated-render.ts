@@ -1,4 +1,4 @@
-import type { Bounds, Floor as MapFloor, MapDocument, Point } from "./api";
+import type { Bounds, Cell, Floor as MapFloor, Layer, MapDocument, Point } from "./api";
 import { entityKinds, type Floor, type GeneratedMap, inBounds, key, OMT_SIZE } from "./generated";
 import type { Change, MapView } from "./generated-comparison";
 import { Renderer, renderPNG } from "./renderer";
@@ -231,11 +231,63 @@ function occupiedExtent(floor: Floor): Bounds {
     return bounds;
 }
 
+type ContactSheet = { layer: Layer; ids: string[] };
+
+async function renderContactSheet({ layer, ids }: ContactSheet, renderer: Renderer): Promise<string> {
+    if (!ids.length) throw new Error("The contact sheet needs at least one tile.");
+    const cells: Cell[] = ids.map(id => ({
+        terrain: null,
+        furniture: null,
+        symbol: "?",
+        placements: [],
+        warnings: [],
+        [layer]: id,
+    }));
+    await renderer.definitions.loadCells(cells);
+    const columns = Math.min(ids.length, 5);
+    const width = Math.min(240, Math.max(168, ...ids.map(id => 16 + 8 * id.length)));
+    const height = 64;
+    const canvas = document.createElement("canvas");
+    canvas.width = columns * width;
+    canvas.height = Math.ceil(ids.length / columns) * height;
+    const ctx = canvas.getContext("2d")!;
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#10171b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "13px monospace";
+    ctx.textAlign = "center";
+    const scale = Math.min(32 / renderer.width, 32 / renderer.height);
+    cells.forEach((cell, i) => {
+        const x = (i % columns) * width;
+        const y = Math.floor(i / columns) * height;
+        ctx.fillStyle = "#28343b";
+        ctx.fillRect(x + 1, y + 1, width - 2, height - 2);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + 1, y + 1, width - 2, 42);
+        ctx.clip();
+        ctx.translate(x + width / 2 - 2 * renderer.width * scale - 6, y + 40 - renderer.height * scale);
+        ctx.scale(scale, scale);
+        // Give each sample its own neighborhood so other swatches never affect its connection mask.
+        for (const run of [1, 3]) {
+            const read = (p: Point) => p.y === 0 && p.x >= 0 && p.x < run ? cell : undefined;
+            for (let j = 0; j < run; j++) renderer.draw(ctx, { x: j, y: 0 }, read, j * renderer.width, 0);
+            ctx.translate(renderer.width + 12 / scale, 0);
+        }
+        ctx.restore();
+        ctx.fillStyle = "#f4f7f9";
+        ctx.fillText(ids[i], x + width / 2, y + 56, width - 10);
+    });
+    return canvas.toDataURL("image/png");
+}
+
 export async function renderConstructionPNG(
-    { segments, docs }: MapFloor & { docs: MapDocument[] },
+    source: (MapFloor & { docs: MapDocument[] }) | { contactSheet: ContactSheet },
     renderer: Renderer,
     crop?: Bounds,
 ): Promise<string> {
+    if ("contactSheet" in source) return renderContactSheet(source.contactSheet, renderer);
+    const { segments, docs } = source;
     if (!segments.length) throw new Error("The requested floor has no constructed cells.");
     const docsByKey = new Map(docs.map(doc => [doc.key, doc]));
     const byOrigin = new Map(segments.map(segment => [key(segment.x, segment.y), docsByKey.get(segment.key)]));

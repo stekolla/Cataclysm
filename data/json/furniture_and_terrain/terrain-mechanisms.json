@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_console_broken",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "broken console",
     "description": "This is a standalone computer terminal.  It doesn't seem to be working.  It's the broken screen and shattered circuit boards that's telling you that.",
     "symbol": "6",
@@ -51,6 +52,7 @@
   {
     "type": "terrain",
     "id": "t_console",
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "computer console",
     "description": "This is a standalone computer terminal.  It can be used to view contents and perform any allowed functions.  It might even be possible to hack it, given the skills.",
     "symbol": "6",
@@ -101,6 +103,7 @@
   {
     "type": "terrain",
     "id": "t_gates_mech_control",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate or door.",
     "symbol": "6",
@@ -120,6 +123,7 @@
   {
     "type": "terrain",
     "id": "t_gates_mech_control_lab",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -139,6 +143,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_concrete",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -158,6 +163,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_concrete_lab",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -177,6 +183,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_brick",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -196,6 +203,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_brick_lab",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "mechanical winch",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -215,6 +223,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_metal",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "control lever",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -234,6 +243,7 @@
   {
     "type": "terrain",
     "id": "t_gates_control_metal_lab",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "control lever",
     "description": "This is a gate control winch.  If it's functioning, it can be used to open or close a nearby gate.",
     "symbol": "6",
@@ -253,6 +263,7 @@
   {
     "type": "terrain",
     "id": "t_barndoor",
+    "//design": { "contexts": [ "agricultural", "farmland" ] },
     "name": "rope and pulley",
     "description": "A system of ropes and pulleys that allows you to pull up heavy doors.",
     "symbol": "|",
@@ -277,6 +288,7 @@
   {
     "type": "terrain",
     "id": "t_palisade_pulley",
+    "//design": { "contexts": [ "protected", "specialized" ] },
     "name": "rope and pulley",
     "description": "A system of ropes and pulleys that allows you to pull up heavy doors or gates.",
     "symbol": "|",
@@ -301,6 +313,7 @@
   {
     "type": "terrain",
     "id": "t_intercom",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "intercom",
     "description": "An intercom panel.  For when you want to scare the crap out of someone, or just talk to them over the intercom system, if you're boring like that.",
     "symbol": "=",
@@ -321,6 +334,7 @@
   {
     "type": "terrain",
     "id": "t_card_robofac",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "card reader",
     "description": "This is a smartcard reader.  It sports the stylized symbol of an atom inside a flask that is universally known to indicate SCIENCE.  An ominous red LED reminds you of a robot gone haywire from an old sci-fi flick.  You could swipe a scientific ID badge near it if you do not fear the machine.",
     "//": "It takes a science card/hack attempt and then calls iexamine::intercom",
@@ -342,6 +356,7 @@
   {
     "type": "terrain",
     "id": "t_card_science",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "card reader",
     "description": "This is a smartcard reader.  It sports the stylized symbol of an atom inside a flask that is universally known to indicate SCIENCE.  The stark red LED blinks askance at your geek cred.  You could swipe a scientific ID badge near it to unlock the gates to discovery.",
     "//": "Science",
@@ -363,6 +378,7 @@
   {
     "type": "terrain",
     "id": "t_card_military",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "card reader",
     "description": "This is a smartcard reader.  The universal symbol of an eagle driving a tank, biting a grenade pin stands rampant in front of an American flag.  A small, red LED remains constant, as if watching you, waiting.  You could swipe a military ID card in front of the reader if you dared.",
     "//": "Military",
@@ -384,6 +400,7 @@
   {
     "type": "terrain",
     "id": "t_card_industrial",
+    "//design": { "placement": "restricted", "contexts": [ "commercial", "industrial", "institutional" ] },
     "looks_like": "t_card_science",
     "name": "card reader",
     "description": "This is a smartcard reader.  The symbol of a gear in front of a bulging bicep is emblazoned on the matte black surface with an illegible heavy industrial company title.  A red LED blinks on the card reader.  Perhaps an industrial ID card could still open it.",
@@ -406,6 +423,7 @@
   {
     "type": "terrain",
     "id": "t_card_fp",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "looks_like": "t_card_science",
     "name": "card reader",
     "description": "This looks like the console controlling the security door, there's a pretty big reading surface on it.  You can see \"Fp\" soberly printed above the reader.  You have no idea what could open it.",
@@ -428,6 +446,7 @@
   {
     "type": "terrain",
     "id": "t_card_reader_broken",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "broken card reader",
     "description": "This is a smartcard reader, but it doesn't seem to be functioning.  Probably because there's no more blinking red LED.",
     "symbol": "6",
@@ -456,6 +475,7 @@
   {
     "type": "terrain",
     "id": "t_elevator_control",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "elevator controls",
     "description": "This is the control face for an elevator.  You could press the appropriate button to take you to your choice of floor.",
     "symbol": "6",
@@ -499,6 +519,7 @@
   {
     "type": "terrain",
     "id": "t_elevator_control_off",
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "powerless controls",
     "description": "This is the control face for an elevator.  It's currently unpowered.",
     "symbol": "6",
@@ -541,6 +562,7 @@
   {
     "type": "terrain",
     "id": "t_pedestal_wyrm",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "dark pedestal",
     "description": "A dark stone pedestal covered in ancient, unintelligible symbols.  Looks ominous.",
     "symbol": "&",
@@ -563,6 +585,7 @@
   {
     "type": "terrain",
     "id": "t_pedestal_temple",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "light pedestal",
     "description": "A light stone pedestal covered in ancient, unintelligible symbols.",
     "symbol": "&",
@@ -585,6 +608,7 @@
   {
     "type": "terrain",
     "id": "t_switch_rg",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "yellow switch",
     "description": "A yellow switch.  Should you activate it?",
     "symbol": "6",
@@ -596,6 +620,7 @@
   {
     "type": "terrain",
     "id": "t_switch_gb",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "cyan switch",
     "description": "A cyan switch.  Should you activate it?",
     "symbol": "6",
@@ -607,6 +632,7 @@
   {
     "type": "terrain",
     "id": "t_switch_rb",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "purple switch",
     "description": "A purple switch.  Should you activate it?",
     "symbol": "6",
@@ -618,6 +644,7 @@
   {
     "type": "terrain",
     "id": "t_switch_even",
+    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "checkered switch",
     "description": "A checkered switch.  Should you activate it?",
     "symbol": "6",
@@ -629,7 +656,12 @@
   {
     "id": "t_nuclear_reactor",
     "type": "terrain",
-    "//design": { "roles": [ "reactor_equipment" ], "activities": [ "reactor_operation" ] },
+    "//design": {
+      "roles": [ "reactor_equipment" ],
+      "activities": [ "reactor_operation" ],
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ]
+    },
     "name": "nuclear reactor core",
     "//": "just a copy of aftershock nuclear reactor",
     "description": "The critical infrastructure of a nuclear reactor.  If it was still running, it could produce enough steam to generate 125 megawatts of energy.  It could be salvaged for valuable components, which could be used to juryrig more smaller-scale sources of nuclear power.",

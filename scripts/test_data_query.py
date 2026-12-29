@@ -90,7 +90,7 @@ class DataQueryTests(unittest.TestCase):
              "requirements": {"surface": {"minimum": 1, "working_access": 1}},
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "abstract": "packing_surface", "flags": ["PLACE_ITEM"],
-             "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
+             "//design": {"contexts": ["universal"], "roles": ["surface"], "placement": "normal"}},
             {"type": "furniture", "id": "f_station", "copy-from": "packing_surface"},
             {"type": "item_group", "id": "stock", "subtype": "collection",
              "//design": {"roles": ["surface"], "activities": ["packing"], "storage_roles": ["surface"],
@@ -128,9 +128,10 @@ class DataQueryTests(unittest.TestCase):
             {"type": "location_activity", "id": "specialized_sorting", "furniture_activity": "sorting",
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_station",
-             "//design": {"roles": ["surface"], "activities": ["sorting"], "placement": "normal"}},
-            {"type": "terrain", "id": "t_floor", "//design": {"roles": ["floor"], "activities": []}},
-            {"type": "terrain", "id": "t_special", "//design": {"roles": ["floor"], "activities": ["packing"]}},
+             "//design": {"roles": ["surface"], "contexts": ["universal"], "placement": "normal"}},
+            {"type": "terrain", "id": "t_floor", "//design": {"roles": ["floor"], "contexts": ["universal"]}},
+            {"type": "terrain", "id": "t_special",
+             "//design": {"roles": ["floor"], "contexts": ["universal"], "activities": ["packing"]}},
             {"type": "location_function", "id": "warehouse"},
         ] + [
             {"type": "item_group", "id": ident, "//design": metadata}
@@ -173,34 +174,58 @@ class DataQueryTests(unittest.TestCase):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
         self.write("design.json", [
             {"type": "location_role", "id": role, "purpose": role}
-            for role in ("surface", "seat", "internal")
+            for role in ("surface", "seat")
         ] + [
+            {"type": "region_settings", "id": "default",
+             "omt_population": {"contexts": {"industrial": {}, "commercial": {}}}},
             {"type": "location_activity", "id": "packing", "requirements": requirement, "suitable_roles": ["seat"],
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "location_activity", "id": "sorting", "requirements": requirement,
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_seat",
-             "//design": {"roles": ["seat"], "activities": [], "placement": "normal"}},
+             "//design": {"roles": ["seat"], "contexts": ["universal"], "placement": "normal"}},
             {"type": "furniture", "id": "f_upended", "copy-from": "f_seat",
-             "//design": {"roles": [], "activities": [], "placement": "variant"}},
+             "//design": {"roles": [], "contexts": ["universal"], "placement": "variant"}},
             {"type": "furniture", "id": "f_specialized",
-             "//design": {"roles": ["surface"], "activities": ["sorting"], "placement": "normal"}},
+             "//design": {"roles": ["surface"], "contexts": ["industrial"], "placement": "normal"}},
             {"type": "furniture", "id": "f_fake",
-             "//design": {"roles": ["internal"], "activities": [], "placement": "internal"}},
+             "//design": {"roles": [], "contexts": [], "placement": "internal"}},
             {"type": "furniture", "id": "f_missing"},
         ])
         for filters, expected in (
-            (("--activity", "packing"), ["f_seat"]),
+            (("--activity", "packing"), ["f_seat", "f_specialized"]),
+            (("--activity", "packing", "--context", "commercial"), ["f_seat"]),
+            (("--activity", "sorting", "--context", "industrial"), ["f_specialized"]),
+            (("--activity", "sorting", "--role", "seat"), []),
             (("--activity", "packing", "--role", "seat"), ["f_seat"]),
             (("--placement", "variant"), ["f_upended"]),
-            (("--placement", "internal", "--role", "internal"), ["f_fake"]),
-            (("--placement", "internal", "--activity", "packing", "--role", "internal"), []),
+            (("--placement", "internal"), ["f_fake"]),
+            (("--placement", "internal", "--activity", "packing"), []),
         ):
             with self.subTest(filters=filters):
                 rows, _ = self.query("design", "assets", "--kind", "furniture", *filters)
                 self.assertEqual([row["id"] for row in rows], expected)
         rows, _ = self.query("design", "validate", code=1)
         self.assertEqual([row["id"] for row in rows], ["f_missing"])
+
+    def test_design_tile_contexts_and_retired_furniture_activities(self):
+        self.write("design.json", [
+            {"type": "region_settings", "id": "default", "omt_population": {"contexts": {"industrial": {}}}},
+            {"type": "terrain", "id": "t_floor", "alias": ["t_old"], "//design": {"contexts": ["universal"]}},
+            {"type": "terrain", "id": "t_child", "copy-from": "t_floor"},
+            {"type": "terrain", "id": "t_missing"},
+            {"type": "terrain", "id": "t_typo", "//design": {"contexts": ["typo"]}},
+            {"type": "terrain", "id": "t_mixed", "//design": {"contexts": ["industrial", "universal"]}},
+            {"type": "furniture", "id": "f_obsolete",
+             "//design": {"roles": [], "contexts": ["industrial"], "activities": [], "placement": "normal"}},
+        ])
+        rows, _ = self.query("design", "validate", code=1)
+        self.assertEqual({row["id"] for row in rows}, {"t_missing", "t_typo", "t_mixed", "f_obsolete"})
+        rows, _ = self.query("design", "assets", "--kind", "terrain", "--context", "industrial",
+                             "--placement", "normal")
+        self.assertEqual([row["id"] for row in rows], ["t_child", "t_floor"])
+        rows, _ = self.query("design", "assets", "--kind", "terrain", "--search", "t_old")
+        self.assertEqual([row["id"] for row in rows], ["t_old"])
 
     def test_design_monsters_filters_uses_activities_and_function_associations(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
@@ -271,7 +296,7 @@ class DataQueryTests(unittest.TestCase):
              "requirements": {"typo": {"minimum": 1, "working_access": 1}},
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "furniture", "id": "f_table",
-             "//design": {"roles": ["typo"], "activities": [], "placement": "normal"}},
+             "//design": {"roles": ["typo"], "contexts": ["universal"], "placement": "normal"}},
             {"type": "item_group", "id": "stock",
              "//design": {"roles": ["surface"], "activities": ["packing"], "storage_roles": ["typo"],
                           "placement": "normal", "reward_tier": "useful"}},

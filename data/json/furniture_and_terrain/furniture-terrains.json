@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_tatami",
-    "//design": { "roles": [ "ground_covering" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [ "ground_covering" ], "placement": "normal", "contexts": [ "residential" ] },
     "name": "tatami mat",
     "description": "A tatami is a type of mat used as a flooring material in traditional Japanese-style rooms.",
     "symbol": "#",
@@ -27,7 +27,7 @@
   {
     "type": "furniture",
     "id": "f_pillow_fort",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "decoration" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "pillow fort",
     "symbol": "^",
     "description": "A comfy place to hide from the world.  Not very defensible, though.",
@@ -60,7 +60,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_fort",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "cardboard fort",
     "symbol": "^",
     "description": "A fort built by tipping a cardboard box on its side, lining it with blankets, and partly weather sealing it with a plastic sheet.",
@@ -105,7 +105,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_wall",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "cardboard wall",
     "symbol": "#",
     "color": "brown",
@@ -146,7 +146,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_floor",
-    "//design": { "roles": [ "ground_covering" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "ground_covering" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "cardboard floor",
     "symbol": "_",
     "color": "brown",
@@ -173,7 +173,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_roof",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "cardboard roof",
     "symbol": "_",
     "color": "brown",
@@ -208,7 +208,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_door_o",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "protected" ] },
     "name": "cardboard door",
     "symbol": ".",
     "color": "brown",
@@ -249,7 +249,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_door",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "cardboard door",
     "symbol": "+",
     "color": "brown",
@@ -292,7 +292,7 @@
   {
     "type": "furniture",
     "id": "f_beaded_door",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential" ] },
     "name": "beaded curtain",
     "description": "This beaded curtain could be pulled aside.",
     "symbol": "+",
@@ -324,7 +324,7 @@
   {
     "type": "furniture",
     "id": "f_beaded_door_o",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential" ] },
     "name": "open beaded curtain",
     "description": "This beaded curtain has been pulled aside.",
     "symbol": ".",
@@ -353,7 +353,11 @@
   {
     "type": "furniture",
     "id": "f_canvas_floor",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "canvas floor",
     "description": "Flooring made out of stretched, waterproof cloth.  Helps keep the dirt out of the tent.",
     "symbol": "#",
@@ -366,7 +370,11 @@
   {
     "type": "furniture",
     "id": "f_skylight_canvas_floor",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "skylight canvas floor",
     "description": "Flooring made out of stretched, waterproof cloth.  Helps keep the dirt out of the tent. Has a plastic skylight to let light in.",
     "symbol": "#",
@@ -379,7 +387,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_wall",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "normal", "contexts": [ "open_country", "recreational" ] },
     "name": "canvas wall",
     "description": "A wall made of stretched, waterproof cloth and supported by wooden or metal stakes.",
     "symbol": "#",
@@ -403,7 +411,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_wall",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "normal", "contexts": [ "open_country", "recreational" ] },
     "name": "heavy-duty canvas wall",
     "description": "A wall made of stretched, waterproof cloth and supported by wooden or metal stakes. It has been strengthened with plastic sheets.",
     "symbol": "#",
@@ -437,7 +445,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_door",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "open_country", "recreational" ] },
     "name": "canvas flap",
     "description": "This canvas flap door could be pulled aside. If you examine it closely, you could peek outside.",
     "symbol": "+",
@@ -464,7 +472,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_door_o",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "open_country", "recreational" ] },
     "name": "open canvas flap",
     "description": "This canvas flap door has been pulled aside.",
     "symbol": ".",
@@ -489,7 +497,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_door",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "open_country", "recreational" ] },
     "name": "heavy-duty canvas flap",
     "description": "This canvas flap door could be pulled aside. If you examine it closely, you could peek outside.",
     "symbol": "+",
@@ -526,7 +534,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_door_o",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "open_country", "recreational" ] },
     "name": "open heavy-duty canvas flap",
     "description": "This canvas flap door has been pulled aside.",
     "symbol": ".",
@@ -561,7 +569,11 @@
   {
     "type": "furniture",
     "id": "f_groundsheet",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "groundsheet",
     "description": "This plastic groundsheet could keep you dry.",
     "symbol": ";",
@@ -584,7 +596,11 @@
   {
     "type": "furniture",
     "id": "f_large_groundsheet",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "groundsheet",
     "description": "This large plastic groundsheet could keep you dry.",
     "symbol": ";",
@@ -605,7 +621,11 @@
   {
     "type": "furniture",
     "id": "f_center_groundsheet",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "groundsheet",
     "description": "This plastic groundsheet could keep you dry.",
     "symbol": ";",
@@ -629,7 +649,11 @@
   {
     "type": "furniture",
     "id": "f_fema_groundsheet",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "ground_covering", "temporary_shelter" ],
+      "placement": "normal",
+      "contexts": [ "open_country", "recreational" ]
+    },
     "name": "groundsheet",
     "description": "This plastic government-issue groundsheet could keep you dry, but was made by the lowest bidder.",
     "symbol": ";",
@@ -649,7 +673,7 @@
   {
     "type": "furniture",
     "id": "f_skin_wall",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "animalskin wall",
     "symbol": "#",
     "description": "Wall made out of animal skin.  Either an amazing or horrifying sight.",
@@ -672,7 +696,7 @@
   {
     "type": "furniture",
     "id": "f_skin_door",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "animalskin flap",
     "description": "This animal skin flap could be pulled aside.",
     "symbol": "+",
@@ -696,7 +720,7 @@
   {
     "type": "furniture",
     "id": "f_skin_door_o",
-    "//design": { "roles": [ "door" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "protected" ] },
     "name": "open animalskin flap",
     "description": "This animal skin flap has been pulled aside.",
     "symbol": ".",
@@ -717,7 +741,7 @@
   {
     "type": "furniture",
     "id": "f_skin_groundsheet",
-    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "ground_covering", "temporary_shelter" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "animalskin floor",
     "description": "This animal skin groundsheet could keep you dry.",
     "symbol": ";",
@@ -740,7 +764,7 @@
   {
     "type": "furniture",
     "id": "f_rubble",
-    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "pile of rubble",
     "symbol": "^",
     "description": "Pile of various metals, bricks, and other building materials.  You could clear it with a shovel.",
@@ -776,7 +800,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_rock",
-    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "pile of rocky rubble",
     "description": "Pile of rocks.  Useless?",
     "symbol": "^",
@@ -808,7 +832,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_landfill",
-    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "pile of trashy rubble",
     "description": "Trash topped with dirt and grass, it smells gross, but another man's trash…",
     "symbol": "#",
@@ -840,7 +864,7 @@
   {
     "type": "furniture",
     "id": "f_rubble_water",
-    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "water" ] },
     "name": "pile of floating trash",
     "looks_like": "f_rubble_landfill",
     "description": "Trash floating in the water. I guess it really does all end up here...",
@@ -876,7 +900,7 @@
   {
     "type": "furniture",
     "id": "f_wreckage",
-    "//design": { "roles": [ "debris" ], "activities": [ "salvage_recovery" ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "industrial", "transportation", "road" ] },
     "name": "metal wreckage",
     "description": "Pile of various bent and twisted metals.",
     "symbol": "#",
@@ -913,7 +937,7 @@
   {
     "type": "furniture",
     "id": "f_ash",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "pile of ash",
     "symbol": "#",
     "description": "Some ash, from wood or possibly bodies.",
@@ -933,7 +957,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_small",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "small boulder",
     "description": "Blocking your path.  Should be easy to move.  It can be used as a primitive anvil.",
     "symbol": "o",
@@ -969,7 +993,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_small_harvested",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "variant", "contexts": [ "undeveloped", "open_country" ] },
     "copy-from": "f_boulder_small",
     "name": "upturned small boulder",
     "symbol": "o",
@@ -982,6 +1006,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_small_underwater",
+    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "water" ] },
     "copy-from": "f_boulder_small",
     "symbol": "o",
     "color": "dark_gray",
@@ -997,7 +1022,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_small_underwater_harvested",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "variant", "contexts": [ "water" ] },
     "copy-from": "f_boulder_small",
     "symbol": "o",
     "color": "dark_gray",
@@ -1009,7 +1034,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_medium",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "medium boulder",
     "description": "Blocking your path.  It'll be a struggle to move.  It can be used as a primitive anvil.",
     "symbol": "0",
@@ -1036,7 +1061,7 @@
   {
     "type": "furniture",
     "id": "f_boulder_large",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "large boulder",
     "description": "Now how are you going to move this?",
     "symbol": "O",
@@ -1062,7 +1087,7 @@
   {
     "type": "furniture",
     "id": "f_street_light",
-    "//design": { "roles": [ "outdoor_lighting" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "transportation", "road" ] },
     "name": "street light",
     "looks_like": "f_utility_pole",
     "description": "Raised source of light which used to illuminate streets and their surrounding area, but it's useless without electricity.",
@@ -1102,7 +1127,7 @@
   {
     "type": "furniture",
     "id": "f_traffic_light",
-    "//design": { "roles": [ "traffic_control" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "road", "transportation", "parking" ] },
     "name": "traffic light",
     "looks_like": "f_utility_pole",
     "description": "Signaling device positioned at road intersections and pedestrian crossings to control flows of traffic, but it's useless without electricity.",
@@ -1132,7 +1157,7 @@
   {
     "type": "furniture",
     "id": "f_utility_pole",
-    "//design": { "roles": [ "utility_support" ], "activities": [ "electrical_distribution", "communications" ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "transportation", "road" ] },
     "name": "utility pole",
     "description": "A long wooden post which used to support overhead power lines and other public utilities, but it doesn't work anymore.",
     "symbol": "i",
@@ -1159,7 +1184,7 @@
   {
     "type": "furniture",
     "id": "f_concrete_lump",
-    "//design": { "roles": [ "forging_equipment" ], "activities": [ "metalworking" ], "placement": "restricted" },
+    "//design": { "roles": [ "forging_equipment" ], "placement": "restricted", "contexts": [ "industrial", "agricultural" ] },
     "looks_like": "f_boulder_medium",
     "name": "concrete lump",
     "description": "The result of you pouring concrete over mi-go gas emitters.  It's stuck to the floor.  It can be used as a primitive anvil.",
@@ -1183,7 +1208,7 @@
   {
     "type": "furniture",
     "id": "f_flagpole_metal",
-    "//design": { "roles": [ "signage" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "institutional", "developed_recreation" ] },
     "name": "flagpole",
     "looks_like": "f_dancing_pole",
     "description": "An old metal flagpole, with no flag to fly.  Don't lick it if it's cold out.",
@@ -1213,7 +1238,7 @@
   {
     "type": "furniture",
     "id": "f_us_flag_metal",
-    "//design": { "roles": [ "signage" ], "activities": [  ], "placement": "variant" },
+    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "institutional", "developed_recreation" ] },
     "copy-from": "f_flagpole_metal",
     "name": "flagpole with American flag",
     "looks_like": "american_flag",
@@ -1240,7 +1265,7 @@
   {
     "type": "furniture",
     "id": "f_flagpole_wood",
-    "//design": { "roles": [ "signage" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "residential", "farmland" ] },
     "name": "wooden flagpole",
     "description": "A makeshift flagpole constructed from a wooden beam and rope.",
     "symbol": "i",
@@ -1292,7 +1317,7 @@
   {
     "type": "furniture",
     "id": "f_pirate_flag_metal",
-    "//design": { "roles": [ "signage" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "residential", "farmland" ] },
     "copy-from": "f_us_flag_metal",
     "name": "flagpole with Jolly Roger",
     "looks_like": "pirate_flag",
@@ -1318,6 +1343,7 @@
   {
     "type": "furniture",
     "id": "f_pirate_flag_wood",
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "commercial", "agricultural" ] },
     "copy-from": "f_us_flag_wood",
     "name": "wooden flagpole with Jolly Roger",
     "looks_like": "pirate_flag",
@@ -1342,7 +1368,7 @@
   {
     "type": "furniture",
     "id": "f_room_divider",
-    "//design": { "roles": [ "partition" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "room divider",
     "description": "A tall piece of furniture used to divide rooms into separate areas.",
     "move_cost_mod": -1,
@@ -1370,7 +1396,7 @@
   {
     "type": "furniture",
     "id": "f_tarptent",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "normal" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "normal", "contexts": [ "open_country", "recreational" ] },
     "name": "tarp lean-to",
     "description": "A small shelter covered by waterproof tarp, that can be used to take refuge from the elements.",
     "symbol": ";",
@@ -1397,7 +1423,7 @@
   {
     "type": "furniture",
     "id": "f_tarptent_leather",
-    "//design": { "roles": [ "temporary_shelter" ], "activities": [ "camping" ], "placement": "restricted" },
+    "//design": { "roles": [ "temporary_shelter" ], "placement": "restricted", "contexts": [ "open_country", "recreational" ] },
     "name": "leather tarp lean-to",
     "description": "A makeshift shelter made from a leather tarp and stakes driven into the ground.",
     "symbol": ";",

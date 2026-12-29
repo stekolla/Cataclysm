@@ -2,7 +2,11 @@
   {
     "id": "t_railroad_rubble",
     "type": "terrain",
-    "//design": { "activities": [ "salvage_recovery" ], "roles": [ "outdoor_ground", "debris" ] },
+    "//design": {
+      "activities": [ "salvage_recovery" ],
+      "roles": [ "outdoor_ground", "debris" ],
+      "contexts": [ "transportation", "subway" ]
+    },
     "name": "gravel",
     "description": "A small mallet that a judge uses to call - er, wait.  Oh, gravel!  Gravel is a collection of small stones often used for roads, as railroad ballast, and in many other applications.",
     "symbol": ",",
@@ -21,6 +25,7 @@
   },
   {
     "id": "t_railroad_track",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -48,6 +53,7 @@
   },
   {
     "id": "t_railroad_track_h",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -75,6 +81,7 @@
   },
   {
     "id": "t_railroad_track_v",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -102,6 +109,7 @@
   },
   {
     "id": "t_railroad_track_d",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -129,6 +137,7 @@
   },
   {
     "id": "t_railroad_track_d1",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -156,6 +165,7 @@
   },
   {
     "id": "t_railroad_track_d2",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -183,6 +193,7 @@
   },
   {
     "id": "t_railroad_tie",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -206,6 +217,7 @@
   },
   {
     "id": "t_railroad_tie_h",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -229,6 +241,7 @@
   },
   {
     "id": "t_railroad_tie_v",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -252,6 +265,7 @@
   },
   {
     "id": "t_railroad_tie_d",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -275,6 +289,7 @@
   },
   {
     "id": "t_railroad_track_on_tie",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.  A crosstie sits underneath, supporting the rails.",
@@ -310,6 +325,7 @@
   },
   {
     "id": "t_railroad_track_h_on_tie",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.  A crosstie sits underneath, supporting the rails.",
@@ -345,6 +361,7 @@
   },
   {
     "id": "t_railroad_track_v_on_tie",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.  A crosstie sits underneath, supporting the rails.",
@@ -380,6 +397,7 @@
   },
   {
     "id": "t_railroad_track_d_on_tie",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.  A crosstie sits underneath, supporting the rails.",
@@ -415,6 +433,7 @@
   },
   {
     "id": "t_buffer_stop",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "buffer stop",
     "description": "A tiny blockade on the train tracks, meant to signify the end of a track, or mark a 'no-go' zone for trains.",
@@ -433,6 +452,7 @@
   },
   {
     "id": "t_railroad_tie_d1",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -456,6 +476,7 @@
   },
   {
     "id": "t_railroad_tie_d2",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -479,6 +500,7 @@
   },
   {
     "id": "t_railroad_crossing_signal",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "railroad crossing signal",
     "description": "Traffic lights meant to light and make noise when a train approaches, to prevent people from turning into meaty mush while they cross the tracks.  Won't stop people from turning into meaty mush by other means, though.",
@@ -503,6 +525,7 @@
   },
   {
     "id": "t_crossbuck_wood",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "description": "A traffic sign intended to indicate a level railway crossing.  If the trains were still running.",
     "name": "crossbuck",
@@ -525,6 +548,7 @@
   },
   {
     "id": "t_crossbuck_metal",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "crossbuck",
     "description": "A traffic sign intended to indicate a level railway crossing.  If the trains were still running.",
@@ -543,6 +567,7 @@
   },
   {
     "id": "t_railroad_track_small",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "small railroad track",
     "description": "Like a railroad track, only smaller.  You could probably run a small vehicle on this.",
@@ -578,6 +603,7 @@
   },
   {
     "id": "t_railroad_track_small_d",
+    "//design": { "contexts": [ "transportation", "subway" ] },
     "type": "terrain",
     "name": "small railroad track",
     "description": "Like a railroad track, only smaller.  You could probably run a small vehicle on this.",

@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_swamp_gas",
-    "//design": { "roles": [ "environmental_hazard" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "environmental_hazard" ], "placement": "restricted", "contexts": [ "wetland" ] },
     "name": "swamp gas",
     "description": "This is a pool of murky water, it occasionally bubbles, releasing a mildly toxic gas.",
     "looks_like": "t_water_sh",
@@ -19,7 +19,7 @@
   {
     "type": "furniture",
     "id": "f_fog",
-    "//design": { "roles": [ "environmental_hazard" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "environmental_hazard" ], "placement": "restricted", "contexts": [ "wetland" ] },
     "name": "fog",
     "description": "This is a misty cloud of fog.",
     "looks_like": "t_moss",
@@ -34,7 +34,7 @@
   {
     "type": "furniture",
     "id": "f_hot_spring",
-    "//design": { "roles": [ "natural_feature" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "cave", "water" ] },
     "looks_like": "f_rubble_rock",
     "name": "natural gas vent",
     "description": "A natural gas vent on the lake bed that is currently emitting heat.",
@@ -50,7 +50,7 @@
   {
     "type": "furniture",
     "id": "f_metal_cold_vent",
-    "//design": { "roles": [ "cooling", "ventilation" ], "activities": [ "cooling", "ventilation" ], "placement": "restricted" },
+    "//design": { "roles": [ "cooling", "ventilation" ], "placement": "restricted", "contexts": [ "cave" ] },
     "name": "running ventilation shutters",
     "description": "A large panel set into the reinforced metal wall.  Somehow still running despite the chaos, blasting a wave of bitterly cold air into the facility.",
     "looks_like": "t_metal_ventilation_shutter",

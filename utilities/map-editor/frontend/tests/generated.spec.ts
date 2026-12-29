@@ -40,7 +40,15 @@ async function serve(page: Page, url = "/generated.html") {
                 json: {
                     config: {
                         tile_info: [{ width: 16, height: 16 }],
-                        "tiles-new": [{ file: "base.png", tiles: [{ id: "t_floor", fg: 0 }, { id: "f_desk", fg: 1 }] }],
+                        "tiles-new": [{
+                            file: "base.png",
+                            tiles: [{ id: "t_floor", fg: 0 }, { id: "f_desk", fg: 1 }, {
+                                id: "f_join",
+                                fg: 0,
+                                multitile: true,
+                                additional_tiles: [{ id: "unconnected", fg: 1 }],
+                            }],
+                        }],
                     },
                     atlases: { "base.png": { width: 32, height: 16, url: "/api/atlas" } },
                 },
@@ -148,6 +156,28 @@ test("opens a validated draft capture and renders offset floors and stitched con
         return [image.width, image.height];
     });
     expect(size).toEqual([48 * 16, 24 * 16]);
+});
+
+test("renders the isolated and joined sprites separately on a palette sheet", async ({ page }) => {
+    await serve(page);
+    const swatches = await page.evaluate(async () => {
+        const image = new Image();
+        image.src = await window.renderConstructionPNG({ contactSheet: { layer: "furniture", ids: ["f_join"] } });
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const colors = new Set<string>();
+        for (let i = 0; i < pixels.length; i += 4) {
+            const rgb = pixels.slice(i, i + 3).join(",");
+            if (rgb === "24,76,171" || rgb === "40,129,55") colors.add(rgb);
+        }
+        return [...colors];
+    });
+    expect(swatches).toEqual(["24,76,171", "40,129,55"]);
 });
 
 test("compares sparse exports, shares floor and selection across views, and captures difference PNGs", async ({ page }) => {

@@ -10,6 +10,8 @@ from . import furniture_examples
 from .design import Model, Name, SpatialError
 from .repository import display_text
 
+from location_design import physical_roles, tile_terms
+
 
 class Intent(Model):
     name: Name = Field(description="Short stable label for a significant setting, including original ones.")
@@ -93,6 +95,8 @@ def index(repo):
                 if asset.startswith(("debug_", "test_")) or meta.get("placement") in ("component", "internal"):
                     continue
                 labels = [asset, name, *meta.get("roles", ()), *meta.get("activities", ())]
+                if kind in ("furniture", "terrain"):
+                    labels.extend(tile_terms(meta))
                 for term in words(" ".join(labels)):
                     postings[term].add((kind, asset))
         for layout in repo.arrangements.layouts.values():
@@ -113,6 +117,8 @@ def search(repo, request, function, activities):
     """Follow matches into actual geometry, related rooms and compatible contents."""
     postings = index(repo)
     active = set(activities)
+    roles = {role for name in active & repo.design.public["location_activity"]
+             for role in physical_roles(repo.design.activity(name)["definition"])}
     hints = words(request.context or "")
     samples = furniture_examples.samples(repo, furniture_examples.related_maps(function))
     rooms = furniture_examples.room_samples(repo, function)
@@ -128,11 +134,13 @@ def search(repo, request, function, activities):
         def priority(key):
             kind, ident = key
             if kind == "layout":
-                uses = repo.arrangements.layouts[ident].activities
+                relevant = active.intersection(repo.arrangements.layouts[ident].activities)
+            elif kind == "furniture":
+                relevant = roles.intersection(repo.design.metadata(kind, ident).get("roles", ()))
             else:
-                uses = repo.design.metadata(kind, ident).get("activities", ()) if kind != "vehicle" else ()
+                relevant = kind != "vehicle" and active.intersection(repo.design.metadata(kind, ident).get("activities", ()))
             return (ident != concept, -hits[key], -len(terms & words(ident)),
-                    not active.intersection(uses), -context[key], len(ident), ident)
+                    not relevant, -context[key], len(ident), ident)
 
         info = {}
         matches = defaultdict(list)

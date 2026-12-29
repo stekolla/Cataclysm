@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_barricade_road",
-    "//design": { "roles": [ "barrier" ], "activities": [ "security" ], "placement": "normal" },
+    "//design": { "roles": [ "barrier" ], "placement": "normal", "contexts": [ "road", "transportation", "parking" ] },
     "name": "road barricade",
     "symbol": "#",
     "bgcolor": "yellow",
@@ -25,7 +25,7 @@
   {
     "type": "furniture",
     "id": "f_barricade_windbreak",
-    "//design": { "roles": [ "barrier" ], "activities": [ "camping", "security" ], "placement": "restricted" },
+    "//design": { "roles": [ "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "simple wooden barricade",
     "symbol": "#",
     "bgcolor": "brown",
@@ -64,7 +64,7 @@
   {
     "type": "furniture",
     "id": "f_earthbag_half",
-    "//design": { "roles": [ "fortification", "barrier" ], "activities": [ "security" ], "placement": "restricted" },
+    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "earthbag barricade",
     "symbol": "#",
     "looks_like": "f_sandbag_half",
@@ -99,7 +99,7 @@
   {
     "type": "furniture",
     "id": "f_earthbag_wall",
-    "//design": { "roles": [ "fortification", "barrier" ], "activities": [ "security" ], "placement": "restricted" },
+    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "earthbag wall",
     "symbol": "#",
     "looks_like": "f_sandbag_wall",
@@ -124,7 +124,11 @@
   {
     "type": "furniture",
     "id": "f_lane",
-    "//design": { "roles": [ "traffic_control" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "lane guard",
     "description": "Used to be used for keeping traffic.",
     "symbol": "#",
@@ -143,7 +147,7 @@
   {
     "type": "furniture",
     "id": "f_sandbag_half",
-    "//design": { "roles": [ "fortification", "barrier" ], "activities": [ "security" ], "placement": "restricted" },
+    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "sandbag barricade",
     "symbol": "#",
     "bgcolor": "brown",
@@ -177,7 +181,7 @@
   {
     "type": "furniture",
     "id": "f_sandbag_wall",
-    "//design": { "roles": [ "fortification", "barrier" ], "activities": [ "security" ], "placement": "restricted" },
+    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
     "name": "sandbag wall",
     "symbol": "#",
     "bgcolor": "brown",

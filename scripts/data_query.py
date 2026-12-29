@@ -618,10 +618,15 @@ def design_query(args, entries):
                 kind = args.kind or ("item_group" if stock_filter else "furniture" if placement_filter else None)
                 if stock_filter and kind != "item_group":
                     raise ValueError("--storage-role, --terrain-role and stock-only placements require item groups.")
-                if placement_filter and (kind not in ("furniture", "item_group") or not set(placement_filter) <=
+                if placement_filter and (kind not in ("terrain", "furniture", "item_group") or not set(placement_filter) <=
                                          set(STOCK_PLACEMENTS if kind == "item_group" else PLACEMENTS)):
                     raise ValueError(f"Invalid placement filter for {kind!r}.")
                 kinds = (kind,) if kind else DESIGN_ASSETS
+                if args.context:
+                    index.context(args.context)
+                    if kind and kind not in ("terrain", "furniture"):
+                        raise ValueError("--context requires furniture or terrain.")
+                    kinds = (kind,) if kind else ("terrain", "furniture")
             elif args.design_command == "stock":
                 placement_filter = args.placement
                 if (args.furniture is None) == (args.terrain is None):
@@ -656,10 +661,13 @@ def design_query(args, entries):
                 desired_stock.update(activity["suitable_stock_roles"])
                 desired_stock.update(role for rule in activity["required_stock_roles"] for role in rule["any_of"])
             for kind in kinds:
-                for ident in sorted(index.public[kind]):
+                if args.design_command == "assets" and args.context:
+                    candidates = index.context_tiles(kind, args.context)
+                else:
+                    candidates = ((ident, index.metadata(kind, ident)) for ident in sorted(index.public[kind]))
+                for ident, meta in candidates:
                     if args.search and not index.matches_name(kind, ident, args.search):
                         continue
-                    meta = index.metadata(kind, ident)
                     priority = 0
                     if args.design_command == "stock":
                         verified = index.stock_matches(
@@ -805,12 +813,13 @@ def parser():
             query.add_argument("--offset", type=nonnegative, default=0)
         if name == "assets":
             query.add_argument("--kind", choices=DESIGN_ASSETS)
+            query.add_argument("--context", help="tile placement context, including universal tiles and excluding aliases")
             query.add_argument("--activity")
             query.add_argument("--role")
             query.add_argument("--storage-role", help="compatible furniture role for item groups")
             query.add_argument("--terrain-role", help="compatible terrain role for item groups")
             query.add_argument("--placement", action="append", choices=tuple(dict.fromkeys((*PLACEMENTS, *STOCK_PLACEMENTS))),
-                               help="furniture or item group placement to include (repeatable; default: normal)")
+                               help="terrain, furniture or item group placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "stock":
             query.add_argument("furniture", nargs="?")

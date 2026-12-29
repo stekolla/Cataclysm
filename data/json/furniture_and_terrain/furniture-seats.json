@@ -2,7 +2,13 @@
   {
     "type": "furniture",
     "id": "f_bench",
-    "//design": { "roles": [ "bench", "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "bench", "seat" ],
+      "placement": "normal",
+      "material": "wood",
+      "uses": [ "shared seating", "changing area", "waiting area" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "bench",
     "symbol": "#",
     "description": "Hobo bed.  Airy.  Use at your own risk.  You could also examine to flip it onto its side as an obstacle.",
@@ -30,7 +36,11 @@
   {
     "type": "furniture",
     "id": "f_bench_flipped",
-    "//design": { "roles": [ "barrier" ], "activities": [ "security" ], "placement": "variant" },
+    "//design": {
+      "roles": [ "barrier" ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "copy-from": "f_bench",
     "name": "flipped bench",
     "symbol": "X",
@@ -57,7 +67,13 @@
   {
     "type": "furniture",
     "id": "f_armchair",
-    "//design": { "roles": [ "lounge_seat", "seat" ], "activities": [ "lounging" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "lounge_seat", "seat" ],
+      "placement": "normal",
+      "material": "upholstered wood",
+      "uses": [ "reading", "lounge seating" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "arm chair",
     "symbol": "H",
     "description": "A more comfortable way of sitting down.",
@@ -87,7 +103,7 @@
   {
     "type": "furniture",
     "id": "f_seat_airplane",
-    "//design": { "roles": [ "seat" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [ "seat" ], "placement": "restricted", "contexts": [ "transportation" ] },
     "name": "airplane seat",
     "//": "Used in airliner.json, it yields short rope as a seatbelt",
     "looks_like": "f_armchair",
@@ -119,7 +135,13 @@
   {
     "type": "furniture",
     "id": "f_chair",
-    "//design": { "roles": [ "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "seat" ],
+      "placement": "normal",
+      "material": "wood",
+      "uses": [ "dining", "desk seating", "waiting area" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "chair",
     "symbol": "#",
     "description": "Sit down, have a drink.",
@@ -144,7 +166,13 @@
   {
     "type": "furniture",
     "id": "f_sofa",
-    "//design": { "roles": [ "lounge_seat", "seat" ], "activities": [ "lounging" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "lounge_seat", "seat" ],
+      "placement": "normal",
+      "material": "upholstered wood",
+      "uses": [ "shared lounge seating", "reception seating" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "sofa",
     "symbol": "H",
     "description": "Lie down OR sit down!  Perfect!",
@@ -173,7 +201,13 @@
   {
     "type": "furniture",
     "id": "f_stool",
-    "//design": { "roles": [ "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "seat" ],
+      "placement": "normal",
+      "material": "wood",
+      "uses": [ "counter seating", "workshop seat" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "stool",
     "symbol": "#",
     "looks_like": "f_chair",
@@ -197,7 +231,7 @@
   {
     "type": "furniture",
     "id": "f_camp_chair",
-    "//design": { "roles": [ "outdoor_seating", "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [ "outdoor_seating", "seat" ], "placement": "normal", "contexts": [ "residential", "recreational" ] },
     "name": "camp chair",
     "symbol": "#",
     "looks_like": "f_chair",
@@ -225,7 +259,11 @@
   {
     "type": "furniture",
     "id": "f_logstool",
-    "//design": { "roles": [ "outdoor_seating", "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "outdoor_seating", "seat" ],
+      "placement": "normal",
+      "contexts": [ "residential", "mixed_use", "agricultural" ]
+    },
     "name": "log stool",
     "symbol": "#",
     "description": "A log tipped on its end with any rough edges cut off.  Basically a very simple seat.",
@@ -250,7 +288,11 @@
   {
     "type": "furniture",
     "id": "f_deckchair",
-    "//design": { "roles": [ "outdoor_seating", "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "outdoor_seating", "seat" ],
+      "placement": "normal",
+      "contexts": [ "residential", "mixed_use", "developed_recreation" ]
+    },
     "name": "deck chair",
     "symbol": "#",
     "description": "A comfortable deck chair for sunbathing.  If only you had time for that.",
@@ -287,7 +329,11 @@
   {
     "type": "furniture",
     "id": "f_metal_bench",
-    "//design": { "roles": [ "bench", "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "bench", "seat" ],
+      "placement": "normal",
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "metal bench",
     "description": "A bench made of scrap metal.  Not the most comfortable furniture you've ever seen.  Examine it to knock it over to present more of an obstacle.",
     "symbol": "h",
@@ -319,7 +365,11 @@
   {
     "type": "furniture",
     "id": "f_metal_bench_flipped",
-    "//design": { "roles": [ "barrier" ], "activities": [ "security" ], "placement": "variant" },
+    "//design": {
+      "roles": [ "barrier" ],
+      "placement": "variant",
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "copy-from": "f_metal_bench",
     "name": "flipped metal bench",
     "description": "A bench made of scrap metal, now even more uncomfortable being used as low cover.  Examine it to reorient it for using as proper furniture.",
@@ -350,7 +400,13 @@
   {
     "type": "furniture",
     "id": "f_chair_folding",
-    "//design": { "roles": [ "seat" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "seat" ],
+      "placement": "normal",
+      "material": "plastic on a steel frame",
+      "uses": [ "temporary seating", "meeting rows" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "folding chair",
     "symbol": "#",
     "looks_like": "f_chair",

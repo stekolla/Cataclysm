@@ -49,9 +49,10 @@ def fixture_repo(root, assets=()):
     data = root / "data/json"
     data.mkdir(parents=True)
     (data / "assets.json").write_text(json.dumps([
-        {"type": "terrain", "id": "t_floor", "name": "floor", "move_cost": 2},
+        {"type": "terrain", "id": "t_floor", "name": "floor", "move_cost": 2,
+         "//design": {"contexts": ["universal"]}},
         {"type": "furniture", "id": "f_desk", "name": "desk", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
-         "//design": {"activities": [], "roles": ["surface"], "placement": "normal"}},
+         "//design": {"contexts": ["universal"], "roles": ["surface"], "placement": "normal"}},
         {"type": "furniture", "id": "f_chair", "name": "chair", "move_cost_mod": 0},
         *assets,
     ]))
@@ -64,7 +65,7 @@ def construction(tmp_path):
     repo = fixture_repo(tmp_path, [
         {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0},
         {"type": "terrain", "id": "t_paving", "name": "paving", "move_cost": 2,
-         "//design": {"activities": ["test_support"], "roles": ["surface"]}},
+         "//design": {"contexts": ["universal"], "activities": ["test_support"], "roles": ["surface"]}},
         {"type": "terrain", "id": "t_locked", "name": "locked door", "move_cost": 0, "flags": ["LOCKED"]},
         {"type": "terrain", "id": "t_door_open", "name": "open door", "move_cost": 2, "close": "t_locked"},
     ])
@@ -102,7 +103,7 @@ def designed_site(construction):
         {"type": "location_difficulty", "id": "test_difficulty", "rank": 1, "additional_population": [0, 4],
          "primary_reward_tier": "useful", "guaranteed_hostiles": False, "encounter_types": ["group", "exact"]},
         {"type": "furniture", "id": "f_test_bench", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
-         "//design": {"activities": [], "roles": ["surface"], "placement": "variant"}},
+         "//design": {"contexts": ["universal"], "roles": ["surface"], "placement": "variant"}},
         {"type": "item_group", "id": "test_stock", "//design": {
             "roles": ["equipment_stock"], "activities": ["test_service"], "storage_roles": ["surface"],
             "placement": "normal", "reward_tier": "useful"}},
@@ -226,9 +227,9 @@ def activity_contract(designed_site):
     definitions.extend([
         *({"type": "location_role", "id": role, "purpose": role} for role in ("parts", "equipment_stock", "floor")),
         {"type": "terrain", "id": "t_stock_floor", "move_cost": 2,
-         "//design": {"activities": [], "roles": ["floor"]}},
+         "//design": {"contexts": ["universal"], "roles": ["floor"]}},
         {"type": "furniture", "id": "f_multi_surface", "move_cost_mod": -1, "flags": ["FLAT_SURF"],
-         "//design": {"activities": [], "roles": ["surface", "locker"], "placement": "normal"}},
+         "//design": {"contexts": ["universal"], "roles": ["surface", "locker"], "placement": "normal"}},
         {"type": "item_group", "id": "multi_stock", "//design": {
             "roles": ["equipment_stock", "parts"], "activities": ["test_service"], "terrain_roles": ["floor"],
             "placement": "normal", "reward_tier": "useful"}},
@@ -284,6 +285,12 @@ def test_activity_contract_uses_alternatives_and_independent_stock_across_spaces
     with pytest.raises(SpatialError, match="inside.*space-scoped"):
         Construction(repo, Plan.model_validate(plan), final=True)
 
+    service = repo.design.require("location_activity", "test_service")["definition"]
+    service["required_stock_roles"][0]["unless_physical_role"] = "locker"
+    installed = Construction(repo, Plan.model_validate(plan), final=True)
+    covered = installed.design_summary["activity_coverage"]["inside"]["test_service"]
+    assert covered["required_stock"][0]["status"] == "installed"
+
 
 def test_stock_roll_can_supply_the_same_role_to_two_activities(activity_contract):
     repo, plan = activity_contract
@@ -330,9 +337,9 @@ def test_physical_arrangements_need_coherent_placement(designed_site, arrangemen
     }
     definitions.extend([
         {"type": "terrain", "id": "t_feature", "move_cost": 0,
-         "//design": {"activities": ["test_service"], "roles": ["surface"]}},
+         "//design": {"contexts": ["universal"], "activities": ["test_service"], "roles": ["surface"]}},
         {"type": "furniture", "id": "f_groundsheet", "move_cost_mod": 0,
-         "//design": {"activities": [], "roles": ["surface", "ground_covering"], "placement": "normal"}},
+         "//design": {"contexts": ["universal"], "roles": ["surface", "ground_covering"], "placement": "normal"}},
         {"type": "furniture", "id": "f_tent_wall", "move_cost_mod": -1, "flags": ["BLOCK_WIND"]},
         {"type": "furniture", "id": "f_tent_door", "move_cost_mod": 0, "close": "f_tent_wall"},
     ])
@@ -3024,6 +3031,33 @@ def test_parking_export_clearance_and_scope(tmp_path):
         Construction(repo, plan)
 
 
+def test_furnishing_palette_includes_all_matching_options_and_keeps_other_settings_searchable(designed_site):
+    repo, _ = designed_site
+    fixtures = [{"type": "furniture", "id": f"f_surface_{i}", "copy-from": "f_desk",
+                 "//design": {"placement": "normal", "roles": ["surface"],
+                              "contexts": ["industrial"], "material": "steel"}} for i in reversed(range(6))]
+    fixtures[0]["alias"] = ["f_old_surface"]
+    (repo.root / "data/json/surfaces.json").write_text(json.dumps([*fixtures,
+        {"type": "furniture", "id": "f_lamp",
+         "//design": {"placement": "normal", "roles": [], "contexts": ["industrial"]}},
+        {"type": "furniture", "id": "f_locker",
+         "//design": {"placement": "normal", "roles": ["locker"], "contexts": ["industrial"]}},
+        {"type": "furniture", "id": "f_unclassified",
+         "//design": {"placement": "normal", "roles": ["surface"]}},
+    ]))
+    repo.refresh()
+    contract = {"function": {"placement_context": "industrial"}, "difficulty": {"primary_reward_tier": "useful"},
+                "activities": [repo.design.activity(name)["definition"] for name in ("test_service", "test_support")]}
+    choices = design_evidence.Choices(repo, contract)
+    ids = ["f_desk", *sorted(tile["id"] for tile in fixtures)]
+    assert set(choices.furnishing_palette()) == {"f_lamp", "f_locker", *ids}
+    assert list(choices.furnishing_palette(["test_service"])) == ids
+    assert list(choices.furnishing_palette(["test_support"])) == ids
+    other = design_evidence.Choices(repo, {**contract, "function": {"placement_context": "commercial"}})
+    assert list(other.furnishing_palette()) == ["f_desk"]
+    assert {tile["id"] for tile in repo.tiles("steel", "furniture")} >= set(ids[1:])
+
+
 def test_material_samples_preserve_fixture_context_and_source_priority(construction):
     repo, _ = construction
     repo.maps = lambda query, limit: [{"id": query, "key": query, "kind": "overmap"}]
@@ -3569,7 +3603,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     from server import direct_drawing, drawing_workspace as workspace, generation
 
     repo, _, draft, _ = study_inputs(designed_site)
-    monkeypatch.setattr(design_evidence, "BUILDING_MATERIALS", (*design_evidence.BUILDING_MATERIALS, "t_locked"))
+    repo.design.metadata("furniture", "f_desk").update(material="oak", uses=["writing", "service station"])
+    repo.tile_catalog["f_desk"]["workbench"] = {"multiplier": 1.1}
     monkeypatch.setattr(designer, "MAX_LOOKUP_CONTEXT_BYTES", 1)  # Force eviction after the next search.
     draft.direction = None
     draft.location_function = None
@@ -3594,7 +3629,14 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     png = PNG_HEADER + b"\x00\x00\x00\x0dIHDR" + pack(">II", 480, 480)
 
     def render(root, floors, bounds, **options):
-        assert floors[0]["docs"][0]["cells"][3][3]["terrain"] == "t_floor"
+        if "contactSheet" in floors[0]:
+            sheet = floors[0]["contactSheet"]
+            if sheet["layer"] == "terrain":
+                assert "t_floor" in sheet["ids"] and "t_locked" not in sheet["ids"]
+            else:
+                assert sheet["ids"] == ("f_desk",)
+        else:
+            assert floors[0]["docs"][0]["cells"][3][3]["terrain"] == "t_floor"
         return [FloorImage(0, bounds[0], "", png)]
 
     monkeypatch.setattr(generation, "render_floor_images", render)
@@ -3673,6 +3715,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             if draft.stage == development.INDEPENDENT:
                 assert [t["name"] for t in request["tools"]] == ["submit_design"]
                 assert "discovered_assets" not in prompt and "palette" not in prompt
+                assert "tile samples" not in str(content)
                 assert "secret" not in str(content) and "withhold_until_drawing" not in str(content)
                 assert "grids" not in prompt["drawing_feedback"] and prompt["drawn_stairs"] == []
                 assert prompt["brief"] == draft.brief
@@ -3750,21 +3793,25 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         assert "physical_assets" not in prompt and "difficulty" not in prompt
         assert ("space_needs" in prompt) == (draft.stage in {development.PROPERTY, development.DETAIL, development.DRESS})
         if draft.stage in {development.DETAIL, development.DIRECTION}:
-            assert "t_locked" in prompt["palette"]
+            assert "t_floor" in prompt["palette"] and "t_locked" not in prompt["palette"]
+            assert "tile samples · terrain" in content[-2]["text"]
         if draft.stage == development.DETAIL:
             if not prompt["tool_results"]:
-                return stream({"layer": "terrain", "terms": ["t_paving"]}, "browse_tiles")
-            if "t_paving" in prompt["tool_results"][-1]["result"]:
-                return stream({"layer": "furniture", "terms": ["f_desk"]}, "browse_tiles")
+                return stream({"layer": "terrain", "terms": ["t_locked"]}, "browse_tiles")
+            if "t_locked" in prompt["tool_results"][-1]["result"]:
+                return stream({"layer": "furniture", "terms": ["writing"]}, "browse_tiles")
             assert tools == {"submit_design"} and not request["parallel_tool_calls"]
             assert len(prompt["tool_results"]) == 1 and "f_desk" in prompt["tool_results"][0]["result"]
-            assert prompt["discovered_assets"] == {"terrain": ["t_paving"]}
+            assert prompt["discovered_assets"] == {"terrain": ["t_locked"]}
         if draft.stage == development.DIRECTION:
-            assert "t_paving" in prompt["discovered_assets"]["terrain"]
+            assert "t_locked" in prompt["discovered_assets"]["terrain"]
             assert not prompt["tool_results"]
         if draft.stage == development.DRESS:
             assert {"fixture_options", "browse_tiles"} <= tools
-            assert "f_desk" in prompt["discovered_assets"]["furniture"]
+            assert "tile samples · furniture" in content[-2]["text"]
+            assert set(prompt["fixture_palette"]) == {"f_desk"}
+            assert all(term in prompt["fixture_palette"]["f_desk"] for term in ("oak", "writing", "service station", "×1.1"))
+            assert "f_desk" not in prompt.get("discovered_assets", {}).get("furniture", [])
             assert "architecture" not in prompt and "palette" not in prompt
             submit = next(t for t in request["tools"] if t["name"] == "submit_design")
             assert set(submit["parameters"]["properties"]) == {"floors"}
@@ -3782,6 +3829,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                      development.FurnishDrawing):
         assert development.submission_model(draft) is expected
         sketch, context = development.context(repo, draft)
+        context["_render_palette"] = lambda layer, ids: generation.render_palette(
+            repo.root, layer, ids, port=None, remaining=budget.remaining)
         if "_sketch_renders" in context:
             asyncio.run(generation.render_alternatives(repo, context, budget))
         if draft.workspace:

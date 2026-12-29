@@ -2,6 +2,7 @@
   {
     "type": "terrain",
     "id": "t_pd_border",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "dimensional boundary",
     "description": "An impenetrable barrier marking the edge of a pocket dimension.  The space beyond seems to shimmer and distort, as if reality itself is uncertain about what lies there.",
     "symbol": "#",
@@ -24,6 +25,7 @@
     "type": "terrain",
     "looks_like": "t_rock",
     "id": "t_rock_border",
+    "//design": { "contexts": [ "uninhabitable" ] },
     "name": "stone wall",
     "description": "It's solid rock.",
     "symbol": "#",

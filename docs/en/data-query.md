@@ -216,6 +216,8 @@ python3 scripts/data_query.py design activities
 python3 scripts/data_query.py design roles
 python3 scripts/data_query.py design difficulties
 python3 scripts/data_query.py design assets --kind furniture --activity repair --role work_surface
+python3 scripts/data_query.py design assets --kind furniture --context residential --limit 200
+python3 scripts/data_query.py design assets --kind terrain --context residential --search door
 python3 scripts/data_query.py design assets --placement variant --search fridge
 python3 scripts/data_query.py design assets --kind item_group --activity food_retail --storage-role refrigerated_display
 python3 scripts/data_query.py design assets --kind item_group --role waste --terrain-role floor
@@ -232,10 +234,10 @@ python3 scripts/data_query.py design validate
 Use `--search` with a native name or ID substring when looking for a particular asset. Add
 `--include-unclassified` to see unannotated candidates after verified results; those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
-Ordinary furniture and item group discovery returns `normal` placements. Repeat
+Ordinary tile and item group discovery returns `normal` placements. Repeat
 `--placement` to inspect multiple classes. Specify `--kind item_group` when inspecting
-`restricted` or `internal` item groups rather than furniture. Furniture also supports
-`variant`; item groups also support `component` and `non_location`.
+`restricted` or `internal` item groups. Furniture and terrain also support
+`variant`. Item groups also support `component` and `non_location`.
 Group results include reachable group and member declarations, retaining the original
 weights and conditions. Declarations include `copy-from` ancestry and native directives;
 they are not a simulation of the native loader or its random selections.
@@ -260,18 +262,29 @@ supporting space. `design resolve` includes the function's additive
 `activity_stock_requirements`. `suitable_stock_roles` helps discovery; actual group
 classification determines eligibility. Requirements count authored rolls, not guaranteed items.
 
-Asset annotations live in `//design` on native definitions. A furniture annotation has
-`roles`, `activities`, and `placement`. Use `normal` for an intact ordinary choice,
-`variant` for a deliberate alternate state, `restricted` for specialized or exceptional
-placements, and `internal` for implementation details. Use an empty activity list for
-generic terrain and furniture and explicit activities for specialized assets. In an activity-only
-query, generic assets must provide a required, alternative, or suitable physical role for that
-activity. Use `--role` to filter by a specific role. `suitable_roles` adds discovery matches
-without making those assets mandatory in construction plans.
+Asset annotations live in `//design` on native definitions. Each furniture and terrain tile
+declares or inherits `contexts`. List applicable regional placement contexts, or use
+`["universal"]` alone for general-purpose tiles. `--context` returns canonical IDs in
+that setting. Omit the filter to search other settings and aliases.
 
-Furniture state variants must list only the capabilities they retain. An unusable variant
-can have no roles. Internal furniture has only the `internal` role and no activities.
-Unclassified furniture does not match an activity or role. Generic `retail` does not match
+Furniture declares `roles` and `placement`. Terrain defaults to no roles and `normal`
+placement. Use `normal` for an intact ordinary choice, `variant` for an alternate state,
+`restricted` for exceptional placements and `internal` for implementation details.
+Internal tiles have empty contexts and no roles.
+
+Give a tile only roles used for physical requirements, arrangements or stock compatibility.
+Use `"roles": []` for furniture with no such function. A variant keeps only capabilities it
+can still provide. Furniture has no `activities` field. The `--activity` filter uses the
+activity's required, alternative and suitable roles. `suitable_roles` helps discovery
+without making a fixture mandatory. Specialized terrain can still specify `activities`.
+
+Terrain and furniture can also include a short `material` description and a list of
+practical `uses` in `//design`. Both are searchable. For example, a table can serve as
+a bedside surface or a light workbench. Only its declared roles count toward activity
+requirements. The editor reads crafting multipliers directly from the native
+`workbench` definition.
+
+Generic `retail` does not match
 specialized merchandise. Context-only activities may supplement concrete activities, but
 cannot be required by a location function or establish additional population on their own.
 

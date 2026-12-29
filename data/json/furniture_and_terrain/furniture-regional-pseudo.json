@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_region_flower",
-    "//design": { "roles": [ "natural_vegetation" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest" ] },
     "name": "this should never actually show up, it's a pseudo furniture",
     "description": "this should never actually show up, it's a pseudo furniture",
     "symbol": " ",
@@ -14,7 +14,7 @@
   {
     "type": "furniture",
     "id": "f_region_weed",
-    "//design": { "roles": [ "natural_vegetation" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest" ] },
     "name": "this should never actually show up, it's a pseudo furniture",
     "description": "this should never actually show up, it's a pseudo furniture",
     "symbol": " ",
@@ -26,7 +26,7 @@
   {
     "type": "furniture",
     "id": "f_region_water_plant",
-    "//design": { "roles": [ "natural_vegetation" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
     "name": "this should never actually show up, it's a pseudo furniture",
     "description": "this should never actually show up, it's a pseudo furniture",
     "symbol": " ",
@@ -38,7 +38,7 @@
   {
     "type": "furniture",
     "id": "f_region_flower_decorative",
-    "//design": { "roles": [ "natural_vegetation" ], "activities": [  ], "placement": "restricted" },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "residential", "developed_recreation" ] },
     "name": "this should never actually show up, it's a pseudo furniture",
     "description": "this should never actually show up, it's a pseudo furniture",
     "symbol": " ",

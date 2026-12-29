@@ -2,7 +2,11 @@
   {
     "type": "furniture",
     "id": "f_bigmirror",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration" ],
+      "placement": "normal",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "standing mirror",
     "symbol": "{",
     "description": "Lookin' good - is that blood?  Examine it to practice the Speech skill and give yourself a pep talk.",
@@ -28,7 +32,11 @@
   {
     "type": "furniture",
     "id": "f_bigmirror_b",
-    "//design": { "roles": [ "debris" ], "activities": [  ], "placement": "variant" },
+    "//design": {
+      "roles": [ "debris" ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "broken standing mirror",
     "description": "You could look at yourself, if the mirror wasn't covered in cracks and fractures.",
     "symbol": "{",
@@ -49,7 +57,7 @@
   {
     "type": "furniture",
     "id": "f_bitts",
-    "//design": { "roles": [ "mooring_equipment" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "transportation", "water" ] },
     "name": "bitts",
     "description": "Paired vertical iron posts mounted on a wharf, pier or quay.  They are used to secure mooring lines, ropes, hawsers, or cables.",
     "symbol": "B",
@@ -70,7 +78,7 @@
   {
     "type": "furniture",
     "id": "f_cleat",
-    "//design": { "roles": [ "mooring_equipment" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "transportation", "water" ] },
     "name": "cleat",
     "description": "A small horn cleat with two “horns” extending parallel to the deck or the axis of the spar, and resembling a small anvil.  They are used to secure mooring lines, ropes, and similar.",
     "symbol": "B",
@@ -92,11 +100,7 @@
   {
     "type": "furniture",
     "id": "f_shackle",
-    "//design": {
-      "roles": [ "restraint" ],
-      "activities": [ "security", "detention", "specimen_containment" ],
-      "placement": "restricted"
-    },
+    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
     "name": "manacles",
     "description": "Chain serfs in your dungeon.  All you need now is an iron ball to chain to it.",
     "symbol": "8",
@@ -115,7 +119,11 @@
   {
     "type": "furniture",
     "id": "f_statue",
-    "//design": { "roles": [ "decoration" ], "activities": [ "exhibition" ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration", "exhibit" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "developed_recreation", "cemetery" ]
+    },
     "name": "statue",
     "description": "A carved statue made of stone.",
     "symbol": "S",
@@ -139,8 +147,8 @@
     "id": "f_mannequin",
     "//design": {
       "roles": [ "clothing_display", "display", "mannequin" ],
-      "activities": [ "retail", "exhibition" ],
-      "placement": "normal"
+      "placement": "normal",
+      "contexts": [ "commercial", "mixed_use", "institutional" ]
     },
     "name": "mannequin",
     "description": "Put clothes on it, talk to it.  Who's around to judge you?  Wait… did it just move?  Assuming it doesn't talk back, could be used to practice the Speech skill.",
@@ -164,7 +172,7 @@
   {
     "type": "furniture",
     "id": "f_birdbath",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": { "roles": [ "decoration" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "birdbath",
     "description": "A decorative cement birdbath and pedestal.",
     "symbol": "o",
@@ -186,7 +194,7 @@
   {
     "type": "furniture",
     "id": "f_rotary_clothesline",
-    "//design": { "roles": [ "clothesline" ], "activities": [ "laundry" ], "placement": "normal" },
+    "//design": { "roles": [ "clothesline" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "rotary clothes dryer line",
     "description": "An umbrella shaped clothes line mounted on a pole.",
     "symbol": "X",
@@ -208,7 +216,11 @@
   {
     "type": "furniture",
     "id": "f_winter_wreath",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration" ],
+      "placement": "normal",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "pine wreath",
     "description": "A decorative wreath for the winter holidays.",
     "symbol": "o",
@@ -220,7 +232,11 @@
   {
     "type": "furniture",
     "id": "f_decorative_tree",
-    "//design": { "roles": [ "decoration" ], "activities": [  ], "placement": "normal" },
+    "//design": {
+      "roles": [ "decoration" ],
+      "placement": "normal",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "decorative tree",
     "description": "A decorative tree for the winter holidays.",
     "symbol": "+",
@@ -250,9 +266,9 @@
     "type": "furniture",
     "id": "f_billybass",
     "//design": {
-      "roles": [ "decoration", "entertainment_equipment" ],
-      "activities": [ "lounging", "recreation", "exhibition" ],
-      "placement": "normal"
+      "roles": [ "decoration", "entertainment_equipment", "exhibit" ],
+      "placement": "normal",
+      "contexts": [ "residential" ]
     },
     "name": "big mouth billy bass",
     "symbol": "B",

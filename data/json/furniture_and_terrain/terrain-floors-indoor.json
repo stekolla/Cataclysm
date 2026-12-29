@@ -2,7 +2,13 @@
   {
     "type": "terrain",
     "id": "t_thconc_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "bare concrete",
+      "uses": [ "unfinished interiors", "service bays" ],
+      "contexts": [ "universal" ]
+    },
     "name": "concrete floor",
     "description": "A bare and cold concrete floor with matching roof, could still insulate from the outdoors but roof collapse is possible if supporting walls are broken down.",
     "symbol": ".",
@@ -26,7 +32,7 @@
   {
     "type": "terrain",
     "id": "t_thconc_y",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "commercial", "industrial", "transportation", "parking" ] },
     "name": "concrete floor",
     "description": "A bare and cold concrete floor with a streak of yellow paint, could still insulate from the outdoors but roof collapse is possible if supporting walls are broken down.",
     "symbol": ".",
@@ -51,7 +57,11 @@
   {
     "type": "terrain",
     "id": "t_thconc_floor_olight",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+    },
     "name": "concrete floor, overhead light",
     "description": "A bare and cold concrete floor with a still-functioning light attached to the ceiling above.",
     "symbol": ".",
@@ -74,7 +84,7 @@
   {
     "type": "terrain",
     "id": "t_floor_olight",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "wooden floor, overhead light",
     "description": "Interlocking wooden tiles that are more than likely treated against fire, with a still-functioning light attached to the ceiling above.",
     "symbol": ".",
@@ -100,7 +110,11 @@
   {
     "type": "terrain",
     "id": "t_metal_floor_olight",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "metal floor, with overhead light",
     "description": "High-quality and tough checkered flooring to reduce risk of slips and falls, with a still-functioning light attached to the ceiling above.",
     "symbol": ".",
@@ -126,6 +140,7 @@
   {
     "type": "terrain",
     "id": "t_ov_smreb_cage",
+    "//design": { "contexts": [ "industrial", "protected" ] },
     "name": "small rebar roof cage",
     "description": "A series of structural support crafted from rebar in order to allow the pouring of concrete for a more stable floor and roof.",
     "symbol": ".",
@@ -145,7 +160,12 @@
   {
     "type": "terrain",
     "id": "t_strconc_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "rebar and poured concrete",
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+    },
     "name": "reinforced concrete floor",
     "description": "Extremely resilient floor made from carefully placed rebar and poured concrete, capable of providing protection from the elements.  As for the matching roof, it still requires supporting walls, otherwise it may very well cave in.",
     "symbol": ".",
@@ -169,6 +189,7 @@
   {
     "type": "terrain",
     "id": "t_ov_reb_cage",
+    "//design": { "placement": "variant", "contexts": [ "industrial", "protected" ] },
     "name": "rebar roof cage",
     "description": "A network of architecturally sound rebar in order to support a floor and roof, looks like it's missing the poured concrete.",
     "symbol": ".",
@@ -187,6 +208,7 @@
   {
     "type": "terrain",
     "id": "t_strconc_floor_halfway",
+    "//design": { "placement": "variant", "contexts": [ "industrial", "protected" ] },
     "name": "half-built reinforced concrete floor",
     "description": "Unfinished series of rebar and poured concrete; the floor hasn't been smoothed and the roof isn't quite filled in yet.",
     "symbol": ".",
@@ -209,7 +231,7 @@
   {
     "type": "terrain",
     "id": "t_rock_floor",
-    "//design": { "activities": [ "cave_exploration" ], "roles": [ "floor", "natural_feature" ] },
+    "//design": { "activities": [ "cave_exploration" ], "roles": [ "floor", "natural_feature" ], "contexts": [ "cave" ] },
     "name": "rock floor",
     "description": "A relatively flat area of rock and stone.  Looks stable enough to be mined with the proper mining gear.",
     "symbol": ".",
@@ -222,7 +244,13 @@
   {
     "type": "terrain",
     "id": "t_metal_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "checkered metal plate",
+      "uses": [ "work platforms", "equipment rooms" ],
+      "contexts": [ "agricultural", "commercial", "industrial", "institutional" ]
+    },
     "name": "metal floor",
     "description": "High-quality and tough checkered flooring to reduce risk of slips and falls, with a matching roof.",
     "symbol": ".",
@@ -246,7 +274,7 @@
   {
     "type": "terrain",
     "id": "t_metal_floor_underwater",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ] },
+    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "looks_like": "t_metal_floor",
     "name": "underwater metal floor",
     "description": "High-quality and tough checkered flooring, with a matching roof.  Designed to reduce risk of slips and falls, but definitely needs a \"wet floor\" sign now.",
@@ -271,7 +299,7 @@
   {
     "type": "terrain",
     "id": "t_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "material": "interlocking wood tiles", "contexts": [ "universal" ] },
     "name": "wooden floor",
     "description": "Interlocking wooden tiles that are more than likely treated against fire, with wooden posts and beams supporting a roof.",
     "symbol": ".",
@@ -291,7 +319,7 @@
   {
     "type": "terrain",
     "id": "t_floor_primitive",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "undeveloped", "open_country" ] },
     "name": "primitive floor",
     "description": "Timber floor and supports, holding up a sod roof.",
     "symbol": ".",
@@ -315,7 +343,7 @@
   {
     "type": "terrain",
     "id": "t_scrap_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "undeveloped", "open_country" ] },
     "name": "simple metal floor",
     "description": "A crudely welded together floor of metal with steel trusses and supporting girders.",
     "symbol": ".",
@@ -335,7 +363,13 @@
   {
     "type": "terrain",
     "id": "t_floor_waxed",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "treated hardwood",
+      "uses": [ "sports courts", "recreation halls" ],
+      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+    },
     "name": "waxed floor",
     "description": "Hardwood flooring that has been treated with chemicals to improve slip resistance and sliding, commonly for recreational sports.",
     "symbol": ".",
@@ -355,7 +389,13 @@
   {
     "type": "terrain",
     "id": "t_dirtfloor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "tamped earth",
+      "uses": [ "outbuildings", "cellars" ],
+      "contexts": [ "residential", "mixed_use", "agricultural" ]
+    },
     "name": "dirt floor",
     "description": "Floor consisting of finely mixed earth that has been tamped down, with a wooden ceiling above it.",
     "symbol": ".",
@@ -376,7 +416,7 @@
   {
     "type": "terrain",
     "id": "t_dirtfloor_thatchroof",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "undeveloped", "open_country" ] },
     "name": "dirt floor",
     "description": "Floor consisting of finely mixed earth that has been tamped down, with thatched roof above it.",
     "symbol": ".",
@@ -397,6 +437,7 @@
   {
     "type": "terrain",
     "id": "t_grate",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "metal grate",
     "description": "A type of walkway that can be used as protective covering over drains or even used as a filter.",
     "symbol": "#",
@@ -407,6 +448,7 @@
   {
     "type": "terrain",
     "id": "t_utility_light",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "utility light",
     "description": "An industrial flood light set up to illuminate the surroundings.  It could be salvaged to install elsewhere, but will require grid power once taken down.  Examine it to switch it off.",
     "symbol": "T",
@@ -454,6 +496,7 @@
   {
     "type": "terrain",
     "id": "t_utility_light_off",
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "looks_like": "t_utility_light",
     "name": "utility light (off)",
     "description": "An industrial flood light, which could be turned on to illuminate your surroundings.  It could also be salvaged if you're willing to provide it more than emergency power.  Examine it to switch it back on.",
@@ -470,7 +513,7 @@
   {
     "type": "terrain",
     "id": "t_floor_wax",
-    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ] },
+    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ], "contexts": [ "forest", "dense_forest" ] },
     "name": "wax floor",
     "description": "A floor section made entirely out of wax.",
     "symbol": ".",
@@ -489,6 +532,7 @@
   {
     "type": "terrain",
     "id": "t_elevator",
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
     "name": "elevator",
     "description": "The interior section of an elevator.",
     "symbol": ".",
@@ -500,6 +544,7 @@
   {
     "type": "terrain",
     "id": "t_floor_red",
+    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
     "name": "red floor",
     "description": "A red section of flooring.",
     "symbol": ".",
@@ -510,6 +555,7 @@
   {
     "type": "terrain",
     "id": "t_floor_green",
+    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
     "name": "green floor",
     "description": "A green section of flooring.",
     "symbol": ".",
@@ -520,6 +566,7 @@
   {
     "type": "terrain",
     "id": "t_floor_blue",
+    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
     "name": "blue floor",
     "description": "A blue section of flooring.",
     "symbol": ".",
@@ -530,7 +577,12 @@
   {
     "type": "terrain",
     "id": "t_carpet_red",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "soft carpet",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "red carpet",
     "description": "Soft red carpet.",
     "symbol": ".",
@@ -581,7 +633,12 @@
   {
     "type": "terrain",
     "id": "t_carpet_concrete",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "low-pile gray carpet over concrete",
+      "contexts": [ "commercial", "industrial", "institutional" ]
+    },
     "copy-from": "t_carpet_red",
     "name": "industrial carpet",
     "description": "Firm, low-pile, high-durability carpet in a neutral gray color, for laying down on bare concrete.",
@@ -602,7 +659,12 @@
   {
     "type": "terrain",
     "id": "t_carpet_metal",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "insulated cream carpet over metal",
+      "contexts": [ "industrial", "institutional" ]
+    },
     "copy-from": "t_carpet_red",
     "name": "bunker carpet",
     "description": "Firm, low-pile, totally non-flammable carpet in a neutral cream color, with an insulation layer beneath.",
@@ -620,7 +682,13 @@
   {
     "type": "terrain",
     "id": "t_linoleum_white",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "white linoleum",
+      "uses": [ "washable finish" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "linoleum tile",
     "description": "A section of flooring made out of a tough, rubbery material.  Colored a simple white.",
     "symbol": ".",
@@ -640,7 +708,13 @@
   {
     "type": "terrain",
     "id": "t_linoleum_gray",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": {
+      "activities": [  ],
+      "roles": [ "floor" ],
+      "material": "gray linoleum",
+      "uses": [ "washable finish" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+    },
     "name": "linoleum tile",
     "roof": "t_flat_roof",
     "description": "A section of flooring made out of a tough, gray, rubbery material.",
@@ -659,6 +733,7 @@
   },
   {
     "id": "t_floor_waxed_y",
+    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
     "type": "terrain",
     "name": "painted waxed floor",
     "description": "This section of wax flooring has been painted.",
@@ -679,6 +754,7 @@
   {
     "type": "terrain",
     "id": "t_rad_platform",
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "transportation" ] },
     "looks_like": "t_blue_floor",
     "name": "radiation platform",
     "description": "A dual-purpose platform that exposes items placed on it to a radioactive source by temporarily hoisting the radioactive material stored within, while also safely containing all objects to avoid contaminating its surroundings.  Operated from an external console.",
@@ -713,7 +789,7 @@
   {
     "type": "terrain",
     "id": "t_junk_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "undeveloped", "open_country" ] },
     "name": "junk metal floor",
     "roof": "t_flat_roof",
     "looks_like": "t_scrap_floor",
@@ -735,6 +811,7 @@
   {
     "type": "terrain",
     "id": "t_dirt_underground",
+    "//design": { "contexts": [ "cave" ] },
     "//": "for caverns and other natural underground formations.",
     "name": "dirt",
     "description": "It's dirt.  Looks like some fine soil for tillage.  Could also be dug out for construction projects.",
@@ -750,6 +827,7 @@
   {
     "type": "terrain",
     "id": "t_sand_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "sand",
     "//": "for caverns and other natural underground formations.",
     "description": "A large area of fine sand that could be useful in a number of ways, if it was extracted properly.  Dig a shallow pit here to harvest the sand.",
@@ -772,6 +850,7 @@
   {
     "type": "terrain",
     "id": "t_mud_underground",
+    "//design": { "contexts": [ "cave" ] },
     "//": "for caverns and other natural underground formations.",
     "name": "mud",
     "looks_like": "t_dirt",
@@ -787,6 +866,7 @@
   {
     "type": "terrain",
     "id": "t_moss_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "moss",
     "//": "for caverns and other natural underground formations.",
     "looks_like": "t_grass",
@@ -802,6 +882,7 @@
   {
     "type": "terrain",
     "id": "t_clay_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "clay",
     "//": "for caverns and other natural underground formations.",
     "description": "A field full of malleable clay, suitable for kiln firing if it was extracted properly.  Dig a shallow pit here to harvest the clay.",
@@ -823,6 +904,7 @@
   {
     "type": "terrain",
     "id": "t_claymound_underground",
+    "//design": { "contexts": [ "cave" ] },
     "name": "mound of clay",
     "description": "A mound of clay soil.",
     "//": "for caverns and other natural underground formations.  Dig a shallow pit here to harvest the clay.",
@@ -844,7 +926,7 @@
   {
     "type": "terrain",
     "id": "t_floor_paper",
-    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ] },
+    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ], "contexts": [ "forest", "dense_forest" ] },
     "name": "paper floor",
     "description": "Floor made of pulpy mass, covered in sticky wasp saliva.",
     "symbol": ".",
@@ -866,7 +948,7 @@
   {
     "type": "terrain",
     "id": "t_floor_paper_noroof",
-    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ] },
+    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ], "contexts": [ "forest", "dense_forest" ] },
     "name": "paper floor",
     "description": "Floor made of pulpy mass, covered in sticky wasp saliva.",
     "symbol": ".",
@@ -887,7 +969,7 @@
   {
     "type": "terrain",
     "id": "t_floor_paper_hard",
-    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ] },
+    "//design": { "activities": [ "creature_lair" ], "roles": [ "floor", "nest" ], "contexts": [ "forest", "dense_forest" ] },
     "name": "hard paper floor",
     "description": "Hardened cardboard floor made of chewed up trees and resin mixed with wasp saliva.",
     "symbol": ".",
@@ -909,6 +991,7 @@
   {
     "type": "terrain",
     "id": "t_floor_brood_wasp",
+    "//design": { "contexts": [ "forest", "dense_forest" ] },
     "name": "paper brood cap",
     "description": "A thin paper floor, protecting the pupating wasp larva until it's ready to emerge.",
     "looks_like": "t_floor_paper",
@@ -929,6 +1012,7 @@
   {
     "type": "terrain",
     "id": "t_floor_brood_fake",
+    "//design": { "contexts": [ "forest", "dense_forest" ] },
     "name": "open air",
     "description": "This is open air.",
     "//": "Actually, this is a thin membrane of bullshit to keep wasp eggs levitating.",
@@ -943,6 +1027,7 @@
   {
     "type": "terrain",
     "id": "t_real_fake_air",
+    "//design": { "placement": "internal", "contexts": [  ] },
     "name": "quarry hole air",
     "description": "This is effectively open air, with a frame bracing to ensure anything around it doesn't collapse into it. Blocks roofs, but deconstructing the bracing would be rather easy.",
     "symbol": " ",
@@ -957,6 +1042,7 @@
   {
     "type": "terrain",
     "id": "t_airbridge_wood",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "crude plank bridge",
     "description": "A gathering of planks over a large hole or air. Not very sturdy.",
     "looks_like": "t_grate",
@@ -977,6 +1063,7 @@
   {
     "type": "terrain",
     "id": "t_airbridge_metal",
+    "//design": { "contexts": [ "industrial", "transportation" ] },
     "name": "metal bridge",
     "description": "Some sturdy metal sheets welded into a makeshift bridge. Surprisingly sturdy.",
     "looks_like": "t_grate",
@@ -1001,6 +1088,7 @@
   {
     "type": "terrain",
     "id": "t_grate_indoor",
+    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "metal grate",
     "looks_like": "t_grate",
     "description": "A type of walkway that can be used as protective covering over drains or even used as a filter.",
@@ -1013,7 +1101,7 @@
   {
     "type": "terrain",
     "id": "t_adobe_brick_floor",
-    "//design": { "activities": [  ], "roles": [ "floor" ] },
+    "//design": { "activities": [  ], "roles": [ "floor" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "adobe floor",
     "description": "Adobe bricks and mortar smoothed out to make a clean fireproof floor, with a matching roof of adobe.",
     "symbol": ".",
