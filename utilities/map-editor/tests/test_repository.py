@@ -221,6 +221,17 @@ def test_guaranteed_exact_placement_round_trip(checkout):
     assert updated["cells"][1][2]["placements"][0]["data"] == item | {"x": 2, "amount": [2, 2]}
 
 
+def test_missing_search_model_blocks_editor_startup(tmp_path, monkeypatch):
+    from server import discovery
+
+    def missing():
+        raise FileNotFoundError("missing weights")
+
+    monkeypatch.setattr(discovery, "_encoder", missing)
+    with pytest.raises(discovery.DiscoveryError, match="setup-search"):
+        create_app(tmp_path)
+
+
 def test_http_path_boundaries_and_ai_credentials(checkout, monkeypatch):
     root, _, _ = checkout
     secret = "test-fixture-not-a-real-key"

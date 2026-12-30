@@ -18,7 +18,7 @@ from .validation import changes_for, connectivity, encode_cells
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cata_json import json_paths  # noqa: E402
-from location_design import ITEM_TYPES, DesignIndex, tile_terms  # noqa: E402
+from location_design import ITEM_TYPES, DesignIndex  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
@@ -172,6 +172,7 @@ class Repository:
 
     def refresh(self):
         from .arrangements import Library
+        from .discovery import Discovery
 
         with self.lock:
             definitions = {kind: {} for kind in INDEX_TYPES}
@@ -258,7 +259,8 @@ class Repository:
             self.map_index = maps
             self.maps_by_id = maps_by_id
             self.reuse = mapgen_reuse.Index(reuse_entries)
-            self.arrangements = Library(self.reuse)
+            self.discovery = Discovery(self)
+            self.arrangements = Library(self.reuse, self.discovery)
             self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
@@ -354,19 +356,16 @@ class Repository:
         matches.sort(key=lambda match: match[0])
         return [item for _, item in matches[:limit]]
 
-    def tiles(self, q="", layer="", limit=100):
-        terms = q.casefold().split()
+    def tiles(self, q="", layer="", limit=100, *, eligible=None, preference=lambda ident: ()):
         metadata = ("id", "layer", "name", "description", "flags", "connect_groups", "connects_to", "parent")
-        matches = []
-        for item in self.tile_catalog.values():
-            if layer and item["layer"] != layer:
-                continue
-            haystack = " ".join([item["id"], item["layer"], item["name"], item["description"],
-                                 *item["flags"], *tile_terms(item.get("//design", {}))]).casefold()
-            if all(term in haystack for term in terms):
-                matches.append(item)
-        matches.sort(key=lambda item: (item["id"] != q, not item["name"].casefold().startswith(q.casefold()), item["id"]))
-        return [{key: item[key] for key in metadata if key in item} for item in matches[:limit]]
+        kinds = (layer,) if layer else ("terrain", "furniture")
+        choices = [i for i, tile in self.tile_catalog.items() if tile["layer"] in kinds
+                   and (eligible is None or eligible(i))]
+        if not choices:
+            return []
+        ranked = self.discovery.rank(kinds, q, choices, preference)
+        matches = (self.tile_catalog[ident] for ident in ranked[:limit])
+        return [{key: item[key] for key in metadata if key in item} for item in matches]
 
     def tile(self, id_):
         if not isinstance(id_, str) or id_ not in self.tile_catalog:

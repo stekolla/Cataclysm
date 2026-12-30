@@ -2369,6 +2369,51 @@ def test_drawings_and_traced_walls_use_plan_cells(construction):
     assert cells[5, 8, 0].terrain == cells[3, 9, 0].terrain == "t_floor"
 
 
+def test_discovery_filters_before_limits_and_resumes_ranked_pages(tmp_path):
+    tiles = [{"type": "furniture", "id": f"f_sample_{i:02}", "name": "sample",
+              "//design": {"placement": "internal" if i < 12 else "normal", "roles": []}}
+             for i in range(28)]
+    tiles[-1]["name"] = "sample sample sample"
+    repo = fixture_repo(tmp_path, tiles)
+    tools = designer.construction_tools(repo, development.FURNISH, {}, set())
+    shown = tools["browse_tiles"][2](designer.Palette(terms=["sample"]))
+    assert len(shown) == 10
+    query = designer.ClassifiedQuery(kind="furniture", query="sample")
+    first = designer.find_classified(repo, query, None)
+    query.after = first["next_after"]
+    second = designer.find_classified(repo, query, None)
+    ids = [row["id"] for page in (first, second) for row in page["matches"]]
+    assert ids[0] == tiles[-1]["id"]
+    assert list(shown) == ids[:10]
+    assert len(ids) == 16 and set(ids) == {tile["id"] for tile in tiles[12:]}
+    assert second["next_after"] is None
+
+
+def test_discovery_cache_and_vector_failure(tmp_path, monkeypatch):
+    repo = fixture_repo(tmp_path)
+    assert repo.tiles() and repo.discovery.table is None
+
+    def unavailable(query):
+        raise RuntimeError("offline")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(repo.discovery, "_vector", unavailable)
+        for term in ("desk", "f_desk"):
+            with pytest.raises(RuntimeError, match="Local hybrid search failed"):
+                repo.tiles(term)
+    assert repo.tiles("desk")[0]["id"] == "f_desk"
+    table = repo.discovery.table
+    repo.refresh()
+    assert repo.tiles("desk")[0]["id"] == "f_desk"
+    assert repo.discovery.table.name == table.name and repo.discovery.table.version == table.version
+    (tmp_path / "data/json/add.json").write_text(json.dumps([
+        {"type": "furniture", "id": "f_new", "copy-from": "f_desk", "description": "adjustable"},
+    ]))
+    repo.refresh()
+    assert repo.tiles("adjustable")[0]["id"] == "f_new"
+    assert repo.discovery.table.name != table.name
+
+
 def test_setting_discovery_uses_repository_and_refreshes(designed_site):
     repo, _ = designed_site
     query = settings.Search(concepts=["test surface", "unrelated"],
@@ -3247,7 +3292,7 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
     guide = library.guidance("study", {"office"}, set(), include_details=True)
     assert set(guide["arrangements"]) == {"pair"}
     assert all(value in guide["arrangements"]["pair"] for value in ("2x2", "Writing desk.", "seats=1", "S x0"))
-    assert not library.guidance("other", {"office"}, {"f_desk"}, include_details=True)
+    assert "pair" in library.guidance("other", {"office"}, {"f_desk"}, include_details=True)["arrangements"]
     assert not library.guidance("study", {"other"}, {"f_desk", "f_chair"}, include_details=True)
     assert list(library.suggestions(["office"])["office"]) == ["pair"]
     discovery = settings.search(repo, settings.Search(concepts=["writing desk", "f_chair"]), "office", ["office"])

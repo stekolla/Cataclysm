@@ -18,6 +18,7 @@ from .design import (
     SpatialError, points,
 )
 from .design_session import MapSpace, entry
+from .discovery import Preferences
 from .furnishing import ArrangementShape, FurnishingArrangement, Plant, check_part, project
 from .population import ConstructionPopulation, ExactItem, Stock
 from .siting import SiteIntent
@@ -2004,7 +2005,7 @@ SITE_SCALE = {
 }
 
 
-def _scale(repo, contract, rules, stage):
+def _scale(repo, contract, rules, stage, site=None):
     """Net interior area is a planning aid. Only the actual drawing determines fit."""
     if stage not in {PROPERTY, OPTIONS, DETAIL, DIRECTION, DRESS}:
         return SITE_SCALE
@@ -2028,7 +2029,7 @@ def _scale(repo, contract, rules, stage):
             context, {a["id"] for a in contract["activities"]},
             {ident for ident, meta in repo.design.context_tiles("furniture", context)
              if meta.get("placement") == "normal"},
-            include_details=stage != DRESS,
+            include_details=stage != DRESS, preferences=Preferences(contract, site),
         )
         if components:
             scale["optional_components"] = components
@@ -2138,7 +2139,7 @@ def _context(repo, draft, rules):
             "placement_context": contract["placement_context"]["definition"],
         }
         if draft.stage in BRIEFING or draft.stage in DRAWING_STAGES:
-            data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage)
+            data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage, site)
         data["contract"]["activities"] = [{k: v for k, v in activity.items() if k != "//design"}
                                           for activity in data["contract"]["activities"]]
     selection = draft.architectural_choice
@@ -2376,7 +2377,9 @@ def _context(repo, draft, rules):
              "remaining_areas": MAX_SURFACES_PER_FLOOR - len(level.areas)} for z, level in site.plan.levels()
         ]
     if stage in {PROGRAM, ARCHITECTURE, FURNISH, POPULATE}:
-        choices = design_evidence.Choices(repo, data["contract"])
+        focus = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
+        preferences = Preferences(data["contract"], site, focus)
+        choices = design_evidence.Choices(repo, data["contract"], preferences)
         if stage == ARCHITECTURE and draft.functional_program:
             performing = {a for space in draft.functional_program.spaces for a in space.activities}
         elif site:
@@ -2391,7 +2394,6 @@ def _context(repo, draft, rules):
             primary = {asset for roles in core.values() for ids in roles.values() for asset in ids}
             if rules.full_plans:
                 data["authored_details"] = {q: b.compact(primary, choices) for q, b in buildings.items() if b.maps}
-        focus = draft.pending_areas[0] if stage == FURNISH and draft.pending_areas else None
         if focus:
             data["develop_only"] = focus
             if draft.studio and draft.studio.reviews:
@@ -2439,7 +2441,7 @@ def _context(repo, draft, rules):
             suggestions = repo.arrangements.suggestions(
                 performing, " ".join(terms), setting=choices.function.get("placement_context", ""),
                 installed=fixtures, inventories=furniture_examples.inventories(repo, draft.location_function),
-                contract=choices.activities,
+                contract=choices.activities, preferences=preferences,
             ) if rules.use_components else {}
             if suggestions:
                 data["station_library"] = suggestions
@@ -2491,7 +2493,7 @@ def _context(repo, draft, rules):
                             space.activities, draft.brief, setting=choices.function.get("placement_context", ""),
                             installed=installed, inventories=(furniture_examples.inventories(repo, draft.location_function)
                                                              if rules.furnished_examples else None),
-                            contract=choices.activities,
+                            contract=choices.activities, preferences=preferences,
                         )
                         return {"station_library": suggestions,
                                 "fits": arrangements.fits(data["workspace"][name], suggestions, rooms)}

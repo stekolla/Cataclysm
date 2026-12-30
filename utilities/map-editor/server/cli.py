@@ -55,6 +55,7 @@ def _parser():
             sub.add_argument("--id", required=True, help="map key or unique mapgen ID")
         return sub
 
+    command("setup-search", "download the required local search model")
     serve = command("serve", "start the browser editor on loopback (default)")
     serve.add_argument("--port", type=int, default=argparse.SUPPRESS)
     maps = command("list", "list indexed mapgen definitions")
@@ -339,8 +340,15 @@ def _run(args):
         uvicorn.run(create_app(args.root, render_port=args.port), host=HOST, port=args.port)
         return None
 
+    from .discovery import provision, require_model
     from .repository import Repository
 
+    if args.command == "setup-search":
+        provision()
+        require_model(load=True)
+        return None
+
+    require_model()
     repo = Repository(args.root)
     if args.command in ("list", "search-tiles") and args.limit < 1:
         raise ValueError("--limit must be positive.")

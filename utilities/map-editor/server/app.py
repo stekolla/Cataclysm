@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .development import catalog
+from .discovery import DiscoveryError, require_model
 from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, StockAction, Version
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
@@ -75,6 +76,7 @@ class AssistantRequest(MapEdit):
 
 
 def create_app(root=None, *, render_port=None):
+    require_model(load=True)
     repo = Repository(root)
     atlases = Tilesets(repo.root, repo.tile_overlays)
     generation = Generation(repo, render_port=render_port)
@@ -98,6 +100,10 @@ def create_app(root=None, *, render_port=None):
             if request.url.path != "/api/refresh" and request.headers.get("content-type", "").split(";")[0] != "application/json":
                 return JSONResponse({"detail": "Expected application/json."}, status_code=415)
         return await call_next(request)
+
+    @app.exception_handler(DiscoveryError)
+    async def unavailable_search(_request, error):
+        return JSONResponse({"detail": str(error)}, status_code=503)
 
     @app.exception_handler(ValueError)
     async def invalid_input(_request, error):

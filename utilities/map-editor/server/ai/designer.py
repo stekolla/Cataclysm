@@ -19,6 +19,7 @@ from ..construction import Construction, Plan, ScopeRegion, placement_cells
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile, points
 from ..generation_content import native_tiles
 from ..repository import mapgen_reuse
+from ..discovery import Preferences
 from ..locations import location, locations
 from . import design_context, instructions
 
@@ -112,6 +113,8 @@ def search_assets(repo, query):
         return [{"id": tile["id"], "name": tile["name"], "flags": tile["flags"]}
                 for tile in repo.tiles(query.query, query.kind, 20)]
     values = repo.assets[aliases.get(query.kind, query.kind)]
+    if query.kind == "item":
+        return repo.discovery.rank(("item",), query.query, values)[:24]
     terms = query.query.casefold().replace("_", " ").split()
     return sorted(ident for ident in values if all(word in ident.casefold().replace("_", " ") for word in terms))[:24]
 
@@ -318,7 +321,7 @@ class ConstructionReviewQuery(Model):
     space: Name | None = None
 
 
-def find_classified(repo, query, contract):
+def find_classified(repo, query, contract, preferences=None):
     index = repo.design
     function = contract["function"] if contract else {}
     function_id = function.get("id")
@@ -338,10 +341,15 @@ def find_classified(repo, query, contract):
                    if parts and (not query.after or ident > query.after)
                    and all(term.lower() in ident.lower() for term in terms)]
         return {"matches": matches[:12], "next_after": matches[11]["id"] if len(matches) > 12 else None}
-    for ident in sorted(index.public[kind]):
-        if (query.after and ident <= query.after
-                or ident in {"t_null", "f_null"}
-                or not all(index.matches_name(kind, ident, term) for term in terms)):
+    preferences = preferences or Preferences(contract)
+    ranked = repo.discovery.rank(
+        (kind,), query.query, index.public[kind],
+        lambda i: preferences.asset(index.metadata(kind, i), query.activity),
+    )
+    if query.after:
+        ranked = ranked[ranked.index(query.after) + 1:] if query.after in ranked else []
+    for ident in ranked:
+        if ident in {"t_null", "f_null"}:
             continue
         if kind == "monstergroup":
             if not index.monster_matches(
@@ -419,6 +427,7 @@ def construction_tools(repo, stage, context, selected):
 def _construction_tools(repo, stage, context, selected, rules):
     index = repo.design
     contract = context.get("contract")
+    preferences = Preferences(contract, context.get("_site"), context.get("develop_only"))
 
     def find_functions(query):
         terms = query.query.replace("_", " ").casefold().split()
@@ -432,7 +441,7 @@ def _construction_tools(repo, stage, context, selected, rules):
         return [resolved[ident] if ident in resolved else index.activity(ident)["definition"] for ident in query.ids]
 
     def fixtures(query):
-        choices = design_evidence.Choices(repo, contract)
+        choices = design_evidence.Choices(repo, contract, preferences)
         if not set(query.ids) <= choices.activities.keys():
             raise SpatialError("query", "Select activities from this property's contract.")
         assets = choices.physical_assets(query.ids, optional=True)
@@ -498,14 +507,16 @@ def _construction_tools(repo, stage, context, selected, rules):
 
     def palette(query):
         result = {}
+
+        def visible(ident):
+            return (ident not in {"t_null", "f_null"} and ident in index.public[query.layer]
+                    and index.metadata(query.layer, ident).get("placement") != "internal")
+
         for term in query.terms:
-            for tile in repo.tiles(term, query.layer, 10):
+            for tile in repo.tiles(term, query.layer, 10, eligible=visible,
+                                   preference=lambda i: preferences.asset(index.metadata(query.layer, i))):
                 ident = tile["id"]
-                if ident in {"t_null", "f_null"} or ident not in index.public[query.layer]:
-                    continue
                 meta = index.metadata(query.layer, ident)
-                if meta.get("placement") == "internal":
-                    continue
                 result[ident] = [design_evidence.tile_description(repo.tile_catalog[ident], meta)]
                 if not meta.get("uses") and tile.get("description"):
                     result[ident].append(tile["description"][:90])
@@ -559,7 +570,7 @@ def _construction_tools(repo, stage, context, selected, rules):
             ClassifiedQuery, "Find eligible native IDs. Narrow by exact activity, role, reward tier or stock target. "
             "Use short name terms without a role to find additional terrain, furniture or scene items. For group stock, "
             "target means a furniture or terrain ID. Use after to continue a result list.",
-            lambda q: find_classified(repo, q, contract),
+            lambda q: find_classified(repo, q, contract, preferences),
         ),
         "inspect_asset": (ExactAsset, "Inspect a native ID and its design classification.",
                           lambda q: inspect_classified(repo, q)),
@@ -609,7 +620,8 @@ def _construction_tools(repo, stage, context, selected, rules):
             tools["find_arrangements"] = (
                 arrangements.Search, f"Find editable {available} by words, activity, footprint, "
                 "minimum capacity or ID. Sizes are given before clockwise rotation.",
-                lambda q: repo.arrangements.search(q, components_only=True, stamps_only=stamps_only),
+                lambda q: repo.arrangements.search(q, preferences=preferences, components_only=True,
+                                                   stamps_only=stamps_only),
             )
             if "_render_reference" in context:
                 tools["view_component"] = (
@@ -623,7 +635,7 @@ def _construction_tools(repo, stage, context, selected, rules):
             tools["browse_tiles"] = (Palette, "Find terrain or furniture by name, material or use.", palette)
             if "find_arrangements" not in tools:
                 tools["find_arrangements"] = (arrangements.Search, "Find verified native layouts and furniture stamps.",
-                                              repo.arrangements.search)
+                                              lambda q: repo.arrangements.search(q, preferences=preferences))
             tools["furniture_examples"] = (FurnitureExamples, "Inspect actual fixture footprints and groupings.",
                                            lambda q: furniture_examples.examples(repo, q.queries, q.assets))
         if "discover_settings" in discovery:
@@ -678,7 +690,7 @@ def _construction_tools(repo, stage, context, selected, rules):
         tools["find_arrangements"] = (
             arrangements.Search, "Search nested layouts by activity ID and/or words for purpose, setting, "
             "capacity, furniture or exact ID. Returns six matches per page. Use stamps for stations or nested results directly for native placement.",
-            repo.arrangements.search,
+            lambda q: repo.arrangements.search(q, preferences=preferences),
         )
     if stage in {development.PROGRAM, development.FURNISH}:
         if "_fit_options" in context:

@@ -7,9 +7,11 @@ name = "cataclysm-map-editor"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
+    "lancedb==0.42.1",
     "fastapi>=0.115,<1",
     "openai>=3.70,<4",
     "pydantic-ai-slim[openai]==2.85.0",
+    "sentence-transformers>=5,<7",
     "uvicorn>=0.34,<1",
     "wcwidth>=0.2.13,<1",
 ]

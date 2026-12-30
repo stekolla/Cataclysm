@@ -10,6 +10,7 @@ from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
 from .population import ExactItem, GroupStock, furniture_stock_tile, item_flags
 from .repository import mapgen_reuse
+from .discovery import Preferences
 
 from location_design import physical_roles
 
@@ -708,7 +709,8 @@ class Choices:
             "activities": [row["definition"] for row in site.contract["activities"]],
         })
 
-    def __init__(self, repo, contract):
+    def __init__(self, repo, contract, preferences=None):
+        self.preferences = preferences or Preferences(contract)
         self.index = repo.design
         self.tiles = repo.tile_catalog
         self.function = contract["function"]
@@ -728,6 +730,13 @@ class Choices:
             for kind in ("furniture", "terrain")
         }
 
+    def _preferred(self, matches, activity):
+        def priority(ident):
+            kind = self.tiles[ident]["layer"]
+            return self.preferences.asset(self.palette_tiles[kind][ident], activity), ident
+
+        return sorted(matches, key=priority)
+
     def physical_assets(self, activities, *, optional):
         result = {}
         for activity in sorted(activities):
@@ -736,7 +745,7 @@ class Choices:
                 matches = [ident for kind, ids in self.palette_tiles.items() for ident in ids
                            if self.index.suitable(kind, ident, activity=activity, role=role, placements=("normal",))]
                 if matches:
-                    choices[role] = matches[:4]
+                    choices[role] = self._preferred(matches, activity)[:4]
             if choices:
                 result[activity] = choices
         return result
@@ -823,9 +832,7 @@ class Choices:
                            if meta["placement"] == "normal" and surfaces.intersection(meta["roles"])
                            and {"PLACE_ITEM", "FLAT_SURF"}.intersection(self.tiles[ident].get("flags", ()))]
                 if matches:
-                    matching_activity = [ident for ident in matches
-                                         if self.index.suitable("furniture", ident, activity=activity)]
-                    result.setdefault(activity, {})[role] = list(dict.fromkeys(matching_activity + matches))[:5]
+                    result.setdefault(activity, {})[role] = self._preferred(matches, activity)[:5]
         return result
 
     def surface_options(self, site, focus, assets):

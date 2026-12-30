@@ -9,6 +9,7 @@ from pydantic import Field, PositiveInt
 
 from .design import DIRS, Model, Name, Position, SpatialError
 from .repository import mapgen_reuse
+from .discovery import Preferences
 
 
 class NativeLayout(Model):
@@ -110,7 +111,8 @@ def _guide(layout, size, fixtures):
 
 
 class Library:
-    def __init__(self, index):
+    def __init__(self, index, discovery):
+        self.discovery = discovery
         self.index = index
         self._stamps = {}
         self._native = {}
@@ -189,10 +191,25 @@ class Library:
             raise SpatialError("design", f"Unknown or unsupported architectural detail {ident}.")
         return self.details[ident]
 
-    def guidance(self, context, activities, palette, *, include_details):
+    def _priority(self, layout, preferences, palette=()):
+        stamp = self.stamp(layout)
+        fixtures = set(stamp["legend"].values()) if stamp else set()
+        missing = preferences.missing
+        roles = {role for asset in fixtures if missing
+                 for role in self.discovery.repo.design.metadata("furniture", asset).get("roles", ())}
+        return (not roles.intersection(missing), not preferences.tags.intersection(layout.tags),
+                -len(preferences.required.intersection(layout.activities)),
+                -len(preferences.active.intersection(layout.activities)), preferences.setting not in layout.tags,
+                len(fixtures.difference(palette)) if palette else 0, not stamp)
+
+    def guidance(self, context, activities, palette, *, include_details, preferences=None):
         """Offer setting-specific details and activity matches without limiting explicit searches."""
         details, arrangements = {}, {}
-        for layout in self.layouts.values():
+        if preferences is None:
+            preferences = Preferences()
+            preferences.setting = context
+            preferences.active = activities
+        for layout in sorted(self.layouts.values(), key=lambda l: (self._priority(l, preferences, palette), l.id)):
             if layout.id in self.details:
                 if include_details and {context, "universal"}.intersection(layout.tags):
                     size, cells = self.details[layout.id]
@@ -202,16 +219,14 @@ class Library:
             if not activities.intersection(layout.activities) or not (stamp := self.stamp(layout)):
                 continue
             legend, rows = stamp["legend"], stamp["rows"]
-            if context not in layout.tags and not palette.issuperset(legend.values()):
-                continue
             fixtures = {(x, y): legend[c] for y, row in enumerate(rows) for x, c in enumerate(row) if c in legend}
             arrangements[layout.id] = _guide(layout, (len(rows[0]), len(rows)), fixtures)
         return {kind: group for kind, group in (("details", details), ("arrangements", arrangements)) if group}
 
-    def search(self, request, *, components_only=False, stamps_only=False):
+    def search(self, request, *, components_only=False, stamps_only=False, preferences=None):
         query = request.query.strip().lower()
-        terms = set(re.findall(r"[a-z0-9]+", query)) - {"f"}
-        matches = []
+        preferences = preferences or Preferences()
+        eligible = []
         for layout in self.layouts.values():
             if request.activity and request.activity not in layout.activities:
                 continue
@@ -230,22 +245,17 @@ class Library:
                 layout.placement.capacity.get(unit, 0) < n for unit, n in request.capacity.items()
             )):
                 continue
-            words = [layout.id, layout.purpose, *layout.activities, *layout.tags]
-            if detail:
-                words.extend(f for t, f in detail[1].values() if f)
-            if info:
-                words.extend(info["legend"].values())
-            if layout.placement:
-                words.extend(layout.placement.capacity)
-            tokens = set(re.findall(r"[a-z0-9]+", " ".join(words).lower()))
-            score = len(terms & tokens)
-            if terms and not score:
-                continue
-            exact_asset = bool(info and query in info["legend"].values())
-            matches.append(((layout.id == query, exact_asset, score, bool(info)), layout))
-        matches.sort(key=lambda pair: pair[0], reverse=True)
+            eligible.append(layout.id)
+
+        def preference(ident):
+            layout = self.layouts[ident]
+            info = self.stamp(layout)
+            return (not (info and query in info["legend"].values()), *self._priority(layout, preferences))
+
+        matches = self.discovery.rank(("arrangement",), query, eligible, preference) if eligible else []
         results = []
-        for _, layout in matches[request.offset:request.offset + 6]:
+        for ident in matches[request.offset:request.offset + 6]:
+            layout = self.layouts[ident]
             row = {"id": layout.id, "activities": layout.activities, "sizes": layout.footprints}
             if layout.purpose:
                 row.update(purpose=layout.purpose, tags=layout.tags)
@@ -273,7 +283,8 @@ class Library:
             results.append(row)
         return {"total": len(matches), "matches": results}
 
-    def suggestions(self, activities, brief="", *, setting="", installed=(), inventories=None, contract=()):
+    def suggestions(self, activities, brief="", *, setting="", installed=(), inventories=None, contract=(),
+                    preferences=None):
         """Offer distinct ensembles, including context-specific uses outside the formal contract."""
         try:
             layouts = [l for l in self.layouts.values() if self.stamp(l)]
@@ -291,6 +302,7 @@ class Library:
         furniture = {l.id: set(self.stamp(l)["legend"].values()) for l in layouts}
         observed = {key: sum(n for ids, n in (inventories or {}).items() if assets <= ids)
                     for key, assets in furniture.items()}
+        priorities = {l.id: self._priority(l, preferences) if preferences else () for l in layouts}
         shown = set()
         result = {}
         for activity in [*sorted(activities), None]:
@@ -305,11 +317,12 @@ class Library:
                 def relevance(layout):
                     assets = furniture[layout.id]
                     primary = layout.activities[0] == activity
-                    return (bool(assets - seen), slot == 0 and primary, setting in layout.tags,
-                            len(matches(layout)), len(activities.intersection(layout.activities)),
-                            primary, len(assets - seen) / len(assets), observed[layout.id])
+                    return (not assets - seen, priorities[layout.id], slot == 0 and not primary,
+                            setting not in layout.tags, -len(matches(layout)),
+                            -len(activities.intersection(layout.activities)), not primary,
+                            -len(assets - seen) / len(assets), -observed[layout.id], layout.id)
 
-                layout = max((l for l in pool if l.id not in shown), key=relevance, default=None)
+                layout = min((l for l in pool if l.id not in shown), key=relevance, default=None)
                 if not layout:
                     break
                 info = self.stamp(layout)

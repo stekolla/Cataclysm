@@ -5,7 +5,7 @@ The map editor is a local contributor tool. It reads the checkout's
 game or edit saves.
 
 - **New locations and substantial redesigns:** Use [explicit construction](#explicit-construction)
-  to author, revise, and export a plan. No model or server is required for the CLI.
+  to author, revise, and export a plan. The CLI needs no server or generative AI provider.
 - **Localized edits:** [Open and edit the source map](#edit-and-review).
 - **Refurnishing an existing shell:** Edit furniture in place or use the optional
   [AI design conversation](#generate-or-redevelop-a-location) for supported locations.
@@ -14,16 +14,18 @@ game or edit saves.
 
 ## Start and browse
 
-Install Python 3.11+ and Node.js 22.12+ (with npm). From the repository root:
+Install Python 3.11+ and Node.js 22.12+ (with npm). From the repository root, run
+`setup-search` once to download and verify the required local search model. Then start the editor.
 
 ```sh
+./map-editor setup-search
 ./map-editor
 ```
 
 The launcher installs dependencies in this utility's `.venv` and `frontend/node_modules`,
 builds the frontend, and serves it at <http://127.0.0.1:8765>. Stop it with `Ctrl+C`.
 Use `./map-editor serve --port 8766` if the default port is busy. Use **Open** to browse
-and edit source maps on the canvas. The canvas tools work without AI.
+and edit source maps on the canvas. The canvas tools need no AI provider credentials.
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
@@ -44,6 +46,19 @@ Use **More → Updates** to compare a base map with supported operations from a 
 `update_mapgen`; for example, `tacoma_open_bar`. On a multi-tile map, inspect a cell in the
 overmap tile you want to preview. This is an overlay, not a quest simulation or a change to
 either source.
+
+## Search tiles and designer assets
+
+The editor and CLI require local BAAI/bge-small-en-v1.5 weights. Run
+`./map-editor setup-search` again if the model is missing or its pinned revision changes.
+Only setup downloads weights. Text searches combine LanceDB full-text and CPU vector results
+offline. If inference fails, the search reports an error. Blank browsing and structured
+filters skip inference.
+
+The first text search builds the index and can take tens of seconds. The index lives under
+`$XDG_CACHE_HOME/cataclysm/map-editor` (default `~/.cache/cataclysm/map-editor`). Refreshing
+the repository reuses matching catalog text, schema and model revisions. JSON definitions
+remain authoritative for placement and stock compatibility.
 
 ## Preview with the engine
 
@@ -1556,5 +1571,5 @@ npm --prefix utilities/map-editor/frontend test
 npm --prefix utilities/map-editor/frontend run test:browser
 ```
 
-The Python tests use temporary files for writes and mock the model provider. The frontend
+The Python tests use temporary files for writes and mock both local embeddings and the model provider. The frontend
 tests do not need the game runtime.
