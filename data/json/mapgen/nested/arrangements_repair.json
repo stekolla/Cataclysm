@@ -183,8 +183,8 @@
     "nested_mapgen_id": "repair_cleaning",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "repair", "janitorial" ],
-      "purpose": "Parts sink flanked by dirty and clean landing counters and a waste bin.",
+      "activities": [ "repair" ],
+      "purpose": "Parts sink between dirty and clean counters with a cupboard and waste bin.",
       "tags": [ "workshop", "washing", "parts" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],

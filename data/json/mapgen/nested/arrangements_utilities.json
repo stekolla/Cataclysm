@@ -209,7 +209,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "janitorial", "storage" ],
-      "purpose": "Slop sink and chemical shelves beside a waste cart staging point.",
+      "purpose": "Cleaning station with a sink, supply shelves and wastebasket along one clear aisle.",
       "tags": [ "service", "cleaning", "wall" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],

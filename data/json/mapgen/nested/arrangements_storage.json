@@ -73,7 +73,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "storage", "freight_handling" ],
-      "purpose": "Inspection bench between incoming sealed crates and opened stock.",
+      "purpose": "Inspect deliveries between sealed and open crates. Leave a route past the bench to storage.",
       "tags": [ "logistics", "receiving", "sorting" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
@@ -118,7 +118,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "freight_handling", "storage" ],
-      "purpose": "Offset incoming and outgoing stacks with a central handoff gap.",
+      "purpose": "Receiving bay between dock and stockroom doors. Align both openings with the clear center column between crate stacks.",
       "tags": [ "logistics", "loading", "outdoor" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],

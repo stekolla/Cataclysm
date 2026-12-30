@@ -27,7 +27,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "cultivation" ],
-      "purpose": "Parallel rows of unplanted propagation flats for rotation or refill.",
+      "purpose": "Greenhouse planting beds in two rows of empty planters. Repeat with a tending path between rows.",
       "tags": [ "outdoor", "nursery", "repeatable" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
@@ -94,8 +94,8 @@
     "nested_mapgen_id": "nursery_pickup",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "cultivation", "freight_handling" ],
-      "purpose": "Farm pickup counter with staged flats and an open gap in the order.",
+      "activities": [ "garden_retail", "freight_handling", "cultivation" ],
+      "purpose": "Collect plant orders at the counter between flats. Leave a rear aisle for staff to refill crates from the greenhouse.",
       "tags": [ "outdoor", "nursery", "orders" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
@@ -274,8 +274,8 @@
     "nested_mapgen_id": "waste_enclosure",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "waste_collection" ],
-      "purpose": "Paired dumpsters with return bins at one end.",
+      "activities": [ "waste_collection", "recycling" ],
+      "purpose": "Dumpsters beside recycling bins. Face the clear strip toward the collection route.",
       "tags": [ "outdoor", "commercial", "refuse" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],

@@ -4,8 +4,8 @@
     "nested_mapgen_id": "checkout_corner",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "retail", "hardware_retail", "food_retail" ],
-      "purpose": "Cashier chair inside an L counter with a short impulse rack.",
+      "activities": [ "retail", "hardware_retail", "food_retail", "garden_retail" ],
+      "purpose": "Cashier inside an L counter with one impulse rack. Queue along the front and leave staff access behind.",
       "tags": [ "commercial", "checkout", "corner" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
@@ -29,7 +29,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "retail", "food_retail" ],
-      "purpose": "Two parallel checkout lanes with separate stools and bagging ends.",
+      "purpose": "Twin grocery checkout lanes. Run queues past the racks and cashier stools to a common exit aisle.",
       "tags": [ "commercial", "checkout", "paired" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
@@ -54,7 +54,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "hardware_retail", "retail" ],
-      "purpose": "Return desk with open cartons, locked goods display and a sorting surface.",
+      "purpose": "Returns counter with a glass case facing customers and a crate and box behind for sorting.",
       "tags": [ "commercial", "service", "returns" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
@@ -189,7 +189,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "hardware_retail", "storage" ],
-      "purpose": "Heavy merchandise bay with floor crates at the end of a steel shelf run.",
+      "purpose": "Warehouse shelves and end crates for bulky orders. Pair with shop displays and a sales counter.",
       "tags": [ "commercial", "hardware", "bulk" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
@@ -234,7 +234,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "food_retail", "retail" ],
-      "purpose": "Three parallel shelf runs for different dry grocery lines.",
+      "purpose": "Dry grocery shelves with two browsing aisles. Link both ends to cross aisles leading to checkout.",
       "tags": [ "commercial", "grocery", "repeatable" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
@@ -259,7 +259,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "food_retail", "retail" ],
-      "purpose": "Produce tables with two open refill crates at one end.",
+      "purpose": "Produce tables with refill crates. Leave room to circle the island and add stocked grocery displays nearby.",
       "tags": [ "commercial", "produce", "island" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
@@ -397,7 +397,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "garden_retail", "floral_retail", "retail" ],
-      "purpose": "Garden shop table with ornamental pots and shelving for supplies.",
+      "purpose": "Seed and garden supply racks opposite a plant table. Connect the browsing aisle to a sales counter.",
       "tags": [ "commercial", "garden", "seasonal" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
@@ -412,6 +412,35 @@
         "TTTO"
       ],
       "furniture": { "P": "f_indoor_plant", "R": "f_rack_wood", "T": "f_table", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "checkout_lane",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "retail", "food_retail", "hardware_retail", "garden_retail" ],
+      "purpose": "Customers queue between display racks and the checkout counter, then exit straight ahead. Staff enter behind the cashier.",
+      "tags": [ "commercial", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "queue", "direction": "south", "cells": [ [ 1, 4 ] ], "clearance": 1 },
+        { "id": "exit", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 4, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "queue", "exit", "staff" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        ".....",
+        "R.C..",
+        "R.C.H",
+        "R.C..",
+        "....."
+      ],
+      "furniture": { "R": "f_rack", "C": "f_counter", "H": "f_chair" }
     }
   }
 ]

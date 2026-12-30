@@ -196,8 +196,8 @@
     "nested_mapgen_id": "waiting_alcove",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "reception", "lounging" ],
-      "purpose": "Waiting chairs around a magazine table, planter and coat stand.",
+      "activities": [ "reception" ],
+      "purpose": "Waiting chairs and magazine table near reception. Leave the check-in line clear.",
       "tags": [ "workplace", "public", "waiting" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],

@@ -2046,7 +2046,7 @@ def _scale(repo, contract, rules, stage, site=None, program=None):
 def _space_needs(contract):
     """Show the space and storage implications of a use before it gets drawn or labeled."""
     required = contract["function"]["required_activities"]
-    fields = ("requirements", "alternative_requirements", "required_stock_roles", "primary_reward_tier")
+    fields = ("purpose", "requirements", "alternative_requirements", "required_stock_roles", "primary_reward_tier")
     needs = {}
     for activity in contract["activities"]:
         name = activity["id"]

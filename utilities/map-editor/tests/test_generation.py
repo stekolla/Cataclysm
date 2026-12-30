@@ -4753,6 +4753,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert ("palette" in prompt) == (draft.stage == development.OPTIONS)
             assert "withhold_until_drawing" not in str(prompt)
             fields = set(request["tools"][0]["parameters"]["properties"])
+            if draft.stage in {development.PROPERTY, development.SPATIAL}:
+                assert prompt["space_needs"]["test_service"]["purpose"] == "Test a work surface."
             if draft.stage == development.PROPERTY:
                 assert fields == set(program)
                 assert prompt["space_needs"]["test_service"]["required"]

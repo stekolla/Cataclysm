@@ -844,7 +844,7 @@
     "type": "location_activity",
     "id": "bedroom",
     "//design": { "typical_area": { "residential": { "single bedroom": [ 9, 16 ], "double bedroom": [ 16, 25 ] } } },
-    "purpose": "Sleep and keep personal belongings.",
+    "purpose": "Keep beds off through routes. Leave a path beside the bed to personal storage. Twin beds can share an aisle.",
     "requirements": { "bed": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "bunk", "personal_storage", "table", "seat", "desk", "dresser", "wardrobe", "low_table" ],
     "alternative_requirements": [  ],
@@ -862,7 +862,7 @@
     "type": "location_activity",
     "id": "lounging",
     "//design": { "typical_area": { "residential": { "living room": [ 20, 40 ] } } },
-    "purpose": "Relax, read, and spend time in a sitting area.",
+    "purpose": "Group armchairs or a sofa for conversation, reading or a view of the TV. Route traffic around the seats and low table.",
     "requirements": { "lounge_seat": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "low_table", "table", "entertainment_equipment", "fireplace", "media_storage", "bookcase", "decoration" ],
     "alternative_requirements": [  ],
@@ -874,7 +874,7 @@
     "type": "location_activity",
     "id": "dining",
     "//design": { "typical_area": { "residential": { "dining room": [ 12, 25 ] } } },
-    "purpose": "Eat meals seated at a shared surface.",
+    "purpose": "Place seats at a table within easy reach of the kitchen. In a shared room leave a serving path behind the chairs and a clear approach to the table.",
     "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -885,7 +885,7 @@
     "type": "location_activity",
     "id": "kitchen",
     "//design": { "typical_area": { "residential": { "kitchen": [ 12, 25 ] } } },
-    "purpose": "Store, prepare, and cook food.",
+    "purpose": "Group a prep surface, cold storage and cooking appliance around a clear working aisle. Keep washing nearby and stock food and cookware here even with a separate pantry.",
     "requirements": {
       "cooking_appliance": { "minimum": 1, "working_access": 1 },
       "work_surface": { "minimum": 1, "working_access": 1 },
@@ -925,7 +925,8 @@
   {
     "type": "location_activity",
     "id": "food_storage",
-    "purpose": "Keep dry and perishable food before use.",
+    "//design": { "typical_area": { "residential": { "pantry": [ 4, 12 ] }, "commercial": { "food stockroom": [ 9, 24 ] } } },
+    "purpose": "Stock a dry shelf, cold appliance or both near the kitchen or sales floor. Leave a clear approach for restocking and keep food apart from cleaning supplies.",
     "requirements": {  },
     "suitable_roles": [ "utility_shelf", "refrigerator", "freezer", "cabinet", "display_rack" ],
     "alternative_requirements": [ { "any_of": [ "stock_storage", "cold_storage" ], "minimum": 1, "working_access": 1 } ],
@@ -990,8 +991,16 @@
   {
     "type": "location_activity",
     "id": "bathroom",
-    "//design": { "typical_area": { "residential": { "half-bath": [ 4, 6 ], "full bathroom": [ 6, 12 ] } } },
-    "purpose": "Provide a toilet and handwashing.",
+    "//design": {
+      "typical_area": {
+        "residential": { "half-bath": [ 4, 6 ], "full bathroom": [ 6, 12 ] },
+        "commercial": { "single toilet and basin": [ 4, 6 ] },
+        "institutional": { "single toilet and basin": [ 4, 6 ] },
+        "industrial": { "single toilet and basin": [ 4, 6 ] },
+        "agricultural": { "single toilet and basin": [ 4, 6 ] }
+      }
+    },
+    "purpose": "Pair a toilet with a reachable hand basin. A single room can share one clear approach. For multiple stalls put shared sinks on the way out, clear of stall doors.",
     "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1006,7 +1015,8 @@
   {
     "type": "location_activity",
     "id": "bathing",
-    "purpose": "Wash the body in a dedicated bathing area.",
+    "//design": { "typical_area": { "residential": { "separate shower and drying area": [ 4, 6 ] } } },
+    "purpose": "Leave a dry place to step out of the tub or shower, with towels within reach. Share a bathroom or screen a separate washing area.",
     "requirements": {  },
     "suitable_roles": [ "shower", "cabinet" ],
     "alternative_requirements": [ { "any_of": [ "bath", "shower" ], "minimum": 1, "working_access": 1 } ],
@@ -1017,7 +1027,13 @@
   {
     "type": "location_activity",
     "id": "laundry",
-    "purpose": "Wash clothes and provide space for drying.",
+    "//design": {
+      "typical_area": {
+        "residential": { "laundry recess": [ 4, 6 ], "utility room": [ 9, 16 ] },
+        "institutional": { "linen washing and folding": [ 12, 20 ] }
+      }
+    },
+    "purpose": "Leave a loading aisle at the washer and a short route to a dryer or clothesline. Keep clean folding space apart from incoming laundry and park carts outside the aisle.",
     "requirements": { "washing_machine": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "dryer", "clothesline", "cabinet" ],
     "alternative_requirements": [  ],
@@ -1028,7 +1044,16 @@
   {
     "type": "location_activity",
     "id": "changing",
-    "purpose": "Change clothes and stow belongings.",
+    "//design": {
+      "typical_area": {
+        "commercial": { "staff locker bay": [ 6, 12 ] },
+        "institutional": { "staff locker bay": [ 6, 12 ] },
+        "industrial": { "staff locker bay": [ 6, 12 ] },
+        "agricultural": { "staff locker bay": [ 6, 12 ] },
+        "residential": { "dressing alcove": [ 6, 9 ] }
+      }
+    },
+    "purpose": "Set lockers or personal storage beside a clear changing aisle. Put a bench at the end or opposite the storage, away from wet floors and through traffic.",
     "requirements": {  },
     "suitable_roles": [ "personal_storage", "bench", "coat_storage", "dresser", "wardrobe" ],
     "alternative_requirements": [ { "any_of": [ "locker", "personal_storage" ], "minimum": 1, "working_access": 1 } ],
@@ -1039,7 +1064,16 @@
   {
     "type": "location_activity",
     "id": "office",
-    "purpose": "Handle administrative work and records.",
+    "//design": {
+      "typical_area": {
+        "residential": { "one-person office": [ 9, 16 ] },
+        "commercial": { "one-person office": [ 9, 16 ] },
+        "institutional": { "one-person office": [ 9, 16 ] },
+        "industrial": { "one-person office": [ 9, 16 ] },
+        "agricultural": { "one-person office": [ 9, 16 ] }
+      }
+    },
+    "purpose": "Give each worker a desk and chair with room to get around the seat. Keep files or supplies at the desk and place visitor seats clear of the staff route.",
     "requirements": { "desk": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [
       "work_surface",
@@ -1075,7 +1109,8 @@
   {
     "type": "location_activity",
     "id": "reception",
-    "purpose": "Receive visitors and direct them to services.",
+    "//design": { "typical_area": { "institutional": { "check-in desk and queue": [ 12, 20 ] } } },
+    "purpose": "Face the entrance with a desk or counter. Give staff a way in behind it and leave a clear route past the queue and waiting seats to the exam rooms.",
     "requirements": {  },
     "suitable_roles": [ "desk", "seat" ],
     "alternative_requirements": [ { "any_of": [ "service_counter", "desk" ], "minimum": 1, "working_access": 1 } ],
@@ -1086,7 +1121,8 @@
   {
     "type": "location_activity",
     "id": "records",
-    "purpose": "File and retrieve administrative records.",
+    "//design": { "typical_area": { "institutional": { "chart storage": [ 6, 12 ] } } },
+    "purpose": "File charts in cabinets or bookcases away from public view. Keep active records near staff desks and repeat facing banks with retrieval aisles for larger archives.",
     "requirements": {  },
     "suitable_roles": [ "bookcase", "cabinet" ],
     "alternative_requirements": [ { "any_of": [ "filing_cabinet", "bookcase" ], "minimum": 1, "working_access": 1 } ],
@@ -1117,7 +1153,13 @@
   {
     "type": "location_activity",
     "id": "retail",
-    "purpose": "Display merchandise and complete sales.",
+    "//design": {
+      "typical_area": {
+        "commercial": { "display and checkout bay": [ 30, 60 ] },
+        "agricultural": { "farm shop display and checkout bay": [ 24, 48 ] }
+      }
+    },
+    "purpose": "Share a sales floor and counter across product lines. Connect display aisles to checkout. Give staff access behind it and customers a clear route past the queue to the exit.",
     "requirements": { "display": { "minimum": 2, "working_access": 1 }, "service_counter": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "refrigerated_display", "freezer_display", "vending_machine" ],
     "required_stock_roles": [  ],
@@ -1126,7 +1168,16 @@
   {
     "type": "location_activity",
     "id": "storage",
-    "purpose": "Keep supplies accessible and out of circulation.",
+    "//design": {
+      "typical_area": {
+        "residential": { "supply closet": [ 2, 6 ] },
+        "industrial": { "parts store": [ 12, 36 ] },
+        "agricultural": { "supply shed": [ 12, 36 ] },
+        "institutional": { "shared supply room": [ 6, 20 ] },
+        "commercial": { "stockroom": [ 12, 36 ] }
+      }
+    },
+    "purpose": "Keep the fronts of shelves and crates accessible. A cupboard can serve a single room. In a shared store, link picking aisles to a clear route back to the rooms they supply.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1146,7 +1197,16 @@
   {
     "type": "location_activity",
     "id": "janitorial",
-    "purpose": "Keep custodial supplies and cleaning equipment.",
+    "//design": {
+      "typical_area": {
+        "residential": { "cleaning closet": [ 4, 8 ] },
+        "commercial": { "cleaning closet": [ 4, 8 ] },
+        "institutional": { "cleaning closet": [ 4, 8 ] },
+        "industrial": { "cleaning closet": [ 4, 8 ] },
+        "agricultural": { "cleaning closet": [ 4, 8 ] }
+      }
+    },
+    "purpose": "Keep cleaning supplies on shelves or in a cupboard off a service route, separate from food and clean linen. Leave room to take out equipment.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "locker", "cabinet", "utility_shelf" ],
     "alternative_requirements": [  ],
@@ -1161,7 +1221,7 @@
   {
     "type": "location_activity",
     "id": "waste_collection",
-    "purpose": "Collect refuse for removal.",
+    "purpose": "Place bins near the work that produces refuse or dumpsters on a service edge. Keep the removal route clear of food handling and public entrances.",
     "requirements": {  },
     "suitable_roles": [ "dumpster", "recycling_bin" ],
     "alternative_requirements": [ { "any_of": [ "waste_bin", "dumpster" ], "minimum": 1, "working_access": 1 } ],
@@ -1172,7 +1232,7 @@
   {
     "type": "location_activity",
     "id": "recycling",
-    "purpose": "Collect or compact materials for recycling.",
+    "purpose": "Group sorting bins along a pickup route. At a metal compactor leave space for both incoming scrap and finished pieces.",
     "requirements": {  },
     "suitable_roles": [ "recycling_equipment" ],
     "alternative_requirements": [ { "any_of": [ "recycling_bin", "recycling_equipment" ], "minimum": 1, "working_access": 1 } ],
@@ -1183,7 +1243,8 @@
   {
     "type": "location_activity",
     "id": "medical",
-    "purpose": "Examine and treat patients with supplies close at hand.",
+    "//design": { "typical_area": { "institutional": { "exam room": [ 12, 20 ], "combined consultation and exam room": [ 24, 32 ] } } },
+    "purpose": "Screen the exam bed from the doorway. Leave two working positions at the bed and an instrument surface nearby. Stock tools and consumables locally or in a shared clinical store.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "washbasin", "cabinet", "locker", "mobility_aid" ],
     "alternative_requirements": [  ],
@@ -1293,7 +1354,13 @@
   {
     "type": "location_activity",
     "id": "repair",
-    "purpose": "Maintain and repair tools or equipment.",
+    "//design": {
+      "typical_area": {
+        "industrial": { "bench bay": [ 15, 30 ], "machine shop": [ 36, 100 ] },
+        "agricultural": { "maintenance bench": [ 9, 20 ] }
+      }
+    },
+    "purpose": "Leave a working side free at each bench and space to set down equipment. Keep tools and parts here or in a shared store. Size each bay for the largest job.",
     "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "workbench", "utility_shelf", "display_rack", "cabinet" ],
     "alternative_requirements": [  ],
@@ -1490,7 +1557,7 @@
   {
     "type": "location_activity",
     "id": "water_collection",
-    "purpose": "Collect water for local use.",
+    "purpose": "Collect rain outdoors with a plumbed collector and connected tank capacity. Keep the rainwater grid separate from drinking water.",
     "requirements": { "water_collection": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1509,7 +1576,8 @@
   {
     "type": "location_activity",
     "id": "heating",
-    "purpose": "Provide space heating or hot water.",
+    "//design": { "typical_area": { "residential": { "mechanical closet": [ 4, 9 ] } } },
+    "purpose": "A heater or hearth can share an occupied room. Leave a clear service approach to a furnace or water heater and keep stored goods out of the way.",
     "requirements": {  },
     "suitable_roles": [ "water_heating", "fireplace" ],
     "alternative_requirements": [ { "any_of": [ "heating", "water_heating" ], "minimum": 1, "working_access": 1 } ],
@@ -1520,7 +1588,7 @@
   {
     "type": "location_activity",
     "id": "cooling",
-    "purpose": "Remove heat from an occupied or refrigerated space.",
+    "purpose": "Leave service access at the window unit or larger cooling equipment. Provide separate cold storage for perishable food.",
     "requirements": { "cooling": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1529,7 +1597,7 @@
   {
     "type": "location_activity",
     "id": "ventilation",
-    "purpose": "Exchange, exhaust, or filter indoor air.",
+    "purpose": "Leave access to an indoor filter near dusty work. Put turbine vents on the roof above the space they serve.",
     "requirements": { "ventilation": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1547,7 +1615,8 @@
   {
     "type": "location_activity",
     "id": "cultivation",
-    "purpose": "Raise crops or seedlings with access for planting and tending.",
+    "//design": { "typical_area": { "agricultural": { "propagation bay": [ 12, 30 ] } } },
+    "purpose": "Group four or more planters or soil mounds along tending paths. Repeat rows with open ends for tray traffic. Seeds and tools can share a nearby shed.",
     "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
@@ -1650,7 +1719,8 @@
   {
     "type": "location_activity",
     "id": "food_retail",
-    "purpose": "Sell groceries and staple foods.",
+    "//design": { "typical_area": { "commercial": { "grocery aisles and checkout": [ 72, 144 ] } } },
+    "purpose": "Stock grocery racks or glazed cold cases on the sales floor. Link aisles to checkout and leave space to refill produce tables alongside the displays.",
     "furniture_activity": "retail",
     "suitable_roles": [ "refrigerated_display", "freezer_display", "display_rack" ],
     "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" } ],
@@ -1682,7 +1752,8 @@
   {
     "type": "location_activity",
     "id": "hardware_retail",
-    "purpose": "Sell tools, hardware, and building supplies.",
+    "//design": { "typical_area": { "commercial": { "tool shop with counter": [ 36, 80 ] } } },
+    "purpose": "Stock tools or supplies on the sales floor. Group small parts on display racks near the counter and give bulky goods a direct path to pickup clear of shoppers.",
     "furniture_activity": "retail",
     "suitable_roles": [ "display_rack", "warehouse_shelf", "utility_shelf" ],
     "required_stock_roles": [ { "any_of": [ "tool_stock", "work_supplies" ], "scope": "space" } ],
@@ -1813,7 +1884,8 @@
   {
     "type": "location_activity",
     "id": "garden_retail",
-    "purpose": "Sell seeds, plants, and growing supplies.",
+    "//design": { "typical_area": { "agricultural": { "garden sales and pickup": [ 36, 72 ] } } },
+    "purpose": "Face stocked seed or tool racks toward the customer aisle and counter. Hand off trays at the yard edge so customers can avoid the growing beds.",
     "furniture_activity": "retail",
     "required_stock_roles": [ { "any_of": [ "seed_stock", "tool_stock" ], "scope": "space" } ],
     "suitable_stock_roles": [ "consumable_stock", "work_supplies" ],
@@ -2438,7 +2510,14 @@
   {
     "type": "location_activity",
     "id": "freight_handling",
-    "purpose": "Receive, stage, and transfer cargo.",
+    "//design": {
+      "typical_area": {
+        "agricultural": { "hand unloading bay": [ 20, 40 ] },
+        "industrial": { "hand unloading bay": [ 20, 40 ] },
+        "commercial": { "hand unloading bay": [ 20, 40 ] }
+      }
+    },
+    "purpose": "Stage crates or shelving beside the route from unloading to storage. In a two-door receiving bay keep the path between doors clear. Size turns for the cart or forklift used.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "crate", "warehouse_shelf" ],
     "alternative_requirements": [  ],

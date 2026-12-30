@@ -5,7 +5,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "kitchen" ],
-      "purpose": "Fridge, sink, oven and cupboards on a single service wall.",
+      "purpose": "Fridge, sink, oven and cupboards along one wall. Add a prep surface across the aisle.",
       "tags": [ "domestic", "wall", "compact" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
@@ -120,8 +120,8 @@
     "nested_mapgen_id": "kitchen_island",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "kitchen", "dining" ],
-      "purpose": "Freestanding prep island with breakfast stools along the long side.",
+      "activities": [ "kitchen" ],
+      "purpose": "Prep island with breakfast stools. Leave space to work on the opposite side.",
       "tags": [ "domestic", "island", "family" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 } ],
@@ -290,8 +290,8 @@
     "nested_mapgen_id": "breakfast_window",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "dining", "kitchen" ],
-      "purpose": "Window counter with three stools for quick meals.",
+      "activities": [ "kitchen" ],
+      "purpose": "Breakfast counter with three stools. Add a table for seated dining.",
       "tags": [ "domestic", "counter", "window" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],

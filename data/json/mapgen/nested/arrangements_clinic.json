@@ -5,7 +5,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "medical", "patient_care" ],
-      "purpose": "Examination bed with a stool and instrument surface.",
+      "purpose": "Compact exam bed and instrument table. Extend the side aisle around the foot past the stool.",
       "tags": [ "clinical", "exam", "outpatient" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 1, 1 ] ], "clearance": 1 } ],
@@ -123,7 +123,7 @@
     "reuse": {
       "kind": "furnishings",
       "activities": [ "medical", "sterilization" ],
-      "purpose": "Handwash position and supplies beside a covered waste point.",
+      "purpose": "Handwashing sink with a supply cupboard, counter and wastebasket.",
       "tags": [ "clinical", "washing", "hygiene" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
@@ -189,8 +189,8 @@
     "nested_mapgen_id": "clinic_records",
     "reuse": {
       "kind": "furnishings",
-      "activities": [ "records", "medical" ],
-      "purpose": "Records alcove with a retrieval desk at the end of the file bank.",
+      "activities": [ "records", "office" ],
+      "purpose": "Patient files beside a seated chart retrieval desk. Keep the aisle on the staff side.",
       "tags": [ "clinical", "chart", "archive" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "approach", "direction": "east", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
@@ -205,6 +205,54 @@
         "DH."
       ],
       "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "exam_room",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical" ],
+      "purpose": "Exam bed with both sides open, instrument counter and supply cupboard. Sink by the entrance.",
+      "tags": [ "clinical", "exam", "outpatient" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "entry" ] ],
+      "capacity": { "patients": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        ".B.C",
+        ".B.U",
+        "....",
+        "...S"
+      ],
+      "furniture": { "B": "f_bed", "C": "f_counter", "U": "f_cupboard", "S": "f_sink" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "clinic_supplies",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "storage", "medical" ],
+      "purpose": "Central clean supply cupboards opposite a counter for assembling kits. Open onto a staff hall serving several exam rooms.",
+      "tags": [ "clinical", "outpatient" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "entry", "direction": "south", "cells": [ [ 3, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "entry" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "UUUU",
+        "....",
+        "CC.."
+      ],
+      "furniture": { "U": "f_cupboard", "C": "f_counter" }
     }
   }
 ]
