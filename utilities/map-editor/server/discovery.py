@@ -92,14 +92,25 @@ def documents(repo):
             if description := meta.get("description"):
                 parts.append(description)
             parts.extend(names(data.get("material")))
-            for key in ("uses", "material", "roles", "activities", "storage_roles", "terrain_roles"):
+            for key in ("roles", "activities", "storage_roles", "terrain_roles"):
                 parts.extend(names(meta.get(key)))
+            if kind == "monstergroup":
+                parts.extend(names(meta.get("uses")))
             flags = ()
             if kind in ("terrain", "furniture"):
                 flags = repo.tile_catalog.get(ident, {}).get("flags", ())
             elif kind in ("item_group", "monstergroup"):
                 parts.extend(_members(index, kind, ident))
             yield _row(kind, ident, parts, flags)
+    for ident in sorted(repo.assets["vehicle"]):
+        details = repo.asset_details.get(("vehicle", ident), {})
+        name = display_text(details.get("name")) or ident.replace("_", " ")
+        row = _row("vehicle", ident, [name])
+        if parts := repo.vehicle_footprints.get(ident):
+            # Keep prototype IDs searchable without repeating the name in the embedding.
+            unit = "tile" if len(parts) == 1 else "tiles"
+            row["summary"] = f"{name} occupies {len(parts)} {unit}."
+        yield row
     library = repo.arrangements
     for ident, layout in sorted(library.layouts.items()):
         parts = [layout.purpose, *layout.activities, *layout.tags]
@@ -147,7 +158,18 @@ class Discovery:
             self.table.add_columns(pa.table({"vector": pa.array(vectors, type=pa.list_(pa.float32(), 384))}))
         return encoder.compute_query_embeddings([query])[0]
 
+    def _has_design_phrase(self, hits, query):
+        phrase = re.compile(r"(?<!\w)" + re.escape(query.casefold()) + r"(?!\w)")
+        for hit in hits:
+            if hit["kind"] in ("terrain", "furniture", "item"):
+                meta = self.repo.design.metadata(hit["kind"], hit["id"])
+                if meta.get("placement") != "internal" and phrase.search(meta.get("description", "").casefold()):
+                    return True
+        return False
+
     def search(self, kinds, query):
+        from lancedb.query import MatchQuery
+
         with self.repo.lock:
             if self.table is None:
                 self.table = self._open()
@@ -161,24 +183,52 @@ class Discovery:
             limit = table.count_rows()
             try:
                 vector = self._vector(query)
-                hits = (table.search(query_type="hybrid").vector(vector).text(text)
-                        .distance_type("cosine").distance_range(upper_bound=0.33)
-                        .where(where).limit(limit).to_arrow())
-                return hits.select(["id", "_relevance_score"]).to_pylist()
+
+                def hybrid(keywords):
+                    hits = (table.search(query_type="hybrid").vector(vector).text(keywords)
+                            .distance_type("cosine").distance_range(upper_bound=0.33)
+                            .where(where).limit(limit).to_arrow())
+                    return hits.select(["kind", "id", "_relevance_score"]).to_pylist()
+
+                broad = hybrid(text)
+                if " " not in text or not self._has_design_phrase(broad, query):
+                    return broad
+
+                # Require complete lexical evidence for fusion, keeping semantic hits
+                # and all remaining partial matches available to filters and paging.
+                primary = hybrid(MatchQuery(text, "text", operator="AND"))
+                seen = {(row["kind"], row["id"]) for row in primary}
+                return primary + [dict(row, fallback=True) for row in broad if (row["kind"], row["id"]) not in seen]
             except DiscoveryError:
                 raise
             except Exception as error:
                 raise DiscoveryError(f"Local hybrid search failed. {error}") from error
 
-    def rank(self, kinds, query, eligible, preference=lambda ident: ()):
+    def rank_assets(self, kinds, query, eligible, preference=lambda kind, ident: ()):
+        """Keep native categories distinct even when their IDs coincide."""
         q = query.strip().casefold()
         scores = {}
         if q:
             for row in self.search(kinds, q):
-                scores[row["id"]] = row["_relevance_score"]
-            # Keep partial ID lookups working while an author types.
-            eligible = (i for i in eligible if i in scores or q in i.casefold())
-        return sorted(eligible, key=lambda i: (i.casefold() != q, preference(i), -scores.get(i, 0), i))
+                scores[row["kind"], row["id"]] = (row.get("fallback", False), -row["_relevance_score"])
+            eligible = (key for key in eligible if key in scores or q in key[1].casefold())
+
+        def priority(key):
+            kind, ident = key
+            exact_name = False
+            if q:
+                asset = (self.repo.tile_catalog[ident] if kind in ("terrain", "furniture")
+                         else self.repo.asset_details.get(key, {}))
+                exact_name = display_text(asset.get("name")).strip().casefold() == q
+            return (ident.casefold() != q, not exact_name, scores.get(key, (True, 0)),
+                    preference(kind, ident), ident, kind)
+
+        return sorted(eligible, key=priority)
+
+    def rank(self, kinds, query, eligible, preference=lambda ident: ()):
+        kind, = kinds
+        ranked = self.rank_assets(kinds, query, ((kind, i) for i in eligible), lambda _, i: preference(i))
+        return [ident for _, ident in ranked]
 
 
 class Preferences:
@@ -210,7 +260,7 @@ class Preferences:
         primary = {activity} if activity else self.required
         stocked = self.stocking.get(activity) or self.primary
         contexts = meta.get("contexts", ())
-        return (not roles.intersection(self.missing), not primary.intersection(meta.get("activities", ())),
+        return (self.setting is not None and self.setting not in contexts and "universal" not in contexts,
+                not roles.intersection(self.missing), not primary.intersection(meta.get("activities", ())),
                 not roles.intersection(stocked), not self.active.intersection(meta.get("activities", ())),
-                self.setting not in contexts and "universal" not in contexts,
                 meta.get("placement") != "normal", -len(roles & self.related))

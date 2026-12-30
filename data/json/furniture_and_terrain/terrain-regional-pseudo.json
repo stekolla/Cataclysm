@@ -2,7 +2,6 @@
   {
     "type": "terrain",
     "id": "t_region_groundcover",
-    "//design": { "contexts": [ "universal" ] },
     "name": "this should never actually show up, it's a pseudo terrain",
     "description": "this should never actually show up, it's a pseudo terrain",
     "symbol": " ",
@@ -38,7 +37,6 @@
   {
     "type": "terrain",
     "id": "t_region_grass",
-    "//design": { "contexts": [ "universal" ] },
     "name": "this should never actually show up, it's a pseudo terrain",
     "description": "this should never actually show up, it's a pseudo terrain.  For use where clean, curated grass is the only expected terrain - modified by whatever the biome equivalent is",
     "symbol": " ",
@@ -49,7 +47,6 @@
   {
     "type": "terrain",
     "id": "t_region_soil",
-    "//design": { "contexts": [ "universal" ] },
     "name": "this should never actually show up, it's a pseudo terrain",
     "description": "this should never actually show up, it's a pseudo terrain.  For use where plants have been planted and grass/groundcover kept clear",
     "symbol": " ",

@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_slab",
-    "//design": { "roles": [ "decoration", "exhibit" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": { "roles": [ "decoration", "exhibit" ], "contexts": [ "cemetery" ] },
     "name": "stone slab",
     "description": "A flat slab of heavy stone.",
     "symbol": "n",
@@ -27,7 +27,6 @@
     "id": "f_grave_head",
     "//design": {
       "roles": [ "memorial" ],
-      "placement": "normal",
       "contexts": [ "cemetery" ],
       "description": "A marker at the head of a burial plot, typically set in rows to identify individual graves in a cemetery."
     },
@@ -55,7 +54,6 @@
     "id": "f_grave_stone",
     "//design": {
       "roles": [ "memorial" ],
-      "placement": "normal",
       "contexts": [ "cemetery" ],
       "description": "A decorative memorial stone marking a burial site, suitable for a family plot or a more elaborate cemetery monument."
     },
@@ -83,7 +81,6 @@
     "id": "f_grave_stone_old",
     "//design": {
       "roles": [ "memorial" ],
-      "placement": "normal",
       "contexts": [ "cemetery" ],
       "description": "A weathered grave marker showing the wear of long exposure outdoors, typical of an old churchyard or neglected burial ground."
     },
@@ -110,7 +107,6 @@
     "id": "f_grave_monument",
     "//design": {
       "roles": [ "memorial" ],
-      "placement": "normal",
       "contexts": [ "cemetery" ],
       "description": "A tall tapering memorial pillar rising above the surrounding grave markers, suitable for a cemetery centerpiece or a public tribute."
     },

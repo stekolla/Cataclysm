@@ -2027,8 +2027,7 @@ def _scale(repo, contract, rules, stage, site=None):
     if rules.use_components:
         components = repo.arrangements.guidance(
             context, {a["id"] for a in contract["activities"]},
-            {ident for ident, meta in repo.design.context_tiles("furniture", context)
-             if meta.get("placement") == "normal"},
+            {ident for ident, meta in repo.design.context_tiles("furniture", context, normal_only=True)},
             include_details=stage != DRESS, preferences=Preferences(contract, site),
         )
         if components:

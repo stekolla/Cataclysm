@@ -4,7 +4,6 @@
     "id": "f_exercise",
     "//design": {
       "roles": [ "exercise_equipment" ],
-      "placement": "normal",
       "contexts": [ "recreational", "developed_recreation" ],
       "description": "A strength training station for resistance exercises in a gym or fitness room, typically grouped with other weight equipment."
     },
@@ -37,7 +36,7 @@
   {
     "type": "furniture",
     "id": "f_ball_mach",
-    "//design": { "roles": [ "sports_equipment" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "sports_equipment" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "ball machine",
     "description": "An unpowered machine that seems like it could've been used to launch various balls for different types of sports.  It's mostly just good for parts if disassembled, but with grid power it could be used to practice Dodging.",
     "symbol": "T",
@@ -61,7 +60,6 @@
     "id": "f_pool_table",
     "//design": {
       "roles": [ "game_equipment" ],
-      "placement": "normal",
       "contexts": [ "residential", "recreational" ],
       "description": "A billiards table with pockets along the rails and room around the edges for players to line up cue shots."
     },
@@ -95,7 +93,6 @@
     "id": "f_dive_block",
     "//design": {
       "roles": [ "sports_equipment" ],
-      "placement": "normal",
       "contexts": [ "recreational", "developed_recreation" ],
       "description": "A raised starting platform at the edge of a swimming pool where a competitive swimmer launches into a lane."
     },
@@ -117,7 +114,7 @@
   {
     "type": "furniture",
     "id": "f_target",
-    "//design": { "roles": [ "target" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "target" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "steel target",
     "description": "A metal shooting target in the rough shape of a human, that tips over when shot.  Or you could examine it to tip it over by hand, if you want.",
     "symbol": "@",
@@ -144,7 +141,7 @@
   {
     "type": "furniture",
     "id": "f_target_downed",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "placement": "variant", "contexts": [ "recreational", "developed_recreation" ] },
     "copy-from": "f_target",
     "name": "toppled steel target",
     "description": "A metal shooting target in the rough shape of a human.  It's been knocked over by a good hit, examine it to stand it back up.",
@@ -172,7 +169,6 @@
     "id": "f_arcade_machine",
     "//design": {
       "roles": [ "entertainment_equipment" ],
-      "placement": "normal",
       "contexts": [ "commercial", "developed_recreation" ],
       "description": "An unpowered video game cabinet of the kind found in amusement halls, bowling alleys and the waiting areas of pizza restaurants."
     },
@@ -209,7 +205,7 @@
   {
     "type": "furniture",
     "id": "f_pinball_machine",
-    "//design": { "roles": [ "game_equipment" ], "placement": "normal", "contexts": [ "commercial", "developed_recreation" ] },
+    "//design": { "roles": [ "game_equipment" ], "contexts": [ "commercial", "developed_recreation" ] },
     "name": "pinball machine",
     "description": "Most underrated game of the 20th century.  Press buttons so the ball doesn't go in the hole.  It doesn't seem to be working without electricity.  Could be disassembled for various electronic parts.",
     "symbol": "7",
@@ -247,7 +243,7 @@
   {
     "type": "furniture",
     "id": "f_ergometer",
-    "//design": { "roles": [ "exercise_equipment" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "exercise_equipment" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "ergometer",
     "description": "A rowing exercise machine, might have useful parts in it.  Examine it to practice your Athletics skill.",
     "symbol": "5",
@@ -282,7 +278,6 @@
     "id": "f_treadmill",
     "//design": {
       "roles": [ "exercise_equipment" ],
-      "placement": "normal",
       "contexts": [ "recreational", "developed_recreation" ],
       "description": "An indoor running machine with a moving belt for walking or jogging in place. The belt needs electrical power."
     },
@@ -314,7 +309,7 @@
   {
     "type": "furniture",
     "id": "f_punching_bag",
-    "//design": { "roles": [ "exercise_equipment" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "exercise_equipment" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "heavy punching bag",
     "description": "Punch Punch!  Exercise those arms!  Main selling point: it doesn't fight back!  Examine it to practice your Unarmed skill.",
     "symbol": "0",
@@ -345,7 +340,6 @@
     "id": "f_piano",
     "//design": {
       "roles": [ "music_equipment" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A keyboard instrument with strings struck by hammers, often placed in a music classroom, recital room or family parlor."
     },
@@ -387,11 +381,7 @@
   {
     "type": "furniture",
     "id": "f_speaker_cabinet",
-    "//design": {
-      "roles": [ "entertainment_equipment" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "entertainment_equipment" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "speaker cabinet",
     "description": "A cabinet loaded with 12-inch speakers, intended to help make various things loud.  It can't serve its original purpose these days, but it could be disassembled for various electronic parts.",
     "symbol": "7",
@@ -432,11 +422,7 @@
   {
     "type": "furniture",
     "id": "f_dancing_pole",
-    "//design": {
-      "roles": [ "exercise_equipment", "entertainment_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "developed_recreation" ]
-    },
+    "//design": { "roles": [ "exercise_equipment", "entertainment_equipment" ], "contexts": [ "commercial", "developed_recreation" ] },
     "name": "dancing pole",
     "description": "Tall metal pole meant for dancing, attached on bottom and top.  Could practice your Dodging skill with it, if you're feeling expressive.",
     "symbol": "i",
@@ -465,7 +451,6 @@
     "id": "f_roulette_table",
     "//design": {
       "roles": [ "game_equipment" ],
-      "placement": "normal",
       "contexts": [ "commercial", "developed_recreation" ],
       "description": "A worn casino gaming table where players place bets on numbers and colors while a ball spins around a wheel."
     },
@@ -498,7 +483,7 @@
   {
     "type": "furniture",
     "id": "f_organ",
-    "//design": { "roles": [ "music_equipment" ], "placement": "normal", "contexts": [ "institutional" ] },
+    "//design": { "roles": [ "music_equipment" ], "contexts": [ "institutional" ] },
     "name": "pipe organ",
     "description": "A majestic pipe organ.  Dubbed \"the king of instruments\", it is capable of producing powerful sound harmonies if used by a skilled player.  Rows of off-white and black keys all linked to a set of iron pipes, which resonate at a specific pitch when pressurized air is driven through them.",
     "symbol": "P",

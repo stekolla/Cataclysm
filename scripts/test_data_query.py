@@ -217,14 +217,15 @@ class DataQueryTests(unittest.TestCase):
             (("--activity", "sorting", "--role", "seat"), []),
             (("--activity", "packing", "--role", "seat"), ["f_seat"]),
             (("--placement", "variant"), ["f_upended"]),
-            (("--placement", "internal"), ["f_fake"]),
+            (("--placement", "internal"), []),
             (("--placement", "internal", "--activity", "packing"), []),
         ):
             with self.subTest(filters=filters):
                 rows, _ = self.query("design", "assets", "--kind", "furniture", *filters)
                 self.assertEqual([row["id"] for row in rows], expected)
-        rows, _ = self.query("design", "validate", code=1)
-        self.assertEqual([row["id"] for row in rows], ["f_missing"])
+        self.query("design", "validate")
+        rows, _ = self.query("design", "assets", "--kind", "furniture", "--context", "commercial")
+        self.assertEqual([row["id"] for row in rows], ["f_missing", "f_seat"])
 
     def test_design_tile_contexts_and_retired_furniture_activities(self):
         self.write("design.json", [
@@ -238,10 +239,10 @@ class DataQueryTests(unittest.TestCase):
              "//design": {"roles": [], "contexts": ["industrial"], "activities": [], "placement": "normal"}},
         ])
         rows, _ = self.query("design", "validate", code=1)
-        self.assertEqual({row["id"] for row in rows}, {"t_missing", "t_typo", "t_mixed", "f_obsolete"})
+        self.assertEqual({row["id"] for row in rows}, {"t_typo", "t_mixed", "f_obsolete"})
         rows, _ = self.query("design", "assets", "--kind", "terrain", "--context", "industrial",
                              "--placement", "normal")
-        self.assertEqual([row["id"] for row in rows], ["t_child", "t_floor"])
+        self.assertEqual([row["id"] for row in rows], ["t_child", "t_floor", "t_missing"])
         rows, _ = self.query("design", "assets", "--kind", "terrain", "--search", "t_old")
         self.assertEqual([row["id"] for row in rows], ["t_old"])
 
@@ -267,15 +268,14 @@ class DataQueryTests(unittest.TestCase):
                 "minimum_difficulty": "medium"}},
             {"type": "furniture", "id": "bench", "flags": ["PLACE_ITEM"], "//design": {
                 "roles": ["surface"], "contexts": ["industrial"], "placement": "normal"}},
-            {"type": "furniture", "id": "cabinet", "flags": ["PLACE_ITEM"], "//design": {
-                "roles": ["locker"], "contexts": ["commercial"], "placement": "normal"}},
         ])
+        self.write("cabinet.json", {"type": "furniture", "id": "cabinet", "flags": ["PLACE_ITEM"],
+                                    "//design": {"roles": ["locker"], "contexts": ["commercial"]}})
         resolve = ("design", "resolve", "warehouse", "--difficulty", "medium")
         stock = {"placement": "restricted", "roles": ["equipment_stock"], "activities": ["packing"],
                  "storage_roles": ["surface"], "reward_tier": "useful"}
         for override in (
             {},
-            {"location_functions": ["warehouse"], "storage_roles": ["locker"]},
             {"placement": "normal", "activities": ["delivery"]},
             {"placement": "normal", "reward_tier": "common"},
         ):
@@ -284,9 +284,16 @@ class DataQueryTests(unittest.TestCase):
                 error = self.invoke(*resolve, "--path", ".", code=1).stderr
                 self.assertIn("primary reward", error)
                 self.assertIn("useful", error)
-        self.write("loot.json", {"type": "item_group", "id": "kit",
-                                 "//design": stock | {"location_functions": ["warehouse"]}})
-        self.query(*resolve)
+        for role in ("surface", "locker"):
+            self.write("loot.json", {"type": "item_group", "id": "kit",
+                                     "//design": stock | {"location_functions": ["warehouse"], "storage_roles": [role]}})
+            self.query(*resolve)
+        self.write("cabinet.json", [
+            {"type": "furniture", "abstract": "base", "flags": ["PLACE_ITEM"], "//design": {"roles": ["locker"]}},
+            {"type": "furniture", "id": "cabinet", "copy-from": "base", "extend": {"flags": ["NOITEM"]}},
+            {"type": "furniture", "id": "empty", "copy-from": "base", "delete": {"flags": ["PLACE_ITEM"]}},
+        ])
+        self.assertIn("primary reward", self.invoke(*resolve, "--path", ".", code=1).stderr)
         self.write("loot.json", {"type": "TOOL", "id": "tool",
                                  "//design": {"activities": ["sorting"], "reward_tier": "useful"}})
         self.query(*resolve)

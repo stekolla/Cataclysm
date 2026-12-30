@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_bathtub",
-    "//design": { "roles": [ "bath" ], "placement": "normal", "contexts": [ "residential", "commercial", "institutional" ] },
+    "//design": { "roles": [ "bath" ], "contexts": [ "residential", "commercial", "institutional" ] },
     "name": "bathtub",
     "symbol": "~",
     "description": "You could lay in and take a soothing bath, if there were running water.  The plug is intact, so you could use it to store liquids.",
@@ -32,11 +32,7 @@
   {
     "type": "furniture",
     "id": "f_shower",
-    "//design": {
-      "roles": [ "shower" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "shower" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "shower",
     "symbol": "~",
     "description": "You would be able to clean yourself if water was running.  Soap, detergent, or bleach could help with a thorough wash.",
@@ -67,11 +63,7 @@
   {
     "type": "furniture",
     "id": "f_sink",
-    "//design": {
-      "roles": [ "washbasin" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "washbasin" ] },
     "name": "sink",
     "symbol": "&",
     "description": "A basin with a faucet, set in a countertop. If you can get the plumbing working, it might work as a water source.",
@@ -100,11 +92,7 @@
   {
     "type": "furniture",
     "id": "f_toilet",
-    "//design": {
-      "roles": [ "toilet" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "toilet" ] },
     "name": "toilet",
     "symbol": "&",
     "color": "white",
@@ -127,7 +115,7 @@
   {
     "type": "furniture",
     "id": "f_debug_pump",
-    "//design": { "roles": [  ], "placement": "internal", "contexts": [  ] },
+    "//design": { "placement": "internal" },
     "name": "debug beer pump",
     "symbol": "&",
     "color": "white",
@@ -151,11 +139,7 @@
   {
     "type": "furniture",
     "id": "f_water_heater",
-    "//design": {
-      "roles": [ "water_heating" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "water_heating" ] },
     "name": "water heater",
     "looks_like": "f_standing_tank",
     "description": "An insulated metal tank that holds water, kept to a temperature by a small gas flame.",
@@ -204,7 +188,7 @@
   {
     "type": "furniture",
     "id": "f_water_dispenser",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "commercial", "industrial", "agricultural" ] },
+    "//design": { "contexts": [ "commercial", "industrial", "agricultural" ] },
     "copy-from": "f_water_heater",
     "name": "water dispenser",
     "looks_like": "f_sink",
@@ -309,7 +293,6 @@
     "id": "f_water_purifier",
     "//design": {
       "roles": [ "water_treatment" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
     },
     "copy-from": "f_water_purifier_base",
@@ -417,7 +400,7 @@
   {
     "type": "furniture",
     "id": "f_electric_well_pump",
-    "//design": { "roles": [ "pumping" ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
+    "//design": { "roles": [ "pumping" ], "contexts": [ "residential", "agricultural" ] },
     "copy-from": "f_electric_well_pump_base",
     "looks_like": "f_debug_pump",
     "name": "electric well pump",
@@ -469,7 +452,7 @@
   {
     "type": "furniture",
     "id": "f_rain_collector_plumbed",
-    "//design": { "roles": [ "water_collection" ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
+    "//design": { "roles": [ "water_collection" ], "contexts": [ "residential", "agricultural" ] },
     "name": "rain collector (plumbed)",
     "description": "A plumbed rain collector that feeds a fluid grid when it is raining.",
     "symbol": "U",

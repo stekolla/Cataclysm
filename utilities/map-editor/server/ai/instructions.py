@@ -920,7 +920,11 @@ def _tools(guide, model, handlers):
     if "find_layouts" in handlers:
         guide.capabilities += "\nUse find_layouts for authored sizes and capacity. Check fit on the actual host."
     if "browse_tiles" in handlers:
-        guide.capabilities += "\nSearch browse_tiles for missing materials or fixtures. Use a suitable verified ID if needed."
+        guide.capabilities += (
+            "\nUse browse_tiles with layer fixture for furniture and vehicle equipment together, or terrain for "
+            "building materials. Place vehicles as equipment at their pivot on clear floor in one space and one OMT. "
+            "Only furniture IDs belong in furniture drawings."
+        )
     if "compare_tiles" in handlers:
         guide.capabilities += "\nUse compare_tiles when the appearance of specific IDs matters."
     if "fixture_options" in handlers:

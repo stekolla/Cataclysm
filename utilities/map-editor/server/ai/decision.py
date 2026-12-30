@@ -73,7 +73,7 @@ LOOKUP_ACTIONS = {
     "compare_tiles": ("Comparing tile appearances", "Compared game tiles."),
     "compare_props": ("Generating native samples", "Compared generated objects."),
     "preview_area": ("Generating the proposed room", "Inspected a generated room."),
-    "browse_tiles": ("Browsing related tiles", "Checked matching terrain and furniture."),
+    "browse_tiles": ("Browsing terrain and fixtures", "Checked matching terrain, furniture and equipment."),
     "inspect_location": ("Checking an existing location's floors", "Checked an existing location's floors."),
     "describe_reference": ("Reading a reference location", "Inspected a reference map."),
 }

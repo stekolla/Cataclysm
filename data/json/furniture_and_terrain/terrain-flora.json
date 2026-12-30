@@ -2356,7 +2356,7 @@
   {
     "type": "terrain",
     "id": "t_grass",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "universal" ] },
+    "//design": { "roles": [ "outdoor_ground" ] },
     "name": "grass",
     "description": "An area of hardy Kentucky bluegrass about ankle high.  Cutting the grass short enough would destroy the root system, causing this area to turn into a patch of dirt.",
     "symbol": ".",
@@ -2369,7 +2369,7 @@
   {
     "type": "terrain",
     "id": "t_grass_white",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "recreational" ] },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "recreational" ] },
     "name": "white grass",
     "looks_like": "t_grass",
     "description": "A section of Kentucky bluegrass covered in white latex-based paint, with neat lines designed for recreational sports.",
@@ -2383,11 +2383,7 @@
   {
     "type": "terrain",
     "id": "t_grass_long",
-    "//design": {
-      "activities": [  ],
-      "roles": [ "outdoor_ground" ],
-      "contexts": [ "residential", "agricultural", "developed_recreation" ]
-    },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "residential", "agricultural", "developed_recreation" ] },
     "name": "long grass",
     "description": "Long shaggy grass about shin high.",
     "looks_like": "t_grass",

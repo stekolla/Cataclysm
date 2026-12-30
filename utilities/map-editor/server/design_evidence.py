@@ -12,7 +12,7 @@ from .population import ExactItem, GroupStock, furniture_stock_tile, item_flags
 from .repository import mapgen_reuse
 from .discovery import Preferences
 
-from location_design import physical_roles
+from location_design import physical_roles, stock_surface
 
 
 def _material_family(tile, family, meta, activities):
@@ -46,10 +46,8 @@ def _material_family(tile, family, meta, activities):
 def tile_description(tile, meta):
     """A short design reading, separate from the player-facing examine text."""
     parts = [tile["name"]]
-    if material := meta.get("material"):
-        parts.append(material)
-    if uses := meta.get("uses"):
-        parts.append(", ".join(uses))
+    if description := meta.get("description"):
+        parts.append(description if len(description) <= 80 else description[:77].rsplit(" ", 1)[0] + "...")
     bench = tile.get("workbench")
     if isinstance(bench, dict) and "multiplier" in bench:
         parts.append(f"crafting ×{bench['multiplier']}")
@@ -73,9 +71,10 @@ def building_materials(repo, contract=None, *, sketch=()):
     function = (contract or {}).get("function")
     activities = {row["id"] for row in (contract or {}).get("activities", ())}
     entries = []
-    for ident, meta in repo.design.context_tiles("terrain", (function or {}).get("placement_context")):
+    context = (function or {}).get("placement_context")
+    for ident, meta in repo.design.context_tiles("terrain", context, normal_only=True):
         tile = repo.tile_catalog.get(ident)
-        if not tile or meta.get("placement", "normal") != "normal":
+        if not tile:
             continue
         family = _material_family(tile, repo.structural_families[ident], meta, activities)
         if not family and ident in sketch:
@@ -725,15 +724,26 @@ class Choices:
     @cached_property
     def palette_tiles(self):
         return {
-            kind: {ident: meta for ident, meta in self.index.context_tiles(kind, self.function["placement_context"])
-                   if ident in self.tiles}
+            kind: {ident: meta for ident, meta in self.index.context_tiles(
+                kind, self.function["placement_context"], normal_only=True,
+            ) if ident in self.tiles}
             for kind in ("furniture", "terrain")
         }
+
+    @cached_property
+    def fixtures(self):
+        # Only bounded shortlists may reach outside the setting.
+        return {kind: {ident: meta for ident, meta in self.index.declared_tiles(kind)
+                       if ident in self.tiles and meta["placement"] == "normal"}
+                for kind in ("furniture", "terrain")}
 
     def _preferred(self, matches, activity):
         def priority(ident):
             kind = self.tiles[ident]["layer"]
-            return self.preferences.asset(self.palette_tiles[kind][ident], activity), ident
+            meta = self.fixtures[kind][ident]
+            contexts = meta["contexts"]
+            return (self.function["placement_context"] not in contexts, "universal" not in contexts,
+                    self.preferences.asset(meta, activity), ident)
 
         return sorted(matches, key=priority)
 
@@ -742,8 +752,8 @@ class Choices:
         for activity in sorted(activities):
             choices = {}
             for role in physical_roles(self.activities[activity], optional=optional):
-                matches = [ident for kind, ids in self.palette_tiles.items() for ident in ids
-                           if self.index.suitable(kind, ident, activity=activity, role=role, placements=("normal",))]
+                matches = [ident for kind, ids in self.fixtures.items() for ident, meta in ids.items()
+                           if role in meta["roles"] and self.index.suitable(kind, ident, activity=activity, role=role)]
                 if matches:
                     choices[role] = self._preferred(matches, activity)[:4]
             if choices:
@@ -757,8 +767,6 @@ class Choices:
         }
         entries = []
         for ident, meta in self.palette_tiles["furniture"].items():
-            if meta.get("placement") != "normal":
-                continue
             roles = meta["roles"]
             if supported is None or supported.intersection(roles):
                 entries.append((", ".join(sorted(roles)) or "details", ident, meta))
@@ -767,9 +775,9 @@ class Choices:
     def growing_assets(self, activities):
         if not any("planting_bed" in physical_roles(self.activities[a]) for a in activities):
             return None
-        assets = [ident for ident, meta in self.palette_tiles["furniture"].items()
-                  if "PLANT" in self.tiles[ident].get("flags", ())
-                  and meta["placement"] in {"normal", "variant"}]
+        # Seed guidance also covers existing planted states outside the normal palette.
+        assets = [ident for ident, meta in self.index.context_tiles("furniture", self.function["placement_context"])
+                  if meta["placement"] in {"normal", "variant"} and "PLANT" in self.tiles.get(ident, {}).get("flags", ())]
         if not assets:
             return None
         seeds = [ident for ident in sorted(self.index.public["item"])
@@ -828,9 +836,9 @@ class Choices:
                 if not usable:
                     continue
                 surfaces = {r for group in usable for r in group.get("storage_roles", ())}
-                matches = [ident for ident, meta in self.palette_tiles["furniture"].items()
-                           if meta["placement"] == "normal" and surfaces.intersection(meta["roles"])
-                           and {"PLACE_ITEM", "FLAT_SURF"}.intersection(self.tiles[ident].get("flags", ()))]
+                matches = [ident for ident, meta in self.fixtures["furniture"].items()
+                           if surfaces.intersection(meta["roles"])
+                           and stock_surface("furniture", self.tiles[ident]["flags"])]
                 if matches:
                     result.setdefault(activity, {})[role] = self._preferred(matches, activity)[:5]
         return result
@@ -845,7 +853,9 @@ class Choices:
                 activities = (*space.activities, *space.supports)
                 groups = [g for g in self.stock_groups(activities) if not self.primary(g, activities)]
                 for asset in sorted({a for act in activities for ids in assets.get(act, {}).values() for a in ids}):
-                    if asset not in self.palette_tiles["furniture"]:
+                    if asset not in self.fixtures["furniture"] or not stock_surface(
+                        "furniture", self.tiles[asset]["flags"],
+                    ):
                         continue
                     eligible = [g for g in groups if self.index.compatible(
                         asset, g, activities, function=self.function["id"])]
@@ -888,7 +898,7 @@ class Choices:
         for point, space in site.space_at.items():
             tile = site.sketch.cells[point]
             if (point not in nested and point not in site.equipment_cells and tile.furniture is None
-                    and tile.terrain in terrain_hosts and not {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, point)):
+                    and tile.terrain in terrain_hosts and stock_surface("terrain", item_flags(site.sketch, point))):
                 targets[space, "terrain", tile.terrain, None].add(point)
 
         spaces = {spec.name: spec for _, level in site.plan.levels() for spec in level.spaces}

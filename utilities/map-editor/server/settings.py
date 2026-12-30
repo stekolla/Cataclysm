@@ -10,7 +10,7 @@ from . import furniture_examples
 from .design import Model, Name, SpatialError
 from .repository import display_text
 
-from location_design import physical_roles, tile_terms
+from location_design import physical_roles
 
 
 class Intent(Model):
@@ -69,7 +69,7 @@ def related_states(repo, asset):
         if isinstance(rule, dict):
             states[key] = rule.get("furn_set" if tile["layer"] == "furniture" else "ter_set")
     return {k: v for k, v in states.items() if isinstance(v, str) and v in repo.tile_catalog
-            and v not in ("f_null", "t_null", asset)}
+            and v not in ("f_null", "t_null", asset) and repo.tile_catalog[v]["//design"]["placement"] != "internal"}
 
 
 def equipment_info(parts):
@@ -95,8 +95,8 @@ def index(repo):
                 if asset.startswith(("debug_", "test_")) or meta.get("placement") in ("component", "internal"):
                     continue
                 labels = [asset, name, *meta.get("roles", ()), *meta.get("activities", ())]
-                if kind in ("furniture", "terrain"):
-                    labels.extend(tile_terms(meta))
+                if description := meta.get("description"):
+                    labels.append(description)
                 for term in words(" ".join(labels)):
                     postings[term].add((kind, asset))
         for layout in repo.arrangements.layouts.values():

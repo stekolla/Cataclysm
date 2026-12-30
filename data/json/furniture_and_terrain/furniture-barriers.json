@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_barricade_road",
-    "//design": { "roles": [ "barrier" ], "placement": "normal", "contexts": [ "road", "transportation", "parking" ] },
+    "//design": { "roles": [ "barrier" ], "contexts": [ "road", "transportation", "parking" ] },
     "name": "road barricade",
     "symbol": "#",
     "bgcolor": "yellow",
@@ -130,8 +130,6 @@
     "type": "furniture",
     "id": "f_lane",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A low barrier that separates lanes and guides traffic through a marked route, such as an approach to a checkpoint."
     },

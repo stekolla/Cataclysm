@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_dimensional_portal",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "looks_like": "t_dimensional_portal",
     "name": "dimensional portal",
     "description": "A shimmering aperture in space, held open by an arcane-industrial framework. Unlinked.",
@@ -41,7 +41,7 @@
   {
     "type": "furniture",
     "id": "f_dimensional_portal_closed",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "looks_like": "f_dimensional_portal",
     "name": "dimensional portal (closed)",
     "description": "The arcane-industrial framework of a dimensional portal, its aperture now sealed. The dimensional connection it once maintained has collapsed.",
@@ -67,7 +67,7 @@
   {
     "type": "furniture",
     "id": "f_power_portal",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "looks_like": "t_dimensional_portal",
     "name": "power portal",
     "description": "A large arcane-industrial apparatus that can form a persistent electrical bridge to a paired node, even across dimensional boundaries. Unlinked.",

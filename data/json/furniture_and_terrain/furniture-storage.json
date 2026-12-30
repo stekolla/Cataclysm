@@ -4,10 +4,7 @@
     "id": "f_bookcase",
     "//design": {
       "roles": [ "bookcase" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "book storage", "reference library", "retail display" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
+      "description": "Wooden shelves for storing books in a reference library or displaying them for sale."
     },
     "name": "bookcase",
     "symbol": "{",
@@ -37,7 +34,6 @@
     "id": "f_entertainment_center",
     "//design": {
       "roles": [ "media_storage", "entertainment_center" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
     },
     "name": "entertainment center",
@@ -70,7 +66,6 @@
     "id": "f_coffin_c",
     "//design": {
       "roles": [ "burial_container" ],
-      "placement": "normal",
       "contexts": [ "cemetery" ],
       "description": "A closed casket for transporting or burying a body, with the lid fastened shut over the burial compartment."
     },
@@ -171,7 +166,6 @@
     "id": "f_crate_c",
     "//design": {
       "roles": [ "crate", "stock_storage" ],
-      "placement": "normal",
       "contexts": [ "industrial", "commercial", "agricultural" ],
       "description": "A sealed shipping container for boxed goods or supplies in a freight depot. The lid must be pried up to reach the cargo."
     },
@@ -242,11 +236,7 @@
   {
     "type": "furniture",
     "id": "f_cardboard_box",
-    "//design": {
-      "roles": [ "box", "stock_storage" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "roles": [ "box", "stock_storage" ] },
     "name": "large cardboard box",
     "symbol": "X",
     "description": "A large cardboard box: this could be used to store things, or as a hiding place.",
@@ -284,10 +274,8 @@
     "id": "f_dresser",
     "//design": {
       "roles": [ "dresser", "personal_storage", "drawer_storage" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "folded clothes", "personal drawers" ],
-      "contexts": [ "residential" ]
+      "contexts": [ "residential" ],
+      "description": "A wooden chest of drawers for folded clothes and personal belongings."
     },
     "name": "dresser",
     "symbol": "{",
@@ -317,7 +305,6 @@
     "id": "f_glass_cabinet",
     "//design": {
       "roles": [ "cabinet", "display_case", "display", "stock_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "glass front cabinet",
@@ -359,7 +346,6 @@
     "type": "furniture",
     "id": "f_gunsafe_o",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A heavy firearm safe with its door standing open, exposing the storage space for guns, spare ammunition and accessories."
@@ -392,11 +378,7 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_c",
-    "//design": {
-      "roles": [ "secure_storage" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ]
-    },
+    "//design": { "roles": [ "secure_storage" ], "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
     "name": "closed gun safe",
     "description": "A large and heavy container with thick metal walls and a rotary combination lock, this is designed to securely store firearms, weapon mods, and ammunition.",
     "symbol": "X",
@@ -427,7 +409,6 @@
     "id": "f_gunsafe_ml",
     "//design": {
       "roles": [ "secure_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A locked firearm storage cabinet for keeping rifles and other guns secured in a home, sporting goods store or armory."
     },
@@ -475,7 +456,6 @@
     "type": "furniture",
     "id": "f_gunsafe_mj",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A firearm cabinet with a jammed locking mechanism. The door is stuck shut, leaving any weapons inside inaccessible by ordinary opening."
@@ -510,7 +490,6 @@
     "id": "f_gun_safe_el",
     "//design": {
       "roles": [ "secure_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A secure firearm cabinet with an electronic lock controlling access to the guns stored inside, suitable for an armory or gun shop."
     },
@@ -559,11 +538,8 @@
     "id": "f_locker",
     "//design": {
       "roles": [ "locker", "stock_storage" ],
-      "placement": "normal",
-      "material": "sheet metal",
-      "uses": [ "personal gear", "equipment storage" ],
       "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
-      "description": "A tall personal storage cabinet for uniforms, bags or equipment in a school corridor, employee changing area or gym locker room."
+      "description": "A tall sheet metal cabinet for uniforms, equipment and personal belongings in a school corridor, changing room or gym."
     },
     "name": "locker",
     "symbol": "{",
@@ -592,7 +568,7 @@
   {
     "type": "furniture",
     "id": "f_mailbox",
-    "//design": { "roles": [ "mail_storage" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": { "roles": [ "mail_storage" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "mailbox",
     "symbol": "P",
     "description": "A metal box attached to the top of a wooden post.  Mail delivery hasn't come for awhile.  Doesn't look like it's coming again anytime soon.",
@@ -621,7 +597,6 @@
     "id": "f_clothing_rail",
     "//design": {
       "roles": [ "clothing_display", "display" ],
-      "placement": "normal",
       "contexts": [ "commercial", "mixed_use", "institutional" ],
       "description": "A horizontal bar for hanging garments side by side on hangers, as in a boutique, coat check or walk-in closet."
     },
@@ -661,11 +636,7 @@
     "id": "f_rack",
     "//design": {
       "roles": [ "display_rack", "display", "stock_storage" ],
-      "placement": "normal",
-      "material": "metal",
-      "uses": [ "retail display", "stockroom shelving" ],
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
-      "description": "Open shelving for rows of merchandise in a shop aisle or for supplies picked by hand in a warehouse."
+      "description": "Open metal shelving for merchandise in a shop aisle or stock picked by hand in a warehouse."
     },
     "name": "display rack",
     "description": "Display your items.",
@@ -703,10 +674,6 @@
     "id": "f_rack_wood",
     "//design": {
       "roles": [ "display_rack", "display", "stock_storage" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "merchandise display", "pantry shelving" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A simple wooden shelving unit for displaying goods at a market stall or organizing supplies in a pantry or shed."
     },
     "name": "wooden rack",
@@ -732,11 +699,7 @@
   {
     "type": "furniture",
     "id": "f_rack_coat",
-    "//design": {
-      "roles": [ "coat_storage" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "coat_storage" ] },
     "name": "coat rack",
     "description": "A hooked rack for hanging jackets and hats.",
     "symbol": "Y",
@@ -758,11 +721,7 @@
   {
     "type": "furniture",
     "id": "f_recycle_bin",
-    "//design": {
-      "roles": [ "recycling_bin" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "roles": [ "recycling_bin" ] },
     "name": "recycle bin",
     "description": "Stores items for recycling.",
     "symbol": "{",
@@ -785,7 +744,6 @@
     "type": "furniture",
     "id": "f_safe_c",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A closed but unlocked safe for cash and valuables. Its door can be opened to reach the storage compartment."
@@ -821,7 +779,6 @@
     "id": "f_safe_l",
     "//design": {
       "roles": [ "secure_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A locked strongbox for valuables, cash or confidential papers, such as a business might keep in the manager's office."
     },
@@ -865,7 +822,6 @@
     "type": "furniture",
     "id": "f_safe_o",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
       "description": "A strongbox with the door standing open, leaving the compartment for money, documents or other valuables exposed and accessible."
@@ -898,11 +854,7 @@
   {
     "type": "furniture",
     "id": "f_trashcan",
-    "//design": {
-      "roles": [ "waste_bin" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "waste_bin" ] },
     "name": "trash can",
     "symbol": "&",
     "description": "One man's trash is another man's dinner.  Examine it to take down, if you need an improvised bucket.",
@@ -926,10 +878,8 @@
     "id": "f_wardrobe",
     "//design": {
       "roles": [ "wardrobe", "personal_storage" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "freestanding closet", "coat storage" ],
-      "contexts": [ "residential", "mixed_use", "institutional" ]
+      "contexts": [ "residential", "mixed_use", "institutional" ],
+      "description": "A wooden freestanding closet for hanging coats and other clothing."
     },
     "name": "wardrobe",
     "looks_like": "f_dresser",
@@ -969,10 +919,8 @@
     "id": "f_filing_cabinet",
     "//design": {
       "roles": [ "filing_cabinet" ],
-      "placement": "normal",
-      "material": "metal",
-      "uses": [ "paper records", "office files" ],
-      "contexts": [ "commercial", "mixed_use", "institutional", "industrial" ]
+      "contexts": [ "commercial", "mixed_use", "institutional", "industrial" ],
+      "description": "Office storage for paper records sorted into folders."
     },
     "name": "filing cabinet",
     "looks_like": "f_rack",
@@ -1005,10 +953,7 @@
     "id": "f_utility_shelf",
     "//design": {
       "roles": [ "utility_shelf", "stock_storage" ],
-      "placement": "normal",
-      "material": "plastic and metal",
-      "uses": [ "tools", "utility supplies", "back stock" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+      "description": "Open shelves for tools, utility supplies and back stock."
     },
     "name": "utility shelf",
     "symbol": "{",
@@ -1045,11 +990,7 @@
   {
     "type": "furniture",
     "id": "f_warehouse_shelf",
-    "//design": {
-      "roles": [ "warehouse_shelf", "stock_storage" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "warehouse_shelf", "stock_storage" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "warehouse shelf",
     "description": "A large, sturdy shelf made of metal for storing pallets and crates in warehouses.",
     "symbol": "{",
@@ -1079,7 +1020,7 @@
   {
     "type": "furniture",
     "id": "f_wood_keg",
-    "//design": { "roles": [ "liquid_storage" ], "placement": "normal", "contexts": [ "commercial", "industrial", "agricultural" ] },
+    "//design": { "roles": [ "liquid_storage" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "wooden keg",
     "looks_like": "f_standing_tank",
     "description": "A keg made mostly of wood.  Holds liquids, preferably alcoholic.",
@@ -1120,8 +1061,6 @@
     "id": "f_displaycase",
     "//design": {
       "roles": [ "display_case", "display" ],
-      "placement": "normal",
-      "uses": [ "exhibit", "protected merchandise display" ],
       "contexts": [ "commercial", "mixed_use", "institutional" ],
       "description": "A locked showcase that lets customers see valuable merchandise while keeping it behind a barrier, as at a jewelry counter or museum exhibit."
     },
@@ -1226,7 +1165,7 @@
   {
     "type": "furniture",
     "id": "f_standing_tank",
-    "//design": { "roles": [ "liquid_storage" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "liquid_storage" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "standing tank",
     "description": "A large freestanding metal tank, useful for holding liquids.",
     "symbol": "O",
@@ -1269,7 +1208,7 @@
   {
     "type": "furniture",
     "id": "f_clay_storage",
-    "//design": { "roles": [ "liquid_storage" ], "placement": "normal", "contexts": [ "agricultural" ] },
+    "//design": { "roles": [ "liquid_storage" ], "contexts": [ "agricultural" ] },
     "looks_like": "f_standing_tank",
     "name": "clay water pots",
     "description": "Four large water pots together in a corner, holding up to 150 liters of a single type of liquid.  It is quite fragile but can be constructed and removed without tools.",
@@ -1296,7 +1235,6 @@
     "id": "f_dumpster",
     "//design": {
       "roles": [ "dumpster" ],
-      "placement": "normal",
       "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
     },
     "name": "dumpster",
@@ -1324,8 +1262,6 @@
     "type": "furniture",
     "id": "f_butter_churn",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "commercial", "industrial", "agricultural" ],
       "description": "A dairy machine operated by foot pedals that agitates cream to separate butter from buttermilk in a farm kitchen or creamery."
     },
@@ -1360,7 +1296,7 @@
   {
     "type": "furniture",
     "id": "f_atomic_butter_churn",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "contexts": [ "specialized" ] },
     "name": "atomic butter churn on a stand",
     "description": "The Rivtech Atomic Butter Churn in deployed state.  It hums menacingly.  Ready to add raw milk and salt.  It will churn till the earth is a cinder.",
     "symbol": "H",
@@ -1391,8 +1327,8 @@
     "id": "f_foot_locker",
     "//design": {
       "roles": [ "locker", "personal_storage" ],
-      "placement": "normal",
-      "contexts": [ "residential", "mixed_use", "agricultural" ]
+      "contexts": [ "residential", "mixed_use", "agricultural" ],
+      "description": "A low lockable trunk for personal belongings and spare clothing at the foot of a bunk."
     },
     "name": "metal foot locker",
     "description": "A metal storage box, capable of holding any number of things.  The lid has a small lock.",
@@ -1425,7 +1361,6 @@
     "id": "f_chest",
     "//design": {
       "roles": [ "personal_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "mixed_use", "institutional" ],
       "description": "A large wooden storage trunk with a hinged lid, suitable for keeping blankets and personal belongings at the foot of a bed."
     },

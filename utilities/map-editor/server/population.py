@@ -5,6 +5,8 @@ from typing import Annotated
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 
+from location_design import stock_surface
+
 from .design import OMT_SIZE, Entity, Model, Name, Position, Position3, SpatialError
 from .furnishing import project
 from .generation_content import entity_properties
@@ -143,8 +145,8 @@ def exact_item_tile(sketch, p):
 def furniture_stock_tile(site, p):
     tile = site.sketch.cells[p]
     flags = site.sketch.repo.tile_catalog.get(tile.furniture, {}).get("flags", ())
-    return (p not in site.furnishings.native and bool({"PLACE_ITEM", "FLAT_SURF"}.intersection(flags))
-            and not {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, p))
+    return (p not in site.furnishings.native and stock_surface("furniture", flags)
+            and stock_surface("terrain", site.sketch.repo.tile_catalog[tile.terrain]["flags"]))
 
 
 def stock_operations(stock, targets, claimed):
@@ -175,7 +177,7 @@ def resolve_population(site):
         z = site.approaches[spec.space][2]
         offsets = None if stock.target is None else rectangle(stock.target, z)
         flags = sketch.asset("furniture", stock.asset).get("flags", ())
-        if not {"PLACE_ITEM", "FLAT_SURF"}.intersection(flags):
+        if not stock_surface("furniture", flags):
             raise SpatialError("population", f"Furniture {stock.asset} is not a stock surface.")
         if stock.at is not None:
             point = (*stock.at, z)
@@ -216,7 +218,8 @@ def resolve_population(site):
                 raise SpatialError("population", f"Terrain stock at {p[:2]} is outside space {stock.space!r}.",
                                    position=p)
             tile = sketch.cells[p]
-            if (tile.furniture is not None or p in site.equipment_cells or {"NOITEM", "DESTROY_ITEM"} & item_flags(sketch, p)
+            if (tile.furniture is not None or p in site.equipment_cells
+                    or not stock_surface("terrain", item_flags(sketch, p))
                     or not any(index.suitable("terrain", tile.terrain, role=role) for role in roles)):
                 raise SpatialError("population", f"{stock.item_group} cannot stock terrain {tile.terrain} at {p[:2]}; "
                                    "choose an empty tile with a compatible terrain role.", position=p)

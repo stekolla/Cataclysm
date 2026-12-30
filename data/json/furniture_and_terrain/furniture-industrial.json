@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_robotic_assembler",
-    "//design": { "roles": [ "automated_assembly_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "automated_assembly_equipment" ], "contexts": [ "specialized" ] },
     "name": "robotic assembler",
     "looks_like": "f_robotic_arm",
     "description": "A durable and versatile robotic arm with a tool fitted to the end, for working on an assembly line.",
@@ -50,11 +50,7 @@
   {
     "type": "furniture",
     "id": "f_chemical_mixer",
-    "//design": {
-      "roles": [ "industrial_processing_equipment" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "institutional", "specialized" ]
-    },
+    "//design": { "roles": [ "industrial_processing_equipment" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "description": "When chemicals need to be mixed in large quantities at just the right combinations and temperatures, this is the tool for the job.",
     "name": "chemical mixer",
     "symbol": "0",
@@ -93,11 +89,7 @@
   {
     "type": "furniture",
     "id": "f_robotic_arm",
-    "//design": {
-      "roles": [ "automated_assembly_equipment" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "institutional", "specialized" ]
-    },
+    "//design": { "roles": [ "automated_assembly_equipment" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "name": "robotic arm",
     "description": "Automation!  Science!  Industry!  Make a better horse!  This robot arm promises to do it all.  Except it's currently unpowered.  You could remove the casing and retrieve the electronics through disassembly, or if you get power running it could help practice the Fabrication skill.",
     "symbol": "&",
@@ -145,7 +137,7 @@
   {
     "type": "furniture",
     "id": "f_steam_turbine",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "steam turbine",
     "looks_like": "large_turbine_engine",
     "description": "Coal, natural gas, nuclear power, it all boiled down (pun intended) to generating power with steam in the end.  Could be salvaged, if you have any steamboats in need of a lightly-used engine.",
@@ -180,7 +172,7 @@
   {
     "type": "furniture",
     "id": "f_control_station",
-    "//design": { "roles": [ "control_station" ], "placement": "normal", "contexts": [ "industrial", "institutional", "specialized" ] },
+    "//design": { "roles": [ "control_station" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "name": "control station",
     "description": "Assorted electronic interfaces and screens.  You could scavenge it for parts, or get power going and use it to practice Electronics.",
     "symbol": "$",
@@ -236,11 +228,7 @@
   {
     "type": "furniture",
     "id": "f_electrical_conduit",
-    "//design": {
-      "roles": [ "electrical_distribution" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "agricultural", "specialized" ]
-    },
+    "//design": { "roles": [ "electrical_distribution" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "electrical conduit",
     "looks_like": "f_cable_connector",
     "description": "A thick bundle of electrical wiring protected by a metal conduit.  Could be useful for practicing your Electronics skill.",
@@ -280,7 +268,6 @@
     "id": "f_capacitor",
     "//design": {
       "roles": [ "power_storage" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional", "specialized" ],
       "description": "A group of linked cylinders for storing electrical charge and releasing it in bursts, typical of a power equipment room."
     },
@@ -330,7 +317,7 @@
   {
     "type": "furniture",
     "id": "f_wind_turbine_rotor",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "institutional", "roof" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "institutional", "roof" ] },
     "name": "wind turbine rotor assembly",
     "description": "A large, bladed turbine meant for generating power from wind.  Spinning idly in the breeze, it could be connected to and provide power to a base built nearby.  The turbine could be salvaged for local power generation elsewhere instead, but it would provide far less power than a fully-operational dedicated turbine.",
     "symbol": "$",
@@ -376,7 +363,7 @@
   {
     "type": "furniture",
     "id": "f_water_wheel_turbine",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "hydroelectric turbine assembly",
     "description": "A huge turbine meant for generating power from flowing water.  What's left of it is a far cry from the megawatts of power it used to output, but it could still be hooked up to provide power to a nearby base.  Alternatively, it could be salvaged for parts that could be used for power generation elsewhere.",
     "symbol": "&",
@@ -421,7 +408,7 @@
   {
     "type": "furniture",
     "id": "f_supercomputer",
-    "//design": { "roles": [ "computing_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "computing_equipment" ], "contexts": [ "specialized" ] },
     "name": "supercomputer",
     "description": "This massive array of panels and screens used to be the focal point of what was slated to be the bleeding-edge in quantum computing.  A few display screens still flit through an endless loop of error messages, but whatever its original purpose was has long since been completely scrambled by the Cataclysm.  With more power you could connect to what's left of old server data to train Computer skill, otherwise it's only good for very valuable scrap.",
     "symbol": "$",
@@ -489,7 +476,6 @@
     "id": "f_cvdmachine",
     "//design": {
       "roles": [ "industrial_processing_equipment", "control_station" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional", "specialized" ]
     },
     "name": "CVD control panel",

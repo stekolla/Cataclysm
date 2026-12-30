@@ -4,10 +4,7 @@
     "id": "f_bench",
     "//design": {
       "roles": [ "bench", "seat" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "shared seating", "changing area", "waiting area" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "description": "A long wooden seat for several people in a changing room or waiting area."
     },
     "name": "bench",
     "symbol": "#",
@@ -39,7 +36,6 @@
     "//design": {
       "roles": [ "barrier" ],
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A long public seat tipped over to form a low obstacle, as in a hurried barricade across a waiting room."
     },
     "copy-from": "f_bench",
@@ -70,11 +66,7 @@
     "id": "f_armchair",
     "//design": {
       "roles": [ "lounge_seat", "seat" ],
-      "placement": "normal",
-      "material": "upholstered wood",
-      "uses": [ "reading", "lounge seating" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
-      "description": "A roomy seat with armrests for one person, suitable for a reading corner in a living room or a quiet lounge."
+      "description": "A roomy upholstered wooden seat with armrests for reading in a quiet corner or lounge."
     },
     "name": "arm chair",
     "symbol": "H",
@@ -139,11 +131,7 @@
     "id": "f_chair",
     "//design": {
       "roles": [ "seat" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "dining", "desk seating", "waiting area" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
-      "description": "A single seat with a back that can be drawn up to a dining table, office desk or meeting table."
+      "description": "A wooden seat with a back for dining, working at a desk or waiting for an appointment."
     },
     "name": "chair",
     "symbol": "#",
@@ -171,11 +159,7 @@
     "id": "f_sofa",
     "//design": {
       "roles": [ "lounge_seat", "seat" ],
-      "placement": "normal",
-      "material": "upholstered wood",
-      "uses": [ "shared lounge seating", "reception seating" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
-      "description": "A long couch with room for several people to sit together or one person to stretch out in a lounge or living room."
+      "description": "An upholstered wooden couch for shared seating in a lounge or reception area, long enough to stretch out on."
     },
     "name": "sofa",
     "symbol": "H",
@@ -207,11 +191,7 @@
     "id": "f_stool",
     "//design": {
       "roles": [ "seat" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "counter seating", "workshop seat" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
-      "description": "A compact backless seat for one person, useful where diners sit along a counter or a worker faces a bench."
+      "description": "A compact backless wooden seat for a diner at a counter or a worker at a bench."
     },
     "name": "stool",
     "symbol": "#",
@@ -236,7 +216,7 @@
   {
     "type": "furniture",
     "id": "f_camp_chair",
-    "//design": { "roles": [ "outdoor_seating", "seat" ], "placement": "normal", "contexts": [ "residential", "recreational" ] },
+    "//design": { "roles": [ "outdoor_seating", "seat" ], "contexts": [ "residential", "recreational" ] },
     "name": "camp chair",
     "symbol": "#",
     "looks_like": "f_chair",
@@ -264,11 +244,7 @@
   {
     "type": "furniture",
     "id": "f_logstool",
-    "//design": {
-      "roles": [ "outdoor_seating", "seat" ],
-      "placement": "normal",
-      "contexts": [ "residential", "mixed_use", "agricultural" ]
-    },
+    "//design": { "roles": [ "outdoor_seating", "seat" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "log stool",
     "symbol": "#",
     "description": "A log tipped on its end with any rough edges cut off.  Basically a very simple seat.",
@@ -293,11 +269,7 @@
   {
     "type": "furniture",
     "id": "f_deckchair",
-    "//design": {
-      "roles": [ "outdoor_seating", "seat" ],
-      "placement": "normal",
-      "contexts": [ "residential", "mixed_use", "developed_recreation" ]
-    },
+    "//design": { "roles": [ "outdoor_seating", "seat" ], "contexts": [ "residential", "mixed_use", "developed_recreation" ] },
     "name": "deck chair",
     "symbol": "#",
     "description": "A comfortable deck chair for sunbathing.  If only you had time for that.",
@@ -334,11 +306,7 @@
   {
     "type": "furniture",
     "id": "f_metal_bench",
-    "//design": {
-      "roles": [ "bench", "seat" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "bench", "seat" ] },
     "name": "metal bench",
     "description": "A bench made of scrap metal.  Not the most comfortable furniture you've ever seen.  Examine it to knock it over to present more of an obstacle.",
     "symbol": "h",
@@ -370,11 +338,7 @@
   {
     "type": "furniture",
     "id": "f_metal_bench_flipped",
-    "//design": {
-      "roles": [ "barrier" ],
-      "placement": "variant",
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "barrier" ], "placement": "variant" },
     "copy-from": "f_metal_bench",
     "name": "flipped metal bench",
     "description": "A bench made of scrap metal, now even more uncomfortable being used as low cover.  Examine it to reorient it for using as proper furniture.",
@@ -405,13 +369,7 @@
   {
     "type": "furniture",
     "id": "f_chair_folding",
-    "//design": {
-      "roles": [ "seat" ],
-      "placement": "normal",
-      "material": "plastic on a steel frame",
-      "uses": [ "temporary seating", "meeting rows" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "seat" ], "description": "Temporary seating that can be set out in rows for a meeting." },
     "name": "folding chair",
     "symbol": "#",
     "looks_like": "f_chair",

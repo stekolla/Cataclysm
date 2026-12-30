@@ -52,8 +52,26 @@ either source.
 The editor and CLI require local BAAI/bge-small-en-v1.5 weights. Run
 `./map-editor setup-search` again if the model is missing or its pinned revision changes.
 Only setup downloads weights. Text searches combine LanceDB full-text and CPU vector results
-offline. If inference fails, the search reports an error. Blank browsing and structured
+offline. When a multiword query appears as a phrase in a matching asset's design
+description, the editor reuses the query vector and requires all keywords for the
+full-text part of hybrid ranking. Semantic matches remain eligible, followed by
+partial keyword matches. Other queries keep the usual any-word search.
+If inference fails, the search reports an error. Blank browsing and structured
 filters skip inference.
+
+For a physical fixture, the designer searches furniture and vehicle prototypes with
+known footprints together. Use `kind: "fixture"` in `find_classified_assets` or `find_asset`,
+or `layer: "fixture"` in `browse_tiles`. This is the default. Choose `furniture` or `vehicle`
+explicitly to restrict a search. Use the returned native kind for inspection and copy
+`next_after` unchanged to continue a classified search.
+
+For example, searching for a hospital bed can return both a wheeled bed and ordinary
+furniture. Place the wheeled prototype as [equipment](#native-arrangements-and-equipment)
+using its pivot and footprint. Only furniture belongs in furniture drawings. Vehicles
+do not satisfy furniture roles or appear in automatic furniture palettes.
+Use `find_asset` with `kind: "vehicle"` to look up registered prototypes even when
+the editor lacks a usable footprint. The manual tile picker remains limited to
+terrain and furniture.
 
 The first text search builds the index and can take tens of seconds. The index lives under
 `$XDG_CACHE_HOME/cataclysm/map-editor` (default `~/.cache/cataclysm/map-editor`). Refreshing
@@ -271,16 +289,20 @@ reads the detailed floors and any reserved fixtures before the designer accepts 
 Each decision gets its own context and tools. Sketching uses a small neutral palette.
 Detailing and architectural revisions get an unranked palette of building materials
 from terrain roles, construction properties and the property's setting. Both palettes
-include normal tiles tagged for the function's placement context or as universal.
+include normal tiles with matching or general placement contexts.
 Aliases stay out of the palettes. Whole-property furnishing includes all matching
 fixtures, including details with no validation role. When working by area, the editor
 narrows fixtures to roles required or supported by the active spaces' activities.
-Each text palette groups IDs by function and shows materials, possible uses and
-crafting multipliers where available. The designer can request a visual comparison
-of specific terrain or furniture IDs with `compare_tiles`. The editor sends no
-automatic palette images.
+Short fixture lists favor the current setting, then general fixtures, then suitable
+alternatives from other settings. Reward checks consider compatible stock surfaces in
+any setting. Each text palette groups IDs by function and shows short descriptions
+and mechanical hints. Inspect an ID for its full design description. The designer can
+request a visual comparison of specific terrain or furniture IDs with `compare_tiles`.
+The editor sends no automatic palette images.
 
-The designer can search beyond the palette by name, material or use. The draft keeps
+The designer can search beyond the palette by name, material or use. Exact IDs come
+first, followed by exact display names, hybrid relevance, design preferences and stable IDs.
+Name matching ignores case and surrounding whitespace. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
 Independent architectural reviewers receive neither palettes nor search history.
 The editor starts a separate Pydantic AI conversation for each design decision. The designer
@@ -1116,7 +1138,7 @@ shared mode with span `[3, 7]` and an approach at `[5, 2]`.
 The example paints stripes at x=0, 5 and 10 from y=5 through 10 and a five-cell
 `aisle` on the `entry` side at y=0 through 4. Number bays from zero west to east
 or north to south. Vehicles face into the bay unless `backed_in` is true. Each
-vehicle must fit on one OMT. Search vehicles by ID to check prototype dimensions.
+vehicle must fit on one OMT. Search vehicles by name or ID to check prototype dimensions.
 Rows can share an aisle. Keep the full approach at least three cells wide and
 wide enough for each requested vehicle. Construction checks clearance along a
 connected drive and verifies generated vehicle footprints. It does not simulate

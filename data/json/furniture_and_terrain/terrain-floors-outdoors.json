@@ -2,7 +2,7 @@
   {
     "type": "terrain",
     "id": "t_dirt",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "universal" ] },
+    "//design": { "roles": [ "outdoor_ground" ] },
     "name": "dirt",
     "description": "It's dirt.  Looks like some fine soil for tillage.  Could also be dug out for construction projects.",
     "symbol": ".",
@@ -15,7 +15,7 @@
   {
     "type": "terrain",
     "id": "t_sand",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "sand",
     "description": "A large area of fine sand that could be useful in a number of ways, if it was extracted properly.  Dig a shallow pit here to harvest the sand.",
     "symbol": ".",
@@ -35,7 +35,7 @@
   {
     "type": "terrain",
     "id": "t_mud",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "mud",
     "description": "An area of wet, slick mud.",
     "symbol": ".",
@@ -49,7 +49,7 @@
   {
     "type": "terrain",
     "id": "t_clay",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "clay",
     "description": "A field full of malleable clay, suitable for kiln firing if it was extracted properly.  Dig a shallow pit here to harvest the clay.",
     "symbol": ".",
@@ -156,11 +156,7 @@
   {
     "type": "terrain",
     "id": "t_dirtmound",
-    "//design": {
-      "activities": [ "cultivation" ],
-      "roles": [ "planting_bed" ],
-      "contexts": [ "residential", "agricultural", "commercial" ]
-    },
+    "//design": { "roles": [ "planting_bed" ], "contexts": [ "residential", "agricultural", "commercial" ] },
     "name": "mound of dirt",
     "description": "An area of heaped dirt, not easily traversable.  If examined more closely, it's quite favorable for planting seeds and the like.",
     "symbol": "#",
@@ -277,7 +273,7 @@
   {
     "type": "terrain",
     "id": "t_rock_floor_no_roof",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
+    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "open_country" ] },
     "name": "rock floor",
     "description": "A relatively flat area of rock and stone.  Looks stable enough to be mined with the proper mining gear.",
     "symbol": ".",
@@ -290,13 +286,7 @@
   {
     "type": "terrain",
     "id": "t_pavement",
-    "//design": {
-      "activities": [  ],
-      "roles": [ "outdoor_ground" ],
-      "material": "asphalt",
-      "uses": [ "driveways", "parking", "roads" ],
-      "contexts": [ "universal" ]
-    },
+    "//design": { "roles": [ "outdoor_ground" ], "description": "Asphalt for driveways, parking areas and roads." },
     "name": "pavement",
     "connects_to": "PAVEMENT",
     "description": "A segment of asphalt, slowly degrading from cracks, frost heaves and lack of maintenance.",
@@ -316,11 +306,9 @@
     "type": "terrain",
     "id": "t_pavement_y",
     "//design": {
-      "activities": [  ],
       "roles": [ "outdoor_ground" ],
-      "material": "yellow stripe on asphalt",
-      "uses": [ "lane markings", "parking bays" ],
-      "contexts": [ "commercial", "industrial", "transportation", "parking" ]
+      "contexts": [ "commercial", "industrial", "transportation", "parking" ],
+      "description": "A yellow stripe on asphalt marks a traffic lane or parking bay."
     },
     "name": "yellow pavement",
     "connects_to": "PAVEMENT",
@@ -375,11 +363,9 @@
     "type": "terrain",
     "id": "t_pavement_w",
     "//design": {
-      "activities": [  ],
       "roles": [ "outdoor_ground" ],
-      "material": "asphalt",
-      "uses": [ "driveways", "parking", "roads" ],
-      "contexts": [ "commercial", "industrial", "transportation", "parking" ]
+      "contexts": [ "commercial", "industrial", "transportation", "parking" ],
+      "description": "White markings on asphalt separate traffic lanes on roads and driveways or guide parking."
     },
     "copy-from": "t_pavement",
     "name": "white-marked pavement",
@@ -397,7 +383,7 @@
   {
     "type": "terrain",
     "id": "t_sidewalk",
-    "//design": { "activities": [  ], "roles": [ "outdoor_ground" ], "contexts": [ "universal" ] },
+    "//design": { "roles": [ "outdoor_ground" ] },
     "name": "sidewalk",
     "description": "An area of common poured concrete, damaged by frost heaves and large cracks due to lack of maintenance.",
     "symbol": ".",
@@ -440,13 +426,7 @@
   {
     "type": "terrain",
     "id": "t_concrete",
-    "//design": {
-      "activities": [  ],
-      "roles": [ "outdoor_ground" ],
-      "material": "finished poured concrete",
-      "uses": [ "walks", "patios", "aprons" ],
-      "contexts": [ "universal" ]
-    },
+    "//design": { "roles": [ "outdoor_ground" ], "description": "Finished concrete for walkways, patios and paved aprons." },
     "name": "concrete",
     "description": "A newer segment of poured concrete with surface finishes for aesthetics and resistance to freeze-thaw cycles.",
     "symbol": ".",
@@ -504,7 +484,7 @@
   {
     "type": "terrain",
     "id": "t_floor_wood_underwater",
-    "//design": { "activities": [ "submerged_salvage" ], "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
+    "//design": { "roles": [ "submerged_ground" ], "contexts": [ "water" ] },
     "copy-from": "t_floor_noroof",
     "name": "underwater wooden floor",
     "description": "Rotting old floorboards long since repurposed as Davy Jones's patio.",
@@ -572,7 +552,6 @@
   {
     "type": "terrain",
     "id": "t_linoleum_white_no_roof",
-    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "linoleum tile",
     "looks_like": "t_linoleum_white",
     "description": "A section of flooring made out of a tough, rubbery material.  Colored a simple white.",
@@ -592,7 +571,6 @@
   {
     "type": "terrain",
     "id": "t_linoleum_gray_no_roof",
-    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
     "name": "linoleum tile",
     "looks_like": "t_linoleum_gray",
     "description": "A section of flooring made out of a tough, gray, rubbery material.",
@@ -733,7 +711,6 @@
   {
     "type": "terrain",
     "id": "t_thconc_floor_no_roof",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "concrete floor",
     "description": "A bare and cold concrete floor.",
     "symbol": ".",

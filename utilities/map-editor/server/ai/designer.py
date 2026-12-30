@@ -18,7 +18,7 @@ from ..cli import FloorImage
 from ..construction import Construction, Plan, ScopeRegion, placement_cells
 from ..design import OMT_SIZE, Model, Name, Sketch, SpatialError, Tile, points
 from ..generation_content import native_tiles
-from ..repository import mapgen_reuse
+from ..repository import display_text, mapgen_reuse
 from ..discovery import Preferences
 from ..locations import location, locations
 from . import design_context, instructions
@@ -27,7 +27,7 @@ MAX_STAGE_LOOKUPS = 9
 
 
 class FindAsset(Model):
-    kind: Literal["terrain", "furniture", "item", "monster", "vehicle", "field"]
+    kind: Literal["fixture", "terrain", "furniture", "item", "monster", "vehicle", "field"] = "fixture"
     query: str = Field(max_length=80)
 
 
@@ -109,12 +109,15 @@ def native_area(capture, query):
 
 def search_assets(repo, query):
     aliases = {"monster": "MONSTER", "field": "field_type"}
+    if query.kind == "fixture":
+        ranked = fixture_matches(repo, query.kind, query.query, Preferences())
+        return [fixture_info(repo, kind, ident) for kind, ident in ranked[:20]]
     if query.kind in ("terrain", "furniture"):
         return [{"id": tile["id"], "name": tile["name"], "flags": tile["flags"]}
                 for tile in repo.tiles(query.query, query.kind, 20)]
     values = repo.assets[aliases.get(query.kind, query.kind)]
-    if query.kind == "item":
-        return repo.discovery.rank(("item",), query.query, values)[:24]
+    if query.kind in ("item", "vehicle"):
+        return repo.discovery.rank((query.kind,), query.query, values)[:24]
     terms = query.query.casefold().replace("_", " ").split()
     return sorted(ident for ident in values if all(word in ident.casefold().replace("_", " ") for word in terms))[:24]
 
@@ -135,6 +138,8 @@ def inspect_asset(repo, query):
                 details.update(settings.equipment_info(parts))
         return details
     tile = repo.tile(query.id)
+    if tile["//design"]["placement"] == "internal":
+        raise ValueError("Internal tile unavailable for design.")
     if tile["layer"] != query.kind:
         raise ValueError("Asset belongs to a different layer.")
     fields = ("id", "name", "description", "move_cost", "move_cost_mod", "open", "flags", "connect_groups", "workbench")
@@ -206,7 +211,9 @@ class StockQuery(Model):
 
 
 class ClassifiedQuery(Model):
-    kind: Literal["furniture", "item_group", "item", "monstergroup", "terrain", "vehicle"]
+    kind: Literal["fixture", "furniture", "item_group", "item", "monstergroup", "terrain", "vehicle"] = Field(
+        default="fixture", description="Use fixture for furniture and vehicle equipment together, or a specific native kind.",
+    )
     activity: Name | None = None
     role: Name | None = None
     query: str = Field(default="", max_length=80)
@@ -214,7 +221,9 @@ class ClassifiedQuery(Model):
     target: Name | None = None
     target_kind: Literal["furniture", "terrain"] = "furniture"
     use: Literal["encounter", "location_population", "occupant"] = "encounter"
-    after: Name | None = None
+    after: str | None = Field(
+        default=None, min_length=1, max_length=96, description="Copy next_after from the previous page.",
+    )
 
 
 class ExactAsset(Model):
@@ -224,7 +233,9 @@ class ExactAsset(Model):
 
 class Palette(Model):
     terms: list[Name] = Field(min_length=1, max_length=8)
-    layer: Literal["terrain", "furniture"] = "furniture"
+    layer: Literal["terrain", "furniture", "vehicle", "fixture"] = Field(
+        default="fixture", description="Fixture searches furniture and vehicle equipment. Use terrain for construction.",
+    )
 
 
 class StationOptions(Model):
@@ -323,6 +334,44 @@ class ConstructionReviewQuery(Model):
     space: Name | None = None
 
 
+def fixture_matches(repo, kind, query, preferences, *, activity=None, role=None):
+    # Vehicles have no physical roles. A search result cannot satisfy a furniture requirement.
+    kinds = []
+    candidates = []
+    if kind != "vehicle":
+        kinds.append("furniture")
+        for ident in repo.design.public["furniture"]:
+            if ident == "f_null" or repo.tile(ident)["//design"]["placement"] == "internal":
+                continue
+            if (activity or role) and not repo.design.suitable("furniture", ident, activity=activity, role=role):
+                continue
+            candidates.append(("furniture", ident))
+    if kind != "furniture" and not (activity or role):
+        kinds.append("vehicle")
+        candidates.extend(("vehicle", ident) for ident, parts in repo.vehicle_footprints.items() if parts)
+
+    def preference(category, ident):
+        meta = repo.tile(ident)["//design"] if category == "furniture" else {}
+        return preferences.asset(meta, activity)
+
+    return repo.discovery.rank_assets(kinds, query, candidates, preference) if candidates else []
+
+
+def fixture_info(repo, kind, ident):
+    if kind == "vehicle":
+        parts = repo.vehicle_footprints[ident]
+        name = display_text(repo.asset_details.get((kind, ident), {}).get("name")) or ident
+        return {"id": ident, "kind": kind, "name": name, "place_as": "equipment",
+                **parking.dimensions(parts), **settings.equipment_info(parts)}
+    tile = repo.tile(ident)
+    result = {"id": ident, "kind": kind, "name": tile["name"], "place_as": "furniture",
+              "width": 1, "depth": 1, "design": tile["//design"]}
+    if "PLANT" in tile["flags"]:
+        result["requires_seed"] = True
+    result.update({key: tile[key] for key in ("move_cost", "move_cost_mod", "open", "volume") if key in tile})
+    return result
+
+
 def find_classified(repo, query, contract, preferences=None):
     index = repo.design
     function = contract["function"] if contract else {}
@@ -336,14 +385,19 @@ def find_classified(repo, query, contract, preferences=None):
     if kind in {"monstergroup", "item_group"} and not contract:
         raise SpatialError("query", "Resolve a function and difficulty before searching classified groups.")
     matches = []
-    terms = query.query.split()
-    if kind == "vehicle":
-        matches = [{"id": ident, **parking.dimensions(parts)}
-                   for ident, parts in sorted(repo.vehicle_footprints.items())
-                   if parts and (not query.after or ident > query.after)
-                   and all(term.lower() in ident.lower() for term in terms)]
-        return {"matches": matches[:12], "next_after": matches[11]["id"] if len(matches) > 12 else None}
     preferences = preferences or Preferences(contract)
+    if kind in ("fixture", "vehicle", "furniture"):
+        ranked = fixture_matches(repo, kind, query.query, preferences, activity=query.activity, role=query.role)
+
+        def cursor(key):
+            category, ident = key
+            return f"{category}:{ident}" if kind == "fixture" else ident
+
+        if query.after:
+            start = next((i + 1 for i, key in enumerate(ranked) if cursor(key) == query.after), len(ranked))
+            ranked = ranked[start:]
+        return {"matches": [fixture_info(repo, *key) for key in ranked[:12]],
+                "next_after": cursor(ranked[11]) if len(ranked) > 12 else None}
     ranked = repo.discovery.rank(
         (kind,), query.query, index.public[kind],
         lambda i: preferences.asset(index.metadata(kind, i), query.activity),
@@ -369,8 +423,8 @@ def find_classified(repo, query, contract, preferences=None):
                 query.target, ident, activities, kind=query.target_kind, function=function_id, allow_restricted=True,
             ):
                 continue
-        elif kind in {"furniture", "terrain"}:
-            if (query.activity or query.role or kind == "furniture" and not terms) and not index.suitable(
+        elif kind == "terrain":
+            if (query.activity or query.role) and not index.suitable(
                 kind, ident, activity=query.activity, role=query.role,
             ):
                 continue
@@ -383,7 +437,7 @@ def find_classified(repo, query, contract, preferences=None):
                     or query.reward_tier and query.reward_tier != meta.get("reward_tier")):
                 continue
         detail = {"id": ident, "design": index.metadata(kind, ident)}
-        if kind in {"terrain", "furniture", "item"}:
+        if kind in {"terrain", "item"}:
             properties = inspect_asset(repo, InspectAsset(kind=kind, id=ident))
             if "PLANT" in properties.get("flags", ()):
                 detail["requires_seed"] = True
@@ -510,18 +564,32 @@ def _construction_tools(repo, stage, context, selected, rules):
     def palette(query):
         result = {}
 
-        def visible(ident):
-            return (ident not in {"t_null", "f_null"} and ident in index.public[query.layer]
-                    and index.metadata(query.layer, ident).get("placement") != "internal")
-
         for term in query.terms:
-            for tile in repo.tiles(term, query.layer, 10, eligible=visible,
-                                   preference=lambda i: preferences.asset(index.metadata(query.layer, i))):
-                ident = tile["id"]
-                meta = index.metadata(query.layer, ident)
-                result[ident] = [design_evidence.tile_description(repo.tile_catalog[ident], meta)]
-                if not meta.get("uses") and tile.get("description"):
-                    result[ident].append(tile["description"][:90])
+            if query.layer == "terrain":
+                matches = (("terrain", t["id"]) for t in repo.tiles(
+                    term, "terrain", 10, eligible=lambda i: i != "t_null",
+                    preference=lambda i: preferences.asset(index.metadata("terrain", i)),
+                ))
+            else:
+                matches = fixture_matches(repo, query.layer, term, preferences)[:10]
+            for kind, ident in matches:
+                key = ident
+                if query.layer == "fixture" and ident in repo.vehicle_footprints and ident in repo.tile_catalog:
+                    key = f"{kind}:{ident}"
+                if kind == "vehicle":
+                    result[key] = fixture_info(repo, kind, ident)
+                else:
+                    tile = repo.tile(ident)
+                    meta = tile["//design"]
+                    summary = design_evidence.tile_description(tile, meta)
+                    if query.layer == "fixture":
+                        result[key] = {"id": ident, "kind": kind, "width": 1, "depth": 1, "summary": summary}
+                        if not meta.get("description") and tile.get("description"):
+                            result[key]["description"] = tile["description"][:90]
+                    else:
+                        result[ident] = [summary]
+                        if not meta.get("description") and tile.get("description"):
+                            result[ident].append(tile["description"][:90])
                 if len(result) >= 36:
                     return result
         return result
@@ -569,8 +637,8 @@ def _construction_tools(repo, stage, context, selected, rules):
     discovery = {
         "inspect_activities": (ActivityQuery, "Inspect up to four activity definitions and their requirements.", activities),
         "find_classified_assets": (
-            ClassifiedQuery, "Find eligible native IDs. Narrow by exact activity, role, reward tier or stock target. "
-            "Use short name terms without a role to find additional terrain, furniture or scene items. For group stock, "
+            ClassifiedQuery, "Search fixture for furniture and vehicle equipment together. Filter by native kind, "
+            "activity, role, reward tier or stock target. For group stock, "
             "target means a furniture or terrain ID. Use after to continue a result list.",
             lambda q: find_classified(repo, q, contract, preferences),
         ),
@@ -634,7 +702,7 @@ def _construction_tools(repo, stage, context, selected, rules):
             if context.get("architectural_drawing"):
                 tools["browse_tiles"] = (Palette, "Look up missing building materials by short search terms.", palette)
                 return tools
-            tools["browse_tiles"] = (Palette, "Find terrain or furniture by name, material or use.", palette)
+            tools["browse_tiles"] = (Palette, "Find terrain, furniture or vehicle equipment by name, material or use.", palette)
             if "find_arrangements" not in tools:
                 tools["find_arrangements"] = (arrangements.Search, "Find verified native layouts and furniture stamps.",
                                               lambda q: repo.arrangements.search(q, preferences=preferences))
@@ -662,8 +730,8 @@ def _construction_tools(repo, stage, context, selected, rules):
             lambda q: structures.search(repo, q, context.get("_building_samples", {})),
         )
     if stage in {development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.SCENE}:
-        tools["browse_tiles"] = (Palette, "Search names, materials, uses, descriptions and flags by several "
-                                 "alternative terms. Check mechanics with inspect_asset.", palette)
+        tools["browse_tiles"] = (Palette, "Search fixtures or terrain by name, material, use, description or flag. "
+                                 "Inspect results by their native kind with inspect_asset.", palette)
         if "_render_reference" in context:
             tools["compare_tiles"] = compare_tiles
     if engine and "_render_reference" in context and stage in {development.FURNISH, development.SCENE}:

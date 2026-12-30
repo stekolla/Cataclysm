@@ -4,10 +4,7 @@
     "id": "f_counter",
     "//design": {
       "roles": [ "counter", "service_counter", "work_surface" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "food prep", "checkout", "service desk" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "description": "A wooden work surface for food preparation, a checkout or a service desk."
     },
     "name": "counter",
     "description": "Affixed to the wall or found in kitchens or stores.",
@@ -39,11 +36,7 @@
     "id": "f_cupboard",
     "//design": {
       "roles": [ "cabinet", "stock_storage" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "dish storage", "supply cabinet" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
-      "description": "Kitchen storage for stacks of plates, cups and dry pantry goods, usually placed along the wall near a food preparation area."
+      "description": "A wooden kitchen cabinet for plates, cups and dry goods near a preparation area, or for general supplies."
     },
     "name": "cupboard",
     "symbol": "#",
@@ -74,7 +67,7 @@
   {
     "type": "furniture",
     "id": "f_counter_gate_c",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "commercial", "mixed_use", "institutional" ] },
+    "//design": { "contexts": [ "commercial", "mixed_use", "institutional" ] },
     "name": "closed counter gate",
     "looks_like": "f_counter",
     "description": "A commercial quality swinging door made of wood that allows passage behind counters.",
@@ -104,7 +97,7 @@
   {
     "type": "furniture",
     "id": "f_counter_gate_o",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional" ] },
+    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional" ] },
     "name": "open counter gate",
     "description": "A commercial quality swinging door made of wood that allows passage behind counters.",
     "symbol": ".",
@@ -134,11 +127,7 @@
     "id": "f_desk",
     "//design": {
       "roles": [ "desk", "work_surface" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "writing or study", "reception", "office workstation" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
-      "description": "A workstation with a flat writing surface and space for office supplies, often paired with a chair for paperwork or study."
+      "description": "A wooden workstation with a flat writing surface and room for supplies, paired with a chair for study, office work or reception."
     },
     "name": "desk",
     "symbol": "#",
@@ -168,13 +157,7 @@
   {
     "type": "furniture",
     "id": "f_workbench",
-    "//design": {
-      "roles": [ "workbench", "work_surface" ],
-      "placement": "normal",
-      "material": "metal",
-      "uses": [ "heavy fabrication", "repairs" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "roles": [ "workbench", "work_surface" ], "description": "A work surface for heavy fabrication and repairs." },
     "name": "workbench",
     "description": "A sturdy workbench built out of metal.  It is perfect for crafting large and heavy things.",
     "symbol": "#",
@@ -294,7 +277,7 @@
   {
     "type": "furniture",
     "id": "f_plastic_groundsheet",
-    "//design": { "roles": [ "ground_covering" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "ground_covering" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "plastic groundsheet",
     "description": "A large sheet of thick plastic has been tossed on the ground here.  It would be a useful place to do some butchery, perhaps.",
     "symbol": "D",
@@ -317,7 +300,7 @@
   {
     "type": "furniture",
     "id": "f_fiber_mat",
-    "//design": { "roles": [ "ground_covering" ], "placement": "normal", "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "roles": [ "ground_covering" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "fiber mat",
     "description": "A large mat woven from fibrous material that can be used instead of a picnic blanket, but it's more valuable as a butchery appliance.  Too thin to be a comfortable sleeping place.",
     "symbol": "Q",
@@ -342,10 +325,8 @@
     "id": "f_tourist_table",
     "//design": {
       "roles": [ "table", "work_surface" ],
-      "placement": "normal",
-      "material": "folding metal",
-      "uses": [ "portable dining", "temporary work surface" ],
-      "contexts": [ "residential", "recreational" ]
+      "contexts": [ "residential", "recreational" ],
+      "description": "A portable dining table or temporary work surface for outdoor use."
     },
     "name": "tourist table",
     "description": "Small metal folding table, ideal for off-road trips into the wild.  Can be used as a workbench in a pinch, or tipped over to create a more solid obstacle.",
@@ -379,7 +360,12 @@
   {
     "type": "furniture",
     "id": "f_tourist_table_flipped",
-    "//design": { "roles": [ "barrier" ], "placement": "variant", "contexts": [ "residential", "recreational" ] },
+    "//design": {
+      "roles": [ "barrier" ],
+      "placement": "variant",
+      "contexts": [ "residential", "recreational" ],
+      "description": "A folding metal table lying on its side, obstructing a path or campsite."
+    },
     "copy-from": "f_tourist_table",
     "name": "flipped tourist table",
     "description": "This little metal table looks like a bear's had lunch off it.  Examine it to set it back upright to be less of a tripping hazard.",
@@ -411,10 +397,7 @@
     "id": "f_table",
     "//design": {
       "roles": [ "table", "work_surface" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "dining", "end table", "bedside table", "light workbench", "joined tables for larger groups" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "description": "A wooden dining table that doubles as an end table, bedside table or light workbench. Join tables for larger groups."
     },
     "name": "table",
     "description": "Sit down when you eat!  Examine to flip it on its side if you're feeling angry, or want a barricade in a hurry.",
@@ -450,7 +433,7 @@
     "//design": {
       "roles": [ "barrier" ],
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "description": "A dining table turned on its side as an improvised barricade."
     },
     "copy-from": "f_table",
     "name": "flipped table",
@@ -482,13 +465,7 @@
   {
     "type": "furniture",
     "id": "f_coffee_table",
-    "//design": {
-      "roles": [ "low_table" ],
-      "placement": "normal",
-      "material": "wood",
-      "uses": [ "low surface beside seating", "magazines and drinks" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "low_table" ], "description": "A low wooden table beside seating for magazines and drinks." },
     "name": "coffee table",
     "description": "a low table for living rooms.  Examine it to tip it onto its side, to slow down the horde in a pinch.",
     "symbol": "#",
@@ -523,7 +500,7 @@
     "//design": {
       "roles": [ "barrier" ],
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+      "description": "A low wooden table tipped onto its side to form a makeshift obstacle."
     },
     "copy-from": "f_coffee_table",
     "name": "flipped coffee table",

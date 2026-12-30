@@ -30,7 +30,6 @@
   {
     "type": "terrain",
     "id": "t_wall",
-    "//design": { "contexts": [ "universal" ] },
     "name": "plastered wooden wall",
     "description": "The stereotypical wall with wooden support structure filled with insulation and drywalled.  Paint job is the all too common and neutral off-white or cream color, it could use more vibrant paint.  The underlying material is still somewhat flammable.",
     "symbol": "LINE_OXOX",
@@ -423,7 +422,6 @@
   {
     "type": "terrain",
     "id": "t_brick_wall",
-    "//design": { "contexts": [ "universal" ] },
     "name": "brick wall",
     "description": "A solid brick wall, sturdy enough to support a roof with enough walls and keep out any unwanted visitors.",
     "symbol": "LINE_OXOX",
@@ -575,7 +573,6 @@
   {
     "type": "terrain",
     "id": "t_concrete_wall",
-    "//design": { "contexts": [ "universal" ] },
     "name": "concrete wall",
     "description": "An aesthetically pleasing design with simple lines, this type of concrete was used with a weaker chemical mixture in order to have faster setting times.  Not ideal for multi-story buildings, but still capable of supporting a roof.",
     "symbol": "LINE_OXOX",
@@ -598,7 +595,6 @@
   {
     "type": "terrain",
     "id": "t_wall_metal",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "metal wall",
     "description": "An industrially fabricated thick sheet carefully positioned and joined seamlessly with perimeter sealant, this wall is capable of resisting extreme elements as well as hostile forces.  Blast load rated and extremely fire-retardant, breaching will require specialized tools or industrial vehicles.",
     "symbol": "LINE_OXOX",
@@ -881,7 +877,6 @@
   {
     "type": "terrain",
     "id": "t_wall_wood",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "wooden wall",
     "description": "A finished wall of planks and support beams, capable of supporting an upper level or roof.  Still highly flammable.",
     "symbol": "LINE_OXOX",
@@ -909,10 +904,7 @@
   {
     "type": "terrain",
     "id": "t_wall_wood_chipped",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "chipped wood wall",
     "description": "A wall of aligned two by fours that's starting to crack and break open.  Some cut wood and a number of nails could patch this up quick.",
     "symbol": "LINE_OXOX",
@@ -939,10 +931,7 @@
   {
     "type": "terrain",
     "id": "t_wall_wood_broken",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "broken wood wall",
     "description": "A number of planks are missing and the structure is beginning to sag and fall apart.  It's going to need quite a bit of work to repair this wall.",
     "symbol": "&",
@@ -1350,7 +1339,7 @@
     "id": "t_ballistic_glass",
     "//design": {
       "contexts": [ "protected", "specialized" ],
-      "description": "A transparent security barrier built from multiple layers of laminated glazing, the kind used to shield a teller counter or guard booth."
+      "description": "A transparent security partition of laminated ballistic glass shields a teller counter or guard booth."
     },
     "name": "ballistic glass",
     "looks_like": "t_reinforced_glass",
@@ -2165,7 +2154,6 @@
     "type": "terrain",
     "id": "t_column",
     "//design": {
-      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A vertical concrete pillar supporting the structure above it, often spaced in rows across an open parking garage or industrial floor."
     },
     "name": "column",
@@ -2190,7 +2178,6 @@
     "type": "terrain",
     "id": "t_support_l",
     "//design": {
-      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A large structural support in a building frame, the kind of heavy metal beam found in a warehouse or factory hall."
     },
     "name": "large metal support",
@@ -2228,7 +2215,6 @@
     "type": "terrain",
     "id": "t_support_s",
     "//design": {
-      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A small metal beam forming part of the structural framework of a building, suited to lighter bracing around an opening."
     },
     "name": "small metal support",

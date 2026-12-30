@@ -3,8 +3,8 @@
     "type": "terrain",
     "id": "t_window",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
-      "description": "A large sheet of clear shopfront glazing set into a storefront to show merchandise to pedestrians looking in from the street."
+      "description": "A large sheet of clear shopfront glazing set into a storefront to show merchandise to pedestrians looking in from the street.",
+      "contexts": [ "commercial", "mixed_use", "institutional" ]
     },
     "name": "window",
     "description": "A giant sheet of glass inserted into a window, typically found on the side of shops to showcase goods.",
@@ -107,7 +107,8 @@
       ]
     },
     "//design": {
-      "description": "A closed residential window with the curtains drawn back. The pane admits daylight and the drapes can be pulled across for privacy."
+      "description": "A closed residential window with the curtains drawn back. The pane admits daylight and the drapes can be pulled across for privacy.",
+      "contexts": [ "residential", "mixed_use" ]
     }
   },
   {
@@ -138,14 +139,17 @@
       "break_ter_type": "t_window_frame_domestic",
       "break_items": [ { "item": "glass_shard", "count": [ 1, 3 ] } ]
     },
-    "//design": { "description": "A small closed window in a house with bare glass and no drapes to screen the room from the street." }
+    "//design": {
+      "description": "A small closed window in a house with bare glass and no drapes to screen the room from the street.",
+      "contexts": [ "residential", "mixed_use" ]
+    }
   },
   {
     "type": "terrain",
     "id": "t_window_no_curtains_open",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "contexts": [ "residential", "mixed_use" ],
       "description": "A small house window standing open with no curtains hanging across the opening. The gap is large enough to crawl through."
     },
     "copy-from": "t_window",
@@ -176,7 +180,9 @@
     "extend": { "flags": [ "WALL" ] },
     "bash": { "items": [ { "item": "glass_shard", "count": [ 1, 3 ] } ] },
     "//design": {
-      "description": "A small residential window without curtains. Tape on the glass serves as a makeshift blackout covering in place of drapes."
+      "description": "A small residential window without curtains. Tape on the glass serves as a makeshift blackout covering in place of drapes.",
+      "contexts": [ "residential", "mixed_use" ],
+      "placement": "variant"
     }
   },
   {
@@ -203,7 +209,9 @@
     "delete": { "flags": [ "TRANSPARENT", "NO_SCENT", "BARRICADABLE_WINDOW", "CONNECT_TO_WALL" ] },
     "extend": { "flags": [ "WALL" ] },
     "//design": {
-      "description": "A residential window stripped of its pane, with tape covering the opening where the glass used to be."
+      "description": "A residential window stripped of its pane, with tape covering the opening where the glass used to be.",
+      "contexts": [ "residential", "mixed_use" ],
+      "placement": "variant"
     }
   },
   {
@@ -264,7 +272,9 @@
       ]
     },
     "//design": {
-      "description": "A curtained house window with duct tape covering the pane, keeping light out even when the curtains are apart."
+      "description": "A curtained house window with duct tape covering the pane, keeping light out even when the curtains are apart.",
+      "contexts": [ "residential", "mixed_use" ],
+      "placement": "variant"
     }
   },
   {
@@ -272,7 +282,7 @@
     "id": "t_window_open",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "contexts": [ "residential", "mixed_use" ],
       "description": "An open residential window with curtains pulled aside, leaving a gap in the wall for fresh air and daylight."
     },
     "copy-from": "t_window",
@@ -351,7 +361,8 @@
       ]
     },
     "//design": {
-      "description": "A household window with the curtains drawn together on the inside to darken a bedroom and screen it from outside view."
+      "description": "A household window with the curtains drawn together on the inside to darken a bedroom and screen it from outside view.",
+      "contexts": [ "residential", "mixed_use" ]
     }
   },
   {
@@ -365,7 +376,8 @@
     "move_cost": 0,
     "extend": { "flags": [ "ALARMED" ] },
     "//design": {
-      "description": "An alarmed display window with broad shopfront glazing. The security system protects the storefront while passersby can still see the goods inside."
+      "description": "An alarmed display window with broad shopfront glazing. The security system protects the storefront while passersby can still see the goods inside.",
+      "contexts": [ "commercial", "mixed_use", "institutional" ]
     }
   },
   {
@@ -378,7 +390,9 @@
     "color": "dark_gray",
     "extend": { "flags": [ "ALARMED" ] },
     "//design": {
-      "description": "A window connected to a burglar alarm, with duct tape obscuring the pane and hiding the interior from view."
+      "description": "A window connected to a burglar alarm, with duct tape obscuring the pane and hiding the interior from view.",
+      "contexts": [ "commercial", "mixed_use", "institutional" ],
+      "placement": "variant"
     }
   },
   {
@@ -422,7 +436,9 @@
     "copy-from": "t_window_empty",
     "name": "empty domestic window",
     "//design": {
-      "description": "An empty window opening in a house, with the wooden surround remaining after the pane and any loose shards are gone."
+      "description": "An empty window opening in a house, with the wooden surround remaining after the pane and any loose shards are gone.",
+      "contexts": [ "residential", "mixed_use" ],
+      "placement": "variant"
     }
   },
   {
@@ -454,7 +470,9 @@
     "copy-from": "t_window_frame",
     "name": "domestic window frame",
     "//design": {
-      "description": "A broken house window with jagged pieces of glass still lodged in the wooden frame, a hazard for anyone climbing through."
+      "description": "A broken house window with jagged pieces of glass still lodged in the wooden frame, a hazard for anyone climbing through.",
+      "contexts": [ "residential", "mixed_use" ],
+      "placement": "variant"
     }
   },
   {
@@ -1076,7 +1094,6 @@
   {
     "type": "terrain",
     "id": "t_plastic_window",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "plastic window",
     "description": "A makeshift window comprising a sheet of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains",
@@ -1113,10 +1130,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_open",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "open plastic window",
     "description": "An opened makeshift window comprising a sheet of translucent, rigid plastic secured in a wooden frame.  It'll do in a pinch.",
     "looks_like": "t_window_no_curtains_open",
@@ -1153,7 +1167,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": { "contexts": [ "residential", "mixed_use" ] },
     "name": "plastic window with closed curtains",
     "description": "A makeshift window with a closed curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame.  There are sheets drawn across it to block the light.  It'll do in a pinch.",
     "looks_like": "t_curtains",
@@ -1205,7 +1219,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain_open_window_closed",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": { "contexts": [ "residential", "mixed_use" ] },
     "name": "plastic window with curtains",
     "description": "A makeshift window with an opened curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame, with sheets strung about it to block the light as required.  It'll do in a pinch.",
     "looks_like": "t_window_domestic",
@@ -1258,10 +1272,7 @@
   {
     "type": "terrain",
     "id": "t_plastic_window_with_curtain_open",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use" ] },
     "name": "open plastic window with curtains",
     "description": "An opened makeshift window with an opened curtain.  Comprising a sheet of translucent, rigid plastic secured in a wooden frame, with sheets strung about it to block the light as required.  It'll do in a pinch.",
     "looks_like": "t_window_open",
@@ -1548,7 +1559,6 @@
     "id": "t_skylight_frame",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A wooden surround for an overhead window in a roof. The frame remains in place with the glazing missing."
     },
     "name": "Skylight frame",

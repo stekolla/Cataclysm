@@ -63,7 +63,6 @@
   {
     "type": "terrain",
     "id": "t_chaingate_l",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "locked wire gate",
     "description": "A gate for a chain link fence.  This one has a locked padlock on the latch system.  With the right tools, you could cut the metal fence, pick the lock, or pry the whole thing open.  You could also examine the fence to see if it looks climbable.",
     "symbol": "+",
@@ -114,7 +113,6 @@
   {
     "type": "terrain",
     "id": "t_chaingate_c",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "name": "closed wire gate",
     "description": "A gate for a chain link fence with a latch system to stay closed.",
     "symbol": "+",
@@ -152,10 +150,7 @@
   {
     "type": "terrain",
     "id": "t_chaingate_o",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "open wire gate",
     "description": "A gate for a chain link fence with a latch system to stay closed.  The latch is undone, so the gate has swung open.",
     "symbol": ".",
@@ -320,8 +315,6 @@
     "id": "t_fence",
     "//design": {
       "roles": [ "animal_enclosure" ],
-      "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A row of upright wooden pickets marking the edge of a front lawn or garden while leaving the house visible."
     },
     "name": "picket fence",
@@ -359,11 +352,7 @@
   {
     "type": "terrain",
     "id": "t_chainfence",
-    "//design": {
-      "roles": [ "animal_enclosure" ],
-      "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "roles": [ "animal_enclosure" ] },
     "name": "chain link fence",
     "description": "A tall fence made of woven wires.  It doesn't suggest to stop, it just stops.",
     "symbol": "LINE_OXOX",
@@ -401,10 +390,7 @@
   {
     "type": "terrain",
     "id": "t_chainfence_posts",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "metal post",
     "description": "Set of metal posts, that can hold more serious fences.",
     "symbol": "#",
@@ -430,11 +416,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_fence",
-    "//design": {
-      "roles": [ "animal_enclosure" ],
-      "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "agricultural", "farmland" ]
-    },
+    "//design": { "roles": [ "animal_enclosure" ], "contexts": [ "agricultural", "farmland" ] },
     "name": "chickenwire fence",
     "description": "A rather flimsy tall fence made of 2x4s and woven wire, suitable for containing small livestock like chickens.",
     "symbol": "LINE_OXOX",
@@ -481,10 +463,7 @@
   {
     "type": "terrain",
     "id": "t_fence_post",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "fence post",
     "description": "A couple of posts that support the fence.  They look alone without the fence.",
     "symbol": "#",
@@ -506,7 +485,6 @@
     "id": "t_fence_wire",
     "//design": {
       "roles": [ "animal_enclosure" ],
-      "activities": [ "animal_care", "animal_husbandry" ],
       "contexts": [ "agricultural", "farmland" ],
       "description": "A simple wire boundary for dividing fields or enclosing a garden, with open views across the property line."
     },
@@ -591,11 +569,7 @@
   {
     "type": "terrain",
     "id": "t_splitrail_fence",
-    "//design": {
-      "roles": [ "animal_enclosure" ],
-      "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "residential", "mixed_use", "agricultural" ]
-    },
+    "//design": { "roles": [ "animal_enclosure" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "split rail fence",
     "description": "A rather stout fence made of split logs with notches, held together by gravity and suitable for containing livestock like horses, cows and pigs.",
     "symbol": "LINE_OXOX",
@@ -915,7 +889,6 @@
     "type": "terrain",
     "id": "t_railing",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A wooden guard rail along the edge of a porch, stair landing or deck, with a view through to the space beyond."
     },
     "name": "railing",
@@ -1000,7 +973,6 @@
     "type": "terrain",
     "id": "t_metal_railing",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A metal safety rail along an exposed edge, like the barrier around a factory platform, stair landing or elevated walkway."
     },
     "name": "metal railing",
@@ -1076,7 +1048,6 @@
     "type": "terrain",
     "id": "t_concrete_railing",
     "//design": {
-      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "A solid concrete edge barrier for the side of a bridge or raised walkway, separating pedestrians from the drop beyond."
     },
     "name": "concrete railing",

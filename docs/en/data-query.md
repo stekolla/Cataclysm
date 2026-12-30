@@ -231,7 +231,7 @@ python3 scripts/data_query.py nested --activity repair --format json
 python3 scripts/data_query.py design validate
 ```
 
-Use `--search` with a substring of an ID, native name, design description or tile material or use.
+Use `--search` with a substring of an ID, native name or design description.
 Add `--include-unclassified` to see unclassified candidates after verified results. Those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
 Ordinary tile and item group discovery returns `normal` placements. Repeat
@@ -274,32 +274,30 @@ Keep a location-specific outer chance only for deliberate depletion. Keep region
 map when each roll must choose a new coordinate. See the
 [editor workflow](../../utilities/map-editor/README.md#populate-a-furnished-draft).
 
-Asset annotations live in `//design` on native definitions. Each furniture and terrain tile
-declares or inherits `contexts`. List applicable regional placement contexts, or use
-`["universal"]` alone for general-purpose tiles. `--context` returns canonical IDs in
-that setting. Omit the filter to search other settings and aliases.
+Asset annotations live in `//design` on native definitions. Furniture and terrain default
+to `normal` placement, no roles and general applicability. List `contexts` only when the
+setting matters, such as a domestic window or industrial machine. `--context` returns
+canonical IDs in that setting and general-purpose tiles. Omit the filter to search
+other settings and aliases.
 
-Furniture declares `roles` and `placement`. Terrain defaults to no roles and `normal`
-placement. Use `normal` for an intact ordinary choice, `variant` for an alternate state,
-`restricted` for exceptional placements and `internal` for implementation details.
-Internal tiles have empty contexts and no roles.
+Use `variant` for an alternate state, `restricted` for exceptional placements and
+`internal` for implementation details. Internal tiles have no contexts or roles and
+stay out of discovery.
 
 Give a tile only roles used for physical requirements, arrangements or stock compatibility.
-Use `"roles": []` for furniture with no such function. A variant keeps only capabilities it
-can still provide. Furniture has no `activities` field. The `--activity` filter uses the
-activity's required, alternative and suitable roles. `suitable_roles` helps discovery
-without making a fixture mandatory. Specialized terrain can still specify `activities`.
+A variant keeps only capabilities it can still provide. Furniture has no `activities` field.
+The `--activity` filter uses the activity's required, alternative and suitable roles.
+`suitable_roles` helps discovery without making a fixture mandatory. Use terrain
+`activities` to distinguish specialized uses of a shared role, such as detention bars
+and specimen containment glass.
 
 Items, furniture and terrain can include a nonblank plain-text `description` in `//design`.
-Describe the asset's purpose, appearance or setting when its native text leaves that unclear.
+Describe purpose, appearance, materials or setting when native text leaves them unclear.
 The editor searches both descriptions. The nearest design description along `copy-from` wins
 independently of the classification fields, which inherit as a unit. A description alone
 preserves inherited classification and leaves an otherwise unclassified item unclassified.
-
-Terrain and furniture can also include a short `material` description and a list of
-practical `uses` in `//design`. Both are searchable. For example, a table can serve as
-a bedside surface or a light workbench. Only its declared roles count toward activity
-requirements. The editor reads crafting multipliers directly from the native
+To reset inherited tile classification, use `"//design": {}` or specify `"placement": "normal"`
+alongside a new description. The editor reads crafting multipliers from the native
 `workbench` definition.
 
 Generic `retail` does not match
@@ -333,7 +331,8 @@ reward, not every possible roll or a difficulty cap on other loot. Exact items m
 
 With `--difficulty`, `design resolve` rejects unsupported combinations before generation.
 At least one exact item or eligible group must match the required tier and a required or
-optional activity. Groups also need a compatible target in the location's placement context.
+optional activity. Groups also need a compatible target whose native flags allow stock.
+That target can come from any setting.
 Restricted groups count only for authorized functions and still require explicit selection.
 Construction checks the activities and stock surfaces actually present in the plan.
 

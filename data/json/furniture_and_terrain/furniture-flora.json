@@ -17,7 +17,7 @@
   {
     "type": "furniture",
     "id": "f_mutcactus_test",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "name": "mutated cactus",
     "description": "",
     "symbol": "f",
@@ -30,7 +30,7 @@
   {
     "type": "furniture",
     "id": "f_dandelion",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "dandelion",
     "description": "A common weed with a yellow flower.  Produces seeds that get carried on the wind by thin, gray filaments.",
     "symbol": "f",
@@ -45,7 +45,7 @@
   {
     "type": "furniture",
     "id": "f_burdock",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "burdock",
     "description": "A common weed with a purple thistle-like flower.  Its seeds tend to stick to clothing and fur.",
     "symbol": "f",
@@ -62,7 +62,6 @@
     "type": "furniture",
     "id": "f_chamomile",
     "//design": {
-      "roles": [  ],
       "placement": "restricted",
       "contexts": [ "open_country", "forest", "farmland" ],
       "description": "A low herb with small white daisy-like flowers and yellow centers, often grown in herb gardens for herbal tea."
@@ -82,7 +81,7 @@
   {
     "type": "furniture",
     "id": "f_flower_tulip",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "tulip",
     "description": "A bright, colorful flower with petals forming a small cup at its top.",
     "symbol": "f",
@@ -106,7 +105,7 @@
   {
     "type": "furniture",
     "id": "f_flower_spurge",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "spurge flower",
     "description": "A yellow-green flower that grows in densely packed bushes.",
     "symbol": "f",
@@ -132,7 +131,6 @@
     "type": "furniture",
     "id": "f_cattails",
     "//design": {
-      "roles": [  ],
       "placement": "restricted",
       "contexts": [ "wetland" ],
       "description": "Tall wetland reeds with distinctive brown cylindrical flower heads, growing in dense stands along marshes and shallow pond edges."
@@ -159,7 +157,6 @@
     "type": "furniture",
     "id": "f_cattails_harvested",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "wetland" ],
       "description": "A patch of marsh reeds with most of the tall stems cut away and the accessible roots dug out of the wet ground."
@@ -177,7 +174,7 @@
   {
     "type": "furniture",
     "id": "f_black_eyed_susan",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "black eyed susan",
     "description": "A yellow flower that has a dark ball in the middle.  Sometimes known as an ox-eye daisy.",
     "looks_like": "f_dandelion",
@@ -202,7 +199,7 @@
   {
     "type": "furniture",
     "id": "f_lily",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "lily",
     "description": "A pretty flower that comes in a variety of colors.",
     "looks_like": "f_flower_tulip",
@@ -227,7 +224,7 @@
   {
     "type": "furniture",
     "id": "f_lotus",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "lotus",
     "description": "A lovely flower that grows on the surface of bodies of freshwater.  Traditionally connected with many Eastern cultures.",
     "looks_like": "f_lily",
@@ -253,7 +250,7 @@
   {
     "type": "furniture",
     "id": "f_sunflower",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "sunflower",
     "description": "A tall, wide-headed flower with a large dark center.  Produces many nutritious seeds.",
     "looks_like": "f_dandelion",
@@ -269,7 +266,7 @@
   {
     "type": "furniture",
     "id": "f_lilypad",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "lilypad",
     "description": "These lilypads don't look like they'd support the weight of the things you've heard croaking in the swamp.",
     "symbol": "f",
@@ -290,7 +287,6 @@
     "type": "furniture",
     "id": "f_bluebell",
     "//design": {
-      "roles": [  ],
       "placement": "restricted",
       "contexts": [ "residential", "recreational" ],
       "description": "A woodland wildflower with nodding blue bell-shaped blooms along a slender stalk, often seen in patches under trees."
@@ -318,7 +314,7 @@
   {
     "type": "furniture",
     "id": "f_dahlia",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "dahlia",
     "description": "A puffy flower with many tightly layered petals.",
     "symbol": "f",
@@ -333,7 +329,7 @@
   {
     "type": "furniture",
     "id": "f_chicory",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "chicory",
     "description": "A blue flower imported from Europe, also known as a Cornflower.",
     "symbol": "f",
@@ -350,7 +346,6 @@
     "type": "furniture",
     "id": "f_datura",
     "//design": {
-      "roles": [  ],
       "placement": "restricted",
       "contexts": [ "open_country", "forest", "farmland" ],
       "description": "A flowering plant with large trumpet-shaped blossoms that open in the evening, also known as moonflower or thorn apple."
@@ -378,7 +373,7 @@
   {
     "type": "furniture",
     "id": "f_leaves_pile",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
+    "//design": { "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
     "name": "pile of leaves",
     "symbol": "#",
     "description": "A sizable pile of leaves.  You could sleep on it if you don't care about comfort or warmth.",
@@ -402,7 +397,7 @@
   {
     "type": "furniture",
     "id": "f_mustard",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
     "name": "mustard",
     "description": "Yellow flower known as Brassica Nigra.  Known for its seeds that can be used for making table mustard.",
     "symbol": "f",
@@ -442,7 +437,7 @@
   {
     "type": "furniture",
     "id": "f_lake_liverwort",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "liverwort",
     "description": "A species of liverwort that grows at the bottom of lakes.",
     "symbol": "#",
@@ -462,7 +457,7 @@
   {
     "type": "furniture",
     "id": "f_lake_pondweed",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "pondweed",
     "description": "An aquatic pondweed, it's sort of tall and blocks your view.  Whether Potamogeton or Elodea, most varieties have edible shoots that are best picked early in the year.",
     "symbol": "#",
@@ -493,7 +488,7 @@
   {
     "type": "furniture",
     "id": "f_lake_eelgrass",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "eelgrass",
     "description": "A species of eelgrass that grows at the bottom of lakes.",
     "symbol": "#",
@@ -513,7 +508,7 @@
   {
     "type": "furniture",
     "id": "f_lake_hornwort",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "hornwort",
     "description": "A species of hornwort that grows at the bottom of lakes.  Though known for being harmful to other plants, the leaves are safe for humans to eat and available most of the year.",
     "symbol": "#",
@@ -543,7 +538,7 @@
   {
     "type": "furniture",
     "id": "f_lake_detritus",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": { "placement": "restricted", "contexts": [ "water" ] },
     "name": "detritus",
     "description": "A mass of decaying organic matter that accumulates at the bottom of lakes.",
     "symbol": "#",
@@ -563,7 +558,7 @@
   {
     "type": "furniture",
     "id": "f_cave_mushrooms",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "cave" ] },
+    "//design": { "placement": "restricted", "contexts": [ "cave" ] },
     "name": "cave mushrooms",
     "description": "A cluster of fungi growing in the dark.  Could be plucked, they might be edible.",
     "symbol": "f",

@@ -3,8 +3,6 @@
     "type": "furniture",
     "id": "f_hay",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "agricultural", "farmland" ],
       "description": "A compact bundle of dried grass for feeding livestock, often stacked in a barn loft or left in a field after cutting."
     },
@@ -29,7 +27,7 @@
   {
     "type": "furniture",
     "id": "f_woodchips",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
+    "//design": { "contexts": [ "residential", "agricultural" ] },
     "name": "pile of woodchips",
     "symbol": "X",
     "description": "Pile of chipped wood pieces.  You can move it with a shovel.",
@@ -61,7 +59,7 @@
   {
     "type": "furniture",
     "id": "f_hive_young",
-    "//design": { "roles": [ "beehive" ], "placement": "normal", "contexts": [ "residential", "agricultural" ] },
+    "//design": { "roles": [ "beehive" ], "contexts": [ "residential", "agricultural" ] },
     "name": "empty beehive",
     "description": "A traditional beehive, baited to attract bees.  It will take a while before any bees decide to make use of it.",
     "symbol": "^",

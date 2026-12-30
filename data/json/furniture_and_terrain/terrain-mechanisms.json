@@ -630,12 +630,7 @@
   {
     "id": "t_nuclear_reactor",
     "type": "terrain",
-    "//design": {
-      "roles": [ "reactor_equipment" ],
-      "activities": [ "reactor_operation" ],
-      "placement": "restricted",
-      "contexts": [ "protected", "specialized" ]
-    },
+    "//design": { "roles": [ "reactor_equipment" ], "placement": "restricted", "contexts": [ "protected", "specialized" ] },
     "name": "nuclear reactor core",
     "//": "just a copy of aftershock nuclear reactor",
     "description": "The critical infrastructure of a nuclear reactor.  If it was still running, it could produce enough steam to generate 125 megawatts of energy.  It could be salvaged for valuable components, which could be used to juryrig more smaller-scale sources of nuclear power.",

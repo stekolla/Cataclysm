@@ -299,22 +299,10 @@ class Repository:
         for layer in ("terrain", "furniture"):
             definitions = self.definitions[layer]
 
-            def inherited(id_, visited=()):
-                if id_ in visited or id_ not in definitions:
-                    return {}
-                raw = definitions[id_]
-                base = inherited(raw.get("copy-from"), (*visited, id_))
-                result = {**base, **raw}
-                flags = set(result.get("flags", []))
-                flags.update(raw.get("extend", {}).get("flags", []))
-                flags.difference_update(raw.get("delete", {}).get("flags", []))
-                result["flags"] = sorted(flags)
-                return result
-
             for id_, raw in definitions.items():
                 if "id" not in raw:
                     continue
-                resolved = inherited(id_)
+                resolved = self.design.resolved(layer, id_)
                 canonical = next(ids(raw["id"]), id_)
                 parent = canonical if canonical != id_ and isinstance(raw["id"], str) else (
                     raw.get("looks_like") or raw.get("copy-from")
@@ -365,12 +353,12 @@ class Repository:
     def tiles(self, q="", layer="", limit=100, *, eligible=None, preference=lambda ident: ()):
         metadata = ("id", "layer", "name", "description", "flags", "connect_groups", "connects_to", "parent")
         kinds = (layer,) if layer else ("terrain", "furniture")
-        choices = [i for i, tile in self.tile_catalog.items() if tile["layer"] in kinds
-                   and (eligible is None or eligible(i))]
+        choices = [(tile["layer"], i) for i, tile in self.tile_catalog.items() if tile["layer"] in kinds
+                   and tile[META]["placement"] != "internal" and (eligible is None or eligible(i))]
         if not choices:
             return []
-        ranked = self.discovery.rank(kinds, q, choices, preference)
-        matches = (self.tile_catalog[ident] for ident in ranked[:limit])
+        ranked = self.discovery.rank_assets(kinds, q, choices, lambda _, i: preference(i))
+        matches = (self.tile_catalog[ident] for _, ident in ranked[:limit])
         return [{key: item[key] for key in metadata if key in item} for item in matches]
 
     def tile(self, id_):

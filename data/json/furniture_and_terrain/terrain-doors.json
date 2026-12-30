@@ -215,7 +215,6 @@
   {
     "type": "terrain",
     "id": "t_door_c",
-    "//design": { "contexts": [ "universal" ] },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -1112,10 +1111,7 @@
   {
     "type": "terrain",
     "id": "t_door_b",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "damaged wood door",
     "description": "A trashed wooden door, that is more of an obstacle than a door.  Also, you can see right through it.  It could be boarded up with a few two by fours.",
     "symbol": "&",
@@ -1231,7 +1227,7 @@
   {
     "type": "terrain",
     "id": "t_door_o",
-    "//design": { "placement": "variant", "contexts": [ "universal" ] },
+    "//design": { "placement": "variant" },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -1461,7 +1457,6 @@
     "type": "terrain",
     "id": "t_door_locked_interior",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A locked wooden room door for restricting access within a building, such as a private office opening onto a shared corridor."
     },
     "name": "closed wood door",
@@ -1516,7 +1511,6 @@
     "type": "terrain",
     "id": "t_door_locked",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A shut wooden entrance with a lock securing it from outside. A person inside the building can open it from that side."
     },
     "name": "closed wood door",
@@ -1832,7 +1826,7 @@
   {
     "type": "terrain",
     "id": "t_door_frame",
-    "//design": { "placement": "variant", "contexts": [ "universal" ] },
+    "//design": { "placement": "variant" },
     "name": "empty door frame",
     "description": "An empty door frame made from wood.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1884,10 +1878,7 @@
   {
     "type": "terrain",
     "id": "t_mdoor_frame",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "empty metal door frame",
     "description": "An empty door frame made of steel and assorted metal.  A variety of doors could be constructed here.",
     "symbol": ".",
@@ -1929,10 +1920,7 @@
   {
     "type": "terrain",
     "id": "t_m_frame",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "empty metal window frame",
     "description": "An empty window frame constructed from assembled metal and carefully braced with various hardware.",
     "symbol": ".",
@@ -2147,7 +2135,6 @@
   {
     "type": "terrain",
     "id": "t_door_metal_c",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.",
     "symbol": "+",
@@ -2271,10 +2258,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_o",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "open metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  It's open, so no tools are needed to break in.",
     "symbol": "'",
@@ -2398,7 +2382,6 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
     "name": "closed metal door",
     "description": "A galvanized steel door, forged to withstand punishment and impede anyone or anything.  Typically used in conjunction with automated electronic locking mechanisms that require an external source to unlock.",
     "//": "Actually locked",
@@ -2435,10 +2418,7 @@
   {
     "type": "terrain",
     "id": "t_door_metal_locked_o",
-    "//design": {
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "open metal door",
     "description": "A hanging metal gate.  Typically used in conjunction with mechanical winch.  Probably shouldn't be underneath when it comes down.",
     "symbol": "'",
@@ -2571,7 +2551,6 @@
     "type": "terrain",
     "id": "t_door_metal_pickable",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A heavy steel entrance with a keyed lock on the outside, secured against entry while allowing occupants to open it from inside."
     },
     "name": "closed metal door",
@@ -2803,7 +2782,6 @@
     "type": "terrain",
     "id": "t_door_glass_c",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A clear sliding panel across an entrance, allowing a view through the closed doorway at a store or onto a patio."
     },
     "name": "closed glass door",
@@ -2864,7 +2842,6 @@
     "id": "t_door_glass_o",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
       "description": "A sliding glass entrance with the panel pushed aside, leaving a clear path between the rooms or out to a patio."
     },
     "name": "open glass door",
@@ -3340,7 +3317,6 @@
     "type": "terrain",
     "id": "t_door_window_c",
     "//design": {
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A shut wooden door with a glazed opening that lets someone see through to the other side before entering."
     },
     "name": "closed wood windowed door",
@@ -3385,7 +3361,6 @@
     "id": "t_door_window_o",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A wooden door with a window swung out of the way, leaving the doorway clear for people to pass through."
     },
     "name": "open wood door",

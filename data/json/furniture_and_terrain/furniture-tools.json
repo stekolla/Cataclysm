@@ -54,7 +54,7 @@
   {
     "type": "furniture",
     "id": "f_console_table",
-    "//design": { "roles": [ "control_station" ], "placement": "normal", "contexts": [ "industrial", "institutional", "specialized" ] },
+    "//design": { "roles": [ "control_station" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "name": "computer console",
     "looks_like": "t_console",
     "description": "This is a standalone computer terminal.  It can be used to view contents and perform any allowed functions.  It might even be possible to hack it, given the skills.",
@@ -107,7 +107,7 @@
   {
     "type": "furniture",
     "id": "f_artifact_analyzer_console",
-    "//design": { "roles": [ "artifact_analysis" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "artifact_analysis" ], "contexts": [ "specialized" ] },
     "name": "artifact analyzer console",
     "looks_like": "t_console",
     "description": "A research console configured to analyze artifacts.  Use it to scan any artifacts you are carrying.",
@@ -158,7 +158,7 @@
   {
     "type": "furniture",
     "id": "f_forge",
-    "//design": { "roles": [ "forging_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "forging_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "forge",
     "description": "Metalworking station typically used in combination with an anvil.",
     "symbol": "^",
@@ -184,7 +184,6 @@
     "id": "f_anvil",
     "//design": {
       "roles": [ "forging_equipment" ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural" ],
       "description": "A heavy work surface on which a blacksmith hammers hot metal into shape, usually positioned within easy reach of the forge."
     },
@@ -211,11 +210,7 @@
   {
     "type": "furniture",
     "id": "f_still",
-    "//design": {
-      "roles": [ "fermentation_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "fermentation_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "still",
     "looks_like": "f_standing_tank",
     "description": "An essential component for brewing and chemistry that allows for refining liquid mixtures.",
@@ -290,7 +285,7 @@
   {
     "type": "furniture",
     "id": "f_ore_smelter_empty",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "ore smelter",
     "description": "A rock smelter designed to melt raw ores into ingots.",
     "symbol": "U",
@@ -314,7 +309,7 @@
   {
     "type": "furniture",
     "id": "f_ore_smelter_full",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "placement": "variant", "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "filled ore smelter",
     "looks_like": "f_ore_smelter_empty",
     "description": "A rock smelter designed to melt raw ores into ingots.",
@@ -338,7 +333,7 @@
   {
     "type": "furniture",
     "id": "f_kiln_metal_empty",
-    "//design": { "roles": [ "kiln" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "kiln" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "metal charcoal kiln",
     "description": "A metal kiln designed to burn wood and organic material into charcoal in absence of oxygen.",
     "symbol": "U",
@@ -539,11 +534,7 @@
   {
     "type": "furniture",
     "id": "f_metal_smoking_rack",
-    "//design": {
-      "roles": [ "food_preservation_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "food_preservation_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "metal smoking rack",
     "looks_like": "f_smoking_rack",
     "description": "A special rack designed to smoke food for better preservation and taste.  Works as a charcoal smoker in crafting recipes.",
@@ -620,7 +611,7 @@
   {
     "type": "furniture",
     "id": "f_clay_kiln",
-    "//design": { "roles": [ "kiln" ], "placement": "normal", "contexts": [ "agricultural" ] },
+    "//design": { "roles": [ "kiln" ], "contexts": [ "agricultural" ] },
     "name": "clay kiln",
     "description": "A kiln designed to bake clay pottery and bricks.",
     "symbol": "^",
@@ -668,7 +659,6 @@
   {
     "type": "furniture",
     "id": "f_ladder",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential", "industrial", "agricultural" ] },
     "name": "stepladder",
     "looks_like": "t_ladder_up",
     "description": "A short, foldable ladder.  Can help you climb to a rooftop, or maybe slow something down.",
@@ -694,7 +684,7 @@
   {
     "type": "furniture",
     "id": "f_arc_furnace",
-    "//design": { "roles": [ "furnace" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "furnace" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "electric arc furnace",
     "looks_like": "t_machinery_heavy",
     "description": "Not the kind of furnace you'd heat your house with, this is a device for heating things to extreme temperatures as part of industrial fabrication processes.",
@@ -731,7 +721,7 @@
   {
     "type": "furniture",
     "id": "f_drill_press",
-    "//design": { "roles": [ "machine_tool" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "machine_tool" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "drill press",
     "looks_like": "t_machinery_light",
     "description": "A powerful drill mounted on a slide that lets it drop precisely down.  Useful in all kinds of projects from industrial fabrication to home woodworking.",
@@ -771,7 +761,7 @@
   {
     "type": "furniture",
     "id": "f_tablesaw",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "tablesaw",
     "looks_like": "t_machinery_light",
     "description": "A rotating saw blade set into a large flat table, for making straight measured cuts.  One of the key tools in a carpenter's arsenal.",
@@ -812,7 +802,7 @@
   {
     "type": "furniture",
     "id": "f_mitresaw",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "mitre saw",
     "looks_like": "t_machinery_light",
     "description": "A circular saw blade on an arm that can slide and rotate in several directions, this is a staple tool for nearly any carpentry.",
@@ -853,7 +843,7 @@
   {
     "type": "furniture",
     "id": "f_bandsaw",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "bandsaw",
     "looks_like": "t_machinery_light",
     "description": "A ribbonlike sawblade runs in a single direction in this tool, allowing precise cuts at almost any angle.",
@@ -893,7 +883,7 @@
   {
     "type": "furniture",
     "id": "f_router",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "router table",
     "looks_like": "t_machinery_light",
     "description": "This table has an inset router, a rotating motor with an exchangeable blade head for cutting specific profiles and grooves and stuff.",
@@ -933,7 +923,7 @@
   {
     "type": "furniture",
     "id": "f_planer",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "planer",
     "looks_like": "t_machinery_light",
     "description": "A hefty tool that will take in a board and cut it smooth and flat to a specific width.  Particularly great if working with raw lumber stock, but also good just for shaving wood down to size.",
@@ -973,7 +963,7 @@
   {
     "type": "furniture",
     "id": "f_jointer",
-    "//design": { "roles": [ "woodworking_machine" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "woodworking_machine" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "jointer",
     "looks_like": "t_machinery_light",
     "description": "A table-shaped tool with a rotating blade that will cut down, smooth out, and square off a board to make it very smooth and nice indeed.",
@@ -1013,7 +1003,7 @@
   {
     "type": "furniture",
     "id": "f_heavy_lathe",
-    "//design": { "roles": [ "machine_tool" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "machine_tool" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "power lathe",
     "looks_like": "t_machinery_light",
     "description": "An industrial-grade lathe, for turning chunks of metal and other hard things into round chunks of metal and other hard things.  Power it back up and it could be used to practice Fabrication.",
@@ -1052,11 +1042,7 @@
   {
     "type": "furniture",
     "id": "f_laser_cutter",
-    "//design": {
-      "roles": [ "precision_cutting_equipment" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "institutional", "specialized" ]
-    },
+    "//design": { "roles": [ "precision_cutting_equipment" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "name": "industrial laser cutter",
     "looks_like": "f_heavy_lathe",
     "description": "A large box of tinted glass, with a robotic arm inside.  Before the cataclysm, it used to cut and etch sheet metal with a high-powered laser.  Now, it's better suited for scrap parts.",
@@ -1113,8 +1099,6 @@
     "type": "furniture",
     "id": "f_air_compressor",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural" ],
       "description": "A motor and pressure tank that supply compressed air for pneumatic tools or inflating tires in an automotive service bay."
     },
@@ -1162,11 +1146,7 @@
   {
     "type": "furniture",
     "id": "f_fvat_empty",
-    "//design": {
-      "roles": [ "fermentation_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "fermentation_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "fermenting vat",
     "description": "A sealable vat for fermenting vinegar and various alcoholic brews.",
     "symbol": "O",
@@ -1274,11 +1254,7 @@
   {
     "type": "furniture",
     "id": "f_metal_butcher_rack",
-    "//design": {
-      "roles": [ "butchering_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "butchering_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "metal butchering rack",
     "description": "Metal butchering rack designed to hang a carcass in the air.  It can be deconstructed and folded for easy transportation.",
     "symbol": "^",
@@ -1300,11 +1276,7 @@
   {
     "type": "furniture",
     "id": "f_hanging_meathook",
-    "//design": {
-      "roles": [ "butchering_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "butchering_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "hanging meathook",
     "description": "A hefty hook suspended from a chain for stringing up corpses.",
     "symbol": "g",
@@ -1317,7 +1289,7 @@
   {
     "type": "furniture",
     "id": "f_wind_mill",
-    "//design": { "roles": [ "milling_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "milling_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "wind mill",
     "description": "A small wind-powered mill that can be used to grind down materials.",
     "symbol": "T",
@@ -1375,7 +1347,7 @@
   {
     "type": "furniture",
     "id": "f_water_mill",
-    "//design": { "roles": [ "milling_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "milling_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "water mill",
     "description": "A small water-powered mill that can be used to grind down materials.",
     "symbol": "*",
@@ -1439,7 +1411,6 @@
     "id": "f_aut_gas_console",
     "//design": {
       "roles": [ "control_station" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional" ],
       "description": "A self-service payment terminal at a filling station where a customer buys gasoline and selects a fuel pump."
     },
@@ -1500,7 +1471,7 @@
   {
     "type": "furniture",
     "id": "f_vending_reinforced",
-    "//design": { "roles": [ "vending_machine" ], "placement": "normal", "contexts": [ "commercial", "developed_recreation" ] },
+    "//design": { "roles": [ "vending_machine" ], "contexts": [ "commercial", "developed_recreation" ] },
     "name": "reinforced vending machine",
     "looks_like": "f_vending_c",
     "description": "A bit tougher to crack open than regular vending machines.  That just makes it all the sweeter a target, doesn't it?",
@@ -1540,7 +1511,6 @@
     "id": "f_vending_c",
     "//design": {
       "roles": [ "vending_machine" ],
-      "placement": "normal",
       "contexts": [ "commercial", "developed_recreation" ],
       "description": "An unattended sales machine that accepts cash cards for packaged goods, often placed in a break room or station concourse."
     },
@@ -1604,7 +1574,7 @@
   {
     "type": "furniture",
     "id": "f_rope_up",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "name": "rope leading up",
     "looks_like": "t_rope_up",
     "description": "A rope.  You could climb up it.",
@@ -1626,7 +1596,7 @@
   {
     "type": "furniture",
     "id": "f_rope_up_web",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "specialized" ] },
     "name": "web rope leading up",
     "looks_like": "t_rope_up",
     "description": "A web rope.  You could climb up it.",

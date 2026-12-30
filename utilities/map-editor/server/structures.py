@@ -205,7 +205,8 @@ def search(repo, request, observations):
             continue
         if ident in {"t_null", "f_null"} or repo.design.metadata(tile["layer"], ident).get("placement") == "internal":
             continue
-        text = " ".join((ident, tile["name"], tile["description"], *tile["flags"])).lower().replace("_", " ")
+        labels = (ident, tile["name"], tile["description"], tile["//design"].get("description", ""), *tile["flags"])
+        text = " ".join(labels).lower().replace("_", " ")
         if tile.get("examine_action") == "controls_gate":
             text += " gate control winch vehicle garage bay"
         if all(term in text for term in terms):

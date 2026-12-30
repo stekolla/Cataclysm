@@ -2379,13 +2379,21 @@ def test_asset_descriptions_inherit_independently_of_classification(tmp_path):
         {"type": "TOOL", "id": "other", "copy-from": "pump", "//design": {"activities": ["assembly"]}},
         {"type": "terrain", "id": "t_panel", "copy-from": "t_floor", "alias": "t_alias",
          "//design": {"description": "Raised platform"}},
+        {"type": "furniture", "id": "f_special", "copy-from": "f_desk",
+         "//design": {"placement": "restricted", "roles": ["surface"], "description": "A writing surface"}},
+        {"type": "furniture", "id": "f_plain", "copy-from": "f_special", "//design": {}},
     ])
     item = designer.inspect_asset(repo, designer.InspectAsset(kind="item", id="pump"))
     assert item["description"] == "Native text"
     assert item["design"] == {"description": "Air supply", "activities": ["repair"], "reward_tier": "common"}
     assert repo.design.metadata("item", "other") == {"description": "Air supply", "activities": ["assembly"]}
     tile = designer.inspect_asset(repo, designer.InspectAsset(kind="terrain", id="t_alias"))
-    assert tile["design"] == {"contexts": ["universal"], "description": "Raised platform"}
+    assert tile["design"] == {"contexts": ["universal"], "description": "Raised platform",
+                              "roles": [], "placement": "normal"}
+    assert repo.design.metadata("furniture", "f_plain") == {
+        "placement": "normal", "roles": [], "contexts": ["universal"], "description": "A writing surface",
+    }
+    assert ("terrain", "t_panel") in settings.index(repo)["platform"]
     row = next(row for row in documents(repo) if row["id"] == "other")
     for field in ("text", "summary"):
         assert all(row[field].count(term) == 1 for term in ("Air supply", "Native text", "Pump"))
@@ -2393,23 +2401,134 @@ def test_asset_descriptions_inherit_independently_of_classification(tmp_path):
 
 
 def test_discovery_filters_before_limits_and_resumes_ranked_pages(tmp_path):
-    tiles = [{"type": "furniture", "id": f"f_sample_{i:02}", "name": "sample",
+    tiles = [{"type": "furniture", "id": f"f_sample_{i:02}", "name": "sample unit",
               "//design": {"placement": "internal" if i < 12 else "normal", "roles": []}}
              for i in range(28)]
     tiles[-1]["name"] = "sample sample sample"
+    tiles[-1]["//design"]["contexts"] = ["commercial"]
     repo = fixture_repo(tmp_path, tiles)
     tools = designer.construction_tools(repo, development.FURNISH, {}, set())
     shown = tools["browse_tiles"][2](designer.Palette(terms=["sample"]))
     assert len(shown) == 10
     query = designer.ClassifiedQuery(kind="furniture", query="sample")
-    first = designer.find_classified(repo, query, None)
+    contract = {"function": {"placement_context": "industrial"}}
+    first = designer.find_classified(repo, query, contract)
     query.after = first["next_after"]
-    second = designer.find_classified(repo, query, None)
+    second = designer.find_classified(repo, query, contract)
     ids = [row["id"] for page in (first, second) for row in page["matches"]]
     assert ids[0] == tiles[-1]["id"]
     assert list(shown) == ids[:10]
     assert len(ids) == 16 and set(ids) == {tile["id"] for tile in tiles[12:]}
     assert second["next_after"] is None
+
+
+@pytest.mark.parametrize("design_phrase", [True, False])
+def test_discovery_requires_full_keyword_match_only_for_design_phrases(tmp_path, monkeypatch, design_phrase):
+    from server import discovery
+
+    # A native description alone should leave ordinary hybrid ranking intact.
+    base = {"type": "furniture", "abstract": "base", "description": "A raised platform."}
+    if design_phrase:
+        base["//design"] = {"description": "A raised platform for loading."}
+    repo = fixture_repo(tmp_path, [
+        base,
+        {"type": "furniture", "id": "f_complete", "copy-from": "base"},
+        {"type": "furniture", "id": "f_partial", "name": "platform"},
+        {"type": "furniture", "id": "f_near", "name": "freight dock"},
+        {"type": "furniture", "id": "f_related", "name": "loading dock"},
+    ])
+    encoder = discovery.require_model()
+    calls = []
+
+    def embed(queries):
+        calls.extend(queries)
+        return [[1.0, 0.0] + [0.0] * 382 for _ in queries]
+
+    def documents(texts):
+        # The weaker semantic match ranks below the partial keyword hit in broad search.
+        vectors = {"complete": [1.0, 0.0], "near": [0.96, 0.28], "related": [0.8, 0.6]}
+        return [vectors.get(text.split(".")[0], [0.0, 1.0]) + [0.0] * 382 for text in texts]
+
+    monkeypatch.setattr(encoder, "compute_query_embeddings", embed)
+    monkeypatch.setattr(encoder, "compute_source_embeddings", documents)
+    monkeypatch.setattr(discovery, "_encoder", lambda: encoder)
+    ids = [tile["id"] for tile in repo.tiles("Raised platform", "furniture")]
+    assert calls == ["raised platform"]
+    assert ids[0] == "f_complete"
+    assert set(ids) == {"f_complete", "f_partial", "f_related", "f_near"}
+    assert (ids.index("f_related") < ids.index("f_partial")) == design_phrase
+
+
+def test_fixture_priority_uses_native_id_then_full_display_name(tmp_path, monkeypatch):
+    repo = fixture_repo(tmp_path, [
+        {"type": "vehicle", "id": "platform", "name": "Rolling base", "parts": [{"x": 0, "y": 0}]},
+        {"type": "vehicle", "id": "mobile", "name": {"str": "Platform"}, "parts": [{"x": 0, "y": 0}]},
+        {"type": "furniture", "id": "f_base", "name": "PLATFORM"},
+        {"type": "furniture", "id": "f_loading", "name": "Loading platform"},
+    ])
+    hits = [("vehicle", "platform"), ("furniture", "f_base"), ("vehicle", "mobile"), ("furniture", "f_loading")]
+    monkeypatch.setattr(repo.discovery, "search", lambda kinds, q: [
+        {"kind": kind, "id": ident, "_relevance_score": score}
+        for score, (kind, ident) in enumerate(hits, 1)
+    ])
+    result = designer.find_classified(repo, designer.ClassifiedQuery(query="  Platform  "), None)
+    assert [row["id"] for row in result["matches"]] == ["platform", "mobile", "f_base", "f_loading"]
+
+
+def test_fixture_search_keeps_native_types_filters_and_history(tmp_path):
+    repo = fixture_repo(tmp_path, [
+        {"type": "furniture", "id": "f_pad", "name": "delivery platform", "//design": {"roles": ["surface"]}},
+        {"type": "furniture", "id": "f_fake", "name": "delivery platform", "//design": {"placement": "internal"}},
+        {"type": "vehicle", "id": "roller", "name": {"str": "delivery platform"},
+         "parts": [{"x": -1, "y": 0}, {"x": 0, "y": 0}]},
+        {"type": "vehicle", "id": "empty", "name": "delivery platform", "parts": []},
+    ])
+    tools = designer.construction_tools(repo, development.FURNISH, {}, set())
+    find = tools["find_classified_assets"][2]
+    browse = tools["browse_tiles"][2]
+    result = find(designer.ClassifiedQuery(query="delivery"))
+    matches = {m["kind"]: m for m in result["matches"]}
+    assert {m["id"] for m in result["matches"]} == {"f_pad", "roller"}
+    assert matches["furniture"]["place_as"] == "furniture"
+    cart = matches["vehicle"]
+    assert cart["place_as"] == "equipment" and (cart["width"], cart["depth"]) == (1, 2)
+    assert cart["bounds_from_pivot_east"] == [-1, 0, 0, 0]
+    assert designer.inspect_classified(repo, designer.ExactAsset(kind=cart["kind"], id=cart["id"]))["occupied"] == 2
+    assert find(designer.ClassifiedQuery(query="delivery", role="surface"))["matches"] == [matches["furniture"]]
+    for kind, match in matches.items():
+        assert find(designer.ClassifiedQuery(kind=kind, query="delivery"))["matches"] == [match]
+        assert list(browse(designer.Palette(layer=kind, terms=["delivery"]))) == [match["id"]]
+    assert [t["id"] for t in repo.tiles("delivery")] == ["f_pad"]
+    # A native ID without a usable footprint can still be looked up for inspection.
+    assert set(designer.search_assets(repo, designer.FindAsset(kind="vehicle", query="delivery"))) == {"empty", "roller"}
+    for tool, response in (
+        ("find_classified_assets", result),
+        ("browse_tiles", browse(designer.Palette(terms=["delivery"]))),
+        ("find_asset", designer.search_assets(repo, designer.FindAsset(query="delivery"))),
+    ):
+        discovered = {}
+        design_context.remember_assets(repo, discovered, {"tool": tool, "arguments": {}, "result": response})
+        assert discovered == {"furniture": {"f_pad"}, "vehicle": {"roller"}}
+
+
+def test_fixture_pagination_distinguishes_shared_ids(tmp_path):
+    repo = fixture_repo(tmp_path, [
+        {"type": kind, "id": f"unit_{n}", "name": "mobile", "parts": [{"x": 0, "y": 0}]}
+        for n in range(7) for kind in ("furniture", "vehicle")
+    ])
+    query = designer.ClassifiedQuery(query="unit_4")
+    first_two = designer.find_classified(repo, query, None)["matches"][:2]
+    assert {(m["kind"], m["id"]) for m in first_two} == {("furniture", "unit_4"), ("vehicle", "unit_4")}
+    browse = designer.construction_tools(repo, development.FURNISH, {}, set())["browse_tiles"][2]
+    result = browse(designer.Palette(terms=["unit_4"]))
+    assert {"furniture:unit_4", "vehicle:unit_4"} <= result.keys()
+    query = designer.ClassifiedQuery(query="mobile")
+    first = designer.find_classified(repo, query, None)
+    query.after = first["next_after"]
+    second = designer.find_classified(repo, query, None)
+    keys = [(m["kind"], m["id"]) for page in (first, second) for m in page["matches"]]
+    assert len(first["matches"]) == 12 and second["next_after"] is None
+    assert len(keys) == len(set(keys)) == 14
 
 
 def test_discovery_cache_and_vector_failure(tmp_path, monkeypatch):
@@ -3329,7 +3448,9 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
     assert not library.suggestions([], setting="study", inventories=inventories, contract=["office"])
     assert library.search(arrangements.Search(query="f_unknown"))["total"] == 0
     for query in ("study", "writing", "f_chair"):
-        match = library.search(arrangements.Search(query=query, activity="office"))["matches"][0]
+        request = arrangements.Search(query=query, activity="office")
+        assert "pair" in {row["id"] for row in library.search(request)["matches"]}
+        match, = library.search(request, stamps_only=True)["matches"]
         assert match["id"] == "pair" and match["capacity"] == {"seats": 1}
     for ident in ("reference", "variable"):
         assert library.search(arrangements.Search(query=ident))["matches"][0]["reference_only"]
@@ -3618,27 +3739,29 @@ def test_furnishing_palette_includes_all_matching_options_and_keeps_other_settin
     repo, _ = designed_site
     fixtures = [{"type": "furniture", "id": f"f_surface_{i}", "copy-from": "f_desk",
                  "//design": {"placement": "normal", "roles": ["surface"],
-                              "contexts": ["industrial"], "material": "steel"}} for i in reversed(range(6))]
+                              "contexts": ["industrial"], "description": "A steel surface."}} for i in reversed(range(6))]
     fixtures[0]["alias"] = ["f_old_surface"]
     (repo.root / "data/json/surfaces.json").write_text(json.dumps([*fixtures,
         {"type": "furniture", "id": "f_lamp",
          "//design": {"placement": "normal", "roles": [], "contexts": ["industrial"]}},
         {"type": "furniture", "id": "f_locker",
          "//design": {"placement": "normal", "roles": ["locker"], "contexts": ["industrial"]}},
-        {"type": "furniture", "id": "f_unclassified",
-         "//design": {"placement": "normal", "roles": ["surface"]}},
+        {"type": "furniture", "id": "f_general", "//design": {"roles": ["surface"]}},
     ]))
     repo.refresh()
     contract = {"function": {"placement_context": "industrial"}, "difficulty": {"primary_reward_tier": "useful"},
                 "activities": [repo.design.activity(name)["definition"] for name in ("test_service", "test_support")]}
     choices = design_evidence.Choices(repo, contract)
     ids = ["f_desk", *sorted(tile["id"] for tile in fixtures)]
-    assert set(choices.furnishing_palette()) == {"f_lamp", "f_locker", *ids}
+    ids.insert(1, "f_general")
+    assert set(choices.furnishing_palette()) == {"f_chair", "f_lamp", "f_locker", *ids}
     assert list(choices.furnishing_palette(["test_service"])) == ids
     assert list(choices.furnishing_palette(["test_support"])) == ids
     other = design_evidence.Choices(repo, {**contract, "function": {"placement_context": "commercial"}})
-    assert list(other.furnishing_palette()) == ["f_desk"]
-    assert {tile["id"] for tile in repo.tiles("steel", "furniture")} >= set(ids[1:])
+    assert set(other.furnishing_palette()) == {"f_chair", "f_desk", "f_general"}
+    assert choices.physical_assets(["test_service"], optional=True)["test_service"]["surface"] == ids[2:6]
+    assert other.physical_assets(["test_service"], optional=True)["test_service"]["surface"] == ids[:4]
+    assert {tile["id"] for tile in repo.tiles("steel", "furniture")} >= set(ids[2:])
 
 
 def test_material_samples_preserve_fixture_context_and_source_priority(construction):
@@ -4404,7 +4527,9 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
 
     repo, _, draft, _ = study_inputs(designed_site)
     monkeypatch.delenv("MAP_EDITOR_OPENAI_MODEL", raising=False)
-    repo.design.metadata("furniture", "f_desk").update(material="oak", uses=["writing", "service station"])
+    repo.design.require("furniture", "f_desk")["definition"]["//design"]["description"] = (
+        "An oak writing desk at a service station."
+    )
     repo.tile_catalog["f_desk"]["workbench"] = {"multiplier": 1.1}
     monkeypatch.setattr(decision, "MAX_LOOKUP_CONTEXT_BYTES", 1)  # Force eviction after the next search.
     draft.direction = None
@@ -4631,7 +4756,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert not prompt["tool_results"]
         if draft.stage == development.DRESS:
             assert {"fixture_options", "browse_tiles"} <= tools
-            assert set(prompt["fixture_palette"]) == {"f_desk"}
+            assert set(prompt["fixture_palette"]) == {"f_desk", "f_chair"}
             assert all(term in prompt["fixture_palette"]["f_desk"] for term in ("oak", "writing", "service station", "×1.1"))
             assert "f_desk" not in prompt.get("discovered_assets", {}).get("furniture", [])
             assert "architecture" not in prompt and "palette" not in prompt

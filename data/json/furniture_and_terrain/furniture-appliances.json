@@ -2,11 +2,7 @@
   {
     "type": "furniture",
     "id": "f_air_conditioner",
-    "//design": {
-      "roles": [ "cooling" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "cooling" ] },
     "name": "cooling unit",
     "looks_like": "t_machinery_light",
     "description": "A big, blocky metal device for refrigerating large areas, now just a source of parts to salvage and repurpose.",
@@ -76,8 +72,6 @@
     "id": "f_air_filter",
     "//design": {
       "roles": [ "ventilation" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
       "description": "An air purifier that draws airborne particles out of indoor air to reduce smoke and dust in an occupied room."
     },
     "name": "central air filter",
@@ -123,11 +117,7 @@
   {
     "type": "furniture",
     "id": "f_dishwasher",
-    "//design": {
-      "roles": [ "dishwasher" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
-    },
+    "//design": { "roles": [ "dishwasher" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ] },
     "name": "dishwasher",
     "looks_like": "f_oven",
     "description": "This metal box used to spray hot water and soap at dirty dishes to make them clean and to save people an unpleasant chore.  Now, with the power gone and it sitting for a while, it's starting to smell a bit off.",
@@ -176,7 +166,6 @@
     "id": "f_dryer",
     "//design": {
       "roles": [ "dryer" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
       "description": "A laundry appliance with a drum for tumble drying wet clothing, typically placed next to a washing machine in a utility room or laundromat."
     },
@@ -256,7 +245,7 @@
   {
     "type": "furniture",
     "id": "f_floor_lamp_off",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": { "placement": "variant" },
     "symbol": "T",
     "color": "light_gray",
     "copy-from": "f_floor_lamp_base",
@@ -271,7 +260,7 @@
   {
     "type": "furniture",
     "id": "f_floor_lamp",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": { "placement": "normal" },
     "symbol": "T",
     "color": "light_gray",
     "copy-from": "f_floor_lamp_base",
@@ -286,7 +275,7 @@
   {
     "type": "furniture",
     "id": "f_floor_lamp_on",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": { "placement": "variant" },
     "symbol": "T",
     "color": "yellow",
     "copy-from": "f_floor_lamp_base",
@@ -312,7 +301,6 @@
     "type": "furniture",
     "id": "f_grid_floodlight_off",
     "//design": {
-      "roles": [  ],
       "placement": "variant",
       "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
     },
@@ -360,11 +348,7 @@
   {
     "type": "furniture",
     "id": "f_grid_floodlight",
-    "//design": {
-      "roles": [  ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
     "symbol": "T",
     "color": "white",
     "copy-from": "f_grid_floodlight_off",
@@ -405,7 +389,7 @@
   {
     "type": "furniture",
     "id": "f_street_light_rewired_off",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "road", "transportation", "parking" ] },
+    "//design": { "placement": "variant", "contexts": [ "road", "transportation", "parking" ] },
     "copy-from": "f_floor_lamp_base",
     "name": "rewired street light (off)",
     "description": "A source of light used to illuminate streets and the surrounding area.  It's been rewired to draw power from a local grid, but is currently switched off.",
@@ -450,7 +434,7 @@
   {
     "type": "furniture",
     "id": "f_street_light_rewired",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "road", "transportation", "parking" ] },
+    "//design": { "placement": "restricted", "contexts": [ "road", "transportation", "parking" ] },
     "copy-from": "f_street_light_rewired_off",
     "name": "rewired street light (no power)",
     "description": "A source of light used to illuminate streets and the surrounding area.  It's been rewired to draw power from a local grid, but lacks power at the moment.",
@@ -548,7 +532,6 @@
     "id": "f_glass_fridge",
     "//design": {
       "roles": [ "refrigerator", "refrigerated_display", "cold_storage", "display" ],
-      "placement": "normal",
       "contexts": [ "commercial", "mixed_use", "institutional" ]
     },
     "name": "glass door fridge",
@@ -614,7 +597,6 @@
     "id": "f_glass_freezer",
     "//design": {
       "roles": [ "freezer", "freezer_display", "cold_storage", "display" ],
-      "placement": "normal",
       "contexts": [ "commercial", "mixed_use", "institutional" ]
     },
     "name": "glass door freezer",
@@ -661,7 +643,7 @@
   {
     "type": "furniture",
     "id": "f_home_furnace",
-    "//design": { "roles": [ "heating" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": { "roles": [ "heating" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "furnace",
     "looks_like": "t_sewage_pipe",
     "description": "A gas-powered forced-air central heating unit, with an internal fan to push the air through a building's air ducts and keep it warm.",
@@ -707,7 +689,6 @@
     "id": "f_washer",
     "//design": {
       "roles": [ "washing_machine" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
       "description": "A laundry appliance for cleaning clothes and bedding in water, often installed beside a dryer in a utility room or laundromat."
     },
@@ -757,7 +738,6 @@
     "id": "f_oven",
     "//design": {
       "roles": [ "cooking_appliance", "oven" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "oven",
@@ -795,7 +775,6 @@
     "id": "f_multicooker",
     "//design": {
       "roles": [ "cooking_appliance" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "multi cooker",
@@ -924,7 +903,7 @@
   {
     "type": "furniture",
     "id": "f_bellows",
-    "//design": { "roles": [ "forging_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "forging_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "blacksmith bellows",
     "symbol": "#",
     "description": "Used for delivering air to increase the combustion and heat output of a forge.  Doesn't look like it's working, although it still has parts.",
@@ -961,7 +940,7 @@
   {
     "type": "furniture",
     "id": "f_drophammer",
-    "//design": { "roles": [ "forging_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "forging_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "blacksmith drop hammer",
     "symbol": "#",
     "description": "Used for fast production of metal items.  Doesn't look like it's working, although it still has parts.",
@@ -1003,7 +982,6 @@
     "id": "f_shredder",
     "//design": {
       "roles": [ "industrial_processing_equipment" ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural" ],
       "description": "An office machine for cutting confidential papers into strips or small pieces before disposal, commonly kept near a records cabinet."
     },
@@ -1049,11 +1027,7 @@
   {
     "type": "furniture",
     "id": "f_server",
-    "//design": {
-      "roles": [ "computing_equipment" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "institutional", "specialized" ]
-    },
+    "//design": { "roles": [ "computing_equipment" ], "contexts": [ "industrial", "institutional", "specialized" ] },
     "looks_like": "f_utility_shelf",
     "name": "server stack",
     "description": "This is a big pile of computers.  They're all turned off, but if you can get power going it might be useful for training your Computers skill.",
@@ -1096,7 +1070,6 @@
     "id": "f_satellite",
     "//design": {
       "roles": [ "communications" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional", "roof" ],
       "description": "A large bowl-shaped antenna for receiving radio signals from orbit, often mounted on a rooftop or beside a communications building."
     },
@@ -1144,7 +1117,7 @@
   {
     "type": "furniture",
     "id": "f_turbine_unit",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural" ] },
     "looks_like": "f_wind_mill_active",
     "name": "mounted wind turbine",
     "description": "A mounted wind turbine connected to the building's electric grid.",
@@ -1181,7 +1154,7 @@
   {
     "type": "furniture",
     "id": "f_xl_turbine_unit",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural" ] },
     "looks_like": "f_turbine_unit",
     "name": "mounted wind turbine",
     "description": "A large mounted wind turbine connected to the building's electric grid.",
@@ -1220,7 +1193,7 @@
   {
     "type": "furniture",
     "id": "f_water_wheel_unit",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural" ] },
     "looks_like": "f_water_mill_active",
     "name": "mounted water wheel",
     "description": "A mounted water wheel connected to the building's electric grid.",
@@ -1294,7 +1267,7 @@
   {
     "type": "furniture",
     "id": "f_solar_unit",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted solar panel",
     "description": "A mounted solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1333,7 +1306,7 @@
   {
     "type": "furniture",
     "id": "f_solar_unit_v2",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted upgraded solar panel",
     "description": "A mounted upgraded solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1373,7 +1346,7 @@
   {
     "type": "furniture",
     "id": "f_foldable_solar_unit",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted foldable solar panel",
     "description": "A mounted foldable solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1413,7 +1386,7 @@
   {
     "type": "furniture",
     "id": "f_battery",
-    "//design": { "roles": [ "power_storage" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_storage" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "looks_like": "f_locker",
     "name": "mounted medium storage battery",
     "description": "A storage battery mount salvaged from a vehicle, and connected to the building's electric grid.",
@@ -1456,7 +1429,7 @@
   {
     "type": "furniture",
     "id": "f_battery_large",
-    "//design": { "roles": [ "power_storage" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_storage" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "looks_like": "f_battery",
     "name": "mounted large storage battery",
     "description": "A large storage battery mount salvaged from a vehicle, and connected to the building's electric grid.",
@@ -1499,7 +1472,7 @@
   {
     "type": "furniture",
     "id": "f_battery_huge",
-    "//design": { "roles": [ "power_storage" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_storage" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "looks_like": "f_battery",
     "name": "mounted very large storage battery",
     "description": "A huge storage battery mount salvaged from a vehicle, and connected to the building's electric grid.",
@@ -1541,7 +1514,7 @@
   {
     "type": "furniture",
     "id": "f_battery_small",
-    "//design": { "roles": [ "power_storage" ], "placement": "normal", "contexts": [ "transportation", "specialized" ] },
+    "//design": { "roles": [ "power_storage" ], "contexts": [ "transportation", "specialized" ] },
     "copy-from": "f_battery",
     "looks_like": "storage_battery",
     "name": "mounted small storage battery",
@@ -1630,7 +1603,7 @@
   {
     "type": "furniture",
     "id": "f_charger",
-    "//design": { "roles": [ "charging_station" ], "placement": "normal", "contexts": [ "commercial", "industrial", "agricultural" ] },
+    "//design": { "roles": [ "charging_station" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "looks_like": "f_utility_shelf",
     "name": "battery charger",
     "description": "A battery charger connected to the building's electric grid.",
@@ -1687,11 +1660,7 @@
   {
     "type": "furniture",
     "id": "f_cable_connector",
-    "//design": {
-      "roles": [ "electrical_distribution" ],
-      "placement": "normal",
-      "contexts": [ "industrial", "agricultural", "specialized" ]
-    },
+    "//design": { "roles": [ "electrical_distribution" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "looks_like": "f_TV_antenna",
     "name": "jumper cable connector",
     "description": "Power outlet connecting a building's electrical grid to a vehicle.  To use, attach a jumper cable to a vehicle and then to the connector.",
@@ -1717,7 +1686,6 @@
     "id": "f_gridwelder",
     "//design": {
       "roles": [ "welding_equipment" ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural", "specialized" ],
       "description": "A welding unit connected to shop power for joining metal parts during vehicle repairs or fabrication work in a garage."
     },
@@ -1746,7 +1714,6 @@
     "id": "f_gridsmallgunkit",
     "//design": {
       "roles": [ "weapon_maintenance_equipment" ],
-      "placement": "normal",
       "contexts": [ "specialized" ],
       "description": "An electrically supplied set of tools for routine gun maintenance and repairs at a range or armory workbench."
     },
@@ -1775,7 +1742,6 @@
     "id": "f_gridgunkit",
     "//design": {
       "roles": [ "weapon_maintenance_equipment" ],
-      "placement": "normal",
       "contexts": [ "specialized" ],
       "description": "A gunsmith's powered workshop station for servicing firearms and repairing worn or damaged parts, typically found behind the counter of a gun shop."
     },
@@ -1802,7 +1768,7 @@
   {
     "type": "furniture",
     "id": "f_gridcon_mix",
-    "//design": { "roles": [ "industrial_processing_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "industrial_processing_equipment" ], "contexts": [ "industrial", "agricultural" ] },
     "looks_like": "con_mix",
     "name": "grid concrete mixer",
     "symbol": "U",
@@ -1868,7 +1834,6 @@
     "id": "f_gridforge",
     "//design": {
       "roles": [ "forging_equipment" ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural" ],
       "description": "An electric hearth for heating metal until a smith can shape it with a hammer on a nearby anvil."
     },
@@ -1945,7 +1910,6 @@
     "id": "f_gridkiln",
     "//design": {
       "roles": [ "kiln" ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural", "specialized" ],
       "description": "An electrically heated chamber for firing pottery and other ceramics, typically installed in a clay studio or school art room."
     },
@@ -1984,7 +1948,7 @@
   {
     "type": "furniture",
     "id": "f_griddehydrator",
-    "//design": { "roles": [ "food_preservation_equipment" ], "placement": "normal", "contexts": [ "commercial", "agricultural" ] },
+    "//design": { "roles": [ "food_preservation_equipment" ], "contexts": [ "commercial", "agricultural" ] },
     "looks_like": "dehydrator",
     "name": "grid food dehydrator",
     "symbol": "U",
@@ -2007,11 +1971,7 @@
   {
     "type": "furniture",
     "id": "f_gridfood_processor",
-    "//design": {
-      "roles": [  ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
-    },
+    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ] },
     "looks_like": "food_processor",
     "name": "grid food processor",
     "symbol": "U",
@@ -2036,7 +1996,6 @@
     "id": "f_gridcoffeemaker",
     "//design": {
       "roles": [ "beverage_equipment" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "looks_like": "coffeemaker",
@@ -2061,7 +2020,7 @@
   {
     "type": "furniture",
     "id": "f_gridsoda_machine",
-    "//design": { "roles": [ "beverage_equipment" ], "placement": "normal", "contexts": [ "commercial", "mixed_use", "institutional" ] },
+    "//design": { "roles": [ "beverage_equipment" ], "contexts": [ "commercial", "mixed_use", "institutional" ] },
     "looks_like": "food_processor",
     "name": "soda machine",
     "symbol": "U",
@@ -2084,7 +2043,7 @@
   {
     "type": "furniture",
     "id": "f_gridvac_sealer",
-    "//design": { "roles": [ "food_preservation_equipment" ], "placement": "normal", "contexts": [ "commercial", "agricultural" ] },
+    "//design": { "roles": [ "food_preservation_equipment" ], "contexts": [ "commercial", "agricultural" ] },
     "looks_like": "vac_sealer",
     "name": "grid vacuum sealer",
     "symbol": "U",
@@ -2172,8 +2131,6 @@
     "type": "furniture",
     "id": "f_gridelectrolysis_kit",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional", "specialized" ],
       "description": "Laboratory apparatus that passes electric current through a liquid to drive a chemical reaction, with power supplied by the building."
     },
@@ -2199,7 +2156,7 @@
   {
     "type": "furniture",
     "id": "f_chemistry_set",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "institutional", "specialized" ] },
+    "//design": { "contexts": [ "industrial", "institutional", "specialized" ] },
     "looks_like": "chemistry_set",
     "name": "grid chemistry set",
     "symbol": "=",
@@ -2222,7 +2179,7 @@
   {
     "type": "furniture",
     "id": "f_chemlab",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "industrial", "institutional", "specialized" ] },
+    "//design": { "placement": "restricted", "contexts": [ "industrial", "institutional", "specialized" ] },
     "copy-from": "f_chemistry_set",
     "looks_like": "chemlab",
     "name": "grid chemistry lab",
@@ -2261,7 +2218,6 @@
     "id": "f_gridhotplate",
     "//design": {
       "roles": [ "cooking_appliance" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
       "description": "A compact electric tabletop burner for heating a pot in a kitchenette or warming a beaker on a laboratory bench."
     },
@@ -2289,7 +2245,6 @@
     "id": "f_gridmicrowave",
     "//design": {
       "roles": [ "cooking_appliance" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
       "description": "A kitchen appliance for reheating meals quickly, connected to building power in a staff break room or home kitchen."
     },
@@ -2317,7 +2272,6 @@
     "id": "f_gridsolderingiron",
     "//design": {
       "roles": [ "electronics_workstation" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional" ],
       "description": "An electrically heated hand tool at a repair station for joining wires or attaching small components to circuit boards with solder."
     },
@@ -2398,7 +2352,6 @@
     "id": "f_fridge",
     "//design": {
       "roles": [ "refrigerator", "cold_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "refrigerator",
@@ -2460,7 +2413,6 @@
     "id": "f_freezer",
     "//design": {
       "roles": [ "freezer", "cold_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "freezer",
@@ -2503,11 +2455,7 @@
   {
     "type": "furniture",
     "id": "f_freezer_industrial",
-    "//design": {
-      "roles": [ "freezer", "cold_storage" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "freezer", "cold_storage" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "industrial freezer",
     "symbol": "}",
     "color": "blue",
@@ -2648,7 +2596,6 @@
     "id": "f_minifridge",
     "//design": {
       "roles": [ "refrigerator", "cold_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "grid minifridge",
@@ -2743,7 +2690,6 @@
     "id": "f_minifreezer",
     "//design": {
       "roles": [ "freezer", "cold_storage" ],
-      "placement": "normal",
       "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
     },
     "name": "minifreezer",
@@ -2793,7 +2739,6 @@
     "id": "f_gridautoclave",
     "//design": {
       "roles": [ "sterilization_equipment" ],
-      "placement": "normal",
       "contexts": [ "institutional", "specialized" ],
       "description": "An electric steam sterilizer wired into the building, the kind used for decontaminating instruments in a clinic or laboratory."
     },
@@ -2875,11 +2820,7 @@
   {
     "type": "furniture",
     "id": "f_grid_air_conditioner",
-    "//design": {
-      "roles": [ "cooling" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "cooling" ] },
     "copy-from": "f_grid_air_conditioner_base",
     "symbol": ";",
     "color": "light_gray",
@@ -2897,11 +2838,7 @@
   {
     "type": "furniture",
     "id": "f_grid_air_conditioner_off",
-    "//design": {
-      "roles": [ "cooling" ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "cooling" ], "placement": "variant" },
     "copy-from": "f_grid_air_conditioner_base",
     "symbol": ";",
     "color": "light_gray",
@@ -2915,11 +2852,7 @@
   {
     "type": "furniture",
     "id": "f_grid_air_conditioner_on",
-    "//design": {
-      "roles": [ "cooling" ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "cooling" ], "placement": "variant" },
     "copy-from": "f_grid_air_conditioner_base",
     "symbol": ";",
     "color": "light_gray",
@@ -2964,11 +2897,7 @@
   {
     "type": "furniture",
     "id": "f_space_heater",
-    "//design": {
-      "roles": [ "heating" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "heating" ] },
     "copy-from": "f_space_heater_base",
     "symbol": ";",
     "color": "light_gray",
@@ -2985,11 +2914,7 @@
   {
     "type": "furniture",
     "id": "f_space_heater_off",
-    "//design": {
-      "roles": [ "heating" ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "heating" ], "placement": "variant" },
     "copy-from": "f_space_heater_base",
     "symbol": ";",
     "color": "light_gray",
@@ -3002,11 +2927,7 @@
   {
     "type": "furniture",
     "id": "f_space_heater_on",
-    "//design": {
-      "roles": [ "heating" ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "roles": [ "heating" ], "placement": "variant" },
     "copy-from": "f_space_heater_base",
     "looks_like": "small_space_heater_on",
     "symbol": ";",
@@ -3034,7 +2955,6 @@
     "id": "f_space_heater_large",
     "//design": {
       "roles": [ "heating" ],
-      "placement": "normal",
       "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
     },
     "copy-from": "f_space_heater_base",
@@ -3126,7 +3046,7 @@
   {
     "type": "furniture",
     "id": "f_grid_plut_generator",
-    "//design": { "roles": [ "power_generator" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "power_generator" ], "contexts": [ "specialized" ] },
     "name": "grid plutonium generator",
     "description": "This imposing apparatus harnesses the power of the atom.  A compact nuclear reactor, sealed and configured to provide nearly limitless electrical power from refined nuclear fuel.  Now installed and connected, it will generate a small but constant source of electricity.",
     "symbol": "0",
@@ -3166,7 +3086,6 @@
     "id": "f_3d_printer",
     "//design": {
       "roles": [ "additive_manufacturing_equipment" ],
-      "placement": "normal",
       "contexts": [ "industrial", "institutional" ],
       "description": "A powered fabrication machine that builds objects layer by layer from a digital design, often found in a prototyping lab or makerspace."
     },
@@ -3195,7 +3114,6 @@
     "id": "f_3d_printer_advanced",
     "//design": {
       "roles": [ "additive_manufacturing_equipment" ],
-      "placement": "normal",
       "contexts": [ "specialized" ],
       "description": "A high-end additive manufacturing machine for building intricate parts from digital models in a fabrication laboratory or industrial prototyping shop."
     },
@@ -3233,7 +3151,7 @@
   {
     "type": "furniture",
     "id": "f_reloading_station",
-    "//design": { "roles": [ "reloading_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "reloading_equipment" ], "contexts": [ "specialized" ] },
     "looks_like": "f_hydraulic_press",
     "name": "grid reloading press",
     "symbol": "&",
@@ -3272,7 +3190,7 @@
   {
     "type": "furniture",
     "id": "f_olight_base",
-    "//design": { "roles": [  ], "placement": "internal", "contexts": [  ] },
+    "//design": { "placement": "internal" },
     "looks_like": "olight",
     "name": "overhead light",
     "symbol": ".",
@@ -3305,11 +3223,7 @@
   {
     "type": "furniture",
     "id": "f_olight_off",
-    "//design": {
-      "roles": [  ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "variant" },
     "symbol": ".",
     "color": "light_gray",
     "copy-from": "f_olight_base",
@@ -3324,11 +3238,7 @@
   {
     "type": "furniture",
     "id": "f_olight_on",
-    "//design": {
-      "roles": [  ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "variant" },
     "symbol": ".",
     "color": "white",
     "copy-from": "f_olight_base",
@@ -3352,11 +3262,7 @@
   {
     "type": "furniture",
     "id": "f_olight",
-    "//design": {
-      "roles": [  ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "normal" },
     "symbol": ".",
     "color": "light_gray",
     "copy-from": "f_olight_base",
@@ -3372,11 +3278,7 @@
   {
     "type": "furniture",
     "id": "f_olight_nogrid",
-    "//design": {
-      "roles": [  ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "variant" },
     "symbol": ".",
     "color": "white",
     "copy-from": "f_olight_base",
@@ -3392,11 +3294,7 @@
   {
     "type": "furniture",
     "id": "f_olight_nogrid_off",
-    "//design": {
-      "roles": [  ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "normal" },
     "symbol": ".",
     "color": "light_gray",
     "copy-from": "f_olight_base",
@@ -3411,11 +3309,6 @@
   {
     "type": "furniture",
     "id": "f_light_switch",
-    "//design": {
-      "roles": [  ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
     "name": "light switch (off)",
     "symbol": "{",
     "color": "light_gray",
@@ -3444,11 +3337,7 @@
   {
     "type": "furniture",
     "id": "f_light_switch_on",
-    "//design": {
-      "roles": [  ],
-      "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
-    },
+    "//design": { "placement": "variant" },
     "name": "light switch (on)",
     "symbol": "{",
     "color": "yellow",
@@ -3466,7 +3355,6 @@
     "id": "f_adv_butchery",
     "//design": {
       "roles": [ "butchering_equipment" ],
-      "placement": "normal",
       "contexts": [ "commercial", "industrial", "agricultural" ],
       "description": "A powered meat processing workstation with a flat surface for dressing carcasses and dividing them into cuts in a slaughterhouse or butcher shop."
     },
@@ -3513,8 +3401,6 @@
     "type": "furniture",
     "id": "f_hydraulic_press",
     "//design": {
-      "roles": [  ],
-      "placement": "normal",
       "contexts": [ "industrial", "agricultural" ],
       "description": "A workshop machine that applies a large squeezing force to shape metal or press tightly fitted mechanical parts together."
     },
@@ -3547,11 +3433,7 @@
   {
     "type": "furniture",
     "id": "f_recycler",
-    "//design": {
-      "roles": [ "recycling_equipment" ],
-      "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
-    },
+    "//design": { "roles": [ "recycling_equipment" ], "contexts": [ "commercial", "industrial", "agricultural" ] },
     "name": "metal compactor",
     "description": "A hydraulic compactor that can accept items made of various metals, and press them into basic shapes, ready for further crafting.  If you're very careful, you can even uninstall it to transport it elsewhere.",
     "looks_like": "t_recycler",
@@ -3581,7 +3463,7 @@
   {
     "type": "furniture",
     "id": "f_cloning_vat",
-    "//design": { "roles": [ "genetic_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "genetic_equipment" ], "contexts": [ "specialized" ] },
     "name": "cloning vat",
     "description": "A vat full of solution, probably intended to hold growing clones of people or other life forms.  Requires a steady, strong power supply to avoid failure.  Examine it to activate, requires a sterile artificial womb and viable DNA, the latter produced via a genome workstation from stored sample data off USB and sufficient growth medium.",
     "symbol": "0",
@@ -3647,7 +3529,7 @@
   {
     "type": "furniture",
     "id": "f_gridanalytical_set",
-    "//design": { "roles": [ "chemical_analysis" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "chemical_analysis" ], "contexts": [ "specialized" ] },
     "looks_like": "analytical_set_basic",
     "name": "grid basic analysis kit",
     "symbol": "=",
@@ -3685,7 +3567,6 @@
     "id": "f_gridmicrocentrifuge",
     "//design": {
       "roles": [ "sample_processing" ],
-      "placement": "normal",
       "contexts": [ "specialized" ],
       "description": "A small laboratory spinner that separates the contents of sample tubes by density, compact enough to sit on a workbench."
     },
@@ -3711,7 +3592,7 @@
   {
     "type": "furniture",
     "id": "f_griddna_editor",
-    "//design": { "roles": [ "genetic_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": { "roles": [ "genetic_equipment" ], "contexts": [ "specialized" ] },
     "looks_like": "f_centrifuge",
     "name": "grid genome workstation",
     "symbol": "=",

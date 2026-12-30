@@ -154,10 +154,20 @@ def filter_tools(handlers, rules):
 def lookup_assets(repo, row):
     """Keep IDs from catalog results only. Plans, examples and rejected queries are private to the decision."""
     tool, result = row["tool"], row["result"]
+    if tool == "find_asset" and isinstance(result, list):
+        for entry in result:
+            if isinstance(entry, dict) and "kind" in entry:
+                yield entry["kind"], entry["id"]
+        return
     if not isinstance(result, dict) or "error" in result:
         return
     if tool == "browse_tiles":
-        tiles = result.keys()
+        for ident, details in result.items():
+            if isinstance(details, dict) and "kind" in details:
+                yield details["kind"], details["id"]
+            elif ident in repo.tile_catalog:
+                yield repo.tile_catalog[ident]["layer"], ident
+        return
     elif tool == "browse_structures":
         tiles = result["matches"]
     elif tool == "fixture_options":
@@ -169,10 +179,10 @@ def lookup_assets(repo, row):
             yield "item", ident
     elif tool in {"find_classified_assets", "inspect_asset"}:
         kind = row["arguments"].get("kind")
-        if kind:
-            matches = result["matches"] if tool == "find_classified_assets" else [result]
-            for match in matches:
-                yield kind, match["id"]
+        matches = result["matches"] if tool == "find_classified_assets" else [result]
+        for match in matches:
+            if native := match.get("kind", kind):
+                yield native, match["id"]
         return
     else:
         return

@@ -122,7 +122,6 @@
   {
     "type": "terrain",
     "id": "t_stairs_down",
-    "//design": { "contexts": [ "universal" ] },
     "name": "stairs",
     "description": "A flight of stairs leading down.",
     "symbol": ">",
@@ -150,7 +149,6 @@
   {
     "type": "terrain",
     "id": "t_stairs_up",
-    "//design": { "contexts": [ "universal" ] },
     "name": "stairs",
     "description": "A flight of stairs leading up.",
     "symbol": "<",

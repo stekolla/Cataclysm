@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_region_flower",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest" ] },
+    "//design": { "placement": "restricted", "contexts": [ "open_country", "forest" ] },
     "name": "this should never actually show up, it's a pseudo furniture",
     "description": "this should never actually show up, it's a pseudo furniture",
     "symbol": " ",
@@ -20,12 +20,12 @@
     "type": "furniture",
     "id": "f_region_water_plant",
     "copy-from": "f_region_flower",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "water" ] }
+    "//design": { "placement": "restricted", "contexts": [ "water" ] }
   },
   {
     "type": "furniture",
     "id": "f_region_flower_decorative",
     "copy-from": "f_region_flower",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "residential", "developed_recreation" ] }
+    "//design": { "placement": "restricted", "contexts": [ "residential", "developed_recreation" ] }
   }
 ]

@@ -4,8 +4,6 @@
     "id": "f_bigmirror",
     "//design": {
       "roles": [ "decoration" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
       "description": "A tall freestanding mirror for checking an outfit from head to toe in a bedroom, dressing room or tailor's shop."
     },
     "name": "standing mirror",
@@ -58,7 +56,7 @@
   {
     "type": "furniture",
     "id": "f_bitts",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "transportation", "water" ] },
+    "//design": { "contexts": [ "transportation", "water" ] },
     "name": "bitts",
     "description": "Paired vertical iron posts mounted on a wharf, pier or quay.  They are used to secure mooring lines, ropes, hawsers, or cables.",
     "symbol": "B",
@@ -79,7 +77,7 @@
   {
     "type": "furniture",
     "id": "f_cleat",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "transportation", "water" ] },
+    "//design": { "contexts": [ "transportation", "water" ] },
     "name": "cleat",
     "description": "A small horn cleat with two “horns” extending parallel to the deck or the axis of the spar, and resembling a small anvil.  They are used to secure mooring lines, ropes, and similar.",
     "symbol": "B",
@@ -102,7 +100,6 @@
     "type": "furniture",
     "id": "f_shackle",
     "//design": {
-      "roles": [  ],
       "placement": "restricted",
       "contexts": [ "specialized" ],
       "description": "Restraints for holding a prisoner in place, the sort of hardware found in a dungeon or holding cell."
@@ -125,11 +122,7 @@
   {
     "type": "furniture",
     "id": "f_statue",
-    "//design": {
-      "roles": [ "decoration", "exhibit" ],
-      "placement": "normal",
-      "contexts": [ "institutional", "developed_recreation", "cemetery" ]
-    },
+    "//design": { "roles": [ "decoration", "exhibit" ], "contexts": [ "institutional", "developed_recreation", "cemetery" ] },
     "name": "statue",
     "description": "A carved statue made of stone.",
     "symbol": "S",
@@ -153,7 +146,6 @@
     "id": "f_mannequin",
     "//design": {
       "roles": [ "clothing_display", "display", "mannequin" ],
-      "placement": "normal",
       "contexts": [ "commercial", "mixed_use", "institutional" ],
       "description": "A human-shaped display dummy used to show complete outfits in a clothing shop window or on the sales floor."
     },
@@ -179,7 +171,7 @@
   {
     "type": "furniture",
     "id": "f_birdbath",
-    "//design": { "roles": [ "decoration" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": { "roles": [ "decoration" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "birdbath",
     "description": "A decorative cement birdbath and pedestal.",
     "symbol": "o",
@@ -201,7 +193,7 @@
   {
     "type": "furniture",
     "id": "f_rotary_clothesline",
-    "//design": { "roles": [ "clothesline" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": { "roles": [ "clothesline" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
     "name": "rotary clothes dryer line",
     "description": "An umbrella shaped clothes line mounted on a pole.",
     "symbol": "X",
@@ -223,11 +215,7 @@
   {
     "type": "furniture",
     "id": "f_winter_wreath",
-    "//design": {
-      "roles": [ "decoration" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "decoration" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "pine wreath",
     "description": "A decorative wreath for the winter holidays.",
     "symbol": "o",
@@ -239,11 +227,7 @@
   {
     "type": "furniture",
     "id": "f_decorative_tree",
-    "//design": {
-      "roles": [ "decoration" ],
-      "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
-    },
+    "//design": { "roles": [ "decoration" ], "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
     "name": "decorative tree",
     "description": "A decorative tree for the winter holidays.",
     "symbol": "+",
@@ -274,7 +258,6 @@
     "id": "f_billybass",
     "//design": {
       "roles": [ "decoration", "entertainment_equipment", "exhibit" ],
-      "placement": "normal",
       "contexts": [ "residential" ],
       "description": "A novelty singing fish mounted like a fishing trophy, a humorous decoration for a den, bar or lakeside cabin."
     },
