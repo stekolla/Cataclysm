@@ -7457,6 +7457,9 @@ auto overmap::place_special(
         for (const auto& [tile, terrain] : plan->tiles) { ter_set(tile, terrain); }
     }
 
+    // Mapgen consults the matched join on each face, including alternate and vertical joins.
+    for (const auto& [face, join] : result.joins_used) { joins_used.insert_or_assign(face, join); }
+
     // Combine fixed connections with mutable
     for (const overmap_special_connection& elem : special.connections) {
         if (all_connections_prepared) { break; }
@@ -7546,10 +7549,30 @@ auto overmap::connect_special(
     const auto build = [&](auto&& attempt) {
         return unique_site_tiles.empty() ? attempt() : commit_city_access(attempt);
     };
+    // A route through the site can overwrite a crossing or rotate a station away from
+    // its stairs. build_connection also branches adjacent straight lines automatically.
+    // Protect the sides without a port so those branches cannot split the site's tracks.
+    std::unordered_set<tripoint_om_omt> reserved;
+    for (const auto& tile : site_tiles) {
+        if (tile.z() != endpoint.z()) { continue; }
+        reserved.insert(tile);
+        const auto& terrain = ter(tile);
+        if (connection.has(terrain) && terrain->is_linear()) {
+            for (const auto dir : om_direction::all) {
+                if (!om_lines::has_segment(terrain->get_line(), dir)) {
+                    reserved.insert(tile + om_direction::displace(dir));
+                }
+            }
+        }
+    }
+    const auto permitted = [&](const tripoint_om_omt& tile) {
+        return tile == endpoint || !reserved.contains(tile);
+    };
     const auto link = [&](point_om_omt from) {
         return build([&] {
-            return build_connection(
-                from, endpoint.xy(), endpoint.z(), connection, must_be_unexplored, direction);
+            const auto path = lay_out_connection(
+                connection, from, endpoint.xy(), endpoint.z(), must_be_unexplored, permitted);
+            return build_connection(connection, path, endpoint.z(), direction);
         });
     };
     if (town && connection.get_layout() == overmap_connection_layout::city && link(*town)) {

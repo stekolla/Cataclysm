@@ -19,6 +19,7 @@
 #include "numeric_interval.h"
 #include "options.h"
 #include "overmap/city_neighborhood.h"
+#include "overmap/cube_direction.h"
 #include "overmap/electric_grid_connection.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap_generation_plan.h"
@@ -101,6 +102,13 @@ TEST_CASE(
     const auto direction = om_direction::type::east;
     const auto placed = om->place_special(*id, origin, direction, city{}, false, true);
     REQUIRE(placed == std::vector<tripoint_om_omt>{origin, end});
+    const auto* outgoing = om->join_used_at({origin, cube_direction::east});
+    const auto* incoming = om->join_used_at({end, cube_direction::west});
+    REQUIRE(outgoing != nullptr);
+    REQUIRE(incoming != nullptr);
+    CHECK(*outgoing == "extension");
+    CHECK(*incoming == "extension");
+    CHECK(om->join_used_at({origin, cube_direction::north}) == nullptr);
     CHECK(om->overmap_special_at(origin) == id);
     CHECK(om->ter(origin) == oter_id("test_property_access_east"));
     CHECK(id->matches_terrain_at(tripoint_rel_omt::zero(), om->ter(origin), direction));
@@ -778,9 +786,16 @@ TEST_CASE("mutable_placement_rule_connections", "[integration][overmap][mutable_
         }
     }
     auto existing_road = false;
+    auto opposite = false;
     SECTION("connect to an existing road") {
         existing_road = true;
         om->ter_set(road, oter_id("road_nesw"));
+    }
+    SECTION("route around the placed pieces to a road on the opposite side") {
+        existing_road = true;
+        opposite = true;
+        const auto behind = origin + om_direction::rotate(tripoint_rel_omt(-3, 0, 0), rotation);
+        om->ter_set(behind, oter_id("road_nesw"));
     }
     SECTION("without an existing road only directed connections make a stub") {}
 
@@ -789,7 +804,11 @@ TEST_CASE("mutable_placement_rule_connections", "[integration][overmap][mutable_
     CHECK(om->ter(origin) == oter_id("field"));
     CHECK(
         is_ot_match("road", om->ter(endpoint), ot_match_type::type) == (existing_road || directed));
-    if (existing_road) {
+    if (opposite) {
+        for (const auto& tile : placed) {
+            CHECK_FALSE(is_ot_match("road", om->ter(tile), ot_match_type::type));
+        }
+    } else if (existing_road) {
         for (auto offset = 3; offset <= 7; ++offset) {
             const auto pos =
                 origin + om_direction::rotate(tripoint_rel_omt(offset, 0, 0), rotation);
