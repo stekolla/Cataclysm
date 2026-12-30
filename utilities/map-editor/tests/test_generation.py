@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from designer_responses import runner_for, stream
+from designer_responses import callable_tools, decision_prompt, runner_for, stream
 from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, settings, shells, siting, structures
 from server.ai import decision, design_context, designer
 from server.ai.designer import construction_prompt
@@ -2037,8 +2037,8 @@ def test_briefing_retries_invalid_arguments_once_without_echoing_private_input()
         asyncio.run(designer.decide(runner_for(respond), None, development.OPTIONS, RoughSketch,
                                     {"construction_workflow": True}, None, budget))
     assert len(requests) == 2 and budget.calls == 2
-    feedback = requests[-1]["input"][0]["content"]
-    assert "levels.0.z" in feedback and "private" not in feedback
+    prompt, _ = decision_prompt(requests[-1])
+    assert "levels.0.z" in prompt["validation_error"] and "private" not in str(requests[-1]["input"])
 
 
 def test_furnisher_can_resume_compare_render_and_select_without_changing_the_shell(construction):
@@ -2071,11 +2071,13 @@ def test_furnisher_can_resume_compare_render_and_select_without_changing_the_she
         return asyncio.run(designer.decide(runner_for(respond), repo, draft.stage, development.FurnishDrawing,
                                            context, None, budget))
 
+    requests = []
+
     def respond(**request):
-        tools = {tool["name"] for tool in request["tools"]}
+        requests.append(request)
+        tools = callable_tools(request)
         assert not tools & {"study_sites", "view_reference", "find_locations"}
-        content = request["input"][0]["content"]
-        prompt = json.loads(content if isinstance(content, str) else content[0]["text"])
+        prompt, content = decision_prompt(request)
         if "validation_error" in prompt:
             return stream({"trial": "clear"}, "select_furnishing")
         trials = prompt["furnishing_trials"]
@@ -2104,6 +2106,11 @@ def test_furnisher_can_resume_compare_render_and_select_without_changing_the_she
     resumed = Budget(Limits(), lambda _: None, construction=True)
     result = run(resumed)
     assert resumed.calls == 3 and resumed.stage_usage[""].rejections == 1
+    first, after_resume, compared, repaired = requests
+    assert first["tools"] == after_resume["tools"] == compared["tools"] == repaired["tools"]
+    assert first["input"][:-1] == after_resume["input"][:-2] == compared["input"][:-3]
+    assert after_resume["input"][:-1] == compared["input"][:-2]
+    assert compared["input"][:-1] == repaired["input"][:-1]
     floors = result.model_dump(mode="json", exclude_none=True)["floors"]
     assert sorted(floors, key=lambda part: part["z"]) == [floor(0, 4), floor(1, 3)]
     assert draft.workspace == shell and draft.drawing is None
@@ -2119,7 +2126,7 @@ def test_spatial_trials_are_ordered_checkpointed_and_skipped_on_submission(const
         return {"name": query.name}
 
     def respond(**request):
-        tools = {tool["name"] for tool in request["tools"]}
+        tools = callable_tools(request)
         if not seen:
             assert tools == {"compare_layout"}
             return stream(calls=[("compare_layout", {"name": name}) for name in ("A", "A", "B")])
@@ -2477,8 +2484,7 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
         return FloorImage(0, (0, 0, 1, 1), "Engine preview", PNG_HEADER + b"0" * 8 + pack(">II", 32, 32))
 
     def respond(**request):
-        content = request["input"][0]["content"]
-        prompt = json.loads(content if isinstance(content, str) else content[0]["text"])
+        prompt, content = decision_prompt(request)
         if not prompt["tool_results"]:
             return stream(calls=[
                 ("check_area", {"save_as": "outside", "retain": ["front"]}),
@@ -2872,21 +2878,21 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
         )] if first else []
 
         def create(**request):
-            content = request["input"][0]["content"]
-            assert len(content) == 5
-            assert "Native generated content, floor 0" in content[1]["text"]
-            assert "floor 1, inclusive x/y bounds (24, 0, 47, 23)" in content[3]["text"]
-            assert all(part["image_url"].startswith("data:image/png;base64,") for part in content[2::2])
+            prompt, content = decision_prompt(request)
+            assert len(content) == 4
+            assert "Native generated content, floor 0" in content[0]["text"]
+            assert "floor 1, inclusive x/y bounds (24, 0, 47, 23)" in content[2]["text"]
+            assert all(part["image_url"].startswith("data:image/png;base64,") for part in content[1::2])
             assert budget.in_flight > request["max_output_tokens"] + sum(
                 decision.image_tokens(image) for image in context["_floor_images"]
             )
             if "function_and_scale" in request["tools"][0]["parameters"]["properties"]:
                 assert len(request["tools"]) == 1
-                assert "test_site" not in content[0]["text"] and "Workshop" not in content[0]["text"]
+                assert "test_site" not in str(prompt) and "Workshop" not in str(prompt)
                 return stream(development.FirstImpression(
                     function_and_scale="Uncertain", routes_risks_and_rewards="Unknown", weak_areas="Sparse",
                 ).model_dump(mode="json"), input_tokens=1000)
-            assert ("Uncertain" in content[0]["text"]) == ("verify_after_changes" not in context)
+            assert ("Uncertain" in str(prompt)) == ("verify_after_changes" not in context)
             return stream(model(findings=findings).model_dump(mode="json"), input_tokens=1000)
 
         return await designer.decide(runner_for(create), repo, development.REVIEW, model, context, sketch, budget)
@@ -3190,12 +3196,36 @@ def test_detail_editing_fit_and_threshold_access(tmp_path):
         hint = scale["optional_components"]["details"]["unit"]
         assert all(word in hint for word in ("3x3 outer", "1x1 inside", "reach through door", "desk", "door N x1"))
     assert "optional_components" not in development._scale(repo, contract, ReferencePolicy(), development.DRESS)
-    plan = w.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
+    rough = w.RoughSketch(title="Test", levels=[{"base": "t_floor", "elements": [
         {"id": "unit", "op": "detail", "layout": "unit", "at": [3, 3], "entrance": "east", "repeat": 2},
     ]}])
+    study = Draft(id="study", stage=development.DECISIONS, provider_consent=True, construction_workflow=True)
+    development.apply(repo, study, w.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[1, 2, 3],
+                                               differences="Different enclosures."))
+    disabled = study.model_copy(deep=True)
+    disabled.reference_policy.components = False
+    with pytest.raises(SpatialError, match="disabled"):
+        development.apply(repo, disabled, rough)
+    development.apply(repo, study, rough)
+    for side in (4, 5):
+        development.apply(repo, study, w.RoughSketch(title="Other", levels=[{"base": "t_floor", "elements": [
+            {"op": "block", "id": "box", "rect": [0, 0, side, side]},
+        ]}]))
+    study = Draft.model_validate_json(study.model_dump_json())
+    plan = study.exploration.sketches[0]
     with pytest.raises(SpatialError, match="disabled"):
         w.draw(repo, plan, allow_components=False)
-    workspace = w.draw(repo, plan)
+    preview = w.draw(repo, plan, exploring=True)
+    assert not preview.reservations and preview.cuts == [(5, 4, 0), (5, 6, 0)]
+    terrain, _ = direct_drawing.layers(repo, preview.drawing.floors[0])
+    assert terrain[5, 4] == "t_floor" and terrain[5, 5] == "t_wall"
+    readings = [{"option": option, "organization": "Centered.", "strength": "Access.", "tradeoff": "Depth."}
+                for option in "ABC"]
+    development.apply(repo, study, w.SketchComparison(readings=readings, selected="A", reason="Clear access."))
+    workspace = study.workspace
+    assert study.stage == development.DETAIL and workspace.cuts == preview.cuts
+    assert direct_drawing.layers(repo, workspace.drawing.floors[0])[0][5, 4] == "t_door_c"
+    assert plan.levels[0].elements[0].op == "detail"
     assert [r.at for r in workspace.reservations] == [(4, 4), (4, 6)]
     assert all(part.op != "detail" for part in workspace.plan.levels[0].elements)
     assert not direct_drawing.layers(repo, workspace.drawing.floors[0])[1]
@@ -3258,10 +3288,10 @@ def test_scale_and_component_permissions_are_independent(designed_site):
     assert scale["typical_interior_tiles_optional"] == {"sample": [7, 11]}
     assert "optional_components" not in scale
     assert development._scale(repo, contract, rules.restrict("No scale guidance"), development.DETAIL) == development.SITE_SCALE
-    for model in (w.Detail, w.Review, development.DrawingInspection, development.FurnishDrawing):
+    for model in (w.RoughSketch, w.Detail, w.Review, development.DrawingInspection, development.FurnishDrawing):
         tool = "inspect_drawing" if model is development.DrawingInspection else "submit_design"
         schema = decision.construction_schema(tool, model.model_json_schema(), {}, components=False)
-        assert not any(name in str(schema) for name in ("StandardDetail", "ReservedArrangement", "arrangements"))
+        assert not any(name in str(schema) for name in (*decision.COMPONENT_OPERATIONS, "arrangements"))
         assert "prefixItems" not in json.dumps(decision.DesignSchema(schema, strict=False).walk())
     state = development.DecisionState(stage=development.DRESS, furnishing_trials={
         "catalog": development.FurnishDrawing(floors=[{"z": 0, "arrangements": [{"layout": "pair", "at": [2, 1]}]}]),
@@ -4105,6 +4135,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     from server.spatial_observations import Inspection
 
     repo, _, draft, _ = study_inputs(designed_site)
+    monkeypatch.delenv("MAP_EDITOR_OPENAI_MODEL", raising=False)
     repo.design.metadata("furniture", "f_desk").update(material="oak", uses=["writing", "service station"])
     repo.tile_catalog["f_desk"]["workbench"] = {"multiplier": 1.1}
     monkeypatch.setattr(decision, "MAX_LOOKUP_CONTEXT_BYTES", 1)  # Force eviction after the next search.
@@ -4181,10 +4212,13 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[3, 4]]}]}]},
     ]
 
+    sketches, detailing = [], []
+
     def create(**request):
-        content = request["input"][0]["content"]
+        prompt, content = decision_prompt(request)
+        assert request["input"][0]["role"] == "developer" and "instructions" not in request
+        assert "previous_response_id" not in request and "conversation" not in request
         if draft.stage == development.COMPARE:
-            prompt = json.loads(content[0]["text"])
             assert len([c for c in content if c["type"] == "input_image"]) == 3
             assert all(f"Sketch {letter}" in str(content) for letter in "ABC")
             assert prompt["can_replace"] and "architectural_decision" not in prompt
@@ -4197,11 +4231,10 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert content[-1]["type"] == "input_image"
             assert sum(c["type"] == "input_image" for c in content) == 1
             assert "tile samples" not in str(content)
-            prompt = json.loads(content[0]["text"])
             if draft.stage == development.INDEPENDENT:
                 assert [t["name"] for t in request["tools"]] == ["submit_design"]
                 assert "discovered_assets" not in prompt and "palette" not in prompt
-                assert "secret" not in str(content) and "withhold_until_drawing" not in str(content)
+                assert "secret" not in str(request["input"]) and "withhold_until_drawing" not in str(request["input"])
                 assert "grids" not in prompt["drawing_feedback"] and prompt["drawn_stairs"] == []
                 assert prompt["brief"] == draft.brief
                 assert not draft.workspace.independent
@@ -4224,8 +4257,6 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                     assert prompt["addressed_findings"] == [reading["critique"]]
                 prior = [] if draft.workspace.revision == 2 else ["Mark the edge."]
                 assert prompt.get("prior_responses", []) == prior
-        else:
-            prompt = json.loads(content)
         assert prompt.get("property_program") == (
             None if draft.stage in {development.PROPERTY, development.GRAMMAR} else program
         )
@@ -4254,10 +4285,22 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                 assert "world" not in prompt and "architectural_decision" not in prompt
             elif draft.stage == development.OPTIONS:
                 assert fields == {"title", "case_for", "groups", "levels"}
-                assert "proposals" not in prompt
+                schema = request["tools"][0]["parameters"]["$defs"]
+                assert set(schema["SketchDetail"]["properties"]) == {
+                    "op", "id", "layout", "at", "entrance", "mirror", "repeat",
+                }
+                assert "ReservedArrangement" not in schema and "ReservedFixture" not in schema
+                assert request["prompt_cache_options"]["mode"] == "explicit"
+                prefix = request["input"][:-1]
+                assert prefix[-1]["content"][-1]["prompt_cache_breakpoint"] == {"mode": "explicit"}
+                assert "architectural_decision" not in json.loads(prefix[-1]["content"][0]["text"])
+                sketches.append((request["tools"], prefix))
+                assert sketches[-1] == sketches[0]
+                assert not {"proposals", "rejected_proposal", "case_for"} & prompt.keys()
                 slot = len(draft.exploration.sketches)
                 assert prompt["option"] == "ABC"[slot]
                 assert prompt["architectural_decision"] == intent["ideas"][shortlist["shortlist"][slot] - 1]
+                assert sum(idea["decision"] in str(request["input"]) for idea in intent["ideas"]) == 1
                 assert "f_desk" not in prompt["palette"] and "architecture" not in prompt
             elif draft.stage == development.COMPARE:
                 assert fields == {"readings", "selected", "replace", "reason"}
@@ -4276,7 +4319,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert prompt["architectural_decision"] == updated
             assert not {"direction", "world", "site_intent"} & prompt.keys()
         assert "Arrangement 0" not in str(prompt) and "Title 0" not in str(prompt)
-        tools = {t["name"] for t in request["tools"]}
+        tools = callable_tools(request)
         if draft.stage in development.DRAWING_STAGES and prompt["remaining_lookups"]:
             assert {"inspect_drawing", "find_arrangements", "view_component", "compare_tiles"} <= tools
             inspector = next(t for t in request["tools"] if t["name"] == "inspect_drawing")
@@ -4290,12 +4333,16 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert "reconsider" in submit["parameters"]["properties"]
             assert "t_floor" in prompt["palette"] and "t_locked" not in prompt["palette"]
         if draft.stage == development.DETAIL:
+            stable = request["input"][:-(len(prompt["tool_results"]) + 1)]
+            assert stable[-1]["content"][-1]["type"] == "input_image"
+            assert "prompt_cache_breakpoint" in stable[-1]["content"][-1]
+            detailing.append((request["tools"], stable))
+            assert detailing[-1] == detailing[0]
             if not prompt["tool_results"]:
                 return stream({"layer": "terrain", "terms": ["t_locked"]}, "browse_tiles")
             if "t_locked" in prompt["tool_results"][-1]["result"]:
                 return stream({"layer": "furniture", "terms": ["writing"]}, "browse_tiles")
             assert tools == {"submit_design"} and not request["parallel_tool_calls"]
-            assert len(request["input"]) == 1
             assert len(prompt["tool_results"]) == 1 and "f_desk" in prompt["tool_results"][0]["result"]
             assert prompt["discovered_assets"] == {"terrain": ["t_locked"]}
         if draft.stage == development.DIRECTION:
@@ -4662,7 +4709,7 @@ def test_optional_patch_context_and_scope(designed_site, stage, tool, payload):
     def create(**request):
         available = {entry["name"] for entry in request["tools"]}
         assert tool in available and "submit_design" not in available
-        prompt = json.loads(request["input"][0]["content"])
+        prompt, _ = decision_prompt(request)
         assert set(prompt["records"]) == {"spaces:1", "arrangements:0", "stock:0"}
         assert "current_plan" not in prompt and "isolated" not in str(prompt)
         return stream(payload, tool)

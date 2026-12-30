@@ -309,15 +309,19 @@ class Transform(Element):
     step: Position = (0, 0)
 
 
-class StandardDetail(Model):
-    """Expand a catalog enclosure into editable walls, openings, stairs and fixture reservations."""
+class SketchDetail(Model):
+    """Place a catalog enclosure with its own walls, openings and any paired stairs."""
     op: Literal["detail"]
     id: Name = Field(max_length=55)
-    layout: Name
+    layout: Name = Field(description="Architectural detail ID from the enclosure catalog.")
     at: Position = Field(description="NW outer corner after rotation. Align perimeter cells with existing walls.")
     entrance: Literal["north", "east", "south", "west"] = "north"
     mirror: bool = False
     repeat: StrictInt = Field(default=1, ge=1, le=24, description="Along the aisle, sharing one side wall.")
+
+
+class StandardDetail(SketchDetail):
+    """Expand a catalog enclosure into editable walls, openings, stairs and fixture reservations."""
     wall: Name = "t_wall"
     floor: Name = "t_floor"
     door: Name | None = None
@@ -391,9 +395,8 @@ class SketchGroup(Model):
 
 
 class SketchLevel(LevelSpec):
-    elements: list[MassBlock | MassPolygon | Wall | Stroke | SketchSteps | Transform | Guide | Zone | WallOpening] = Field(
-        max_length=576
-    )
+    elements: list[MassBlock | MassPolygon | Wall | Stroke | SketchSteps | Transform | Guide | Zone
+                   | WallOpening | SketchDetail] = Field(max_length=576)
 
 
 class RoughSketch(Model):
@@ -421,16 +424,18 @@ def check_sketch(repo, plan):
         if isinstance(source, Level) and source.base not in palette:
             raise SpatialError("asset", f"Use a neutral sketch base from {palette}.")
         for part in source.elements:
-            if isinstance(part, (Polygon, Block)) and (part.wall, part.floor) != ("t_wall", "t_floor"):
+            if isinstance(part, (Polygon, Block, StandardDetail)) and (part.wall, part.floor) != ("t_wall", "t_floor"):
                 raise SpatialError("asset", "Use t_wall and t_floor until detailing.")
+            if isinstance(part, StandardDetail) and part.door is not None:
+                raise SpatialError("asset", "Choose door materials during detailing.")
             if isinstance(part, Steps) and (part.up, part.down) != ("t_stairs_up", "t_stairs_down"):
                 raise SpatialError("vertical", "Use the default stair pair until detailing.")
             if isinstance(part, (Wall, Stroke, WallOpening)) and repo.structural_families.get(part.asset) == "vertical":
                 raise SpatialError("vertical", f"{part.id} cannot paint {part.asset}. {STAIR_RULE}")
-            if isinstance(part, (Finish, StandardDetail, ReservedFixture, ReservedArrangement)) or (
+            if isinstance(part, (Finish, ReservedFixture, ReservedArrangement)) or (
                 isinstance(part, (Wall, Stroke, WallOpening)) and part.asset not in palette
             ):
-                raise SpatialError("asset", f"Reserve details for later. Use the sketch palette {palette} for {part.id}.")
+                raise SpatialError("asset", f"Use the sketch palette {palette} for {part.id}.")
 
 
 class Exploration(Model):
@@ -474,15 +479,18 @@ def _layout_key(repo, drawing):
                for sx in (1, -1) for sy in (1, -1) for swap in (False, True))
 
 
-def add_alternative(repo, study, proposal, constraints):
+def add_alternative(repo, study, proposal, constraints, *, allow_components=True):
     plan = proposal.plan()
-    check_sketch(repo, plan)
-    drawing = draw(repo, plan, constraints, exploring=True).drawing
+    drawing = draw(repo, plan, constraints, exploring=True, allow_components=allow_components).drawing
+    if any(isinstance(e, StandardDetail) for level in plan.levels for e in level.elements):
+        # A conflict with a future door or fixture belongs to this sketch, before the comparison.
+        draw(repo, plan, constraints, allow_components=allow_components)
     if study.ground_tiles() and set(study.ground_tiles()) != set(next(f.tiles for f in drawing.floors if f.z == 0)):
         raise SpatialError("site", "Keep the same owned ground parcels for all three sketches.")
     layout = _layout_key(repo, drawing)
     for other in study.sketches:
-        if _layout_key(repo, draw(repo, other, constraints, exploring=True).drawing) == layout:
+        prior = draw(repo, other, constraints, exploring=True, allow_components=allow_components)
+        if _layout_key(repo, prior.drawing) == layout:
             raise SpatialError("design", "This repeats another layout under translation, reflection or rotation. "
                                "Reorganize the spaces and routes around your decision.")
     letter = study.pending()
@@ -880,7 +888,7 @@ def _groups(plan):
     return groups
 
 
-def _detail_parts(repo, detail):
+def _detail_parts(repo, detail, *, exploring):
     size, cells = repo.arrangements.detail(detail.layout)
     contract = repo.arrangements.layouts[detail.layout].placement
     sides = ("north", "east", "south", "west")
@@ -903,7 +911,7 @@ def _detail_parts(repo, detail):
             axis = int(side in {"east", "west"})
             shell.append(WallOpening(id=f"{name}.door{i}", op="on_wall", of=name, side=side,
                                      offset=min(local(p)[axis] for p in port.cells), width=len(port.cells),
-                                     asset=detail.door or cells[port.cells[0]][0]))
+                                     asset="t_floor" if exploring else detail.door or cells[port.cells[0]][0]))
         yield 0, shell
         if contract.detail == "stairwell":
             yield 1, [part.model_copy(deep=True) for part in shell]
@@ -911,14 +919,14 @@ def _detail_parts(repo, detail):
         for point, (terrain, furniture) in cells.items():
             if terrain == "t_stairs_up":
                 fixtures.append(Steps(id=f"{name}.stairs", op="stairs", relative_to=name, at=local(point)))
-            if furniture:
+            if furniture and not exploring:
                 fixtures.append(ReservedFixture(id=f"{name}.fixture{len(fixtures) + 1}", op="fixture",
                                                 relative_to=name, at=local(point), asset=furniture,
                                                 reach_in=contract.detail == "reach_in"))
         yield 0, fixtures
 
 
-def _expand_components(repo, plan, allow_components):
+def _expand_components(repo, plan, allow_components, *, exploring):
     if not any(isinstance(e, (StandardDetail, ReservedArrangement)) for level in plan.levels for e in level.elements):
         return plan
     if not allow_components:
@@ -936,7 +944,7 @@ def _expand_components(repo, plan, allow_components):
                         id=f"{element.id}.fixture{i}", op="fixture", relative_to=element.id, at=(u - x, v - y), asset=asset,
                     ))
             elif isinstance(element, StandardDetail):
-                for dz, parts in _detail_parts(repo, element):
+                for dz, parts in _detail_parts(repo, element, exploring=exploring):
                     (upper if dz else added)[level.z + dz].extend(parts)
             else:
                 added[level.z].append(element)
@@ -1100,7 +1108,9 @@ class Workspace(Model):
 
 def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=False, allow_components=True):
     """Resolve relationships in drawing order, then connect stories after all floor strokes."""
-    plan = _expand_components(repo, plan, allow_components and not exploring)
+    if exploring:
+        check_sketch(repo, plan)
+    plan = _expand_components(repo, plan, allow_components, exploring=exploring)
     levels = {level.z: level for level in plan.levels}
     if 0 not in levels or len(levels) != len(plan.levels):
         raise SpatialError("geometry", "Include z=0 and give each floor a unique elevation.")

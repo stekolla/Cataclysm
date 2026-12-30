@@ -2160,12 +2160,12 @@ def _stage_guidance(stage, model, context, handlers, semantic):
         instructions = (
             "Sketch the architectural_decision on the actual lot. Choose how the design expresses the qualities "
             "in architectural_grammar. If given reason_to_rethink, explore a genuinely "
-            "different organization for this idea. This drawing can become the building. Use just the major "
+            "different organization for this idea. This drawing can become the building. Focus on the major "
             "masses, divisions, arrivals, circulation and significant outdoor spaces. Reserve plausible space "
             "for all of property_program including built_ins. Draw the major additions and their approaches. "
             "In case_for briefly defend this actual sketch. Point out what it achieves and any important "
             "tradeoff. Show connections across levels with stairs or reserve aligned landings. "
-            "Leave individual room fit, door and window materials, roof, furnishings and finishes for detailing. "
+            "Leave door and window materials, roof, furnishings and finishes for later. "
             "Use neutral palette terrain and default stair pairs only. North up, x east, y south. OMTs are "
             "24x24 each, origin NW. Use owned_ground_tiles if supplied. Respect frontage, otherwise approach "
             "from north. Choose the footprint and levels yourself. Ground base t_grass, upper base t_open_air "
@@ -2403,8 +2403,16 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             "Open S1 means one empty south row within the interior or stamp. Access and doors give edge and "
             "zero-based x or y from NW. Leave one tile clear outside there unless specified."
         )
-        if stage in {development.PROPERTY, development.OPTIONS}:
-            instructions += " Allow space now. Place individual components only when developing the selected plan."
+        if stage == development.PROPERTY:
+            instructions += " Use these as scale references when estimating space needs."
+        elif model == drawing_workspace.RoughSketch and context["site_scale"]["optional_components"].get("details"):
+            instructions += (
+                " You may place a routine enclosure now with op detail. Give it a unique id, a layout from "
+                "optional_components.details, the outer NW corner at [x,y] and an entrance side. Mirror or repeat "
+                "as needed. It draws its own walls and openings. Align shared walls and include z+1 for stairs. "
+                "If selected, its doors and fixture reservations become editable. Furniture arrangements are "
+                "for sizing only at this stage."
+            )
     if "inspect_drawing" in handlers and model not in {development.FurnishDrawing, direct_drawing.Registration}:
         instructions += (
             " Use inspect_drawing when uncertain. Its optional preview measures a proposed change "
@@ -2435,9 +2443,11 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             if "view_component" in handlers:
                 instructions += " Batch view_component and a placement preview together when both are useful."
         if context.get("drawing_feedback", {}).get("reserved_fixtures"):
-            instructions += (
-                " Reserved fixtures install automatically. Use omit before replacing them with furniture paint."
-            )
+            instructions += " Reserved fixtures install automatically."
+            if model == development.FurnishDrawing:
+                instructions += " Use omit before replacing them with furniture paint."
+            else:
+                instructions += " Keep, edit or delete the existing fixture elements by ID. Avoid reserving them twice."
     if context.get("property_program") and model in DRAWING_MODELS:
         instructions += (
             " Check the whole property_program against the available space and approaches. "

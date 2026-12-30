@@ -1,4 +1,4 @@
-"""One bounded, stateless Pydantic AI run per location design decision."""
+"""One bounded Pydantic AI run per location design decision."""
 
 import asyncio
 import os
@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from pydantic_ai import (
     Agent,
     BinaryContent,
+    CachePoint,
     FunctionToolset,
     ModelRequest,
     ModelResponse,
@@ -47,6 +48,7 @@ os.environ.setdefault("PYDANTIC_AI_NO_VERSION_CHECK", "1")
 
 
 MAX_LOOKUP_CONTEXT_BYTES = 14_000
+COMPONENT_OPERATIONS = {"SketchDetail", "StandardDetail", "ReservedArrangement"}
 LOOKUP_ACTIONS = {
     "discover_settings": ("Exploring physical settings", "Compared game representations."),
     "find_asset": ("Searching for matching game assets", "Looked up game assets."),
@@ -114,7 +116,7 @@ def construction_schema(name, schema, handlers, *, components=True):
         return {**proposal, "properties": {"save_as": schema["properties"]["save_as"]}}
     if (name not in {"inspect_drawing", "preview_area"}
             and "Station" not in schema.get("$defs", {})
-            and (components or not {"StandardDetail", "Additions"} & schema.get("$defs", {}).keys())
+            and (components or not (COMPONENT_OPERATIONS | {"Additions"}) & schema.get("$defs", {}).keys())
             and not {"borrow", "nested"} & schema["properties"].keys()):
         return schema
     schema = deepcopy(schema)
@@ -149,15 +151,15 @@ def construction_schema(name, schema, handlers, *, components=True):
         if "Additions" in definitions:
             definitions["Additions"]["properties"].pop("arrangements", None)
             definitions.pop("Placement", None)
-        if definitions.pop("StandardDetail", None):
-            definitions.pop("ReservedArrangement", None)
-            for key, field in (("Edit", "value"), ("Level", "elements")):
+        if removed := COMPONENT_OPERATIONS & definitions.keys():
+            for operation in removed:
+                definitions.pop(operation)
+            refs = {f"#/$defs/{operation}" for operation in removed}
+            for key, field in (("Edit", "value"), ("Level", "elements"), ("SketchLevel", "elements")):
                 if key in definitions:
                     prop = definitions[key]["properties"][field]
                     union = prop.get("items", prop)["anyOf"]
-                    union[:] = [e for e in union if e.get("$ref") not in {
-                        "#/$defs/StandardDetail", "#/$defs/ReservedArrangement",
-                    }]
+                    union[:] = [e for e in union if e.get("$ref") not in refs]
     return schema
 
 
@@ -173,7 +175,7 @@ class DesignSchema(OpenAIJsonSchemaTransformer):
 
 
 class DesignModel(OpenAIResponsesModel):
-    """A decision sends one self-contained prompt, even when the available tools change."""
+    """Stream a decision without relying on provider-side conversation state."""
 
     def _process_provider_details(self, response):
         # The usual finish reason loses a bare 'incomplete'. A failed stream can still be billable.
@@ -260,12 +262,17 @@ class Decision(AbstractCapability):
         )) for t in tools]
 
     async def prepare_tools(self, ctx, tool_defs):
-        return self.compact(tool_defs) if self.remaining else []
+        # Declare only this decision's tools, but keep their schemas stable across lookup rounds.
+        limit = self.lookup_limit if self.construction else self.remaining
+        return self.compact(tool_defs) if limit else []
 
     async def prepare_output_tools(self, ctx, tool_defs):
-        if self.model == development.SpatialChoice and self.remaining and not self.lookups:
-            return []
         return self.compact(tool_defs)
+
+    def can_call(self, name):
+        if self.handlers[name][2] is not None:
+            return bool(self.remaining)
+        return not (self.model == development.SpatialChoice and self.remaining and not self.lookups)
 
     def feedback(self, error):
         if isinstance(error, ValidationError):
@@ -283,6 +290,26 @@ class Decision(AbstractCapability):
     async def on_tool_validate_error(self, ctx, *, call, tool_def, args, error):
         self.feedback(error)
 
+    def prompt_parts(self, prompt):
+        """Rebuild just this decision's bounded history, with the changing state last."""
+        if not self.construction:
+            yield {**prompt, "tool_results": self.lookups, "remaining_lookups": self.remaining}, [
+                *self.images, *self.detail,
+            ], False
+            return
+        reference, working, updates = design_context.prompt_sections(self.stage, prompt)
+        if reference:
+            yield reference, [], True
+        if working or self.images:
+            yield working, self.images, True
+        # Preserve the prior round's boundary when appending a batch. Eviction can only
+        # invalidate the lookup suffix. At most four explicit breakpoints per request.
+        if self.lookups and (not self.lookup_ends or self.lookup_ends[-1] is not self.lookups[-1]):
+            self.lookup_ends = [*self.lookup_ends[-1:], self.lookups[-1]]
+        for row in self.lookups:
+            yield {"tool_results": [row]}, [], any(row is end for end in self.lookup_ends)
+        yield {**updates, "remaining_lookups": self.remaining}, self.detail, False
+
     async def prepare_model_request(self, ctx, request_context):
         if self.crops:
             self.detail, self.crops = self.crops, []
@@ -298,16 +325,25 @@ class Decision(AbstractCapability):
         prompt = design_context.with_discoveries(self.repo, self.stage, self.prompt, self.discovered, self.lookups)
         if self.issue:
             prompt = {**prompt, "validation_error": self.issue}
-        text = _encode({**prompt, "tool_results": self.lookups, "remaining_lookups": remaining})
-        images = [*self.images, *self.detail]
-        content = [text, *(part for image in images for part in image_input(image))] if images else text
-        request_context.messages = [ModelRequest(parts=[UserPromptPart(content)])]
+        parts = []
+        size = image_cost = 0
+        for fields, images, cache in self.prompt_parts(prompt):
+            text = _encode(fields)
+            content = [text]
+            size += len(text.encode())
+            for image in images:
+                label, binary = image_input(image)
+                content.extend((label, binary))
+                size += len(label.encode())
+                image_cost += image_tokens(image)
+            if cache and self.explicit_cache:
+                content.append(CachePoint())
+            parts.append(UserPromptPart(content if len(content) > 1 else text))
+        request_context.messages = [ModelRequest(parts=parts)]
         tools = [{"type": "function", "name": t.name, "description": t.description, "strict": t.strict,
                   "parameters": t.parameters_json_schema} for t in available.values()]
-        size = len(text.encode())
         if self.construction or self.budget.semantic:
             size += len(self.instructions.encode()) + len(_encode(tools).encode()) + 512
-        image_cost = sum(image_tokens(i) for i in images)
         self.estimate = size // 3 + image_cost if self.construction else size
         self.weights = input_weights(prompt, self.lookups, self.instructions, tools, size, image_cost)
         maximum = self.budget.request(self.estimate, output_limit=self.output_limit)
@@ -315,6 +351,11 @@ class Decision(AbstractCapability):
             "openai_store": False, "max_tokens": maximum, "openai_reasoning_effort": self.effort,
             "parallel_tool_calls": self.construction and bool(remaining),
         }
+        if self.explicit_cache and len(parts) > 1:
+            request_context.model_settings["openai_prompt_cache_options"] = {"mode": "explicit"}
+        allowed = [name for name in available if self.can_call(name)]
+        if len(allowed) != len(available):
+            request_context.model_settings["tool_choice"] = allowed
         self.budget.progress("Waiting for the designer")
         return request_context
 
@@ -351,7 +392,9 @@ class Decision(AbstractCapability):
 
         available = request_context.model_request_parameters.tool_defs
         calls = response.tool_calls
-        if not calls or len(calls) > (12 if self.construction else 1) or any(c.tool_name not in available for c in calls):
+        if not calls or len(calls) > (12 if self.construction else 1) or any(
+            c.tool_name not in available or not self.can_call(c.tool_name) for c in calls
+        ):
             self.feedback("Use only available tools within the batch limit.")
         outputs = [call for call in calls if self.handlers[call.tool_name][2] is None]
         if len(outputs) > 1:
@@ -369,6 +412,7 @@ class Decision(AbstractCapability):
 
     async def run(self, client):
         self.crops, self.detail, self.issue = [], [], None
+        self.lookup_ends = []
         self.extended = self.interrupted = False
         self.remaining = max(0, self.lookup_limit - (self.checkpoint.lookup_rounds if self.checkpoint else 0))
         self.pending = False
@@ -387,8 +431,10 @@ class Decision(AbstractCapability):
             "json_schema_transformer": DesignSchema,
             "openai_supports_encrypted_reasoning_content": False,
             "openai_responses_supports_reasoning_context": False,
-            "openai_responses_stable_instructions_as_input": False,
+            "openai_responses_stable_instructions_as_input": self.construction,
+            **({"openai_system_prompt_role": "developer"} if self.construction else {}),
         })
+        self.explicit_cache = self.construction and backend.profile.get("openai_supports_prompt_cache_breakpoints", False)
         tools, outputs = [], []
         for name, (schema, description, read) in self.handlers.items():
             if read is None:

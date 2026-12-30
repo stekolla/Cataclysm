@@ -63,10 +63,10 @@ class Furnisher(Decision):
                     self.preview_area,
                 )
 
-    async def prepare_output_tools(self, ctx, tool_defs):
-        if not self.trials:
-            tool_defs = [t for t in tool_defs if t.name != "select_furnishing"]
-        return await super().prepare_output_tools(ctx, tool_defs)
+    def can_call(self, name):
+        if name == "select_furnishing" and not self.trials:
+            return False
+        return super().can_call(name)
 
     def trial(self, name):
         if not isinstance(self.trials.get(name), self.model):

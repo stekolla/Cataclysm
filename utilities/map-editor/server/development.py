@@ -2128,7 +2128,8 @@ def _context(repo, draft, rules):
             context_data["_sketch_renders"] = []
             context_data["proposals"] = {}
             for label, plan in zip(drawing_workspace.OPTIONS, study.sketches, strict=True):
-                drawing = drawing_workspace.draw(repo, plan, draft.site_constraints, exploring=True)
+                drawing = drawing_workspace.draw(repo, plan, draft.site_constraints, exploring=True,
+                                                 allow_components=rules.use_components)
                 _, floors, bounds = drawing_workspace.inspect(repo, drawing)
                 context_data["_sketch_renders"].append((label, floors, bounds))
                 context_data["proposals"][label] = {
@@ -2729,9 +2730,10 @@ def _compare_sketches(repo, draft, proposal):
         slot = drawing_workspace.OPTIONS.index(proposal.selected)
         ideas = study.proposals
         selection = drawing_workspace.DecisionSelection(ideas=ideas.ideas, index=ideas.shortlist[slot] - 1)
-        # Keep the actual drawn operations. Subsequent edits copy this plan before making changes.
+        # Expand the selected sketch's enclosures into editable doors and fixture reservations.
         draft.workspace = drawing_workspace.draw(repo, study.sketches[slot], draft.site_constraints,
-                                                 decision=selection.chosen, exploring=True)
+                                                 decision=selection.chosen,
+                                                 allow_components=reference_policy.for_draft(draft).use_components)
         draft.architectural_choice = selection
         study.comparison = proposal
         draft.sketch_revision = draft.workspace.revision
@@ -2865,7 +2867,8 @@ def apply(repo, draft, proposal):
         draft.stage = OPTIONS
         return
     if stage == OPTIONS:
-        drawing_workspace.add_alternative(repo, draft.exploration, proposal, draft.site_constraints)
+        drawing_workspace.add_alternative(repo, draft.exploration, proposal, draft.site_constraints,
+                                          allow_components=reference_policy.for_draft(draft).use_components)
         if len(draft.exploration.sketches) == len(drawing_workspace.OPTIONS):
             draft.stage = COMPARE
         return

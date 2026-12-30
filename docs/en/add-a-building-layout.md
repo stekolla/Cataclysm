@@ -334,8 +334,9 @@ Use one fixed layout, four rotations, a one-cell wall perimeter, ordinary
 floor, and one set of required walk ports starting with a north entrance.
 Keep the interior face of each door clear. A reach-in has one door and one
 occupied interior cell. A stairwell has one ascending tile and a landing.
-The editor expands these into editable geometry on placement and pairs the
-stair with the floor above. Leave loot, spawns and randomized effects out.
+Sketches show the enclosure, door openings and any stair paired with the
+floor above. The working drawing includes editable doors and fixture
+reservations. Leave loot, spawns and randomized effects out.
 
 The location designer reads these contracts before sketching. Tag details with
 their placement contexts, or `universal` if they fit any setting. Furniture

@@ -6,6 +6,33 @@ import httpx2
 from openai import AsyncOpenAI
 
 
+def decision_prompt(request):
+    """Read the fields and labeled images across user messages in a construction request."""
+    prompt, images = {"tool_results": []}, []
+    for message in request["input"]:
+        if message["role"] != "user":
+            continue
+        content = message["content"]
+        if isinstance(content, list):
+            images.extend(content[1:])
+            content = content[0]["text"]
+        fields = json.loads(content)
+        prompt["tool_results"].extend(fields.pop("tool_results", []))
+        assert not fields.keys() & prompt.keys()
+        prompt.update(fields)
+    return prompt, images
+
+
+def callable_tools(request):
+    choice = request["tool_choice"]
+    if not isinstance(choice, dict):
+        return {tool["name"] for tool in request["tools"]}
+    if choice["type"] == "function":
+        return {choice["name"]}
+    assert choice["type"] == "allowed_tools"
+    return {tool["name"] for tool in choice["tools"]}
+
+
 def runner_for(respond):
     def handle(request):
         body = json.loads(request.content)

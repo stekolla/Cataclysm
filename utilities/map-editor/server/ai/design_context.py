@@ -90,6 +90,26 @@ def project(stage, model, data):
     return result
 
 
+def prompt_sections(stage, prompt):
+    """Partition an already scoped decision. Never fetch another option's state for a cache hit."""
+    changing = {"rejected_proposal", "validation_error", "issue", "recovery", "recent_errors",
+                "discovered_assets", "furnishing_trials"}
+    shared = {"brief", "revision", "site_constraints", "site_scale", "use", "property_program",
+              "palette", "fixture_palette", "space_needs", *STYLE}
+    if stage == dev.OPTIONS:
+        # Even the lot coordinates can be new in B, once A has chosen the ground parcels.
+        changing.update(prompt.keys() - shared)
+    reference, working, updates = {}, {}, {}
+    for key, value in prompt.items():
+        if key in changing:
+            updates[key] = value
+        elif stage in dev.DRAWING_STAGES and key in shared:
+            reference[key] = value
+        else:
+            working[key] = value
+    return reference, working, updates
+
+
 PLAN_FIELDS = {"pattern_index", "precedents", "precedent_key", "structural_examples", "authored_details",
                "material_evidence", "_building_samples", "room_references", "_room_example", "example"}
 EXAMPLE_FIELDS = {"furniture_examples", "authored_groups", "studied_group", "usually_wall_backed"}

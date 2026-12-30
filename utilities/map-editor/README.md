@@ -268,7 +268,18 @@ automatic palette images.
 The designer can search beyond the palette by name, material or use. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
 Independent architectural reviewers receive neither palettes nor search history.
-The editor runs each design decision as a separate Pydantic AI agent run.
+The editor starts a separate Pydantic AI run for each design decision. The three
+sketches share the same instructions, tools, brief, program, grammar and scale
+guidance. Each receives only its own decision after that shared context.
+Only the comparison sees all three drawings.
+
+Within a decision, the editor sends the stable context and floor images first,
+then the retained lookup results. The remaining lookup budget, errors, trial
+names and latest preview images come last. On supported models the editor marks
+the reusable prefixes for prompt caching. Tool definitions stay stable as the
+editor restricts which calls are allowed. Requests remain self-contained with
+`store: false` and never continue a previous provider conversation.
+
 Detailing and architectural revisions allow up to two rounds of lookups.
 Whole-property furnishing and active room composition allow up to five.
 Each round can batch up to twelve calls. The designer can submit immediately,
@@ -350,8 +361,9 @@ summarizes verified game layouts. Details match the placement context or carry t
 universal tag. Furniture arrangements match a required or optional activity and
 either carry the setting tag or use fixtures from its palette. The editor derives
 the dimensions, contents, capacity and approaches from the same layouts used for
-placement. The designer can use the measurements to leave space, customize the
-component later or draw something else. Sketching requires no library lookups.
+placement. The designer may place a listed architectural detail directly in
+a sketch, reserve space for it or draw something else. Furniture arrangements
+provide sizing guidance until detailing. Sketching requires no library lookups.
 
 For example, `compact_half_bath` has a 4×4 exterior and a 2×2 interior. The toilet
 and sink leave two open tiles by the door. The `dining_banquette` seats four
@@ -375,6 +387,10 @@ designer expects to produce the most distinct viable plans.
 Each drawing call gets one decision and the shared grammar. It sketches
 masses, approaches, circulation and spatial divisions at game scale in the
 [drawing workspace](server/drawing_workspace.py) using neutral terrain.
+For a sketched detail, the comparison sees walls, open passages and any
+paired stairs. The editor checks that the full detail can be placed before
+accepting the sketch. Selection turns those passages into editable doors
+and adds the detail's fixture reservations to the working drawing.
 The editor checks for identical geometry under translation, reflection and
 rotation. Each architect can explain the spatial tradeoff and any planned
 connections between levels in `case_for`. The comparison checks the three
@@ -503,7 +519,7 @@ The next revision and the furnished drawing include a summary of changes.
 The first impression remains visual. Final review uses connections between
 the actual registered spaces.
 
-After sketch selection the architect can place a listed ID directly, search
+After sketch selection the architect can also place furniture arrangements, search
 the full catalog with `find_arrangements` for precise rows and fixtures, or
 render an individual result with `view_component`. Use `kind` to request
 furniture stamps or architectural details. Filter by activity, minimum
@@ -516,9 +532,9 @@ No component is mandatory.
   `{"op":"detail","id":"wc","layout":"compact_half_bath","at":[8,4],"entrance":"west"}`
   uses the northwest **outer** corner after rotation. Its 4×4 footprint contains
   2×2 usable tiles. Align existing walls on the same cells to keep their materials.
-  Optional `wall`, `floor` and `door` select finishes. Use `mirror` before rotation
+  During detailing, optional `wall`, `floor` and `door` select finishes. Use `mirror` before rotation
   and `repeat` to place a row with shared walls. A stairwell requires the next level.
-- The detail expands immediately into ordinary named blocks, doors, linked
+- In the working drawing a detail expands into ordinary named blocks, doors, linked
   fixture reservations and any stair pair. Move the block to move its contents,
   or edit the individual elements. Use `op: fixture` for a single reservation
   and `op: arrangement` to reserve a stamp with a movable guide.
