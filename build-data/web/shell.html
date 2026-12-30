@@ -150,6 +150,20 @@
             Module.onAbort(event.reason || "Could not load " + event.target.src);
         }
 
+        document.addEventListener("fullscreenchange", async () => {
+            if (!navigator.keyboard?.lock) return;
+            if (!document.fullscreenElement) {
+                navigator.keyboard.unlock();
+                return;
+            }
+            // A tap goes to the game. The browser retains its hold-to-exit shortcut.
+            try {
+                await navigator.keyboard.lock(["Escape"]);
+            } catch {
+                // If permission is denied, leave Escape under browser control.
+            }
+        });
+
         function launch(fullscreen) {
             play.disabled = true;
             play.textContent = "Loading…";
