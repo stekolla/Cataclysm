@@ -2738,12 +2738,15 @@ def test_construction_revisions_coordinate_furnishings_population_and_intent(des
         {"furnishing": "bench", "asset": "f_desk", "item_group": "test_stock", "primary_reward": True},
     ]}
     existing = Plan.model_validate(geometry)
-    purpose = development.Purpose(name="inside", purpose="Rebuild equipment", activities=["test_service"],
-                                  capacity="Four mechanics", relationships="Beside parts storage",
-                                  access="service", requirements="Keep a working approach around each bench.")
+    front = development.Purpose(name="front", purpose="Receive equipment", activities=["test_support"],
+                                capacity="One customer", relationships="Outside the workshop",
+                                access="public", requirements="Keep the entry path clear.")
+    inside = development.Purpose(name="inside", purpose="Rebuild equipment", activities=["test_service"],
+                                 capacity="Four mechanics", relationships="Beside parts storage",
+                                 access="service", requirements="Keep a working approach around each bench.")
     program = development.Program(title="Workshop", identity="Equipment servicing", occupants="Mechanics",
                                   player_experience="Discover an interrupted repair", loot="Tools and parts",
-                                  threats="Wandering threats", site="Service lot", spaces=[purpose])
+                                  threats="Wandering threats", site="Service lot", spaces=[front, inside])
     draft = Draft(id="test", provider_consent=True, stage=development.FURNISH, revision="Replace the bench.",
                   construction_plan=existing, functional_program=program,
                   location_function=existing.location_function, difficulty=existing.difficulty)
@@ -2787,7 +2790,7 @@ def test_construction_revisions_coordinate_furnishings_population_and_intent(des
         development.apply(repo, draft, development.ArchitecturalRevision.model_validate(architecture))
     assert draft.construction_plan == current and draft.functional_program == program
 
-    architecture["program"]["spaces"][0].update(name="repair_bay", capacity="Three mechanics")
+    architecture["program"]["spaces"][1].update(name="repair_bay", capacity="Three mechanics")
     development.apply(repo, draft, development.ArchitecturalRevision.model_validate(architecture))
     assert draft.stage == development.POPULATE
     assert not draft.construction_plan.population.stock
@@ -3527,7 +3530,7 @@ def test_linked_openings_and_enclosed_finishes_follow_a_dimension_change(tmp_pat
          "cells": [[3, 5, {"of": "box", "edge": "east", "offset": -1}, 5]]},
         {"op": "finish", "id": "surface", "asset": "t_floor_b", "at": [3, 3]},
     ]}])
-    resized = workspace.Detail(edits=[{"id": "box", "adjust": {"edges": [0, 0, 2, 0]}}]).revised(source)
+    resized = workspace.Changes(edits=[{"id": "box", "adjust": {"edges": [0, 0, 2, 0]}}]).revised(source)
     for plan, right in ((source, 8), (resized, 10)):
         cells, _ = direct_drawing.layers(repo, workspace.draw(repo, plan).drawing.floors[0])
         assert cells[(right + 2) // 2, 2] == "t_locked"
@@ -3620,12 +3623,15 @@ def test_surfaces_cannot_erase_a_named_boundary(construction, operation):
     assert collision.value.issue["element"] == "walk"
     assert collision.value.issue["overwritten_element"] == "shell"
     plan.levels[0].elements[-1].cells = [(4, 0, 4, 1)]
-    plan.levels[0].elements.append(workspace.WallOpening(op="opening", id="door", of="shell",
-                                                        side="north", offset=2, asset="t_locked"))
+    # Cut the door before drawing the walk so the moved stroke encounters the door.
+    plan.levels[0].elements.insert(1, workspace.WallOpening(op="opening", id="door", of="shell",
+                                                           side="north", offset=2, asset="t_locked"))
     workspace.draw(repo, plan)
     moved = workspace.Changes(edits=[{"id": "walk", "adjust": {"move": [0, 1]}}])
     with pytest.raises(SpatialError) as covered:
         workspace.draw(repo, moved.revised(plan))
+    assert covered.value.issue["position"] == (4, 2, 0)
+    assert covered.value.issue["element"] == "walk"
     assert covered.value.issue["overwritten_element"] == "door"
 
 
