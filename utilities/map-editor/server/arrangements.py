@@ -2,14 +2,14 @@
 
 import re
 from collections import Counter
-from functools import cached_property
+from functools import cached_property, lru_cache
 from typing import Literal
 
 from pydantic import Field, PositiveInt
 
 from .design import DIRS, Model, Name, Position, SpatialError
 from .repository import mapgen_reuse
-from .discovery import Preferences
+from .discovery import DiscoveryError, Preferences
 
 
 class NativeLayout(Model):
@@ -116,6 +116,8 @@ class Library:
         self.index = index
         self._stamps = {}
         self._native = {}
+        # A repository refresh replaces the library. Reuse rankings across retries and detailing.
+        self._rank_area = lru_cache(maxsize=256)(self._search_area)
 
     def native(self, layout):
         if not layout or layout.kind != "furnishings" or not layout.placement:
@@ -202,25 +204,72 @@ class Library:
                 -len(preferences.active.intersection(layout.activities)), preferences.setting not in layout.tags,
                 len(fixtures.difference(palette)) if palette else 0, not stamp)
 
-    def guidance(self, context, activities, palette, *, include_details, preferences=None):
-        """Offer setting-specific details and activity matches without limiting explicit searches."""
-        details, arrangements = {}, {}
+    def _guide(self, ident):
+        layout = self.layouts[ident]
+        if ident in self.details:
+            size, cells = self.details[ident]
+            fixtures = {p: f or "stairs" for p, (t, f) in cells.items() if f or t == "t_stairs_up"}
+        else:
+            stamp = self.stamp(layout)
+            legend, rows = stamp["legend"], stamp["rows"]
+            size = len(rows[0]), len(rows)
+            fixtures = {(x, y): legend[c] for y, row in enumerate(rows) for x, c in enumerate(row) if c in legend}
+        return _guide(layout, size, fixtures)
+
+    def _search_area(self, query):
+        eligible = [item.id for item in self.layouts.values() if item.id in self.details or self.stamp(item)]
+        try:
+            return self.discovery.rank(("arrangement",), query, eligible) if eligible else []
+        except (ImportError, OSError, RuntimeError) as error:
+            # LanceDB can fail while opening the local index, before hybrid inference.
+            raise DiscoveryError(str(error)) from error
+
+    def _area_guidance(self, program, ordered, include_details):
+        groups, details, stamps = {}, {}, {}
+        for area in program.areas:
+            links = [link.intent for link in program.relationships if area.name in link.between]
+            ranked = self._rank_area(" ".join([area.name, area.intent, *links]))
+            activities = set(area.activities)
+            direct = [item.id for item in ordered if activities.intersection(item.activities)
+                      and (item.id in self.details or self.stamp(item))]
+            selected = []
+            for detail, group, limit in ((False, stamps, 3), (True, details, 2)):
+                if detail and not include_details:
+                    continue
+                hits = [i for i in ranked if (i in self.details) == detail]
+                matches = [i for i in direct if (i in self.details) == detail]
+                picks = hits[:limit]
+                if matches and not set(picks).intersection(matches):
+                    best = next((i for i in hits if i in matches), matches[0])
+                    picks = picks[:limit - 1] + [best]
+                picks = list(dict.fromkeys(picks + matches))[:limit]
+                for ident in picks:
+                    if ident not in group:
+                        group[ident] = self._guide(ident)
+                selected.extend(picks)
+            if selected:
+                groups[area.name] = selected
+        return {k: v for k, v in (("by_area", groups), ("details", details), ("arrangements", stamps)) if v}
+
+    def guidance(self, context, activities, palette, *, include_details, preferences=None, program=None):
+        """Offer area-specific guidance when possible, keeping broad examples for early planning."""
         if preferences is None:
             preferences = Preferences()
             preferences.setting = context
             preferences.active = activities
-        for layout in sorted(self.layouts.values(), key=lambda l: (self._priority(l, preferences, palette), l.id)):
+        ordered = sorted(self.layouts.values(), key=lambda l: (self._priority(l, preferences, palette), l.id))
+        if program:
+            try:
+                return self._area_guidance(program, ordered, include_details)
+            except DiscoveryError:
+                pass  # Offline editing still has the verified catalog.
+        details, arrangements = {}, {}
+        for layout in ordered:
             if layout.id in self.details:
                 if include_details and {context, "universal"}.intersection(layout.tags):
-                    size, cells = self.details[layout.id]
-                    fixtures = {p: f or "stairs" for p, (t, f) in cells.items() if f or t == "t_stairs_up"}
-                    details[layout.id] = _guide(layout, size, fixtures)
-                continue
-            if not activities.intersection(layout.activities) or not (stamp := self.stamp(layout)):
-                continue
-            legend, rows = stamp["legend"], stamp["rows"]
-            fixtures = {(x, y): legend[c] for y, row in enumerate(rows) for x, c in enumerate(row) if c in legend}
-            arrangements[layout.id] = _guide(layout, (len(rows[0]), len(rows)), fixtures)
+                    details[layout.id] = self._guide(layout.id)
+            elif activities.intersection(layout.activities) and self.stamp(layout):
+                arrangements[layout.id] = self._guide(layout.id)
         return {kind: group for kind, group in (("details", details), ("arrangements", arrangements)) if group}
 
     def search(self, request, *, components_only=False, stamps_only=False, preferences=None):

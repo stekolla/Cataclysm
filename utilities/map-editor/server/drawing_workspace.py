@@ -440,7 +440,35 @@ def check_sketch(repo, plan):
                 raise SpatialError("asset", f"Use the sketch palette {palette} for {part.id}.")
 
 
+class ProposedArea(Model):
+    name: Name
+    activities: list[Name] = Field(default_factory=list)
+    count: StrictInt = Field(default=1, ge=1)
+    intent: Description = Field(max_length=300, description="Use, capacity and equipment that affects space.")
+
+
+class Relationship(Model):
+    between: tuple[Name, Name]
+    intent: Description = Field(max_length=200, description="Movement, access, proximity or separation.")
+
+
+class SpatialProgram(Model):
+    areas: list[ProposedArea] = Field(min_length=1, max_length=48)
+    relationships: list[Relationship] = Field(default_factory=list, max_length=64)
+
+    @model_validator(mode="after")
+    def named_areas(self):
+        names = {area.name for area in self.areas}
+        if len({name.strip().casefold() for name in names} - {""}) != len(self.areas):
+            raise ValueError("Give each area a distinct name.")
+        for link in self.relationships:
+            if len(set(link.between)) != 2 or not names.issuperset(link.between):
+                raise ValueError(f"Connect two different named areas in {link.between}.")
+        return self
+
+
 class Exploration(Model):
+    programs: dict[Option, SpatialProgram] = Field(default_factory=dict)
     proposals: Shortlist
     sketches: list[Plan] = Field(default_factory=list, max_length=3)
     defenses: dict[Option, Description] = Field(default_factory=dict)

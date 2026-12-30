@@ -66,7 +66,7 @@ def _briefing(stage):
             "Consider each use with movable furnishings removed. Decide which needs affect the architecture.",
             "Treat the request and use as a minimum unless the user limits the program. Leave placement, shape, "
             "orientation, adjacency and circulation to the alternative designs.\n" + SPACE,
-            "Estimate what can fit on the allowed parcels. Allow sharing where it makes sense.",
+            "Estimate fit and record capacity for the shared uses. Leave room counts and sharing open unless required.",
             "Explain needs concisely. Record fixed features in built_ins and other uses or structures in additions. "
             "Either may be empty. Leave drawings and inventory for later.",
         )
@@ -103,12 +103,23 @@ def _briefing(stage):
             "Shortlist the three most distinct viable ideas by 1-based number. Explain which relationships differ. "
             "The architect can reconsider the decision while drawing.",
         )
+    if stage == dev.SPATIAL:
+        return Instructions(
+            "Develop a spatial program for the assigned architectural_decision.",
+            "Translate the shared property_program and grammar into indoor and outdoor areas. Decide what to "
+            "share, separate or repeat and how users and supplies move. Address reason_to_rethink if supplied.",
+            "Use only activity IDs from space_needs and cover every required activity. Circulation and support "
+            "may have none. Honor site constraints and owned_ground_tiles when given.",
+            "Estimate fit from capacity, important equipment and working access. Examples are sizing aids only.",
+            "Name each area once. Use count for repeats. Include only consequential relationships between named "
+            "areas. Leave coordinates, final dimensions and component choices to the architect.",
+        )
     if stage == dev.OPTIONS:
         # This text must be identical for all options. Only the scoped input carries the assigned decision.
         return Instructions(
             "Sketch the assigned architectural_decision on the actual lot. This drawing can become the building.",
             "Choose a footprint, levels, major divisions, arrivals, circulation and significant outdoor spaces "
-            "that express the grammar. Make the effects of the decision visible.\n"
+            "that express the grammar. Adapt spatial_program where useful. Combine, split or change areas.\n"
             "If given reason_to_rethink, find a genuinely different organization for this idea.",
             "Reserve space for the whole property_program including built_ins. Draw major additions and approaches. "
             "Use owned_ground_tiles when supplied. Respect frontage, otherwise approach from north.\n"
@@ -122,7 +133,7 @@ def _briefing(stage):
     if stage == dev.COMPARE:
         return Instructions(
             "Choose the strongest architecture from the three rendered alternatives A, B and C.",
-            "Read each on its own, then check the architect's case against the drawings. Judge the grammar "
+            "Check each drawing against its spatial_program, the shared brief and the architect's case. Judge the grammar "
             "including its freedoms. Favor a distinctive interpretation that works for the brief and property.",
             "Familiarity, ease of completion and guessing the decade earn no credit. Allow for deferred windows, "
             "fixtures, fine partitions and roofs.",
@@ -803,22 +814,22 @@ def _stage(stage, model, context, prompt, handlers, rules, semantic, local_repai
     raise ValueError(f"Unknown construction stage {stage}")
 
 
-def _components(guide, stage, model, prompt, handlers):
+def _components(guide, stage, model, prompt, handlers, rules):
     components = prompt.get("site_scale", {}).get("optional_components", {})
-    if components:
+    sketch = model == drawing.RoughSketch
+    if components or (sketch and rules.use_components):
         guide.capabilities += (
-            "\nRead site_scale.optional_components north up, W×H. Open S1 means an empty south row inside. Doors and access "
+            "\nRead optional_components north up, W×H. Open S1 means an empty south row inside. Doors and access "
             "give edge and zero-based offset from NW. Leave one clear tile outside unless specified."
         )
-        if components.get("details"):
+        if sketch or components.get("details"):
             guide.capabilities += " Details include shareable walls."
-        if components.get("arrangements"):
+        if sketch or components.get("arrangements"):
             guide.capabilities += " Arrangements give fixture bounds within the stamp."
         if stage == dev.PROPERTY:
             guide.capabilities += " Use these only to estimate space. Choose uses independently."
-    sketch = model == drawing.RoughSketch
     editing = model in {drawing.Detail, drawing.Review}
-    if (sketch and components.get("details")) or (editing and "find_arrangements" in handlers):
+    if (sketch and rules.use_components) or (editing and "find_arrangements" in handlers):
         guide.judgment += (
             "\nFor a routine enclosure, compare its purpose, outer footprint and entrance approach with the "
             "available details before drawing walls. Prefer a fitting detail over rebuilding the same enclosure. "
@@ -830,9 +841,13 @@ def _components(guide, stage, model, prompt, handlers):
         )
         if sketch:
             guide.capabilities += (
-                " Use layout IDs from optional_components.details. Selected details become editable. "
+                " Use op detail only for IDs supplied in optional_components.details. Selected details become editable. "
                 "Furniture arrangements are sizing references only during sketching."
             )
+    if "spatial_program" in prompt and not sketch:
+        guide.judgment += (
+            "\nUse spatial_program as adaptable intent. Follow the contract and actual drawing for fit and use."
+        )
     if editing:
         guide.capabilities += (
             "\nUse op fixture to reserve a furnishing that should carry forward. Edit or remove existing "
@@ -1017,7 +1032,7 @@ def build(stage, model, context, prompt, handlers, rules, *, semantic, local_rep
         guide.capabilities += "\nPalettes are unranked. Uses are suggestions. Verify actual roles, footprints and clearances."
     if any(key in prompt for key in ("palette", "building_materials", "fixture_palette", "station_library")):
         guide.capabilities += "\nUse supplied verified options when they fit. Never invent asset IDs."
-    _components(guide, stage, model, prompt, handlers)
+    _components(guide, stage, model, prompt, handlers, rules)
     _evidence(guide, stage, model, prompt, handlers)
     _tools(guide, model, handlers)
     if any(read is not None for _, _, read in handlers.values()):

@@ -7,7 +7,9 @@ from ..reference_policy import ReferencePolicy
 COMMON = {"brief", "revision", "site_constraints", "issue", "recovery", "rejected_proposal"}
 STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
-DRAWING = INTENT | {"site_scale", "use", "architecture", "drawing_feedback", "architectural_brief", "palette"}
+DRAWING = INTENT | {"spatial_program", "site_scale", "use", "architecture", "drawing_feedback",
+                    "architectural_brief", "palette"}
+OPTION = INTENT | {"use", "site_scale", "option", "owned_ground_tiles", "reason_to_rethink"}
 CHANGE = {"revision_reason", "revision_scope", "review_findings", "revision_history", "map_focus", "experiment"}
 FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract",
                     "fixture_palette", "equipment_options", "empty_workspace", "setting_intentions", "provisions",
@@ -21,7 +23,8 @@ STAGES = {
     dev.CONTRAST: {"use", "site_scale", "property_program"},
     dev.GRAMMAR: {"use", "style_study", "site_scale"},
     dev.DECISIONS: STYLE | {"property_program", "use", "site_scale"},
-    dev.OPTIONS: INTENT | {"use", "site_scale", "option", "owned_ground_tiles", "reason_to_rethink", "palette"},
+    dev.SPATIAL: OPTION | {"space_needs"},
+    dev.OPTIONS: OPTION | {"spatial_program", "palette"},
     dev.COMPARE: STYLE | {"property_program", "use", "site_scale", "proposals", "can_replace"},
     dev.INDEPENDENT: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "drawn_stairs", "review_focus"},
     dev.POPULATE: CHANGE | {"working_spaces", "contract", "outstanding_requirements", "population",
@@ -39,8 +42,9 @@ DECISIONS = {
     drawing_workspace.Detail: DRAWING | {"world", "selected_sketch", "selection_reason", "case_for", "space_needs"},
     drawing_workspace.Review: DRAWING | {"independent_review", "review_focus", "prior_responses",
                                          "addressed_findings", "revision_number"},
-    dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs",
-                                  "fixture_palette", "equipment_options", "architectural_character", "design_effect", "use"},
+    dev.FurnishDrawing: INTENT | {"spatial_program", "architectural_brief", "site_scale", "drawing_feedback",
+                                  "space_needs", "fixture_palette", "equipment_options", "architectural_character",
+                                  "design_effect", "use"},
     direct_drawing.Registration: {"drawing", "drawn_stairs", "contract", "surroundings", "paint_repairs",
                                   "architectural_intent", "spatial"},
     dev.ComposeArea: FITTING | {"detail_groups", "equipment", "nested"},
@@ -94,11 +98,14 @@ def prompt_sections(stage, prompt):
                 "discovered_assets", "furnishing_trials"}
     shared = {"brief", "revision", "site_constraints", "site_scale", "use", "property_program",
               "palette", "fixture_palette", "equipment_options", "space_needs", *STYLE}
-    if stage == dev.OPTIONS:
+    if stage in {dev.SPATIAL, dev.OPTIONS}:
         # Even the lot coordinates can be new in B, once A has chosen the ground parcels.
         changing.update(prompt.keys() - shared)
     reference, working, updates = {}, {}, {}
     for key, value in prompt.items():
+        if stage == dev.OPTIONS and key == "site_scale" and "optional_components" in value:
+            value = value.copy()
+            updates["optional_components"] = value.pop("optional_components")
         if key in changing:
             updates[key] = value
         elif stage in dev.DRAWING_STAGES and key in shared:

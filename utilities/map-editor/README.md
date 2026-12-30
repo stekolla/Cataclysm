@@ -308,8 +308,9 @@ discovered IDs across decisions and resumes even when detailed search results ex
 Independent architectural reviewers receive neither palettes nor search history.
 The editor starts a separate Pydantic AI conversation for each design decision. The designer
 uses the same `medium` reasoning effort across stages, tool calls and retries.
-The three sketches share the same instructions, tools, brief, program, grammar and scale
-guidance. Each receives only its own decision after that shared context.
+The three sketches share the same instructions, tools, brief, property program,
+grammar and scale guidance. Each receives its assigned decision, spatial program
+and component suggestions after that shared context.
 Only the comparison sees all three drawings.
 
 Each decision's developer instructions separate the objective, design judgment,
@@ -410,10 +411,13 @@ the designer gets those ranges as guidance. A 16-tile bedroom could be irregular
 Its shape and usable widths still need to suit the bed and other furnishings.
 There is no area score or minimum room size.
 
-During property planning and in each independent sketch, `site_scale.optional_components`
-summarizes verified game layouts. Details match the placement context or carry the
-universal tag. Furniture arrangements match a required or optional activity and
-either carry the setting tag or use fixtures from its palette. The editor derives
+During property and spatial programming, `site_scale.optional_components` shows
+setting-specific and universal details alongside furniture arrangements for permitted
+activities. Before each sketch the editor searches locally across settings for each
+proposed area, using its name, intent and relationships. It groups up to three
+arrangements and two details per area in `optional_components.by_area`, reserving a
+place in each group for a direct activity match when available. If hybrid search
+is unavailable, the sketch gets the broader planning examples. The editor derives
 the dimensions, contents, capacity and approaches from the same layouts used for
 placement. The designer checks a routine enclosure's purpose, footprint and entrance
 against available details before drawing walls. It can reuse a matching detail
@@ -439,7 +443,10 @@ decision. It can describe intended spatial effects and name elements when
 that helps. The timeline shows all five ideas and marks the three the
 designer expects to produce the most distinct viable plans.
 
-Each drawing call gets one decision and the shared grammar. It sketches
+The designer programs and sketches each shortlisted idea in turn. Its spatial
+program names indoor and outdoor areas, their uses, capacity, equipment and
+important relationships. It covers the required activities while leaving the
+architect free to combine, split or change areas. Each drawing call sketches
 masses, approaches, circulation and spatial divisions at game scale in the
 [drawing workspace](server/drawing_workspace.py) using neutral terrain.
 For a sketched detail, the comparison sees walls, open passages and any
@@ -449,9 +456,11 @@ and adds the detail's fixture reservations to the working drawing.
 The editor checks for identical geometry under translation, reflection and
 rotation. Each architect can explain the spatial tradeoff and any planned
 connections between levels in `case_for`. The comparison checks the three
-proposals against their rendered floors, measured spatial relationships
-and the grammar. It selects one or requests one redraw if two organizations
-look too similar.
+rendered proposals against their respective programs, measured spatial
+relationships, the shared brief and the grammar. It selects one or requests
+one redraw if two organizations look too similar. Only the replacement gets
+a new program. The selected program guides detailing and furnishing until
+the architect reconsiders the decision. Registration follows the actual drawing.
 
 The selected sketch becomes the working drawing. The next call gets its
 rendered floors, the comparison's reading and rationale, space requirements

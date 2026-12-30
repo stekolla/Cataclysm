@@ -1864,6 +1864,10 @@ def test_first_sketch_sets_the_budget_without_resetting_usage(designed_site, mon
     observed = []
 
     async def decide(_client, _repo, _stage, model, context, _sketch, budget):
+        if model is workspace.SpatialProgram:
+            budget.request(100)
+            budget.record(100, 20)
+            return spatial_program(context["option"])
         limits = budget.limits
         observed.append((limits.calls, limits.tokens, limits.seconds, budget.budget_tokens))
         if context["option"] == "B":
@@ -1892,7 +1896,7 @@ def test_first_sketch_sets_the_budget_without_resetting_usage(designed_site, mon
 
     asyncio.run(check())
     saved = engine.load(draft.id)
-    assert len(observed) == 2 and observed[1] == (*expected, 1200), saved.issues
+    assert len(observed) == 2 and observed[1] == (*expected, 1440), saved.issues
     assert (saved.limits.calls, saved.limits.tokens, saved.limits.seconds) == expected
 
 
@@ -3502,7 +3506,7 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
         workspace.furnish(repo, trial.floors)
 
 
-def test_detail_editing_fit_and_threshold_access(tmp_path):
+def test_detail_editing_fit_and_threshold_access(tmp_path, monkeypatch):
     from server import direct_drawing, drawing_workspace as w
 
     repo = fixture_repo(tmp_path, [
@@ -3525,7 +3529,41 @@ def test_detail_editing_fit_and_threshold_access(tmp_path):
     async def instructions_for(request):
         return request.instructions
 
-    scale = development._scale(repo, contract, ReferencePolicy(), development.OPTIONS)
+    queries = []
+
+    def rank(kinds, query, eligible):
+        queries.append(query)
+        assert eligible == ["unit"]
+        return [] if "Office" in query else ["unit"]
+
+    with monkeypatch.context() as patch:
+        patch.setattr(repo.discovery, "rank", rank)
+        program = w.SpatialProgram(
+            areas=[{"name": "Office", "activities": ["office"], "count": 3, "intent": "Equipment"},
+                   {"name": "Lobby", "intent": "Check in"}],
+            relationships=[{"between": ["Office", "Lobby"], "intent": "Direct access"}],
+        )
+        scale = development._scale(repo, contract, ReferencePolicy(), development.OPTIONS, program=program)
+        components = scale["optional_components"]
+        assert components["by_area"] == {"Office": ["unit"], "Lobby": ["unit"]}
+        assert list(components["details"]) == ["unit"]
+        assert "optional_components" not in development._scale(repo, contract, ReferencePolicy(), development.DRESS,
+                                                               program=program)
+        assert queries == ["Office Equipment Direct access", "Lobby Check in Direct access"]
+        _, shared, updates = design_context.prompt_sections(development.OPTIONS, {"site_scale": scale})
+        assert "optional_components" not in shared["site_scale"] and updates["optional_components"] == components
+        assert scale["optional_components"] == components
+
+        def unavailable(*args):
+            raise arrangements.DiscoveryError("Offline")
+
+        patch.setattr(repo.discovery, "rank", unavailable)
+        program.areas[0].intent = "New equipment"
+        disabled_scale = development._scale(repo, contract, ReferencePolicy(components=False), development.OPTIONS,
+                                            program=program)
+        assert "optional_components" not in disabled_scale
+        fallback = development._scale(repo, contract, ReferencePolicy(), development.OPTIONS, program=program)
+        assert fallback["optional_components"] == {"details": components["details"]}
     for enabled in (True, False):
         context = {"construction_workflow": True, "site_scale": scale,
                    "_reference_policy": ReferencePolicy(components=enabled)}
@@ -3539,9 +3577,11 @@ def test_detail_editing_fit_and_threshold_access(tmp_path):
     rough = w.RoughSketch(title="Test", levels=[{"base": "t_floor", "elements": [
         {"id": "unit", "op": "detail", "layout": "unit", "at": [3, 3], "entrance": "east", "repeat": 2},
     ]}])
-    study = Draft(id="study", stage=development.DECISIONS, provider_consent=True, construction_workflow=True)
-    development.apply(repo, study, w.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[1, 2, 3],
-                                               differences="Different enclosures."))
+    # A pre-programming checkpoint can still finish its sketches with the original examples.
+    proposals = w.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[1, 2, 3],
+                            differences="Different enclosures.")
+    study = Draft(id="study", stage=development.OPTIONS, provider_consent=True, construction_workflow=True,
+                  exploration={"proposals": proposals})
     disabled = study.model_copy(deep=True)
     disabled.reference_policy.components = False
     with pytest.raises(SpatialError, match="disabled"):
@@ -4431,14 +4471,42 @@ def test_wall_moves_preview_restore_and_clear_routes(construction):
     assert survey.inspect(Inspection(to=right))["connected"]
 
 
-def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(construction):
+def spatial_program(name):
+    from server.drawing_workspace import SpatialProgram
+
+    return SpatialProgram(areas=[
+        {"name": f"Station {name}", "intent": "Two work benches", "activities": ["test_service", "test_support"]},
+        {"name": "Entry", "intent": "Walk through"},
+    ], relationships=[{"between": ["Entry", f"Station {name}"], "intent": "Keep delivery access clear."}])
+
+
+def test_spatial_program_validates_names_counts_and_links():
+    from server.drawing_workspace import SpatialProgram
+
+    program = spatial_program("A").model_dump()
+    for change in ({"name": "entry"}, {"name": "Other"}, {"count": 0}):
+        invalid = deepcopy(program)
+        invalid["areas"][0].update(change)
+        with pytest.raises(ValueError):
+            SpatialProgram.model_validate(invalid)
+
+
+def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(designed_site):
     from server import drawing_workspace as workspace
 
-    repo, _ = construction
+    repo, _ = designed_site
     proposals = workspace.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[4, 1, 2],
                                     differences="Different patterns of circulation.")
-    draft = Draft(id="test", provider_consent=True, stage=development.DECISIONS, construction_workflow=True)
+    draft = Draft(id="test", provider_consent=True, stage=development.DECISIONS, construction_workflow=True,
+                  location_function="test_site", difficulty="test_difficulty")
     development.apply(repo, draft, proposals)
+    for activities, message in [([], "Missing required"), (["test_service", "test_support", "bad"], "outside")]:
+        invalid = spatial_program("A")
+        invalid.areas[0].activities = activities
+        with pytest.raises(SpatialError, match=message):
+            development.apply(repo, draft, invalid)
+        assert not draft.exploration.programs
+    development.apply(repo, draft, spatial_program("A"))
 
     def block(rect, base="t_paving"):
         return workspace.RoughSketch(title="Option", levels=[{"base": base, "elements": [
@@ -4447,10 +4515,14 @@ def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(c
 
     with pytest.raises(SpatialError, match="neutral"):
         development.apply(repo, draft, block([0, 0, 5, 7], "t_locked"))
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    assert draft.stage == development.OPTIONS and draft.exploration.programs == {"A": spatial_program("A")}
     development.apply(repo, draft, block([0, 0, 5, 7]))
+    development.apply(repo, draft, spatial_program("B"))
     with pytest.raises(SpatialError, match="repeats"):
         development.apply(repo, draft, block([3, 5, 10, 10]))
     development.apply(repo, draft, block([2, 2, 7, 10]))
+    development.apply(repo, draft, spatial_program("C"))
     development.apply(repo, draft, block([2, 2, 9, 9]))
     assert draft.stage == development.COMPARE
     readings = [{"option": option, "organization": "Centered.", "strength": "Access.", "tradeoff": "Depth."}
@@ -4459,7 +4531,11 @@ def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(c
     first, second, third = draft.exploration.sketches
     development.apply(repo, draft, redraw)
     draft = Draft.model_validate_json(draft.model_dump_json())
-    assert draft.stage == development.OPTIONS and draft.exploration.pending() == "B"
+    assert draft.stage == development.SPATIAL and draft.exploration.pending() == "B"
+    assert draft.exploration.programs == {k: spatial_program(k) for k in "AC"}
+    context = development.context(repo, draft)[1]
+    assert context["reason_to_rethink"] == redraw.reason and "spatial_program" not in context
+    development.apply(repo, draft, spatial_program("replacement"))
     development.apply(repo, draft, block([3, 2, 15, 7]))
     assert draft.stage == development.COMPARE
     assert draft.exploration.sketches[::2] == [first, third]
@@ -4470,6 +4546,10 @@ def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(c
     assert draft.stage == development.DETAIL and draft.sketch_revision == draft.workspace.revision
     assert draft.workspace.plan == draft.exploration.sketches[1]
     assert draft.architectural_decision == proposals.ideas[0]
+    winner = spatial_program("replacement").model_dump(exclude_defaults=True)
+    for stage in (development.DETAIL, development.DRESS):
+        draft.stage = stage
+        assert development.context(repo, draft)[1]["spatial_program"] == winner
 
 
 def test_rejected_detail_keeps_the_call_and_reasoning_for_a_local_correction(construction):
@@ -4605,7 +4685,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[3, 4]]}]}]},
     ]
 
-    sketches, detailing = [], []
+    programs, sketches, detailing = [], [], []
 
     def create(**request):
         prompt, content = decision_prompt(request)
@@ -4626,6 +4706,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert prompt["proposals"]["B"]["spatial"]["provisional"]
             assert prompt["proposals"]["B"]["spatial"]["region_count"] == 2
             assert list(prompt["proposals"]) == list("ABC")
+            for key, proposal in prompt["proposals"].items():
+                assert proposal["spatial_program"] == spatial_program(key).model_dump(mode="json", exclude_defaults=True)
         elif draft.workspace:
             assert content[-1]["type"] == "input_image"
             assert sum(c["type"] == "input_image" for c in content) == 1
@@ -4682,7 +4764,20 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             elif draft.stage == development.DECISIONS:
                 assert fields == {"ideas", "shortlist", "differences"}
                 assert "world" not in prompt and "architectural_decision" not in prompt
+            elif draft.stage == development.SPATIAL:
+                assert fields == {"areas", "relationships"}
+                slot = len(programs)
+                assert prompt["option"] == "ABC"[slot]
+                assert set(prompt["space_needs"]) == {"test_service", "test_support"}
+                assert ("owned_ground_tiles" in prompt) == bool(slot)
+                assert prompt["architectural_decision"] == intent["ideas"][shortlist["shortlist"][slot] - 1]
+                assert "Station A" not in str(request["input"]) and "sketch-" not in str(request["input"])
+                programs.append((request["tools"], request["input"][:-1]))
+                assert programs[-1] == programs[0]
+                return stream(spatial_program(prompt["option"]).model_dump(mode="json"))
             elif draft.stage == development.OPTIONS:
+                assert prompt["spatial_program"] == spatial_program(prompt["option"]).model_dump(
+                    mode="json", exclude_defaults=True)
                 assert fields == {"title", "case_for", "groups", "levels"}
                 assert request["parallel_tool_calls"]
                 assert not any(m.get("type") in {"reasoning", "function_call"} for m in request["input"])
@@ -4711,6 +4806,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert "lot" in prompt["world"]["locations"]
             assert prompt["case_for"] == "The axis keeps the approach direct."
             assert prompt["selection_reason"] == "Clearest entrance."
+            assert prompt["spatial_program"] == spatial_program("B").model_dump(mode="json", exclude_defaults=True)
             assert prompt["selected_sketch"]["option"] == "B" and "proposals" not in prompt
             assert prompt["architectural_decision"] == intent["ideas"][3]
             winner = draft.exploration.sketches[1]
@@ -4777,7 +4873,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
 
     run_decision = runner_for(create)
     for expected in (workspace.PropertyProgram, workspace.StyleStudy, workspace.ArchitecturalGrammar, workspace.Shortlist,
-                     workspace.RoughSketch, workspace.RoughSketch, workspace.RoughSketch, workspace.SketchComparison,
+                     workspace.SpatialProgram, workspace.RoughSketch, workspace.SpatialProgram, workspace.RoughSketch,
+                     workspace.SpatialProgram, workspace.RoughSketch, workspace.SketchComparison,
                      workspace.Detail, workspace.IndependentReview, workspace.Review, workspace.Review,
                      development.FurnishDrawing):
         assert development.submission_model(draft) is expected
@@ -4864,6 +4961,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                     development.apply(repo, draft, invalid)
             assert draft.workspace.character is None and draft.workspace.assessment is None
         if expected is development.FurnishDrawing:
+            assert "spatial_program" not in context  # The architect reconsidered the decision.
             invalid = proposal.model_copy(deep=True)
             invalid.floors[0].paint[0].cells = [(4, 2)]
             with pytest.raises(SpatialError, match="t_locked"):

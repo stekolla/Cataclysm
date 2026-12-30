@@ -30,6 +30,7 @@ PROPERTY = "property_program"
 CONTRAST = "architectural_contrast"
 GRAMMAR = "architectural_grammar"
 DECISIONS = "architectural_decision"
+SPATIAL = "spatial_program"
 OPTIONS = "draw_alternatives"
 COMPARE = "compare_alternatives"
 BRIEF = "architectural_brief"
@@ -48,10 +49,10 @@ REVISE = "construction_revision"
 PRESENT = "finish_construction"
 MAX_REVIEW_CORRECTIONS = 2
 MAX_BACKTRACKS = 3
-BRIEFING = (PROPERTY, CONTRAST, GRAMMAR, DECISIONS, OPTIONS, COMPARE, BRIEF)
+BRIEFING = (PROPERTY, CONTRAST, GRAMMAR, DECISIONS, SPATIAL, OPTIONS, COMPARE, BRIEF)
 DRAWING_STAGES = (DETAIL, DIRECTION, DRESS)
 REVISING_DRAWING = "Revising the drawing"
-STAGES = (RESOLVE, PROPERTY, CONTRAST, GRAMMAR, DECISIONS, OPTIONS, COMPARE, BRIEF, DETAIL, INDEPENDENT,
+STAGES = (RESOLVE, PROPERTY, CONTRAST, GRAMMAR, DECISIONS, SPATIAL, OPTIONS, COMPARE, BRIEF, DETAIL, INDEPENDENT,
           DIRECTION, DRESS, ARCHITECTURE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
 LEGACY_STAGES = (RESOLVE, DIRECTION, PROGRAM, ARCHITECTURE, CRITIQUE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
 ACTIONS = {
@@ -61,6 +62,7 @@ ACTIONS = {
     CONTRAST: "Contrasting architectural styles",
     GRAMMAR: "Defining the architectural style",
     DECISIONS: "Exploring architectural alternatives",
+    SPATIAL: "Planning spaces for the assigned concept",
     OPTIONS: "Drawing three competing sketches",
     COMPARE: "Comparing the rendered sketches",
     BRIEF: "Checking site placement",
@@ -1120,6 +1122,7 @@ MODELS = {
     CONTRAST: drawing_workspace.StyleStudy,
     GRAMMAR: drawing_workspace.ArchitecturalGrammar,
     DECISIONS: drawing_workspace.Shortlist,
+    SPATIAL: drawing_workspace.SpatialProgram,
     OPTIONS: drawing_workspace.RoughSketch,
     COMPARE: drawing_workspace.SketchComparison,
     BRIEF: drawing_workspace.ArchitecturalBrief,
@@ -1154,14 +1157,19 @@ def catalog(index):
     }
 
 
-def check_activities(contract, performed, supporting):
+def _check_activity_ids(contract, performed, supporting=()):
     function = contract["function"]["definition"]
     required = set(function["required_activities"])
     permitted = required | set(function["optional_activities"])
     if missing := required - performed:
         raise SpatialError("design", f"Missing required activities: {', '.join(sorted(missing))}.")
-    if extra := (performed | supporting) - permitted:
+    if extra := performed.union(supporting) - permitted:
         raise SpatialError("design", f"Activities outside this location contract: {', '.join(sorted(extra))}.")
+
+
+def check_activities(contract, performed, supporting):
+    _check_activity_ids(contract, performed, supporting)
+    function = contract["function"]["definition"]
     if missing := supporting - performed:
         raise SpatialError("design", f"Supporting spaces name activities no space performs: {', '.join(sorted(missing))}.")
 
@@ -2005,9 +2013,9 @@ SITE_SCALE = {
 }
 
 
-def _scale(repo, contract, rules, stage, site=None):
+def _scale(repo, contract, rules, stage, site=None, program=None):
     """Net interior area is a planning aid. Only the actual drawing determines fit."""
-    if stage not in {PROPERTY, OPTIONS, DETAIL, DIRECTION, DRESS}:
+    if stage not in {PROPERTY, SPATIAL, OPTIONS, DETAIL, DIRECTION, DRESS}:
         return SITE_SCALE
     scale = SITE_SCALE.copy()
     context = contract["function"]["placement_context"]
@@ -2028,7 +2036,7 @@ def _scale(repo, contract, rules, stage, site=None):
         components = repo.arrangements.guidance(
             context, {a["id"] for a in contract["activities"]},
             {ident for ident, meta in repo.design.context_tiles("furniture", context, normal_only=True)},
-            include_details=stage != DRESS, preferences=Preferences(contract, site),
+            include_details=stage != DRESS, preferences=Preferences(contract, site), program=program,
         )
         if components:
             scale["optional_components"] = components
@@ -2138,7 +2146,15 @@ def _context(repo, draft, rules):
             "placement_context": contract["placement_context"]["definition"],
         }
         if draft.stage in BRIEFING or draft.stage in DRAWING_STAGES:
-            data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage, site)
+            study = draft.exploration
+            program = None
+            if draft.stage == OPTIONS:
+                program = study.programs.get(study.pending())
+            elif draft.stage in DRAWING_STAGES and study and study.comparison and not draft.reconsidered:
+                program = study.programs.get(study.comparison.selected)
+            if program:
+                data["spatial_program"] = program.model_dump(exclude_defaults=True)
+            data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage, site, program)
         data["contract"]["activities"] = [{k: v for k, v in activity.items() if k != "//design"}
                                           for activity in data["contract"]["activities"]]
     selection = draft.architectural_choice
@@ -2156,7 +2172,7 @@ def _context(repo, draft, rules):
             "site_scale": data["site_scale"],
             "use": {k: function[k] for k in ("id", "purpose", "required_activities") if k in function},
         }
-        if draft.stage == PROPERTY:
+        if draft.stage in {PROPERTY, SPATIAL}:
             context_data["space_needs"] = _space_needs(data["contract"])
         # The grammar describes the style across properties. Keep the comparison's
         # example solutions out of the decisions and the individual drawing calls.
@@ -2164,13 +2180,15 @@ def _context(repo, draft, rules):
             context_data["property_program"] = draft.property_program.model_dump()
         if draft.stage == GRAMMAR and draft.style_study:
             context_data["style_study"] = draft.style_study.model_dump()
-        if draft.stage in {DECISIONS, OPTIONS, COMPARE, BRIEF} and draft.grammar:
+        if draft.stage in {DECISIONS, SPATIAL, OPTIONS, COMPARE, BRIEF} and draft.grammar:
             context_data.update(_style_context(draft))
-        if draft.stage == OPTIONS:
-            study = draft.exploration
+        if draft.stage in {SPATIAL, OPTIONS}:
             letter = study.pending()
-            context_data.update(option=letter, architectural_decision=study.decision(letter).model_dump(exclude_none=True),
-                                palette=drawing_workspace.sketch_palette(repo))
+            context_data.update(option=letter, architectural_decision=study.decision(letter).model_dump(exclude_none=True))
+            if draft.stage == OPTIONS:
+                context_data["palette"] = drawing_workspace.sketch_palette(repo)
+                if "spatial_program" in data:
+                    context_data["spatial_program"] = data["spatial_program"]
             if study.ground_tiles():
                 context_data["owned_ground_tiles"] = study.ground_tiles()
             if study.replacement:
@@ -2190,6 +2208,9 @@ def _context(repo, draft, rules):
                     "case_for": study.defenses.get(label), "levels": [level.z for level in plan.levels],
                     "spatial": spatial_observations.Survey(repo, drawing, rough=True).summary(compact=True),
                 }
+                if label in study.programs:
+                    context_data["proposals"][label]["spatial_program"] = study.programs[label].model_dump(
+                        exclude_defaults=True)
         if draft.stage == BRIEF:
             context_data.update(choice, world=siting.knowledge(repo))
         if issue:
@@ -2783,7 +2804,8 @@ def _compare_sketches(repo, draft, proposal):
         if study.replacement:
             raise SpatialError("design", "The comparison already used its redraw. Choose among the current sketches.")
         study.replacement = proposal
-        draft.stage = OPTIONS
+        study.programs.pop(proposal.replace, None)
+        draft.stage = SPATIAL
         label = f"Reconsidering sketch {proposal.replace}"
     else:
         slot = drawing_workspace.OPTIONS.index(proposal.selected)
@@ -2923,6 +2945,13 @@ def apply(repo, draft, proposal):
             details=[f"{letters[i] + ' · ' if i in letters else ''}{idea.title} — {idea.decision}"
                      for i, idea in enumerate(proposal.ideas, 1)],
         ))
+        draft.stage = SPATIAL
+        return
+    if stage == SPATIAL:
+        contract = repo.design.resolve(draft.location_function, draft.difficulty)
+        _check_activity_ids(contract, {activity for area in proposal.areas for activity in area.activities})
+        study = draft.exploration
+        study.programs[study.pending()] = proposal
         draft.stage = OPTIONS
         return
     if stage == OPTIONS:
@@ -2930,6 +2959,8 @@ def apply(repo, draft, proposal):
                                           allow_components=reference_policy.for_draft(draft).use_components)
         if len(draft.exploration.sketches) == len(drawing_workspace.OPTIONS):
             draft.stage = COMPARE
+        elif draft.exploration.programs:  # Older checkpoints draw directly from the shortlist.
+            draft.stage = SPATIAL
         return
     if stage == COMPARE:
         return _compare_sketches(repo, draft, proposal)
