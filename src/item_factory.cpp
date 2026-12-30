@@ -3238,7 +3238,26 @@ auto load_item_vars(std::vector<ItemFn>& xs, const JsonObject& obj) -> bool {
 
 void Item_factory::add_entry(Item_group& ig, const JsonObject& obj) {
     std::unique_ptr<Item_group> gptr;
+    if (obj.has_member("guaranteed")) {
+        obj.throw_error("Only exact mapgen item placements can be guaranteed", "guaranteed");
+    }
     int probability = obj.get_int("prob", 100);
+    auto repeat = std::pair{1, 1};
+    if (obj.has_member("repeat")) {
+        if (ig.type != Item_group::G_COLLECTION) {
+            obj.throw_error("Only collection entries can repeat", "repeat");
+        }
+        if (obj.has_array("repeat")) {
+            auto bounds = obj.get_array("repeat");
+            if (bounds.size() != 2) { obj.throw_error("Expected a repeat range", "repeat"); }
+            repeat = {bounds.get_int(0), bounds.get_int(1)};
+        } else {
+            repeat.first = repeat.second = obj.get_int("repeat");
+        }
+        if (repeat.first < 0 || repeat.second < repeat.first) {
+            obj.throw_error("Expected nonnegative, ordered repeat bounds", "repeat");
+        }
+    }
     JsonArray jarr;
     if (obj.has_member("collection")) {
         gptr = std::make_unique<
@@ -3251,6 +3270,7 @@ void Item_factory::add_entry(Item_group& ig, const JsonObject& obj) {
     }
     if (gptr) {
         for (const JsonObject job2 : jarr) { add_entry(*gptr, job2); }
+        gptr->repeat = repeat;
         ig.add_entry(std::move(gptr));
         return;
     }
@@ -3283,6 +3303,7 @@ void Item_factory::add_entry(Item_group& ig, const JsonObject& obj) {
     for (const auto& cf : custom_flags) { modifier.custom_flags.emplace_back(cf); }
 
     if (use_modifier) { sptr->modifier.emplace(std::move(modifier)); }
+    sptr->repeat = repeat;
     ig.add_entry(std::move(sptr));
 }
 
@@ -3307,6 +3328,9 @@ void Item_factory::load_item_group(
     const JsonObject& jsobj, const item_group_id& group_id, const std::string& subtype) {
     std::unique_ptr<Item_spawn_data>& isd = m_template_groups[group_id];
 
+    if (jsobj.has_member("guaranteed")) {
+        jsobj.throw_error("Only exact mapgen item placements can be guaranteed", "guaranteed");
+    }
     Item_group::Type type = Item_group::G_COLLECTION;
     if (subtype == "old" || subtype == "distribution") {
         type = Item_group::G_DISTRIBUTION;

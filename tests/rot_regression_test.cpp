@@ -65,8 +65,6 @@ TEST_CASE(
     const auto state = rot_test_state(1_hours);
     calendar::turn = calendar::start_of_cataclysm + 91_days;
     const auto global_spawn_rate = override_option("ITEM_SPAWNRATE", "1.0");
-    const auto food_spawn_rate = override_option("SPAWN_RATE_food", "1.0");
-    const auto perishable_spawn_rate = override_option("SPAWN_RATE_perishables", "1.0");
     auto& buffer = MAPBUFFER_REGISTRY.get(mapbuffer_registry::primary_dimension_id());
     auto tm = mapgen_constructor(buffer);
     tm.reset_scratch_omt(

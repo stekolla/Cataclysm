@@ -1357,7 +1357,7 @@ class Construction:
                 }, population=True)
             elif isinstance(spec, ExactItem):
                 add(self.space_at.get(point), "exact_items", {
-                    "item": spec.item, "at": point, "chance": spec.chance, "guaranteed": spec.chance == 100,
+                    "item": spec.item, "at": point, "chance": spec.chance, "guaranteed": spec.guaranteed,
                 }, population=True)
             else:
                 add(spec.space, "encounters", {

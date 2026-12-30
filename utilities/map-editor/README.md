@@ -1411,10 +1411,15 @@ rectangle must stay inside one overmap tile. Use a smaller encounter or terrain 
 explicit stock `target` on the intended side of the seam. The editor will not split a random
 roll into multiple rolls. Stock and encounter coordinates use the level of their named space.
 
-Stock compiles to `place_items`: each repetition reruns the native chance with the game's item
-spawn rate. The chosen group and category settings can yield zero or multiple items, and native
-item placement can overflow from a full tile. Exact
-`place_item` does not scale a 100% chance by the global item spawn rate. Localized `place_monster`
+Stock compiles to `place_items`. Each repetition rolls the authored chance. The game
+[scales the resulting loot](../../docs/en/make-a-loot-group.md#account-for-world-loot-availability)
+once per placement and target. Items can overflow from a full tile. Exact items scale
+even at 100% chance. Use `"guaranteed": true` on an exact item only for an indispensable
+object. Native `place_item` requires 100% chance, one attempt and a fixed positive amount
+for a guarantee. Keep enclosing choices unconditional. Mandatory stock and primary
+rewards follow ordinary loot rules.
+
+Localized `place_monster`
 is used for a single explicitly selected monster. Group encounters compile to
 [`place_monsters`](../../docs/en/control-monster-spawns.md#add-a-location-specific-population):
 roll the percentage once, roll the number of individuals, then scale that count once by
@@ -1442,8 +1447,8 @@ additional population.
   union of reservations and protected access points, so the two counts are not additive.
   Working approaches show their route, purpose, position, and whether encounters exclude
   that position; an approach does not automatically reserve a cell.
-- `population.exact_items` gives positions and authored percentages; `guaranteed` means
-  a 100% exact-item declaration. `stock` and `terrain_stock` give the group, mode, number of
+- `population.exact_items` gives positions and authored percentages. `guaranteed` records
+  explicit protection from loot scaling. `stock` and `terrain_stock` give the group, mode, number of
   resolved targets, and expected successful group rolls at the default rate:
   `targets × repeat × chance / 100`. Targets are matching cells for per-cell stock or
   matching arrangement instances or terrain regions for region stock. This is not an expected item

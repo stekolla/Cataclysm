@@ -1,0 +1,123 @@
+[
+  {
+    "type": "item_group",
+    "id": "test_spawn_collection",
+    "subtype": "collection",
+    "entries": [
+      { "item": "test_mission_signal", "repeat": 0 },
+      { "distribution": [ { "item": "test_item_group_water", "count": 2 } ], "repeat": [ 2, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "test_spawn_seed",
+    "subtype": "distribution",
+    "entries": [ { "item": "test_harvest_default" } ]
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "test_spawn_rates",
+    "object": {
+      "rows": [
+        "ABCDEFGHI               ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        ",
+        "                        "
+      ],
+      "item": {
+        "A": { "item": "test_1kg_cube", "amount": 4 },
+        "B": { "item": "test_1kg_cube", "repeat": 4 },
+        "C": { "item": "test_1kg_cube", "amount": 2, "guaranteed": true },
+        "D": { "item": "test_1kg_cube", "repeat": [ 0, 0 ] }
+      },
+      "items": { "E": { "item": "test_spawn_collection", "chance": 100 } },
+      "sealed_item": {
+        "F": { "furniture": "f_plant_seed", "item": { "item": "test_harvest_default" } },
+        "G": { "furniture": "f_plant_seed", "items": { "item": "test_spawn_seed", "chance": 100 } },
+        "H": { "furniture": "f_crate_c", "item": { "item": "test_1kg_cube", "amount": 4 } },
+        "I": { "furniture": "f_plant_seed", "chance": 0, "item": { "item": "test_harvest_default" } }
+      },
+      "place_item": [
+        { "x": 0, "y": 1, "item": "test_1kg_cube", "amount": 4, "chance": 100 },
+        { "x": 1, "y": 1, "item": "test_1kg_cube", "repeat": 4 },
+        { "x": 2, "y": 1, "item": "test_1kg_cube", "guaranteed": true, "amount": 2 },
+        { "x": 3, "y": 1, "item": "test_1kg_cube", "repeat": 0 }
+      ],
+      "place_items": [ { "x": 4, "y": 1, "item": "test_spawn_collection", "chance": 100 } ],
+      "place_loot": [ { "x": 5, "y": 1, "group": "test_spawn_collection" } ],
+      "place_liquids": [ { "x": 10, "y": 1, "liquid": "water", "amount": 4 } ],
+      "place_toilets": [ { "x": 11, "y": 1, "amount": 4 } ],
+      "place_gaspumps": [ { "x": 12, "y": 1, "amount": 4, "fuel": "gasoline" } ],
+      "place_vendingmachines": [ { "x": 6, "y": 1, "item_group": "test_spawn_collection", "reinforced": true } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "test_bind_spawn",
+    "object": { "place_item": [ { "item": "test_mission_signal", "mission_target": "device", "x": 6, "y": 6 } ] }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_REQUIRED_LOOT",
+    "name": "Required placement",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "device": "item", "site": "location" },
+    "start": {
+      "update_mapgen": [
+        { "location": "site", "require_success": true, "mapgen_update_id": "test_bind_spawn" },
+        {
+          "location": "site",
+          "place_item": [ { "item": "test_mission_signal", "guaranteed": true, "x": 8, "y": 10 } ]
+        }
+      ],
+      "effect": { "set_mission_var": "started", "value": "yes" }
+    },
+    "stages": [
+      {
+        "id": "signal",
+        "description": "Activate the device.",
+        "destination": "site",
+        "start": {
+          "update_mapgen": {
+            "require_success": true,
+            "place_item": [
+              { "item": "test_mission_signal", "guaranteed": true, "x": 15, "y": 15 },
+              { "item": "test_mission_signal", "guaranteed": true, "x": 18, "y": 18 }
+            ]
+          },
+          "effect": { "set_mission_var": "ready", "value": "yes" }
+        },
+        "failure_next": "recover",
+        "objectives": { "id": "activate", "goal": "MGOAL_INTERACT", "target": "device", "action": "transform" }
+      },
+      {
+        "id": "recover",
+        "description": "Recover supplies.",
+        "objectives": { "id": "recover_item", "goal": "MGOAL_FIND_ITEM", "item": "test_mission_signal" }
+      }
+    ]
+  }
+]

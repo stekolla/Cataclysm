@@ -776,7 +776,7 @@
       ],
       "mapping": {
         ".": { "items": { "item": "subway", "chance": 10 } },
-        "S": { "furniture": "f_table", "item": { "item": "etched_skull" } },
+        "S": { "furniture": "f_table", "item": { "item": "etched_skull", "guaranteed": true } },
         "c": { "furniture": "f_crate_o", "items": { "item": "dresser", "chance": 20 } },
         "o": { "furniture": "f_bookcase", "items": { "item": "novels", "chance": 40 } },
         "r": { "furniture": "f_rack", "items": { "item": "cannedfood", "chance": 30 } }

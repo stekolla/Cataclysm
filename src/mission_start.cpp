@@ -6,6 +6,7 @@
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
+#include "item_factory.h"
 #include "line.h"
 #include "map/map.h"
 #include "map/mapdata.h"
@@ -250,6 +251,21 @@ void mission_start::place_npc_software(mission* miss) {
     tmpcomp->add_option(_("Download Software"), COMPACT_DOWNLOAD_SOFTWARE, 0);
 }
 
+namespace {
+void place_recovery_item(mission& job, map& site, const tripoint_bub_ms& p) {
+    const auto& id = job.get_item_id();
+    if (id.is_null() || !id.is_valid() || item_is_blacklisted(id)
+        || site.add_item_or_charges(
+            p, item::in_its_container(item::spawn(id, calendar::start_of_cataclysm)))) {
+        DebugLog(DL::Warn, DC::Main)
+            << "Could not place required item " << id.str() << " at " << p.to_string() << " in OMT "
+            << job.get_target().to_string();
+        add_msg(m_bad, _("A required mission item could not be placed."));
+        job.fail();
+    }
+}
+} // namespace
+
 void mission_start::place_priest_diary(mission* miss) {
     const tripoint_abs_omt place = mission_util::random_house_in_closest_city(
         get_overmapbuffer(miss->get_dimension()));
@@ -267,7 +283,7 @@ void mission_start::place_priest_diary(mission* miss) {
     }
     const tripoint_bub_ms fallback(rng(6, SEEX * 2 - 7), rng(6, SEEY * 2 - 7), place.z());
     const auto comppoint = random_entry(valid, fallback);
-    compmap.spawn_item(comppoint, "priest_diary");
+    place_recovery_item(*miss, compmap, comppoint);
 }
 
 void mission_start::place_deposit_box(mission* miss) {
@@ -314,7 +330,7 @@ void mission_start::place_deposit_box(mission* miss) {
     }
     const tripoint_bub_ms fallback(rng(6, SEEX * 2 - 7), rng(6, SEEY * 2 - 7), site.z());
     const auto comppoint = random_entry(valid, fallback);
-    compmap.spawn_item(comppoint, "safe_box");
+    place_recovery_item(*miss, compmap, comppoint);
 }
 
 void mission_start::find_safety(mission* miss) {

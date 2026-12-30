@@ -1108,6 +1108,11 @@ bool item::merge_charges(detached_ptr<item>&& rhs, bool force) {
         return false;
     }
     if (!count_by_charges() || (!stacks_with(*rhs) && !force)) { return false; }
+    // Named mission items must survive insertion as distinct objects, even for cash cards.
+    if ((mission_id != -1 && has_var("mission_target"))
+        || (rhs->mission_id != -1 && rhs->has_var("mission_target"))) {
+        return false;
+    }
     item& obj = *rhs;
     safe_reference<item>::merge(this, &*rhs);
     detached_ptr<item> del = std::move(rhs);

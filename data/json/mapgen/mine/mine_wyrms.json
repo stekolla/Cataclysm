@@ -107,7 +107,7 @@
         "<": "t_slope_up",
         "O": "t_orifice"
       },
-      "item": { "$": { "item": "petrified_eye", "chance": 100 } },
+      "item": { "$": { "item": "petrified_eye", "chance": 100, "guaranteed": true } },
       "fields": { "*": { "field": "fd_acid", "intensity": 2, "age": 1 } }
     }
   }

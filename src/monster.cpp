@@ -30,9 +30,9 @@
 #include "init.h"
 #include "int_id.h"
 #include "item.h"
-#include "item_category.h"
 #include "item_factory.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "itype.h"
 #include "line.h"
 #include "locations.h"
@@ -3496,92 +3496,29 @@ void monster::process_items() {
     }
 }
 
-namespace {
-
-/// Calculate category-specific spawn rate for an item
-/// Similar to map::item_category_spawn_rate but without roll_remainder
-/// for rates > 1.0 (we treat them as probability multipliers instead)
-auto get_item_category_spawn_rate(const item& itm) -> float {
-    const std::string& cat = itm.get_category().id.c_str();
-    auto spawn_rate = get_option<float>("SPAWN_RATE_" + cat);
-
-    // Apply perishable modifiers
-    if (itm.goes_bad_after_opening(true)) {
-        auto spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables_canned");
-        spawn_rate *= spawn_rate_mod;
-    } else if (itm.goes_bad()) {
-        auto spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables");
-        spawn_rate *= spawn_rate_mod;
-    }
-
-    return spawn_rate;
-}
-
-} // namespace
-
 void monster::drop_items_on_death() {
-    if (is_hallucination()) { return; }
-    if (type->death_drops.empty()) { return; }
-
-    auto items = item_group::items_from(type->death_drops.front(), calendar::start_of_cataclysm);
-    for (const item_group_id& death_drop : type->death_drops | std::views::drop(1)) {
-        auto group_items = item_group::items_from(death_drop, calendar::start_of_cataclysm);
-        std::ranges::move(group_items, std::back_inserter(items));
-    }
-
-    // Apply both global and category-specific spawn rates
-    const auto global_spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-
-    // Filter items based on combined spawn rates using std::erase_if
-    std::erase_if(items, [global_spawn_rate](const auto& it) {
-        // Always keep mission items
-        if (it->has_flag(flag_MISSION_ITEM)) {
-            return false; // keep
-        }
-
-        // Calculate combined rate: global × category
-        const auto category_rate = get_item_category_spawn_rate(*it);
-        const auto final_rate = std::min(global_spawn_rate * category_rate, 1.0f);
-
-        // Remove item based on final probability (erase_if removes when predicate is true)
-        return rng_float(0, 1) >= final_rate;
-    });
-
-    // If there aren't any items left, there's nothing left to do
-    if (items.empty()) { return; }
-
-    ::get_player_map().spawn_items(bub_pos(), std::move(items));
+    if (is_hallucination() || type->death_drops.empty()) { return; }
+    auto items = item_spawn::generate(
+        [&] {
+            auto drops = item_spawn::batch{};
+            for (const auto& group : type->death_drops) {
+                auto loot = item_group::items_from(group, calendar::start_of_cataclysm);
+                std::ranges::move(loot, std::back_inserter(drops));
+            }
+            return drops;
+        },
+        item_spawn::source::death_drop);
+    if (!items.empty()) { ::get_player_map().spawn_items(bub_pos(), std::move(items)); }
 }
 
 void monster::drop_monster_weapon() {
-    if (is_hallucination()) { return; }
-    if (!type->monster_weapon) { return; }
-    if (has_effect(effect_monster_disarmed)) { return; }
-
-    auto items = item_group::items_from(type->monster_weapon, calendar::start_of_cataclysm);
-
-    // Apply both global and category-specific spawn rates
-    const auto global_spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-
-    // Filter items based on combined spawn rates using std::erase_if
-    std::erase_if(items, [global_spawn_rate](const auto& it) {
-        // Always keep mission items
-        if (it->has_flag(flag_MISSION_ITEM)) {
-            return false; // keep
-        }
-
-        // Calculate combined rate: global × category
-        const auto category_rate = get_item_category_spawn_rate(*it);
-        const auto final_rate = std::min(global_spawn_rate * category_rate, 1.0f);
-
-        // Remove item based on final probability (erase_if removes when predicate is true)
-        return rng_float(0, 1) >= final_rate;
-    });
-
-    // If there aren't any items left, there's nothing left to do
-    if (items.empty()) { return; }
-
-    ::get_player_map().spawn_items(bub_pos(), std::move(items));
+    if (is_hallucination() || !type->monster_weapon || has_effect(effect_monster_disarmed)) {
+        return;
+    }
+    auto items = item_spawn::generate(
+        [&] { return item_group::items_from(type->monster_weapon, calendar::start_of_cataclysm); },
+        item_spawn::source::carried_weapon);
+    if (!items.empty()) { ::get_player_map().spawn_items(bub_pos(), std::move(items)); }
 }
 
 void monster::process_one_effect(effect& it, bool is_new) {

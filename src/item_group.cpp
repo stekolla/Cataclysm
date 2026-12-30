@@ -673,10 +673,13 @@ std::vector<detached_ptr<item>> Item_group::create(
     std::vector<detached_ptr<item>> result;
     if (type == G_COLLECTION) {
         for (const auto& elem : items) {
-            if (rng(0, 99) >= (elem)->probability) { continue; }
-            std::vector<detached_ptr<item>> tmp = (elem)->create(birthday, rec);
-            result.insert(result.end(), std::make_move_iterator(tmp.begin()),
-                          std::make_move_iterator(tmp.end()));
+            const auto [lo, hi] = elem->repeat;
+            const auto attempts = lo == hi ? lo : rng(lo, hi);
+            for (int i = 0; i < attempts; ++i) {
+                if (rng(0, 99) >= elem->probability) { continue; }
+                auto tmp = elem->create(birthday, rec);
+                std::ranges::move(tmp, std::back_inserter(result));
+            }
         }
     } else if (type == G_DISTRIBUTION) {
         int p = rng(0, sum_prob - 1);
@@ -696,8 +699,11 @@ std::vector<detached_ptr<item>> Item_group::create(
 detached_ptr<item> Item_group::create_single(const time_point& birthday, RecursionList& rec) const {
     if (type == G_COLLECTION) {
         for (const auto& elem : items) {
-            if (rng(0, 99) >= (elem)->probability) { continue; }
-            return (elem)->create_single(birthday, rec);
+            const auto [lo, hi] = elem->repeat;
+            const auto attempts = lo == hi ? lo : rng(lo, hi);
+            for (int i = 0; i < attempts; ++i) {
+                if (rng(0, 99) < elem->probability) { return elem->create_single(birthday, rec); }
+            }
         }
     } else if (type == G_DISTRIBUTION) {
         int p = rng(0, sum_prob - 1);

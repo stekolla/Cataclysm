@@ -143,6 +143,8 @@ public:
 
     /** probability, used by the parent object. */
     int probability;
+    // Independent attempts made by a collection, before probability and count.
+    std::pair<int, int> repeat{1, 1};
 
     // Weather it was checked already
     bool checked;

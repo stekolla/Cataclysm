@@ -103,7 +103,7 @@ PLACEMENT_PROPERTIES = {
     "place_npcs": {"class"},
     "place_monster": {"monster", "chance", "friendly", "name"},
     "place_monsters": {"monster", "chance", "population", "repeat", "target"},
-    "place_item": {"item", "amount", "chance", "repeat", "active"},
+    "place_item": {"item", "amount", "chance", "repeat", "active", "guaranteed"},
     "place_items": {"item", "chance", "repeat"},
     "place_traps": {"trap"},
     "place_vehicles": {"vehicle", "chance", "rotation", "fuel", "status", "locked"},
@@ -494,11 +494,30 @@ class Repository:
             raise ValueError("A sign needs text or a snippet.")
         elif kind == "place_computers" and not data.get("name"):
             raise ValueError("A computer needs a name.")
+
+        def fixed(field, default=None):
+            value = data.get(field, default)
+            if kind == "place_item" and field in {"chance", "amount", "repeat"} and isinstance(value, list):
+                if not (1 <= len(value) <= 2 and all(type(v) is int and v == value[0] for v in value)):
+                    return None
+                value = value[0]
+            return value if type(value) is int else None
+
         for field in ("chance", "repeat", "amount", "rotation", "fuel", "status", "security"):
             if field in data and data[field] != original.get(field):
-                value = data[field]
-                if type(value) is not int or (field in {"chance", "repeat", "amount", "security"} and value < 0):
+                value = fixed(field)
+                if value is None or (field in {"chance", "repeat", "amount", "security"} and value < 0):
                     raise ValueError(f"Expected a valid integer value for {field}.")
+        if kind == "place_item":
+            if type(data.get("guaranteed", False)) is not bool:
+                raise ValueError("Expected a boolean value for guaranteed.")
+            if data.get("guaranteed") or data.get("mission_target"):
+                amount = fixed("amount", 1)
+                if (fixed("chance", 100) != 100 or fixed("repeat", 1) != 1
+                        or amount is None or not 0 < amount <= 2_147_483_647):
+                    raise ValueError("Guaranteed items need 100% chance, one attempt and a fixed positive amount.")
+                if data.get("mission_target") and (amount != 1 or data.get("active")):
+                    raise ValueError("Named mission items must be single and inactive.")
         for field in ("active", "locked", "friendly"):
             if field in data and data[field] != original.get(field) and type(data[field]) is not bool:
                 raise ValueError(f"Expected a boolean value for {field}.")

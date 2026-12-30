@@ -906,6 +906,7 @@ def test_population_compiles_editable_operations_without_changing_construction(p
 
     preview["plan"]["arrangements"][0]["anchors"][0] = [12, 12]
     preview["plan"]["population"]["stock"][0]["each"] = True
+    preview["plan"]["population"]["items"][0]["guaranteed"] = True
     with pytest.raises(SpatialError, match="obstructed"):
         Construction(repo, Plan.model_validate(preview["plan"]))
     preview["plan"]["population"]["encounters"].pop()
@@ -913,7 +914,10 @@ def test_population_compiles_editable_operations_without_changing_construction(p
     (_, native), = revised.compile("test_revised_population").values()
     obj = json.loads(native)[-1]["object"]
     assert {(p["x"], p["y"]) for p in obj["place_items"]} == {(13, 12), (13, 13), (15, 14), (15, 15)}
-    assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100}]
+    assert obj["place_item"] == [{"item": "test_note", "x": 13, "y": 14, "chance": 100, "guaranteed": True}]
+    preview["plan"]["population"]["items"][0]["chance"] = 50
+    with pytest.raises(ValueError, match="100% chance"):
+        Plan.model_validate(preview["plan"])
 
 
 def test_group_encounter_requires_a_design_contract(population):
@@ -946,7 +950,7 @@ def test_construction_summary_partitions_resolved_population(population, each, t
         "test_stock", targets, expected,
     )
     assert isolated["population"]["exact_items"] == [
-        {"item": "test_note", "at": (13, 14, 0), "chance": 100, "guaranteed": True},
+        {"item": "test_note", "at": (13, 14, 0), "chance": 100, "guaranteed": False},
     ]
     assert summary["unassigned"]["population"]["exact_items"] == [
         {"item": "test_note", "at": (16, 14, 0), "chance": 35, "guaranteed": False},
@@ -1330,7 +1334,11 @@ def test_draft_revision_keeps_unaffected_scope_manual_edits_and_native_save_gate
 
 
 async def check_draft_revision(tmp_path):
-    repo = fixture_repo(tmp_path)
+    repo = fixture_repo(tmp_path, [{"type": "GENERIC", "id": "test_note"}])
+    note = {"kind": "item", "asset": "test_note", "at": [32, 6, 0], "chance": 100,
+            "rotation": 0, "guaranteed": True}
+    with pytest.raises(ValueError, match="exact items"):
+        Population(placements=[note | {"kind": "monster"}])
     concept = Concept(title="Repair depot", history="A parts depot.", experience="Find components.",
                       requirements=["A stock room and an office."])
     revised_stock = [region("stock", rect(10, 3, 22, 11), (11, 4)),
@@ -1344,7 +1352,7 @@ async def check_draft_revision(tmp_path):
                                       stairs=[], road=None)],
         "furnishing": [Furnishing(arrangements=[furnishing("stock", (16, 6)), furnishing("office", (32, 6))]),
                        Furnishing(arrangements=[furnishing("staff", (24, 6))])],
-        "storytelling": [Population(placements=[]), Population(placements=[])],
+        "storytelling": [Population(placements=[note]), Population(placements=[])],
         "gameplay": [Population(placements=[]), Population(placements=[])],
         "revision": [Scope(regions=["stock"])],
         "review": [Review(findings=[]), Review(findings=[])],
@@ -1398,6 +1406,9 @@ async def check_draft_revision(tmp_path):
     assert cells[6][32] == before
     assert cells[6][16]["furniture"] == "f_chair"
     assert cells[6][24]["furniture"] == "f_desk"
+    assert checked[-1][2]["object"]["place_item"] == [
+        {"item": "test_note", "x": 32, "y": 6, "chance": 100, "guaranteed": True},
+    ]
     assert revision.calls == len(attempts)
     reopened.save(ident, Acceptance(version=revision.version))
     assert (tmp_path / "data/json/mapgen/generated_test_depot.json").is_file()

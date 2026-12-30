@@ -562,7 +562,11 @@ void mission_util::set_assign_om_target(
         mtp.mission_pointer = miss;
         const auto anchor =
             assign_mission_target_impl(mtp, terminal ? terminal->locate : terminal_lookup{});
-        if (related.empty() && !terminal) { return; }
+        if (related.empty() && !terminal) {
+            // A required update must never fall back to the previous stage's destination.
+            if (!anchor && p.register_as.empty()) { miss->set_target(overmap::invalid_tripoint); }
+            return;
+        }
         if (!anchor) {
             miss->fail();
             return;
@@ -615,14 +619,20 @@ void mission_util::set_assign_om_target(
     funcs.emplace_back(mission_func);
 }
 
+struct map_update_policy {
+    bool allowed;
+    bool required = false;
+};
+
 static bool set_update_mapgen(
     const JsonObject& jo, std::vector<std::function<void(mission*)>>& funcs,
-    const std::map<std::string, mission_target_kind>& named_targets, bool allow_required) {
+    const std::map<std::string, mission_target_kind>& named_targets, map_update_policy& policy) {
     const bool required = jo.get_bool("require_success", false);
-    if (required && !allow_required) {
-        jo.throw_error(
-            "Only a stage or objective phase can require map update success", "require_success");
+    if (required && !policy.allowed) {
+        jo.throw_error("Only mission starts, stages or objectives can require map update success",
+                       "require_success");
     }
+    policy.required |= required;
     const bool verify = jo.get_bool("cancel_on_collision", required);
     const auto location = jo.get_string("location", "");
     if (jo.has_member("location")) {
@@ -677,8 +687,7 @@ static bool set_update_mapgen(
 
 static bool load_funcs(
     const JsonObject& jo, std::vector<std::function<void(mission*)>>& funcs,
-    const std::map<std::string, mission_target_kind>& named_targets,
-    bool allow_required_map_update) {
+    const std::map<std::string, mission_target_kind>& named_targets, map_update_policy& policy) {
     if (jo.has_string("reveal_om_ter")) {
         const std::string target_terrain = jo.get_string("reveal_om_ter");
         mission_util::set_reveal(target_terrain, funcs);
@@ -707,14 +716,10 @@ static bool load_funcs(
 
     if (jo.has_object("update_mapgen")) {
         JsonObject update_mapgen = jo.get_object("update_mapgen");
-        if (!set_update_mapgen(update_mapgen, funcs, named_targets, allow_required_map_update)) {
-            return false;
-        }
+        if (!set_update_mapgen(update_mapgen, funcs, named_targets, policy)) { return false; }
     } else {
         for (JsonObject update_mapgen : jo.get_array("update_mapgen")) {
-            if (!set_update_mapgen(update_mapgen, funcs, named_targets, allow_required_map_update)) {
-                return false;
-            }
+            if (!set_update_mapgen(update_mapgen, funcs, named_targets, policy)) { return false; }
         }
     }
 
@@ -725,7 +730,8 @@ auto mission_type::parse_funcs(
     const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards,
     bool allow_required_map_update) -> bool {
     std::vector<std::function<void(mission * miss)>> funcs;
-    if (!load_funcs(jo, funcs, named_targets, allow_required_map_update)) { return false; }
+    auto policy = map_update_policy{.allowed = allow_required_map_update};
+    if (!load_funcs(jo, funcs, named_targets, policy)) { return false; }
 
     /* this is a kind of gross hijack of the dialogue responses effect system, but I don't want to
      * write that code in two places so here it goes.
@@ -748,7 +754,8 @@ auto mission_type::parse_funcs(
         jo.throw_error(
             "A required Lua effect needs a registered Lua callback", "require_lua_success");
     }
-    phase_func = [funcs, talk_effects, effect_npc, lua_effect, require_lua_success](mission* miss) {
+    phase_func = [funcs, talk_effects, effect_npc, lua_effect, require_lua_success,
+                  required = policy.required](mission* miss) {
         ::dialogue d;
         auto* giver = ::find_npc(miss->get_npc_id());
         d.beta = giver;
@@ -762,19 +769,31 @@ auto mission_type::parse_funcs(
             if (!d.beta) {
                 debugmsg("Mission %s: missing NPC for effect: %s", miss->get_type().id.str(),
                          effect_npc);
+                if (required) { miss->request_stage_failure(); }
                 return;
             }
         }
-        for (const talk_effect_fun_t& effect : talk_effects.effects) { effect(d); }
         const bool already_failed = miss->has_failed();
         const bool already_requested_failure = miss->stage_failure_requested;
-        for (auto& mission_function : funcs) {
-            mission_function(miss);
-            if ((!already_failed && miss->has_failed())
-                || (!already_requested_failure && miss->stage_failure_requested)) {
-                return;
+        const auto failed = [&] {
+            return (!already_failed && miss->has_failed())
+                || (!already_requested_failure && miss->stage_failure_requested);
+        };
+        const auto apply_effects = [&] {
+            for (const auto& effect : talk_effects.effects) {
+                effect(d);
+                if (failed()) { return; }
             }
+        };
+        // A required update gates the phase's grants, variables and Lua callback.
+        if (!required) { apply_effects(); }
+        for (const auto& mission_function : funcs) {
+            if (failed()) { return; }
+            mission_function(miss);
         }
+        if (failed()) { return; }
+        if (required) { apply_effects(); }
+        if (failed()) { return; }
         if (lua_effect
             && !cata::
                    run_lua_mission_effect(*lua_effect, *miss, *d.alpha, giver, require_lua_success)

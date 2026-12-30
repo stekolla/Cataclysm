@@ -108,6 +108,8 @@ def read_source(repo, target, sources):
 
 def entity_properties(entity, x, y):
     data = {"x": x, "y": y, entity.kind: entity.asset}
+    if entity.guaranteed:
+        data["guaranteed"] = True
     if entity.kind == "field":
         return "place_fields", data
     if entity.kind == "vehicle":

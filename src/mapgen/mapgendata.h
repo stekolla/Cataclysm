@@ -85,6 +85,10 @@ public:
 
     mapgen_constructor& m;
 
+    // Nested recipes share the enclosing update's result. Ordinary generation has no caller to
+    // fail.
+    bool* update_failed = nullptr;
+
     struct dummy_settings_t {};
     static constexpr dummy_settings_t dummy_settings = {};
 

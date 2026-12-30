@@ -167,9 +167,25 @@ For marked parking, use the [construction plan](../../utilities/map-editor/READM
 to lay out stalls, their aisle and optional parked prototypes. The editor exports those
 vehicles as native mapgen placements. Add weighted groups and other vehicle placements
 during native integration.
-In native mapgen, `loot` can draw a single item from a distribution group. A `monster`
-placement is not the same as placing all monsters from a group. Match the operation to
-the result you want, then check generated positions and chances separately. For mission encounters, see the
+Use `item` (palette) or `place_item` (coordinates) for exact items. The game scales
+ordinary loot even at 100% chance. A placement draws its `repeat` once, including zero.
+Each attempt selects a target within the authored bounds. Extra loot uses those same
+targets. Group placements and `place_loot` follow the same
+[loot availability rules](make-a-loot-group.md#account-for-world-loot-availability).
+
+Set `"guaranteed": true` on an exact item only when progression depends on it. Use
+100% chance, one repetition and a fixed positive `amount`. For example,
+`{ "x": 5, "y": 8, "item": "id_science", "guaranteed": true }` places one card
+at every rate. Keep the path through enclosing chunks, alternatives and fixtures
+unconditional. Move a required item out of a group and remove its old draw. Leave
+ordinary supplies and optional rewards scalable.
+
+For sealed furniture, set the appearance chance on the fixture. A `PLANT` fixture
+needs one seed, supplied directly or by a seed group with 100% chance. The seed stays
+with its plant at every loot rate. Other sealed contents scale normally.
+
+A `monster` placement and a monster group can yield different populations. Check
+generated positions and chances separately. For mission encounters, see the
 [quest placement constraints](implement-a-quest.md#mission-targets).
 
 ## Render and revise before integration

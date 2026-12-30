@@ -189,7 +189,7 @@
       "radius": 180,
       "message": "You add the hidden stations to your map"
     },
-    "flags": [ "TRADER_AVOID" ]
+    "flags": [ "TRADER_AVOID", "MISSION_ITEM" ]
   },
   {
     "id": "sewermap",

@@ -38,16 +38,14 @@
       "terrain": { "?": "t_nanofab", "r": "t_metal_floor", "/": "t_nanofab_body" },
       "mapping": { "r": { "item": { "item": "standard_template_construct" } }, "R": { "item": { "item": "nanomaterial" } } },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 6, "y": 11 } ],
-      "place_loot": [
-        { "group": "mech_power_cell_spawn", "x": [ 4, 5 ], "y": [ 3, 5 ] },
-        { "item": "id_science", "x": 17, "y": [ 11, 13 ] }
-      ],
+      "place_loot": [ { "group": "mech_power_cell_spawn", "x": [ 4, 5 ], "y": [ 3, 5 ] } ],
       "place_monster": [
         { "monster": "mon_secubot", "x": [ 1, 4 ], "y": [ 20, 22 ], "chance": 90 },
         { "monster": "mon_secubot", "x": [ 19, 20 ], "y": [ 20, 22 ], "chance": 90 },
         { "monster": "mon_zombie_scientist", "x": [ 2, 20 ], "y": [ 1, 9 ], "chance": 90, "repeat": [ 1, 2 ] },
         { "monster": "mon_mech_lifter", "x": 2, "y": 2, "chance": 100 }
-      ]
+      ],
+      "place_item": [ { "item": "id_science", "x": 17, "y": [ 11, 13 ], "guaranteed": true } ]
     }
   },
   {
@@ -89,7 +87,6 @@
       "terrain": { "?": "t_nanoforge", "r": "t_metal_floor", "/": "t_nanoforge_body" },
       "mapping": { "R": { "item": { "item": "nanomaterial" } } },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 7, "y": 15 } ],
-      "place_loot": [ { "item": "id_science", "x": 17, "y": [ 16, 17 ] } ],
       "items": {
         "m": { "item": "sheet_metal", "chance": 50, "repeat": [ 1, 2 ] },
         "y": { "item": "alloy_sheet", "chance": 100, "repeat": [ 1, 2 ] }
@@ -99,7 +96,8 @@
         { "monster": "mon_secubot", "x": [ 19, 20 ], "y": [ 20, 22 ], "chance": 90 },
         { "monster": "mon_zombie_scientist", "x": [ 2, 20 ], "y": [ 1, 9 ], "chance": 90, "repeat": [ 1, 2 ] },
         { "monster": "mon_mech_lifter", "x": 2, "y": 2, "chance": 100 }
-      ]
+      ],
+      "place_item": [ { "item": "id_science", "x": 17, "y": [ 16, 17 ], "guaranteed": true } ]
     }
   },
   {
@@ -140,9 +138,9 @@
       "furniture": { "R": "f_rack" },
       "terrain": { ",": "t_grass" },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 4, "y": 11 } ],
-      "place_loot": [ { "item": "id_science", "x": 19, "y": [ 11, 13 ] } ],
       "place_monster": [ { "monster": "mon_triffid_radiant_boss", "x": 12, "y": 12, "chance": 100 } ],
-      "computers": { "6": { "name": "High Risk Subject Containment", "options": [ { "name": "UNLOCK ENTRANCE", "action": "unlock" } ] } }
+      "computers": { "6": { "name": "High Risk Subject Containment", "options": [ { "name": "UNLOCK ENTRANCE", "action": "unlock" } ] } },
+      "place_item": [ { "item": "id_science", "x": 19, "y": [ 11, 13 ], "guaranteed": true } ]
     }
   },
   {
@@ -183,9 +181,9 @@
       "furniture": { "R": "f_rack" },
       "terrain": { ",": "t_metal_floor" },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 4, "y": 11 } ],
-      "place_loot": [ { "item": "id_science", "x": 19, "y": [ 11, 13 ] } ],
       "place_monster": [ { "monster": "mon_mutant_medical", "x": 12, "y": 12, "chance": 100 } ],
-      "computers": { "6": { "name": "High Risk Subject Containment", "options": [ { "name": "UNLOCK ENTRANCE", "action": "unlock" } ] } }
+      "computers": { "6": { "name": "High Risk Subject Containment", "options": [ { "name": "UNLOCK ENTRANCE", "action": "unlock" } ] } },
+      "place_item": [ { "item": "id_science", "x": 19, "y": [ 11, 13 ], "guaranteed": true } ]
     }
   },
   {
@@ -246,8 +244,8 @@
         }
       },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 4, "y": 1 } ],
-      "place_loot": [ { "item": "id_science", "x": [ 19, 20 ], "y": [ 2, 5 ] } ],
-      "place_monster": [ { "monster": "mon_mech_lifter", "x": 2, "y": 2, "chance": 100 } ]
+      "place_monster": [ { "monster": "mon_mech_lifter", "x": 2, "y": 2, "chance": 100 } ],
+      "place_item": [ { "item": "id_science", "x": [ 19, 20 ], "y": [ 2, 5 ], "guaranteed": true } ]
     }
   },
   {
@@ -301,7 +299,7 @@
         }
       },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 4, "y": 13 } ],
-      "place_loot": [ { "item": "id_science", "x": [ 14, 16 ], "y": 12 } ]
+      "place_item": [ { "item": "id_science", "x": [ 14, 16 ], "y": 12, "guaranteed": true } ]
     }
   },
   {
@@ -343,7 +341,7 @@
       "monster": { "?": { "monster": "mon_turret_light" } },
       "terrain": { "o": "t_cvdbody" },
       "furniture": { "O": "f_cvdmachine" },
-      "place_loot": [ { "item": "id_science", "x": [ 8, 10 ], "y": 10 } ]
+      "place_item": [ { "item": "id_science", "x": [ 8, 10 ], "y": 10, "guaranteed": true } ]
     }
   },
   {
@@ -397,12 +395,13 @@
         "I": "t_strconc_floor"
       },
       "place_nested": [ { "chunks": [ "lab_finale_loot" ], "x": 5, "y": 16 }, { "chunks": [ "lab_weapon_loot" ], "x": 8, "y": 15 } ],
-      "place_loot": [ { "group": "mech_power_cell_spawn", "x": 18, "y": 17 }, { "item": "id_science", "x": 18, "y": 16 } ],
+      "place_loot": [ { "group": "mech_power_cell_spawn", "x": 18, "y": 17 } ],
       "place_monster": [
         { "monster": "mon_secubot", "x": [ 1, 4 ], "y": [ 20, 22 ], "chance": 90 },
         { "monster": "mon_secubot", "x": [ 19, 20 ], "y": [ 20, 22 ], "chance": 90 },
         { "monster": "mon_mech_recon", "x": 8, "y": 17, "chance": 50 }
-      ]
+      ],
+      "place_item": [ { "item": "id_science", "x": 18, "y": 16, "guaranteed": true } ]
     }
   },
   {

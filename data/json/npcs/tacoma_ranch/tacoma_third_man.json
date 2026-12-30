@@ -88,7 +88,7 @@
         { "text": "BARTON WORKS. Shift board: lift team, shipping office, west doors.", "x": 5, "y": 4 }
       ],
       "place_item": [
-        { "item": "tacoma_hoist_docket", "x": 6, "y": 5 },
+        { "item": "tacoma_hoist_docket", "x": 6, "y": 5, "guaranteed": true },
         { "item": "rope_6", "x": 16, "y": 5 },
         { "item": "wrench", "x": 17, "y": 9 }
       ],

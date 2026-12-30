@@ -128,8 +128,8 @@
         "F": { "item": "office_paper", "chance": 50 }
       },
       "place_item": [
-        { "item": "id_military", "x": 22, "y": 20 },
-        { "item": "sa_cryptology_key", "x": 22, "y": 20 },
+        { "item": "id_military", "x": 22, "y": 20, "guaranteed": true },
+        { "item": "sa_cryptology_key", "x": 22, "y": 20, "guaranteed": true },
         { "item": "cleansuit", "x": 28, "y": 24 }
       ],
       "set": [
@@ -341,7 +341,7 @@
           { "item": "nanomaterials", "chance": 3 }
         ]
       },
-      "place_item": [ { "item": "sarcophagus_access_code", "x": 20, "y": 31 } ],
+      "place_item": [ { "item": "sarcophagus_access_code", "x": 20, "y": 31, "guaranteed": true } ],
       "set": [
         { "square": "radiation", "amount": [ 10, 30 ], "x": 0, "y": 0, "x2": 23, "y2": 23 },
         { "square": "radiation", "amount": [ 10, 30 ], "x": 0, "y": 24, "x2": 23, "y2": 47 },

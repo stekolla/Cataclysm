@@ -104,12 +104,7 @@
       ],
       "palettes": [ "lab_common_palette", "lab_security_palette" ],
       "terrain": { "ɜ": "t_thconc_floor", "¥": "t_card_science", "ƶ": "t_card_science", "i": "t_thconc_floor" },
-      "place_loot": [
-        { "item": "id_science", "x": 13, "y": 21, "chance": 10 },
-        { "item": "id_science", "x": 13, "y": 2, "chance": 10 },
-        { "item": "id_science", "x": 22, "y": 4, "chance": 100 },
-        { "item": "id_science", "x": 16, "y": 12, "chance": 100 }
-      ],
+      "place_loot": [ { "item": "id_science", "x": 13, "y": 21, "chance": 10 }, { "item": "id_science", "x": 13, "y": 2, "chance": 10 } ],
       "place_monsters": [ { "monster": "GROUP_LAB_SECURITY", "x": [ 19, 23 ], "y": [ 5, 18 ], "chance": 100, "population": [ 1, 5 ] } ],
       "place_nested": [
         { "chunks": [ [ "lab_security_3x3_EW", 50 ], [ "lab_generic_3x3_EW_open", 50 ] ], "x": 15, "y": 7 },
@@ -128,7 +123,11 @@
           "options": [ { "name": "UNLOCK ENTRANCE", "action": "unlock_disarm", "security": 5 } ],
           "failures": [ { "action": "damage" }, { "action": "manhacks" } ]
         }
-      }
+      },
+      "place_item": [
+        { "item": "id_science", "x": 22, "y": 4, "chance": 100, "guaranteed": true },
+        { "item": "id_science", "x": 16, "y": 12, "chance": 100, "guaranteed": true }
+      ]
     }
   },
   {

@@ -56,6 +56,13 @@ class ExactItem(Model):
     at: Position | Position3
     chance: Chance = 100
     primary_reward: StrictBool = False
+    guaranteed: StrictBool = False
+
+    @model_validator(mode="after")
+    def validate_guarantee(self):
+        if self.guaranteed and self.chance != 100:
+            raise ValueError("Guaranteed items need 100% chance.")
+        return self
 
 
 class Encounter(Model):
@@ -217,7 +224,8 @@ def resolve_population(site):
         p = (*item.at, 0) if len(item.at) == 2 else item.at
         if p in site.equipment_cells or not exact_item_tile(sketch, p):
             raise SpatialError("population", f"Exact item {item.item} has no suitable tile at {item.at}.", position=p)
-        entity = Entity(kind="item", asset=item.item, at=p, chance=item.chance, rotation=0)
+        entity = Entity(kind="item", asset=item.item, at=p, chance=item.chance, rotation=0,
+                        guaranteed=item.guaranteed)
         yield item, (p, *entity_properties(entity, *p[:2]))
 
     claimed_encounters = set()

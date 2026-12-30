@@ -13,7 +13,6 @@
 #include "game_constants.h"
 #include "item.h"
 #include "item/inventory_limits.h"
-#include "item_category.h"
 #include "item_factory.h"
 #include "item_group.h"
 #include "item_spawn_rate.h"
@@ -551,6 +550,14 @@ auto mapgen_constructor::i_at(const point_omt_ms& p) -> map_stack {
     });
 }
 
+auto mapgen_constructor::free_volume(const point_omt_ms& p) const -> units::volume {
+    const auto [sm, local] = tile_at(p);
+    if (!sm) { return 0_ml; }
+    auto available = max_items_for_tile(*sm, local);
+    for (const auto* it : sm->get_items(local)) { available -= it->volume(); }
+    return std::max(available, 0_ml);
+}
+
 auto mapgen_constructor::i_clear(const point_omt_ms& p) -> std::vector<detached_ptr<item>> {
     const auto [sm, local] = tile_at(p);
     if (sm == nullptr) { return {}; }
@@ -580,7 +587,12 @@ auto mapgen_constructor::add_item_or_charges(
             || (obj->made_of(LIQUID) && has_flag("SWIMMABLE", p))) {
             return false;
         }
-        if (reject_noitem && (has_flag("NOITEM", p) || has_flag("SEALED", p))) { return false; }
+        if ((reject_noitem && has_flag("SEALED", p))
+            || (has_flag("NOITEM", p)
+                && (reject_noitem || !has_flag("LIQUIDCONT", p) || !obj->made_of(LIQUID)))
+            || obj->volume() > free_volume(p)) {
+            return false;
+        }
         auto& items = sm->get_items(local);
         if (obj->count_by_charges()) {
             const bool trace_merge = mapgen_trace::enabled(*this, mapgen_trace::category::loot);
@@ -603,13 +615,7 @@ auto mapgen_constructor::add_item_or_charges(
                 }
             }
         }
-        auto stored_volume = 0_ml;
-        for (const auto* const existing : items) { stored_volume += existing->volume(); }
-        if ((has_flag("NOITEM", p) && !(has_flag("LIQUIDCONT", p) && obj->made_of(LIQUID)))
-            || obj->volume() > max_items_for_tile(*sm, local) - stored_volume
-            || items.size() >= MAX_ITEM_IN_SQUARE) {
-            return false;
-        }
+        if (items.size() >= MAX_ITEM_IN_SQUARE) { return false; }
         add_item(p, std::move(obj));
         return true;
     };
@@ -652,46 +658,13 @@ auto mapgen_constructor::spawn_items(
 auto mapgen_constructor::spawn_item(
     const point_omt_ms& p, const itype_id& type_id, const unsigned quantity, const int charges,
     const time_point& birthday, const int damlevel) -> void {
-    std::ranges::for_each(std::views::iota(0u, quantity), [&](const auto) {
-        spawn_an_item(p, item::spawn(type_id, birthday), charges, damlevel);
+    auto items = item_spawn::generate([&] {
+        auto batch = item_spawn::batch{};
+        batch.reserve(quantity);
+        for (unsigned i = 0; i < quantity; ++i) { batch.push_back(item::spawn(type_id, birthday)); }
+        return batch;
     });
-}
-
-auto mapgen_constructor::put_items_from_loc(
-    const item_group_id& loc, const point_omt_ms& p, const time_point& turn) -> std::vector<item*> {
-    const mapgen_trace::source_scope trace({.group = loc.str()});
-    auto items = item_group::items_from(loc, turn);
-    auto ret = std::vector<item*>{};
-    ret.reserve(items.size());
-    std::ranges::transform(items, std::back_inserter(ret), [](const detached_ptr<item>& it) {
-        return &*it;
-    });
-    spawn_items(p, std::move(items));
-    return ret;
-}
-
-auto mapgen_constructor::edit_item_for_spawn_rate(item& itm) -> int {
-    const auto cat_rate = item_category_spawn_rate(itm);
-    if (!itm.count_by_charges()) {
-        float rng = rng_float(0.0f, 1.0f);
-        if (cat_rate <= 1.0f && (rng > cat_rate || cat_rate == 0.0f)) {
-            return 0;
-        } else if (cat_rate > 1.0f) {
-            const int new_count = roll_remainder(cat_rate);
-            return new_count;
-        }
-    } else if (cat_rate != 0) {
-        const float initial_charges = itm.charges;
-        const int new_charges = roll_remainder(initial_charges * cat_rate);
-        if (new_charges == 0) { return 0; }
-        itm.set_charges(new_charges);
-        return 1;
-    }
-    return 1;
-}
-
-auto mapgen_constructor::item_category_spawn_rate(const item& itm) -> float {
-    return item_spawn::category_multiplier(itm);
+    for (auto& it : items) { spawn_an_item(p, std::move(it), charges, damlevel); }
 }
 
 auto mapgen_constructor::flammable_items_at(const point_omt_ms& p, const int threshold) -> bool {
@@ -699,80 +672,6 @@ auto mapgen_constructor::flammable_items_at(const point_omt_ms& p, const int thr
     return std::ranges::any_of(items, [threshold](const item* const it) {
         return it != nullptr && it->flammable(threshold);
     });
-}
-
-auto mapgen_constructor::place_items(
-    const item_group_id& loc, const int chance, const point_omt_ms& p1, const point_omt_ms& p2,
-    const bool ongrass, const time_point& turn, const int magazine, const int ammo)
-    -> std::vector<item*> {
-    auto res = std::vector<item*>{};
-    auto it = itype_id{};
-    auto is_type = false;
-    if (chance > 100 || chance <= 0) {
-        debugmsg("mapgen_constructor::place_items() called with invalid chance %d", chance);
-        return res;
-    }
-    if (!item_group::group_is_defined(loc)) {
-        it = itype_id(loc.str());
-        if (!it.is_valid()) {
-            if (previewing()) {
-                preview_warning("Invalid item group " + loc.str());
-                return res;
-            }
-            const oter_id& oid = get_overmapbuffer(get_bound_dimension()).ter(get_abs_omt());
-            debugmsg("place_items: invalid item group / item '%s', om_terrain = '%s' (%s)",
-                     loc.c_str(), oid.id().c_str(), oid->get_mapgen_id().c_str());
-            return res;
-        }
-        is_type = true;
-    }
-
-    const auto spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-    const auto spawn_count = roll_remainder(chance * spawn_rate / 100.0f);
-    std::ranges::for_each(std::views::iota(0, spawn_count), [&](const auto) {
-        auto tries = 0;
-        auto p = point_omt_ms::zero();
-        const auto is_invalid_terrain = [&](const point_omt_ms& candidate) {
-            const auto& terrain = ter(candidate).obj();
-            return terrain.movecost == 0 && !terrain.has_flag("PLACE_ITEM") && !ongrass
-                && !terrain.has_flag("FLAT");
-        };
-        do {
-            p.x() = rng(p1.x(), p2.x());
-            p.y() = rng(p1.y(), p2.y());
-            ++tries;
-        } while (is_invalid_terrain(p) && tries < 20);
-        if (tries >= 20) { return; }
-        if (is_type) {
-            auto placed = add_item_or_charges(p, item::spawn(it));
-            if (placed) { res.push_back(&*placed); }
-            return;
-        }
-        const mapgen_trace::source_scope trace({.group = loc.str()});
-        auto initial = item_group::items_from(loc, turn);
-        std::ranges::for_each(initial, [&](detached_ptr<item>& itm) {
-            const auto new_count = edit_item_for_spawn_rate(*itm);
-            if (new_count == 0) { return; }
-            for (int iter = 1; iter < new_count; iter++) {
-                auto placed = add_item_or_charges(p, item::spawn(*itm));
-                if (placed) { res.push_back(&*placed); }
-            }
-            auto placed = add_item_or_charges(p, std::move(itm));
-            if (placed) { res.push_back(&*placed); }
-        });
-    });
-
-    std::ranges::for_each(res, [&](item* const e) {
-        if (e == nullptr || (!e->is_tool() && !e->is_gun() && !e->is_magazine())) { return; }
-        if (rng(0, 99) < magazine && !e->magazine_current()
-            && e->magazine_default() != itype_id::NULL_ID()) {
-            e->put_in(item::spawn(e->magazine_default(), e->birthday()));
-        }
-        if (rng(0, 99) < ammo && e->ammo_remaining() == 0) {
-            e->ammo_set(e->ammo_default(), e->ammo_capacity());
-        }
-    });
-    return res;
 }
 
 auto mapgen_constructor::draw_line_ter(
@@ -1015,9 +914,9 @@ auto mapgen_constructor::place_population(
 auto mapgen_constructor::place_gas_pump(
     const point_omt_ms& p, const int charges, const itype_id& fuel_type) -> void {
     auto fuel = item::spawn(fuel_type, calendar::start_of_cataclysm);
-    fuel->charges = charges;
     ter_set(p, fuel->fuel_pump_terrain());
-    add_item(p, std::move(fuel));
+    fuel->charges = item_spawn::quantity(charges, fuel->charges_per_volume(free_volume(p)));
+    if (fuel->charges > 0) { add_item(p, std::move(fuel)); }
 }
 
 auto mapgen_constructor::place_gas_pump(const point_omt_ms& p, const int charges) -> void {
@@ -1026,9 +925,9 @@ auto mapgen_constructor::place_gas_pump(const point_omt_ms& p, const int charges
 
 auto mapgen_constructor::place_toilet(const point_omt_ms& p, const int charges) -> void {
     auto water = item::spawn("water", calendar::start_of_cataclysm);
-    water->charges = charges;
-    add_item(p, std::move(water));
     furn_set(p, f_toilet);
+    water->charges = item_spawn::quantity(charges, water->charges_per_volume(free_volume(p)));
+    if (water->charges > 0) { add_item(p, std::move(water)); }
 }
 
 auto mapgen_constructor::place_vending(

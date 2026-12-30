@@ -1,14 +1,19 @@
 #include "catch/catch.hpp"
 #include "flag.h"
 #include "item.h"
+#include "item_factory.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "itype.h"
+#include "json.h"
+#include "options_helpers.h"
 #include "requirements.h"
 #include "stringmaker.h"
 
 #include <algorithm>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <utility>
 #include <vector>
 
@@ -212,4 +217,60 @@ TEST_CASE("item migrations replace items in item groups and requirements", "[dat
     const auto& requirement = requirement_id("test_migration_requirement").obj();
     CHECK(requirement.get_tools().front().front().type == final_id);
     CHECK(requirement.get_components().front().front().type == final_id);
+}
+
+TEST_CASE("loot_bonus_roll_is_independent_and_preserves_mission_drops", "[data][item_spawn]") {
+    const auto [rate, expected] = GENERATE(
+        table<std::string, int>({{"0.5", 1}, {"1.0", 2}, {"1.5", 3}, {"2.0", 4}}));
+    const override_option loot("ITEM_SPAWNRATE", rate);
+    auto rolls = 0;
+    const auto drops = item_spawn::generate(
+        [&] {
+            auto batch = item_spawn::batch{};
+            auto subject = item::spawn("test_mission_signal");
+            subject->set_flag(flag_MISSION_ITEM);
+            batch.push_back(std::move(subject));
+            for (int i = 0; i < 2; ++i) {
+                batch.push_back(
+                    item::spawn(rolls == 0 ? "test_mission_signal" : "test_harvest_default"));
+            }
+            ++rolls;
+            return batch;
+        },
+        item_spawn::source::death_drop);
+    REQUIRE(drops.size() == static_cast<size_t>(expected + 1));
+    CHECK(
+        std::ranges::count_if(drops, [](const auto& it) { return it->has_flag(flag_MISSION_ITEM); })
+        == 1);
+    CHECK(std::ranges::count_if(drops, [](const auto& it) { return it->is_seed(); })
+          == std::max(0, expected - 2));
+    CHECK(item_spawn::quantity(2) == expected);
+    CHECK(item_spawn::quantity(2, 2) == std::min(expected, 2));
+}
+
+TEST_CASE("abundance_rerolls_empty_loot_but_not_a_carried_weapon", "[data][item_spawn]") {
+    const override_option loot("ITEM_SPAWNRATE", "2.0");
+    auto rolls = 0;
+    const auto items = item_spawn::generate([&] {
+        auto batch = item_spawn::batch{};
+        if (++rolls == 2) { batch.push_back(item::spawn("test_mission_signal")); }
+        return batch;
+    });
+    CHECK(items.size() == 1);
+    const auto carried = item_spawn::generate(
+        [] {
+            auto batch = item_spawn::batch{};
+            batch.push_back(item::spawn("test_shotgun"));
+            return batch;
+        },
+        item_spawn::source::carried_weapon);
+    CHECK(carried.size() == 1);
+}
+
+TEST_CASE("item_group_repeat_is_only_for_collection_entries", "[data][item_group][item_spawn]") {
+    auto factory = Item_factory{};
+    auto stream = std::istringstream(R"({"id":"test_invalid_distribution","subtype":"distribution",
+        "entries":[{"item":"test_mission_signal","repeat":2}]})");
+    auto input = JsonIn(stream);
+    CHECK_THROWS_AS(factory.load_item_group(input.get_object()), JsonError);
 }

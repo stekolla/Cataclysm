@@ -33,6 +33,7 @@
 #include "item.h"
 #include "item_factory.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "itype.h"
 #include "json.h"
 #include "json_source_location.h"
@@ -71,6 +72,7 @@
 #include "profile.h"
 #include "regional_settings.h"
 #include "rng.h"
+#include "safe_reference.h"
 #include "string_formatter.h"
 #include "string_id.h"
 #include "string_utils.h"
@@ -1138,7 +1140,8 @@ jmapgen_int::jmapgen_int(const JsonObject& jo, const std::string& tag, int def_v
             jo.throw_error("invalid data: must be an array of 1 or 2 values", tag);
         }
         if (sparray.size() >= 1) { val = sparray.get_int(0); }
-        if (sparray.size() >= 2) { valmax = sparray.get_int(1); }
+        if (sparray.size() == 1) { valmax = val; }
+        if (sparray.size() == 2) { valmax = sparray.get_int(1); }
     } else if (jo.has_member(tag)) {
         val = valmax = jo.get_int(tag);
     }
@@ -1853,6 +1856,15 @@ public:
         piece->apply(dat, x, y);
     }
 
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        const mapgen_trace::source_scope trace(
+            {.operation = "palette",
+             .path = origin.path.get(),
+             .source_offset = origin.offset,
+             .palette = palette,
+             .symbol = symbol});
+        piece->apply_placement(dat, where);
+    }
     auto is_nop() const -> bool override { return piece->is_nop(); }
     auto phase() const -> mapgen_phase override { return piece->phase(); }
     void check(const std::string& context, const mapgen_parameters& params) const override {
@@ -1880,7 +1892,9 @@ public:
     jmapgen_constrained(
         std::shared_ptr<const jmapgen_piece> und, const std::vector<mapgen_constraint<Value>>& cons)
         : underlying_piece(std::move(und)),
-          constraints(cons) {}
+          constraints(cons) {
+        repeat = underlying_piece->repeat;
+    }
 
     std::shared_ptr<const jmapgen_piece> underlying_piece;
     std::vector<mapgen_constraint<Value>> constraints;
@@ -1900,6 +1914,12 @@ public:
             if (param_value != constraint.value) { return; }
         }
         underlying_piece->apply(dat, x, y);
+    }
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        for (const auto& constraint : constraints) {
+            if (dat.get_arg<Value>(constraint.parameter_name) != constraint.value) { return; }
+        }
+        underlying_piece->apply_placement(dat, where);
     }
 };
 
@@ -2177,11 +2197,6 @@ public:
         dat.m.furn_set(r, f_null);
         if (charges == 0) { charges = rng(10000, 50000); }
 
-        const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-        const auto fuel_rate = get_option<float>("SPAWN_RATE_fuel");
-        const auto combined_rate = global_rate * fuel_rate;
-        charges = static_cast<int>(charges * combined_rate);
-
         itype_id chosen_fuel = fuel.get(dat);
         if (chosen_fuel.is_null()) {
             dat.m.place_gas_pump(r, charges);
@@ -2218,13 +2233,9 @@ public:
             // individual items here.
             const auto migrated = item_controller->migrate_id(chosen_id);
             auto newliquid = item::spawn(migrated, calendar::start_of_cataclysm);
-            if (amount.valmax > 0) {
-                auto base_charges = amount.get();
-                const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-                const auto cat_rate = dat.m.item_category_spawn_rate(*newliquid);
-                const auto combined_rate = global_rate * cat_rate;
-                newliquid->charges = static_cast<int>(base_charges * combined_rate);
-            }
+            newliquid->charges = item_spawn::quantity(
+                amount.valmax > 0 ? amount.get() : newliquid->charges);
+            if (newliquid->charges <= 0) { return; }
 
             const auto target = point_omt_ms(x.get(), y.get());
             const auto& furn = dat.m.furn(target).obj();
@@ -2234,17 +2245,21 @@ public:
                     dat.m.preview_warning("Tank contents omitted");
                     return;
                 }
-                const auto added = fluid_grid::seed_liquid_charges_for_mapgen({
+                fluid_grid::seed_liquid_charges_for_mapgen({
                     .p = dat.m.get_abs_omt(),
                     .liquid_type = migrated,
                     .charges = newliquid->charges,
                     .overmap_buffer = &dat.get_overmapbuffer(),
                     .map_buffer = &dat.m.get_buffer(),
                 });
-                if (added > 0) { return; }
+                return;
             }
 
-            dat.m.add_item_or_charges(target, std::move(newliquid));
+            newliquid->charges = std::
+                min(newliquid->charges, newliquid->charges_per_volume(dat.m.free_volume(target)));
+            if (newliquid->charges > 0) {
+                dat.m.add_item_or_charges(target, std::move(newliquid), false);
+            }
         }
     }
 
@@ -2253,17 +2268,139 @@ public:
     }
 };
 
+namespace {
+template <typename Point> struct loot_region {
+    Point from;
+    Point to;
+    int attempts = 1;
+
+    // Roll each authored position once. Repeated rolls on one square share a sample.
+    void visit(auto valid, auto place) const {
+        if (attempts <= 0) { return; }
+        if (from == to) {
+            if (valid(from)) { place(from, attempts); }
+            return;
+        }
+        auto targets = std::map<Point, int>{};
+        for (int i = 0; i < attempts; ++i) {
+            auto p = from;
+            for (int tries = 0; tries < 20; ++tries) {
+                p.x() = rng(from.x(), to.x());
+                p.y() = rng(from.y(), to.y());
+                if (valid(p)) {
+                    ++targets[p];
+                    break;
+                }
+            }
+        }
+        for (const auto& [p, rolls] : targets) { place(p, rolls); }
+    }
+};
+
+auto region_for(const jmapgen_place& where) -> loot_region<point_omt_ms> {
+    return {{where.x.val, where.y.val}, {where.x.valmax, where.y.valmax}, where.repeat.get()};
+}
+
+template <typename Map, typename Point>
+void insert_loot(Map& m, const Point& p, item_spawn::batch items, std::vector<item*>& result) {
+    for (auto& it : items) {
+        // The return value is the rejected item. A successful charge merge may redirect it.
+        const auto placed = safe_reference<item>(*it);
+        if (!m.add_item_or_charges(p, std::move(it)) && placed) { result.push_back(placed.get()); }
+    }
+}
+
+struct group_placement {
+    const item_group_id& group;
+    jmapgen_int chance;
+    bool ongrass;
+    time_point turn;
+    int magazine = 0;
+    int ammo = 0;
+};
+
+template <typename Map, typename Point>
+auto place_group(Map& m, const loot_region<Point>& region, const group_placement& spec)
+    -> std::vector<item*> {
+    if (spec.chance.val < 0 || spec.chance.valmax > 100) {
+        debugmsg("Invalid item group chance for %s", spec.group.str());
+        return {};
+    }
+    const auto single = !item_group::group_is_defined(spec.group);
+    const auto id = itype_id(spec.group.str());
+    if (single && !id.is_valid()) {
+        if constexpr (std::is_same_v<Map, mapgen_constructor>) {
+            if (m.previewing()) {
+                m.preview_warning("Invalid item group " + spec.group.str());
+                return {};
+            }
+        }
+        debugmsg("place_items: invalid item group / item '%s'", spec.group.str());
+        return {};
+    }
+    const mapgen_trace::source_scope trace({.group = spec.group.str()});
+    auto result = std::vector<item*>{};
+    const auto valid = [&](const Point& p) {
+        const auto& terrain = m.ter(p).obj();
+        return spec.ongrass || terrain.movecost != 0 || terrain.has_flag("PLACE_ITEM")
+            || terrain.has_flag("FLAT");
+    };
+    region.visit(valid, [&](const Point& p, int rolls) {
+        auto items = item_spawn::generate([&] {
+            auto batch = item_spawn::batch{};
+            for (int i = 0; i < rolls; ++i) {
+                if (!roll_remainder(spec.chance.get() / 100.0)) { continue; }
+                if (single) {
+                    batch.push_back(item::spawn(id, spec.turn));
+                } else {
+                    auto group = item_group::items_from(spec.group, spec.turn);
+                    std::ranges::move(group, std::back_inserter(batch));
+                }
+            }
+            return batch;
+        });
+        for (auto& it : items) {
+            if (!it->is_tool() && !it->is_gun() && !it->is_magazine()) { continue; }
+            if (spec.magazine && rng(0, 99) < spec.magazine && !it->magazine_current()
+                && !it->magazine_default().is_null()) {
+                it->put_in(item::spawn(it->magazine_default(), it->birthday()));
+            }
+            if (spec.ammo && rng(0, 99) < spec.ammo && it->ammo_remaining() == 0) {
+                it->ammo_set(it->ammo_default(), it->ammo_capacity());
+            }
+        }
+        insert_loot(m, p, std::move(items), result);
+    });
+    return result;
+}
+} // namespace
+
+class jmapgen_loot_piece: public jmapgen_piece {
+public:
+    void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const final {
+        auto where = jmapgen_place{};
+        where.x = x;
+        where.y = y;
+        where.repeat = repeat;
+        apply_placement(dat, where);
+    }
+    void apply_placement(const mapgendata&, const jmapgen_place&) const override = 0;
+};
+
 /**
  * Place items from an item group.
  * "item": id of the item group.
  * "chance": chance of items being placed, see @ref map::place_items
  * "repeat": number of times to apply this piece
  */
-class jmapgen_item_group: public jmapgen_piece {
+class jmapgen_item_group: public jmapgen_loot_piece {
 public:
     item_group_id group_id;
     jmapgen_int chance;
     jmapgen_item_group(const JsonObject& jsi): chance(jsi, "chance", 1, 1) {
+        if (jsi.has_member("guaranteed")) {
+            jsi.throw_error("Only exact item placements may be guaranteed", "guaranteed");
+        }
         JsonValue group = jsi.get_member("item");
         {
             // Inline groups are added to the item group registry.
@@ -2277,15 +2414,18 @@ public:
             debugmsg("Invalid item_group_id / itype_id \"%s\" in %s", group_id.str(), context);
         }
     }
-    void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
-        dat.m.place_items(group_id, chance.get(), point_omt_ms(x.val, y.val),
-                          point_omt_ms(x.valmax, y.valmax), true, calendar::start_of_cataclysm);
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        place_group(
+            dat.m, region_for(where),
+            {.group = group_id,
+             .chance = chance,
+             .ongrass = true,
+             .turn = calendar::start_of_cataclysm});
     }
 };
 
 /** Place items from an item group */
-class jmapgen_loot: public jmapgen_piece {
-    friend jmapgen_objects;
+class jmapgen_loot: public jmapgen_loot_piece {
 
 public:
     jmapgen_loot(const JsonObject& jsi)
@@ -2295,6 +2435,9 @@ public:
           group(jsi.get_string("group", std::string())) {
         const itype_id ity = itype_id(jsi.get_string("item", std::string()));
 
+        if (jsi.has_member("guaranteed")) {
+            jsi.throw_error("Use place_item for guaranteed placements", "guaranteed");
+        }
         if (group.is_empty() == ity.is_empty()) {
             jsi.throw_error("must provide either item or group");
         }
@@ -2320,14 +2463,23 @@ public:
         }
     }
 
-    void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
-        if (rng(0, 99) < chance) {
-            const mapgen_trace::source_scope trace({.group = group.str()});
-            const Item_spawn_data* const isd = &result_group;
-            std::vector<detached_ptr<item>> spawn = isd->create(calendar::start_of_cataclysm);
-            dat.m.spawn_items(
-                point_omt_ms(rng(x.val, x.valmax), rng(y.val, y.valmax)), std::move(spawn));
-        }
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        const mapgen_trace::source_scope trace({.group = group.str()});
+        region_for(where).visit(
+            [](const auto&) { return true; },
+            [&](const auto& p, int rolls) {
+                const auto roll = [&] {
+                    auto batch = item_spawn::batch{};
+                    for (int i = 0; i < rolls; ++i) {
+                        if (rng(0, 99) >= chance) { continue; }
+                        const Item_spawn_data& source = result_group;
+                        auto items = source.create(calendar::start_of_cataclysm);
+                        std::ranges::move(items, std::back_inserter(batch));
+                    }
+                    return batch;
+                };
+                dat.m.spawn_items(p, item_spawn::generate(roll));
+            });
     }
 
 private:
@@ -2613,67 +2765,105 @@ public:
     }
 };
 
-/// Place a specific item.
-class jmapgen_spawn_item: public jmapgen_piece {
+namespace {
+void required_item_failed(const mapgendata& dat, const point_omt_ms& p, const std::string& id) {
+    const auto message = string_format(
+        "Could not place required item '%s' at %s in OMT %s", id, p.to_string(),
+        dat.m.get_abs_omt().to_string());
+    if (dat.update_failed) { *dat.update_failed = true; }
+    if (dat.m.previewing()) {
+        dat.m.preview_warning(message);
+    } else {
+        DebugLog(DL::Warn, DC::Main) << message;
+    }
+}
+
+auto valid_spawn_type(const itype_id& id) -> bool {
+    return !id.is_null() && id.is_valid() && !item_is_blacklisted(id);
+}
+
+void place_required_item(
+    const mapgendata& dat, const point_omt_ms& p, const itype_id& id, int amount = 1,
+    bool active = false, const std::string& target = {}) {
+    if (!valid_spawn_type(id)) {
+        required_item_failed(dat, p, id.str());
+        return;
+    }
+    if (!target.empty()) {
+        if (!dat.mission()
+            || !dat.mission()->place_bound_item(
+                target, item::spawn(id, calendar::start_of_cataclysm), dat.m, p)) {
+            required_item_failed(dat, p, id.str());
+        }
+        return;
+    }
+    for (int i = 0; i < amount; ++i) {
+        auto it = item::in_its_container(item::spawn(id, calendar::start_of_cataclysm));
+        if (active) { it->activate(); }
+        if (dat.m.add_item_or_charges(p, std::move(it))) {
+            required_item_failed(dat, p, id.str());
+            return;
+        }
+    }
+}
+} // namespace
+
+class jmapgen_spawn_item: public jmapgen_loot_piece {
 public:
-    mapgen_value<itype_id> type; //< id of item type to spawn.
-    jmapgen_int amount;          //< amount of items to spawn.
-    jmapgen_int chance;          //< chance of spawning it (1 = always, otherwise one_in(chance)).
-    bool activate_on_spawn;      //< whether to activate the item on spawn.
+    mapgen_value<itype_id> type;
+    jmapgen_int amount;
+    jmapgen_int chance;
+    bool activate_on_spawn;
     std::string mission_target;
-    jmapgen_spawn_item(const JsonObject& jsi)
+    bool guaranteed;
+
+    explicit jmapgen_spawn_item(const JsonObject& jsi)
         : type(jsi.get_member("item")),
           amount(jsi, "amount", 1, 1),
           chance(jsi, "chance", 100, 100),
-          mission_target(jsi.get_string("mission_target", "")) {
+          activate_on_spawn(jsi.get_bool("active", false)),
+          mission_target(jsi.get_string("mission_target", "")),
+          guaranteed(jsi.get_bool("guaranteed", false) || !mission_target.empty()) {
         repeat = jmapgen_int(jsi, "repeat", 1, 1);
-        activate_on_spawn = jsi.get_bool("active", false);
-        if (!mission_target.empty()
-            && (amount.val != 1 || amount.valmax != 1 || chance.val != 100 || chance.valmax != 100
-                || repeat.val != 1 || repeat.valmax != 1 || activate_on_spawn)) {
+        if (guaranteed
+            && (amount.val <= 0 || amount.valmax != amount.val || chance.val != 100
+                || chance.valmax != 100 || repeat.val != 1 || repeat.valmax != 1)) {
+            jsi.throw_error(
+                "A guaranteed item requires 100% chance, one attempt and a fixed positive amount",
+                mission_target.empty() ? "guaranteed" : "mission_target");
+        }
+        if (!mission_target.empty() && (amount.val != 1 || activate_on_spawn)) {
             jsi.throw_error("A mission item must spawn exactly once, inactive", "mission_target");
         }
     }
-    void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
-        itype_id chosen_id = type.get(dat);
-        if (chosen_id.is_null()) { return; }
-        // Itemgroups apply migrations when being loaded, but we need to migrate
-        // individual items here.
-        chosen_id = item_controller->migrate_id(chosen_id);
 
-        if (item_is_blacklisted(chosen_id)) { return; }
-
-        if (dat.mission() && !mission_target.empty()) {
-            auto subject = item::spawn(chosen_id, calendar::start_of_cataclysm);
-            if (dat.mission()->bind_item(mission_target, *subject)) {
-                dat.m.add_item_or_charges(
-                    point_omt_ms(x.get(), y.get()), item::in_its_container(std::move(subject)));
-            }
-            return;
+    auto roll(const mapgendata& dat, int attempts) const -> item_spawn::batch {
+        auto batch = item_spawn::batch{};
+        for (int i = 0; i < attempts; ++i) {
+            const auto count = roll_remainder(chance.get() / 100.0) * amount.get();
+            if (count <= 0) { continue; }
+            const auto id = item_controller->migrate_id(type.get(dat));
+            if (!valid_spawn_type(id)) { continue; }
+            auto it = item::in_its_container(item::spawn(id, calendar::start_of_cataclysm));
+            if (activate_on_spawn) { it->activate(); }
+            for (int j = 1; j < count; ++j) { batch.push_back(item::spawn(*it)); }
+            batch.push_back(std::move(it));
         }
+        return batch;
+    }
 
-        const int c = chance.get();
-
-        // 100% chance = exactly 1 item, otherwise scale by item spawn rate.
-        const float spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-        const int spawn_count =
-            ((c == 100) ? 1 : roll_remainder(c * spawn_rate / 100.0f)) * amount.get();
-
-        const point_omt_ms p = {x.get(), y.get()};
-
-        detached_ptr<item> itm = item::in_its_container(
-            item::spawn(chosen_id, calendar::start_of_cataclysm));
-
-        const int spawns = dat.m.edit_item_for_spawn_rate(*itm);
-        const int total_spawns = spawn_count * spawns;
-        if (total_spawns == 0) { return; }
-
-        for (int i = 1; i < total_spawns; i++) {
-            detached_ptr<item> tmp = item::spawn(*itm);
-            if (activate_on_spawn) { tmp->activate(); }
-            dat.m.add_item_or_charges(p, std::move(tmp));
-        }
-        dat.m.add_item_or_charges(p, std::move(itm));
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        region_for(where).visit(
+            [](const auto&) { return true; },
+            [&](const auto& p, int attempts) {
+                if (guaranteed) {
+                    place_required_item(
+                        dat, p, item_controller->migrate_id(type.get(dat)), amount.val,
+                        activate_on_spawn, mission_target);
+                } else {
+                    dat.m.spawn_items(p, item_spawn::generate([&] { return roll(dat, attempts); }));
+                }
+            });
     }
 
     void check(const std::string& oter_name, const mapgen_parameters& parameters) const override {
@@ -2697,15 +2887,9 @@ public:
     }
 
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
-        auto raw_chance = chance.get();
-
-        const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-        const auto artifact_rate = get_option<float>("SPAWN_RATE_artifacts");
-        const auto combined_rate = std::min(global_rate * artifact_rate, 1.0f);
-
-        const auto final_chance = static_cast<int>(raw_chance * combined_rate);
-
-        if (final_chance != 100 && !x_in_y(final_chance, 100)) { return; }
+        if (!x_in_y(chance.get(), 100) || !roll_remainder(std::min(item_spawn::rate(), 1.0f))) {
+            return;
+        }
         const point_omt_ms p(x.get(), y.get());
         if (natural) {
             dat.m.spawn_natural_artifact(p, property.value_or(ARTPROP_NULL));
@@ -3050,6 +3234,9 @@ public:
         if (jsi.has_object("item")) {
             JsonObject item_obj = jsi.get_object("item");
             item_spawner = jmapgen_spawn_item(item_obj);
+            if (item_spawner->guaranteed && (chance.val != 100 || chance.valmax != 100)) {
+                jsi.throw_error("A guaranteed item requires an unconditional fixture", "chance");
+            }
         }
         if (jsi.has_object("items")) {
             JsonObject items_obj = jsi.get_object("items");
@@ -3088,15 +3275,16 @@ public:
 
                 if (item_spawner) {
                     item_spawner->check(oter_name, params);
-                    int count = item_spawner->amount.get();
-                    if (count != 1) {
+                    const auto count = item_spawner->amount.val;
+                    if (count != 1 || item_spawner->amount.valmax != 1
+                        || item_spawner->repeat.val != 1 || item_spawner->repeat.valmax != 1) {
                         debugmsg("%s (with flag PLANT) spawns %d items; it should spawn "
                                  "exactly one.",
                                  summary, count);
                         return;
                     }
-                    int item_chance = item_spawner->chance.get();
-                    if (item_chance != 100) {
+                    const auto item_chance = item_spawner->chance.val;
+                    if (item_chance != 100 || item_spawner->chance.valmax != 100) {
                         debugmsg(
                             "%s (with flag PLANT) spawns an item with probability %d%%; "
                             "it should always spawn.  You can move the \"chance\" up to "
@@ -3116,8 +3304,10 @@ public:
 
                 if (item_group_spawner) {
                     item_group_spawner->check(oter_name, params);
-                    int ig_chance = item_group_spawner->chance.get();
-                    if (ig_chance != 100) {
+                    const auto ig_chance = item_group_spawner->chance.val;
+                    if (ig_chance != 100 || item_group_spawner->chance.valmax != 100
+                        || item_group_spawner->repeat.val != 1
+                        || item_group_spawner->repeat.valmax != 1) {
                         debugmsg(
                             "%s (with flag PLANT) spawns item group %s with chance %d.  "
                             "It should have chance 100.  You can move the \"chance\" up "
@@ -3140,18 +3330,53 @@ public:
     }
 
     void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const override {
-        const int c = chance.get();
-
-        // 100% chance = always generate, otherwise scale by item spawn rate.
-        // (except is capped at 1)
-        const float spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-        if (c != 100 && !x_in_y(c * spawn_rate / 100.0f, 1)) { return; }
-
-        dat.m.furn_set(point_omt_ms(x.get(), y.get()), f_null);
-        if (item_spawner) { item_spawner->apply(dat, x, y); }
-        if (item_group_spawner) { item_group_spawner->apply(dat, x, y); }
-        furn_id chosen_furn = furniture.get(dat);
-        dat.m.furn_set(point_omt_ms(x.get(), y.get()), chosen_furn);
+        const auto c = chance.get();
+        if (c != 100 && !x_in_y(c, 100)) { return; }
+        const auto p = point_omt_ms(x.get(), y.get());
+        const auto chosen_furn = furniture.get(dat);
+        if (chosen_furn.obj().has_flag("PLANT")) {
+            // A plant's seed is fixture state, not inventory. Never overflow it onto another tile.
+            auto seed = detached_ptr<item>{};
+            auto source = chosen_furn.id().str();
+            if (item_spawner) {
+                const auto id = item_controller->migrate_id(item_spawner->type.get(dat));
+                source = id.str();
+                if (valid_spawn_type(id)) { seed = item::spawn(id, calendar::start_of_cataclysm); }
+            } else if (item_group_spawner) {
+                source = item_group_spawner->group_id.str();
+                seed = item_group::
+                    item_from(item_group_spawner->group_id, calendar::start_of_cataclysm);
+            }
+            if (!seed || !seed->is_seed() || dat.m.ter(p) == t_null
+                || dat.m.has_flag("DESTROY_ITEM", p)) {
+                required_item_failed(dat, p, source);
+                return;
+            }
+            const bool named = item_spawner && !item_spawner->mission_target.empty();
+            if (std::ranges::any_of(dat.m.i_at(p), [](const item* it) { return it->is_seed(); })) {
+                if (item_spawner && item_spawner->guaranteed) {
+                    required_item_failed(dat, p, source);
+                } else {
+                    dat.m.furn_set(p, chosen_furn);
+                }
+                return;
+            }
+            if (seed->count_by_charges()) { seed->charges = 1; }
+            if (named
+                && (!dat.mission()
+                    || !dat.mission()->bind_item(item_spawner->mission_target, *seed))) {
+                required_item_failed(dat, p, source);
+                return;
+            }
+            dat.m.add_item(p, std::move(seed));
+        } else {
+            dat.m.furn_set(p, f_null);
+            if (item_spawner) { item_spawner->apply(dat, p.x(), p.y()); }
+            if (item_group_spawner && !(dat.update_failed && *dat.update_failed)) {
+                item_group_spawner->apply(dat, p.x(), p.y());
+            }
+        }
+        dat.m.furn_set(p, chosen_furn);
     }
     auto has_vehicle_collision(const mapgendata& dat, const point_rel_ms& p) const
         -> bool override {
@@ -3526,7 +3751,9 @@ void jmapgen_objects::own(const std::shared_ptr<const jmapgen_piece>& piece) {
 }
 
 void jmapgen_objects::add(const jmapgen_place& place, const jmapgen_piece& piece) {
-    objects.emplace_back(place, &piece);
+    auto& where = objects.emplace_back(place, &piece).first;
+    // Coordinates carry repeat directly. Palette placements get it from the piece.
+    if (where.repeat.val == 1 && where.repeat.valmax == 1) { where.repeat = piece.repeat; }
 }
 
 template <typename PieceType> void jmapgen_objects::load_objects(JsonArray parray) {
@@ -3539,33 +3766,6 @@ template <typename PieceType> void jmapgen_objects::load_objects(JsonArray parra
         } else {
             jsi.allow_omitted_members();
         }
-    }
-}
-
-template <> void jmapgen_objects::load_objects<jmapgen_loot>(JsonArray parray) {
-    for (JsonObject jsi : parray) {
-        jmapgen_place where(jsi);
-        where.offset(m_offset);
-
-        if (!check_bounds(where, jsi)) {
-            jsi.allow_omitted_members();
-            continue;
-        }
-
-        auto loot = std::make_shared<jmapgen_loot>(jsi);
-        auto rate = get_option<float>("ITEM_SPAWNRATE");
-
-        if (where.repeat.valmax != 1) {
-            // if loot can repeat scale according to rate
-            where.repeat.val = std::max(static_cast<int>(where.repeat.val * rate), 1);
-            where.repeat.valmax = std::max(static_cast<int>(where.repeat.valmax * rate), 1);
-
-        } else if (loot->chance != 100) {
-            // otherwise except where chance is 100% scale probability
-            loot->chance = std::max(std::min(static_cast<int>(loot->chance * rate), 100), 1);
-        }
-
-        add(where, loot);
     }
 }
 
@@ -4604,16 +4804,22 @@ void mapgen_function_json_nested::nest(
 /*
  * Apply mapgen as per a derived-from-json recipe; in theory fast, but not very versatile
  */
+void jmapgen_piece::apply_placement(const mapgendata& dat, const jmapgen_place& where) const {
+    const auto attempts = where.repeat.get();
+    for (int i = 0; i < attempts; ++i) {
+        apply(dat, where.x, where.y);
+        if (dat.update_failed && *dat.update_failed) { return; }
+    }
+}
+
 void jmapgen_objects::apply(const mapgendata& dat) const {
     ZoneScopedN("jmapgen_objects_apply");
     const mapgen_trace::source_scope trace({.operation = "placement"});
     for (auto& obj : objects) {
         const auto& where = obj.first;
         const auto& what = *obj.second;
-        // The user will only specify repeat once in JSON, but it may get loaded both
-        // into the what and where in some cases--we just need the greater value of the two.
-        const int repeat = std::max(where.repeat.get(), what.repeat.get());
-        for (int i = 0; i < repeat; i++) { what.apply(dat, where.x, where.y); }
+        what.apply_placement(dat, where);
+        if (dat.update_failed && *dat.update_failed) { return; }
     }
 }
 
@@ -4634,10 +4840,8 @@ void jmapgen_objects::apply(
         where.offset(-offset);
 
         const auto& what = *obj.second;
-        // The user will only specify repeat once in JSON, but it may get loaded both
-        // into the what and where in some cases--we just need the greater value of the two.
-        const int repeat = std::max(where.repeat.get(), what.repeat.get());
-        for (int i = 0; i < repeat; i++) { what.apply(dat, where.x, where.y); }
+        what.apply_placement(dat, where);
+        if (dat.update_failed && *dat.update_failed) { return; }
     }
 }
 
@@ -4981,7 +5185,7 @@ void mapgen_constructor::draw_office_tower(const mapgendata& dat) {
                 "...|xEE|.R>|......hdV%ss\n"
                 "...DEEE|.R.|..|.....V%ss\n",
                 ter_key, fur_key);
-            spawn_item(point_omt_ms(18, 15), itype_id("record_accounting"));
+            place_required_item(dat, point_omt_ms(18, 15), itype_id("record_accounting"));
             place_items(item_group_id("cleaning"), 75, point_omt_ms(3, 5), point_omt_ms(5, 5),
                         false, calendar::start_of_cataclysm);
             place_items(item_group_id("office"), 75, point_omt_ms(10, 7), point_omt_ms(16, 8),
@@ -5991,9 +6195,9 @@ void map::place_spawns(
 
 void map::place_gas_pump(const tripoint_bub_ms& p, int charges, const itype_id& fuel_type) {
     detached_ptr<item> fuel = item::spawn(fuel_type, calendar::start_of_cataclysm);
-    fuel->charges = charges;
     ter_set(p, fuel->fuel_pump_terrain());
-    add_item(p, std::move(fuel));
+    fuel->charges = item_spawn::quantity(charges, fuel->charges_per_volume(free_volume(p)));
+    if (fuel->charges > 0) { add_item(p, std::move(fuel)); }
 }
 
 void map::place_gas_pump(const tripoint_bub_ms& p, int charges) {
@@ -6002,9 +6206,9 @@ void map::place_gas_pump(const tripoint_bub_ms& p, int charges) {
 
 void map::place_toilet(const tripoint_bub_ms& p, int charges) {
     detached_ptr<item> water = item::spawn("water", calendar::start_of_cataclysm);
-    water->charges = charges;
-    add_item(p, std::move(water));
     furn_set(p, f_toilet);
+    water->charges = item_spawn::quantity(charges, water->charges_per_volume(free_volume(p)));
+    if (water->charges > 0) { add_item(p, std::move(water)); }
 }
 
 void map::place_vending(const tripoint_bub_ms& p, const item_group_id& type, bool reinforced) {
@@ -6015,7 +6219,10 @@ void map::place_vending(const tripoint_bub_ms& p, const item_group_id& type, boo
         if (one_in(2)) {
             furn_set(p, f_vending_o);
             for (const auto& loc : points_in_radius(p, 1)) {
-                if (one_in(4)) { spawn_item(loc, "glass_shard", rng(1, 2)); }
+                if (one_in(4)) {
+                    const auto count = item_spawn::quantity(rng(1, 2));
+                    if (count > 0) { spawn_item(loc, "glass_shard", count); }
+                }
             }
         } else {
             furn_set(p, f_vending_c);
@@ -6055,132 +6262,45 @@ void map::apply_faction_ownership(
     }
 }
 
-// A chance of 100 indicates that items should always spawn,
-// the item group should be responsible for determining the amount of items.
 auto map::place_items(
     const item_group_id& loc, const int chance, const tripoint_bub_ms& p1,
     const tripoint_bub_ms& p2, const bool ongrass, const time_point& turn, const int magazine,
     const int ammo) -> std::vector<item*> {
-    // TODO: implement for 3D
-    std::vector<item*> res;
-    itype_id it;
-    bool is_type = false;
-    if (chance > 100 || chance <= 0) {
-        debugmsg("map::place_items() called with an invalid chance (%d)", chance);
-        return res;
-    }
-    if (!item_group::group_is_defined(loc)) {
-        it = itype_id(loc.str());
-        if (!it.is_valid()) {
-            const tripoint_abs_omt omt(project_to<coords::omt>(get_avatar().abs_pos()));
-            const oter_id& oid = get_overmapbuffer(bound_dimension_).ter(omt);
-            debugmsg("place_items: invalid item group / item '%s', om_terrain = '%s' (%s)",
-                     loc.c_str(), oid.id().c_str(), oid->get_mapgen_id().c_str());
-            return res;
-        }
-        is_type = true;
-    }
+    return place_group(
+        *this, loot_region{p1, p2},
+        {.group = loc,
+         .chance = chance,
+         .ongrass = ongrass,
+         .turn = turn,
+         .magazine = magazine,
+         .ammo = ammo});
+}
 
-    const float spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-    const int spawn_count = roll_remainder(chance * spawn_rate / 100.0f);
+auto mapgen_constructor::place_items(
+    const item_group_id& loc, int chance, const point_omt_ms& p1, const point_omt_ms& p2,
+    bool ongrass, const time_point& turn, int magazine, int ammo) -> std::vector<item*> {
+    return place_group(
+        *this, loot_region{p1, p2},
+        {.group = loc,
+         .chance = chance,
+         .ongrass = ongrass,
+         .turn = turn,
+         .magazine = magazine,
+         .ammo = ammo});
+}
 
-    for (int i = 0; i < spawn_count; i++) {
-        int tries = 0;
-        auto is_valid_terrain = [this, ongrass](const tripoint_bub_ms& p) {
-            const ter_t& terrain = ter(p).obj();
-            return terrain.movecost == 0 && !terrain.has_flag("PLACE_ITEM") && !ongrass
-                && !terrain.has_flag("FLAT");
-        };
-
-        tripoint_bub_ms p;
-        do {
-            p.x() = rng(p1.x(), p2.x());
-            p.y() = rng(p1.y(), p2.y());
-            p.z() = get_avatar().abs_pos().z();
-            tries++;
-        } while (is_valid_terrain(p) && tries < 20);
-
-        if (tries < 20) {
-            if (is_type) {
-                detached_ptr<item> placed = add_item_or_charges(p, item::spawn(it));
-                if (placed) { res.push_back(std::move(&*placed)); }
-                return res;
-            }
-            std::vector<detached_ptr<item>> initial = item_group::items_from(loc, turn);
-
-            for (detached_ptr<item>& itm : initial) {
-                const float cat_rate = item_category_spawn_rate(*itm);
-
-                if (cat_rate <= 1.0f) {
-                    if (rng_float(0.1f, 1.0f) <= cat_rate) {
-                        detached_ptr<item> placed = add_item_or_charges(p, std::move(itm));
-                        if (placed) { res.push_back(std::move(&*placed)); }
-                    }
-                } else {
-                    const item& real_item = *itm; // original item reference
-
-                    // Spawn the base item once (as before)
-                    detached_ptr<item> placed = add_item_or_charges(p, std::move(itm));
-                    if (placed) { res.push_back(std::move(&*placed)); }
-
-                    // Build the list of extra items of the same category
-                    std::vector<detached_ptr<item>> extra = item_group::items_from(loc, turn);
-                    extra.erase(
-                        std::remove_if(
-                            extra.begin(), extra.end(),
-                            [&real_item](const detached_ptr<item>& it) {
-                                return item_category_id(it->get_category_id())
-                                    != item_category_id(real_item.get_category_id());
-                            }),
-                        extra.end());
-
-                    // Spawn additional items randomly rather than all
-                    int base_count = static_cast<int>(cat_rate);
-                    for (int i = 0; i < base_count; i++) {
-                        if (extra.empty()) { break; }
-                        int idx = rng(0, static_cast<int>(extra.size()) - 1);
-                        detached_ptr<item> spawned = add_item_or_charges(p, std::move(extra[idx]));
-                        if (spawned) { res.push_back(std::move(&*spawned)); }
-                    }
-
-                    // Handle fractional part (e.g. cat_rate = 2.7 => 70% chance of one more)
-                    if (rng_float(0.0f, 1.0f) < (cat_rate - static_cast<float>(base_count))) {
-                        if (!extra.empty()) {
-                            int idx = rng(0, static_cast<int>(extra.size()) - 1);
-                            detached_ptr<item> spawned =
-                                add_item_or_charges(p, std::move(extra[idx]));
-                            if (spawned) { res.push_back(std::move(&*spawned)); }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-
-    for (auto e : res) {
-        if (e->is_tool() || e->is_gun() || e->is_magazine()) {
-            if (rng(0, 99) < magazine && !e->magazine_current()
-                && e->magazine_default() != itype_id::NULL_ID()) {
-                e->put_in(item::spawn(e->magazine_default(), e->birthday()));
-            }
-            if (rng(0, 99) < ammo && e->ammo_remaining() == 0) {
-                e->ammo_set(e->ammo_default(), e->ammo_capacity());
-            }
-        }
-    }
-    return res;
+auto mapgen_constructor::put_items_from_loc(
+    const item_group_id& loc, const point_omt_ms& p, const time_point& turn) -> std::vector<item*> {
+    return place_items(loc, 100, p, p, true, turn);
 }
 
 auto map::put_items_from_loc(
     const item_group_id& loc, const tripoint_bub_ms& p, const time_point& turn)
     -> std::vector<item*> {
-    std::vector<detached_ptr<item>> items = item_group::items_from(loc, turn);
-    std::vector<item*> ret;
-    ret.reserve(items.size());
-    for (detached_ptr<item>& it : items) { ret.push_back(&*it); }
-    spawn_items(p, std::move(items));
-    return ret;
+    // Also used by foraging activities, outside map generation.
+    auto result = std::vector<item*>{};
+    insert_loot(*this, p, item_group::items_from(loc, turn), result);
+    return result;
 }
 
 void map::add_spawn(
@@ -6705,7 +6825,7 @@ auto update_mapgen_function_json::update_map(
         return false;
     }
     auto update_tmap = mapgen_constructor(MAPBUFFER_REGISTRY.get(dimension));
-    update_tmap.load(omt_pos);
+    if (!update_tmap.load(omt_pos)) { return false; }
 
     mapgendata
         md(omt_pos, update_tmap, calendar::start_of_cataclysm, miss,
@@ -6753,11 +6873,11 @@ auto update_mapgen_function_json::update_map(
     }
     for (const jmapgen_setmap& elem : setmap_points) { elem.apply(md_with_params, offset); }
 
+    bool failed = false;
+    md_with_params.update_failed = &failed;
     objects.apply(md_with_params, offset);
-
     resolve_mapgen_assets(md_with_params.m);
-
-    return true;
+    return !failed;
 }
 
 static auto run_update_in_dimension(

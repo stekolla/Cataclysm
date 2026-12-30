@@ -2554,120 +2554,6 @@ void options_manager::add_options_world_default() {
     add("EVOLVE_MAX_ITERS", debug, "", "", 0, 200, 5, COPT_ALWAYS_HIDE);
     add("ALWAYS_EVOLVE", debug, "", "", false, COPT_ALWAYS_HIDE);
 
-    struct item_category_option {
-        const char* id_suffix;
-        const char* name;
-        const char* description;
-    };
-
-    static constexpr item_category_option item_category_options[] = {
-        {"ammo", translate_marker("AMMO"),
-         translate_marker("Spawn rate for items from AMMO category.")},
-        {"artifacts", translate_marker("ARTIFACTS"),
-         translate_marker("Spawn rate for items from ARTIFACTS category.")},
-        {"battery", translate_marker("BATTERIES"),
-         translate_marker("Spawn rate for items from BATTERIES category.")},
-        {"bionics", translate_marker("BIONICS"),
-         translate_marker("Spawn rate for items from BIONICS category.")},
-        {"books", translate_marker("BOOKS"),
-         translate_marker("Spawn rate for items from BOOKS category.")},
-        {"perishables_canned", translate_marker("CANNED PERISHABLES"),
-         translate_marker("Spawn rate for items from CANNED PERISHABLES category.")},
-        {"scrap_ceramics", translate_marker("CERAMIC SCRAP"),
-         translate_marker("Spawn rate for items from CERAMIC SCRAP category.")},
-        {"chems", translate_marker("CHEMICAL STUFF"),
-         translate_marker("Spawn rate for items from CHEMICAL STUFF category.")},
-        {"tools_chemistry", translate_marker("CHEMISTRY TOOLS"),
-         translate_marker("Spawn rate for items from CHEMISTRY TOOLS category.")},
-        {"clothing", translate_marker("CLOTHING"),
-         translate_marker("Spawn rate for items from CLOTHING category.")},
-        {"container", translate_marker("CONTAINER"),
-         translate_marker("Spawn rate for items from CONTAINER category.")},
-        {"cooking_ingredients", translate_marker("COOKING INGREDIENTS"),
-         translate_marker("Spawn rate for items from COOKING INGREDIENTS category.")},
-        {"tools_cooking", translate_marker("COOKING TOOLS"),
-         translate_marker("Spawn rate for items from COOKING TOOLS category.")},
-        {"deployables", translate_marker("DEPLOYABLES"),
-         translate_marker("Spawn rate for items from DEPLOYABLES category.")},
-        {"drugs", translate_marker("DRUGS"),
-         translate_marker("Spawn rate for items from DRUGS category.")},
-        {"scrap_electronics", translate_marker("ELECTRONIC SCRAP"),
-         translate_marker("Spawn rate for items from ELECTRONIC SCRAP category.")},
-        {"electronics", translate_marker("ELECTRONICS"),
-         translate_marker("Spawn rate for items from ELECTRONICS category.")},
-        {"tools_entry", translate_marker("ENTRY TOOLS"),
-         translate_marker("Spawn rate for items from ENTRY TOOLS category.")},
-        {"scrap_fabric", translate_marker("FABRICS"),
-         translate_marker("Spawn rate for items from FABRICS category.")},
-        {"tools_farming", translate_marker("FARM TOOLS"),
-         translate_marker("Spawn rate for items from FARM TOOLS category.")},
-        {"food", translate_marker("FOOD"),
-         translate_marker("Spawn rate for items from FOOD category.")},
-        {"fuel", translate_marker("FUEL"),
-         translate_marker("Spawn rate for items from FUEL category.")},
-        {"scrap_glass", translate_marker("GLASS SCRAP"),
-         translate_marker("Spawn rate for items from GLASS SCRAP category.")},
-        {"guns", translate_marker("GUNS"),
-         translate_marker("Spawn rate for items from GUNS category.")},
-        {"scrap_leather", translate_marker("LEATHER SCRAP"),
-         translate_marker("Spawn rate for items from LEATHER SCRAP category.")},
-        {"magazines", translate_marker("MAGAZINES"),
-         translate_marker("Spawn rate for items from MAGAZINES category.")},
-        {"maps", translate_marker("MAPS"),
-         translate_marker("Spawn rate for items from MAPS category.")},
-        {"scrap_metal", translate_marker("METAL SCRAP"),
-         translate_marker("Spawn rate for items from METAL SCRAP category.")},
-        {"scrap_misc", translate_marker("MISC SCRAP"),
-         translate_marker("Spawn rate for items from MISC SCRAP category.")},
-        {"mods", translate_marker("MODS"),
-         translate_marker("Spawn rate for items from MODS category.")},
-        {"mutagen", translate_marker("MUTAGENS"),
-         translate_marker("Spawn rate for items from MUTAGENS category.")},
-        {"other", translate_marker("OTHER"),
-         translate_marker("Spawn rate for items from OTHER category.")},
-        {"tools", translate_marker("OTHER TOOLS"),
-         translate_marker("Spawn rate for items from OTHER TOOLS category.")},
-        // this needs special handling since it uses .goes_bad() instead of an actual group
-        {"perishables", translate_marker("PERISHABLES"),
-         translate_marker("Spawn rate for items from PERISHABLES category.")},
-        {"scrap_plastic", translate_marker("PLASTIC SCRAP"),
-         translate_marker("Spawn rate for items from PLASTIC SCRAP category.")},
-        {"rocks", translate_marker("ROCKS"),
-         translate_marker("Spawn rate for items from ROCKS category.")},
-        {"scrap_rubber", translate_marker("RUBBER SCRAP"),
-         translate_marker("Spawn rate for items from RUBBER SCRAP category.")},
-        {"seeds", translate_marker("SEEDS"),
-         translate_marker("Spawn rate for items from SEEDS category.")},
-        {"soil", translate_marker("SOIL"),
-         translate_marker("Spawn rate for items from SOIL category.")},
-        {"spare_parts", translate_marker("SPARE PARTS"),
-         translate_marker("Spawn rate for items from SPARE PARTS category.")},
-        {"spellbooks", translate_marker("SPELLBOOKS"),
-         translate_marker("Spawn rate for items from SPELLBOOKS category.")},
-        {"valuables", translate_marker("VALUABLES"),
-         translate_marker("Spawn rate for items from VALUABLES category.")},
-        {"veh_parts", translate_marker("VEHICLE PARTS"),
-         translate_marker("Spawn rate for items from VEHICLE PARTS category.")},
-        {"weapons", translate_marker("WEAPONS"),
-         translate_marker("Spawn rate for items from WEAPONS category.")},
-        {"scrap_wood", translate_marker("WOOD SCRAP"),
-         translate_marker("Spawn rate for items from WOOD SCRAP category.")},
-        {"tools_workshop", translate_marker("WORKSHOP TOOLS"),
-         translate_marker("Spawn rate for items from WORKSHOP TOOLS category.")}};
-
-    add_option_group(
-        "debug",
-        Group(
-            "item_category_spawn_rate", to_translation("Item category scaling factors"),
-            to_translation(
-                "Spawn rate for item categories. For map generation: values ≤ 1.0 represent a chance to spawn, >1.0 means extra spawns. For monster drops: values >1.0 increase spawn probability (capped at 100%). Set to 0.0 to disable spawning items from that category.")),
-        [&](const std::string& page_id) {
-            for (const auto& opt : item_category_options) {
-                add(std::string("SPAWN_RATE_") + opt.id_suffix, page_id, opt.name, opt.description,
-                    0.0, 20.0, 1.0, 0.01);
-            }
-        });
-
     struct time_scale_option {
         const char* id;
         const char* name;
@@ -3428,7 +3314,7 @@ void options_manager::deserialize(JsonIn& jsin) {
 
         const auto stored_name = joOptions.get_string("name");
         if (stored_name == "SKILL_RUST" || stored_name == "NO_NPC_FOOD"
-            || stored_name == "NO_VITAMINS") {
+            || stored_name == "NO_VITAMINS" || stored_name.starts_with("SPAWN_RATE_")) {
             continue;
         }
         const auto name = migrateOptionName(stored_name);

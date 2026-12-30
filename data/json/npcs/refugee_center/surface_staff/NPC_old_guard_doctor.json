@@ -103,7 +103,8 @@
           "                        "
         ],
         "furniture": { "a": "f_crate_o" },
-        "place_npcs": [ { "class": "NPC_scavenger_docmission", "x": 15, "y": 7 } ]
+        "place_npcs": [ { "class": "NPC_scavenger_docmission", "x": 15, "y": 7 } ],
+        "require_success": true
       }
     },
     "origins": [ "ORIGIN_SECONDARY" ],
@@ -195,7 +196,8 @@
         "place_monster": [
           { "monster": "mon_zombie_supply_sergeant", "x": 12, "y": 11, "chance": 100 },
           { "monster": "mon_zombie_foreman", "x": 11, "y": 12, "chance": 100 }
-        ]
+        ],
+        "require_success": true
       }
     },
     "origins": [ "ORIGIN_SECONDARY" ],
@@ -268,7 +270,7 @@
         ],
         "mapping": {
           "T": { "items": [ { "item": "ammo_swat", "chance": 100 } ] },
-          "S": { "items": [ { "item": "classified_file_docmission", "chance": 100 } ] }
+          "S": { "item": { "item": "classified_file_docmission", "chance": 100, "guaranteed": true } }
         },
         "set": [
           { "point": "trap", "id": "tr_cot", "x": 8, "y": 8 },
@@ -283,7 +285,8 @@
           { "item": "bed", "x": 15, "y": 8, "chance": 100, "repeat": 1 },
           { "item": "mil_food_nodrugs", "x": [ 10, 13 ], "y": 6, "chance": 100, "repeat": [ 2, 5 ] },
           { "item": "mil_food", "x": [ 13, 15 ], "y": 5, "chance": 100, "repeat": [ 2, 5 ] }
-        ]
+        ],
+        "require_success": true
       }
     },
     "origins": [ "ORIGIN_SECONDARY" ],

@@ -56,11 +56,9 @@
 #include "int_id.h"
 #include "item.h"
 #include "item/inventory_limits.h"
-#include "item_category.h"
 #include "item_contents.h"
 #include "item_factory.h"
 #include "item_group.h"
-#include "item_spawn_rate.h"
 #include "item_visibility.h"
 #include "itype.h"
 #include "iuse.h"
@@ -5103,30 +5101,6 @@ auto map::spawn_an_item(
     return add_item_or_charges(p, std::move(spawned_item));
 }
 
-auto map::item_category_spawn_rate(const item& itm) -> float {
-    return item_spawn::category_rate(itm);
-}
-
-auto item_spawn::category_multiplier(const item& itm) -> float {
-    const std::string& cat = itm.get_category().id.c_str();
-    float spawn_rate = get_option<float>("SPAWN_RATE_" + cat);
-
-    // strictly search for canned foods only in the first check
-    if (itm.goes_bad_after_opening(true)) {
-        float spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables_canned");
-        spawn_rate *= spawn_rate_mod;
-    } else if (itm.goes_bad()) {
-        float spawn_rate_mod = get_option<float>("SPAWN_RATE_perishables");
-        spawn_rate *= spawn_rate_mod;
-    }
-
-    return spawn_rate;
-}
-auto item_spawn::category_rate(const item& itm) -> float {
-    const auto spawn_rate = category_multiplier(itm);
-    return spawn_rate > 1.0f ? roll_remainder(spawn_rate) : spawn_rate;
-}
-
 auto map::spawn_items(const tripoint_bub_ms& p, std::vector<detached_ptr<item>> new_items)
     -> std::vector<detached_ptr<item>> {
     std::vector<detached_ptr<item>> ret;
@@ -9200,8 +9174,12 @@ void map::add_corpse(const tripoint_bub_ms& p) {
         body->set_flag(flag_REVIVE_SPECIAL);
     }
 
-    put_items_from_loc(item_group_id("default_zombie_clothes"), p);
-    if (one_in(3)) { put_items_from_loc(item_group_id("default_zombie_items"), p); }
+    place_items(item_group_id("default_zombie_clothes"), 100, p, p, true,
+                calendar::start_of_cataclysm);
+    if (one_in(3)) {
+        place_items(item_group_id("default_zombie_items"), 100, p, p, true,
+                    calendar::start_of_cataclysm);
+    }
 
     add_item_or_charges(p, std::move(body));
 }

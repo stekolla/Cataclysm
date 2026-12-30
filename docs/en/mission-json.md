@@ -143,13 +143,21 @@ own dimension. It is an alternative to `om_terrain`, not a fallback search. With
 field, the update uses the current mission destination. These options work for both inline
 updates and named `mapgen_update_id` definitions.
 
-At a stage start, stage completion, or objective completion, set `require_success: true`
-when the next objectives depend on the update. A missing location or rejected update
-stops the remaining phase operations and takes the stage failure path. The vehicle
-collision check defaults to on for required updates; use `cancel_on_collision` to set it
-explicitly. This is a preflight for supported placement operations, not a transaction:
-earlier phase effects are not undone, and arbitrary nested mapgen and side effects are
-not guaranteed to be collision-free or safe to repeat.
+Set `"require_success": true` on each `update_mapgen` entry that the mission depends
+on. At mission start a missing destination or rejected update fails the mission before
+stage zero. At stage start, stage completion or objective completion it takes the
+stage failure path. The phase stops at the first required failure. Phases with required
+updates apply dialogue effects and the Lua callback only after the updates succeed.
+Vehicle collision checks default to enabled for required updates. Use
+`cancel_on_collision` to override that preflight. Earlier changes remain in the world
+after a failure, so avoid replaying a partially applied update.
+
+Use [guaranteed exact placements](add-a-building-layout.md#place-items-monsters-and-vehicles)
+for indispensable retrieval items. A type-based objective still accepts an item of the
+requested type. Use `mission_target` when the objective needs a specific instance. It
+implies a guarantee and requires one inactive item. A nearby valid tile can receive
+overflow. A duplicate binding, invalid item, blacklist entry or lack of space fails the
+update. The guarantee applies at creation only. Losing an item does not regenerate it.
 
 Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
 Set `effect_npc` to a previously registered named NPC target to run those effects

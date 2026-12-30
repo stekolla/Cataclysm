@@ -37,8 +37,9 @@
     "start": {
       "assign_mission_target": { "om_terrain": "industrial_center_warehouse", "om_special": "Industrial_Center", "reveal_radius": 1 },
       "update_mapgen": {
-        "place_item": [ { "item": "scrap_trader_shipping_manifest", "x": 16, "y": 3 } ],
-        "place_monster": [ { "monster": "mon_zombie_soldier", "x": 16, "y": 8 } ]
+        "place_item": [ { "item": "scrap_trader_shipping_manifest", "x": 16, "y": 3, "guaranteed": true } ],
+        "place_monster": [ { "monster": "mon_zombie_soldier", "x": 16, "y": 8 } ],
+        "require_success": true
       }
     },
     "dialogue": {
@@ -66,7 +67,10 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": { "om_terrain": "helipad_nw", "om_special": "military helipad", "reveal_radius": 1 },
-      "update_mapgen": { "place_item": [ { "item": "scrap_trader_power_controller", "x": 22, "y": 13 } ] }
+      "update_mapgen": {
+        "place_item": [ { "item": "scrap_trader_power_controller", "x": 22, "y": 13, "guaranteed": true } ],
+        "require_success": true
+      }
     },
     "end": {
       "effect": [

@@ -155,7 +155,7 @@
       "palettes": [ "microlab" ],
       "traps": { "9": "tr_microlab_portal_elevator_physics_shift" },
       "terrain": { "`": "t_open_air", "1": "t_nether_glass_floor", "9": "t_nether_glass_floor", "8": "t_nether_glass_wall" },
-      "items": { "S": [ { "item": "physics_anomaly_description", "chance": 100 } ] }
+      "item": { "S": { "item": "physics_anomaly_description", "chance": 100, "guaranteed": true } }
     }
   },
   {
@@ -228,7 +228,7 @@
       ],
       "palettes": [ "microlab" ],
       "terrain": { ",": "t_nether_glass_floor", "8": "t_nether_glass_wall" },
-      "items": { "S": [ { "item": "physics_anomaly_epsilon", "chance": 100 } ] }
+      "item": { "S": { "item": "physics_anomaly_epsilon", "chance": 100, "guaranteed": true } }
     }
   },
   {

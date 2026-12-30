@@ -3,7 +3,7 @@
 from collections import deque
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 from .mapgen import coordinate
 
@@ -127,6 +127,13 @@ class Entity(Model):
     at: XYZ
     chance: int = Field(ge=1, le=100)
     rotation: Literal[0, 90, 180, 270]
+    guaranteed: StrictBool = False
+
+    @model_validator(mode="after")
+    def validate_guarantee(self):
+        if self.guaranteed and (self.kind != "item" or self.chance != 100):
+            raise ValueError("Only exact items with 100% chance can be guaranteed.")
+        return self
 
 
 class Damage(Model):

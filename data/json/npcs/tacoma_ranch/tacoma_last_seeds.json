@@ -118,8 +118,8 @@
       },
       "place_item": [
         { "item": "hoe", "x": 2, "y": 2 },
-        { "item": "tacoma_keene_records", "x": 13, "y": 5 },
-        { "item": "tacoma_keene_seeds", "x": 7, "y": 18 }
+        { "item": "tacoma_keene_records", "x": 13, "y": 5, "guaranteed": true },
+        { "item": "tacoma_keene_seeds", "x": 7, "y": 18, "guaranteed": true }
       ],
       "place_graffiti": [
         {

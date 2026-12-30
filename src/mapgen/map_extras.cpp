@@ -18,6 +18,7 @@
 #include "int_id.h"
 #include "item.h"
 #include "item_group.h"
+#include "item_spawn_rate.h"
 #include "json.h"
 #include "line.h"
 #include "map/field_type.h"
@@ -2440,10 +2441,12 @@ static auto mx_casings(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
         item_group::items_from(item_group_id("ammo_casings"), calendar::turn);
 
     auto copy_list = [](const std::vector<detached_ptr<item>>& old) {
-        std::vector<detached_ptr<item>> n;
-        n.reserve(old.size());
-        for (const detached_ptr<item>& it : old) { n.push_back(item::spawn(*it)); }
-        return n;
+        return item_spawn::generate([&] {
+            auto copies = item_spawn::batch{};
+            copies.reserve(old.size());
+            for (const auto& it : old) { copies.push_back(item::spawn(*it)); }
+            return copies;
+        });
     };
 
     switch (rng(1, 4)) {
@@ -2457,9 +2460,7 @@ static auto mx_casings(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
             // Spawn random trash in random place
             for (int i = 0; i < rng(1, 3); i++) {
                 const auto trash_loc = random_entry(m.points_in_radius({SEEX, SEEY}, 10));
-                m.spawn_items(
-                    trash_loc,
-                    item_group::items_from(item_group_id("map_extra_casings"), calendar::turn));
+                m.put_items_from_loc(item_group_id("map_extra_casings"), trash_loc, calendar::turn);
             }
             // Spawn blood and bloody rag and sometimes trail of blood
             if (one_in(2)) {
@@ -2488,9 +2489,7 @@ static auto mx_casings(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
             // Spawn random trash in random place
             for (int i = 0; i < rng(1, 3); i++) {
                 const auto trash_loc = random_entry(m.points_in_radius(location, 10));
-                m.spawn_items(
-                    trash_loc,
-                    item_group::items_from(item_group_id("map_extra_casings"), calendar::turn));
+                m.put_items_from_loc(item_group_id("map_extra_casings"), trash_loc, calendar::turn);
             }
             // Spawn blood and bloody rag in random place
             if (one_in(2)) {
@@ -2518,9 +2517,7 @@ static auto mx_casings(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
             // Spawn random trash in random place
             for (int i = 0; i < rng(1, 3); i++) {
                 const auto trash_loc = random_entry(m.points_in_radius({SEEX, SEEY}, 10));
-                m.spawn_items(
-                    trash_loc,
-                    item_group::items_from(item_group_id("map_extra_casings"), calendar::turn));
+                m.put_items_from_loc(item_group_id("map_extra_casings"), trash_loc, calendar::turn);
             }
             // Spawn blood and bloody rag at the destination
             if (one_in(2)) {
@@ -2550,9 +2547,7 @@ static auto mx_casings(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
             // Spawn random trash in random place
             for (int i = 0; i < rng(1, 3); i++) {
                 const auto trash_loc = random_entry(m.points_in_radius({SEEX, SEEY}, 10));
-                m.spawn_items(
-                    trash_loc,
-                    item_group::items_from(item_group_id("map_extra_casings"), calendar::turn));
+                m.put_items_from_loc(item_group_id("map_extra_casings"), trash_loc, calendar::turn);
             }
             // Spawn blood and bloody rag at the first location, sometimes trail of blood
             if (one_in(2)) {
@@ -2628,10 +2623,8 @@ static auto mx_corpses(mapgen_constructor& m, const tripoint_abs_omt& /*abs_offs
     // 10% chance to spawn a flock of stray dogs feeding on human flesh
     if (one_in(10) && num_corpses <= 4) {
         const auto corpse_location = point_omt_ms{rng(1, SEEX * 2 - 1), rng(1, SEEY * 2 - 1)};
-        m.spawn_items(
-            corpse_location,
-            item_group::
-                items_from(item_group_id("remains_human_generic"), calendar::start_of_cataclysm));
+        m.put_items_from_loc(
+            item_group_id("remains_human_generic"), corpse_location, calendar::start_of_cataclysm);
         m.add_field(corpse_location, fd_gibs_flesh, rng(1, 3));
         // 50% chance to spawn gibs and dogs in every tile around what's left of human corpse in
         // 1-tile radius

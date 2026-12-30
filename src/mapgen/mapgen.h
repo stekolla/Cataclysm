@@ -25,6 +25,7 @@ class map;
 class mapgen_constructor;
 template <typename Id> class mapgen_value;
 class mapgendata;
+class jmapgen_place;
 class mission;
 struct json_source_location;
 template <typename T> struct weighted_int_list;
@@ -208,6 +209,8 @@ public:
 
     /** Place something on the map from mapgendata &dat, at (x,y). */
     virtual void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const = 0;
+    // Loot can collect all attempts at a target before applying scarcity.
+    virtual void apply_placement(const mapgendata& dat, const jmapgen_place& where) const;
     virtual ~jmapgen_piece() = default;
     jmapgen_int repeat;
     virtual auto has_vehicle_collision(const mapgendata&, const point_rel_ms& /*offset*/) const

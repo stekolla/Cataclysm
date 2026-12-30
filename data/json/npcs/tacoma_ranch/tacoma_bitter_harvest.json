@@ -43,7 +43,7 @@
       "place_item": [
         { "item": "flour", "x": 2, "y": 2 },
         { "item": "dry_beans", "x": 3, "y": 2 },
-        { "item": "tacoma_grain_manifest", "x": 5, "y": 2 }
+        { "item": "tacoma_grain_manifest", "x": 5, "y": 2, "guaranteed": true }
       ],
       "place_graffiti": [ { "text": "KITCHEN BIN. Refill from pallet, then sweep the spill.", "x": 2, "y": 5 } ]
     }

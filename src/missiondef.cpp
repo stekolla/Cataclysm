@@ -621,7 +621,7 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
     }
 
     assign_function(jo, "place", place, tripoint_function_map);
-    if (!parse_phase(jo, "start", start)) { return; }
+    if (!parse_phase(jo, "start", start, false, false, true)) { return; }
     if (!parse_phase(jo, "end", end, true)) { return; }
     if (!parse_phase(jo, "fail", fail)) { return; }
 

@@ -300,8 +300,6 @@
         "q": [ { "item": "mechanics", "chance": 30 } ]
       },
       "place_loot": [
-        { "item": "id_science", "x": 6, "y": 7, "chance": 100 },
-        { "item": "id_science", "x": 6, "y": 16, "chance": 100 },
         { "item": "hd_tow_cable", "x": 22, "y": [ 7, 8 ], "chance": 10 },
         { "item": "jumper_cable", "x": 22, "y": [ 7, 8 ], "chance": 10 },
         { "item": "jumper_cable_heavy", "x": 22, "y": [ 7, 8 ], "chance": 7 },
@@ -336,6 +334,10 @@
         { "vehicle": "engine_crane", "x": 15, "y": 11, "chance": 30, "rotation": 0 },
         { "vehicle": "welding_cart", "x": 17, "y": [ 12, 14 ], "chance": 30, "rotation": 180 },
         { "vehicle": "motorcycle_chassis", "x": 8, "y": 19, "chance": 30, "rotation": 180 }
+      ],
+      "place_item": [
+        { "item": "id_science", "x": 6, "y": 7, "chance": 100, "guaranteed": true },
+        { "item": "id_science", "x": 6, "y": 16, "chance": 100, "guaranteed": true }
       ]
     }
   },

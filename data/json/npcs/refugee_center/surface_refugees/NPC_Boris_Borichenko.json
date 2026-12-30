@@ -448,7 +448,10 @@
         "random": true,
         "search_range": 120
       },
-      "update_mapgen": { "place_item": [ { "item": "laptop_boris", "x": 15, "y": 12 }, { "item": "mbag", "x": 15, "y": 12 } ] }
+      "update_mapgen": {
+        "place_item": [ { "item": "laptop_boris", "x": 15, "y": 12, "guaranteed": true }, { "item": "mbag", "x": 15, "y": 12 } ],
+        "require_success": true
+      }
     },
     "dialogue": {
       "describe": "Find Boris' son's laptop.",

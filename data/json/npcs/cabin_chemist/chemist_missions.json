@@ -42,7 +42,10 @@
         "z": -1,
         "reveal_radius": 1
       },
-      "update_mapgen": { "place_item": [ { "item": "cabin_chemist_trial_records", "x": 13, "y": 13 } ] }
+      "update_mapgen": {
+        "place_item": [ { "item": "cabin_chemist_trial_records", "x": 13, "y": 13, "guaranteed": true } ],
+        "require_success": true
+      }
     },
     "end": {
       "effect": [
@@ -75,7 +78,10 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": { "om_terrain": "lab_security_z-5", "om_special": "lab_mutagen_6_level", "z": -5, "reveal_radius": 1 },
-      "update_mapgen": { "place_item": [ { "item": "cabin_chemist_alpha_case", "x": 19, "y": 10 } ] }
+      "update_mapgen": {
+        "place_item": [ { "item": "cabin_chemist_alpha_case", "x": 19, "y": 10, "guaranteed": true } ],
+        "require_success": true
+      }
     },
     "end": {
       "effect": [

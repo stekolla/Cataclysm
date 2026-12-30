@@ -42,8 +42,8 @@ rolls. Industrial utility instead uses two weighted subgroups with no unused rol
 
 Counts apply to the whole facility, not each overmap tile. Each active population rolls
 independently of other populations and the local zombie group. Wrecks are independent of
-active robots and use the ordinary item spawn rate except for fixed repair scenes. The table
-assumes the default rate.
+active robots and follow the [ordinary loot rules](make-a-loot-group.md#account-for-world-loot-availability),
+including wrecks placed in repair scenes. The table assumes 1× loot availability.
 
 | Facility                     | Active robots (chance; count if selected)                                                   | Wreckage (chance; count)              |
 | ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------- |
@@ -57,9 +57,9 @@ assumes the default rate.
 | Public works                 | Industrial utility (40%; 1–2)                                                               | Hauler or cleaner (15%; 1)            |
 | Warehouse                    | Hauler (25%; 1–2)                                                                           | Hauler (10%; 1)                       |
 | Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler or cleaner (80%; 1–3)          |
-| Robotics service center      | Industrial utility (30%; at most 1)                                                         | Fixed: skitterbot, hauler, grocery    |
+| Robotics service center      | Industrial utility (30%; at most 1)                                                         | Skitterbot, hauler, grocery (100%)    |
 | Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
-| Robot recycling facility     | Cleaner (75%; 1)                                                                            | Fixed: two grocery bots and a hauler  |
+| Robot recycling facility     | Cleaner (75%; 1)                                                                            | Two grocery bots and a hauler (100%)  |
 | Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Civilian assembly rejects (100%; 3–6) |
 | Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
 | Office tower                 | Commercial security (30%; 1–2)                                                              | —                                     |

@@ -26,6 +26,7 @@ class JsonObject;
 class JsonOut;
 class avatar;
 class item;
+class mapgen_constructor;
 class mission;
 class npc;
 class overmapbuffer;
@@ -487,6 +488,9 @@ public:
     auto register_terminal(const std::string& id) -> bool;
     auto register_creature(const std::string& id) -> bool;
     auto bind_item(const std::string& target, item& subject) -> bool;
+    auto place_bound_item(
+        const std::string& target, detached_ptr<item> subject, mapgen_constructor& map,
+        const point_omt_ms& pos) -> bool;
     auto item_activation_objective(const std::string& target, const std::string& action) const
         -> const mission_objective*;
     auto notify_item_activation(const mission_objective& objective) -> bool;

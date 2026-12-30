@@ -397,11 +397,10 @@
           { "x": [ 10, 14 ], "y": 19, "field": "fd_blood", "intensity": 2, "repeat": [ 3, 6 ] },
           { "x": [ 13, 15 ], "y": 20, "field": "fd_blood", "intensity": 3, "repeat": [ 2, 4 ] }
         ],
-        "place_loot": [
-          { "item": "bone_human", "x": [ 13, 15 ], "y": [ 18, 19 ], "repeat": [ 5, 15 ], "chance": 100 },
-          { "item": "visions_solitude", "x": 14, "y": 20, "chance": 100 }
-        ],
-        "place_monster": [ { "monster": "mon_homunculus", "x": 14, "y": 20, "chance": 100 } ]
+        "place_loot": [ { "item": "bone_human", "x": [ 13, 15 ], "y": [ 18, 19 ], "repeat": [ 5, 15 ], "chance": 100 } ],
+        "place_monster": [ { "monster": "mon_homunculus", "x": 14, "y": 20, "chance": 100 } ],
+        "place_item": [ { "item": "visions_solitude", "x": 14, "y": 20, "chance": 100, "guaranteed": true } ],
+        "require_success": true
       }
     },
     "origins": [ "ORIGIN_SECONDARY" ],

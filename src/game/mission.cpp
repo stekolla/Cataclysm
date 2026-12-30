@@ -15,6 +15,7 @@
 #include "kill_tracker.h"
 #include "line.h"
 #include "map/map.h"
+#include "mapgen/mapgen_constructor.h"
 #include "material.h"
 #include "messages.h"
 #include "monster.h"
@@ -266,6 +267,10 @@ void mission::fail() {
 }
 
 void mission::request_stage_failure() {
+    if (status == mission_status::yet_to_start) {
+        fail();
+        return;
+    }
     if (!in_progress()) { return; }
     if (active_stage >= type->stages.size() || type->stages.front().objective.mission_parameters) {
         fail();
@@ -1059,6 +1064,17 @@ auto mission::bind_item(const std::string& id, item& subject) -> bool {
     }
     subject.mission_id = uid;
     subject.set_var("mission_target", id);
+    return true;
+}
+
+auto mission::place_bound_item(
+    const std::string& id, detached_ptr<item> subject, mapgen_constructor& map,
+    const point_omt_ms& pos) -> bool {
+    if (!bind_item(id, *subject)) { return false; }
+    if (map.add_item_or_charges(pos, item::in_its_container(std::move(subject)))) {
+        named_items.erase(id);
+        return false;
+    }
     return true;
 }
 

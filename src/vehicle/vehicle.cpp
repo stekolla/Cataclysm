@@ -25,7 +25,6 @@
 #include "game/creature_lookup.h"
 #include "item.h"
 #include "item/fuel_constants.h"
-#include "item_category.h"
 #include "item_contents.h"
 #include "item_group.h"
 #include "item_spawn_rate.h"
@@ -861,36 +860,15 @@ void vehicle::init_state(
             }
         }
 
-        if (pt.is_tank() && !type->parts[p].fuel.is_null()) {
-            auto qty = pt.ammo_capacity() * veh_fuel_mult / 100;
-            qty *= std::max(type->parts[p].fuel->stack_size, 1);
-            qty /= to_milliliter(units::legacy_volume_factor);
-
-            const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-            const auto fuel_rate = get_option<float>("SPAWN_RATE_fuel");
-            const auto combined_rate = global_rate * fuel_rate;
-
-            if (combined_rate < 1.0f) {
-                if (rng_float(0, 1) < combined_rate) { pt.ammo_set(type->parts[p].fuel, qty); }
-            } else {
-                auto scaled_qty =
-                    std::min(static_cast<int>(qty * combined_rate), pt.ammo_capacity());
-                pt.ammo_set(type->parts[p].fuel, scaled_qty);
+        if ((pt.is_tank() || pt.is_fuel_store()) && !type->parts[p].fuel.is_null()) {
+            const auto& fuel = type->parts[p].fuel;
+            const auto capacity = pt.ammo_capacity();
+            auto qty = capacity * veh_fuel_mult / 100;
+            if (pt.is_tank()) {
+                qty *= std::max(fuel->stack_size, 1);
+                qty /= to_milliliter(units::legacy_volume_factor);
             }
-        } else if (pt.is_fuel_store() && !type->parts[p].fuel.is_null()) {
-            auto qty = pt.ammo_capacity() * veh_fuel_mult / 100;
-
-            const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-            const auto fuel_rate = get_option<float>("SPAWN_RATE_fuel");
-            const auto combined_rate = global_rate * fuel_rate;
-
-            if (combined_rate < 1.0f) {
-                if (rng_float(0, 1) < combined_rate) { pt.ammo_set(type->parts[p].fuel, qty); }
-            } else {
-                auto scaled_qty =
-                    std::min(static_cast<int>(qty * combined_rate), pt.ammo_capacity());
-                pt.ammo_set(type->parts[p].fuel, scaled_qty);
-            }
+            pt.ammo_set(fuel, item_spawn::quantity(qty, capacity));
         }
 
         if (vp.has_feature("OPENABLE")) { // doors are closed
@@ -5974,20 +5952,13 @@ void vehicle::place_spawn_items() {
         auto turret = part_with_feature(pt.pos, "TURRET", true);
         if (turret < 0) { return; }
 
-        const auto global_rate = get_option<float>("ITEM_SPAWNRATE");
-        const auto ammo_rate = get_option<float>("SPAWN_RATE_ammo");
-        const auto combined_rate = std::min(global_rate * ammo_rate, 1.0f);
-        const auto scaled_chance = static_cast<int>(pt.with_ammo * combined_rate);
-
-        if (x_in_y(scaled_chance, 100)) {
+        if (x_in_y(pt.with_ammo, 100) && roll_remainder(std::min(item_spawn::rate(), 1.0f))) {
             parts[turret]
                 .ammo_set(random_entry(pt.ammo_types), rng(pt.ammo_qty.first, pt.ammo_qty.second));
         }
     });
 
     std::ranges::for_each(type.obj().item_spawns, [this](const auto& spawn) {
-        if (rng(1, 100) > spawn.chance) { return; }
-
         auto part = part_with_feature(spawn.pos, "CARGO", false);
         if (part < 0) {
             debugmsg("No CARGO parts at (%d, %d) of %s!", spawn.pos.x(), spawn.pos.y(), name);
@@ -5997,27 +5968,21 @@ void vehicle::place_spawn_items() {
         auto broken = parts[part].is_broken();
         if (broken && one_in(2)) { return; }
 
-        std::vector<detached_ptr<item>> created;
-        created.reserve(spawn.item_ids.size());
-        std::ranges::transform(spawn.item_ids, std::back_inserter(created), [](const itype_id& e) {
-            return item::in_its_container(item::spawn(e));
-        });
-
-        std::ranges::for_each(spawn.item_groups, [&created](const item_group_id& e) {
-            auto group_items = item_group::items_from(e, calendar::start_of_cataclysm);
-            std::ranges::move(group_items, std::back_inserter(created));
-        });
-
-        const auto global_spawn_rate = get_option<float>("ITEM_SPAWNRATE");
-
-        std::erase_if(created, [broken, global_spawn_rate](detached_ptr<item>& e) {
-            if (e->is_null()) { return true; }
-            if (broken && e->mod_damage(rng(1, e->max_damage()))) { return true; }
-
-            const auto category_rate = item_spawn::category_rate(*e);
-            const auto final_rate = std::min(global_spawn_rate * category_rate, 1.0f);
-
-            return rng_float(0, 1) >= final_rate;
+        auto created = item_spawn::generate([&] {
+            auto items = item_spawn::batch{};
+            if (rng(1, 100) > spawn.chance) { return items; }
+            items.reserve(spawn.item_ids.size());
+            for (const auto& id : spawn.item_ids) {
+                items.push_back(item::in_its_container(item::spawn(id)));
+            }
+            for (const auto& group : spawn.item_groups) {
+                auto group_items = item_group::items_from(group, calendar::start_of_cataclysm);
+                std::ranges::move(group_items, std::back_inserter(items));
+            }
+            std::erase_if(items, [broken](auto& it) {
+                return it->is_null() || (broken && it->mod_damage(rng(1, it->max_damage())));
+            });
+            return items;
         });
 
         std::ranges::for_each(created, [this, &spawn, part](detached_ptr<item>& e) {

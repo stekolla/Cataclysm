@@ -113,7 +113,8 @@
           "T": { "item": "wrench" },
           "@": [ { "item": "grenade_emp", "amount": 2 }, { "item": "corpse" } ]
         },
-        "monster": { "M": { "monster": "mon_robofac_prototype" } }
+        "monster": { "M": { "monster": "mon_robofac_prototype" } },
+        "require_success": true
       }
     },
     "end": {
@@ -149,7 +150,7 @@
     "value": 1000,
     "start": {
       "assign_mission_target": { "om_terrain": "road_ew", "om_terrain_match_type": "EXACT", "reveal_radius": 2, "random": true, "search_range": 80 },
-      "update_mapgen": { "place_nested": [ { "chunks": [ "robofac_mi2_convoy_ambush_chunk" ], "x": 0, "y": 0 } ] },
+      "update_mapgen": { "place_nested": [ { "chunks": [ "robofac_mi2_convoy_ambush_chunk" ], "x": 0, "y": 0 } ], "require_success": true },
       "effect": [ { "u_buy_item": "mind_splicer" }, { "u_buy_item": "data_card" } ]
     },
     "end": {
@@ -197,7 +198,7 @@
         "search_range": 500,
         "z": -1
       },
-      "update_mapgen": [ { "place_nested": [ { "chunks": [ "robofac_mi3_photonics_chunk" ], "x": 10, "y": 22 } ] } ]
+      "update_mapgen": [ { "place_nested": [ { "chunks": [ "robofac_mi3_photonics_chunk" ], "x": 10, "y": 22 } ], "require_success": true } ]
     },
     "end": {
       "effect": [ { "u_buy_item": "RobofacCoin", "count": 4 }, { "u_add_var": "hub01_security_clearance", "value": "yes" } ],

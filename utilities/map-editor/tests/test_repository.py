@@ -203,6 +203,24 @@ def test_create_rectangular_nested_and_add_move_delete_placement(checkout):
     assert added_group["cells"][0][1]["placements"][0]["data"] == group
 
 
+def test_guaranteed_exact_placement_round_trip(checkout):
+    root, _, path = checkout
+    put(root, "data/json/items.json", [{"type": "GENERIC", "id": "test_note"}])
+    repo = Repository(root)
+    doc = repo.create("store", path.relative_to(root).as_posix(), "nested", 4, 2, "t_floor", "base")
+    item = {"x": 1, "y": 1, "item": "test_note", "guaranteed": True, "amount": 2}
+    for change in ({"repeat": 2}, {"amount": 0}, {"chance": 99}, {"amount": [1, 2]}, {"guaranteed": 1}):
+        with pytest.raises(ValueError):
+            repo.save(doc["key"], doc["revision"], [], [{"kind": "place_item", "data": item | change}])
+    with pytest.raises(ValueError, match="guaranteed"):
+        group = {k: v for k, v in item.items() if k != "amount"}
+        repo.save(doc["key"], doc["revision"], [], [{"kind": "place_items", "data": group}])
+    saved = repo.save(doc["key"], doc["revision"], [], [{"kind": "place_item", "data": item}])
+    moved = {**saved["placements"][0]["data"], "x": 2, "amount": [2, 2]}
+    updated = repo.save(doc["key"], saved["revision"], [], [{"kind": "place_item", "index": 0, "data": moved}])
+    assert updated["cells"][1][2]["placements"][0]["data"] == item | {"x": 2, "amount": [2, 2]}
+
+
 def test_http_path_boundaries_and_ai_credentials(checkout, monkeypatch):
     root, _, _ = checkout
     secret = "test-fixture-not-a-real-key"

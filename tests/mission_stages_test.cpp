@@ -4,6 +4,7 @@
 #include "computer.h"
 #include "condition.h"
 #include "creature_tracker.h"
+#include "debug.h"
 #include "dialogue.h"
 #include "dialogue_test_helpers.h"
 #include "faction.h"
@@ -20,6 +21,7 @@
 #include "monster.h"
 #include "npc.h"
 #include "npctalk.h"
+#include "options_helpers.h"
 #include "overmap/overmapbuffer.h"
 #include "state_helpers.h"
 
@@ -254,6 +256,110 @@ TEST_CASE("mission_fixture_delivery_requires_explicit_deposit", "[integration][m
         if (subject->typeId() == nails) { stored += subject->charges; }
     }
     CHECK(stored == 20);
+}
+
+// Requires the active avatar and resident map used by mission assignment and mapgen updates.
+TEST_CASE(
+    "required_mission_placement_gates_activation_and_stage_effects",
+    "[integration][mission][item_spawn]") {
+    auto saved_player = avatar();
+    auto& player = get_avatar();
+    std::swap(player, saved_player);
+    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    player.setpos(tripoint_bub_ms(60, 60, 0));
+    const override_option loot("ITEM_SPAWNRATE", "2.0");
+    const auto site = player.abs_omt_pos();
+    auto& overmap = get_overmapbuffer(player.get_dimension());
+    const auto terrain = overmap.ter(site);
+    const auto restore_terrain = on_out_of_scope([&] { overmap.ter_set(site, terrain); });
+    overmap.ter_set(site, oter_str_id("field").id());
+    auto& here = get_map();
+    const auto pos = [&](int x, int y) {
+        return abs_to_map_local(here, project_to<coords::ms>(site) + point_rel_ms(x, y));
+    };
+    const auto block = [&](const tripoint_bub_ms& p) {
+        for (const auto& tile : here.points_in_radius(p, 2)) {
+            here.ter_set(tile, ter_id("t_rock"));
+        }
+    };
+    auto* job = mission::reserve_new(mission_type_id("MISSION_TEST_REQUIRED_LOOT"), {});
+    REQUIRE(job);
+    const auto start = pos(6, 6);
+    SECTION("unregistered location") {
+        job->assign(player);
+        CHECK(job->has_failed());
+        CHECK_FALSE(job->variable_equals("started", "yes"));
+    }
+    SECTION("failed binding releases the target and stops later updates") {
+        job->register_location("site", {site, player.get_dimension()});
+        block(start);
+        job->assign(player);
+        CHECK(job->has_failed());
+        CHECK_FALSE(job->variable_equals("started", "yes"));
+        CHECK(here.i_at(pos(8, 10)).empty());
+        CHECK(here.i_at(pos(15, 15)).empty());
+        auto replacement = item::spawn("test_mission_signal");
+        CHECK(job->bind_item("device", *replacement));
+    }
+    SECTION("stage failure takes the recovery path once") {
+        job->register_location("site", {site, player.get_dimension()});
+        block(pos(15, 15));
+        job->assign(player);
+        REQUIRE(job->variable_equals("started", "yes"));
+        CHECK_FALSE(job->variable_equals("ready", "yes"));
+        CHECK(here.i_at(pos(18, 18)).empty());
+        job->process();
+        REQUIRE(job->stage_is_active("recover"));
+        job->process();
+        CHECK(here.i_at(start).size() == 1);
+        CHECK(here.i_at(pos(8, 10)).size() == 1);
+    }
+    SECTION("overflow preserves one named item across save and load") {
+        job->register_location("site", {site, player.get_dimension()});
+        here.ter_set(start, ter_id("t_rock"));
+        job->assign(player);
+        REQUIRE(job->variable_equals("ready", "yes"));
+        REQUIRE(here.i_at(start).empty());
+        const item* placed = nullptr;
+        for (const auto& tile : here.points_in_radius(start, 2)) {
+            for (const auto* it : here.i_at(tile)) {
+                REQUIRE_FALSE(placed);
+                placed = it;
+            }
+        }
+        REQUIRE(placed);
+        auto storage = std::stringstream();
+        auto output = JsonOut(storage);
+        output.start_array();
+        job->serialize(output);
+        placed->serialize(output);
+        output.end_array();
+        auto input = JsonIn(storage);
+        input.start_array();
+        auto restored = mission();
+        restored.deserialize(input);
+        auto restored_item = item::spawn(input);
+        CHECK(input.end_array());
+        auto unbound = item::spawn("test_mission_signal");
+        REQUIRE(unbound->count_by_charges());
+        CHECK_FALSE(unbound->merge_charges(std::move(restored_item), true));
+        REQUIRE(restored_item);
+        CHECK(restored_item->mission_id == restored.get_id());
+        CHECK(restored_item->get_var("mission_target") == "device");
+        CHECK(restored.item_activation_objective("device", "transform"));
+        const auto message = capture_debugmsg_during([&] {
+            CHECK_FALSE(run_mapgen_update_func("test_bind_spawn", site, &restored, false));
+        });
+        CHECK_FALSE(message.empty());
+        auto count = 0;
+        for (const auto& tile : here.points_in_radius(start, 2)) {
+            count += here.i_at(tile).size();
+        }
+        CHECK(count == 1);
+    }
 }
 
 /// Use the actual item action; failing it or transforming an identical unbound item earns no

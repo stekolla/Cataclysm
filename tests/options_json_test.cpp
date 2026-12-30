@@ -75,6 +75,7 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
     saved_options << R"([
       {"name":"DEF_CHAR_NAME","value":"Maribel Hearn"},
       {"name":"SOUND_ENABLED","value":"false"},
+      {"name":"SPAWN_RATE_weapons","value":"0.0"},
       {"name":"SKILL_RUST","value":"vanilla"}
     ])";
     JsonIn saved_options_input(saved_options);
@@ -83,6 +84,7 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
     CHECK(default_character_name.getValue(true) == "Maribel Hearn");
     CHECK(sound_enabled.getValue(true) == "false");
     CHECK_FALSE(get_options().has_option("SKILL_RUST"));
+    CHECK_FALSE(get_options().has_option("SPAWN_RATE_weapons"));
 
     default_character_name.setValue(original_default_character_name);
     sound_enabled.setValue(original_sound_enabled);
@@ -93,7 +95,6 @@ TEST_CASE("normal_world_options_use_supported_ranges", "[options][data]") {
     const auto defaults = options.get_world_defaults();
     CHECK_FALSE(options.has_option("SPECIALS_SPACING"));
     CHECK_FALSE(defaults.contains("SPECIALS_SPACING"));
-    CHECK(options.get_option("SPAWN_RATE_weapons").getPage() == "debug");
     CHECK(options.get_option("MONSTER_SPEED").getPage() == "debug");
 
     const auto [name, min, max, too_low, too_high] = GENERATE(
