@@ -43,12 +43,12 @@ def transformed(rows, at, turn, mirror, repeat, stride):
 
 
 class Placement(Model):
-    layout: Name
-    at: Position
-    turn: Literal[0, 90, 180, 270] = 0
+    layout: Name = Field(description="Furniture stamp ID.")
+    at: Position = Field(description="NW corner of the transformed stamp.")
+    turn: Literal[0, 90, 180, 270] = Field(default=0, description="Clockwise degrees after local mirroring.")
     mirror: bool = False
     repeat: int = Field(default=1, ge=1, le=24)
-    stride: Position = (0, 0)
+    stride: Position = Field(default=(0, 0), description="Absolute [dx,dy] between copies. Repeat includes the first.")
 
     def fixtures(self, repo):
         stamp = repo.arrangements.drawing(self.layout)

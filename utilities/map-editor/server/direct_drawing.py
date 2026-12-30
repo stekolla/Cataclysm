@@ -44,8 +44,8 @@ class Drawing(Model):
 
 class Correction(Model):
     z: int = 0
-    index: int | None = Field(default=None, ge=0)
-    value: Paint | None = None
+    index: int | None = Field(default=None, ge=0, description="Original zero-based paint index on z. Omit to append.")
+    value: Paint | None = Field(default=None, description="Replace the whole stroke. Null deletes it.")
 
 
 class RoomLabel(Model):

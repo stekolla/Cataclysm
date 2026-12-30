@@ -237,10 +237,13 @@ class GroundTreatment(Model):
     z: int = 0
     terrain: Name
     points: list[Position] = Field(default_factory=list, max_length=128)
-    rectangles: list[tuple[int, int, int, int]] = Field(default_factory=list, max_length=32)
+    rectangles: list[tuple[int, int, int, int]] = Field(
+        default_factory=list, max_length=32, description="Half-open [x,y,right_exclusive,bottom_exclusive].",
+    )
 
 
 class FixtureChange(Model):
+    """Swap all unstocked instances of the original furniture ID in this group."""
     arrangement: Name
     original: Name
     replacement: Name
@@ -249,9 +252,13 @@ class FixtureChange(Model):
 class Scene(Model):
     replace_fixture: list[FixtureChange] = Field(default_factory=list, max_length=16)
     equipment: list[parking.Equipment] = Field(default_factory=list, max_length=16)
-    remove_equipment: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=16)
-    shifts: dict[Name, Position] = Field(default_factory=dict, max_length=96)
-    remove_items: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=96)
+    remove_equipment: list[Annotated[int, Field(ge=0)]] = Field(
+        default_factory=list, max_length=16, description="Zero-based indices in accepted equipment.",
+    )
+    shifts: dict[Name, Position] = Field(default_factory=dict, max_length=96, description="Arrangement name to [dx,dy].")
+    remove_items: list[Annotated[int, Field(ge=0)]] = Field(
+        default_factory=list, max_length=96, description="Zero-based indices in accepted population.items.",
+    )
     ground: list[GroundTreatment] = Field(default_factory=list, max_length=32)
     arrangements: list[Pattern] = Field(default_factory=list, max_length=96)
     items: list[ExactItem] = Field(default_factory=list, max_length=96)
@@ -261,11 +268,11 @@ class Station(Model):
     name: Name
     rows: list[Annotated[str, Field(min_length=1, max_length=48)]] = Field(default_factory=list, max_length=48)
     layout: Name | None = Field(default=None, description="Station library ID. Omit rows when using a layout.")
-    at: Position = (0, 0)
-    turn: Literal[0, 90, 180, 270] = 0
+    at: Position = Field(default=(0, 0), description="Transformed station origin relative to space NW.")
+    turn: Literal[0, 90, 180, 270] = Field(default=0, description="Clockwise degrees after mirroring.")
     mirror: bool = False
     repeat: int = Field(default=1, ge=1, le=24)
-    stride: Position = (0, 0)
+    stride: Position = Field(default=(0, 0), description="[dx,dy] between copies. Repeat includes original.")
 
     @model_validator(mode="after")
     def one_source(self):
@@ -489,9 +496,8 @@ class StationCorrection(Model):
 
 
 class LayoutChange(Model):
-    # Replacements operate on a complete named space. Additions preserve the rest of its contents.
-    drawings: list[Drawing] = Field(default_factory=list, max_length=36)
-    add: list[StationPlan] = Field(default_factory=list, max_length=36)
+    drawings: list[Drawing] = Field(default_factory=list, max_length=36, description="Replace a space's furnishing.")
+    add: list[StationPlan] = Field(default_factory=list, max_length=36, description="Layer stations on free cells.")
 
 
 class Alternative(LayoutChange):
@@ -507,11 +513,13 @@ class SpatialChoice(Model):
 class Borrow(Model):
     space: Name
     name: Name
-    crop: tuple[StrictInt, StrictInt, StrictInt, StrictInt]
-    at: Position
+    crop: tuple[StrictInt, StrictInt, StrictInt, StrictInt] = Field(
+        description="First example's furniture rows, [left,top,right_exclusive,bottom_exclusive].",
+    )
+    at: Position = Field(description="Local target position after mirroring and clockwise rotation.")
     mirror: bool = False
     turn: Literal[0, 90, 180, 270] = 0
-    replace: dict[str, Name] = Field(default_factory=dict)
+    replace: dict[str, Name] = Field(default_factory=dict, description="Example letter to furniture ID or '.' to omit.")
 
     def station(self, reference):
         if not reference:
@@ -842,8 +850,12 @@ class Edit(Model):
 
 
 class PopulationEdit(Edit):
-    leave_empty: list[Position3] = Field(default_factory=list, max_length=OMT_SIZE**2)
-    remove_population: list[PopulationRef] = Field(default_factory=list, max_length=OMT_SIZE**2)
+    leave_empty: list[Position3] = Field(
+        default_factory=list, max_length=OMT_SIZE**2, description="Absolute [x,y,z] cells to keep empty after edits.",
+    )
+    remove_population: list[PopulationRef] = Field(
+        default_factory=list, max_length=OMT_SIZE**2, description="Original field:index in the chosen base, zero-based.",
+    )
     add_population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
 
@@ -857,14 +869,6 @@ class FurnishingEdit(FurnishingFitEdit, PopulationEdit):
     """Change furnishings and any affected stock in one submission."""
 
 
-class FirstImpression(Model):
-    visible_groups: list[Description] = Field(default_factory=list, max_length=4)
-    function_and_scale: Description
-    apparent_events: Description | None = None
-    routes_risks_and_rewards: Description
-    weak_areas: Description | None = None
-
-
 MAX_FURNISHING_TRIALS = 4
 
 
@@ -873,7 +877,6 @@ class DecisionState(Model):
     companion_example: dict | None = None
     empty_workspace: bool = False
     scope_notes: list[str] = Field(default_factory=list)
-    impression: FirstImpression | None = None
     stage: str
     lookups: list[dict] = Field(default_factory=list)
     lookup_rounds: int = Field(default=0, ge=0)
@@ -940,7 +943,6 @@ class SiteReview(Model):
     brief_and_observable_evidence: Description | None = None
     massing_and_approach: Description
     largest_voids_and_working_scale: Description
-    response_to_blind_read: Description
     findings: list[ReviewFinding] = Field(max_length=10)
 
 
@@ -1030,7 +1032,6 @@ class FollowupVerdict(SiteVerdict):
 class ReviewRecord(Model):
     scope_notes: list[str] = Field(default_factory=list)
     calls: int
-    impression: FirstImpression | None
     verdict: TrialVerdict | SiteReview
 
 

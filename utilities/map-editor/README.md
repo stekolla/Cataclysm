@@ -268,17 +268,26 @@ automatic palette images.
 The designer can search beyond the palette by name, material or use. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
 Independent architectural reviewers receive neither palettes nor search history.
-The editor starts a separate Pydantic AI run for each design decision. The three
-sketches share the same instructions, tools, brief, program, grammar and scale
+The editor starts a separate Pydantic AI run for each design decision. The designer
+uses the same `medium` reasoning effort across stages, tool calls and retries.
+The three sketches share the same instructions, tools, brief, program, grammar and scale
 guidance. Each receives only its own decision after that shared context.
 Only the comparison sees all three drawings.
 
-Within a decision, the editor sends the stable context and floor images first,
-then the retained lookup results. The remaining lookup budget, errors, trial
-names and latest preview images come last. On supported models the editor marks
-the reusable prefixes for prompt caching. Tool definitions stay stable as the
-editor restricts which calls are allowed. Requests remain self-contained with
-`store: false` and never continue a previous provider conversation.
+Each decision's developer instructions separate the objective, design judgment,
+constraints, available capabilities and submission checks. The editor selects
+guidance for the current task, tools and permitted evidence. Parameter descriptions
+live with the typed drawing operations. The brief, game data, images and current
+design arrive separately. On supported models the editor marks reusable prefixes
+for prompt caching.
+
+Within one decision, Pydantic AI keeps the model's responses, tool calls and
+matching results in order, including encrypted reasoning on supported models.
+The editor can shorten older results and retire superseded previews while
+preserving the call sequence. Tool results report the remaining lookup rounds
+and any saved furnishing trials. Requests use `store: false`. A new decision
+or a resumed draft starts a fresh conversation. Checkpoints retain permitted
+evidence and named trials without saving encrypted reasoning.
 
 Detailing and architectural revisions allow up to two rounds of lookups.
 Whole-property furnishing and active room composition allow up to five.
@@ -308,8 +317,8 @@ The restrictions follow the draft through retries and resumes, including saved l
 The designer can still inspect game assets, its own plans and previews.
 
 Ordinary locations can appear many times in one world. Judge whether their purpose, scale
-and character remain clear with loose items hidden. Let the setting, construction, grouped
-furniture and equipment carry that first impression. Use item groups for varied supplies
+and character remain clear with loose items hidden. Convey them through the setting,
+construction, grouped furniture and equipment. Use item groups for varied supplies
 and searchable rewards. Specific events belong in briefs that call for them.
 
 For new drafts, describe the setting in the
@@ -361,8 +370,9 @@ summarizes verified game layouts. Details match the placement context or carry t
 universal tag. Furniture arrangements match a required or optional activity and
 either carry the setting tag or use fixtures from its palette. The editor derives
 the dimensions, contents, capacity and approaches from the same layouts used for
-placement. The designer may place a listed architectural detail directly in
-a sketch, reserve space for it or draw something else. Furniture arrangements
+placement. The designer checks a routine enclosure's purpose, footprint and entrance
+against available details before drawing walls. It can reuse a matching detail
+or draw its own when a different spatial relationship works better. Furniture arrangements
 provide sizing guidance until detailing. Sketching requires no library lookups.
 
 For example, `compact_half_bath` has a 4×4 exterior and a 2×2 interior. The toilet
@@ -516,8 +526,7 @@ of a route uses all ground edges. The editor reports unavoidable intermediate re
 and crossings along the route. During drawing and furnishing a `preview`
 can also measure tentative edits or furniture additions without saving.
 The next revision and the furnished drawing include a summary of changes.
-The first impression remains visual. Final review uses connections between
-the actual registered spaces.
+Final review uses connections between the actual registered spaces.
 
 After sketch selection the architect can also place furniture arrangements, search
 the full catalog with `find_arrangements` for precise rows and fixtures, or
@@ -732,12 +741,10 @@ prefer unlocked routes. If a walk requires unlocking doors, the editor reports i
 length separately. Neither route traces nor room approach distances simulate combat
 or visibility.
 
-On the first generated sample review, a separate model call reads the floor images
-with the assumed surroundings, without the brief or frontage measurements. The
-reader describes visible furniture groups and how they relate. The reviewer
-weighs this first impression against the brief and the built location. It sees
-the generated floors with compact room summaries, approach and reward evidence,
-and a sample of contents. It receives no full construction plan or asset catalogs.
+The reviewer evaluates the generated floors directly against the brief, setting
+and difficulty. It sees compact room summaries, approach and reward evidence,
+and a sample of contents alongside the floor images. It receives no full
+construction plan or asset catalogs.
 It can accept the result without findings. The draft retains the last four
 detailed reviews and a revision history for diagnosis.
 
@@ -778,8 +785,9 @@ The draft's `stage_usage` reports total input and output tokens, cached input
 when reported by the provider, and `peak_input_tokens` for the largest single
 request in each stage. Cached tokens are part of input. The
 `estimated_input_by_component` breakdown apportions reported input across
-instructions, context fields, tool schemas, lookup results, images and request
-overhead. It uses encoded text sizes and image dimensions. These shares are
+instructions, context fields, tool schemas, lookup results, replayed responses,
+images and request overhead. It uses encoded text sizes, image dimensions and
+the reported output size of prior responses. These shares are
 estimates and count repeated context each time the editor sends it.
 
 After native validation, **Inspect native map** opens the captured generation in the
