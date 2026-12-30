@@ -670,12 +670,15 @@ def _construction_tools(repo, stage, context, selected):
         rooms = {s.name: s for _, level in context["_site"].plan.levels() for s in level.spaces}
         if not set(query.spaces) <= rooms.keys():
             raise SpatialError("query", "Select names from working_spaces.")
-        active = {a for name in query.spaces for a in (*rooms[name].activities, *rooms[name].supports)}
+        performed = {a for name in query.spaces for a in rooms[name].activities}
+        active = performed | {a for name in query.spaces for a in rooms[name].supports}
         choices = design_evidence.Choices(repo, contract)
         return {
             "groups_by_asset": {name: context["stock_choices"].get(name, {}).get("groups_by_asset", {})
                                 for name in query.spaces},
-            "primary_rewards": choices.primary_rewards(active, context.get("current_primary_rewards", [])),
+            "primary_rewards": choices.primary_rewards(
+                active, context.get("current_primary_rewards", []), performed=performed,
+            ),
             "eligible_encounter_groups": {name: context["eligible_encounter_groups"].get(name, [])
                                           for name in query.spaces},
         }
@@ -960,9 +963,21 @@ SITING_GUIDANCE = (
     "external access, give the owned parcel's omt and the edge facing its neighbor, local_road where appropriate. "
     "Adjacent public streets stay off site."
 )
+REWARD_GUIDANCE = (
+    " Perform at least one activity marked primary_reward_tier in a space. If only optional activities "
+    "have this marker, include at least one of them. Listing it only in supports is insufficient."
+)
+POPULATION_REWARDS = (
+    " Read primary_rewards in stock_options by activity. For normal_item_groups, "
+    "choose compatible stock and set primary_reward: true. For authorized restricted_item_groups, "
+    "use a compatible target listed under restricted_primary_reward in groups_by_asset and set both "
+    "allow_restricted: true and primary_reward: true. For exact_items, place a classified item matching "
+    "the required tier in population.items with primary_reward: true. Its activity must be performed in that room."
+)
 SPACE_GUIDANCE = (
-    " Use space_needs to budget physical capacity. Optional activities are entirely your choice. For activities "
+    " Use space_needs to budget physical capacity. For activities "
     "you include, allow for their required fixtures and stock, respecting alternatives, scopes and exemptions."
+    + REWARD_GUIDANCE
 )
 CONSTRUCTION_GUIDANCE = (
     "Design a believable, compact Cataclysm: Fault Lines site. Understand the real operation, then compress "
@@ -1164,7 +1179,7 @@ CONSTRUCTION_STAGES = {
                          "every required activity. Use exact activity IDs in activities and supports. Supports lists "
                          "only activities performed elsewhere for which a space provides stock; describe other "
                          "relationships in prose. Express character through the building and fixture groups. "
-                         "Custom sign or label text is unavailable. Leave tile geometry to the next stage.",
+                         "Custom sign or label text is unavailable. Leave tile geometry to the next stage." + REWARD_GUIDANCE,
     development.ARCHITECTURE: "Compose the site around the equipment. Compare space needed for actual "
                              "equipment with the size of the property. Buildings need not consume the lot. Don't "
                              "stretch a room down the lot just to connect a door to a remote destination. Share "
@@ -1297,10 +1312,8 @@ CONSTRUCTION_STAGES = {
                           "stock_requirement_coverage unless deliberately replacing them with equivalent coverage. "
                           "Copy a furnishing's "
                           "unstocked_xy point into stock.at for one absolute cell, or omit at and target to fill all "
-                          "matching parts (each defaults to true). Claim each stock cell only once. For primary_reward use "
-                          "a group listed under primary_reward for its asset and mark it explicitly. primary_rewards "
-                          "counts authorized groups and exact items by activity and shows examples. A zero count means "
-                          "that activity lacks an authorized reward of that type at this tier. Keep a valid primary "
+                          "matching parts (each defaults to true). Claim each stock cell only once. "
+                          "Keep a valid primary "
                           "reward elsewhere and improve the requested "
                           "stock using eligible goods. Meet outstanding "
                           "requirements before optional stock. Choose coherent loot density and rewards "
@@ -1311,7 +1324,7 @@ CONSTRUCTION_STAGES = {
                           "Verify exact items before using them. Custom sign or item text is unsupported. "
                           "Request a targeted upstream correction only when you can name a realizable layout or fixture "
                           "change that solves the required issue. Complete achievable improvements and leave limits to "
-                          "review.",
+                          "review." + POPULATION_REWARDS,
     development.SCENE: "Inspect structural_review where present. Are clear spans intentional? Do readers affect "
                        "the intended locks without disabling gates? Verify loose handles. "
                        "Make only the requested changes. Use revisit_stage for essential structural work. "
@@ -1503,6 +1516,8 @@ def construction_prompt(stage, context, model=None):
             activity_fields = ("id", "required_stock_roles", "suitable_stock_roles")
         else:
             activity_fields = ("id", "purpose")
+        if stage in {development.PROGRAM, development.ARCHITECTURE}:
+            activity_fields += ("primary_reward_tier",)
         performed = {activity for _, level in levels for space in level.spaces
                      for activity in (*space.activities, *space.supports)} if plan else None
         prompt["contract"] = {
@@ -2615,7 +2630,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 "Repair the specific stock or encounter error. Use base rejected. Records show the affected space "
                 "with original field:index keys. Remove only faulty keys in remove_population. Supply replacements "
                 "in add_population. Use stock_options for this space to check compatibility, roles and rewards. "
-                "Preserve required stock and any valid primary reward elsewhere."
+                "Preserve required stock and any valid primary reward elsewhere." + POPULATION_REWARDS
             )
         elif model == direct_drawing.Registration:
             instructions += (
@@ -2625,6 +2640,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             )
         else:
             instructions += " Use patch_shell. Keep approaches and access clear."
+    if stage == development.ARCHITECTURE and not local_repair:
+        instructions += REWARD_GUIDANCE
     for field, layer in (("palette", "terrain"), ("building_materials", "terrain"), ("fixture_palette", "furniture")):
         catalog = prompt.get(field)
         if not construction or not isinstance(catalog, dict) or not catalog:

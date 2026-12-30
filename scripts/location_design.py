@@ -290,24 +290,33 @@ class DesignIndex:
         )
 
     def has_primary_reward(self, function, activities, context, tier):
-        """Check possible rewards before a layout exists. Construction checks the actual placement."""
+        return bool(self.primary_reward_activities(function, activities, context, tier))
+
+    def primary_reward_activities(self, function, activities, context, tier):
+        """Find feasible activities before construction checks actual placements."""
+        activities = set(activities)
+        matches = set()
         for group in self.public["item_group"]:
             stock = self.metadata("item_group", group)
-            if stock.get("reward_tier") != tier or not self.stock_eligible(
-                group, activities, function=function, allow_restricted=True,
+            if stock.get("reward_tier") != tier:
+                continue
+            candidates = activities.intersection(stock.get("activities", ())) - matches
+            if not candidates or not self.stock_eligible(
+                group, candidates, function=function, allow_restricted=True,
             ):
                 continue
             for kind, field in (("furniture", "storage_roles"), ("terrain", "terrain_roles")):
                 if stock.get(field) and any(
-                    self.compatible(target, group, activities, kind=kind, function=function, allow_restricted=True)
+                    self.compatible(target, group, candidates, kind=kind, function=function, allow_restricted=True)
                     for target, _ in self.context_tiles(kind, context)
                 ):
-                    return True
-        return any(
-            (meta := self.metadata("item", item)).get("reward_tier") == tier
-            and activities.intersection(meta.get("activities", ()))
-            for item in self.public["item"]
-        )
+                    matches.update(candidates)
+                    break
+        for item in self.public["item"]:
+            meta = self.metadata("item", item)
+            if meta.get("reward_tier") == tier:
+                matches.update(activities.intersection(meta.get("activities", ())))
+        return matches
 
     def matches_name(self, kind, ident, search):
         text = search.casefold()
@@ -365,11 +374,15 @@ class DesignIndex:
             raise ValueError(f"Default population group {group!r} is not permitted at {difficulty!r} difficulty.")
         if preset:
             tier = preset["definition"]["primary_reward_tier"]
-            if not self.has_primary_reward(function, set(required + optional), context, tier):
+            rewards = self.primary_reward_activities(function, required + optional, context, tier)
+            if not rewards:
                 raise ValueError(
                     f"Unsupported difficulty {difficulty!r} for {function!r}. No {tier!r} primary reward "
                     "matches its activities as an exact item or eligible stock on a compatible target."
                 )
+            for row in activities:
+                if row["definition"]["id"] in rewards:
+                    row["definition"]["primary_reward_tier"] = tier
         return {
             "function": result, "activities": activities, "placement_context": placement,
             **({"difficulty": preset} if preset else {}),

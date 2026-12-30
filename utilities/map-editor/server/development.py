@@ -1104,6 +1104,16 @@ def check_activities(contract, performed, supporting):
     if missing := supporting - performed:
         raise SpatialError("design", f"Supporting spaces name activities no space performs: {', '.join(sorted(missing))}.")
 
+    difficulty = contract["difficulty"]["definition"]
+    tier = difficulty["primary_reward_tier"]
+    rewards = [row["definition"]["id"] for row in contract["activities"]
+               if row["definition"].get("primary_reward_tier") == tier]
+    if not performed.intersection(rewards):
+        raise SpatialError(
+            "design", f"{function['id']} at {difficulty['id']} difficulty requires a {tier} primary reward. "
+            f"None of the selected activities supports one. Include {' or '.join(rewards)} in an appropriate space.",
+        )
+
 
 def construction_scope(site, focus):
     if focus.bounds:
@@ -1880,7 +1890,7 @@ SITE_SCALE = {
 def _space_needs(contract):
     """Show the space and storage implications of a use before it gets drawn or labeled."""
     required = contract["function"]["required_activities"]
-    fields = ("requirements", "alternative_requirements", "required_stock_roles")
+    fields = ("requirements", "alternative_requirements", "required_stock_roles", "primary_reward_tier")
     needs = {}
     for activity in contract["activities"]:
         name = activity["id"]
@@ -2954,6 +2964,8 @@ def apply(repo, draft, proposal):
         check_activities(contract, {act for space in spaces for act in space.activities},
                          {act for space in spaces for act in space.supports})
         if updated := getattr(proposal, "program", None):
+            check_activities(contract, {act for space in updated.spaces for act in space.activities},
+                             {act for space in updated.spaces for act in space.supports})
             names = {space.name for space in updated.spaces}
             if len(names) != len(updated.spaces):
                 raise SpatialError("design", "Give each functional program space a distinct name.")

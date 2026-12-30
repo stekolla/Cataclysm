@@ -760,20 +760,23 @@ class Choices:
         return (meta.get("reward_tier") == self.difficulty["primary_reward_tier"]
                 and bool(set(activities).intersection(meta.get("activities", ()))))
 
-    def primary_rewards(self, activities, current):
-        result = {act: {"item_groups": [], "exact_items": []} for act in sorted(activities)}
+    def primary_rewards(self, activities, current, *, performed=None):
+        result = {act: {"exact_items": []} for act in sorted(activities)}
+        exact_activities = result.keys() if performed is None else result.keys() & performed
         prioritized = {row["id"] for row in current}
         groups = sorted(self.tiered_groups, key=lambda ident: (ident not in prioritized, ident))
         for act, options in result.items():
             matches = [ident for ident in groups if act in self.tiered_groups[ident]["activities"]
                        and self.index.stock_eligible(ident, (act,), function=self.function["id"], allow_restricted=True)]
-            options["item_groups"] = matches[:6]
-            options["matching_item_groups"] = len(matches)
+            for placement, key in (("normal", "normal_item_groups"), ("restricted", "restricted_item_groups")):
+                ids = [ident for ident in matches if self.tiered_groups[ident]["placement"] == placement]
+                options[key] = ids[:6]
+                options["matching_" + key] = len(ids)
             options["matching_exact_items"] = 0
         for ident in sorted(self.index.public["item"], key=lambda ident: (ident not in prioritized, ident)):
             meta = self.index.metadata("item", ident)
             if meta.get("reward_tier") == self.difficulty["primary_reward_tier"]:
-                for act in result.keys() & set(meta.get("activities", ())):
+                for act in exact_activities & set(meta.get("activities", ())):
                     options = result[act]
                     options["matching_exact_items"] += 1
                     if len(options["exact_items"]) < 6:
@@ -840,7 +843,7 @@ class Choices:
                 asset = target["asset"]
                 choices = room["groups_by_asset"][asset]
                 groups = list(dict.fromkeys(g for role, ids in choices.items() if isinstance(ids, list)
-                                            and role != "primary_reward" for g in ids))
+                                            and role not in {"primary_reward", "restricted_primary_reward"} for g in ids))
                 if groups:
                     options.setdefault(name, {})[asset] = groups[:3]
         return options
@@ -883,6 +886,12 @@ class Choices:
                     choices[role] = matches[:2]
             if rewards := [ident for ident in groups if self.primary(ident, activities)]:
                 choices["primary_reward"] = rewards[:3]
+            restricted = [ident for ident, meta in self.tiered_groups.items()
+                          if meta["placement"] == "restricted" and self.index.compatible(
+                              asset, ident, activities, kind=kind, function=self.function["id"], allow_restricted=True,
+                          )]
+            if restricted:
+                choices["restricted_primary_reward"] = restricted[:3]
             needed = {}
             for act in activities:
                 for role in self.stock_roles((act,), performing=spec.activities):
