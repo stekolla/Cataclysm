@@ -443,7 +443,8 @@ class Decision(AbstractCapability):
         info = response.provider_details or {}
         if info.get("metered"):
             u = response.usage
-            self.budget.record(u.input_tokens, u.output_tokens, cached=u.cache_read_tokens, components=self.weights)
+            self.budget.record(u.input_tokens, u.output_tokens, cached=u.cache_read_tokens,
+                               written=u.cache_write_tokens, components=self.weights)
         if info.get("status") != "completed":
             reason = info.get("reason") or info.get("status")
             if self.construction and reason == "max_output_tokens":

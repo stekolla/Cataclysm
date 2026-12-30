@@ -10,10 +10,10 @@ import time
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 from contextlib import AsyncExitStack
-from typing import Literal
+from typing import Literal, NamedTuple
 from uuid import uuid4
 
-from pydantic import AliasChoices, Field, ValidationError, field_validator
+from pydantic import AliasChoices, Field, ValidationError, field_validator, model_validator
 
 from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells, stocking
 from .ai import designer
@@ -71,16 +71,24 @@ SEMANTIC_MODELS = {
 }
 
 
+LARGE_SITE_TOKENS = 700_000
+
+
 class Limits(Model):
     calls: int = Field(default=36, ge=7, le=100)
-    tokens: int = Field(default=120_000, ge=8000, le=400_000)
+    tokens: int = Field(default=120_000, ge=8000, le=LARGE_SITE_TOKENS)
     seconds: int = Field(default=600, ge=60, le=1800)
 
 
 class ConstructionLimits(Limits):
     calls: int = Field(default=72, ge=7, le=100)
-    tokens: int = Field(default=400_000, ge=8000, le=400_000)
+    tokens: int = Field(default=400_000, ge=8000, le=LARGE_SITE_TOKENS)
     seconds: int = Field(default=900, ge=60, le=1800)
+
+    @classmethod
+    def for_site(cls, ground_tiles, overrides):
+        defaults = {"tokens": LARGE_SITE_TOKENS, "seconds": 1200} if (ground_tiles or 0) >= 4 else {}
+        return cls(**(defaults | overrides))
 
 
 class Start(Model):
@@ -105,11 +113,25 @@ class ManualCell(Model):
     furniture: Name | None = None
 
 
+class UsageTotals(NamedTuple):
+    calls: int = 0
+    input: int = 0
+    output: int = 0
+    seconds: float = 0
+    reserved: int = 0
+    # Older draft checkpoints have only the first five counters.
+    cached: int = 0
+    written: int = 0
+
+    def since(self, origin):
+        return UsageTotals(*(total - start for total, start in zip(self, origin, strict=True)))
+
+
 class Turn(Model):
     message: str
     stage: str
     status: Literal["paused", "failed", "ready"]
-    budget_origin: tuple[int, int, int, float, int]
+    budget_origin: UsageTotals
     focus: MapFocus | None = None
     checkpoint: str | None = None
 
@@ -132,6 +154,7 @@ class StageUsage(Model):
     input_tokens: int = 0
     output_tokens: int = 0
     cached_input_tokens: int = 0
+    cache_write_tokens: int = 0
     peak_input_tokens: int = 0
     estimated_input_by_component: dict[str, int] = Field(default_factory=dict)
     model_seconds: float = 0
@@ -149,6 +172,8 @@ class Draft(Start):
     sources: list[Source] = Field(default_factory=list)
     semantic: bool = False
     construction_workflow: bool = False
+    # Only these defaults may change when the first accepted sketch establishes the actual lot.
+    estimated_limits: set[Literal["tokens", "seconds"]] = Field(default_factory=set)
     construction_plan: Plan | None = None
     stock_report: dict | None = None
     construction_revision: int = 0
@@ -194,7 +219,7 @@ class Draft(Start):
     room_reasons: dict[Name, str] = Field(default_factory=dict)
     room_choices: dict[Name, list[MapRoomOption]] = Field(default_factory=dict)
     room_pins: dict[Name, MapFocus] = Field(default_factory=dict)
-    budget_origin: tuple[int, int, int, float, int] = (0, 0, 0, 0, 0)
+    budget_origin: UsageTotals = UsageTotals()
     concept: Concept | None = None
     approach: str | None = None
     shell_source: str | None = None
@@ -227,6 +252,33 @@ class Draft(Start):
     timeline: list[Entry] = Field(default_factory=list)
     turn: Turn | None = None
     last_work: WorkReport | None = None
+
+    def usage_totals(self):
+        return UsageTotals(self.calls, self.input_tokens, self.output_tokens, self.seconds, self.unreported_tokens,
+                           sum(stage.cached_input_tokens for stage in self.stage_usage.values()),
+                           sum(stage.cache_write_tokens for stage in self.stage_usage.values()))
+
+    @model_validator(mode="before")
+    @classmethod
+    def restore_budget_origins(cls, data):
+        """Old allowances recorded raw input at reset but only tracked cache reads for the whole draft."""
+        if not isinstance(data, dict):
+            return data
+
+        def upgrade(record):
+            origin = record.get("budget_origin") if isinstance(record, dict) else None
+            if not isinstance(origin, (tuple, list)) or len(origin) != 5:
+                return record
+            # Credit only reads that must have occurred after the last reset.
+            stages = data.get("stage_usage", {}).values()
+            cached = sum(s.cached_input_tokens if isinstance(s, StageUsage) else s.get("cached_input_tokens", 0)
+                         for s in stages)
+            return {**record, "budget_origin": [*origin, min(origin[1], cached), 0]}
+
+        data = upgrade(data)
+        if data.get("turn"):
+            data = {**data, "turn": upgrade(data["turn"])}
+        return data
 
     @field_validator("decision", "review_history", mode="before")
     @classmethod
@@ -388,12 +440,14 @@ class Acceptance(Version):
 
 
 class Budget:
-    def __init__(self, limits, publish, spent=(0, 0, 0, 0, 0), *, semantic=False, construction=False, progress=None):
+    def __init__(self, limits, publish, spent=UsageTotals(), *, semantic=False, construction=False, progress=None):
         self.limits = limits
         self.started = time.monotonic()
         self.calls = self.input = self.output = 0
         self.publish = publish
-        self.spent = spent
+        self.spent = UsageTotals(*spent)
+        self.cached = self.written = 0
+        self.construction = construction
         self.semantic = semantic
         self.track_reservations = semantic or construction
         self.stage_usage = {}
@@ -406,26 +460,39 @@ class Budget:
             self.progress_callback(action, done=done)
 
     def remaining(self):
-        return self.limits.seconds - self.spent[3] - (time.monotonic() - self.started)
+        return self.limits.seconds - self.spent.seconds - (time.monotonic() - self.started)
+
+    @property
+    def budget_tokens(self):
+        used = self.spent.input + self.input + self.spent.output + self.output
+        if self.construction:
+            # Raw input already includes reads and writes. Charge 1/20 for a read
+            # and 5/4 for a write, rounding up once across the whole allowance.
+            reads = self.spent.cached + self.cached
+            writes = self.spent.written + self.written
+            used -= (19 * reads - 5 * writes) // 20
+        return used + self.spent.reserved + self.unreported
 
     def exhausted(self, limit, *, needed_tokens=None):
         messages = {"calls": "Model call limit reached", "tokens": "Token budget reached", "time": "Time limit reached"}
         return SpatialError(
             "budget", f"{messages[limit]} for this run.",
             limit=limit, stage=self.stage,
-            calls=self.spent[0] + self.calls, call_limit=self.limits.calls,
-            input_tokens=self.spent[1] + self.input, output_tokens=self.spent[2] + self.output,
-            reserved_tokens=self.spent[4] + self.unreported, token_limit=self.limits.tokens,
+            calls=self.spent.calls + self.calls, call_limit=self.limits.calls,
+            input_tokens=self.spent.input + self.input, output_tokens=self.spent.output + self.output,
+            cached_input_tokens=self.spent.cached + self.cached, cache_write_tokens=self.spent.written + self.written,
+            reserved_tokens=self.spent.reserved + self.unreported, token_limit=self.limits.tokens,
+            budget_tokens=self.budget_tokens if self.construction else None,
             seconds=round(max(0, self.limits.seconds - self.remaining()), 1), time_limit=self.limits.seconds,
             needed_tokens=needed_tokens,
         )
 
     def request(self, estimated_input, *, output_limit=6000):
-        remaining = self.limits.tokens - sum(self.spent[i] for i in (1, 2, 4))
-        remaining -= self.input + self.output + self.unreported
+        # Never depend on a future hit. Reconcile the reservation when usage arrives.
+        remaining = self.limits.tokens - self.budget_tokens
         if self.remaining() <= 0:
             raise self.exhausted("time")
-        if self.calls + self.spent[0] >= self.limits.calls:
+        if self.calls + self.spent.calls >= self.limits.calls:
             raise self.exhausted("calls")
         if remaining < 1024 + estimated_input:
             raise self.exhausted("tokens", needed_tokens=1024 + estimated_input)
@@ -446,13 +513,18 @@ class Budget:
             usage.rejections += 1
             usage.recent_failures = [*usage.recent_failures[-3:], failure[:600]]
 
-    def record(self, input_tokens, output_tokens, *, cached=0, components=None):
+    def record(self, input_tokens, output_tokens, *, cached=0, written=0, components=None):
+        cached = min(input_tokens, max(0, cached))
+        written = min(input_tokens - cached, max(0, written))
         self.input += input_tokens
         self.output += output_tokens
+        self.cached += cached
+        self.written += written
         usage = self.stage_usage.setdefault(self.stage, StageUsage())
         usage.input_tokens += input_tokens
         usage.output_tokens += output_tokens
         usage.cached_input_tokens += cached
+        usage.cache_write_tokens += written
         usage.peak_input_tokens = max(usage.peak_input_tokens, input_tokens)
         if components and (total := sum(components.values())):
             # Only the total is metered. Apportion it by estimated size, rounding cumulative
@@ -467,7 +539,7 @@ class Budget:
         self.unreported -= self.in_flight
         self.in_flight = 0
         self.publish(self)
-        if sum(self.spent[i] for i in (1, 2, 4)) + self.input + self.output + self.unreported > self.limits.tokens:
+        if self.budget_tokens > self.limits.tokens:
             raise self.exhausted("tokens")
 
 
@@ -1322,7 +1394,10 @@ class Generation:
                 stem = re.sub(r"[^a-z0-9_]", "_", (options.location_function or "site").lower())[:25]
                 options = options.model_copy(update={"content_id": f"draft_{stem}_{ident[:8]}"})
             values = options.model_dump()
-            values["limits"] = ConstructionLimits(**options.limits.model_dump(exclude_unset=True)).model_dump()
+            maximum = options.site_constraints.max_ground_tiles if options.site_constraints else None
+            overrides = options.limits.model_dump(exclude_unset=True)
+            values["limits"] = ConstructionLimits.for_site(maximum, overrides)
+            values["estimated_limits"] = {"tokens", "seconds"} - overrides.keys()
             draft = Draft(**values, id=ident, construction_workflow=True, stage=development.RESOLVE)
             label = options.location_function or "Infer location function"
             message = f"Develop {label.replace('_', ' ')} · {options.difficulty.replace('_', ' ')}"
@@ -1396,13 +1471,13 @@ class Generation:
             draft.validated_data = None
             draft.evidence = []
         if request.limits:
+            draft.estimated_limits.difference_update(request.limits.model_fields_set)
             draft.limits = (Limits(**(draft.limits.model_dump() | request.limits.model_dump(exclude_unset=True)))
                             if draft.construction_workflow else request.limits)
         if draft.stage == "fit_existing" and (
             not draft.issues or draft.issues[0]["code"] in {"budget", "manual"}
         ):
-            draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds,
-                                   draft.unreported_tokens)
+            self.reset_budget(draft)
         draft.attempts = 0
         if draft.decision and draft.status == "failed":
             draft.decision.failures = []
@@ -1507,8 +1582,7 @@ class Generation:
 
     @staticmethod
     def reset_budget(draft):
-        draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
-                               draft.seconds, draft.unreported_tokens)
+        draft.budget_origin = draft.usage_totals()
 
     def prepare_revision(self, draft, instructions, *, reset_budget=True, focus=None):
         draft.reference_policy = draft.reference_policy.restrict(instructions)
@@ -1560,8 +1634,7 @@ class Generation:
         draft.edit_regions = []
         if draft.semantic:
             if reset_budget:
-                draft.budget_origin = (draft.calls, draft.input_tokens, draft.output_tokens,
-                                       draft.seconds, draft.unreported_tokens)
+                self.reset_budget(draft)
             draft.stage = "local_edit"
         else:
             draft.stage = "revision"
@@ -1983,16 +2056,16 @@ class Generation:
 
     async def execute(self, draft, run):
         cancelled = run.cancelled.is_set
-        totals = draft.calls, draft.input_tokens, draft.output_tokens, draft.seconds, draft.unreported_tokens
+        totals = draft.usage_totals()
         checkpoint = draft
         stage_totals = draft.stage_usage.copy()
 
         def usage(budget):
-            checkpoint.calls = totals[0] + budget.calls
-            checkpoint.input_tokens = totals[1] + budget.input
-            checkpoint.output_tokens = totals[2] + budget.output
-            checkpoint.seconds = totals[3] + time.monotonic() - budget.started
-            checkpoint.unreported_tokens = totals[4] + budget.unreported
+            checkpoint.calls = totals.calls + budget.calls
+            checkpoint.input_tokens = totals.input + budget.input
+            checkpoint.output_tokens = totals.output + budget.output
+            checkpoint.seconds = totals.seconds + time.monotonic() - budget.started
+            checkpoint.unreported_tokens = totals.reserved + budget.unreported
             if draft.construction_workflow:
                 checkpoint.stage_usage = stage_totals.copy()
                 for stage, current in budget.stage_usage.items():
@@ -2002,6 +2075,7 @@ class Generation:
                         input_tokens=previous.input_tokens + current.input_tokens,
                         output_tokens=previous.output_tokens + current.output_tokens,
                         cached_input_tokens=previous.cached_input_tokens + current.cached_input_tokens,
+                        cache_write_tokens=previous.cache_write_tokens + current.cache_write_tokens,
                         peak_input_tokens=max(previous.peak_input_tokens, current.peak_input_tokens),
                         estimated_input_by_component={
                             key: previous.estimated_input_by_component.get(key, 0)
@@ -2017,13 +2091,10 @@ class Generation:
             draft.version = checkpoint.version
 
         limits = draft.limits
-        spent = (0, 0, 0, 0, 0)
+        spent = totals.since(draft.budget_origin) if draft.semantic or draft.construction_workflow else UsageTotals()
         if draft.semantic:
             limits = Limits(calls=min(limits.calls, 8), tokens=min(limits.tokens, 30_000),
                             seconds=min(limits.seconds, 300))
-            spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
-        elif draft.construction_workflow:
-            spent = tuple(total - initial for total, initial in zip(totals, draft.budget_origin))
         budget = Budget(limits, usage, spent, semantic=draft.semantic,
                         construction=draft.construction_workflow, progress=run.update)
 
@@ -2442,6 +2513,12 @@ class Generation:
                         # Retaining a trial can advance the active area without changing the plan.
                         if stage == development.FURNISH and candidate.pending_areas != draft.pending_areas:
                             review_images = None
+                        if stage == development.OPTIONS and candidate.estimated_limits:
+                            # All alternatives share the same ground parcels. Keep time and usage already spent.
+                            count = len(candidate.exploration.ground_tiles())
+                            fixed = candidate.limits.model_dump(exclude=candidate.estimated_limits)
+                            budget.limits = candidate.limits = ConstructionLimits.for_site(count, fixed)
+                            candidate.estimated_limits.clear()
                         draft = checkpoint = candidate
                         if stage == "conversation" and draft.status != "running":
                             answered = True
@@ -2542,9 +2619,15 @@ class Generation:
                     if issue["code"] == "cancelled":
                         message = "I stopped at the last completed checkpoint."
                     elif issue["code"] == "budget" and issue.get("limit"):
+                        used = issue.get("budget_tokens")
+                        if used is None:
+                            used = issue["input_tokens"] + issue["output_tokens"]
+                            tokens = f"{used:,} of {issue['token_limit']:,} tokens reported"
+                        else:
+                            tokens = f"{used:,} of {issue['token_limit']:,} budget tokens used"
                         details = [
                             f"{issue['calls']:,} of {issue['call_limit']:,} model calls",
-                            f"{issue['input_tokens'] + issue['output_tokens']:,} of {issue['token_limit']:,} tokens reported",
+                            tokens,
                             f"{issue['seconds']:g} of {issue['time_limit']:g} seconds elapsed",
                         ]
                         if issue.get("needed_tokens"):

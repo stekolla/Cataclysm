@@ -443,6 +443,7 @@ test("the location designer develops a catalog function without a brief", async 
                                 call_limit: 36,
                                 input_tokens: 228_000,
                                 output_tokens: 7_000,
+                                budget_tokens: 216_000,
                                 token_limit: 240_000,
                                 seconds: 103,
                                 time_limit: 600,
@@ -539,7 +540,7 @@ test("the location designer develops a catalog function without a brief", async 
     const activity = page.getByRole("region", { name: "Design activity" });
     await expect(activity).toContainText("Token budget reached");
     await expect(activity).toContainText(
-        "Furnishing the accepted drawing · 24/36 calls · 235,000/240,000 tokens · 103/600s",
+        "Furnishing the accepted drawing · 24/36 calls · 216,000/240,000 budget tokens · 103/600s",
     );
     await expect(page.getByRole("button", { name: "Resume", exact: true })).toBeEnabled();
     expect(errors).toEqual([]);

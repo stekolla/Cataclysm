@@ -72,6 +72,7 @@ type RunLimit = {
     call_limit: number;
     input_tokens: number;
     output_tokens: number;
+    budget_tokens?: number;
     token_limit: number;
     seconds: number;
     time_limit: number;
@@ -1024,10 +1025,11 @@ export class GenerationPanel {
                     tokens: "Token budget reached",
                     time: "Time limit reached",
                 }[finding.limit];
-            const used = (finding.input_tokens ?? 0) + (finding.output_tokens ?? 0);
+            const used = finding.budget_tokens ?? ((finding.input_tokens ?? 0) + (finding.output_tokens ?? 0));
+            const unit = finding.budget_tokens == null ? "tokens" : "budget tokens";
             const stoppedStage = stageLabels[finding.stage ?? ""] ?? stage;
             description = `${stoppedStage} · ${finding.calls}/${finding.call_limit} calls · `
-                + `${used.toLocaleString()}/${finding.token_limit?.toLocaleString()} tokens · `
+                + `${used.toLocaleString()}/${finding.token_limit?.toLocaleString()} ${unit} · `
                 + `${Math.floor(finding.seconds ?? 0)}/${finding.time_limit}s`;
         } else if (draft?.status === "failed") {
             label = draft.stage === "fit_attention"

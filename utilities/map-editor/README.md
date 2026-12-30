@@ -786,16 +786,33 @@ go through the conversation. To edit the plan by hand, export it and use the
 [manual construction commands](#construct-and-revise-an-architectural-draft).
 
 **Stop** keeps accepted work. **Resume** continues at the incomplete stage with its recent
-discovery results and validation feedback. Development uses up to 72 model calls, 400,000 tokens,
-and 15 minutes by default. If a run reaches a limit, resume from the checkpoint with a fresh
-allowance. Repeated failures at the same check can also stop a run. The activity panel identifies
+discovery results and validation feedback. If a run reaches a limit, resume from the checkpoint
+with a fresh allowance. Repeated failures at the same check can also stop a run. The activity panel identifies
 the stage and usage. Drafts store model time, lookups, and recent validation failures by stage
 alongside conversations and map checkpoints in the checkout's ignored `out/location-drafts`
 directory. Find saved drafts under **Designs**.
 
-The draft's `stage_usage` reports total input and output tokens, cached input
-when reported by the provider, and `peak_input_tokens` for the largest single
-request in each stage. Cached tokens are part of input. The
+| Ground overmap tiles | Model calls | Budget tokens |       Time |
+| -------------------- | ----------: | ------------: | ---------: |
+| 1–3                  |          72 |       400,000 | 15 minutes |
+| 4 or more            |          72 |       700,000 | 20 minutes |
+
+New construction uses **Maximum ground overmap tiles** for its initial estimate.
+With no maximum it starts at the smaller allowance. The first accepted sketch sets
+the final tier using the ground parcels shared by all three alternatives. Upper
+floors and basements do not count. Usage carries forward when the tier changes.
+Explicit limits supplied at start or resume take precedence.
+
+The construction budget counts each ordinary input and output token once. It weights
+reported cache reads at 0.05 and writes at 1.25, following Astra's default
+[prompt cache rates](https://developers.openai.com/api/docs/guides/prompt-caching).
+Before a request the editor reserves the full estimated input and allowed output.
+It replaces that reservation with weighted usage when the provider reports it.
+Unreported requests keep their reservation.
+
+The draft's `stage_usage` reports raw input and output tokens, `cached_input_tokens`
+and `cache_write_tokens` when available, and `peak_input_tokens` for the largest single
+request in each stage. Both cache counts are part of input. The
 `estimated_input_by_component` breakdown apportions reported input across
 instructions, context fields, tool schemas, lookup results, replayed responses,
 images and request overhead. It uses encoded text sizes, image dimensions and

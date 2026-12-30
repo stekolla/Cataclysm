@@ -1820,6 +1820,82 @@ def test_resumed_semantic_budget_cannot_spend_previous_allowance_twice():
     assert len(published) == 2
 
 
+def test_construction_budget_reconciles_cache_usage_and_resumes_in_the_same_allowance():
+    limits = Limits(tokens=8000)
+    budget = Budget(limits, lambda _: None, construction=True)
+    budget.stage = development.DETAIL
+    assert budget.request(6000) == 2000
+    assert budget.budget_tokens == 8000
+    budget.record(6000, 500, cached=4000, written=1000)
+    assert budget.budget_tokens == 2950  # 1000 ordinary, 200 reads, 1250 writes, 500 output.
+    draft = Draft(id="a" * 32, provider_consent=True, construction_workflow=True, stage_usage=budget.stage_usage,
+                  calls=budget.calls, input_tokens=budget.input, output_tokens=budget.output)
+    saved = Draft.model_validate_json(draft.model_dump_json())
+    spent = saved.usage_totals().since(saved.budget_origin)
+    resumed = Budget(limits, lambda _: None, spent, construction=True)
+    assert resumed.request(1000) == 4050
+    resumed.record(1000, 4050)
+    with pytest.raises(SpatialError) as stopped:
+        resumed.request(1)
+    issue = stopped.value.issue
+    assert issue["budget_tokens"] == 8000
+    assert (issue["input_tokens"], issue["output_tokens"]) == (7000, 4550)
+    assert (issue["cached_input_tokens"], issue["cache_write_tokens"]) == (4000, 1000)
+    Generation.reset_budget(saved)
+    assert not any(saved.usage_totals().since(saved.budget_origin))
+    older = saved.model_dump(mode="json")
+    older["budget_origin"] = older["budget_origin"][:5]
+    older["stage_usage"][development.DETAIL].pop("cache_write_tokens")
+    restored = Draft.model_validate(older)
+    assert not any(restored.usage_totals().since(restored.budget_origin))
+
+
+@pytest.mark.parametrize("maximum,occupied,start,resume,expected", [
+    (None, 4, {}, None, (72, 700_000, 1200)),
+    (4, 3, {}, None, (72, 400_000, 900)),
+    (4, 4, {"tokens": 400_000}, None, (72, 400_000, 1200)),
+    (None, 4, {"calls": 24}, {"seconds": 900}, (24, 700_000, 900)),
+])
+def test_first_sketch_sets_the_budget_without_resetting_usage(designed_site, monkeypatch, maximum, occupied,
+                                                             start, resume, expected):
+    from server import drawing_workspace as workspace
+
+    repo, _ = designed_site
+    observed = []
+
+    async def decide(_client, _repo, _stage, model, context, _sketch, budget):
+        limits = budget.limits
+        observed.append((limits.calls, limits.tokens, limits.seconds, budget.budget_tokens))
+        if context["option"] == "B":
+            raise SpatialError("provider", "Stop after checking the second sketch's budget.")
+        budget.request(1000)
+        budget.record(1000, 200)
+        return model(title="First", levels=[{
+            "tiles": [(0, 0), (1, 0), (0, 1), (1, 1)][:occupied], "base": "t_paving",
+            "elements": [{"op": "block", "id": "box", "rect": [2, 2, 7, 10]}],
+        }])
+
+    engine = Generation(repo, provider=provider, decide=decide)
+    with monkeypatch.context() as patch:
+        patch.setattr(engine, "launch", lambda draft: draft)
+        draft = engine.start(Start(location_function="test_site", difficulty="test_difficulty", provider_consent=True,
+                                   site_constraints={"max_ground_tiles": maximum}, limits=start))
+    assert draft.limits.seconds == (1200 if maximum == 4 else 900)
+    draft.stage = development.DECISIONS
+    development.apply(repo, draft, workspace.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[4, 1, 2],
+                                                       differences="Different circulation."))
+    engine.store(draft)
+
+    async def check():
+        engine.resume(draft.id, Resume(version=draft.version, limits=resume))
+        await engine.runs[draft.id].task
+
+    asyncio.run(check())
+    saved = engine.load(draft.id)
+    assert len(observed) == 2 and observed[1] == (*expected, 1200), saved.issues
+    assert (saved.limits.calls, saved.limits.tokens, saved.limits.seconds) == expected
+
+
 @pytest.mark.parametrize(("spent", "limit"), [
     ((3, 6_800, 200, 11, 0), "tokens"),
     ((3, 500, 200, 60, 0), "time"),
