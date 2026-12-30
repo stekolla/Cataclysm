@@ -1053,6 +1053,29 @@ def _wall_errors(spans, exceptions):
         yield f"z={z} thick wall {list(rect)} inclusive. Reduce ordinary walls to one tile and share the boundary."
 
 
+def _samples(sheet, terrain, furniture):
+    for a, b in sheet.tiles:
+        rows = []
+        for y in range(b * OMT_SIZE, (b + 1) * OMT_SIZE):
+            row = []
+            for x in range(a * OMT_SIZE, (a + 1) * OMT_SIZE):
+                index = furniture.get((x, y))
+                row.append({"terrain": terrain.get((x, y), sheet.base),
+                            "furniture": sheet.paint[index].asset if index is not None else None})
+            rows.append(row)
+        yield {"omt": (a, b, sheet.z), "id": f"{a}_{b}_{sheet.z}", "cells": rows}
+
+
+def floor_preview(repo, sheet):
+    return engine_preview.draft_floors(_samples(sheet, *direct_drawing.layers(repo, sheet)))[sheet.z]
+
+
+def floor_bounds(sheet):
+    xs, ys = zip(*sheet.tiles)
+    return (min(xs) * OMT_SIZE, min(ys) * OMT_SIZE,
+            (max(xs) + 1) * OMT_SIZE - 1, (max(ys) + 1) * OMT_SIZE - 1)
+
+
 def inspect(repo, workspace):
     """Build renderer input, coordinate grids and structural feedback from the same saved drawing."""
     samples, bounds, grids, errors = [], {}, [], []
@@ -1063,22 +1086,20 @@ def inspect(repo, workspace):
         vertical[stair.upper].append(stair.lower)
     for sheet in workspace.drawing.floors:
         z = sheet.z
-        terrain, _ = direct_drawing.layers(repo, sheet)
+        terrain, furniture = direct_drawing.layers(repo, sheet)
         walls = set()
         try:
             direct_drawing.lower(repo, sheet, direct_drawing.Labels(z=z, spaces=[]), [])
         except (SpatialError, ValidationError) as error:
             errors.append(f"z={z} {str(error)[:500]}")
-        xs, ys = zip(*sheet.tiles)
-        bounds[z] = (min(xs) * OMT_SIZE, min(ys) * OMT_SIZE,
-                     (max(xs) + 1) * OMT_SIZE - 1, (max(ys) + 1) * OMT_SIZE - 1)
-        for a, b in sheet.tiles:
-            rows = []
-            for y in range(b * OMT_SIZE, (b + 1) * OMT_SIZE):
-                row = []
-                for x in range(a * OMT_SIZE, (a + 1) * OMT_SIZE):
-                    asset = terrain.get((x, y), sheet.base)
-                    row.append({"terrain": asset, "furniture": None})
+        bounds[z] = floor_bounds(sheet)
+        for sample in _samples(sheet, terrain, furniture):
+            samples.append(sample)
+            a, b, _ = sample["omt"]
+            rows = sample["cells"]
+            for y, row in enumerate(rows, b * OMT_SIZE):
+                for x, cell in enumerate(row, a * OMT_SIZE):
+                    asset = cell["terrain"]
                     tile = repo.tile_catalog[asset]
                     family = repo.structural_families[asset]
                     # Natural bedrock fills underground levels. Openings interrupt a solid run.
@@ -1087,8 +1108,6 @@ def inspect(repo, workspace):
                     if ("NO_FLOOR" not in tile["flags"] and asset != "t_open_air"
                             and family != "windows" and (not barrier(tile) or doors(tile))):
                         walkable.add((x, y, z))
-                rows.append(row)
-            samples.append({"omt": (a, b, z), "id": f"{a}_{b}_{z}", "cells": rows})
             if len(grids) < 8:
                 grids.append({"z": z, "origin": (a * OMT_SIZE, b * OMT_SIZE), **tile_grid(rows)})
             if z == 0:

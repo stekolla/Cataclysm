@@ -153,6 +153,8 @@ class DrawingInspection(spatial_observations.Inspection):
 
 class FurnishingInspection(spatial_observations.Inspection):
     preview: FurnishDrawing | None = None
+    trial: Name | None = None
+    save_as: Name | None = None
 
 
 class FurnishSite(SiteBrief, FurnishDrawing):
@@ -561,6 +563,7 @@ class AreaPreview(Model):
     space: Name
     seed: Literal[11, 29] = 11
     proposal: ComposeArea | None = None
+    trial: Name | None = None
 
 
 class AssetCorrection(Model):
@@ -868,6 +871,9 @@ class FirstImpression(Model):
     weak_areas: Description | None = None
 
 
+MAX_FURNISHING_TRIALS = 4
+
+
 class DecisionState(Model):
     room_example: dict | None = None
     companion_example: dict | None = None
@@ -877,9 +883,29 @@ class DecisionState(Model):
     stage: str
     lookups: list[dict] = Field(default_factory=list)
     lookup_rounds: int = Field(default=0, ge=0)
+    furnishing_trials: dict[Name, FurnishDrawing | ComposeArea] = Field(
+        default_factory=dict, max_length=MAX_FURNISHING_TRIALS,
+    )
     rejected: dict | None = None
     issue: dict | None = None
     failures: list[str] = Field(default_factory=list)
+
+    def restrict_references(self, policy):
+        self.room_example = self.companion_example = None
+        removed = set()
+        for name, proposal in self.furnishing_trials.items():
+            if not isinstance(proposal, ComposeArea):
+                continue
+            stamps = any(station.layout for plan in proposal.add for station in plan.stations)
+            if proposal.borrow or not policy.furnished_examples and (proposal.nested or stamps):
+                removed.add(name)
+        for name in removed:
+            del self.furnishing_trials[name]
+        self.lookups = [
+            row for row in self.lookups if policy.allows(row["tool"]) and (
+                row["tool"] != "check_area" or (row.get("arguments") or {}).get("save_as") not in removed
+            )
+        ]
 
 
 class ReviewFinding(Model):
@@ -1842,6 +1868,15 @@ def review_context(repo, draft):
     return Sketch(repo), data
 
 
+def _furnished_drawing(repo, draft, proposal):
+    if not draft.workspace or not draft.workspace.assessment:
+        raise SpatialError("geometry", "Review the drawing before adding furnishings.")
+    drawing = draft.workspace.furnish(repo, proposal.floors)
+    if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
+        direct_drawing.validate(repo, drawing, draft.direction.siting)
+    return drawing
+
+
 def _drawing_context(repo, draft):
     workspace = draft.workspace
     feedback, floors, bounds = drawing_workspace.inspect(repo, workspace)
@@ -1863,7 +1898,7 @@ def _drawing_context(repo, draft):
             return survey.inspect(query)
         errors = []
         if isinstance(query.preview, FurnishDrawing):
-            furnished = workspace.furnish(repo, query.preview.floors)
+            furnished = furnish(query.preview) if draft.stage == DRESS else workspace.furnish(repo, query.preview.floors)
             proposed = spatial_observations.Survey(repo, workspace, drawing=furnished)
         else:
             plan = query.preview.revised(workspace.plan, workspace.previous_plan)
@@ -1875,9 +1910,15 @@ def _drawing_context(repo, draft):
             result["drawing_errors"] = errors[:6]
         return result
 
-    return {"architecture": workspace.plan.model_dump(exclude_defaults=True),
+    def furnish(proposal):
+        return _furnished_drawing(repo, draft, proposal)
+
+    data = {"architecture": workspace.plan.model_dump(exclude_defaults=True),
             "revision_number": workspace.revision, "drawing_feedback": feedback, "_drawing_render": (floors, bounds),
             "_inspect_drawing": inspect_drawing}
+    if draft.stage == DRESS:
+        data["_furnish"] = furnish
+    return data
 
 
 SITE_SCALE = {
@@ -2845,11 +2886,8 @@ def apply(repo, draft, proposal):
         draft.workspace = workspace
         return
     if stage == DRESS:
-        if not draft.workspace or not draft.workspace.assessment:
-            raise SpatialError("geometry", "Review the drawing before adding furnishings.")
-        drawing = draft.workspace.furnish(repo, proposal.floors)
+        drawing = _furnished_drawing(repo, draft, proposal)
         if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
-            direct_drawing.validate(repo, drawing, draft.direction.siting)
             draft.drawing = drawing
             draft.stage = ARCHITECTURE
             return

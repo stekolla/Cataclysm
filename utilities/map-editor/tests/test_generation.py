@@ -8,9 +8,10 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
+from designer_responses import runner_for, stream
 from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, settings, shells, siting, structures
-from server.ai import design_context, designer
-from server.ai.designer import construction_prompt, response_schema
+from server.ai import decision, design_context, designer
+from server.ai.designer import construction_prompt
 from server.app import create_app
 from server.cli import FloorImage, PNG_HEADER, main
 from server.construction import Construction, ConstructionScope, Plan
@@ -1442,7 +1443,8 @@ async def check_cancelled_provider(tmp_path):
 
 
 def test_model_coordinate_schemas_use_homogeneous_array_items():
-    schema = response_schema(Architecture.model_json_schema())
+    schema = decision.DesignSchema(Architecture.model_json_schema(), strict=True).walk()
+    assert set(schema["required"]) == set(schema["properties"])
     assert "prefixItems" not in json.dumps(schema)
     assert schema["properties"]["stairs"]["items"]["items"]["maxItems"] == 3
 
@@ -1978,24 +1980,157 @@ def test_wall_corners_preserve_diagonally_adjacent_hall(construction):
 
 @pytest.mark.parametrize("reason, calls", [("server_error", 2), ("max_messages", 2), ("content_filter", 1)])
 def test_unfinished_decision_is_bounded_and_charged(reason, calls):
-    @asynccontextmanager
-    async def stream():
-        async def events():
-            response = SimpleNamespace(status="failed", error=SimpleNamespace(code=reason),
-                                       usage=SimpleNamespace(input_tokens=100, output_tokens=5))
-            yield SimpleNamespace(type="response.failed", response=response)
-        yield events()
-
-    async def create(**request):
-        return stream()
-
-    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    run_decision = runner_for(lambda **request: stream(failure=reason, input_tokens=100, output_tokens=5))
     budget = Budget(Limits(), lambda _: None, construction=True)
     context = {"construction_workflow": True, "references": []}
     with pytest.raises(SpatialError, match=reason):
-        asyncio.run(designer.decide(client, None, "first_impression", development.FirstImpression,
+        asyncio.run(designer.decide(run_decision, None, "first_impression", development.FirstImpression,
                                     context, None, budget))
     assert budget.calls == calls and budget.output == 5 * calls and not budget.in_flight
+
+
+def test_truncated_submission_is_discarded_and_missing_usage_stays_reserved():
+    result = {"function_and_scale": "Workshop", "routes_risks_and_rewards": "One entry"}
+    limits = []
+
+    def respond(**request):
+        limits.append(request["max_output_tokens"])
+        if len(limits) == 1:
+            return stream(failure="server_error")
+        if len(limits) == 2:
+            return stream({**result, "function_and_scale": "Partial"}, incomplete="max_output_tokens")
+        return stream(result, input_tokens=None)
+
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    answer = asyncio.run(designer.decide(runner_for(respond), None, "first_impression", development.FirstImpression,
+                                         {"construction_workflow": True}, None, budget))
+    assert answer.function_and_scale == "Workshop"
+    assert limits == [6000, 6000, 12000]
+    assert budget.input == 1000 and budget.output == 40 and budget.unreported > limits[-1]
+
+
+def test_blind_review_rejects_multiple_completed_submissions():
+    submission = ("submit_design", {"function_and_scale": "Workshop", "routes_risks_and_rewards": "One entry"})
+    run_decision = runner_for(lambda **request: stream(calls=[submission, submission]))
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    with pytest.raises(SpatialError, match="did not submit a usable design"):
+        asyncio.run(designer.decide(run_decision, None, "first_impression", development.FirstImpression,
+                                    {"construction_workflow": True}, None, budget))
+    assert budget.calls == 1 and budget.input == 500 and budget.output == 20
+
+
+def test_briefing_retries_invalid_arguments_once_without_echoing_private_input():
+    from server.drawing_workspace import RoughSketch
+
+    requests = []
+
+    def respond(**request):
+        requests.append(request)
+        return stream({"title": "Workshop", "levels": [{"z": "private", "base": "t_floor", "elements": []}]})
+
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    with pytest.raises(SpatialError, match=r"levels\.0\.z"):
+        asyncio.run(designer.decide(runner_for(respond), None, development.OPTIONS, RoughSketch,
+                                    {"construction_workflow": True}, None, budget))
+    assert len(requests) == 2 and budget.calls == 2
+    feedback = requests[-1]["input"][0]["content"]
+    assert "levels.0.z" in feedback and "private" not in feedback
+
+
+def test_furnisher_can_resume_compare_render_and_select_without_changing_the_shell(construction):
+    from server import drawing_workspace
+
+    repo, _ = construction
+    plan = drawing_workspace.Plan(title="Test", levels=[
+        {"z": z, "base": "t_floor", "elements": [
+            {"op": "shell", "id": "room", "vertices": [[2, 2], [10, 2], [10, 8], [2, 8]]},
+            {"op": "opening", "id": "entry", "cells": [[5, 2]], "asset": "t_door_open"},
+        ]} for z in (0, 1)
+    ])
+    draft = Draft(id="test", provider_consent=True, stage=development.DRESS, construction_workflow=True,
+                  workspace=drawing_workspace.draw(repo, plan), decision=development.DecisionState(stage=development.DRESS))
+    draft.workspace.assessment = "Accepted"
+    shell = draft.workspace.model_copy(deep=True)
+
+    def floor(z, x):
+        return {"z": z, "paint": [{"asset": "f_desk", "cells": [[x, 3]]}]}
+
+    def render(z, layer, bounds):
+        assert z == 0 and bounds == (3, 2, 6, 4)
+        cells = layer["docs"][0]["cells"]
+        assert cells[3][4]["furniture"] == "f_desk" and cells[3][5]["furniture"] is None
+        return FloorImage(z, bounds, "constructed", PNG_HEADER + b"0" * 8 + pack(">II", 64, 48))
+
+    def run(budget):
+        context = {**development._drawing_context(repo, draft), "construction_workflow": True,
+                   "brief": "Work without reference plans.", "_decision": draft.decision, "_render_reference": render}
+        return asyncio.run(designer.decide(runner_for(respond), repo, draft.stage, development.FurnishDrawing,
+                                           context, None, budget))
+
+    def respond(**request):
+        tools = {tool["name"] for tool in request["tools"]}
+        assert not tools & {"study_sites", "view_reference", "find_locations"}
+        content = request["input"][0]["content"]
+        prompt = json.loads(content if isinstance(content, str) else content[0]["text"])
+        if "validation_error" in prompt:
+            return stream({"trial": "clear"}, "select_furnishing")
+        trials = prompt["furnishing_trials"]
+        if not trials:
+            assert "select_furnishing" not in tools
+            return stream({"save_as": "blocked", "to": [6, 6, 0], "preview": {"floors": [floor(0, 5), floor(1, 3)]}},
+                          "inspect_drawing")
+        assert "select_furnishing" in tools
+        assert all("preview" not in row["arguments"] for row in prompt["tool_results"])
+        if trials == ["blocked"]:
+            assert not prompt["tool_results"][0]["result"]["preview"]["connected"]
+            return stream(calls=[
+                ("inspect_drawing", {"trial": "blocked", "save_as": "clear", "to": [6, 6, 0],
+                                     "preview": {"floors": [floor(0, 4)]}}),
+                ("view_furnishing", {"trial": "clear", "z": 0, "bounds": [3, 2, 6, 4]}),
+            ])
+        assert trials == ["blocked", "clear"] and prompt["tool_results"][-1]["result"]["preview"]["connected"]
+        assert "Furnishing trial clear" in content[-2]["text"] and content[-1]["type"] == "input_image"
+        return stream({"trial": "missing"}, "select_furnishing")
+
+    paused = Budget(Limits(calls=7), lambda _: None, spent=(6, 0, 0, 0, 0), construction=True)
+    with pytest.raises(SpatialError, match="call limit"):
+        run(paused)
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    assert draft.decision.lookup_rounds == 1 and list(draft.decision.furnishing_trials) == ["blocked"]
+    resumed = Budget(Limits(), lambda _: None, construction=True)
+    result = run(resumed)
+    assert resumed.calls == 3 and resumed.stage_usage[""].rejections == 1
+    floors = result.model_dump(mode="json", exclude_none=True)["floors"]
+    assert sorted(floors, key=lambda part: part["z"]) == [floor(0, 4), floor(1, 3)]
+    assert draft.workspace == shell and draft.drawing is None
+
+
+def test_spatial_trials_are_ordered_checkpointed_and_skipped_on_submission(construction):
+    repo, _ = construction
+    checkpoint = development.DecisionState(stage=development.FURNISH)
+    seen = []
+
+    def trial(query):
+        seen.append(query.name)
+        return {"name": query.name}
+
+    def respond(**request):
+        tools = {tool["name"] for tool in request["tools"]}
+        if not seen:
+            assert tools == {"compare_layout"}
+            return stream(calls=[("compare_layout", {"name": name}) for name in ("A", "A", "B")])
+        assert "submit_design" in tools and checkpoint.lookup_rounds == 1
+        assert [row["result"]["name"] for row in checkpoint.lookups] == ["A", "B"]
+        return stream(calls=[("compare_layout", {"name": "C"}),
+                             ("submit_design", {"comparison": "Clear entry", "adopt": "B"})])
+
+    context = {"construction_workflow": True, "_trial": trial, "_decision": checkpoint}
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    answer = asyncio.run(designer.decide(runner_for(respond), repo, development.FURNISH,
+                                         development.SpatialChoice, context, None, budget))
+    assert answer.adopt == "B" and seen == ["A", "B"] and checkpoint.lookup_rounds == 0
+    assert budget.calls == 2 and budget.stage_usage[""].lookups == 2
+    assert budget.stage_usage[""].cached_input_tokens == 100
 
 
 def test_site_intent_follows_plan_and_checks_approach(designed_site):
@@ -2332,6 +2467,28 @@ def test_trial_patterns_and_area_checkpoint(designed_site, monkeypatch):
     assert check["spacing"]["inside"]["corner_touch"] == [["f_desk", 0, 1, "f_chair", 1, 2]]
     joined = diagonal.model_copy(update={"rows": [".....", "DD...", ".C..."]})
     assert not editor["_check_area"](development.ComposeArea(drawings=[joined]))["spacing"]
+
+    async def preview(query):
+        assert query.proposal == development.ComposeArea(drawings=[joined])
+        return FloorImage(0, (0, 0, 1, 1), "Engine preview", PNG_HEADER + b"0" * 8 + pack(">II", 32, 32))
+
+    def respond(**request):
+        content = request["input"][0]["content"]
+        prompt = json.loads(content if isinstance(content, str) else content[0]["text"])
+        if not prompt["tool_results"]:
+            return stream(calls=[
+                ("check_area", {"save_as": "outside", "retain": ["front"]}),
+                ("check_area", {"save_as": "joined", "drawings": [joined.model_dump()]}),
+                ("preview_area", {"trial": "joined", "space": "inside"}),
+            ])
+        assert "active space" in prompt["tool_results"][0]["result"]["error"]
+        assert prompt["furnishing_trials"] == ["joined"] and content[-1]["type"] == "input_image"
+        return stream({"trial": "joined"}, "select_furnishing")
+
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    chosen = asyncio.run(designer.decide(runner_for(respond), repo, area.stage, development.ComposeArea,
+                                         {**editor, "_preview_area": preview}, None, budget))
+    assert chosen == development.ComposeArea(drawings=[joined])
     assert area.model_dump() == before
     with pytest.raises(SpatialError, match="active space"):
         development.apply(repo, area, development.ComposeArea(drawings=[], retain=["front"]))
@@ -2707,35 +2864,25 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             correction="Reduce the chance of the bench stock.", stage=development.POPULATE,
         )] if first else []
 
-        @asynccontextmanager
-        async def stream(submission):
-            async def events():
-                call = SimpleNamespace(type="function_call", name="submit_design",
-                                       arguments=submission.model_dump_json())
-                response = SimpleNamespace(status="completed", output=[call],
-                                           usage=SimpleNamespace(input_tokens=1000, output_tokens=20))
-                yield SimpleNamespace(type="response.completed", response=response)
-            yield events()
-
-        async def create(**request):
+        def create(**request):
             content = request["input"][0]["content"]
             assert len(content) == 5
             assert "Native generated content, floor 0" in content[1]["text"]
             assert "floor 1, inclusive x/y bounds (24, 0, 47, 23)" in content[3]["text"]
             assert all(part["image_url"].startswith("data:image/png;base64,") for part in content[2::2])
             assert budget.in_flight > request["max_output_tokens"] + sum(
-                designer.image_tokens(image) for image in context["_floor_images"]
+                decision.image_tokens(image) for image in context["_floor_images"]
             )
             if "function_and_scale" in request["tools"][0]["parameters"]["properties"]:
                 assert len(request["tools"]) == 1
                 assert "test_site" not in content[0]["text"] and "Workshop" not in content[0]["text"]
-                return stream(development.FirstImpression(function_and_scale="Uncertain",
-                                                          routes_risks_and_rewards="Unknown", weak_areas="Sparse"))
+                return stream(development.FirstImpression(
+                    function_and_scale="Uncertain", routes_risks_and_rewards="Unknown", weak_areas="Sparse",
+                ).model_dump(mode="json"), input_tokens=1000)
             assert ("Uncertain" in content[0]["text"]) == ("verify_after_changes" not in context)
-            return stream(model(findings=findings))
+            return stream(model(findings=findings).model_dump(mode="json"), input_tokens=1000)
 
-        return await designer.decide(SimpleNamespace(responses=SimpleNamespace(create=create)),
-                                     repo, development.REVIEW, model, context, sketch, budget)
+        return await designer.decide(runner_for(create), repo, development.REVIEW, model, context, sketch, budget)
 
     async def check():
         reached_furnishing = asyncio.Event()
@@ -3555,7 +3702,7 @@ def test_drawing_checks_vertical_access_and_opening_support(tmp_path):
         {"type": "terrain", "id": "t_down", "move_cost": 2, "flags": ["GOES_DOWN"]},
         {"type": "terrain", "id": "t_open_air", "move_cost": 0, "flags": ["NO_FLOOR"]},
     ])
-    sketch_schema = designer.construction_schema("submit_design", workspace.RoughSketch, {})
+    sketch_schema = decision.construction_schema("submit_design", workspace.RoughSketch.model_json_schema(), {})
     steps = sketch_schema["$defs"]["SketchSteps"]["properties"]
     assert steps["at"]["description"] == workspace.STAIR_RULE
     assert "up" not in steps and "down" not in steps
@@ -3808,7 +3955,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     repo, _, draft, _ = study_inputs(designed_site)
     repo.design.metadata("furniture", "f_desk").update(material="oak", uses=["writing", "service station"])
     repo.tile_catalog["f_desk"]["workbench"] = {"multiplier": 1.1}
-    monkeypatch.setattr(designer, "MAX_LOOKUP_CONTEXT_BYTES", 1)  # Force eviction after the next search.
+    monkeypatch.setattr(decision, "MAX_LOOKUP_CONTEXT_BYTES", 1)  # Force eviction after the next search.
     draft.direction = None
     draft.location_function = None
     draft.stage = development.INFER
@@ -3889,17 +4036,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[3, 4]]}]}]},
     ]
 
-    @asynccontextmanager
-    async def stream(payload, tool="submit_design"):
-        async def events():
-            call = SimpleNamespace(type="function_call", name=tool, arguments=json.dumps(payload))
-            response = SimpleNamespace(status="completed", output=[call], usage=SimpleNamespace(
-                input_tokens=500, output_tokens=20, input_tokens_details=SimpleNamespace(cached_tokens=50),
-            ))
-            yield SimpleNamespace(type="response.completed", response=response)
-        yield events()
-
-    async def create(**request):
+    def create(**request):
         content = request["input"][0]["content"]
         if draft.stage == development.COMPARE:
             prompt = json.loads(content[0]["text"])
@@ -4013,6 +4150,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             if "t_locked" in prompt["tool_results"][-1]["result"]:
                 return stream({"layer": "furniture", "terms": ["writing"]}, "browse_tiles")
             assert tools == {"submit_design"} and not request["parallel_tool_calls"]
+            assert len(request["input"]) == 1
             assert len(prompt["tool_results"]) == 1 and "f_desk" in prompt["tool_results"][0]["result"]
             assert prompt["discovered_assets"] == {"terrain": ["t_locked"]}
         if draft.stage == development.DIRECTION:
@@ -4031,9 +4169,14 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert prompt["architectural_character"]["different_style"] == "Open the work space to the street."
             assert prompt["design_effect"]["elements"] == ["box", "path"]
             assert prompt["design_effect"]["without_decision"] == "Reposition the enclosure and reroute the approach."
+            blocked = {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[4, 2]]}]}]}
+            if "validation_error" not in prompt:
+                return stream(blocked)
+            assert "t_locked" in prompt["validation_error"] and prompt["rejected_proposal"] == blocked
+            assert draft.drawing is None
         return stream(responses.pop(0))
 
-    client = SimpleNamespace(responses=SimpleNamespace(create=create))
+    run_decision = runner_for(create)
     for expected in (workspace.PropertyProgram, workspace.StyleStudy, workspace.ArchitecturalGrammar, workspace.Shortlist,
                      workspace.RoughSketch, workspace.RoughSketch, workspace.RoughSketch, workspace.SketchComparison,
                      workspace.Detail, workspace.IndependentReview, workspace.Review, workspace.Review,
@@ -4049,7 +4192,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         if expected is workspace.IndependentReview:
             context["private_notes"] = context["_floor_images"][0].source = "secret"
         budget.stage = draft.stage
-        proposal = asyncio.run(designer.decide(client, repo, draft.stage, expected, context, sketch, budget))
+        proposal = asyncio.run(designer.decide(run_decision, repo, draft.stage, expected, context, sketch, budget))
         if expected is workspace.Detail:
             selected = draft.exploration.sketches[1]
             assert draft.workspace.plan == selected and draft.sketch_revision == draft.workspace.revision == 1
@@ -4128,7 +4271,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         development.apply(repo, draft, proposal)
         draft = Draft.model_validate_json(draft.model_dump_json())
     usage = budget.stage_usage[development.DRESS]
-    assert usage.peak_input_tokens == 500 and usage.cached_input_tokens == 50
+    assert usage.calls == 2 and usage.rejections == 1
+    assert usage.peak_input_tokens == 500 and usage.cached_input_tokens == 100
     assert sum(usage.estimated_input_by_component.values()) == usage.input_tokens
     assert {"schema.submit_design", "context.drawing_feedback", "images", "instructions"} <= set(
         usage.estimated_input_by_component)
@@ -4199,7 +4343,7 @@ def test_direct_drawing_replays_through_construction_and_stocking(designed_site,
     assert "t_floor" in context["palette"]
     assert "browse_tiles" in designer.construction_tools(repo, draft.stage, context, set())
     model = development.submission_model(draft)
-    response_schema(model.model_json_schema(), compact=True)
+    decision.DesignSchema(model.model_json_schema(), strict=False).walk()
     development.apply(repo, draft, model.model_validate(brief))
     draft.decision = None
     resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
@@ -4372,25 +4516,16 @@ def test_optional_patch_context_and_scope(designed_site, stage, tool, payload):
     assert draft.stage == stage
     sketch, context = development.context(repo, draft)
 
-    @asynccontextmanager
-    async def stream():
-        async def events():
-            call = SimpleNamespace(type="function_call", name=tool, arguments=json.dumps(payload))
-            response = SimpleNamespace(status="completed", output=[call],
-                                       usage=SimpleNamespace(input_tokens=500, output_tokens=20))
-            yield SimpleNamespace(type="response.completed", response=response)
-        yield events()
-
-    async def create(**request):
+    def create(**request):
         available = {entry["name"] for entry in request["tools"]}
         assert tool in available and "submit_design" not in available
         prompt = json.loads(request["input"][0]["content"])
         assert set(prompt["records"]) == {"spaces:1", "arrangements:0", "stock:0"}
         assert "current_plan" not in prompt and "isolated" not in str(prompt)
-        return stream()
+        return stream(payload, tool)
 
-    client = SimpleNamespace(responses=SimpleNamespace(create=create))
-    proposal = asyncio.run(designer.decide(client, repo, stage, development.submission_model(draft), context,
+    run_decision = runner_for(create)
+    proposal = asyncio.run(designer.decide(run_decision, repo, stage, development.submission_model(draft), context,
                                            sketch, Budget(Limits(), lambda _: None, construction=True)))
     if isinstance(proposal, development.Edit):
         proposal = development.edit_submission(repo, draft, proposal)
@@ -4510,14 +4645,22 @@ def test_reference_choices_apply_to_discovery_and_saved_evidence(designed_site):
     tools = designer.construction_tools(repo, draft.stage, context, set())
     assert {"room_example", "discover_settings", "fixture_options"} <= tools.keys()
     assert "example" not in context and "room_references" not in context
-    assert "borrow" in designer.construction_schema("submit_design", development.ComposeArea, tools)["properties"]
-    assert "$defs" not in designer.construction_schema("preview_area", development.AreaPreview, tools)
+    assert "borrow" in decision.construction_schema("submit_design", development.ComposeArea.model_json_schema(), tools)["properties"]
+    assert "$defs" not in decision.construction_schema("preview_area", development.AreaPreview.model_json_schema(), tools)
+    draft.decision.furnishing_trials = {
+        "local": development.ComposeArea(retain=["inside"]),
+        "borrowed": development.ComposeArea(borrow=[
+            {"space": "inside", "name": "desk", "crop": [0, 0, 1, 1], "at": [0, 0]},
+        ]),
+    }
+    draft.decision.lookups.append({"tool": "check_area", "arguments": {"save_as": "borrowed"}, "result": {}})
     draft.revision = "Work without furnished examples or reference plans."
     resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
     enforce_reference_policy(resumed)
     assert resumed.reference_policy == ReferencePolicy(plans=False, furnished_examples=False)
     assert not resumed.references and not resumed.study_sources
     assert resumed.decision.room_example is resumed.decision.companion_example is None
+    assert set(resumed.decision.furnishing_trials) == {"local"}
     assert [row["tool"] for row in resumed.decision.lookups] == ["inspect_asset"]
     _, context = development.context(repo, resumed)
     context["_room_example"] = lambda: pytest.fail("Reference request disabled")
@@ -4525,7 +4668,7 @@ def test_reference_choices_apply_to_discovery_and_saved_evidence(designed_site):
     assert not {"room_example", "find_arrangements", "study_rooms", "study_groups", "discover_settings",
                 "station_options", "furniture_examples", "describe_reference", "compare_props"} & tools.keys()
     assert {"fixture_options", "browse_tiles", "check_area"} <= tools.keys()
-    schema = designer.construction_schema("submit_design", development.ComposeArea, tools)
+    schema = decision.construction_schema("submit_design", development.ComposeArea.model_json_schema(), tools)
     assert not {"borrow", "nested"} & schema["properties"].keys()
     assert "layout" not in schema["$defs"]["Station"]["properties"]
     assert "f_desk" in str(tools["fixture_options"][2](designer.ActivityQuery(ids=["test_service"])))

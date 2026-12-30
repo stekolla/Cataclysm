@@ -1981,7 +1981,7 @@ class Generation:
         answered = False
         try:
             async with AsyncExitStack() as stack:
-                model_client = None
+                run_decision = None
                 rejected = None
                 rejected_layout = None
                 review_images = None
@@ -2060,7 +2060,7 @@ class Generation:
                                 usage(budget)
                                 continue
                             if (draft.semantic or draft.repairs >= 2 or error.issue["code"] not in recoverable
-                                    or (model_client is None and not os.environ.get("OPENAI_API_KEY"))):
+                                    or (run_decision is None and not os.environ.get("OPENAI_API_KEY"))):
                                 raise
                             draft.issues = [error.issue]
                             restart_design(draft, "furnishing" if draft.target or error.issue["code"] == "compile"
@@ -2134,8 +2134,8 @@ class Generation:
                                "Surveying existing floor plates and doors" if draft.target and not (
                                    draft.turn and draft.turn.checkpoint) else "Reading the map and design constraints",
                                stage=stage)
-                    if model_client is None:
-                        model_client = await stack.enter_async_context(self.provider())
+                    if run_decision is None:
+                        run_decision = await stack.enter_async_context(self.provider())
                     proposal = None
                     candidate = None
                     site = None
@@ -2280,7 +2280,7 @@ class Generation:
                         context["_reference_policy"] = for_draft(draft)
                         run.update("Waiting for the designer")
                         run.request = asyncio.create_task(
-                            self.decide(model_client, self.repo, stage, model, context, sketch, budget))
+                            self.decide(run_decision, self.repo, stage, model, context, sketch, budget))
                         try:
                             proposal = await asyncio.wait_for(run.request, max(0.01, budget.remaining()))
                         finally:

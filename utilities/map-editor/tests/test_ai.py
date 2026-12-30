@@ -6,6 +6,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from designer_responses import runner_for, stream
 from server.ai import assistant, designer
 from server.ai.tools import MapTools, ToolError
 from server.design import Concept
@@ -178,28 +179,33 @@ class MapToolTests(unittest.TestCase):
 class DesignerTests(unittest.IsolatedAsyncioTestCase):
     async def test_lookup_results_carry_forward_without_reasoning_history(self):
         opaque = "opaque-reasoning" * 1000
-        reasoning = SimpleNamespace(type="reasoning", model_dump=lambda **_: {"encrypted_content": opaque})
         concept = {
             "title": "Depot", "history": "Stored parts.", "experience": "Explore stockrooms.",
             "requirements": ["A stockroom."],
         }
-        client = Client(
-            Stream([completed(reasoning, Call("inspect_asset", {"kind": "furniture", "id": "f_desk"}))]),
-            Stream([completed(Call("submit_design", concept))]),
-        )
+        requests = []
+
+        def respond(**request):
+            requests.append(request)
+            if len(requests) == 1:
+                return stream({"kind": "furniture", "id": "f_desk"}, "inspect_asset", reasoning=opaque)
+            return stream(concept)
+
+        run_decision = runner_for(respond)
         context = {"brief": "Build a depot.", "references": []}
         activities = []
         budget = Budget(Limits(tokens=8000), lambda _: None,
                         progress=lambda action, *, done: activities.append((action, done)))
         with patch.object(designer, "MAX_STAGE_LOOKUPS", 1):
-            result = await designer.decide(client, Repo(), "concept", Concept, context, None, budget)
+            result = await designer.decide(run_decision, Repo(), "concept", Concept, context, None, budget)
 
         self.assertEqual(result.model_dump(), concept)
         self.assertEqual(budget.calls, 2)
         self.assertEqual(sum(bool(done) for _, done in activities), 1)
         self.assertEqual(activities[-1], ("Waiting for the designer", None))
-        self.assertEqual(client.requests[1]["tool_choice"], {"type": "function", "name": "submit_design"})
-        next_input = client.requests[1]["input"]
+        self.assertEqual(requests[1]["tool_choice"], "required")
+        self.assertEqual([tool["name"] for tool in requests[1]["tools"]], ["submit_design"])
+        next_input = requests[1]["input"]
         self.assertNotIn(opaque, json.dumps(next_input))
         self.assertEqual(json.loads(next_input[0]["content"]), {
             **context, "remaining_lookups": 0, "tool_results": [{

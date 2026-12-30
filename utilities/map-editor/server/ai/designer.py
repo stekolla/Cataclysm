@@ -1,17 +1,14 @@
-"""Bounded Responses API design stages with read-only tools and typed submissions."""
+"""Location design stages, read-only tools and typed submissions."""
 
 import asyncio
-import base64
 import logging
 import os
-import time
 from collections import Counter
 from contextlib import asynccontextmanager
 from math import ceil
-from struct import unpack_from
 from typing import Literal
 
-from pydantic import Field, ValidationError
+from pydantic import Field
 
 from .. import (
     arrangements, design_evidence, development, direct_drawing, drawing_workspace, furniture_examples,
@@ -24,7 +21,6 @@ from ..generation_content import native_tiles
 from ..repository import mapgen_reuse
 from ..locations import location, locations
 from . import design_context
-from .assistant import DEFAULT_MODEL, _api_error, _encode
 
 GUIDANCE = (
     "Design a believable Cataclysm: Fault Lines location, not empty rectangles. Plan public and service "
@@ -190,28 +186,6 @@ STAGE_GUIDANCE = {
 }
 
 MAX_STAGE_LOOKUPS = 9
-MAX_LOOKUP_CONTEXT_BYTES = 14_000
-LOOKUP_ACTIONS = {
-    "discover_settings": ("Exploring physical settings", "Compared game representations."),
-    "find_asset": ("Searching for matching game assets", "Looked up game assets."),
-    "inspect_asset": ("Checking game asset properties", "Checked game asset properties."),
-    "find_arrangements": ("Looking up station arrangements", "Checked authored arrangements."),
-    "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
-    "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
-    "inspect_drawing": ("Checking the drawing", "Measured spaces, openings and clearances."),
-    "check_area": ("Checking furniture spacing", "Checked the proposed area."),
-    "compare_layout": ("Testing a spatial alternative", "Compared the provisional layout."),
-    "study_placement": ("Checking nearby terrain and settlement patterns", "Compared placement definitions."),
-    "study_sites": ("Reading authored floor plans", "Compared authored layouts."),
-    "find_locations": ("Looking up existing locations", "Searched the location index."),
-    "view_reference": ("Rendering a reference floor", "Inspected a reference floor."),
-    "compare_tiles": ("Comparing tile appearances", "Compared game tiles."),
-    "compare_props": ("Generating native samples", "Compared generated objects."),
-    "preview_area": ("Generating the proposed room", "Inspected a generated room."),
-    "browse_tiles": ("Browsing related tiles", "Checked matching terrain and furniture."),
-    "inspect_location": ("Checking an existing location's floors", "Checked an existing location's floors."),
-    "describe_reference": ("Reading a reference location", "Inspected a reference map."),
-}
 
 
 class FindAsset(Model):
@@ -293,43 +267,6 @@ def native_area(capture, query):
                        for item in capture.get(kind, []) if tuple(item["position"]) in selected]:
             entities[kind] = records
     return {"tiles": tiles, **entities}
-
-
-def image_input(image):
-    if image.source.startswith("tile samples"):
-        label = image.source
-    else:
-        label = f"{image.source[:1].upper() + image.source[1:]} content, floor {image.z}, inclusive x/y bounds {image.bounds} (north up)."
-    if image.source == "native generated" or image.source.startswith("Engine preview"):
-        label += " Exterior vehicle view and exposed items. Sealed or adjacent-only contents are hidden."
-    elif image.source.startswith("Map "):
-        label += " I marks items, M marks monsters, S marks deferred spawns, and V marks vehicles."
-    return [
-        {"type": "input_text", "text": label},
-        {"type": "input_image", "detail": "high",
-         "image_url": "data:image/png;base64," + base64.b64encode(image.png).decode("ascii")},
-    ]
-
-
-def image_tokens(image):
-    width, height = unpack_from(">II", image.png, 16)
-    # Reserve for image patches with room for model-specific overhead. Reconcile with reported usage.
-    return 256 + 3 * ceil(width / 32) * ceil(height / 32)
-
-
-def input_weights(prompt, lookups, instructions, available, context_size, image_cost):
-    """Relative request sizes in bytes. Only totals and cached tokens come from the provider."""
-    weights = Counter({"instructions": len(instructions.encode())})
-    for name, value in prompt.items():
-        weights[f"context.{name}"] = len(_encode({name: value}).encode())
-    for row in lookups:
-        weights[f"lookup.{row['tool']}"] += len(_encode(row).encode())
-    for tool in available:
-        weights[f"schema.{tool['name']}"] = len(_encode(tool).encode())
-    weights["framing"] = max(0, context_size - sum(weights.values()))
-    if image_cost:
-        weights["images"] = image_cost * 3  # Same text-to-token ratio used by the request budget.
-    return weights
 
 
 def search_assets(repo, query):
@@ -835,47 +772,37 @@ def _construction_tools(repo, stage, context, selected):
             tools.update({key: discovery[key] for key in ("fixture_options", "inspect_asset", "find_classified_assets")
                           if key in discovery})
         return tools
+    eligible = {"discover_settings"}
+    if selected or stage == development.ARCHITECTURE:
+        eligible.update(("find_locations", "inspect_location", "describe_reference"))
+    if stage in {development.PROGRAM, development.ARCHITECTURE, development.FURNISH,
+                 development.POPULATE, development.SCENE}:
+        eligible.update(("inspect_activities", "find_classified_assets", "inspect_asset"))
+    if context.get("current_plan"):
+        eligible.add("review_construction")
+    tools = {name: definition for name, definition in discovery.items() if name in eligible}
     if stage in {development.ARCHITECTURE, development.PROGRAM, development.SCENE}:
-        discovery["browse_structures"] = (
+        tools["browse_structures"] = (
             structures.Search, "Browse an architectural family by use, optionally filter by text or flag. "
             "Includes mechanisms, native transitions and frequency in related previews. Ten results per page.",
             lambda q: structures.search(repo, q, context.get("_building_samples", {})),
         )
-    if selected or stage == development.ARCHITECTURE:
-        eligible = {"find_locations", "inspect_location", "describe_reference"}
-    else:
-        eligible = set()
-    if stage in {development.PROGRAM, development.ARCHITECTURE, development.FURNISH,
-                 development.POPULATE, development.SCENE}:
-        eligible.update(("inspect_activities", "find_classified_assets", "inspect_asset"))
     if stage in {development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.SCENE}:
-        discovery["browse_tiles"] = (Palette, "Search names, materials, uses, descriptions and flags by several "
-                                     "alternative terms. Check mechanics with inspect_asset.", palette)
-        eligible.add("browse_tiles")
+        tools["browse_tiles"] = (Palette, "Search names, materials, uses, descriptions and flags by several "
+                                 "alternative terms. Check mechanics with inspect_asset.", palette)
         if "_render_reference" in context:
-            discovery["compare_tiles"] = (TileSamples, "Compare up to 24 terrain or furniture IDs in the game tileset.",
-                                          lambda q: tile_samples(repo, q, context["_render_reference"]))
-            eligible.add("compare_tiles")
+            tools["compare_tiles"] = (TileSamples, "Compare up to 24 terrain or furniture IDs in the game tileset.",
+                                      lambda q: tile_samples(repo, q, context["_render_reference"]))
     if engine and "_render_reference" in context and stage in {development.FURNISH, development.SCENE}:
         async def props(query):
             return await compare_props(repo, query, engine, context["_render_reference"])
-        discovery["compare_props"] = (
+        tools["compare_props"] = (
             PropComparison, "See up to three native samples side by side. Place items or groups on optional furniture, "
             "compare vehicle conditions or inspect nested furnishings. Hidden or absent rolls may look empty.", props,
         )
-        eligible.add("compare_props")
     if "_render_reference" in context and stage in {development.PROGRAM, development.ARCHITECTURE}:
-
-        discovery["view_reference"] = (ReferenceFloor, "View a selected authored floor using game tiles. "
-                                       "One seed including nested contents when the engine is available.", render_reference)
-        eligible.add("view_reference")
-    if "discover_settings" in discovery:
-        eligible.add("discover_settings")
-    if "browse_structures" in discovery:
-        eligible.add("browse_structures")
-    if context.get("current_plan"):
-        eligible.add("review_construction")
-    tools = {name: definition for name, definition in discovery.items() if name in eligible}
+        tools["view_reference"] = (ReferenceFloor, "View a selected authored floor using game tiles. "
+                                   "One seed including nested contents when the engine is available.", render_reference)
     if stage == development.POPULATE and "stock_choices" in context:
         tools["stock_options"] = (
             StockQuery, "Get compatible stock by fixture and role, rewards and eligible threats for named rooms.", stock,
@@ -1601,51 +1528,6 @@ def construction_prompt(stage, context, model=None):
     return design_context.project(stage, model, prompt)
 
 
-def response_schema(node, *, compact=False):
-    if isinstance(node, list):
-        return [response_schema(child, compact=compact) for child in node]
-    if not isinstance(node, dict):
-        return node
-    result = {key: response_schema(child, compact=compact) for key, child in node.items()
-              if key != "prefixItems" and not (compact and key == "title" and isinstance(child, str))}
-    if "prefixItems" in node:
-        items = response_schema(node["prefixItems"], compact=compact)
-        if not all(item == items[0] for item in items):
-            raise ValueError("Response tools use uniform coordinate tuples.")
-        result["items"] = items[0]
-    return result
-
-
-def construction_schema(name, model, handlers, *, examples=True):
-    # The complete proposal schema is already on submit_design. Keep the original validators
-    # for preview and dry-run calls, without publishing three copies of the same definitions.
-    proposal = {"type": "object", "properties": {}, "additionalProperties": True,
-                "description": "The same arguments as submit_design."}
-    if name == "check_area":
-        return proposal
-    schema = model.model_json_schema()
-    if name == "inspect_drawing" and "preview" in schema["properties"]:
-        # Validate previews with the submission models without paying for a second copy of the drawing tools.
-        schema.pop("$defs", None)
-        schema["properties"]["preview"] = {**proposal, "description": (
-            "Provisional floors as in submit_design." if model == development.FurnishingInspection else
-            "Provisional edits, groups, floors or wall_exceptions as in submit_design."
-        )}
-    if name == "preview_area":
-        schema.pop("$defs", None)
-        schema["properties"]["proposal"] = proposal
-    if model == development.ComposeArea and "room_example" not in handlers:
-        schema["properties"].pop("borrow", None)
-        schema.get("$defs", {}).pop("Borrow", None)
-    if (model == development.ComposeArea and "find_arrangements" not in handlers
-            or model == direct_drawing.Registration and not examples):
-        schema["properties"].pop("nested", None)
-        schema["$defs"].pop("NativeLayout", None)
-    if "Station" in schema.get("$defs", {}) and "find_arrangements" not in handlers:
-        schema["$defs"]["Station"]["properties"].pop("layout", None)
-    return response_schema(schema, compact=True)
-
-
 @asynccontextmanager
 async def provider():
     from openai import AsyncOpenAI
@@ -1655,10 +1537,10 @@ async def provider():
         logging.getLogger(__name__).warning("Location design request blocked: OPENAI_API_KEY is not set.")
         raise SpatialError("provider", "AI design is unavailable.")
     async with AsyncOpenAI(api_key=key, base_url="https://api.openai.com/v1", timeout=90.0, max_retries=0) as client:
-        yield client
+        yield lambda request: request.run(client)
 
 
-async def compare_rooms(client, repo, context, sketch, budget):
+async def compare_rooms(run_decision, repo, context, sketch, budget):
     # Use the existing trial call. Hide chronology, plans and author reasoning from the judge.
     before, after = context["_compare_rooms"]
     candidates = [(before, context["_before_contents"]), (after, context["sampled_contents_by_space"])]
@@ -1671,73 +1553,39 @@ async def compare_rooms(client, repo, context, sketch, budget):
     for label, (images, contents) in zip(("A", "B"), candidates):
         evidence[label] = contents
         evidence["_floor_images"].extend(FloorImage(i.z, i.bounds, f"Map {label}", i.png) for i in images)
-    verdict = await decide(client, repo, development.REVIEW, development.RoomComparison, evidence, sketch, budget)
+    verdict = await decide(run_decision, repo, development.REVIEW, development.RoomComparison, evidence, sketch, budget)
     adopt = verdict.winner == candidate
     return development.TrialVerdict(**verdict.model_dump(exclude={"winner", "findings"}),
                                     findings=verdict.findings if adopt else [],
                                     choice="adopt_candidate" if adopt else "keep_original")
 
 
-async def decide(client, repo, stage, model, context, sketch, budget):
-    from openai import OpenAIError, pydantic_function_tool
-
-    rules = design_context.policy(context)
-    context = design_context.restricted(context, rules)
-    if not context.get("construction_workflow"):
-        context = {k: v for k, v in context.items() if k != "_reference_policy"}
-    if stage == development.INDEPENDENT:
-        # Judge the intent and its physical evidence independently of the author's conversation.
-        if not context.get("_floor_images"):
-            raise SpatialError("rendering", "Independent architectural review needs the rendered floors.")
-        intent = {k: context[k] for k in (
-            "brief", "revision", "site_constraints", "property_program", "architectural_style",
-            "architectural_grammar", "architectural_brief",
-            "architectural_decision", "site_scale", "drawn_stairs", "drawing_feedback", "review_focus",
-        ) if k in context}
-        context = {**intent, "construction_workflow": True, "references": [], "_floor_images": [
-            FloorImage(img.z, img.bounds, "Unfurnished floor", img.png) for img in context["_floor_images"]
-        ]}
-    handlers = {
-        "find_asset": (FindAsset, "Find supported game IDs by short search terms.", lambda q: search_assets(repo, q)),
-        "inspect_asset": (InspectAsset, "Inspect actual tile or gameplay asset properties.",
-                          lambda q: inspect_asset(repo, q)),
-        "describe_area": (Area, "Inspect exact cells, occupancy and protected positions in a bounded rectangle. "
-                          "At most 32 samples per side; use step 2 or 4 for a larger area.",
-                          lambda q: explain_area(sketch, q)),
-        "submit_design": (model, "Submit the complete, typed output for this stage.", None),
-    }
+def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic, local_repair):
+    construction = context.get("construction_workflow", False)
+    decision = context.get("_decision")
+    handlers = {}
+    if not construction and (not semantic or stage == "program"):
+        handlers["find_asset"] = (
+            FindAsset, "Find supported game IDs by short search terms.", lambda q: search_assets(repo, q),
+        )
+        if not semantic:
+            handlers["inspect_asset"] = (InspectAsset, "Inspect actual tile or gameplay asset properties.",
+                                         lambda q: inspect_asset(repo, q))
+    inspect_area = not semantic or stage in {"redevelop", "semantic_review", "conversation"}
+    if inspect_area and (not construction or context.get("current_plan") or context.get("read_only_checkpoint")):
+        handlers["describe_area"] = (
+            Area, "Inspect exact cells, occupancy and protected positions in a bounded rectangle. "
+            "At most 32 samples per side; use step 2 or 4 for a larger area.", lambda q: explain_area(sketch, q),
+        )
+    handlers["submit_design"] = (model, "Submit the complete, typed output for this stage.", None)
     if stage in {"program", "redevelop"}:
         handlers["find_layouts"] = (
             ReuseQuery, "Find authored layouts for one kind and up to four exact activities. This does not check fit.",
             lambda q: planner.find_layouts(repo, q.activities, q.kind),
         )
-    if budget.semantic:
-        allowed = {
-            "intent": set(),
-            "program": {"find_asset", "find_layouts"},
-            "redevelop": {"describe_area", "find_layouts"},
-            "semantic_review": {"describe_area"},
-            "conversation": {"describe_area"},
-        }.get(stage, set())
-        handlers = {name: handler for name, handler in handlers.items() if name == "submit_design" or name in allowed}
-    construction = context.get("construction_workflow", False)
-    selected = {item["id"] if isinstance(item, dict) else item for item in context.get("references", [])}
-    decision = context.get("_decision")
-    if model == development.TrialVerdict and context.get("_compare_rooms"):
-        return await compare_rooms(client, repo, context, sketch, budget)
-    if stage == development.REVIEW and context.get("_floor_images") and "verify_after_changes" not in context:
-        if not decision or not decision.impression:
-            impression = await decide(client, repo, "first_impression", development.FirstImpression, {
-                "construction_workflow": True, "references": [], "_floor_images": context["_floor_images"],
-                "surroundings": context.get("surroundings"),
-            }, sketch, budget)
-            if decision:
-                decision.impression = impression
-                budget.publish(budget)
-        else:
-            impression = decision.impression
-        context["first_impression"] = impression.model_dump()
-    if stage in {"first_impression", development.CRITIQUE, development.INDEPENDENT, *development.BRIEFING} or model in {
+    if stage == development.REVIEW and issubclass(model, development.SiteReview):
+        handlers = {"submit_design": handlers["submit_design"]}
+    elif stage in {"first_impression", development.CRITIQUE, development.INDEPENDENT, *development.BRIEFING} or model in {
         development.Composition, development.SketchChoice,
     }:
         handlers = {"submit_design": handlers["submit_design"]}
@@ -1746,10 +1594,6 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                                      "actual plan, clear areas and unmet needs or the construction error.",
                                      context["_test_study"])
     elif construction:
-        if not context.get("current_plan") and not context.get("read_only_checkpoint"):
-            handlers.pop("describe_area", None)
-        handlers.pop("find_asset", None)
-        handlers.pop("inspect_asset", None)
         if decision and rules.full_plans:
             for lookup in decision.lookups:
                 if lookup["tool"] == "find_locations" and isinstance(lookup["result"], list):
@@ -1875,14 +1719,11 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 LocationQuery, "Find the ID of an existing location the user wants to edit.",
                 lambda q: [row["id"] for row in find_sites(q)],
             )
-    if not construction and ((selected and not budget.semantic) or stage == "intent"):
+    if not construction and ((selected and not semantic) or stage == "intent"):
         handlers["describe_reference"] = (
             ReferenceArea, "Survey a known site's terrain and furniture; use step 4 or 8 for a whole floor.",
             lambda q: reference_area(repo, q, selected),
         )
-    if stage == development.REVIEW and issubclass(model, development.SiteReview):
-        handlers = {"submit_design": handlers["submit_design"]}
-    local_repair = design_context.repair_prompt(model, context)
     if local_repair and stage == development.POPULATE:
         submit = "submit_design" if model == development.PopulationEdit else "patch_design"
         handlers = {k: v for k, v in handlers.items() if k in {
@@ -1903,19 +1744,34 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             handlers["inspect_drawing"] = (
                 inspection, "Inspect an area, openings, clear wall runs or routes on the current plan. "
                 "Use at for detail, to for a route, avoid for temporary closures. All take cells, region IDs "
-                "or drawing element IDs (z:id if repeated). No changes are saved.",
+                "or drawing element IDs (z:id if repeated). The accepted plan stays unchanged.",
                 context["_inspect_drawing"],
             )
-    handlers = design_context.decision_tools(handlers, stage, model, rules)
-    if construction:
-        tools = [{"type": "function", "name": name, "description": description, "strict": False,
-                  "parameters": construction_schema(name, schema, handlers, examples=rules.furnished_examples)}
-                 for name, (schema, description, _) in handlers.items()]
-    else:
-        tools = [{"type": "function", **pydantic_function_tool(schema, name=name, description=description)["function"]}
-                 for name, (schema, description, _) in handlers.items()]
-        for tool in tools:
-            tool["parameters"] = response_schema(tool["parameters"])
+    return design_context.decision_tools(handlers, stage, model, rules), repair
+
+
+def _lookup_limit(stage, model, context, semantic):
+    if stage in {*development.BRIEFING, development.INDEPENDENT}:
+        return 0
+    if model == development.SpatialChoice:
+        return 2
+    if model in {development.FurnishDrawing, development.ComposeArea}:
+        return 5
+    if context.get("construction_workflow"):
+        if stage == development.REVIEW and issubclass(model, development.SiteReview):
+            return 0
+        # A catalog search may need a second batch to inspect a result or preview a proposal.
+        return {
+            "first_impression": 0, development.CRITIQUE: int("_test_study" in context),
+            development.INFER: 1, development.PROGRAM: 1, development.ARCHITECTURE: 1, development.SCENE: 1,
+        }.get(stage, 2)
+    if semantic:
+        return {"intent": 3, "program": 1, "redevelop": 1, "semantic_review": 1, "conversation": 1}.get(stage, 0)
+    return MAX_STAGE_LOOKUPS
+
+
+def _stage_guidance(stage, model, context, handlers, semantic):
+    construction = context.get("construction_workflow", False)
     instructions = (f"{CONSTRUCTION_GUIDANCE}\n{CONSTRUCTION_STAGES[stage]}" if construction else
                     f"{GUIDANCE}\nCurrent stage: {stage}. {STAGE_GUIDANCE[stage]}")
     if model == development.ShellAdjustment:
@@ -2244,24 +2100,9 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "to pursue an architectural suggestion or preference. Use revision_history to avoid repeating "
             "earlier attempts. Only a mandatory outcome that cannot be achieved here warrants revisiting."
         )
-    if budget.semantic and stage == "intent":
+    if semantic and stage == "intent":
         instructions += (" For a new place with no named existing target or requested reference, submit directly "
                          "with no references; don't spend calls searching for examples.")
-    if stage in {*development.BRIEFING, development.INDEPENDENT}:
-        lookup_limit = 0
-    elif construction:
-        # A catalog lookup may need a second batch to inspect a result or preview a proposal.
-        lookup_limit = {
-            "first_impression": 0, development.CRITIQUE: int("_test_study" in context),
-            development.INFER: 1, development.DIRECTION: 2, development.PROGRAM: 1,
-            development.ARCHITECTURE: 1, development.FURNISH: 2, development.POPULATE: 2,
-            development.SCENE: 1, development.REVIEW: 0 if issubclass(model, development.SiteReview) else 2,
-        }.get(stage, 2)
-    elif budget.semantic:
-        lookup_limit = {"intent": 3, "program": 1, "redevelop": 1, "semantic_review": 1,
-                        "conversation": 1}.get(stage, 0)
-    else:
-        lookup_limit = MAX_STAGE_LOOKUPS
     if model == drawing_workspace.ArchitecturalGrammar:
         instructions = (
             "As the architect, define a grammar for a family of places that fit the request, use and site "
@@ -2519,8 +2360,6 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "both strategies. Preserve each sketch's distinctive relationships instead of averaging them. "
             "The drawings field belongs inside study."
         )
-    if model == development.SpatialChoice:
-        lookup_limit = 2
     if stage in {development.COMPARE, development.INDEPENDENT} or "_inspect_drawing" in context:
         instructions += SPATIAL_GUIDE
         if stage != development.COMPARE:
@@ -2530,7 +2369,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 "The separate isolated_from_site_edge check assumes doors open. "
                 "Site edges describe owned land only. ROAD denotes the terrain flag, not vehicle suitability."
             )
-    if "inspect_drawing" in handlers and model != direct_drawing.Registration:
+    if "inspect_drawing" in handlers and model not in {development.FurnishDrawing, direct_drawing.Registration}:
         instructions += (
             " Use inspect_drawing when uncertain. Its optional preview measures a proposed change "
             "against the current drawing. Each preview is independent. Submit your chosen changes explicitly."
@@ -2546,6 +2385,51 @@ async def decide(client, repo, stage, model, context, sketch, budget):
     if model in {drawing_workspace.ArchitecturalBrief, *DRAWING_MODELS,
                  development.DrawSite, direct_drawing.Registration, development.ArchitecturalRevision}:
         instructions += WALL_SCALE
+    return instructions
+
+
+async def decide(run_decision, repo, stage, model, context, sketch, budget):
+    from .decision import Decision
+    from .furnisher import Furnisher
+
+    rules = design_context.policy(context)
+    context = design_context.restricted(context, rules)
+    if not context.get("construction_workflow"):
+        context = {k: v for k, v in context.items() if k != "_reference_policy"}
+    if stage == development.INDEPENDENT:
+        # Judge the intent and its physical evidence independently of the author's conversation.
+        if not context.get("_floor_images"):
+            raise SpatialError("rendering", "Independent architectural review needs the rendered floors.")
+        intent = {k: context[k] for k in (
+            "brief", "revision", "site_constraints", "property_program", "architectural_style",
+            "architectural_grammar", "architectural_brief",
+            "architectural_decision", "site_scale", "drawn_stairs", "drawing_feedback", "review_focus",
+        ) if k in context}
+        context = {**intent, "construction_workflow": True, "references": [], "_floor_images": [
+            FloorImage(img.z, img.bounds, "Unfurnished floor", img.png) for img in context["_floor_images"]
+        ]}
+    construction = context.get("construction_workflow", False)
+    selected = {item["id"] if isinstance(item, dict) else item for item in context.get("references", [])}
+    decision = context.get("_decision")
+    if model == development.TrialVerdict and context.get("_compare_rooms"):
+        return await compare_rooms(run_decision, repo, context, sketch, budget)
+    if stage == development.REVIEW and context.get("_floor_images") and "verify_after_changes" not in context:
+        if not decision or not decision.impression:
+            impression = await decide(run_decision, repo, "first_impression", development.FirstImpression, {
+                "construction_workflow": True, "references": [], "_floor_images": context["_floor_images"],
+                "surroundings": context.get("surroundings"),
+            }, sketch, budget)
+            if decision:
+                decision.impression = impression
+                budget.publish(budget)
+        else:
+            impression = decision.impression
+        context["first_impression"] = impression.model_dump()
+
+    local_repair = design_context.repair_prompt(model, context)
+    handlers, repair = _stage_tools(repo, stage, model, context, sketch, selected, rules, budget.semantic, local_repair)
+    lookup_limit = _lookup_limit(stage, model, context, budget.semantic)
+    instructions = _stage_guidance(stage, model, context, handlers, budget.semantic)
     prompt = construction_prompt(stage, context, model) if construction else context
     if model == development.ShellAdjustment:
         prompt = {k: v for k, v in prompt.items() if k in {
@@ -2673,211 +2557,32 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         instructions += " Follow the user's reference exclusions. Use this project's own geometry and available tools."
         if stage == "intent":
             instructions += " Use find_target only to identify an edit target. Leave references empty."
-    detail_images = []
-    lookup_issue = None
-    active_model = os.environ.get("MAP_EDITOR_OPENAI_MODEL") or DEFAULT_MODEL
-    options = {}
-    if construction and active_model == DEFAULT_MODEL:
-        options["reasoning"] = {"effort": "medium" if stage in {
-            *development.BRIEFING, *development.DRAWING_STAGES, development.INDEPENDENT, development.PROGRAM,
-            development.ARCHITECTURE, development.FURNISH, development.SCENE, development.CRITIQUE, development.REVIEW,
-        } else "low"}
-    output_limit = 12_000 if construction and stage in {
-        *development.DRAWING_STAGES, development.OPTIONS,
-        development.PROGRAM, development.ARCHITECTURE, development.FURNISH, development.POPULATE, development.SCENE,
-    } else 6000
-    remaining = max(0, lookup_limit - (decision.lookup_rounds if decision else 0))
-    added_output_room = False
-    repeated = False
-    submission_error = None
-    retried_format = False
-    retried_response = False
-    while remaining >= 0:
-        # Carry forward only explicit lookup results, not the model's opaque reasoning history.
-        request_prompt = design_context.with_discoveries(repo, stage, prompt, discovered, lookups)
-        content = _encode({**request_prompt, "tool_results": lookups, "remaining_lookups": remaining})
-        if construction and repeated:
-            content += "\nThe repeated lookups already have results above. Use them or narrow to missing evidence."
-        if submission_error:
-            content += f"\nThe last submission could not be read. {submission_error}"
-        available = (tools if remaining or not construction else
-                     [tool for tool in tools if handlers[tool["name"]][2] is None])
-        if model == development.SpatialChoice and remaining and not lookups:
-            available = [tool for tool in tools if tool["name"] == "compare_layout"]
-        overhead = (len(instructions.encode()) + len(_encode(available).encode()) + 512
-                    if budget.semantic or construction else 0)
-        context_size = len(content.encode()) + overhead
-        floor_images = [*images, *detail_images]
-        image_cost = sum(image_tokens(item) for item in floor_images)
-        maximum = (budget.request(context_size // 3 + image_cost, output_limit=output_limit)
-                   if construction else budget.request(context_size))
-        if floor_images:
-            content = [{"type": "input_text", "text": content},
-                       *(part for item in floor_images for part in image_input(item))]
-        tool_choice = "required" if remaining or construction else {"type": "function", "name": "submit_design"}
-        budget.progress("Waiting for the designer")
-        requested = time.monotonic()
-        try:
-            stream = await client.responses.create(
-                model=active_model,
-                instructions=instructions,
-                input=[{"role": "user", "content": content}], tools=available, tool_choice=tool_choice,
-                parallel_tool_calls=construction and bool(remaining), max_output_tokens=maximum, stream=True, store=False,
-                **options,
-            )
-            response = None
-            async with stream as events:
-                async for event in events:
-                    if event.type in {"response.completed", "response.incomplete", "response.failed"}:
-                        response = event.response
-                    if event.type == "error":
-                        raise SpatialError("provider", "The model returned a stream error.")
-        except OpenAIError as error:
-            raise SpatialError("provider", _api_error(error)) from error
-        finally:
-            if construction:
-                budget.decision_activity(model_seconds=time.monotonic() - requested)
-        if response is None:
-            raise SpatialError("provider", "The model stream ended without a response.")
-        if response.usage:
-            usage = response.usage
-            details = getattr(usage, "input_tokens_details", None)
-            cached = getattr(details, "cached_tokens", 0) or 0
-            components = input_weights(request_prompt, lookups, instructions, available, context_size, image_cost)
-            budget.record(usage.input_tokens, usage.output_tokens, cached=cached, components=components)
-        if response.status != "completed":
-            reason = getattr(getattr(response, "incomplete_details", None), "reason", None)
-            if construction and reason == "max_output_tokens" and maximum < output_limit:
-                raise budget.exhausted("tokens", needed_tokens=context_size // 3 + image_cost + output_limit)
-            if construction and reason == "max_output_tokens" and not added_output_room and maximum == output_limit:
-                added_output_room = True
-                output_limit *= 2
-                submission_error = "The response exceeded the output allowance. Submit the design with concise declarations."
-                continue
-            code = getattr(getattr(response, "error", None), "code", None)
-            detail = code or reason or response.status
-            message = f"The model did not complete the {stage} stage ({detail})."
-            # Discard partial tool arguments. Only the prior accepted state and reads can be reused.
-            if construction and not retried_response and detail in {"server_error", "timeout", "incomplete", "max_messages"}:
-                retried_response = True
-                budget.decision_activity(failure=message)
-                budget.progress("Retrying an unfinished response")
-                if "reasoning" in options:
-                    options["reasoning"] = {"effort": "low"}
-                submission_error = "The previous response was interrupted. Submit a concise complete decision."
-                continue
-            raise SpatialError("provider", message)
-        calls = [item for item in response.output if item.type == "function_call"]
-        available_names = {tool["name"] for tool in available}
-        if not 1 <= len(calls) <= (12 if construction else 1) or any(call.name not in available_names for call in calls):
-            if construction and remaining:
-                submission_error = "Use the available tools. Send one design submission or a batch of up to 12 lookups."
-                remaining -= 1
-                continue
-            raise SpatialError("provider", "Expected a bounded set of supported design tool calls.")
-        submissions = [call for call in calls if handlers[call.name][2] is None]
-        if len(submissions) > 1:
-            submission_error = "Submit one design decision per response."
-            remaining -= 1
-            continue
-        if submissions:
-            calls = submissions
-        crops = []
-        repeated = False
-        submission_error = None
-        remaining -= 1
-        for call in calls:
-            schema, _, handler = handlers[call.name]
-            if len(call.arguments) > (192_000 if construction and handler is None else 64_000):
-                raise SpatialError("provider", "The model tool call exceeded the input limit.")
-            arguments = None
-            try:
-                payload = schema.model_validate_json(call.arguments, strict=True)
-                arguments = payload.model_dump(mode="json")
-                if handler is None:
-                    if decision:
-                        decision.lookup_rounds = 0
-                    if isinstance(payload, (development.RegistrationPatch, development.DrawingPatch)):
-                        return payload.apply(context["rejected_proposal"])
-                    if isinstance(payload, development.ShellPatch):
-                        source = context.get("rejected_proposal") or context["current_plan"]
-                        return payload.apply(source, model)
-                    if isinstance(payload, development.StudyPatch):
-                        return payload.apply(context.get("rejected_proposal") or context["selected_geometry"])
-                    if isinstance(payload, development.StationCorrection):
-                        return payload.apply(context["rejected_proposal"])
-                    if isinstance(payload, development.AssetCorrection):
-                        return payload.apply(model, context["rejected_proposal"])
-                    if stage == "intent" and not payload.clarification:
-                        if not rules.full_plans:
-                            payload.references = []
-                        chosen = set(payload.references) | ({payload.target.id} if payload.target else set())
-                        if not chosen <= selected:
-                            raise SpatialError("intent", "Discover or open each chosen location before using it.")
-                    return payload
-                if construction and any(lookup["tool"] == call.name and lookup["arguments"] == arguments
-                                        for lookup in lookups):
-                    repeated = True
-                    continue
-                action, done = LOOKUP_ACTIONS.get(
-                    call.name, ("Checking design requirements", "Checked design requirements."),
-                )
-                budget.progress(action)
-                if construction:
-                    budget.decision_activity(lookups=1)
-                if asyncio.iscoroutinefunction(handler):
-                    output = await handler(payload)
-                else:
-                    output = await asyncio.to_thread(handler, payload)
-                budget.progress(action, done=done)
-                if call.name == "room_example":
-                    output, examples = output
-                    crops.extend(examples)
-                    if output is None:
-                        output = {"unavailable": True}
-                if isinstance(output, FloorImage):
-                    crops.append(output)
-                    continue
-            except ValidationError as error:
-                if construction:
-                    findings = error.errors(include_input=False, include_url=False, include_context=False)
-                    lookup_issue = "; ".join(
-                        f"{'.'.join(map(str, finding['loc'])) or 'submission'}: {finding['msg']}" for finding in findings
-                    )[:1000]
-                else:
-                    lookup_issue = str(error)[:1000]
-                output = {"error": lookup_issue}
-            except ValueError as error:
-                if (isinstance(error, SpatialError) and error.issue["code"] == "rendering"
-                        and stage == development.REVIEW):
-                    raise
-                lookup_issue = str(error)[:1000]
-                output = {"error": lookup_issue}
-            if handler is None and construction:
-                budget.decision_activity(failure=lookup_issue)
-                submission_error = lookup_issue
-                continue
-            if call.name == "study_sites" and isinstance(output, list):
-                while len(output) > 1 and len(_encode(output)) > 12_000:
-                    output.pop()
-            row = {"tool": call.name, "arguments": arguments, "result": output}
-            if construction:
-                design_context.remember_assets(repo, discovered, row)
-            if len(_encode(output)) > 12_000:
-                row["result"] = {"error": "Result too large; narrow your query."}
-            lookups.append(row)
-        if crops:
-            detail_images = crops
-        if construction:
-            while len(lookups) > 1 and len(_encode(lookups)) > MAX_LOOKUP_CONTEXT_BYTES:
-                lookups.pop(0)
-            if decision is not None:
-                if not submissions:
-                    decision.lookup_rounds += 1
-                decision.lookups = list(lookups)
-                budget.publish(budget)
-            if submission_error and remaining < 0 and not retried_format:
-                remaining = 0
-                retried_format = True
-    detail = f" {lookup_issue}" if lookup_issue else ""
-    raise SpatialError("design", f"The {stage} stage did not submit a usable design after its lookups.{detail}")
+
+    def resolve(payload):
+        if isinstance(payload, (development.RegistrationPatch, development.DrawingPatch, development.StationCorrection)):
+            return payload.apply(context["rejected_proposal"])
+        if isinstance(payload, development.ShellPatch):
+            source = context.get("rejected_proposal") or context["current_plan"]
+            return payload.apply(source, model)
+        if isinstance(payload, development.StudyPatch):
+            return payload.apply(context.get("rejected_proposal") or context["selected_geometry"])
+        if isinstance(payload, development.AssetCorrection):
+            return payload.apply(model, context["rejected_proposal"])
+        if stage == "intent" and not payload.clarification:
+            if not rules.full_plans:
+                payload.references = []
+            chosen = set(payload.references) | ({payload.target.id} if payload.target else set())
+            if not chosen <= selected:
+                raise SpatialError("intent", "Discover or open each chosen location before using it.")
+        return payload
+
+    options = dict(
+        repo=repo, stage=stage, model=model, construction=construction, budget=budget, checkpoint=decision,
+        instructions=instructions, prompt=prompt, images=images, lookups=lookups, discovered=discovered,
+        lookup_limit=lookup_limit, handlers=handlers, examples=rules.furnished_examples, resolve=resolve,
+    )
+    if model is development.FurnishDrawing and "_furnish" in context and "inspect_drawing" in handlers:
+        return await run_decision(Furnisher(**options, check=context["_furnish"], render=context.get("_render_reference")))
+    if model is development.ComposeArea and "check_area" in handlers:
+        return await run_decision(Furnisher(**options, check=context["_check_area"], render=context.get("_preview_area")))
+    return await run_decision(Decision(**options))

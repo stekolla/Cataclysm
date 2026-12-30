@@ -8,13 +8,14 @@ version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<1",
-    "openai>=2.0,<3",
+    "openai>=3.70,<4",
+    "pydantic-ai-slim[openai]==2.85.0",
     "uvicorn>=0.34,<1",
     "wcwidth>=0.2.13,<1",
 ]
 
 [project.optional-dependencies]
-test = ["httpx>=0.28,<1", "pytest>=8,<10"]
+test = ["httpx>=0.28,<1", "httpx2>=2.7,<3", "pytest>=8,<10"]
 
 [tool.setuptools.packages.find]
 include = ["server*"]

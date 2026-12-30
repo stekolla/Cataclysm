@@ -76,5 +76,4 @@ def enforce(draft):
         draft.references = []
         draft.study_sources = []
         if draft.decision:
-            draft.decision.room_example = draft.decision.companion_example = None
-            draft.decision.lookups = [row for row in draft.decision.lookups if policy.allows(row["tool"])]
+            draft.decision.restrict_references(policy)

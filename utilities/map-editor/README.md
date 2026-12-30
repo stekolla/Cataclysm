@@ -268,8 +268,11 @@ to illustrate joins. These samples contain no rooms or reference layouts.
 The designer can search beyond the palette by name, material or use. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
 Independent architectural reviewers receive neither palettes nor search history.
-Each drawing decision allows up to two rounds of lookups,
-with up to twelve searches per round, before the designer must submit its work.
+The editor runs each design decision as a separate Pydantic AI agent run.
+Detailing and architectural revisions allow up to two rounds of lookups.
+Whole-property furnishing and active room composition allow up to five.
+Each round can batch up to twelve calls. The designer can submit immediately,
+and all model requests count toward the same run budget.
 Furnishing sees the accepted floors and coordinate grids. Stocking sees the available
 surfaces and can use `stock_options` to check compatible groups, rewards and encounters
 by room.
@@ -497,6 +500,15 @@ The furnishing decision adds to the accepted drawing using the same brief.
 An addition such as
 `{"asset":"f_table","cells":[[4,6,5,6],[9,8]]}` paints three cells.
 The draft keeps the unfurnished drawing alongside the combined result.
+
+The furnishing agent can save up to four alternatives during a decision.
+It can name a preview with `save_as` in `inspect_drawing`, then use `trial`
+to inspect routes or replace individual floors in a new alternative.
+`view_furnishing` renders the proposed tiles on one floor or in a crop.
+For active room edits, `check_area` can save a proposal and `preview_area`
+can show a generated sample of it. A paused decision keeps its alternatives.
+The agent can submit the checked additions by name with `select_furnishing`.
+The editor validates the selection again before changing the draft.
 
 The next decision labels spaces, activities, approaches and property access.
 For an enclosed room the editor traces its perimeter from the approach cell,
