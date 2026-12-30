@@ -72,7 +72,7 @@
         "w": "f_washer",
         "y": "f_dryer"
       },
-      "items": { "d": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "d": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "toilets": { "T": {  } },
       "place_items": [
         { "item": "fridgesnacks", "x": 21, "y": 15, "chance": 80, "repeat": [ 1, 12 ] },
@@ -231,9 +231,9 @@
       },
       "toilets": { "&": {  } },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "F": { "item": "office_paper", "chance": 30 },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "F": { "item": "SUS_paper_files", "chance": 100 },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "M": { "item": "consumer_electronics", "chance": 70, "repeat": [ 1, 4 ] },
         "#": { "item": "consumer_electronics", "chance": 75, "repeat": [ 1, 4 ] },
         "{": { "item": "consumer_electronics", "chance": 75, "repeat": [ 1, 4 ] },
@@ -241,7 +241,7 @@
         "G": { "item": "elecsto_diy", "chance": 75, "repeat": [ 1, 4 ] },
         "t": { "item": "elecsto_homapl", "chance": 75, "repeat": [ 1, 4 ] },
         "L": [ { "item": "jackets", "chance": 10 }, { "item": "bags", "chance": 10 } ],
-        "U": { "item": "trash_dumpster", "chance": 80 }
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "place_monsters": [
         { "monster": "GROUP_ELECTRO", "x": [ 0, 0 ], "y": [ 23, 23 ], "repeat": [ 2, 3 ], "chance": 50, "population": [ 1, 3 ] }

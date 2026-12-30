@@ -262,7 +262,7 @@
         { "item": "gym", "x": [ 4, 7 ], "y": [ 16, 18 ], "chance": 30, "repeat": [ 1, 5 ] },
         { "item": "gym", "x": [ 16, 20 ], "y": [ 10, 13 ], "chance": 30, "repeat": [ 1, 5 ] }
       ],
-      "items": { "F": { "item": "office_paper", "chance": 30 }, "I": { "item": "softdrugs", "chance": 20, "repeat": [ 2, 4 ] } }
+      "items": { "F": { "item": "SUS_paper_files", "chance": 100 }, "I": { "item": "softdrugs", "chance": 20, "repeat": [ 2, 4 ] } }
     }
   },
   {

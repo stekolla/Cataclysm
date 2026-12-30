@@ -25,7 +25,7 @@ STAGES = {
     dev.COMPARE: STYLE | {"property_program", "use", "site_scale", "proposals", "can_replace"},
     dev.INDEPENDENT: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "drawn_stairs", "review_focus"},
     dev.POPULATE: CHANGE | {"working_spaces", "contract", "outstanding_requirements", "population",
-                            "automatic_population", "stock_requirement_coverage", "current_primary_rewards",
+                            "automatic_population", "stock_report", "stock_requirement_coverage", "current_primary_rewards",
                             "stock_choices", "spatial_evidence", "provisions", "setting_intentions", "program",
                             "equipment", "nested", "floor_bounds"},
     dev.SCENE: CHANGE | {"working_spaces", "workspace", "setting_intentions", "provisions", "program", "direction",

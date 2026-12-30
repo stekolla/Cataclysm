@@ -262,6 +262,18 @@ supporting space. `design resolve` includes the function's additive
 `activity_stock_requirements`. `suitable_stock_roles` helps discovery; actual group
 classification determines eligibility. Requirements count authored rolls, not guaranteed items.
 
+Use optional `stocking` on a `location_activity` to order routine groups by furniture role.
+For example, `"stocking": { "refrigerator": [ "SUS_fridge" ] }` gives kitchens a default
+for refrigerators. Each list must contain distinct normal groups compatible with the activity
+and storage role. The editor checks function permissions and actual placement flags at selection.
+Keep minimum coverage in `required_stock_roles`. A group name alone grants no eligibility.
+
+For routine fixtures, place one [named collection](../../data/json/itemgroups/SUS/standard_stock.json)
+at 100% and put scarcity inside the group. Use collection-entry `repeat` for independent chances.
+Keep a location-specific outer chance only for deliberate depletion. Keep region rolls on the
+map when each roll must choose a new coordinate. See the
+[editor workflow](../../utilities/map-editor/README.md#populate-a-furnished-draft).
+
 Asset annotations live in `//design` on native definitions. Each furniture and terrain tile
 declares or inherits `contexts`. List applicable regional placement contexts, or use
 `["universal"]` alone for general-purpose tiles. `--context` returns canonical IDs in

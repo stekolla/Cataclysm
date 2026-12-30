@@ -15,13 +15,13 @@ from uuid import uuid4
 
 from pydantic import AliasChoices, Field, ValidationError
 
-from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells
+from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells, stocking
 from .ai import designer
 from .cli import render_floor_images
 from .construction import Construction, ConstructionScope, Plan
 from .design import (
     Architecture, Composition, Concept, Damage, Entity, Finding, Furnishing, Model, Name, Population,
-    Review, Scope, Sketch, SpatialError, XYZ, footprint, nested_effect, points, resolve_regions,
+    Position3, Review, Scope, Sketch, SpatialError, XYZ, footprint, nested_effect, points, resolve_regions,
 )
 from .design_session import Entry, MapPlacement, MapRoomOption, MapSpace, Views, checkpoint_scene, entry
 from .generation_content import (
@@ -150,6 +150,7 @@ class Draft(Start):
     semantic: bool = False
     construction_workflow: bool = False
     construction_plan: Plan | None = None
+    stock_report: dict | None = None
     construction_revision: int = 0
     native_capture_revision: int | None = None
     comparing: bool = False
@@ -285,6 +286,8 @@ class Draft(Start):
         result = {
             "id": self.id, "content_id": content_id,
             "construction": self.construction_workflow,
+            "can_stock": bool(self.construction_workflow and self.construction_plan and not self.baseline
+                              and self.construction_plan.location_function and self.construction_plan.difficulty),
             "native_capture_revision": self.native_capture_revision,
             "location_function": self.location_function, "difficulty": self.difficulty,
             "title": (self.construction_plan.title if self.construction_plan else
@@ -345,6 +348,17 @@ class Message(Version):
     message: str = Field(min_length=3, max_length=4000, pattern=r"\S")
     focus: MapFocus | None = None
     checkpoint: str | None = None
+
+
+class StockOverride(Model):
+    at: Position3
+    group: str | None
+
+
+class StockAction(Version):
+    room: Name | None = None
+    apply: bool = False
+    overrides: list[StockOverride] = Field(default_factory=list, max_length=1152)
 
 
 class Manual(Version):
@@ -1681,6 +1695,35 @@ class Generation:
             return {**floor, "version": draft.version}
         sketch, _ = source_scene(self.repo, draft, use_revision=False)
         return {**draft_floor(self.repo, draft, sketch, z), "version": draft.version}
+
+    def stock(self, ident, request):
+        draft = self.check(ident, request.version)
+        plan = draft.construction_plan
+        if not plan or not draft.construction_workflow or draft.baseline:
+            raise SpatialError("population", "Open a registered construction outside a revision trial.")
+        overrides = {change.at: change.group for change in request.overrides}
+        if len(overrides) != len(request.overrides):
+            raise SpatialError("population", "Edit each stock target once.")
+        with self.repo.lock:
+            baseline = (Construction(self.repo, plan), draft.construction_scope) if draft.construction_scope else None
+            site, report = stocking.stock_plan(self.repo, plan, room=request.room, overrides=overrides, revision=baseline)
+            development.check_site(site, draft.site_constraints)
+        if not request.apply:
+            return report
+        draft.construction_plan = site.plan
+        draft.stock_report = {key: report[key] for key in ("conflicts", "reward_option")}
+        draft.construction_revision += 1
+        draft.native_capture_revision = draft.validated_data = draft.validated_output = None
+        draft.evidence = []
+        draft.decision = None
+        draft.status = "paused"
+        if draft.stage in {"compile", "done", development.REVIEW, development.PRESENT, development.POPULATE}:
+            draft.stage = development.POPULATE if site.design_summary["missing"] else "compile"
+        draft.issues = [issue for issue in draft.issues if issue.get("code") != "population"]
+        draft.issues.extend({"code": "population", "message": message} for message in report["conflicts"])
+        draft.timeline.append(entry("activity", "Updated stock. Revalidate before exporting native maps."))
+        self.store(draft)
+        return draft.summary()
 
     def manual(self, ident, request):
         draft = self.check(ident, request.version)

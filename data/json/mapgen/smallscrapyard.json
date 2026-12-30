@@ -29,7 +29,7 @@
         "{": "f_vending_o",
         "|": "f_null"
       },
-      "items": { "d": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "d": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "place_items": [
         { "chance": 25, "item": "trash", "x": 11, "y": 20 },
         { "chance": 25, "item": "trash", "x": 2, "y": 19 },
@@ -160,7 +160,7 @@
         "{": "f_vending_o",
         "|": "f_null"
       },
-      "items": { "D": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "D": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "place_items": [
         { "chance": 25, "item": "vending_food", "x": 4, "y": 9 },
         { "chance": 25, "item": "trash", "x": 11, "y": 20 },

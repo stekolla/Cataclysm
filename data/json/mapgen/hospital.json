@@ -112,7 +112,7 @@
         "R": { "item": "hospital_lab", "chance": 70 },
         "l": { "item": "surgery", "chance": 80 },
         "L": { "item": "allclothes", "chance": 90 },
-        "8": { "item": "cleaning", "chance": 70 },
+        "8": { "item": "SUS_maintenance_locker", "chance": 100 },
         "9": { "item": "produce", "chance": 40 },
         "T": { "item": "snacks", "chance": 50 },
         "2": { "item": "hospital_samples", "chance": 50 },

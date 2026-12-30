@@ -119,7 +119,7 @@
         "r": "f_rack",
         "7": "f_speaker_cabinet"
       },
-      "items": { "U": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "U": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "vendingmachines": { "1": { "item_group": "vending_drink" } },
       "toilets": { "T": {  } },
       "place_loot": [

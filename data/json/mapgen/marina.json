@@ -183,11 +183,11 @@
       "items": {
         "f": { "item": "fridge", "chance": 70, "repeat": [ 1, 3 ] },
         "e": { "item": "novels", "chance": 70, "repeat": [ 2, 4 ] },
-        "o": { "item": "oven", "chance": 70 },
+        "o": { "item": "SUS_basic_breakroom_oven", "chance": 100 },
         "q": { "item": "trash_cart", "chance": 50, "repeat": [ 2, 3 ] },
         "r": [ { "item": "supplies_ship_rigging", "chance": 100 }, { "item": "fishing_items", "chance": 50, "repeat": 3 } ],
         "Q": { "item": "trash_cart", "chance": 50, "repeat": [ 2, 3 ] },
-        "d": { "item": "trash_dumpster", "chance": 80 }
+        "d": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "place_item": [ { "item": "laptop", "x": 18, "y": 61, "chance": 80 } ],
       "place_loot": [

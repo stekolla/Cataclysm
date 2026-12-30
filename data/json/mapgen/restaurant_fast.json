@@ -80,7 +80,7 @@
         "l": "f_locker",
         "r": "f_oven"
       },
-      "items": { "d": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "d": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "toilets": { "P": {  } },
       "place_items": [
         { "item": "fast_table", "x": 8, "y": 3, "chance": 20, "repeat": [ 1, 2 ] },
@@ -240,7 +240,7 @@
       "toilets": { "P": {  } },
       "items": {
         "T": { "item": "fast_table", "chance": 20, "repeat": [ 1, 2 ] },
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "c": { "item": "fast_kitchen", "chance": 75, "repeat": [ 1, 6 ] },
         "l": { "item": "fast_locker", "chance": 70, "repeat": [ 1, 2 ] },
         "e": { "item": "fast_fridge", "chance": 70, "repeat": [ 2, 8 ] },

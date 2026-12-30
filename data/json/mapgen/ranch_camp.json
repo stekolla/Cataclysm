@@ -683,10 +683,10 @@
       "items": {
         "@": { "item": "bed", "chance": 60 },
         "E": { "item": "homebooks", "chance": 50 },
-        "O": { "item": "oven", "chance": 30 },
+        "O": { "item": "SUS_basic_oven", "chance": 100 },
         "c": { "item": "kitchen", "chance": 40 },
         "d": { "item": "allclothes", "chance": 60 },
-        "f": { "item": "SUS_fridge", "chance": 60 },
+        "f": { "item": "SUS_shared_fridge", "chance": 100 },
         "n": { "item": "hardware", "chance": 30 },
         "R": { "item": "home_hw", "chance": 60 },
         "r": { "item": "home_hw", "chance": 60 }

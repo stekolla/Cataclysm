@@ -66,9 +66,9 @@
       "vendingmachines": { "W": { "item_group": "vending_drink" }, "V": { "item_group": "vending_food" } },
       "toilets": { "B": {  } },
       "items": {
-        "U": { "item": "trash_dumpster", "chance": 80 },
-        "J": { "item": "office", "chance": 30 },
-        "K": { "item": "office_paper", "chance": 30 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
+        "J": { "item": "SUS_small_desk", "chance": 100 },
+        "K": { "item": "SUS_paper_files", "chance": 100 },
         "L": { "item": "cleaning", "chance": 20, "repeat": [ 2, 4 ] }
       },
       "place_items": [

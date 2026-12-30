@@ -86,16 +86,8 @@
         "w": { "item": "stash_wood", "chance": 25, "repeat": [ 1, 2 ] },
         "t": { "item": "livingroom", "chance": 25, "repeat": [ 1, 2 ] },
         "a": { "item": "jackets", "chance": 25, "repeat": [ 1, 2 ] },
-        "m": [
-          { "item": "groce_condiment", "chance": 10, "repeat": [ 1, 2 ] },
-          { "item": "groce_ingredient", "chance": 30, "repeat": [ 1, 2 ] },
-          { "item": "groce_bread", "chance": 20, "repeat": [ 1, 2 ] }
-        ],
-        "n": [
-          { "item": "dishes_utility", "chance": 20, "repeat": [ 1, 2 ] },
-          { "item": "kitchen_appliances", "chance": 30, "repeat": [ 1, 2 ] },
-          { "item": "dishes_dining", "chance": 10, "repeat": [ 1, 2 ] }
-        ]
+        "m": { "item": "SUS_sandwich_cupboard", "chance": 100 },
+        "n": { "item": "SUS_counter_appliances", "chance": 100 }
       }
     }
   },

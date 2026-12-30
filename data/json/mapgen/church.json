@@ -40,7 +40,7 @@
       "items": {
         "#": { "item": "church", "chance": 40 },
         ".": { "item": "church", "chance": 5 },
-        "d": { "item": "office", "chance": 30 },
+        "d": { "item": "SUS_small_desk", "chance": 100 },
         "l": { "item": "jackets", "chance": 60 },
         "o": { "item": "church", "chance": 40 }
       },

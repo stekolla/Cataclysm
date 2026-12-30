@@ -91,7 +91,7 @@
           { "item": "clothing_tactical_torso", "chance": 50 },
           { "item": "clothing_tactical_leg", "chance": 50 }
         ],
-        "T": { "item": "trash_cart", "chance": 50 },
+        "T": { "item": "SUS_cart_waste", "chance": 100 },
         "l": { "item": "bunker_basement_clothing", "chance": 50, "repeat": 2 }
       },
       "mapping": { " ": { "item": [ { "item": "corpse", "chance": 2 } ] } },
@@ -290,7 +290,7 @@
           { "item": "clothing_tactical_torso", "chance": 50 },
           { "item": "clothing_tactical_leg", "chance": 50 }
         ],
-        "T": { "item": "trash_cart", "chance": 50 },
+        "T": { "item": "SUS_cart_waste", "chance": 100 },
         "l": { "item": "bunker_basement_clothing", "chance": 50, "repeat": 2 }
       },
       "mapping": { " ": { "item": [ { "item": "corpse", "chance": 2 } ] } },

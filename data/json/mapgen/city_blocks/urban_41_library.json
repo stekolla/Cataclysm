@@ -33,7 +33,7 @@
         ",,,,---------           "
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { "t": { "item": "office", "chance": 40 } },
+      "items": { "t": { "item": "SUS_office_workstation", "chance": 100 } },
       "place_items": [
         { "item": "textbooks", "x": 5, "y": [ 7, 18 ], "chance": 20, "repeat": [ 26, 52 ] },
         { "item": "textbooks", "x": [ 7, 8 ], "y": 8, "chance": 10, "repeat": [ 6, 12 ] },
@@ -85,7 +85,7 @@
         "                 |,,,,,,"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { "t": { "item": "office", "chance": 40 }, "d": { "item": "office", "chance": 80 } },
+      "items": { "t": { "item": "SUS_office_workstation", "chance": 100 }, "d": { "item": "office", "chance": 80 } },
       "place_items": [
         { "item": "novels", "x": [ 0, 8 ], "y": 13, "chance": 80, "repeat": [ 18, 36 ] },
         { "item": "novels", "x": [ 0, 8 ], "y": 16, "chance": 80, "repeat": [ 18, 36 ] },
@@ -129,7 +129,7 @@
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
       "items": {
-        "t": { "item": "office", "chance": 40 },
+        "t": { "item": "SUS_office_workstation", "chance": 100 },
         "C": { "item": "coffee_counter", "chance": 20 },
         "4": { "item": "coffee_table", "chance": 30 },
         "f": { "item": "coffee_freezer", "chance": 90 }
@@ -177,7 +177,7 @@
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
       "items": {
-        "t": { "item": "office", "chance": 40 },
+        "t": { "item": "SUS_office_workstation", "chance": 100 },
         "d": { "item": "office", "chance": 80 },
         "r": { "item": "maps", "chance": 20 },
         "2": { "item": "coffee_bathroom", "chance": 20 }
@@ -223,7 +223,7 @@
         "....--------    --------"
       ],
       "palettes": [ "acidia_residential_commercial_palette" ],
-      "items": { "t": { "item": "office", "chance": 40 }, "O": { "item": "homebooks", "chance": 30 } }
+      "items": { "t": { "item": "SUS_office_workstation", "chance": 100 }, "O": { "item": "homebooks", "chance": 30 } }
     }
   },
   {

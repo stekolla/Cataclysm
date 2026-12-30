@@ -32,7 +32,7 @@
         "       d     d  d  d d  "
       ],
       "palettes": [ "trailer_park" ],
-      "items": { "{": { "item": "trash_dumpster", "chance": 80 }, "F": { "item": "SUS_fridge", "chance": 100 } },
+      "items": { "{": { "item": "SUS_outdoor_dumpster", "chance": 100 }, "F": { "item": "SUS_fridge", "chance": 100 } },
       "place_items": [
         { "chance": 10, "item": "kitchen_nonfood", "x": 20, "y": 3 },
         { "chance": 20, "item": "cannedfood", "x": 20, "y": 21 },
@@ -213,7 +213,7 @@
         "        d    d  d  d d  "
       ],
       "palettes": [ "trailer_park" ],
-      "items": { "{": { "item": "trash_dumpster", "chance": 80 }, "F": { "item": "SUS_fridge", "chance": 100 } },
+      "items": { "{": { "item": "SUS_outdoor_dumpster", "chance": 100 }, "F": { "item": "SUS_fridge", "chance": 100 } },
       "place_items": [
         { "chance": 20, "item": "table_livingroom", "x": 16, "y": 21 },
         { "chance": 20, "item": "table_livingroom", "x": 9, "y": 2 },

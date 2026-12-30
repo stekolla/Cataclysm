@@ -86,14 +86,14 @@
         "5": { "item": { "item": "seed_mugwort" }, "furniture": "f_planter_harvest" }
       },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
-        "r": { "item": "farming_tools", "chance": 60, "repeat": [ 1, 2 ] },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
+        "r": { "item": "SUS_garden_tool_rack", "chance": 100 },
         "#": { "item": "flower_pots", "chance": 70, "repeat": [ 2, 8 ] },
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "@": { "item": "flower_pots", "chance": 70, "repeat": [ 2, 8 ] },
         "s": { "item": "softdrugs", "chance": 20 },
-        "t": { "item": "farming_seeds", "chance": 80, "repeat": [ 4, 16 ] }
+        "t": { "item": "SUS_seed_table", "chance": 100 }
       }
     }
   },

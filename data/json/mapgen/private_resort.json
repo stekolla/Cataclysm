@@ -37,7 +37,7 @@
         { "signage": "Private property.  No trespassing!", "x": 4, "y": 0 },
         { "signage": "Private property.  No trespassing!", "x": 18, "y": 0 }
       ],
-      "items": { "g": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "g": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "place_items": [
         { "chance": 40, "item": "alcohol", "x": 7, "y": 13, "repeat": [ 2, 8 ] },
         { "chance": 100, "item": "snacks", "x": 7, "y": 13, "repeat": [ 3, 5 ] },
@@ -52,12 +52,12 @@
         { "chance": 50, "item": "foodintincan", "x": 9, "y": 18, "repeat": [ 3, 5 ] },
         { "chance": 50, "item": "cannedfood", "x": 20, "y": 19, "repeat": [ 10, 5 ] },
         { "chance": 50, "item": "cleaning", "x": 19, "y": 20, "repeat": [ 10, 5 ] },
-        { "chance": 90, "item": "SUS_fridge", "x": 19, "y": 11 },
+        { "item": "SUS_domestic_fridge", "chance": 100, "x": 19, "y": 11 },
         { "chance": 50, "item": "SUS_fridge", "x": 19, "y": 12 },
         { "chance": 50, "item": "SUS_fridge", "x": 19, "y": 13 },
         { "chance": 20, "item": "SUS_fridge", "x": 19, "y": 14 },
         { "chance": 50, "item": "SUS_fridge", "x": 19, "y": 15 },
-        { "chance": 90, "item": "SUS_fridge", "x": 23, "y": 11 },
+        { "item": "SUS_domestic_fridge", "chance": 100, "x": 23, "y": 11 },
         { "chance": 50, "item": "SUS_fridge", "x": 23, "y": 12 },
         { "chance": 50, "item": "SUS_fridge", "x": 23, "y": 13 },
         { "chance": 20, "item": "SUS_fridge", "x": 23, "y": 14 },

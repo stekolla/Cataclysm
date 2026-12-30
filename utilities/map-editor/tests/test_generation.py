@@ -4987,3 +4987,163 @@ def test_incompatible_draft_does_not_hide_current_checkpoints(tmp_path):
     old.write_text('{"schema_version":0}')
     assert [draft["id"] for draft in engine.list()] == [current.id]
     assert old.read_text() == '{"schema_version":0}'
+
+
+def test_stock_suggestions_cover_independent_roles_and_preserve_existing_rolls(activity_contract):
+    from server.stocking import stock_plan
+
+    repo, data = activity_contract
+    data["population"]["stock"] = data["population"]["stock"][:1]
+    source = Plan.model_validate(data)
+    stocked, report = stock_plan(repo, source)
+    assert not report["conflicts"]
+    assert len(source.population.stock) == 1
+    assert stocked.plan.population.terrain_stock == source.population.terrain_stock
+    assert len(stocked.plan.stocking.automatic) == 2
+    assert all(s.repeat == 1 and s.chance == 100 for s in stocked.plan.stocking.automatic)
+    Construction(repo, stocked.plan, final=True)
+    assert stock_plan(repo, stocked.plan)[0].plan == stocked.plan
+
+
+def test_stock_preview_and_exclusion_survive_resume_and_replacement(designed_site):
+    from server.generation import StockAction
+    from server.stocking import stock_plan
+
+    repo, data, draft, _ = study_inputs(designed_site)
+    activity = repo.design.require("location_activity", "test_service")["definition"]
+    activity["stocking"] = {"surface": ["test_stock"]}
+    data["arrangements"] = [{"name": "bench", "space": "inside", "anchors": [[5, 8], [6, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    draft.construction_plan = Plan.model_validate(data)
+    draft.stage = development.POPULATE
+    engine = Generation(repo)
+    engine.store(draft)
+    request = StockAction(version=draft.version, room="inside")
+    preview = engine.stock(draft.id, request)
+    assert [row["group"] for row in preview["targets"]] == ["test_stock", "test_stock"]
+    assert preview["reward_option"]["item_group"] == "test_stock"
+    assert not engine.load(draft.id).construction_plan.population.stock
+    engine.stock(draft.id, StockAction(version=draft.version, apply=True,
+                                       overrides=[{"at": [5, 8, 0], "group": None}]))
+    with pytest.raises(ConflictError):
+        engine.stock(draft.id, request)
+    reopened = Generation(repo).load(draft.id)
+    assert development.submission_model(reopened) is development.PopulationEdit
+    plan = reopened.construction_plan
+    assert plan.stocking.empty == [(5, 8, 0)]
+    plan.arrangements[0].anchors.append((7, 8))
+    updated, report = stock_plan(repo, plan, overrides={(6, 8, 0): "test_stock"})
+    assert [s.at for s in updated.plan.population.stock] == [(6, 8), (7, 8)]
+    assert [s.at for s in updated.plan.stocking.automatic] == [(7, 8)]
+    assert stock_plan(repo, updated.plan)[0].plan == updated.plan
+
+
+@pytest.mark.parametrize("preferences", [[], ["test_stock", "test_stock"], ["unavailable"], ["restricted_stock"],
+                                         ["incompatible_stock"]])
+def test_activity_checks_stock_preferences(designed_site, preferences):
+    repo, _ = designed_site
+    activity = repo.design.require("location_activity", "test_service")["definition"]
+    activity["stocking"] = {"surface": preferences}
+    with pytest.raises(ValueError, match="stocking"):
+        repo.design.activity("test_service")
+
+
+def test_stock_search_reserves_the_only_reward_without_granting_it(designed_site):
+    from server.stocking import stock_plan
+
+    repo, plan = designed_site
+    service = repo.design.require("location_activity", "test_service")["definition"]
+    repo.design.add({}, {"type": "location_role", "id": "equipment_stock", "purpose": "Equipment"})
+    service["required_stock_roles"] = [{"scope": "space", "any_of": ["equipment_stock"]}]
+    service["stocking"] = {"surface": ["test_stock"]}
+    repo.design.metadata("item_group", "test_stock").pop("reward_tier")
+    repo.design.metadata("item_group", "incompatible_stock")["storage_roles"] = ["surface"]
+    plan["arrangements"] = [{"name": "bench", "space": "inside", "anchors": [[5, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    site, report = stock_plan(repo, Plan.model_validate(plan))
+    assert not report["conflicts"]
+    stock, = site.plan.population.stock
+    assert stock.item_group == report["reward_option"]["item_group"] == "incompatible_stock"
+    assert not stock.primary_reward
+    assert len(site.design_summary["missing"]) == 1
+
+
+def test_initial_population_offers_optional_stock_and_retains_explicit_empty(designed_site):
+    repo, data, draft, _ = study_inputs(designed_site)
+    activity = repo.design.require("location_activity", "test_service")["definition"]
+    activity["stocking"] = {"surface": ["test_stock"]}
+    data["arrangements"] = [{"name": "bench", "space": "inside", "anchors": [[5, 8], [6, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    draft.construction_plan = Plan.model_validate(data)
+    draft.stage = development.FURNISH
+    development.apply(repo, draft, development.Furnishings(arrangements=draft.construction_plan.arrangements))
+    assert draft.stage == development.POPULATE
+    assert development.submission_model(draft) is development.PopulationEdit
+    first, second = draft.construction_plan.population.stock
+    edit = development.PopulationEdit(
+        remove_population=["stock:0", "stock:1"], leave_empty=[(*first.at, 0)],
+        add_population=development.ConstructionPopulation(stock=[second.model_copy(update={"primary_reward": True})]),
+    )
+    development.apply(repo, draft, development.edit_submission(repo, draft, edit))
+    resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    assert resumed.construction_plan.stocking.empty == [(*first.at, 0)]
+    final = development.construct(repo, resumed, final=True)
+    roll, = final.plan.population.stock
+    assert roll.primary_reward and roll.at == second.at
+
+
+def test_room_stock_refresh_stays_local_when_the_last_roll_is_cleared(activity_contract):
+    from server.stocking import stock_plan
+
+    repo, data = activity_contract
+    service = repo.design.require("location_activity", "test_service")["definition"]
+    service["stocking"] = {"surface": ["test_stock"]}
+    data["population"]["stock"] = []
+    site, report = stock_plan(repo, Plan.model_validate(data), room="inside", overrides={(6, 8, 0): None})
+    assert report["conflicts"] and not site.plan.population.stock
+    resumed = Plan.model_validate(site.preview()["plan"])
+    resumed.arrangements[0].anchors.append((7, 8))
+    refreshed, report = stock_plan(repo, resumed, refresh=True)
+    assert [s.at for s in refreshed.plan.population.stock] == [(7, 8)]
+    assert all(t["space"] == "inside" for t in report["targets"])
+    assert "wider location" in report["conflicts"][-1]
+    refreshed.plan.stocking.empty.append((7, 8, 0))
+    with pytest.raises(SpatialError, match="Remove contents"):
+        Construction(repo, refreshed.plan)
+
+
+def test_stock_display_follows_authored_family_then_rotates(designed_site):
+    from server.stocking import stock_plan
+
+    repo, data = designed_site
+    repo.design.add({}, {"type": "location_role", "id": "merchandise", "purpose": "Goods"})
+    groups = ["test_stock", "incompatible_stock"]
+    for group in groups:
+        repo.design.metadata("item_group", group).update(roles=["merchandise"], storage_roles=["surface"])
+    repo.design.require("location_activity", "test_service")["definition"]["stocking"] = {"surface": groups}
+    data["arrangements"] = [{"name": "display", "space": "inside", "anchors": [[3, 8], [4, 8], [5, 8], [7, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    site, report = stock_plan(repo, Plan.model_validate(data), overrides={(4, 8, 0): groups[1]})
+    assert not report["conflicts"]
+    assert [row["group"] for row in report["targets"]] == [groups[1]] * 3 + [groups[0]]
+    assert len(site.plan.stocking.automatic) == 3
+    assert stock_plan(repo, site.plan)[0].plan == site.plan
+
+
+def test_stock_search_reassigns_first_choice_to_keep_both_defaults(designed_site):
+    from server.design_evidence import Choices
+    from server.stocking import Target, allocate
+
+    repo, data = designed_site
+    site = Construction(repo, Plan.model_validate(data))
+    choices = Choices.for_site(site)
+    service = ("test_service",)
+    site.stock_requests = [(service[0], "inside", {"any_of": [r]}) for r in ("tools", "parts")]
+    choices.groups = {g: {"activities": service, "roles": [r]}
+                      for g, r in (("a", "tools"), ("b", "parts"), ("fallback", "parts"))}
+    first, second = (5, 8, 0), (6, 8, 0)
+    targets = {
+        first: Target("inside", "bench", "one", service, ["a", "b"], ["a", "b"], [], False),
+        second: Target("inside", "table", "two", service, ["a", "fallback"], ["a"], [], False),
+    }
+    assert allocate(site, choices, targets, True, {}) == ({first: "b", second: "a"}, [])

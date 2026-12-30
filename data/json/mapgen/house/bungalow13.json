@@ -53,7 +53,7 @@
         ],
         "j": { "item": "unisex_coat_rack", "chance": 30, "repeat": [ 1, 4 ] },
         "c": { "item": "jackets", "chance": 30, "repeat": [ 1, 4 ] },
-        "!": { "item": "nightstand", "chance": 40 },
+        "!": { "item": "SUS_bedside_table", "chance": 100 },
         "$": { "item": "wines_worthy", "chance": 50, "repeat": [ 1, 3 ] },
         "=": { "item": "liquor_and_spirits", "chance": 50 }
       },

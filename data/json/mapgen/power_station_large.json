@@ -59,8 +59,8 @@
       },
       "furniture": { "c": "f_counter", "a": "f_stool", "I": "f_desk", "k": "f_filing_cabinet", "i": "f_utility_pole" },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "k": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "k": { "item": "SUS_paper_files", "chance": 100 },
         "$": { "item": "softdrugs", "chance": 30 }
       },
       "place_loot": [

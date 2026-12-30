@@ -160,7 +160,7 @@
         "T": "f_toilet",
         "S": "f_sink"
       },
-      "items": { ".": { "item": "trash", "chance": 15 }, "R": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { ".": { "item": "trash", "chance": 15 }, "R": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "vehicles": { ".": { "vehicle": "shopping_cart", "chance": 1, "status": 1 } }
     }
   },

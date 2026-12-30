@@ -67,7 +67,7 @@
         "S": "f_woodstove"
       },
       "items": {
-        "@": { "item": "trash_dumpster", "chance": 80 },
+        "@": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "L": { "item": "tools_earthworking", "chance": 50, "repeat": [ 1, 2 ] },
         "B": { "item": "homebooks", "chance": 60, "repeat": [ 1, 4 ] },
         "1": { "item": "office", "chance": 65 }

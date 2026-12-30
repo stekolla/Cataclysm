@@ -249,7 +249,7 @@
         "O": "f_oven"
       },
       "items": {
-        "D": { "item": "trash_dumpster", "chance": 80 },
+        "D": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "g": { "item": "trash", "chance": 50 },
         "V": { "item": "behindcounter", "chance": 30 },
         "1": { "item": "m_merch_1", "chance": 30 },

@@ -3,14 +3,14 @@
     "id": "SUS_office_supplies",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "office", "records" ],
+      "activities": [ "storage", "freight_storage" ],
       "placement": "normal",
-      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "storage_roles": [ "warehouse_shelf", "crate" ],
       "reward_tier": "useful"
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
-    "//2": "This group is for a storage furniture containing supplies for an office.",
+    "//2": "Bulk office supplies for stockrooms. Use SUS_office_cabinet for routine office storage.",
     "subtype": "collection",
     "entries": [
       { "item": "eink_tablet_pc", "prob": 30, "count": [ 1, 2 ] },

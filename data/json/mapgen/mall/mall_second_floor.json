@@ -110,10 +110,7 @@
       ],
       "palettes": [ "mall_palette_2" ],
       "terrain": { "Y": "t_thconc_floor", "y": "t_thconc_floor" },
-      "items": {
-        "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] }
-      }
+      "items": { "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] }, "Y": { "item": "SUS_public_waste", "chance": 100 } }
     }
   },
   {
@@ -153,8 +150,8 @@
       "terrain": { "B": "t_carpet_red" },
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
-        "P": { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
+        "P": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "B": [ { "item": "bags", "chance": 5 }, { "item": "snacks", "chance": 20 }, { "item": "vending_food_items", "chance": 10 } ],
         "Q": [ { "item": "bags", "chance": 20 }, { "item": "shoestore_shoes", "chance": 30 } ]
       }
@@ -211,7 +208,7 @@
       "furniture": { "%": "f_bench", "0": "f_shower" },
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "M": { "item": "jewelry_front", "chance": 30, "repeat": [ 1, 2 ] },
         "Q": { "item": "pants", "chance": 30 },
         "d": { "item": "dresses", "chance": 50 },
@@ -407,10 +404,7 @@
       ],
       "palettes": [ "mall_palette_2" ],
       "terrain": { "Y": "t_thconc_floor" },
-      "items": {
-        "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] }
-      }
+      "items": { "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] }, "Y": { "item": "SUS_public_waste", "chance": 100 } }
     }
   },
   {
@@ -459,7 +453,7 @@
       "furniture": { "%": "f_chair", "}": "f_bench" },
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "z": { "item": "vending_food_items", "chance": 70, "repeat": [ 4, 6 ] },
         "B": [ { "item": "bags", "chance": 5 }, { "item": "snacks", "chance": 10 }, { "item": "vending_food_items", "chance": 10 } ]
       }
@@ -519,7 +513,7 @@
       "furniture": { "%": "f_counter", "^": "f_sink", "*": "f_stool", "&": "f_stool", "!": "f_oven", "0": "f_table" },
       "items": {
         "y": { "item": "trash_cart", "chance": 10, "repeat": [ 1, 2 ] },
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "^": { "item": "restaur_sink", "chance": 50, "repeat": [ 1, 2 ] },
         "n": { "item": "restaur_sink", "chance": 50, "repeat": [ 1, 2 ] },
         "!": { "item": "oven", "chance": 50, "repeat": [ 1, 2 ] },
@@ -533,16 +527,8 @@
           { "item": "diner_food", "chance": 20 },
           { "item": "groce_premade", "chance": 20 }
         ],
-        "Q": [
-          { "item": "restaur_kitchen", "chance": 20, "repeat": [ 1, 2 ] },
-          { "item": "groce_bread", "chance": 20, "repeat": [ 1, 2 ] },
-          { "item": "groce_condiment", "chance": 20, "repeat": [ 1, 2 ] }
-        ],
-        "l": [
-          { "item": "restaur_fridge", "chance": 20, "repeat": [ 1, 2 ] },
-          { "item": "baked_goods", "chance": 20 },
-          { "item": "fridge", "chance": 10, "repeat": [ 1, 2 ] }
-        ],
+        "Q": { "item": "SUS_restaurant_shelf", "chance": 100 },
+        "l": { "item": "SUS_bakery_fridge", "chance": 100 },
         "K": [
           { "item": "baked_goods", "chance": 20 },
           { "item": "coffee_counter", "chance": 20 },
@@ -664,7 +650,7 @@
       },
       "furniture": { "%": "f_sink", "0": "f_table" },
       "items": {
-        "I": { "item": "cubical_office", "chance": 70, "repeat": [ 2, 4 ] },
+        "I": { "item": "SUS_mall_desk", "chance": 100 },
         "M": { "item": "smoke_shop", "chance": 70, "repeat": [ 2, 4 ] },
         "J": { "item": "office_supplies", "chance": 10 },
         "P": { "item": "cleaning", "chance": 60, "repeat": [ 2, 4 ] },
@@ -711,7 +697,7 @@
       "terrain": { "%": "t_thconc_floor", "t": "t_thconc_floor", "Y": "t_thconc_floor", "z": "t_thconc_floor", "K": "t_carpet_green" },
       "furniture": { "%": "f_sink" },
       "items": {
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "V": { "item": "smoke_shop", "chance": 30, "repeat": [ 2, 4 ] },
         "z": { "item": "smoke_shop", "chance": 50, "repeat": [ 4, 8 ] },
         "R": { "item": "shoestore_shoes", "chance": 30, "repeat": [ 2, 4 ] },
@@ -766,12 +752,12 @@
       },
       "furniture": { "%": "f_beaded_door" },
       "items": {
-        "Y": { "item": "trash", "chance": 20, "repeat": [ 1, 2 ] },
+        "Y": { "item": "SUS_public_waste", "chance": 100 },
         "M": { "item": "jewelry_front", "chance": 30, "repeat": [ 1, 2 ] },
         "J": { "item": "office", "chance": 10 },
         "R": { "item": "shoestore_shoes", "chance": 30, "repeat": [ 1, 2 ] },
         "K": { "item": "shirts", "chance": 30, "repeat": [ 1, 2 ] },
-        "S": { "item": "office_paper", "chance": 30, "repeat": [ 1, 2 ] },
+        "S": { "item": "SUS_file_drawers", "chance": 100 },
         "Q": [ { "item": "pants", "chance": 30, "repeat": [ 2, 4 ] }, { "item": "suits", "chance": 30, "repeat": [ 2, 4 ] } ],
         "d": [ { "item": "jackets", "chance": 40 }, { "item": "pants", "chance": 100 }, { "item": "shirts", "chance": 100 } ]
       }
@@ -1216,7 +1202,7 @@
         "u": { "item": "default_vending_machine", "chance": 10 },
         "I": { "item": "office", "chance": 20 },
         "P": { "item": "gym", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         ")": { "item": "keg_wine_intact", "chance": 100 },
         "z": { "item": "crate_wine", "chance": 30 },
         "K": [ { "item": "table_wine", "chance": 30 }, { "item": "wines_worthy", "chance": 30 } ]
@@ -1653,7 +1639,7 @@
         "Y": { "item": "trash", "chance": 50 },
         "I": { "item": "office", "chance": 20 },
         "P": { "item": "cleaning", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         ")": { "item": "keg_wine_intact", "chance": 100 },
         "z": { "item": "crate_wine", "chance": 60, "repeat": [ 1, 3 ] },
         "K": [ { "item": "table_wine", "chance": 30 }, { "item": "wines_worthy", "chance": 30 } ],
@@ -1710,7 +1696,7 @@
         ],
         "I": { "item": "office", "chance": 20 },
         "P": { "item": "jackets", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "z": { "item": "sports", "chance": 60, "repeat": [ 1, 3 ] },
         "U": { "item": "sports", "chance": 20, "repeat": [ 1, 3 ] },
         "V": { "item": "mussto_stringinst", "chance": 20, "repeat": [ 1, 3 ] },
@@ -2023,8 +2009,8 @@
         "i": { "item": "oven", "chance": 30, "repeat": [ 1, 2 ] },
         "z": { "item": "farming_seeds", "chance": 30, "repeat": [ 1, 2 ] },
         "3": { "item": "farming_seeds", "chance": 30, "repeat": [ 1, 2 ] },
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 }
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 }
       }
     }
   },
@@ -2244,8 +2230,8 @@
         "M": { "item": "costume_accessories", "chance": 20, "repeat": [ 1, 2 ] },
         "T": { "item": "costume_clothes", "chance": 20, "repeat": [ 1, 2 ] },
         "d": [ { "item": "costume_clothes", "chance": 100 }, { "item": "costume_accessories", "chance": 100 } ],
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "U": { "item": "allclothes", "chance": 30 },
         "z": { "item": "allclothes", "chance": 30, "repeat": [ 1, 2 ] },
         "R": { "item": "shoes", "chance": 30, "repeat": [ 1, 2 ] },
@@ -2311,8 +2297,8 @@
       },
       "furniture": { "0": "f_displaycase", "%": "f_stool", "4": "f_displaycase", "3": "f_table", "*": "f_glass_cabinet" },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "Y": { "item": "trash", "chance": 20, "repeat": [ 2, 4 ] },
         "M": { "item": "butcher_meat", "chance": 20, "repeat": [ 1, 2 ] },
         "V": { "item": "butcher_meat", "chance": 20, "repeat": [ 1, 2 ] },
@@ -2413,13 +2399,13 @@
       },
       "furniture": { "3": "f_table", "4": "f_counter", "%": "f_stool" },
       "items": {
-        "I": { "item": "office", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
         "Q": { "item": "farming_tools", "chance": 30 },
         "3": { "item": "farming_seeds", "chance": 20, "repeat": [ 2, 4 ] },
         "V": { "item": "consumer_electronics", "chance": 30 },
         "M": { "item": "consumer_electronics", "chance": 30 },
         "K": { "item": "elecsto_diy", "chance": 30 },
-        "4": { "item": "office", "chance": 30 }
+        "4": { "item": "SUS_small_desk", "chance": 100 }
       }
     }
   },
@@ -2530,14 +2516,14 @@
       "items": {
         "R": { "item": "textbooks", "chance": 30 },
         "!": { "item": "textbooks", "chance": 30 },
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "z": { "item": "mil_surplus", "chance": 30 },
         "U": { "item": "mil_food_nodrugs", "chance": 30 },
         "Q": { "item": "book_military", "chance": 30 },
-        "J": { "item": "office", "chance": 30 },
+        "J": { "item": "SUS_small_desk", "chance": 100 },
         "3": { "item": "restaur_sink", "chance": 30 },
-        "i": { "item": "oven", "chance": 30 },
+        "i": { "item": "SUS_basic_oven", "chance": 100 },
         "n": { "item": "restaur_sink", "chance": 30 },
         "j": { "item": "restaur_sink", "chance": 30 },
         "l": { "item": "restaur_fridge", "chance": 30 }
@@ -2593,8 +2579,8 @@
       },
       "furniture": { "3": "f_table", "!": "f_bench" },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "R": { "item": "shoes", "chance": 30, "repeat": [ 1, 2 ] },
         "Q": { "item": "shoes", "chance": 30, "repeat": [ 1, 2 ] },
         "K": { "item": "pants", "chance": 30, "repeat": [ 1, 2 ] },
@@ -2651,8 +2637,8 @@
       },
       "furniture": { "%": "f_beaded_door", "3": "f_table" },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "U": { "item": "allclothes", "chance": 30 },
         "z": { "item": "allclothes", "chance": 30, "repeat": [ 1, 2 ] },
         "R": { "item": "shoes", "chance": 30, "repeat": [ 1, 2 ] },
@@ -2820,7 +2806,7 @@
           { "item": "dollar_books", "chance": 20, "repeat": [ 1, 2 ] },
           { "item": "dollar_clothes", "chance": 20, "repeat": [ 1, 2 ] }
         ],
-        "I": { "item": "office", "chance": 30 }
+        "I": { "item": "SUS_small_desk", "chance": 100 }
       }
     }
   },

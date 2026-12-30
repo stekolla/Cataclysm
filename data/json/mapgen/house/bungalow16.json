@@ -66,15 +66,9 @@
         "]": "f_table"
       },
       "items": {
-        "$": [
-          { "item": "SUS_dresser_mens", "chance": 50, "repeat": [ 1, 2 ] },
-          { "item": "SUS_dresser_womens", "chance": 50, "repeat": [ 1, 2 ] }
-        ],
-        "{": [
-          { "item": "SUS_wardrobe_mens", "chance": 50, "repeat": [ 1, 2 ] },
-          { "item": "SUS_wardrobe_womens", "chance": 50, "repeat": [ 1, 2 ] }
-        ],
-        "]": { "item": "nightstand", "chance": 40 },
+        "$": { "item": "SUS_dresser", "chance": 100 },
+        "{": { "item": "SUS_wardrobe", "chance": 100 },
+        "]": { "item": "SUS_bedside_table", "chance": 100 },
         "c": { "item": "guns_pistol_common", "chance": 50 }
       },
       "place_loot": [ { "item": "television", "x": 4, "y": 6, "chance": 100 } ],

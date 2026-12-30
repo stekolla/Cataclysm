@@ -59,7 +59,7 @@
         "c": { "item": "fort_historic_wardrobe", "chance": 75, "repeat": 3 },
         "l": { "item": "antique", "chance": 50, "repeat": 2 },
         "T": { "item": "antique_rare", "chance": 80 },
-        "U": { "item": "trash_dumpster", "chance": 80 }
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "place_vehicles": [ { "vehicle": "museum_vehicles", "x": [ 11, 12 ], "y": [ 11, 12 ], "chance": 50, "rotation": 270 } ]
     }

@@ -327,6 +327,6 @@
       "j": "f_standing_tank",
       "J": "f_water_heater"
     },
-    "items": { "D": { "item": "trash_dumpster", "chance": 80 } }
+    "items": { "D": { "item": "SUS_outdoor_dumpster", "chance": 100 } }
   }
 ]

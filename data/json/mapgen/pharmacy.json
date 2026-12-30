@@ -233,7 +233,7 @@
         "&": { "item": "jackets", "chance": 30 },
         "G": { "item": "behindcounter", "chance": 60 },
         "S": { "item": "softdrugs", "chance": 60 },
-        "U": { "item": "trash_dumpster", "chance": 80 }
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       }
     }
   },

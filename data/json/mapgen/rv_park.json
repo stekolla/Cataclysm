@@ -86,7 +86,7 @@
       "items": {
         " ": { "item": "trash_forest", "chance": 1 },
         "d": { "item": "SUS_office_desk", "chance": 90 },
-        "t": { "item": "trash_cart", "chance": 50 }
+        "t": { "item": "SUS_cart_waste", "chance": 100 }
       },
       "place_vehicles": [
         { "chance": 25, "fuel": 25, "vehicle": "speedway_rv", "x": 4, "y": 6, "rotation": 180 },

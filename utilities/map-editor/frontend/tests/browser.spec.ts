@@ -866,3 +866,82 @@ test("update preview targets the inspected 24-cell source tile, not its canvas o
     await canvas.press("ArrowLeft");
     await expect(page.locator("#inspector")).toContainText("Preview: t_floor / f_desk");
 });
+
+test("fixture stock previews edits before applying the draft version", async ({ page }) => {
+    const draft = {
+        id: "fixture",
+        title: "Fixture draft",
+        construction: true,
+        can_stock: true,
+        status: "paused",
+        stage: "construct_population",
+        version: 7,
+        has_layout: true,
+        floors: [0],
+        completed: [],
+        timeline: [],
+        calls: 0,
+        seconds: 0,
+        issues: [],
+        findings: [],
+        evidence: [],
+        input_tokens: 0,
+        output_tokens: 0,
+        spaces: [{ name: "study", purpose: "Study", z: 0, bounds: [0, 0, 2, 2], workgroups: 1 }],
+    };
+    let saved = false;
+    const { errors } = await serve(page, {
+        generation: async route => {
+            const path = new URL(route.request().url()).pathname;
+            if (path.endsWith("/floor")) {
+                return route.fulfill({
+                    json: {
+                        docs: [west],
+                        segments: [{ key: "west", x: 0, y: 0, label: "Study" }],
+                        warnings: [],
+                        changed: [],
+                    },
+                });
+            }
+            if (path.endsWith("/stock")) {
+                const { version, room, overrides, apply } = route.request().postDataJSON();
+                expect(version).toBe(7);
+                expect(room).toBe("study");
+                if (apply) {
+                    expect(overrides).toEqual([{ at: [1, 0, 0], group: null }]);
+                    saved = true;
+                    return route.fulfill({ json: { ...draft, version: 8 } });
+                }
+                return route.fulfill({
+                    json: {
+                        conflicts: [],
+                        targets: [{
+                            at: [1, 0, 0],
+                            space: "study",
+                            asset: "f_desk",
+                            options: ["paper", "tools"],
+                            group: overrides.length ? overrides[0].group : "paper",
+                            empty: overrides[0]?.group === null,
+                        }],
+                    },
+                });
+            }
+            return route.fulfill({ json: path.endsWith("/fixture") ? draft : [draft] });
+        },
+    });
+    await page.getByText("Designs", { exact: true }).click();
+    await page.getByRole("button", { name: /Fixture draft/ }).click();
+    await page.locator("#stock-open").click();
+    await page.locator("#stock-preview-room").click();
+    const choice = page.locator("#stock-rows select");
+    await expect(choice).toHaveValue("paper");
+    await page.setViewportSize({ width: 390, height: 660 });
+    await choice.selectOption("tools");
+    await expect(page.locator("#stock-apply")).toBeEnabled();
+    await choice.selectOption("clear");
+    await expect(page.locator("#stock-summary")).toContainText("0 stocked");
+    expect(saved).toBe(false);
+    await page.locator("#stock-apply").click();
+    await expect.poll(() => saved).toBe(true);
+    expect(errors).toEqual([]);
+});

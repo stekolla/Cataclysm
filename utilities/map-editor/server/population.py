@@ -90,10 +90,14 @@ class Encounter(Model):
         return self
 
 
+MAX_STOCK = OMT_SIZE**2
+MAX_ITEMS = OMT_SIZE**2
+
+
 class ConstructionPopulation(Model):
-    stock: list[Stock] = Field(default_factory=list, max_length=576)
-    terrain_stock: list[TerrainStock] = Field(default_factory=list, max_length=576)
-    items: list[ExactItem] = Field(default_factory=list, max_length=576)
+    stock: list[Stock] = Field(default_factory=list, max_length=MAX_STOCK)
+    terrain_stock: list[TerrainStock] = Field(default_factory=list, max_length=MAX_STOCK)
+    items: list[ExactItem] = Field(default_factory=list, max_length=MAX_ITEMS)
     encounters: list[Encounter] = Field(default_factory=list, max_length=576)
 
 

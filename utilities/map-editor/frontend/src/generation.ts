@@ -97,6 +97,7 @@ export type LocationDraft = {
     protected_edits: number;
     target: boolean;
     construction?: boolean;
+    can_stock?: boolean;
     native_capture_revision?: number | null;
     location_function?: string | null;
     difficulty?: string | null;
@@ -243,6 +244,7 @@ export class GenerationPanel {
         click("generation-pin-apply", () => this.run(() => this.pinRoom()));
         el("generation-pin-room").addEventListener("change", () => this.renderControls());
         click("generation-room-plan", () => this.editor.toggleRoomPlan());
+        click("stock-open", () => this.openStock());
         click("generation-save", () => this.saveCurrent());
         click("generation-new", () =>
             this.run(async () => {
@@ -459,6 +461,125 @@ export class GenerationPanel {
             await this.editor.preview(this.current, space.z, this.historical?.view);
         }
         this.editor.focusSpace(space, attach);
+    }
+
+    private openStock() {
+        const draft = this.current!;
+        const dialog = el<HTMLDialogElement>("stock-dialog");
+        const rooms = el<HTMLSelectElement>("stock-room");
+        const rows = el("stock-rows");
+        const apply = el<HTMLButtonElement>("stock-apply");
+        const overrides = new Map<string, { at: Position; group: string | null }>();
+        let scope: string | null = null;
+        let revision = 0;
+        const reset = () => {
+            revision++;
+            apply.disabled = true;
+            overrides.clear();
+            rows.replaceChildren();
+            text("stock-summary", "");
+        };
+        rooms.replaceChildren(...(draft.spaces ?? []).map(room => new Option(spaceLabel(room), room.name)));
+        rooms.onchange = reset;
+        dialog.onclose = () => {
+            revision++;
+        };
+        const request = () => ({ version: draft.version, room: scope, overrides: [...overrides.values()] });
+        const preview = async () => {
+            const id = ++revision;
+            apply.disabled = true;
+            text("stock-summary", "Checking stock…");
+            try {
+                const report = await post<
+                    {
+                        conflicts: string[];
+                        reward_option: { item?: string; item_group?: string; id?: string; at: Position } | null;
+                        targets: {
+                            at: Position;
+                            space: string;
+                            asset: string;
+                            group: string | null;
+                            authored: boolean;
+                            locked: boolean;
+                            empty: boolean;
+                            options: string[];
+                        }[];
+                    }
+                >(`generation/${draft.id}/stock`, request());
+                if (id !== revision) return;
+                const reward = report.reward_option;
+                const count = report.targets.filter(t => t.group).length;
+                text(
+                    "stock-summary",
+                    [
+                        `${scope || "Whole location"} · ${count} stocked cell${count === 1 ? "" : "s"}`,
+                        ...(reward
+                            ? [`Reward option · ${reward.item ?? reward.item_group ?? reward.id} at ${
+                                reward.at.join(", ")
+                            }`]
+                            : []),
+                        ...report.conflicts,
+                    ].join("\n"),
+                );
+                rows.replaceChildren(...report.targets.map(t => {
+                    const label = create("label", `${t.space} · ${t.asset} (${t.at.join(", ")})`);
+                    const choice = create("select");
+                    if (overrides.has(t.at.join(","))) choice.add(new Option("Undo edit", "keep"));
+                    if (!t.group) choice.add(new Option(t.empty ? "Intentionally empty" : "Unassigned", "none"));
+                    choice.add(new Option("Auto-stock", "auto"));
+                    choice.add(new Option("Clear and leave empty", "clear"));
+                    for (const group of new Set([...(t.group ? [t.group] : []), ...t.options])) {
+                        choice.add(
+                            new Option(
+                                group + (group === t.group ? (t.authored ? " · authored" : " · automatic") : ""),
+                                group,
+                            ),
+                        );
+                    }
+                    choice.value = t.group ?? "none";
+                    choice.disabled = t.locked;
+                    choice.onchange = () => {
+                        const key = t.at.join(",");
+                        if (choice.value === "keep") overrides.delete(key);
+                        else {
+                            overrides.set(key, {
+                                at: t.at,
+                                group: choice.value === "clear" ? null : choice.value === "auto" ? "" : choice.value,
+                            });
+                        }
+                        void preview();
+                    };
+                    label.append(choice);
+                    return label;
+                }));
+                apply.disabled = false;
+            } catch (error) {
+                if (id === revision) text("stock-summary", errMessage(error));
+            }
+        };
+        el("stock-preview-room").onclick = () => {
+            reset();
+            scope = rooms.value;
+            void preview();
+        };
+        el("stock-preview-all").onclick = () => {
+            reset();
+            scope = null;
+            void preview();
+        };
+        el("stock-cancel").onclick = () => dialog.close();
+        apply.onclick = () => {
+            dialog.close();
+            this.run(async () => {
+                const updated = await post<LocationDraft>(`generation/${draft.id}/stock`, {
+                    ...request(),
+                    apply: true,
+                });
+                await this.set(updated);
+            });
+        };
+        reset();
+        dialog.showModal();
     }
 
     private async action(action: string, fields: Record<string, unknown> = {}) {
@@ -1111,6 +1232,8 @@ export class GenerationPanel {
         const exportLink = el<HTMLAnchorElement>("generation-export");
         const canExport = !!draft?.construction && draft.has_layout && !running && !historical;
         show("generation-export", canExport);
+        show("stock-open", canExport && !!draft?.can_stock && !saved);
+        enabled("stock-open", mutable && !dirty);
         if (canExport) {
             exportLink.href = `/api/generation/${draft.id}/export?version=${draft.version}`;
             text(

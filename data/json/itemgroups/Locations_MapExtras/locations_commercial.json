@@ -1536,7 +1536,7 @@
       "storage_roles": [ "desk" ]
     },
     "id": "oa_ig_cs_desks",
-    "//": "For cs_car_showroom",
+    "//": "Car showroom and dealership desks.",
     "items": [
       { "group": "ammo_pocket_batteries_full", "prob": 30 },
       [ "radio", 10 ],
@@ -1582,32 +1582,6 @@
       [ "waistcoat", 30 ],
       [ "gold_watch", 5 ],
       [ "wristwatch", 10 ]
-    ]
-  },
-  {
-    "type": "item_group",
-    "//design": {
-      "roles": [ "fixture_contents", "work_supplies" ],
-      "activities": [ "office" ],
-      "placement": "normal",
-      "storage_roles": [ "desk" ]
-    },
-    "id": "oa_ig_cd_desks",
-    "//": "for cs_car_dealership",
-    "items": [
-      { "group": "ammo_pocket_batteries_full", "prob": 30 },
-      [ "radio", 10 ],
-      [ "eyedrops", 10 ],
-      [ "rag", 30 ],
-      { "item": "paper", "prob": 30, "charges": [ 40, 60 ] },
-      [ "coffee_raw", 20 ],
-      [ "coffee_syrup", 20 ],
-      [ "crude_picklock", 10 ],
-      [ "picklocks", 5 ],
-      [ "cell_phone", 1 ],
-      [ "file", 40 ],
-      [ "mag_mechanics", 20 ],
-      [ "manual_mechanics", 10 ]
     ]
   },
   {

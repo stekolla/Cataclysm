@@ -159,9 +159,9 @@
         "u": { "item": { "item": "seed_beans" }, "furniture": "f_planter_harvest" }
       },
       "items": {
-        "k": { "item": "office", "chance": 30 },
+        "k": { "item": "SUS_small_desk", "chance": 100 },
         "f": { "item": "SUS_fridge", "chance": 70 },
-        "o": { "item": "oven", "chance": 30 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
         "8": { "item": "ranch_homebooks", "chance": 30 },
         "r": { "item": "restaur_kitchen", "chance": 30 },
         "c": { "item": "kitchen_counters", "chance": 30 },
@@ -419,7 +419,7 @@
       "terrain": { "_": "t_shingle_flat_roof", "*": "t_floor", "`": "t_floor", " ": "t_open_air", ">": "t_stairs_down" },
       "items": {
         "@": { "item": "bed", "chance": 50, "repeat": [ 1, 2 ] },
-        "D": { "item": "trash_cart", "chance": 50 },
+        "D": { "item": "SUS_cart_waste", "chance": 100 },
         "B": { "item": "shower", "chance": 40, "repeat": [ 2, 4 ] },
         "d": { "item": "dresser", "chance": 70, "repeat": [ 2, 4 ] },
         "8": { "item": "homebooks", "chance": 70, "repeat": [ 2, 4 ] },

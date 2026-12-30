@@ -75,8 +75,8 @@
       },
       "toilets": { "T": {  } },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "F": { "item": "office_paper", "chance": 30 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "F": { "item": "SUS_paper_files", "chance": 100 },
         "Y": { "item": "trash", "chance": 20, "repeat": [ 2, 4 ] },
         "%": { "item": "snacks", "chance": 20, "repeat": [ 2, 4 ] }
       },
@@ -243,9 +243,9 @@
         "5": "f_bench"
       },
       "items": {
-        "{": { "item": "trash_dumpster", "chance": 80 },
-        "I": { "item": "office", "chance": 30 },
-        "F": { "item": "office_paper", "chance": 30 },
+        "{": { "item": "SUS_outdoor_dumpster", "chance": 100 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "F": { "item": "SUS_paper_files", "chance": 100 },
         "&": { "item": "trash", "chance": 20, "repeat": [ 2, 4 ] }
       },
       "toilets": { "T": {  } },

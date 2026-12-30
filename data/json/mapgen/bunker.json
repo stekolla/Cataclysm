@@ -194,7 +194,7 @@
         "b": { "item": "army_bed", "chance": 50, "repeat": 3 },
         "d": { "item": "office_mess", "chance": 50, "repeat": 3 },
         "l": { "item": "army_personal_locker", "chance": 50, "repeat": 3 },
-        "T": { "item": "trash_cart", "chance": 50 },
+        "T": { "item": "SUS_cart_waste", "chance": 100 },
         "t": { "item": "dining", "chance": 45 }
       },
       "place_nested": [ { "chunks": [ [ "null", 3 ], "bunker_suicide" ], "x": 18, "y": 2 } ],
@@ -276,7 +276,7 @@
       "items": {
         "b": { "item": "army_bed", "chance": 50, "repeat": 3 },
         "{": { "item": "bunker_basement_books", "chance": 50, "repeat": 2 },
-        "T": { "item": "trash_cart", "chance": 50 },
+        "T": { "item": "SUS_cart_waste", "chance": 100 },
         "l": { "item": "army_personal_locker", "chance": 50, "repeat": 3 },
         "t": { "item": "dining", "chance": 45 },
         "A": { "item": "autodoc_supplies", "chance": 100 }

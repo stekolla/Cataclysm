@@ -38,7 +38,7 @@
         " ": { "item": "office", "chance": 1 },
         ":": { "item": "home_hw", "chance": 1 },
         "O": { "item": "office", "chance": 10 },
-        "r": { "item": "cleaning", "chance": 60 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "t": { "item": "office", "chance": 25, "repeat": 5 }
       }
     }
@@ -122,11 +122,11 @@
         "C": { "item": "cleaning", "chance": 10 },
         "L": { "item": "home_hw", "chance": 70 },
         "O": { "item": "office", "chance": 90 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "g": { "item": "vending_drink", "chance": 60 },
         "r": { "item": "vending_food", "chance": 60 },
         "t": { "item": "magazines", "chance": 25 },
-        "u": { "item": "cleaning", "chance": 60 }
+        "u": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       }
     }
   },
@@ -215,9 +215,9 @@
         "C": { "item": "kitchen", "chance": 20 },
         "L": { "item": "office", "chance": 70 },
         "O": { "item": "office", "chance": 90 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "f": { "item": "vending_drink", "chance": 60 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       }
     }
   },
@@ -297,8 +297,8 @@
         " ": { "item": "office", "chance": 1 },
         "@": { "item": "magazines", "chance": 10 },
         "O": { "item": "office", "chance": 90 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "t": { "item": "office", "chance": 20 }
       }
     }
@@ -381,7 +381,7 @@
         "A": { "item": "magazines", "chance": 15 },
         "L": { "item": "jewelry_safe", "chance": 90 },
         "c": { "item": "wines_worthy", "chance": 10 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "t": { "item": "magazines", "chance": 10 }
       }
     }

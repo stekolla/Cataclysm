@@ -93,11 +93,7 @@
         ],
         "G": [ { "item": "office_paper", "chance": 40 }, { "item": "dollar_books", "chance": 40 } ],
         "U": [ { "item": "home_hw", "chance": 50 } ],
-        "X": [
-          { "item": "supplies_farming", "chance": 50 },
-          { "item": "cleaning", "chance": 50 },
-          { "item": "chem_home", "chance": 50 }
-        ]
+        "X": { "item": "SUS_garden_cabinet", "chance": 100 }
       }
     }
   }

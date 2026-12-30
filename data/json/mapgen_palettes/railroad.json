@@ -73,8 +73,8 @@
     "items": {
       "!": { "item": "trash", "chance": 30 },
       "&": { "item": "trash", "chance": 30 },
-      "d": { "item": "office", "chance": 30 },
-      "C": { "item": "office", "chance": 30 },
+      "d": { "item": "SUS_small_desk", "chance": 100 },
+      "C": { "item": "SUS_small_desk", "chance": 100 },
       "l": { "item": "clothing_work_set", "chance": 30 },
       "b": [ { "item": "snacks", "chance": 10 }, { "item": "novels", "chance": 10 }, { "item": "alcohol", "chance": 5 } ],
       "B": [

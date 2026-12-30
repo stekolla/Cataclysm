@@ -75,7 +75,7 @@
         "r": "f_rack",
         "t": "f_table"
       },
-      "items": { "d": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "d": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "vendingmachines": { "$": { "item_group": "vending_ammo", "reinforced": true } },
       "toilets": { "T": {  } },
       "place_loot": [

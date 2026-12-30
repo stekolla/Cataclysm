@@ -184,11 +184,7 @@
           { "item": "pantry_liquids", "chance": 100, "repeat": [ 3, 6 ] },
           { "item": "groce_bread", "chance": 20, "repeat": [ 3, 5 ] }
         ],
-        "n": [
-          { "item": "dishes_utility", "chance": 20, "repeat": [ 1, 2 ] },
-          { "item": "kitchen_appliances", "chance": 30, "repeat": [ 1, 2 ] },
-          { "item": "dishes_dining", "chance": 10, "repeat": [ 1, 2 ] }
-        ]
+        "n": { "item": "SUS_counter_appliances", "chance": 100 }
       }
     }
   }

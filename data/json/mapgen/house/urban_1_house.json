@@ -57,7 +57,7 @@
         "0": { "param": "linoleum_color_kitchen", "fallback": "t_linoleum_white" }
       },
       "furniture": { "$": "f_sofa", "0": "f_stool", ")": "f_table", "Ƴ": "f_trashcan", "Ĵ": "f_counter" },
-      "items": { "Ƴ": { "item": "trash", "chance": 30, "repeat": [ 1, 4 ] } },
+      "items": { "Ƴ": { "item": "SUS_household_waste", "chance": 100 } },
       "place_loot": [ { "item": "stereo", "x": 33, "y": 14, "chance": 60 }, { "item": "television", "x": 33, "y": 14, "chance": 100 } ],
       "place_vehicles": [ { "vehicle": "suburban_home", "x": 9, "y": 11, "chance": 30, "rotation": 90 } ]
     }

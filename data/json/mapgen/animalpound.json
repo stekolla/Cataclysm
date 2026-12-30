@@ -73,7 +73,7 @@
       },
       "toilets": { "t": {  } },
       "items": {
-        "D": { "item": "trash_dumpster", "chance": 80 },
+        "D": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "Q": { "item": "trash", "chance": 35, "repeat": [ 1, 3 ] },
         "R": { "item": "SUS_janitors_closet", "chance": 100 }
       },

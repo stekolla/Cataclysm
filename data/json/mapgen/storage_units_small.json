@@ -192,9 +192,9 @@
         "b": { "item": "bed", "chance": 10 },
         "D": { "item": "jackets", "chance": 35 },
         "t": { "item": "tools_home", "chance": 20 },
-        "I": { "item": "trash_dumpster", "chance": 80 },
+        "I": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "d": { "item": "dresser", "chance": 50 },
-        "L": { "item": "cleaning", "chance": 70 }
+        "L": { "item": "SUS_maintenance_locker", "chance": 100 }
       }
     }
   },

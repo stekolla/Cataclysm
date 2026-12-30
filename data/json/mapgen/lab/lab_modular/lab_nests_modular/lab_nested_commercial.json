@@ -175,7 +175,7 @@
       "items": {
         "M": [ { "item": "pizza_display", "chance": 30, "repeat": [ 1, 2 ] } ],
         "J": [ { "item": "pizza_table", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "m": [ { "item": "vending_drink", "chance": 30 }, { "item": "prepared_teas", "chance": 30 } ]
       }
     }
@@ -220,7 +220,7 @@
       "palettes": [ "lab_common_palette" ],
       "items": {
         "f": [ { "item": "restaur_table", "chance": 30 } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "m": [ { "item": "vending_drink", "chance": 30 }, { "item": "pizza_beer", "chance": 30 } ]
       }
     }
@@ -436,7 +436,7 @@
       "palettes": [ "lab_common_palette" ],
       "items": {
         "I": [ { "item": "office", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "P": [ { "item": "office_paper", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "P": { "item": "SUS_file_drawers", "chance": 100 },
         "L": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
     }
@@ -460,7 +460,7 @@
       "palettes": [ "lab_common_palette" ],
       "items": {
         "I": [ { "item": "office", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "P": [ { "item": "office_paper", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "P": { "item": "SUS_file_drawers", "chance": 100 },
         "U": [ { "item": "cleaning", "chance": 30, "repeat": [ 0, 4 ] } ],
         "L": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
@@ -485,7 +485,7 @@
       "palettes": [ "lab_common_palette" ],
       "items": {
         "I": [ { "item": "office", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "P": [ { "item": "office_paper", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "P": { "item": "SUS_file_drawers", "chance": 100 },
         "U": [ { "item": "cleaning", "chance": 30, "repeat": [ 0, 4 ] } ],
         "L": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }

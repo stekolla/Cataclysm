@@ -102,8 +102,8 @@
         "y": { "item": "trash", "chance": 70, "repeat": [ 2, 7 ] },
         "J": { "item": "home_hw", "chance": 100 },
         "b": { "item": "trash", "chance": 2 },
-        "{": { "item": "trash_dumpster", "chance": 80 },
-        "}": { "item": "trash_dumpster", "chance": 80 }
+        "{": { "item": "SUS_outdoor_dumpster", "chance": 100 },
+        "}": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       }
     }
   },

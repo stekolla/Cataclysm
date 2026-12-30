@@ -82,10 +82,10 @@
       },
       "items": {
         "o": { "item": "novels", "chance": 70 },
-        "r": { "item": "trash", "chance": 70 },
+        "r": { "item": "SUS_office_waste", "chance": 100 },
         "d": { "item": "office", "chance": 70 },
         "e": { "item": "fridge", "chance": 70, "repeat": [ 2, 3 ] },
-        "7": { "item": "office_paper", "chance": 30 }
+        "7": { "item": "SUS_paper_files", "chance": 100 }
       },
       "place_loot": [
         { "group": "cleaning", "x": 2, "y": 17, "chance": 70 },
@@ -227,11 +227,11 @@
       },
       "items": {
         "o": { "item": "novels", "chance": 70 },
-        "R": { "item": "trash_dumpster", "chance": 80 },
+        "R": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "d": { "item": "office", "chance": 70 },
         "e": { "item": "fridge", "chance": 70, "repeat": [ 2, 3 ] },
         "P": { "item": "electronics", "chance": 70 },
-        "l": { "item": "cleaning", "chance": 70 }
+        "l": { "item": "SUS_maintenance_locker", "chance": 100 }
       },
       "place_item": [ { "x": 19, "y": 13, "item": "record_weather", "guaranteed": true } ]
     }

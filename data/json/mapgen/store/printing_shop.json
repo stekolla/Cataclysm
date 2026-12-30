@@ -86,7 +86,7 @@
       "items": {
         "C": [ { "item": "3d_printing_raw_materials", "chance": 50 }, { "item": "supplies_metal", "chance": 50, "repeat": 2 } ],
         "F": { "item": "fridgesnacks", "chance": 50, "repeat": 5 },
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "b": { "item": "trash_cart", "chance": 50, "repeat": 3 },
         "c": [ { "item": "tools_electronics", "chance": 75 }, { "item": "tools_mechanic", "chance": 75 } ],
         "d": { "item": "office", "chance": 60, "repeat": 2 },

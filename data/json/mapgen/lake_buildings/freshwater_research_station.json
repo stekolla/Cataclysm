@@ -206,7 +206,7 @@
           { "item": "dining", "chance": 10 }
         ],
         "b": { "item": "homebooks", "chance": 30 },
-        "K": { "item": "SUS_fridge", "chance": 60 },
+        "K": { "item": "SUS_shared_fridge", "chance": 100 },
         "Q": [
           { "item": "SUS_pantry", "chance": 10 },
           { "item": "SUS_breakfast_cupboard", "chance": 30 },

@@ -35,8 +35,8 @@
       "palettes": [ "standard_domestic_palette", "parameterized_linoleum_color_bathroom", "standard_domestic_landscaping_palette" ],
       "place_item": [ { "item": "television", "x": 9, "y": 7 }, { "item": "stereo", "x": 12, "y": 8 } ],
       "place_items": [
-        { "chance": 40, "item": "nightstand", "x": 18, "y": 16 },
-        { "chance": 40, "item": "nightstand", "x": 5, "y": 16 },
+        { "chance": 100, "item": "SUS_bedside_table", "x": 18, "y": 16 },
+        { "chance": 100, "item": "SUS_bedside_table", "x": 5, "y": 16 },
         { "chance": 20, "item": "sports", "x": 13, "y": 5 },
         { "chance": 40, "item": "camping", "x": 12, "y": 5 },
         { "chance": 30, "item": "child_items", "x": 17, "y": 10 },

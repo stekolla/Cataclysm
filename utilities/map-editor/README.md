@@ -1330,8 +1330,35 @@ coordinates from the space's northwest corner. Scene edits use absolute coordina
 
 ### Populate a furnished draft
 
-Edit `plan.population` without changing the architecture or furnishings. For example, after
-adding the workbench to the workshop, use:
+On a registered construction draft, open **Auto-stock…**. Choose a space and **Auto-stock room**
+or preview the whole site with **Auto-stock location**. Review each proposed group and the
+reward option. Select another group or **Clear and leave empty** to override a cell. Select
+**Auto-stock** to release that override. **Apply stock** updates the draft and invalidates
+previous native validation. **Cancel** leaves the draft unchanged. Edit shared regions and
+primary rewards in the plan.
+
+The CLI runs the same operation. Supply a space name after `--auto-stock` to limit the changes.
+
+```sh
+./map-editor architecture --draft --id architecture_workshop --plan out/site.draft.json \
+    --auto-stock > out/site.stocked.json
+```
+
+Read `stock_report` for conflicts and a possible reward. Select the primary reward explicitly.
+Try a wider scope when eligible targets are outside the room. Check the
+[activity and group definitions](../../docs/en/data-query.md) for missing choices.
+An exhausted search alone does not prove a physical shortage.
+
+The designer runs this step before its first population decision. `plan.stocking.automatic`
+records which single-cell declarations can be recomputed. Unmarked declarations are authored.
+`plan.stocking.empty` lists excluded absolute `[x,y,z]` cells. Keep the full stocking state when resuming.
+`plan.stocking.rooms` limits subsequent edits to rooms chosen for auto-stocking. A location-wide
+action sets it to `"all"` and includes newly added rooms.
+The compiler emits only native placements. Empty furniture stays empty unless another explicit
+mapgen operation supplies contents.
+
+Edit `plan.population` directly to choose a reward or add special contents. For example, after
+adding the workbench to the workshop, use the following declarations.
 
 ```json
 {

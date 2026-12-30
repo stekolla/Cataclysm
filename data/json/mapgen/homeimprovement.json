@@ -66,8 +66,8 @@
       },
       "toilets": { "&": {  } },
       "items": {
-        "I": { "item": "office", "chance": 30 },
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "I": { "item": "SUS_small_desk", "chance": 100 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "l": [ { "item": "jackets", "chance": 10 }, { "item": "bags", "chance": 10 } ]
       },
       "place_items": [

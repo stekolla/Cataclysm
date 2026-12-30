@@ -70,7 +70,7 @@
         "{": "f_rack"
       },
       "mapping": { "D": { "terrain": "t_concrete", "furniture": "f_dumpster" } },
-      "items": { "D": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "D": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "toilets": { "T": {  } },
       "place_items": [
         { "item": "sugar_house_kitchen_items", "x": 14, "y": 17, "chance": 35 },
@@ -216,7 +216,7 @@
         "l": "f_locker"
       },
       "items": {
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "l": { "item": "SUS_janitors_closet", "chance": 100 },
         "&": { "item": "trash_cart", "chance": 50, "repeat": 3 },
         "t": { "item": "trash_cart", "chance": 50, "repeat": 3 },

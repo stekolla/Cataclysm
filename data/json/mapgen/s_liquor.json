@@ -75,7 +75,7 @@
         "e": { "item": "behindcounter", "chance": 70, "repeat": [ 1, 8 ] },
         "L": { "item": "jackets", "chance": 50 },
         "l": { "item": "SUS_janitors_closet", "chance": 100 },
-        "{": { "item": "trash_dumpster", "chance": 80 },
+        "{": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "t": { "item": "trash_cart", "chance": 50, "repeat": 3 }
       },
       "toilets": { "T": {  } }

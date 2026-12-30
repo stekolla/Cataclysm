@@ -1086,7 +1086,7 @@
           { "item": "traveler", "chance": 5, "repeat": [ 1, 2 ] },
           { "item": "cleaning", "chance": 10, "repeat": [ 1, 2 ] }
         ],
-        "Z": { "item": "trash_dumpster", "chance": 80 },
+        "Z": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "d": { "item": "traveler", "chance": 12 },
         "h": { "item": "behindcounter", "chance": 75, "repeat": [ 2, 4 ] },
         "O": { "item": "traveler", "chance": 75 },

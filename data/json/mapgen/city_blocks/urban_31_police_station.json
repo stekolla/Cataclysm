@@ -159,10 +159,10 @@
       "items": {
         "'": { "item": "trash_cart", "chance": 3 },
         "L": { "item": "prison_weapons", "chance": 60 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "prison_armor", "chance": 50 },
         "t": { "item": "trash_cart", "chance": 20 },
-        "u": { "item": "cleaning", "chance": 60 }
+        "u": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       }
     }
   },
@@ -212,10 +212,10 @@
       "items": {
         "'": { "item": "trash_cart", "chance": 3 },
         "L": { "item": "cop_armory", "chance": 80 },
-        "c": { "item": "kitchen", "chance": 25 },
+        "c": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "f": { "item": "fridge", "chance": 40 },
         "o": { "item": "oven", "chance": 60 },
-        "r": { "item": "cannedfood", "chance": 50 },
+        "r": { "item": "SUS_canned_shelf", "chance": 100 },
         "t": { "item": "trash_cart", "chance": 20 }
       }
     }
@@ -260,7 +260,7 @@
         "'": { "item": "trash_cart", "chance": 1 },
         "2": { "item": "cleaning", "chance": 2 },
         "b": { "item": "bed", "chance": 60 },
-        "c": { "item": "kitchen", "chance": 25 },
+        "c": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "r": { "item": "mechanics", "chance": 50 }
       },
       "place_vehicles": [
@@ -353,7 +353,7 @@
       "items": {
         "'": { "item": "trash_cart", "chance": 1 },
         "L": { "item": "prison_weapons", "chance": 60 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "prison_armor", "chance": 50 },
         "t": { "item": "trash_cart", "chance": 20 }
       }
@@ -409,7 +409,7 @@
         "'": { "item": "trash_cart", "chance": 1 },
         "L": { "item": "prison_weapons", "chance": 60 },
         "O": { "item": "book_martial", "chance": 40 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "office", "chance": 50 },
         "t": { "item": "office", "chance": 10 }
       }
@@ -452,8 +452,8 @@
       "items": {
         " ": { "item": "office", "chance": 1 },
         "L": { "item": "cop_evidence", "chance": 60 },
-        "O": { "item": "office", "chance": 40 },
-        "d": { "item": "office", "chance": 40 },
+        "O": { "item": "SUS_office_workstation", "chance": 100 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "cleaning", "chance": 50 }
       }
     }
@@ -578,7 +578,7 @@
         " ": { "item": "office", "chance": 1 },
         "L": { "item": "cop_evidence", "chance": 60 },
         "O": { "item": "office", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "cleaning", "chance": 50 },
         "t": { "item": "coffee_table", "chance": 25 }
       }

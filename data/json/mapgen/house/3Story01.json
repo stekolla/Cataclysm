@@ -86,7 +86,7 @@
       },
       "furniture": { "§": "f_utility_shelf", "$": "f_piano", ")": "f_table", "&": "f_rack", "?": "f_rack" },
       "items": {
-        "§": [ { "item": "SUS_pantry", "chance": 25 }, { "item": "cannedfood", "chance": 20, "repeat": [ 1, 2 ] } ],
+        "§": { "item": "SUS_pantry_shelf", "chance": 100 },
         "?": { "item": "clothing_outdoor_shoes", "chance": 30, "repeat": [ 2, 3 ] },
         ")": { "item": "table_foyer", "chance": 50 }
       },

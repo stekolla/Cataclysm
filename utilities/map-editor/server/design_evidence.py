@@ -8,7 +8,7 @@ from . import furniture_examples, room_examples, structures
 from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
-from .population import GroupStock, furniture_stock_tile, item_flags
+from .population import ExactItem, GroupStock, furniture_stock_tile, item_flags
 from .repository import mapgen_reuse
 
 from location_design import physical_roles
@@ -700,6 +700,14 @@ def requirement_coverage(site):
 
 
 class Choices:
+    @classmethod
+    def for_site(cls, site):
+        return cls(site.sketch.repo, {
+            "function": site.contract["function"]["definition"],
+            "difficulty": site.contract["difficulty"]["definition"],
+            "activities": [row["definition"] for row in site.contract["activities"]],
+        })
+
     def __init__(self, repo, contract):
         self.index = repo.design
         self.tiles = repo.tile_catalog
@@ -857,11 +865,10 @@ class Choices:
                     options.setdefault(name, {})[asset] = groups[:3]
         return options
 
-    def stock(self, site, observed=None):
+    def stock_candidates(self, site):
         """Join realized, stockable cells to the same eligibility checks used during construction."""
         targets = defaultdict(set)
-        occupied = set().union(*(placement_cells(op) for spec, op in site.population_operations
-                                 if isinstance(spec, GroupStock)))
+        nested = set().union(*(site.installations[s.model_dump_json()] for s in site.plan.nested))
         for spec in site.plan.arrangements:
             for instance in site.furnishings.instances[spec.name].values():
                 for asset, cells in instance.items():
@@ -873,21 +880,37 @@ class Choices:
                          if self.index.metadata("terrain", ident).get("roles")}
         for point, space in site.space_at.items():
             tile = site.sketch.cells[point]
-            if point not in site.equipment_cells and tile.furniture is None and tile.terrain in terrain_hosts and not (
-                {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, point)
-            ):
+            if (point not in nested and point not in site.equipment_cells and tile.furniture is None
+                    and tile.terrain in terrain_hosts and not {"NOITEM", "DESTROY_ITEM"} & item_flags(site.sketch, point)):
                 targets[space, "terrain", tile.terrain, None].add(point)
 
         spaces = {spec.name: spec for _, level in site.plan.levels() for spec in level.spaces}
 
         @cache
-        def stock_choices(space, kind, asset):
+        def eligible(space, kind, asset):
             spec = spaces[space]
             activities = (*spec.activities, *spec.supports)
             groups = [ident for ident in self.stock_groups(activities) if self.index.compatible(
                 asset, ident, activities, kind=kind, function=self.function["id"],
             )]
+            return groups
+
+        return {key: (cells, eligible(*key[:3])) for key, cells in sorted(targets.items()) if cells}
+
+    def stock(self, site, observed=None):
+        occupied = set(site.plan.stocking.empty)
+        for spec, op in site.population_operations:
+            if isinstance(spec, GroupStock):
+                occupied.update(placement_cells(op))
+            elif isinstance(spec, ExactItem):
+                occupied.add(op[0])
+        spaces = {spec.name: spec for _, level in site.plan.levels() for spec in level.spaces}
+
+        def stock_choices(space, kind, asset, groups):
+            spec = spaces[space]
+            activities = (*spec.activities, *spec.supports)
             if observed and kind == "furniture":
+                groups = groups.copy()
                 groups.sort(key=lambda group: -observed.get((asset, group), 0))
             choices = {}
             for role in self.stock_roles(activities, performing=spec.activities, optional=True):
@@ -912,8 +935,8 @@ class Choices:
             return choices
 
         result = {}
-        for (space, kind, asset, furnishing), cells in sorted(targets.items()):
-            if not cells or not (choices := stock_choices(space, kind, asset)):
+        for (space, kind, asset, furnishing), (cells, groups) in self.stock_candidates(site).items():
+            if not cells or not (choices := stock_choices(space, kind, asset, groups)):
                 continue
             room = result.setdefault(space, {"targets": [], "groups_by_asset": {}})
             free = sorted(cells - occupied)

@@ -90,15 +90,7 @@
         "D": { "item": { "item": "seed_corn" }, "furniture": "f_plant_seedling", "chance": 80 },
         "%": { "item": { "item": "seed_oats" }, "furniture": "f_plant_seedling", "chance": 80 }
       },
-      "items": {
-        "l": [
-          { "item": "tools_earthworking", "chance": 65 },
-          { "item": "mechanics", "chance": 40 },
-          { "item": "home_hw", "chance": 50 },
-          { "item": "tools_common", "chance": 50 },
-          { "item": "fertilizers", "chance": 60 }
-        ]
-      },
+      "items": { "l": { "item": "SUS_farm_shed", "chance": 100 } },
       "item": {
         "_": [ { "item": "straw_pile", "chance": 3 }, { "item": "cattlefodder", "chance": 2 } ],
         "i": { "item": "cattlefodder", "chance": 40, "repeat": 10 }

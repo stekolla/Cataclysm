@@ -118,7 +118,7 @@
         "D": { "item": "floor_trash", "chance": 90, "repeat": [ 1, 4 ] },
         "R": { "item": "floor_trash", "chance": 90, "repeat": [ 1, 4 ] },
         "k": { "item": "SUS_office_desk", "chance": 75 },
-        "d": { "item": "trash_dumpster", "chance": 80 }
+        "d": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "place_nested": [
         {

@@ -33,7 +33,7 @@
       },
       "items": {
         "H": [ { "item": "toy_store", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "L": [ { "item": "candy_chocolate", "chance": 30, "repeat": [ 0, 4 ] } ],
         "w": [ { "item": "candy_chocolate", "chance": 30, "repeat": [ 0, 4 ] } ],
         "M": [
@@ -173,7 +173,7 @@
       },
       "items": {
         "H": [ { "item": "vitamin_shop", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "L": [ { "item": "vitamin_shop", "chance": 30, "repeat": [ 0, 4 ] } ],
         "M": [ { "item": "office", "chance": 30, "repeat": [ 0, 4 ] } ],
         "V": [ { "item": "vitamin_shop", "chance": 30, "repeat": [ 0, 4 ] } ]
@@ -244,7 +244,7 @@
       "items": {
         "H": [ { "item": "elecsto_pcs", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "elecsto_persele", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "L": [ { "item": "cell_shop", "chance": 30, "repeat": [ 0, 4 ] } ],
         "M": [ { "item": "cell_shop", "chance": 30, "repeat": [ 0, 1 ] } ],
         "V": [ { "item": "cell_shop", "chance": 30, "repeat": [ 0, 4 ] } ]
@@ -309,7 +309,7 @@
       "items": {
         "H": [ { "item": "musicstore_showpiece", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "mussto_windinst", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "L": [ { "item": "mussto_stringinst", "chance": 30, "repeat": [ 0, 4 ] } ],
         "M": [ { "item": "office", "chance": 30, "repeat": [ 0, 1 ] } ],
         "V": [ { "item": "musicstore_showpiece", "chance": 30, "repeat": [ 0, 4 ] } ]
@@ -382,7 +382,7 @@
       "items": {
         "H": [ { "item": "elecsto_pcs", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "elecsto_cameras", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "L": [ { "item": "elecsto_entapl", "chance": 30, "repeat": [ 0, 4 ] } ],
         "B": [ { "item": "elecsto_homapl", "chance": 30, "repeat": [ 0, 4 ] } ],
         "M": [ { "item": "office", "chance": 30, "repeat": [ 0, 1 ] } ],
@@ -475,7 +475,7 @@
         "B": [ { "item": "pizza_kitchen", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "pizza_display", "chance": 30, "repeat": [ 1, 2 ] } ],
         "L": [ { "item": "pizza_table", "chance": 30, "repeat": [ 1, 2 ] } ],
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "F": [ { "item": "pizza_fridge", "chance": 30, "repeat": [ 0, 4 ] } ],
         "V": [ { "item": "pizza_display", "chance": 30, "repeat": [ 0, 4 ] } ],
         "Q": [ { "item": "pizza_kitchen", "chance": 30, "repeat": [ 0, 1 ] } ],
@@ -1013,7 +1013,7 @@
       },
       "items": {
         "d": [ { "item": "office_paper", "chance": 25 } ],
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "B": [ { "item": "office", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
@@ -1050,7 +1050,7 @@
       },
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "items": {
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
     }
@@ -1109,7 +1109,7 @@
       },
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "items": {
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
     }
@@ -1139,7 +1139,7 @@
         "y": [ "f_indoor_plant", "f_indoor_plant_y" ]
       },
       "items": {
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "B": [ { "item": "office", "chance": 30, "repeat": [ 1, 2 ] } ],
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
@@ -1176,7 +1176,7 @@
       },
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "items": {
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
     }
@@ -1209,7 +1209,7 @@
       },
       "vendingmachines": { "D": { "item_group": "vending_drink" }, "F": { "item_group": "vending_food" } },
       "items": {
-        "C": [ { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "C": { "item": "SUS_cleaning_supplies", "chance": 100 },
         "G": [ { "item": "jackets", "chance": 30, "repeat": [ 0, 1 ] }, { "item": "bags", "chance": 30, "repeat": [ 0, 1 ] } ]
       }
     }
@@ -1302,7 +1302,7 @@
       },
       "place_nested": [ { "chunks": [ "city_block_14x14_restaurant_checkered_floor" ], "x": 0, "y": 7 } ],
       "items": {
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "l": [ { "item": "restaur_sink", "chance": 30, "repeat": [ 1, 2 ] } ],
         "n": [ { "item": "restaur_sink", "chance": 30, "repeat": [ 1, 2 ] } ],
         "j": [ { "item": "restaur_bath", "chance": 30, "repeat": [ 1, 2 ] } ],
@@ -1370,7 +1370,7 @@
       },
       "items": {
         "K": { "item": "keg_beer", "chance": 50 },
-        "Y": [ { "item": "trash", "chance": 30, "repeat": [ 1, 2 ] } ],
+        "Y": { "item": "SUS_small_waste", "chance": 100 },
         "x": [ { "item": "pool_table", "chance": 30, "repeat": [ 1, 2 ] } ],
         "l": [ { "item": "restaur_sink", "chance": 30, "repeat": [ 1, 2 ] } ],
         "n": [ { "item": "restaur_sink", "chance": 30, "repeat": [ 1, 2 ] } ],

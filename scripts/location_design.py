@@ -145,6 +145,20 @@ class DesignIndex:
             raise ValueError(f"Invalid suitable stock roles for location activity {ident!r}.")
         required_stock = data.get("required_stock_roles")
         self.validate_stock_requirements(required_stock, ident)
+        preferences = data.get("stocking", {})
+        if not isinstance(preferences, dict):
+            raise ValueError(f"Expected stocking by furniture role for {ident!r}.")
+        targets = set(requirements).union(suitable, *(rule["any_of"] for rule in alternatives))
+        for role, groups in preferences.items():
+            if role not in targets:
+                raise ValueError(f"Unsupported stocking role {role!r} for {ident!r}.")
+            if not groups or not distinct_names(groups):
+                raise ValueError(f"Expected distinct stocking preferences for {ident}/{role}.")
+            for group in groups:
+                if group not in self.public["item_group"] or not self.stock_matches(
+                    group, activity=ident, storage_role=role,
+                ):
+                    raise ValueError(f"Incompatible stocking preference {group!r} for {ident}/{role}.")
         for role in (*requirements, *suitable, *stock, *(role for rule in alternatives for role in rule["any_of"])):
             self.role(role)
         return {**row, "definition": {

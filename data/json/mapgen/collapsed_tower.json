@@ -83,8 +83,8 @@
       "place_items": [
         { "item": "office_mess", "x": [ 8, 23 ], "y": [ 4, 23 ], "chance": 100, "repeat": [ 20, 70 ] },
         { "item": "office_mess", "x": [ 8, 23 ], "y": [ 24, 44 ], "chance": 100, "repeat": [ 30, 70 ] },
-        { "item": "cleaning", "x": [ 11, 11 ], "y": [ 21, 22 ], "chance": 60 },
-        { "item": "cleaning", "x": [ 15, 15 ], "y": [ 21, 22 ], "chance": 60 }
+        { "item": "SUS_cleaning_cabinet", "x": [ 11, 11 ], "y": [ 21, 22 ], "chance": 100 },
+        { "item": "SUS_cleaning_cabinet", "x": [ 15, 15 ], "y": [ 21, 22 ], "chance": 100 }
       ],
       "monster": { "M": { "monster": "mon_zombie_crushed_giant" } },
       "place_monsters": [
@@ -208,8 +208,8 @@
       "place_items": [
         { "item": "office_mess", "x": [ 8, 23 ], "y": [ 4, 23 ], "chance": 100, "repeat": [ 20, 70 ] },
         { "item": "office_mess", "x": [ 8, 23 ], "y": [ 24, 44 ], "chance": 100, "repeat": [ 30, 70 ] },
-        { "item": "cleaning", "x": [ 11, 11 ], "y": [ 21, 22 ], "chance": 60 },
-        { "item": "cleaning", "x": [ 15, 15 ], "y": [ 21, 22 ], "chance": 60 }
+        { "item": "SUS_cleaning_cabinet", "x": [ 11, 11 ], "y": [ 21, 22 ], "chance": 100 },
+        { "item": "SUS_cleaning_cabinet", "x": [ 15, 15 ], "y": [ 21, 22 ], "chance": 100 }
       ],
       "place_monster": [ { "monster": "mon_talon_m202a1", "x": [ 12, 13 ], "y": [ 20, 23 ] } ],
       "monster": { " ": { "monster": "mon_zombie_living_wall", "chance": 20 } },

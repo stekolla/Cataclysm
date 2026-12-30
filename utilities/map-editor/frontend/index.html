@@ -186,6 +186,7 @@
             <div class="design-actions controls">
               <button id="generation-resume" type="button" hidden>Resume</button>
               <button id="generation-save" type="button" class="primary" hidden>Save to game</button>
+              <button id="stock-open" type="button" aria-haspopup="dialog" hidden>Auto-stock…</button>
               <a id="generation-export" hidden download>Export</a>
               <a id="generation-native" href="/generated.html" target="_blank" rel="noopener" hidden>Inspect native map</a>
             </div>
@@ -272,6 +273,21 @@
       <span id="notice" role="status"></span>
       <small id="pan-hint">Space + drag to pan</small>
     </footer>
+    <dialog id="stock-dialog" aria-labelledby="stock-title">
+      <h2 id="stock-title">Fixture stock</h2>
+      <p>Preview routine stock. Existing authored placements stay in place unless you change them.</p>
+      <div class="controls">
+        <select id="stock-room" aria-label="Room"></select>
+        <button id="stock-preview-room" type="button">Auto-stock room</button>
+        <button id="stock-preview-all" type="button">Auto-stock location</button>
+      </div>
+      <p id="stock-summary" role="status"></p>
+      <div id="stock-rows"></div>
+      <div class="controls">
+        <button id="stock-apply" class="primary" type="button" disabled>Apply stock</button>
+        <button id="stock-cancel" type="button">Cancel</button>
+      </div>
+    </dialog>
     <dialog id="engine-dialog" aria-labelledby="engine-title">
       <div class="drawer-heading"><h2 id="engine-title"></h2><button id="engine-close">Close</button></div>
       <form id="engine-form" class="controls">

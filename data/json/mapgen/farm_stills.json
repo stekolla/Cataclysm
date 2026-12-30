@@ -137,12 +137,7 @@
         "ü": "f_gunsafe_ml"
       },
       "items": {
-        "-": [
-          { "item": "tools_earthworking", "chance": 65 },
-          { "item": "mechanics", "chance": 40 },
-          { "item": "home_hw", "chance": 50 },
-          { "item": "tools_common", "chance": 50 }
-        ],
+        "-": { "item": "SUS_farm_tools", "chance": 100 },
         "‡": [ { "item": "moonshine_brew", "chance": 65 } ],
         "ü": { "item": "guns_hunting_safe", "chance": 100 }
       },

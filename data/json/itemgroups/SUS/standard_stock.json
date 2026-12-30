@@ -1,0 +1,1309 @@
+[
+  {
+    "type": "item_group",
+    "id": "SUS_dresser",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_dresser_mens", "prob": 50, "repeat": [ 1, 2 ] },
+      { "group": "SUS_dresser_womens", "prob": 50, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_wardrobe",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_wardrobe_mens", "prob": 50, "repeat": [ 1, 2 ] },
+      { "group": "SUS_wardrobe_womens", "prob": 50, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bedroom_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "table" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_desks_bedroom_unisex", "prob": 5 }, { "group": "office", "prob": 25 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dishes_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_dishes", "prob": 100 }, { "group": "SUS_kitchen_misc", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_utensil_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "tool_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "drawer_storage", "cabinet" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_kitchen_misc", "prob": 50 }, { "group": "SUS_knife_drawer", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_breakfast_storage",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_breakfast_cupboard", "prob": 40 },
+      { "group": "SUS_coffee_cupboard", "prob": 50 },
+      { "group": "SUS_appliances_cupboard", "prob": 50 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bathroom_washbasin",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_bathroom_sink", "prob": 75 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_domestic_dishwasher",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "dishwasher" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_dishwasher", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_nightstand",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "table" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "nightstand", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_pantry_shelf",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_pantry", "prob": 25 }, { "group": "cannedfood", "prob": 20, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_grooming_storage",
+    "//design": {
+      "roles": [ "personal_effects", "consumable_stock" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_hair_drawer", "prob": 50 },
+      { "group": "SUS_bathroom_cabinet", "prob": 50 },
+      { "group": "softdrugs", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "harddrugs", "prob": 2 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dining_table",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ]
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "dishes_dining", "prob": 30 },
+      { "group": "tea_dishes", "prob": 10, "repeat": [ 1, 2 ] },
+      { "group": "baked_goods", "prob": 5 },
+      { "group": "groce_condiment", "prob": 10, "repeat": [ 1, 2 ] },
+      { "group": "dining", "prob": 10 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_writing_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_paper", "prob": 5 }, { "group": "office", "prob": 25 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_linen_shelf",
+    "//design": {
+      "roles": [ "household_goods" ],
+      "activities": [ "bathing", "bathroom", "laundry" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "shower", "prob": 20 },
+      { "group": "cleaning", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "bed", "prob": 30, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dry_pantry",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "preserved_food", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "dry_goods", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "pet_food", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "condiments", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "pantry_liquids", "prob": 10 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_mixed_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "dishes_utility", "prob": 30 },
+      { "group": "condiments", "prob": 40, "repeat": [ 1, 2 ] },
+      { "group": "SUS_knife_drawer", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "SUS_junk_drawer", "prob": 10, "repeat": [ 1, 2 ] },
+      { "group": "SUS_cookware", "prob": 20 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_kitchen_counter",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "kitchen_counters", "prob": 40 },
+      { "group": "fresh_produce", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "dry_goods", "prob": 20, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bathroom_supplies",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter" ]
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "softdrugs", "prob": 45, "repeat": [ 1, 3 ] },
+      { "group": "cleaning", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "harddrugs", "prob": 5 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_utility_tools",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "home_hw", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "cleaning", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "mechanics", "prob": 10, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "records" ],
+      "activities": [ "office", "reception" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_office_desk", "prob": 40 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_filing_cabinet",
+    "//design": {
+      "roles": [ "fixture_contents", "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "filing_cabinet" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_office_filing_cabinet", "prob": 90 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_janitor_locker",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_janitors_closet", "prob": 90 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cubicle_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office", "prob": 40, "repeat": [ 1, 2 ] }, { "group": "cubical_office", "prob": 40, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_breakroom_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "fridge", "prob": 70, "repeat": [ 1, 3 ] }, { "group": "fridgesnacks", "prob": 70, "repeat": [ 1, 10 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cleaning_locker",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cleaning", "prob": 60, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_file_storage",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "filing_cabinet" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "file_room", "prob": 70, "repeat": [ 1, 10 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_office_workstation",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office", "prob": 40 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_basic_oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "oven", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_basic_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "fridge", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_clothes_drawer",
+    "//design": {
+      "roles": [ "clothing_stock", "personal_effects", "fixture_contents" ],
+      "activities": [ "bedroom", "changing" ],
+      "storage_roles": [ "dresser" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "dresser", "prob": 60 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cleaning_cabinet",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cleaning", "prob": 60 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_canned_shelf",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "kitchen", "food_storage", "food_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cannedfood", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bedside_table",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "low_table", "table" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "nightstand", "prob": 40 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_office_cabinet",
+    "//design": {
+      "roles": [ "work_supplies", "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_supplies", "prob": 65, "repeat": [ 1, 3 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_clinic_tools",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "work_surface" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "tools_medical", "prob": 75 }, { "group": "tools_medical", "prob": 20 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_clinic_supplies",
+    "//design": {
+      "roles": [ "consumable_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "storage_roles": [ "locker", "cabinet", "work_surface" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "drugs_heal_simple", "prob": 70 }, { "group": "softdrugs", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_workbench",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "work_surface" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "tools_common", "prob": 60 }, { "group": "tools_common_small", "prob": 25 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_parts_shelf",
+    "//design": {
+      "roles": [ "component_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "utility_shelf", "display_rack", "cabinet", "workbench", "work_surface" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "supplies_hardware", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_seed_display",
+    "//design": {
+      "roles": [ "seed_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "farming_seeds", "prob": 80, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_garden_supplies",
+    "//design": {
+      "roles": [ "tool_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf", "workbench" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "farming_tools", "prob": 60 }, { "group": "fertilizers", "prob": 15 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_fasteners",
+    "//design": {
+      "roles": [ "work_supplies", "merchandise" ],
+      "activities": [ "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf", "warehouse_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "nail", "prob": 75, "charges": [ 20, 60 ] },
+      { "item": "hinge", "prob": 20 },
+      { "item": "spike", "prob": 15 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_garden_cabinet",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "supplies_farming", "prob": 50 },
+      { "group": "cleaning", "prob": 50 },
+      { "group": "chem_home", "prob": 50 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_laundry_supplies",
+    "//design": {
+      "roles": [ "clothing_stock", "fixture_contents" ],
+      "activities": [ "laundry" ],
+      "storage_roles": [ "washing_machine", "dryer", "clothesline" ],
+      "placement": "normal",
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "laundry", "prob": 20, "repeat": [ 1, 3 ] }, { "group": "cleaning", "prob": 10 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_farm_tools",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "tools_earthworking", "prob": 65 },
+      { "group": "mechanics", "prob": 40 },
+      { "group": "home_hw", "prob": 50 },
+      { "group": "tools_common", "prob": 50 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_farm_shed",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "tools_earthworking", "prob": 65 },
+      { "group": "mechanics", "prob": 40 },
+      { "group": "home_hw", "prob": 50 },
+      { "group": "tools_common", "prob": 50 },
+      { "group": "fertilizers", "prob": 60 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_light_wardrobe",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_wardrobe_mens", "prob": 50 }, { "group": "SUS_wardrobe_womens", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_sparse_dishes_and_knives",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_dishes", "prob": 20, "repeat": [ 2, 4 ] },
+      { "group": "SUS_kitchen_misc", "prob": 20, "repeat": [ 2, 4 ] },
+      { "group": "SUS_knife_drawer", "prob": 20 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_sparse_cookware_and_supplies",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_cookware", "prob": 20, "repeat": [ 2, 4 ] },
+      { "group": "SUS_kitchen_misc", "prob": 20, "repeat": [ 2, 4 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_light_dresser",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_dresser_mens", "prob": 50 }, { "group": "SUS_dresser_womens", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_electronics_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office", "prob": 25, "repeat": [ 1, 3 ] }, { "group": "electronics", "prob": 15 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cutlery_drawer",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "drawer_storage" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_silverware", "prob": 100 },
+      { "group": "SUS_utensils", "prob": 100 },
+      { "group": "SUS_knife_drawer", "prob": 100 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_appliances_and_cookware",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_appliances_cupboard", "prob": 100 }, { "group": "SUS_cookware", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_seasoned_pantry",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_pantry", "prob": 100 }, { "group": "SUS_spice_collection", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_medicine_cabinet",
+    "//design": {
+      "roles": [ "fixture_contents", "consumable_stock" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_bathroom_cabinet", "prob": 100 }, { "group": "SUS_bathroom_medicine", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_sink_drawer",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen", "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "washbasin" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_junk_drawer", "prob": 100 }, { "group": "SUS_kitchen_sink", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_home_utility_shelf",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "home_hw", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "cleaning", "prob": 40, "repeat": [ 1, 2 ] },
+      { "group": "camping", "prob": 5, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_mixed_wardrobe",
+    "//design": {
+      "roles": [ "fixture_contents", "clothing_stock", "personal_effects" ],
+      "activities": [ "bedroom", "changing" ],
+      "placement": "normal",
+      "storage_roles": [ "wardrobe" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_wardrobe_mens", "prob": 50 }, { "group": "SUS_wardrobe_womens", "prob": 50, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_coffee_and_breakfast",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_breakfast_cupboard", "prob": 30 }, { "group": "SUS_coffee_cupboard", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_building_materials",
+    "//design": {
+      "roles": [ "material_stock", "merchandise" ],
+      "activities": [ "woodworking", "hardware_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "warehouse_shelf", "crate" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "hardware_bulk", "prob": 85 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dishes_and_knives",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "SUS_dishes", "prob": 100 },
+      { "group": "SUS_kitchen_misc", "prob": 100 },
+      { "group": "SUS_knife_drawer", "prob": 100 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cookware_and_supplies",
+    "//design": {
+      "roles": [ "fixture_contents", "equipment_stock" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_cookware", "prob": 100 }, { "group": "SUS_kitchen_misc", "prob": 100 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_outdoor_dumpster",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "dumpster" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash_dumpster", "prob": 80 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_small_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_display_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_fridge", "prob": 80 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cart_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash_cart", "prob": 50 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_office_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_basic_kitchen_counter",
+    "//design": {
+      "roles": [ "food_stock", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "kitchen", "prob": 25 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_personal_storage",
+    "//design": {
+      "roles": [ "personal_effects" ],
+      "activities": [ "bedroom" ],
+      "placement": "normal",
+      "storage_roles": [ "dresser", "wardrobe", "personal_storage", "display_rack" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "bedroom", "prob": 60 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_maintenance_locker",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cleaning", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_shared_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_fridge", "prob": 60 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_paper_files",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "filing_cabinet" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_paper", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_domestic_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_fridge", "prob": 90 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_garden_tool_rack",
+    "//design": {
+      "roles": [ "tool_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf", "workbench" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "farming_tools", "prob": 60, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_seed_table",
+    "//design": {
+      "roles": [ "seed_stock", "merchandise" ],
+      "activities": [ "cultivation", "garden_retail" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "farming_seeds", "prob": 80, "repeat": [ 4, 16 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cleaning_supplies",
+    "//design": {
+      "roles": [ "work_supplies" ],
+      "activities": [ "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "washbasin", "counter", "utility_shelf", "cabinet", "locker", "display_rack" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cleaning", "prob": 30, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_household_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash", "prob": 30, "repeat": [ 1, 4 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_small_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash", "prob": 30, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_file_drawers",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "filing_cabinet" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_paper", "prob": 30, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_public_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash", "prob": 20, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_mall_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "personal_effects", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk", "personal_storage" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "cubical_office", "prob": 70, "repeat": [ 2, 4 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_clinic_surface",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "medical", "patient_care" ],
+      "placement": "normal",
+      "storage_roles": [ "work_surface", "counter", "washbasin", "table" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "gear_medical", "prob": 60, "repeat": [ 2, 4 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_basic_breakroom_oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "oven", "prob": 70 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_large_office_waste",
+    "//design": { "roles": [ "waste" ], "activities": [ "waste_collection" ], "placement": "normal", "storage_roles": [ "waste_bin" ] },
+    "subtype": "collection",
+    "entries": [ { "group": "trash", "prob": 70, "repeat": [ 2, 5 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_domestic_sink",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen", "janitorial" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "washbasin" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_kitchen_sink", "prob": 10, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_garage_rack",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "utility_shelf" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "tools_home", "prob": 40 },
+      { "group": "cleaning", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "mechanics", "prob": 1, "repeat": [ 1, 2 ] },
+      { "group": "camping", "prob": 10 },
+      { "group": "tools_survival", "prob": 5, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_home_workbench",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "repair" ],
+      "placement": "normal",
+      "storage_roles": [ "workbench", "work_surface" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "tools_common", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "hardware", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "cleaning", "prob": 10, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_domestic_oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "oven", "prob": 75, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_breakroom_oven",
+    "//design": {
+      "roles": [ "fixture_contents", "household_goods" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "oven" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_oven", "prob": 90 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bathroom_cupboard",
+    "//design": {
+      "roles": [ "personal_effects", "consumable_stock" ],
+      "activities": [ "bathroom" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "SUS_toilet", "prob": 90 }, { "group": "SUS_bathroom_cabinet", "prob": 90 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_counter_appliances",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies" ],
+      "activities": [ "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "dishes_utility", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "kitchen_appliances", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "dishes_dining", "prob": 10, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_staff_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "fridge", "prob": 60, "repeat": [ 2, 10 ] }, { "group": "fridgesnacks", "prob": 60, "repeat": [ 2, 10 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_sandwich_cupboard",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "groce_condiment", "prob": 10, "repeat": [ 1, 2 ] },
+      { "group": "groce_ingredient", "prob": 30, "repeat": [ 1, 2 ] },
+      { "group": "groce_bread", "prob": 20, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_restaurant_shelf",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock" ],
+      "activities": [ "food_storage", "kitchen" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "utility_shelf", "display_rack" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "restaur_kitchen", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "groce_bread", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "groce_condiment", "prob": 20, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_bakery_fridge",
+    "//design": {
+      "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
+      "activities": [ "kitchen", "food_storage" ],
+      "placement": "normal",
+      "storage_roles": [ "refrigerator" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "group": "restaur_fridge", "prob": 20, "repeat": [ 1, 2 ] },
+      { "group": "baked_goods", "prob": 20 },
+      { "group": "fridge", "prob": 10, "repeat": [ 1, 2 ] }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_home_files",
+    "//design": {
+      "roles": [ "records" ],
+      "activities": [ "office", "records" ],
+      "placement": "normal",
+      "storage_roles": [ "filing_cabinet" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_paper", "prob": 90, "repeat": [ 1, 5 ] }, { "group": "office", "prob": 95, "repeat": [ 1, 5 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_cluttered_desk",
+    "//design": {
+      "roles": [ "fixture_contents", "work_supplies", "records" ],
+      "activities": [ "office" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "group": "office_supplies", "prob": 70 }, { "group": "office_mess", "prob": 70, "repeat": [ 1, 3 ] } ]
+  }
+]

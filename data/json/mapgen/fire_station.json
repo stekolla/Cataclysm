@@ -44,7 +44,7 @@
         { "item": "novels", "x": [ 1, 1 ], "y": [ 17, 17 ], "chance": 70 },
         { "item": "fireman_pants", "x": [ 4, 4 ], "y": [ 17, 17 ], "chance": 70 },
         { "item": "fireman_boots", "x": [ 4, 4 ], "y": [ 19, 19 ], "chance": 70 },
-        { "item": "oven", "x": [ 3, 3 ], "y": [ 21, 21 ], "chance": 70 },
+        { "item": "SUS_basic_breakroom_oven", "chance": 100, "x": [ 3, 3 ], "y": [ 21, 21 ] },
         { "item": "fireman_gear", "x": [ 8, 8 ], "y": [ 21, 21 ], "chance": 70 },
         { "item": "fireman_torso", "x": [ 10, 10 ], "y": [ 21, 21 ], "chance": 70 },
         { "item": "fireman_head", "x": [ 12, 12 ], "y": [ 21, 21 ], "chance": 70 },

@@ -131,12 +131,12 @@
       "items": {
         "C": { "item": "dining", "chance": 15 },
         "D": { "item": "allclothes", "chance": 60 },
-        "Q": { "item": "trash_dumpster", "chance": 80 },
+        "Q": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "R": { "item": "alcohol", "chance": 60 },
         "X": { "item": "home_hw", "chance": 70 },
         "c": { "item": "tools_home", "chance": 50 },
-        "f": { "item": "fridge", "chance": 70 },
-        "o": { "item": "oven", "chance": 30 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
         "p": { "item": "pool_table", "chance": 30 },
         "r": { "item": "home_hw", "chance": 70 },
         "t": { "item": "trash_cart", "chance": 20 }
@@ -184,15 +184,15 @@
         " ": { "item": "livingroom", "chance": 1 },
         "4": { "item": "dining", "chance": 25 },
         "@": { "item": "magazines", "chance": 10 },
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "D": { "item": "allclothes", "chance": 60 },
         "Q": { "item": "tools_home", "chance": 50 },
         "R": { "item": "tools_earthworking", "chance": 60 },
         "X": { "item": "home_hw", "chance": 70 },
         "c": { "item": "livingroom", "chance": 25 },
-        "f": { "item": "fridge", "chance": 70 },
-        "j": { "item": "cannedfood", "chance": 50 },
-        "o": { "item": "oven", "chance": 30 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "j": { "item": "SUS_canned_shelf", "chance": 100 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
         "q": { "item": "trash_cart", "chance": 70 },
         "r": { "item": "tools_home", "chance": 70 },
         "t": { "item": "coffee_table", "chance": 25 }
@@ -238,17 +238,17 @@
         " ": { "item": "livingroom", "chance": 2 },
         "@": { "item": "magazines", "chance": 10 },
         "A": { "item": "livingroom", "chance": 15 },
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "O": { "item": "homebooks", "chance": 60 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 25 },
-        "e": { "item": "dresser", "chance": 60 },
-        "f": { "item": "fridge", "chance": 70 },
-        "j": { "item": "cannedfood", "chance": 50 },
-        "o": { "item": "oven", "chance": 30 },
-        "r": { "item": "dresser", "chance": 60 },
+        "e": { "item": "SUS_clothes_drawer", "chance": 100 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "j": { "item": "SUS_canned_shelf", "chance": 100 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
+        "r": { "item": "SUS_clothes_drawer", "chance": 100 },
         "t": { "item": "coffee_table", "chance": 25 },
-        "u": { "item": "cannedfood", "chance": 50 }
+        "u": { "item": "SUS_canned_shelf", "chance": 100 }
       }
     }
   },
@@ -296,10 +296,10 @@
         "O": { "item": "homebooks", "chance": 60 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 25 },
-        "d": { "item": "office", "chance": 40 },
-        "e": { "item": "dresser", "chance": 60 },
-        "f": { "item": "fridge", "chance": 70 },
-        "r": { "item": "bedroom", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "e": { "item": "SUS_clothes_drawer", "chance": 100 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "r": { "item": "SUS_personal_storage", "chance": 100 },
         "t": { "item": "coffee_table", "chance": 25 }
       }
     }
@@ -343,18 +343,18 @@
         " ": { "item": "livingroom", "chance": 2 },
         "2": { "item": "softdrugs", "chance": 1 },
         "@": { "item": "magazines", "chance": 10 },
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "L": { "item": "homeguns", "chance": 70 },
         "O": { "item": "homebooks", "chance": 60 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 25 },
-        "d": { "item": "office", "chance": 40 },
-        "e": { "item": "dresser", "chance": 60 },
-        "f": { "item": "fridge", "chance": 70 },
-        "o": { "item": "oven", "chance": 30 },
-        "r": { "item": "bedroom", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "e": { "item": "SUS_clothes_drawer", "chance": 100 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
+        "r": { "item": "SUS_personal_storage", "chance": 100 },
         "t": { "item": "coffee_table", "chance": 25 },
-        "u": { "item": "cannedfood", "chance": 50 }
+        "u": { "item": "SUS_canned_shelf", "chance": 100 }
       }
     }
   },
@@ -400,11 +400,11 @@
         "O": { "item": "homebooks", "chance": 60 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 25 },
-        "d": { "item": "office", "chance": 40 },
-        "e": { "item": "dresser", "chance": 60 },
-        "r": { "item": "bedroom", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "e": { "item": "SUS_clothes_drawer", "chance": 100 },
+        "r": { "item": "SUS_personal_storage", "chance": 100 },
         "t": { "item": "coffee_table", "chance": 25 },
-        "u": { "item": "cleaning", "chance": 60 }
+        "u": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       }
     }
   },
@@ -448,20 +448,20 @@
         "4": { "item": "dining", "chance": 25 },
         "@": { "item": "magazines", "chance": 10 },
         "A": { "item": "livingroom", "chance": 15 },
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "D": { "item": "allclothes", "chance": 50 },
         "L": { "item": "home_hw", "chance": 70 },
         "O": { "item": "homebooks", "chance": 60 },
         "W": { "item": "allclothes", "chance": 50 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 25 },
-        "d": { "item": "office", "chance": 40 },
-        "e": { "item": "dresser", "chance": 60 },
-        "f": { "item": "fridge", "chance": 70 },
-        "o": { "item": "oven", "chance": 30 },
-        "r": { "item": "bedroom", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "e": { "item": "SUS_clothes_drawer", "chance": 100 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
+        "r": { "item": "SUS_personal_storage", "chance": 100 },
         "t": { "item": "coffee_table", "chance": 25 },
-        "u": { "item": "cannedfood", "chance": 50 }
+        "u": { "item": "SUS_canned_shelf", "chance": 100 }
       }
     }
   },

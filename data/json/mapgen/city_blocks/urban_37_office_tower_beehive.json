@@ -121,8 +121,8 @@
         "'": { "item": "trash_cart", "chance": 1 },
         "L": { "item": "hazmat_torso", "chance": 40 },
         "_": { "item": "trash_cart", "chance": 1 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "t": { "item": "home_hw", "chance": 60 },
         "u": { "item": "hardware_plumbing", "chance": 60 }
       },
@@ -170,7 +170,7 @@
       "terrain": { "'": "t_sidewalk", ".": "t_pavement_y" },
       "items": {
         "'": { "item": "trash_cart", "chance": 1 },
-        "Q": { "item": "trash_dumpster", "chance": 80 },
+        "Q": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "_": { "item": "trash_cart", "chance": 1 }
       },
       "place_vehicles": [
@@ -351,7 +351,7 @@
         "C": { "item": "snacks", "chance": 50 },
         "O": { "item": "newspapers", "chance": 60 },
         "X": { "item": "snacks", "chance": 80 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "g": { "item": "vending_drink", "chance": 60 },
         "r": { "item": "magazines", "chance": 60 }
       }
@@ -442,8 +442,8 @@
         "@": { "item": "magazines", "chance": 5 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       }
     }
   },
@@ -486,7 +486,7 @@
         "@": { "item": "magazines", "chance": 5 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "bookstore_misc", "chance": 60 }
       }
     }
@@ -532,7 +532,7 @@
         "?": { "item": "vending_drink", "chance": 60 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
       }
@@ -576,7 +576,7 @@
         " ": { "item": "office", "chance": 1 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
       }
@@ -621,7 +621,7 @@
         " ": { "item": "office", "chance": 1 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "r": { "item": "bookstore_misc", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 25 }
       },
@@ -669,8 +669,8 @@
         "3": { "item": "building_rubble", "chance": 70 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
@@ -715,8 +715,8 @@
         "3": { "item": "building_rubble", "chance": 70 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
@@ -762,8 +762,8 @@
         "3": { "item": "building_rubble", "chance": 70 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 2, 10 ] } ]
     }
@@ -809,8 +809,8 @@
         ":": { "item": "building_rubble", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
@@ -856,8 +856,8 @@
         ":": { "item": "building_rubble", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
@@ -905,8 +905,8 @@
         ":": { "item": "building_rubble", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
@@ -952,8 +952,8 @@
         ":": { "item": "building_rubble", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 4, 20 ] } ]
     }
@@ -999,8 +999,8 @@
         ":": { "item": "hive_destructive", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
@@ -1047,8 +1047,8 @@
         ":": { "item": "hive_destructive", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
@@ -1094,8 +1094,8 @@
         ":": { "item": "hive_destructive", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }
@@ -1142,8 +1142,8 @@
         ":": { "item": "hive_destructive", "chance": 3 },
         "O": { "item": "office", "chance": 50 },
         "]": { "item": "bookstore_misc", "chance": 70 },
-        "d": { "item": "office", "chance": 40 },
-        "r": { "item": "cleaning", "chance": 60 }
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "r": { "item": "SUS_cleaning_cabinet", "chance": 100 }
       },
       "place_monsters": [ { "monster": "GROUP_BEE", "x": [ 1, 22 ], "y": [ 1, 22 ], "chance": 100, "population": [ 6, 30 ] } ]
     }

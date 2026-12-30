@@ -117,7 +117,7 @@
         "chance": 60
       },
       "L": { "item": "SUS_janitors_closet", "chance": 60 },
-      "Ü": { "item": "trash_dumpster", "chance": 80 },
+      "Ü": { "item": "SUS_outdoor_dumpster", "chance": 100 },
       "#": { "item": "mil_surplus", "chance": 30 }
     },
     "toilets": { "&": {  } }

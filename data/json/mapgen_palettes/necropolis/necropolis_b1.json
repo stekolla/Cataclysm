@@ -89,7 +89,7 @@
       "@": { "item": "bed", "chance": 50, "repeat": 2 },
       "D": { "item": "floor_trash", "chance": 90, "repeat": 3 },
       "d": { "item": "dresser", "chance": 50, "repeat": 3 },
-      "f": { "item": "SUS_fridge", "chance": 80 },
+      "f": { "item": "SUS_display_fridge", "chance": 100 },
       "k": { "item": "office", "chance": 75, "repeat": 2 },
       "o": { "item": "homebooks", "chance": 50, "repeat": 2 }
     }

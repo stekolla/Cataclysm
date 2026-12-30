@@ -119,7 +119,7 @@
         "7": { "item": "tools_common", "chance": 85, "repeat": [ 1, 2 ] },
         "8": { "item": "tools_common", "chance": 85, "repeat": [ 1, 2 ] },
         "9": { "item": "cleaning", "chance": 85, "repeat": [ 1, 2 ] },
-        "r": { "item": "trash_cart", "chance": 50 },
+        "r": { "item": "SUS_cart_waste", "chance": 100 },
         "d": { "item": "office", "chance": 50 },
         "c": { "item": "office_supplies", "chance": 60 },
         "b": { "item": "lab_bookshelves", "chance": 60, "repeat": 2 },
@@ -328,7 +328,7 @@
       "items": {
         "8": { "item": "mechanics", "chance": 60, "repeat": [ 1, 2 ] },
         "9": { "item": "sewage_plant", "chance": 60, "repeat": [ 1, 2 ] },
-        "r": { "item": "trash_cart", "chance": 50 },
+        "r": { "item": "SUS_cart_waste", "chance": 100 },
         "d": { "item": "office", "chance": 50 },
         "c": { "item": "office_supplies", "chance": 60 },
         "l": { "item": "cleaning", "chance": 60, "repeat": 2 },

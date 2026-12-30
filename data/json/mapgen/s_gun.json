@@ -105,7 +105,7 @@
         "T": { "item": "guns_common_display", "chance": 70 },
         "l": { "item": "SUS_janitors_closet", "chance": 60 },
         "H": { "item": "ear_protection", "chance": 80 },
-        "U": { "item": "trash_dumpster", "chance": 80 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "C": { "item": "casings", "chance": 50, "repeat": [ 10, 100 ] }
       },
       "place_monsters": [
@@ -277,7 +277,7 @@
         },
         "T": { "item": "guns_common_display", "chance": 70 },
         "l": { "item": "SUS_janitors_closet", "chance": 60 },
-        "U": { "item": "trash_dumpster", "chance": 80 }
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "place_monsters": [
         { "monster": "GROUP_ZOMBIE_GUNSTORE", "x": [ 2, 21 ], "y": 0, "repeat": [ 2, 3 ], "chance": 50, "population": [ 1, 3 ] }

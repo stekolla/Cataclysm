@@ -87,7 +87,7 @@
         "2": { "item": "groce_frozen", "chance": 55, "repeat": [ 1, 10 ] },
         "L": { "item": "jackets", "chance": 50 },
         "l": { "item": "SUS_janitors_closet", "chance": 100 },
-        "i": { "item": "trash_dumpster", "chance": 80 },
+        "i": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "J": { "item": "trash_cart", "chance": 50, "repeat": 3 },
         "j": { "item": "trash_cart", "chance": 50, "repeat": 3 }
       },

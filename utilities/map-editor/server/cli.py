@@ -82,6 +82,8 @@ def _parser():
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
     architecture.add_argument("--draft", action="store_true", help="allow missing activities, roles, stock and rewards")
+    architecture.add_argument("--auto-stock", nargs="?", const="", metavar="ROOM",
+                              help="suggest stock for the whole plan or one named space")
     architecture.add_argument("--baseline", type=Path, help="approved architecture draft JSON (requires --scope)")
     architecture.add_argument("--scope", type=Path, help="editable regions and protected cells JSON (requires --baseline)")
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
@@ -295,9 +297,17 @@ def _construction(repo, args):
     plan = Plan.model_validate(source)
     if not plan.location_function or not plan.difficulty:
         raise ValueError("A construction plan needs both location_function and difficulty.")
+    report = None
+    if args.auto_stock is not None:
+        from .stocking import stock_plan
+
+        stocked, report = stock_plan(repo, plan, room=args.auto_stock or None, revision=revision)
+        plan = stocked.plan
     construction = Construction(repo, plan, revision=revision, final=not args.draft)
     outputs = construction.compile(content_id)
     result = {"content_id": content_id, **construction.preview()}
+    if report:
+        result["stock_report"] = report
     if args.preview_seed is not None:
         from .engine_preview import draft_capture, preview_draft
 

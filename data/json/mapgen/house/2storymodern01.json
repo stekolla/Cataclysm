@@ -63,7 +63,7 @@
         "V": { "item": "consumer_electronics", "chance": 30, "repeat": [ 1, 2 ] },
         "=": { "item": "toy_box", "chance": 30, "repeat": [ 1, 2 ] },
         "&": { "item": "livingroom", "chance": 30, "repeat": [ 1, 2 ] },
-        "$": { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] }
+        "$": { "item": "SUS_cleaning_supplies", "chance": 100 }
       },
       "place_loot": [ { "item": "television", "x": 17, "y": 5, "chance": 100 } ],
       "rotation": [ 2 ]

@@ -147,7 +147,7 @@
         { "item": "scrap", "x": 24, "y": 39, "chance": 90, "repeat": [ 2, 4 ] },
         { "item": "corpse", "x": 42, "y": 43, "chance": 50 }
       ],
-      "items": { "j": { "item": "SUS_fridge", "chance": 80 } },
+      "items": { "j": { "item": "SUS_display_fridge", "chance": 100 } },
       "place_monster": [
         { "group": "GROUP_ROBOT_HAULER", "x": 11, "y": 16 },
         { "group": "GROUP_ROBOT_HAULER", "x": 30, "y": 11 },

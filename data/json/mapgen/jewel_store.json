@@ -83,9 +83,9 @@
         { "item": "trash", "x": [ 3, 3 ], "y": [ 17, 18 ], "chance": 50 }
       ],
       "items": {
-        "U": { "item": "trash_dumpster", "chance": 80 },
-        "G": { "item": "office", "chance": 30 },
-        "S": { "item": "office_paper", "chance": 30 },
+        "U": { "item": "SUS_outdoor_dumpster", "chance": 100 },
+        "G": { "item": "SUS_small_desk", "chance": 100 },
+        "S": { "item": "SUS_paper_files", "chance": 100 },
         "L": { "item": "jackets", "chance": 20 },
         "9": { "item": "softdrugs", "chance": 20 }
       },

@@ -89,15 +89,15 @@
       "A": "f_bookcase"
     },
     "items": {
-      "d": { "item": "SUS_office_desk", "chance": 40 },
+      "d": { "item": "SUS_desk", "chance": 100 },
       "e": { "item": "vending_food_items", "chance": 70 },
-      "o": { "item": "SUS_oven", "chance": 90 },
-      "r": [ { "item": "SUS_office_supplies", "chance": 65, "repeat": [ 1, 4 ] } ],
-      "y": { "item": "SUS_janitors_closet", "chance": 90 },
+      "o": { "item": "SUS_breakroom_oven", "chance": 100 },
+      "r": { "item": "SUS_office_cabinet", "chance": 100 },
+      "y": { "item": "SUS_janitor_locker", "chance": 100 },
       "Y": { "item": "coat_rack", "chance": 66, "repeat": [ 1, 5 ] },
-      "a": { "item": "trash", "chance": 70 },
+      "a": { "item": "SUS_office_waste", "chance": 100 },
       "t": { "item": "dining", "chance": 40, "repeat": [ 1, 2 ] },
-      "f": { "item": "SUS_office_filing_cabinet", "chance": 90 },
+      "f": { "item": "SUS_filing_cabinet", "chance": 100 },
       "A": { "item": "homebooks", "chance": 40, "repeat": [ 1, 4 ] },
       "T": { "item": "SUS_toilet", "chance": 50 },
       ".": { "item": "office_mess", "chance": 1 }
@@ -307,22 +307,16 @@
       "7": "f_small_satelitte_dish"
     },
     "items": {
-      "d": [
-        { "item": "office", "chance": 40, "repeat": [ 1, 2 ] },
-        { "item": "cubical_office", "chance": 40, "repeat": [ 1, 2 ] }
-      ],
-      "e": [
-        { "item": "fridge", "chance": 70, "repeat": [ 1, 3 ] },
-        { "item": "fridgesnacks", "chance": 70, "repeat": [ 1, 10 ] }
-      ],
-      "o": { "item": "oven", "chance": 70 },
-      "r": [ { "item": "office_supplies", "chance": 65, "repeat": [ 1, 10 ] } ],
-      "y": { "item": "cleaning", "chance": 60, "repeat": [ 1, 2 ] },
+      "d": { "item": "SUS_cubicle_desk", "chance": 100 },
+      "e": { "item": "SUS_breakroom_fridge", "chance": 100 },
+      "o": { "item": "SUS_basic_breakroom_oven", "chance": 100 },
+      "r": { "item": "SUS_office_cabinet", "chance": 100 },
+      "y": { "item": "SUS_cleaning_locker", "chance": 100 },
       "Y": { "item": "jackets", "chance": 90, "repeat": [ 3, 8 ] },
-      "a": { "item": "trash", "chance": 70, "repeat": [ 2, 5 ] },
+      "a": { "item": "SUS_large_office_waste", "chance": 100 },
       "Q": { "item": "jewelry_safe", "chance": 70, "repeat": [ 1, 3 ] },
       "t": { "item": "dining", "chance": 40, "repeat": [ 1, 2 ] },
-      "F": { "item": "file_room", "chance": 70, "repeat": [ 1, 10 ] },
+      "F": { "item": "SUS_file_storage", "chance": 100 },
       ".": { "item": "office_mess", "chance": 1 }
     },
     "vendingmachines": { "8": { "item_group": "vending_drink" }, "9": { "item_group": "vending_food" } },

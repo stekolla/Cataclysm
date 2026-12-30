@@ -665,14 +665,14 @@
         "U": { "item": "prison_canine_bowl", "chance": 70 },
         "Y": { "item": "clothing_outdoor_torso", "chance": 60 },
         "q": { "item": "trash_cart", "chance": 50, "repeat": [ 2, 3 ] },
-        "n": { "item": "oven", "chance": 70 },
+        "n": { "item": "SUS_basic_breakroom_oven", "chance": 100 },
         "r": { "item": "cleaning", "chance": 50 },
         ":": { "item": "animalshelter_toys", "chance": 5 },
         "1": { "item": "office_paper", "chance": 50 },
         "4": [ { "item": "softdrugs", "chance": 50 }, { "item": "harddrugs", "chance": 50 } ],
         "5": { "item": "alcohol_bottled_canned", "chance": 95, "repeat": [ 1, 3 ] },
         "2": [ { "item": "cannedfood", "chance": 70, "repeat": [ 1, 3 ] }, { "item": "pasta", "chance": 70, "repeat": [ 1, 3 ] } ],
-        "9": { "item": "trash_dumpster", "chance": 80 }
+        "9": { "item": "SUS_outdoor_dumpster", "chance": 100 }
       },
       "monster": {
         ",": [ { "monster": "mon_zombie_cop", "chance": 1 }, { "monster": "mon_zombie_prisoner", "chance": 2 } ],

@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .development import catalog
-from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, Version
+from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, StockAction, Version
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
 from .mapgen import MAX_CELLS
@@ -272,6 +272,10 @@ def create_app(root=None, *, render_port=None):
     @app.post("/api/generation/{ident}/cancel")
     async def generation_cancel(ident: str):
         return generation.stop(ident)
+
+    @app.post("/api/generation/{ident}/stock")
+    async def generation_stock(ident: str, payload: StockAction):
+        return generation.stock(ident, payload)
 
     @app.post("/api/generation/{ident}/manual")
     async def generation_manual(ident: str, payload: Manual):

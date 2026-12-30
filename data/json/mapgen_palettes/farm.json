@@ -76,12 +76,7 @@
       "h": { "item": "bedroom", "chance": 10 },
       "H": { "item": "livingroom", "chance": 15 },
       "k": { "item": "bedroom", "chance": 65 },
-      "l": [
-        { "item": "tools_earthworking", "chance": 65 },
-        { "item": "mechanics", "chance": 40 },
-        { "item": "home_hw", "chance": 50 },
-        { "item": "tools_common", "chance": 50 }
-      ],
+      "l": { "item": "SUS_farm_tools", "chance": 100 },
       "P": { "item": "mail", "chance": 30, "repeat": [ 2, 5 ] },
       "Q": { "item": "farming_tools", "chance": 15 },
       "S": { "item": "softdrugs", "chance": 70 },
@@ -91,9 +86,9 @@
         { "item": "moonshine_brew", "chance": 65 }
       ],
       "Y": { "item": "coat_rack", "chance": 35, "repeat": [ 1, 4 ] },
-      "4": [ { "item": "SUS_dishes" }, { "item": "SUS_kitchen_misc" }, { "item": "SUS_knife_drawer" } ],
-      "5": [ { "item": "SUS_junk_drawer" }, { "item": "SUS_kitchen_sink" } ],
-      "6": [ { "item": "SUS_cookware" }, { "item": "SUS_kitchen_misc" } ],
+      "4": { "item": "SUS_dishes_and_knives", "chance": 100 },
+      "5": { "item": "SUS_sink_drawer", "chance": 100 },
+      "6": { "item": "SUS_cookware_and_supplies", "chance": 100 },
       "ü": { "item": "guns_hunting_safe", "chance": 100 }
     },
     "nested": { "w": { "chunks": [ [ "null", 95 ], [ "house_place_air_conditioner", 5 ] ] } }

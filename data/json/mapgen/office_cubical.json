@@ -198,10 +198,10 @@
       "toilets": { "T": {  } },
       "items": {
         "o": { "item": "novels", "chance": 70 },
-        "R": { "item": "trash_dumpster", "chance": 80 },
+        "R": { "item": "SUS_outdoor_dumpster", "chance": 100 },
         "d": { "item": "cubical_office", "chance": 70 },
         "e": { "item": "fridge", "chance": 70, "repeat": [ 2, 3 ] },
-        "l": { "item": "cleaning", "chance": 70 },
+        "l": { "item": "SUS_maintenance_locker", "chance": 100 },
         "t": { "item": "novels", "chance": 70 }
       },
       "vehicles": { ".": { "vehicle": "swivel_chair", "chance": 1, "status": 1 } }

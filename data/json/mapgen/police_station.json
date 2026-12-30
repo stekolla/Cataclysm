@@ -63,7 +63,7 @@
       },
       "items": {
         ".": { "item": "badge_deputy", "chance": 5 },
-        "t": { "item": "trash_cart", "chance": 50 },
+        "t": { "item": "SUS_cart_waste", "chance": 100 },
         "c": { "item": "kitchen", "chance": 40, "repeat": [ 2, 4 ] },
         "1": { "item": "cop_gear", "chance": 70, "repeat": [ 2, 4 ] },
         "l": { "item": "cop_armory", "chance": 70, "repeat": [ 2, 4 ] },
@@ -234,7 +234,7 @@
       },
       "items": {
         ".": { "item": "badge_deputy", "chance": 5 },
-        "t": { "item": "trash_cart", "chance": 50 },
+        "t": { "item": "SUS_cart_waste", "chance": 100 },
         "c": { "item": "kitchen", "chance": 40 },
         "1": { "item": "cop_gear", "chance": 70 },
         "l": { "item": "cop_armory", "chance": 70 },

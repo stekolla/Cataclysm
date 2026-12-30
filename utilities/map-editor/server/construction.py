@@ -6,6 +6,7 @@ from itertools import groupby
 from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from . import arrangements, parking, siting, structures
 from .design import (
@@ -278,12 +279,21 @@ class PlanGeometry(Planar):
         return self
 
 
+class StockingState(Model):
+    # An empty list means untouched. "all" includes future rooms as well.
+    rooms: list[Name] | Literal["all"] = Field(default_factory=list)
+    # Only exact, single-cell declarations owned by the editor may be regenerated.
+    automatic: list[Stock | TerrainStock] = Field(default_factory=list)
+    empty: list[Position3] = Field(default_factory=list)
+
+
 class Plan(PlanGeometry):
     equipment: list[parking.Equipment] = Field(default_factory=list, max_length=96)
     nested: list[arrangements.NativeLayout] = Field(default_factory=list, max_length=96)
     siting: SiteIntent | None = None
     arrangements: list[FurnishingArrangement] = Field(default_factory=list, max_length=SIZE**2)
     population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
+    stocking: SkipJsonSchema[StockingState] = Field(default_factory=StockingState)
 
 
 def wall_member(terrain):
@@ -462,6 +472,11 @@ class Construction:
         if revision is None:
             self.check_routes()
         self.design_summary, self.additional_population = self.review_design()
+        if plan.stocking.empty and (final or not restoring):
+            empty = set(plan.stocking.empty)
+            for spec, op in self.population_operations:
+                if isinstance(spec, (GroupStock, ExactItem)) and (overlap := empty & placement_cells(op)):
+                    raise SpatialError("population", f"Remove contents before excluding {min(overlap)}.")
         if revision is not None:
             self.check_revision(*revision)
             self.check_routes()
@@ -740,6 +755,8 @@ class Construction:
                     for space, assigned in sorted(coverage.items()):
                         if activity in assigned:
                             add(activity, space, rule, assigned[activity]["required_stock"])
+        self.stock_requests = requests
+        self.stock_placements = placements
         assigned = stock_coverage(requests, placements)
         for i, ((activity, space, rule), report) in enumerate(zip(requests, reports, strict=True)):
             if i in assigned:
@@ -1229,6 +1246,7 @@ class Construction:
                                           for point in self.openings[opening.id]}
 
         edge_openings = {access.opening for access in self.plan.access}
+        check("stock exclusions", set(self.plan.stocking.empty) - set(other.plan.stocking.empty))
         for run in differences(self.plan.gutters, other.plan.gutters):
             check("gutter", {p for p, _ in run.tiles()})
         for row in differences(self.plan.parking, other.plan.parking):

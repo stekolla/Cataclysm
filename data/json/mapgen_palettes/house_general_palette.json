@@ -100,18 +100,9 @@
     "liquids": { "g": { "liquid": "water", "amount": [ 0, 100 ] } },
     "items": {
       "a": { "item": "stash_wood", "chance": 30, "repeat": [ 2, 5 ] },
-      "d": [
-        { "item": "SUS_dresser_mens", "chance": 50, "repeat": [ 1, 2 ] },
-        { "item": "SUS_dresser_womens", "chance": 50, "repeat": [ 1, 2 ] }
-      ],
+      "d": { "item": "SUS_dresser", "chance": 100 },
       "e": { "item": "pool_table", "chance": 30, "repeat": [ 1, 2 ] },
-      "f": [
-        { "item": "dishes_dining", "chance": 30 },
-        { "item": "tea_dishes", "chance": 10, "repeat": [ 1, 2 ] },
-        { "item": "baked_goods", "chance": 5 },
-        { "item": "groce_condiment", "chance": 10, "repeat": [ 1, 2 ] },
-        { "item": "dining", "chance": 10 }
-      ],
+      "f": { "item": "SUS_dining_table", "chance": 100 },
       "k": { "item": "stash_wood", "chance": 30, "repeat": [ 2, 5 ] },
       "l": [
         { "item": "elecsto_persele", "chance": 10, "repeat": [ 1, 3 ] },
@@ -121,74 +112,40 @@
         { "item": "consumer_electronics", "chance": 10, "repeat": [ 1, 3 ] },
         { "item": "livingroom", "chance": 10, "repeat": [ 1, 3 ] }
       ],
-      "m": { "item": "SUS_fridge", "chance": 80 },
-      "n": { "item": "SUS_dishwasher", "chance": 70 },
+      "m": { "item": "SUS_display_fridge", "chance": 100 },
+      "n": { "item": "SUS_domestic_dishwasher", "chance": 100 },
       "p": { "item": "mail", "chance": 30, "repeat": [ 2, 5 ] },
-      "q": [
-        { "item": "tools_home", "chance": 40 },
-        { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] },
-        { "item": "mechanics", "chance": 1, "repeat": [ 1, 2 ] },
-        { "item": "camping", "chance": 10 },
-        { "item": "tools_survival", "chance": 5, "repeat": [ 1, 2 ] }
-      ],
-      "r": [ { "item": "office_paper", "chance": 5 }, { "item": "office", "chance": 25 } ],
+      "q": { "item": "SUS_garage_rack", "chance": 100 },
+      "r": { "item": "SUS_writing_desk", "chance": 100 },
       "t": { "item": "SUS_toilet", "chance": 75 },
-      "w": [
-        { "item": "shower", "chance": 20 },
-        { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] },
-        { "item": "bed", "chance": 30, "repeat": [ 1, 2 ] }
-      ],
+      "w": { "item": "SUS_linen_shelf", "chance": 100 },
       "x": { "item": "consumer_electronics", "chance": 10, "repeat": [ 1, 3 ] },
       "B": { "item": "shower", "chance": 10, "repeat": [ 1, 2 ] },
-      "D": [
-        { "item": "SUS_wardrobe_mens", "chance": 50, "repeat": [ 1, 2 ] },
-        { "item": "SUS_wardrobe_womens", "chance": 50, "repeat": [ 1, 2 ] }
-      ],
+      "D": { "item": "SUS_wardrobe", "chance": 100 },
       "F": { "item": "SUS_fridge", "chance": 100 },
-      "I": [ { "item": "SUS_desks_bedroom_unisex", "chance": 5 }, { "item": "office", "chance": 25 } ],
+      "I": { "item": "SUS_bedroom_desk", "chance": 100 },
       "J": { "item": "kitchen_counters", "chance": 5 },
       "L": { "item": "unisex_coat_rack", "chance": 30, "repeat": [ 1, 4 ] },
       "M": { "item": "home_display_case", "chance": 80 },
-      "N": [
-        { "item": "tools_common", "chance": 20, "repeat": [ 1, 2 ] },
-        { "item": "hardware", "chance": 30, "repeat": [ 1, 2 ] },
-        { "item": "cleaning", "chance": 10, "repeat": [ 1, 2 ] }
-      ],
+      "N": { "item": "SUS_home_workbench", "chance": 100 },
       "O": { "item": "SUS_oven", "chance": 100 },
       "P": { "item": "office_paper", "chance": 100 },
-      "Q": [
-        { "item": "shower", "chance": 20 },
-        { "item": "cleaning", "chance": 30, "repeat": [ 1, 2 ] },
-        { "item": "bed", "chance": 30, "repeat": [ 1, 2 ] }
-      ],
+      "Q": { "item": "SUS_linen_shelf", "chance": 100 },
       "R": { "item": "homebooks", "chance": 30, "repeat": [ 1, 4 ] },
-      "S": { "item": "SUS_bathroom_sink", "chance": 75 },
-      "U": [
-        { "item": "home_hw", "chance": 20, "repeat": [ 1, 2 ] },
-        { "item": "cleaning", "chance": 40, "repeat": [ 1, 2 ] },
-        { "item": "camping", "chance": 5, "repeat": [ 1, 2 ] }
-      ],
+      "S": { "item": "SUS_bathroom_washbasin", "chance": 100 },
+      "U": { "item": "SUS_home_utility_shelf", "chance": 100 },
       "V": { "item": "home_display_case", "chance": 50 },
-      "Y": { "item": "trash", "chance": 30, "repeat": [ 1, 4 ] },
-      "1": [ { "item": "SUS_dishes", "chance": 100 }, { "item": "SUS_kitchen_misc", "chance": 100 } ],
+      "Y": { "item": "SUS_household_waste", "chance": 100 },
+      "1": { "item": "SUS_dishes_cupboard", "chance": 100 },
       "2": { "item": "SUS_cookware", "chance": 100 },
-      "3": [ { "item": "SUS_kitchen_misc", "chance": 50 }, { "item": "SUS_knife_drawer", "chance": 50 } ],
+      "3": { "item": "SUS_utensil_drawer", "chance": 100 },
       "4": { "item": "SUS_junk_drawer", "chance": 100 },
       "5": { "item": "SUS_kitchen_sink", "chance": 100 },
-      "6": [ { "item": "SUS_pantry", "chance": 25 }, { "item": "cannedfood", "chance": 20, "repeat": [ 1, 2 ] } ],
-      "7": [
-        { "item": "SUS_breakfast_cupboard", "chance": 40 },
-        { "item": "SUS_coffee_cupboard", "chance": 50 },
-        { "item": "SUS_appliances_cupboard", "chance": 50 }
-      ],
-      "8": [
-        { "item": "SUS_hair_drawer", "chance": 50 },
-        { "item": "SUS_bathroom_cabinet", "chance": 50 },
-        { "item": "softdrugs", "chance": 20, "repeat": [ 1, 2 ] },
-        { "item": "harddrugs", "chance": 2 }
-      ],
+      "6": { "item": "SUS_pantry_shelf", "chance": 100 },
+      "7": { "item": "SUS_breakfast_storage", "chance": 100 },
+      "8": { "item": "SUS_grooming_storage", "chance": 100 },
       "9": { "item": "shower", "chance": 30, "repeat": [ 1, 2 ] },
-      "¤": { "item": "nightstand", "chance": 30 },
+      "¤": { "item": "SUS_nightstand", "chance": 100 },
       "Ə": { "item": "table_foyer", "chance": 40 },
       "@": { "item": "bed", "chance": 50 },
       "Z": { "item": "laundry", "chance": 100 },

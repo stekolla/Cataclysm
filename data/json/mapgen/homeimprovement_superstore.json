@@ -480,7 +480,7 @@
         "t": "f_toilet",
         "x": "f_crate_c"
       },
-      "items": { "X": { "item": "trash_dumpster", "chance": 80 } },
+      "items": { "X": { "item": "SUS_outdoor_dumpster", "chance": 100 } },
       "place_items": [ { "item": "hardware_trash", "x": [ 0, 1 ], "y": [ 10, 11 ], "chance": 100, "repeat": [ 3, 8 ] } ],
       "place_nested": [ { "chunks": [ [ "robots_hauler_loading", 40 ], [ "null", 60 ] ], "x": 5, "y": 13 } ]
     }

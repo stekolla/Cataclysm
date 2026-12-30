@@ -95,14 +95,14 @@
       "terrain": { "!": "t_open_air_rooved", "U": "t_linoleum_gray" },
       "items": {
         "f": { "item": "snacks", "chance": 5 },
-        "I": [ { "item": "SUS_desks_bedroom_unisex", "chance": 5 }, { "item": "office", "chance": 25 } ],
+        "I": { "item": "SUS_bedroom_desk", "chance": 100 },
         "U": { "item": "cleaning", "chance": 30 },
         "≠": [
           { "item": "prison_weapons", "chance": 30 },
           { "item": "swat_gear", "chance": 5 },
           { "item": "prison_armor", "chance": 20 }
         ],
-        "L": [ { "item": "SUS_dresser_mens", "chance": 50 }, { "item": "SUS_dresser_womens", "chance": 50 } ]
+        "L": { "item": "SUS_light_dresser", "chance": 100 }
       }
     }
   },

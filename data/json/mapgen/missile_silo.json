@@ -258,7 +258,7 @@
         "9": "f_armchair"
       },
       "items": {
-        "r": { "item": "trash_cart", "chance": 50 },
+        "r": { "item": "SUS_cart_waste", "chance": 100 },
         "C": { "item": "office_supplies", "chance": 60 },
         "d": { "item": "office", "chance": 50 },
         "b": { "item": "lab_bookshelves", "chance": 60, "repeat": 2 },

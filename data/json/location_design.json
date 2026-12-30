@@ -841,10 +841,17 @@
     "//design": { "typical_area": { "residential": { "single bedroom": [ 9, 16 ], "double bedroom": [ 16, 25 ] } } },
     "purpose": "Sleep and keep personal belongings.",
     "requirements": { "bed": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "bunk", "personal_storage", "table", "seat", "desk" ],
+    "suitable_roles": [ "bunk", "personal_storage", "table", "seat", "desk", "dresser", "wardrobe", "low_table" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "personal_effects", "clothing_stock", "fixture_contents", "household_goods" ]
+    "suitable_stock_roles": [ "personal_effects", "clothing_stock", "fixture_contents", "household_goods" ],
+    "stocking": {
+      "dresser": [ "SUS_dresser" ],
+      "wardrobe": [ "SUS_wardrobe" ],
+      "desk": [ "SUS_bedroom_desk" ],
+      "table": [ "SUS_nightstand" ],
+      "low_table": [ "SUS_nightstand" ]
+    }
   },
   {
     "type": "location_activity",
@@ -855,7 +862,8 @@
     "suitable_roles": [ "low_table", "table", "entertainment_equipment", "fireplace", "media_storage", "bookcase", "decoration" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "reading_material", "household_goods", "personal_effects", "fixture_contents" ]
+    "suitable_stock_roles": [ "reading_material", "household_goods", "personal_effects", "fixture_contents" ],
+    "stocking": { "bookcase": [ "SUS_fiction_bookcase" ] }
   },
   {
     "type": "location_activity",
@@ -865,7 +873,8 @@
     "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "household_goods", "food_stock", "beverage_stock", "fixture_contents" ]
+    "suitable_stock_roles": [ "household_goods", "food_stock", "beverage_stock", "fixture_contents" ],
+    "stocking": { "table": [ "SUS_dining_table" ] }
   },
   {
     "type": "location_activity",
@@ -877,20 +886,52 @@
       "work_surface": { "minimum": 1, "working_access": 1 },
       "cold_storage": { "minimum": 1, "working_access": 1 }
     },
-    "suitable_roles": [ "dishwasher", "counter", "washbasin", "beverage_equipment" ],
+    "suitable_roles": [
+      "dishwasher",
+      "counter",
+      "washbasin",
+      "beverage_equipment",
+      "refrigerator",
+      "oven",
+      "cabinet",
+      "display_rack",
+      "utility_shelf"
+    ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" }, { "any_of": [ "equipment_stock" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "beverage_stock", "household_goods", "tool_stock", "consumable_stock" ]
+    "suitable_stock_roles": [ "beverage_stock", "household_goods", "tool_stock", "consumable_stock" ],
+    "stocking": {
+      "refrigerator": [ "SUS_fridge" ],
+      "oven": [ "SUS_oven" ],
+      "dishwasher": [ "SUS_domestic_dishwasher" ],
+      "washbasin": [ "SUS_kitchen_sink" ],
+      "cabinet": [
+        "SUS_cookware",
+        "SUS_dishes_cupboard",
+        "SUS_utensil_drawer",
+        "SUS_junk_drawer",
+        "SUS_breakfast_storage",
+        "SUS_pantry_shelf"
+      ],
+      "display_rack": [ "SUS_pantry_shelf" ],
+      "utility_shelf": [ "SUS_pantry_shelf" ]
+    }
   },
   {
     "type": "location_activity",
     "id": "food_storage",
     "purpose": "Keep dry and perishable food before use.",
     "requirements": {  },
-    "suitable_roles": [ "utility_shelf", "refrigerator", "freezer" ],
+    "suitable_roles": [ "utility_shelf", "refrigerator", "freezer", "cabinet", "display_rack" ],
     "alternative_requirements": [ { "any_of": [ "stock_storage", "cold_storage" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "beverage_stock", "fixture_contents" ]
+    "suitable_stock_roles": [ "beverage_stock", "fixture_contents" ],
+    "stocking": {
+      "refrigerator": [ "SUS_fridge" ],
+      "cabinet": [ "SUS_pantry_shelf", "SUS_breakfast_storage" ],
+      "display_rack": [ "SUS_pantry_shelf" ],
+      "utility_shelf": [ "SUS_pantry_shelf" ]
+    }
   },
   {
     "type": "location_activity",
@@ -949,47 +990,73 @@
     "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "personal_effects", "consumable_stock", "household_goods", "fixture_contents" ]
+    "suitable_stock_roles": [ "personal_effects", "consumable_stock", "household_goods", "fixture_contents" ],
+    "stocking": {
+      "washbasin": [ "SUS_bathroom_washbasin" ],
+      "counter": [ "SUS_grooming_storage" ],
+      "cabinet": [ "SUS_bathroom_medicine", "SUS_grooming_storage" ]
+    },
+    "suitable_roles": [ "counter", "cabinet" ]
   },
   {
     "type": "location_activity",
     "id": "bathing",
     "purpose": "Wash the body in a dedicated bathing area.",
     "requirements": {  },
-    "suitable_roles": [ "shower" ],
+    "suitable_roles": [ "shower", "cabinet" ],
     "alternative_requirements": [ { "any_of": [ "bath", "shower" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "personal_effects", "household_goods", "fixture_contents" ]
+    "suitable_stock_roles": [ "personal_effects", "household_goods", "fixture_contents" ],
+    "stocking": { "cabinet": [ "bath_linens" ] }
   },
   {
     "type": "location_activity",
     "id": "laundry",
     "purpose": "Wash clothes and provide space for drying.",
     "requirements": { "washing_machine": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "dryer", "clothesline" ],
+    "suitable_roles": [ "dryer", "clothesline", "cabinet" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "household_goods", "clothing_stock", "fixture_contents" ]
+    "suitable_stock_roles": [ "household_goods", "clothing_stock", "fixture_contents" ],
+    "stocking": { "washing_machine": [ "laundry" ], "dryer": [ "laundry" ], "cabinet": [ "laundromat_bleach" ] }
   },
   {
     "type": "location_activity",
     "id": "changing",
     "purpose": "Change clothes and stow belongings.",
     "requirements": {  },
-    "suitable_roles": [ "personal_storage", "bench", "coat_storage" ],
+    "suitable_roles": [ "personal_storage", "bench", "coat_storage", "dresser", "wardrobe" ],
     "alternative_requirements": [ { "any_of": [ "locker", "personal_storage" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "clothing_stock", "personal_effects", "equipment_stock", "fixture_contents" ]
+    "suitable_stock_roles": [ "clothing_stock", "personal_effects", "equipment_stock", "fixture_contents" ],
+    "stocking": { "dresser": [ "SUS_dresser" ], "wardrobe": [ "SUS_wardrobe" ] }
   },
   {
     "type": "location_activity",
     "id": "office",
     "purpose": "Handle administrative work and records.",
     "requirements": { "desk": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "work_surface", "filing_cabinet", "computing_equipment", "seat", "bookcase" ],
+    "suitable_roles": [
+      "work_surface",
+      "filing_cabinet",
+      "computing_equipment",
+      "seat",
+      "bookcase",
+      "cabinet",
+      "utility_shelf",
+      "display_rack"
+    ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "records", "work_supplies" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "digital_media", "reference_material", "personal_effects", "fixture_contents" ]
+    "suitable_stock_roles": [ "digital_media", "reference_material", "personal_effects", "fixture_contents" ],
+    "stocking": {
+      "desk": [ "SUS_desk" ],
+      "filing_cabinet": [ "SUS_filing_cabinet" ],
+      "cabinet": [ "SUS_office_cabinet" ],
+      "utility_shelf": [ "SUS_office_cabinet" ],
+      "display_rack": [ "SUS_office_cabinet" ],
+      "bookcase": [ "SUS_business_bookcase" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1008,17 +1075,19 @@
     "suitable_roles": [ "desk", "seat" ],
     "alternative_requirements": [ { "any_of": [ "service_counter", "desk" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "records", "reading_material", "fixture_contents" ]
+    "suitable_stock_roles": [ "records", "reading_material", "fixture_contents" ],
+    "stocking": { "desk": [ "SUS_desk" ] }
   },
   {
     "type": "location_activity",
     "id": "records",
     "purpose": "File and retrieve administrative records.",
     "requirements": {  },
-    "suitable_roles": [ "bookcase" ],
+    "suitable_roles": [ "bookcase", "cabinet" ],
     "alternative_requirements": [ { "any_of": [ "filing_cabinet", "bookcase" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [ { "any_of": [ "records" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "work_supplies", "reference_material" ]
+    "suitable_stock_roles": [ "work_supplies", "reference_material" ],
+    "stocking": { "filing_cabinet": [ "SUS_filing_cabinet" ], "cabinet": [ "SUS_office_cabinet" ] }
   },
   {
     "type": "location_activity",
@@ -1074,10 +1143,15 @@
     "id": "janitorial",
     "purpose": "Keep custodial supplies and cleaning equipment.",
     "requirements": { "stock_storage": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "locker", "cabinet" ],
+    "suitable_roles": [ "locker", "cabinet", "utility_shelf" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "work_supplies", "tool_stock", "consumable_stock" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "fixture_contents" ]
+    "suitable_stock_roles": [ "fixture_contents" ],
+    "stocking": {
+      "locker": [ "SUS_janitor_locker" ],
+      "cabinet": [ "SUS_cleaning_cabinet" ],
+      "utility_shelf": [ "SUS_janitors_closet" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1087,7 +1161,8 @@
     "suitable_roles": [ "dumpster", "recycling_bin" ],
     "alternative_requirements": [ { "any_of": [ "waste_bin", "dumpster" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [ { "any_of": [ "waste" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "salvage" ]
+    "suitable_stock_roles": [ "salvage" ],
+    "stocking": { "waste_bin": [ "SUS_trash_trashcan" ], "dumpster": [ "SUS_trash_dumpster" ] }
   },
   {
     "type": "location_activity",
@@ -1097,17 +1172,23 @@
     "suitable_roles": [ "recycling_equipment" ],
     "alternative_requirements": [ { "any_of": [ "recycling_bin", "recycling_equipment" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [ { "any_of": [ "salvage", "waste" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "material_stock", "component_stock", "work_supplies" ]
+    "suitable_stock_roles": [ "material_stock", "component_stock", "work_supplies" ],
+    "stocking": { "recycling_bin": [ "recycle_paper", "recycle_plastic", "recycle_glass" ] }
   },
   {
     "type": "location_activity",
     "id": "medical",
     "purpose": "Examine and treat patients with supplies close at hand.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "washbasin" ],
+    "suitable_roles": [ "washbasin", "cabinet", "locker" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "consumable_stock" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "work_supplies", "reference_material" ]
+    "suitable_stock_roles": [ "work_supplies", "reference_material" ],
+    "stocking": {
+      "work_surface": [ "SUS_clinic_tools" ],
+      "cabinet": [ "SUS_clinic_supplies", "SUS_clinic_tools" ],
+      "locker": [ "SUS_clinic_supplies" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1209,10 +1290,17 @@
     "id": "repair",
     "purpose": "Maintain and repair tools or equipment.",
     "requirements": { "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "workbench" ],
+    "suitable_roles": [ "workbench", "utility_shelf", "display_rack", "cabinet" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "component_stock" ], "scope": "location" } ],
-    "suitable_stock_roles": [ "equipment_stock", "material_stock", "work_supplies", "reference_material" ]
+    "suitable_stock_roles": [ "equipment_stock", "material_stock", "work_supplies", "reference_material" ],
+    "stocking": {
+      "workbench": [ "SUS_workbench" ],
+      "work_surface": [ "SUS_workbench" ],
+      "utility_shelf": [ "SUS_parts_shelf" ],
+      "display_rack": [ "SUS_parts_shelf" ],
+      "cabinet": [ "SUS_parts_shelf" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1421,7 +1509,8 @@
     "suitable_roles": [ "water_heating", "fireplace" ],
     "alternative_requirements": [ { "any_of": [ "heating", "water_heating" ], "minimum": 1, "working_access": 1 } ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "fuel_stock", "material_stock", "fixture_contents" ]
+    "suitable_stock_roles": [ "fuel_stock", "material_stock", "fixture_contents" ],
+    "stocking": { "fireplace": [ "fireplace_fill" ] }
   },
   {
     "type": "location_activity",
@@ -1457,7 +1546,14 @@
     "requirements": { "planting_bed": { "minimum": 4, "working_access": 1 } },
     "alternative_requirements": [  ],
     "required_stock_roles": [  ],
-    "suitable_stock_roles": [ "seed_stock", "tool_stock", "consumable_stock", "work_supplies", "food_stock" ]
+    "suitable_stock_roles": [ "seed_stock", "tool_stock", "consumable_stock", "work_supplies", "food_stock" ],
+    "stocking": {
+      "utility_shelf": [ "SUS_garden_supplies", "SUS_seed_display" ],
+      "workbench": [ "SUS_garden_supplies" ],
+      "display_rack": [ "SUS_seed_display", "SUS_garden_supplies" ],
+      "cabinet": [ "SUS_seed_display" ]
+    },
+    "suitable_roles": [ "utility_shelf", "workbench", "display_rack", "cabinet" ]
   },
   {
     "type": "location_activity",
@@ -1553,7 +1649,12 @@
     "furniture_activity": "retail",
     "suitable_roles": [ "refrigerated_display", "freezer_display", "display_rack" ],
     "required_stock_roles": [ { "any_of": [ "food_stock" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "beverage_stock", "merchandise" ]
+    "suitable_stock_roles": [ "beverage_stock", "merchandise" ],
+    "stocking": {
+      "display_rack": [ "groce_pasta", "SUS_canned_shelf", "groce_cereal", "groce_ingredient", "groce_bread", "groce_condiment" ],
+      "refrigerated_display": [ "groce_dairyegg", "groce_meat", "groce_premade", "groce_softdrink" ],
+      "freezer_display": [ "groce_frozen" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1578,9 +1679,14 @@
     "id": "hardware_retail",
     "purpose": "Sell tools, hardware, and building supplies.",
     "furniture_activity": "retail",
-    "suitable_roles": [ "display_rack", "warehouse_shelf" ],
+    "suitable_roles": [ "display_rack", "warehouse_shelf", "utility_shelf" ],
     "required_stock_roles": [ { "any_of": [ "tool_stock", "work_supplies" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "component_stock", "material_stock", "protective_equipment", "equipment_stock" ]
+    "suitable_stock_roles": [ "component_stock", "material_stock", "protective_equipment", "equipment_stock" ],
+    "stocking": {
+      "display_rack": [ "hand_tools", "SUS_fasteners", "hardware_plumbing", "hardware", "power_tools" ],
+      "utility_shelf": [ "hand_tools", "SUS_fasteners", "hardware_plumbing" ],
+      "warehouse_shelf": [ "SUS_fasteners" ]
+    }
   },
   {
     "type": "location_activity",
@@ -1705,7 +1811,12 @@
     "purpose": "Sell seeds, plants, and growing supplies.",
     "furniture_activity": "retail",
     "required_stock_roles": [ { "any_of": [ "seed_stock", "tool_stock" ], "scope": "space" } ],
-    "suitable_stock_roles": [ "consumable_stock", "work_supplies" ]
+    "suitable_stock_roles": [ "consumable_stock", "work_supplies" ],
+    "stocking": {
+      "display_rack": [ "SUS_seed_display", "SUS_garden_supplies" ],
+      "utility_shelf": [ "SUS_garden_supplies", "SUS_seed_display" ]
+    },
+    "suitable_roles": [ "display_rack", "utility_shelf" ]
   },
   {
     "type": "location_activity",

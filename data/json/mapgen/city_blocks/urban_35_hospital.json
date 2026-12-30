@@ -47,7 +47,7 @@
       "items": {
         " ": { "item": "hospital_lab", "chance": 1 },
         "C": { "item": "hospital_lab", "chance": 30 },
-        "O": { "item": "cleaning", "chance": 60 },
+        "O": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "g": { "item": "virology_lab_fridge", "chance": 60 },
         "r": { "item": "hospital_lab", "chance": 60 },
         "u": { "item": "hospital_lab", "chance": 40 }
@@ -91,7 +91,7 @@
       "items": {
         " ": { "item": "hospital_lab", "chance": 1 },
         "c": { "item": "dissection", "chance": 30 },
-        "d": { "item": "office", "chance": 40 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
         "g": { "item": "virology_lab_fridge", "chance": 60 },
         "r": { "item": "hospital_lab", "chance": 60 },
         "u": { "item": "hospital_lab", "chance": 40 }
@@ -219,8 +219,8 @@
       "toilets": { "T": {  } },
       "items": {
         "(": { "item": "waitingroom", "chance": 30 },
-        "C": { "item": "office", "chance": 30 },
-        "L": { "item": "cleaning", "chance": 60 },
+        "C": { "item": "SUS_small_desk", "chance": 100 },
+        "L": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "surgery", "chance": 30 },
         "r": { "item": "hospital_bed", "chance": 50 },
@@ -308,7 +308,7 @@
       "toilets": { "T": {  } },
       "items": {
         "C": { "item": "surgery", "chance": 30 },
-        "L": { "item": "cleaning", "chance": 60 },
+        "L": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "r": { "item": "hospital_bed", "chance": 50 },
         "u": { "item": "ambulance_equipment", "chance": 60 }
@@ -402,7 +402,7 @@
         "?": { "item": "vending_drink", "chance": 70 },
         "@": { "item": "waitingroom", "chance": 30 },
         "C": { "item": "office", "chance": 20 },
-        "L": { "item": "cleaning", "chance": 60 },
+        "L": { "item": "SUS_cleaning_cabinet", "chance": 100 },
         "O": { "item": "softdrugs", "chance": 70 },
         "b": { "item": "bed", "chance": 60 },
         "e": { "item": "hospital_bed", "chance": 50 },
@@ -489,7 +489,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "toilets": { "T": {  } },
       "items": {
-        "L": { "item": "cleaning", "chance": 70 },
+        "L": { "item": "SUS_maintenance_locker", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 },
@@ -576,7 +576,7 @@
       "toilets": { "T": {  } },
       "items": {
         "C": { "item": "surgery", "chance": 30 },
-        "L": { "item": "cleaning", "chance": 70 },
+        "L": { "item": "SUS_maintenance_locker", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "hospital_incubator", "chance": 80 },
         "e": { "item": "hospital_bed", "chance": 50 },
@@ -623,7 +623,7 @@
       "toilets": { "T": {  } },
       "items": {
         "C": { "item": "hospital_incubator", "chance": 30 },
-        "L": { "item": "cleaning", "chance": 70 },
+        "L": { "item": "SUS_maintenance_locker", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "hospital_incubator", "chance": 80 },
         "e": { "item": "hospital_bed", "chance": 50 },
@@ -670,7 +670,7 @@
       "palettes": [ "acidia_commercial_palette" ],
       "toilets": { "T": {  } },
       "items": {
-        "L": { "item": "cleaning", "chance": 70 },
+        "L": { "item": "SUS_maintenance_locker", "chance": 100 },
         "b": { "item": "bed", "chance": 60 },
         "c": { "item": "livingroom", "chance": 20 },
         "e": { "item": "hospital_bed", "chance": 50 },
@@ -759,10 +759,10 @@
       "items": {
         "?": { "item": "vending_drink", "chance": 70 },
         "A": { "item": "magazines", "chance": 15 },
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "c": { "item": "dining", "chance": 25 },
         "g": { "item": "vending_drink", "chance": 70 },
-        "o": { "item": "oven", "chance": 30 },
+        "o": { "item": "SUS_basic_oven", "chance": 100 },
         "r": { "item": "kitchen", "chance": 60 },
         "t": { "item": "office_breakroom", "chance": 15 }
       }
@@ -803,10 +803,10 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "items": {
-        "C": { "item": "kitchen", "chance": 25 },
+        "C": { "item": "SUS_basic_kitchen_counter", "chance": 100 },
         "c": { "item": "dining", "chance": 25 },
-        "d": { "item": "office", "chance": 40 },
-        "f": { "item": "fridge", "chance": 70 },
+        "d": { "item": "SUS_office_workstation", "chance": 100 },
+        "f": { "item": "SUS_basic_fridge", "chance": 100 },
         "r": { "item": "cannedfood", "chance": 60 }
       }
     }
@@ -846,7 +846,7 @@
       ],
       "palettes": [ "acidia_commercial_palette" ],
       "toilets": { "T": {  } },
-      "items": { "L": { "item": "cleaning", "chance": 70 }, "t": { "item": "office_breakroom", "chance": 15 } }
+      "items": { "L": { "item": "SUS_maintenance_locker", "chance": 100 }, "t": { "item": "office_breakroom", "chance": 15 } }
     }
   },
   {

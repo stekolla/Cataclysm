@@ -8,12 +8,12 @@ from pydantic import Field, StrictInt, model_validator
 
 from . import (
     architecture_study, arrangements, building_details, design_evidence, direct_drawing, drawing_workspace,
-    furniture_examples, parking, precedents, reference_policy, settings, siting, spatial_observations, structures,
+    furniture_examples, parking, precedents, reference_policy, settings, siting, spatial_observations, stocking, structures,
 )
 from .construction import (
     Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, ScopeRegion, Space,
 )
-from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Sketch, SpatialError, points
+from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Position3, Sketch, SpatialError, points
 from .design_session import MapSpace, entry
 from .furnishing import ArrangementShape, FurnishingArrangement, Plant, check_part, project
 from .population import ConstructionPopulation, ExactItem, Stock
@@ -842,6 +842,7 @@ class Edit(Model):
 
 
 class PopulationEdit(Edit):
+    leave_empty: list[Position3] = Field(default_factory=list, max_length=OMT_SIZE**2)
     remove_population: list[PopulationRef] = Field(default_factory=list, max_length=OMT_SIZE**2)
     add_population: ConstructionPopulation = Field(default_factory=ConstructionPopulation)
 
@@ -1460,7 +1461,8 @@ def develop_scene(current, proposal):
         matching = [p for p in group.parts if p.asset == change.original] if group else []
         if not matching or any(p.native for p in matching):
             raise SpatialError("arrangement", f"Choose an existing ordinary fixture in {change.arrangement}.")
-        if any(s.furnishing == group.name and s.asset == change.original for s in plan.population.stock):
+        if any(s.furnishing == group.name and s.asset == change.original and s not in plan.stocking.automatic
+               for s in plan.population.stock):
             raise SpatialError("population", "Revise attached stock together with its fixture before changing state.")
         for part in matching:
             part.asset = change.replacement
@@ -1476,8 +1478,11 @@ def develop_scene(current, proposal):
                     for offset in part.offsets():
                         moved[project(anchor, offset, spec.rotation // 90, floors[spec.space])] = (dx, dy)
             spec.anchors = [(x + dx, y + dy) for x, y in spec.anchors]
-        for stock in plan.population.stock:
-            if stock.at and stock.furnishing in proposal.shifts:
+        for i, (x, y, z) in enumerate(plan.stocking.empty):
+            if delta := moved.get((x, y, z)):
+                plan.stocking.empty[i] = (x + delta[0], y + delta[1], z)
+        for stock in [*plan.population.stock, *plan.stocking.automatic]:
+            if isinstance(stock, Stock) and stock.at and stock.furnishing in proposal.shifts:
                 dx, dy = proposal.shifts[stock.furnishing]
                 stock.at = (stock.at[0] + dx, stock.at[1] + dy)
         for item in plan.population.items:
@@ -1541,7 +1546,7 @@ def submission_model(draft):
         return SpatialChoice
     if draft.construction_plan is not None:
         if (draft.stage == POPULATE and not draft.revision and not draft.review_findings
-                and draft.construction_plan.population != ConstructionPopulation()):
+                and (draft.stock_report is not None or draft.construction_plan.population != ConstructionPopulation())):
             return PopulationEdit
         if draft.stage == REVIEW and draft.baseline:
             return TrialVerdict
@@ -1741,6 +1746,17 @@ def edit_submission(repo, draft, edit):
             key: [spec for i, spec in enumerate(getattr(population, key)) if i not in dropped[key]]
             + getattr(edit.add_population, key) for key in ConstructionPopulation.model_fields
         })
+    if isinstance(edit, PopulationEdit) and edit.leave_empty:
+        site = Construction(repo, current)
+        if draft.construction_scope:
+            guard = draft.construction_scope.guard(site.sketch)
+            for point in edit.leave_empty:
+                guard.require_position(point)
+        targets = design_evidence.Choices.for_site(site).stock_candidates(site)
+        available = {p for cells, groups in targets.values() if groups for p in cells}
+        if invalid := set(edit.leave_empty) - available:
+            raise SpatialError("population", f"No stock target at {min(invalid)}.")
+        current.stocking.empty = sorted(set(current.stocking.empty).union(edit.leave_empty))
     if draft.stage == POPULATE:
         return population
 
@@ -1793,6 +1809,16 @@ def adopt_study(repo, draft):
     draft.pending_areas = unfinished_areas(site, trial.functional_program, unfinished)
     draft.revision_route = None
     draft.stage = FURNISH if draft.pending_areas else POPULATE
+    return suggest_stock(repo, draft, site)
+
+
+def suggest_stock(repo, draft, site):
+    if (draft.stage != POPULATE or draft.revision or draft.review_findings or draft.construction_scope
+            or site.plan.stocking.rooms != [] or physical_deficits(site)):
+        return site
+    site, report = stocking.stock_plan(repo, site.plan)
+    draft.stock_report = {key: report[key] for key in ("conflicts", "reward_option")}
+    draft.construction_plan = site.plan
     return site
 
 
@@ -2266,13 +2292,14 @@ def _context(repo, draft, rules):
         data["program"] = draft.functional_program.model_dump(exclude={"intentions"})
     if site:
         data["current_plan"] = site.plan.model_dump(
-            mode="json", by_alias=True, exclude_defaults=True, exclude_none=True,
+            mode="json", by_alias=True, exclude_defaults=True, exclude_none=True, exclude={"stocking"},
         )
         data["floor_bounds"] = floor_extents(site)
         data["outstanding_requirements"] = site.design_summary["missing"][:24]
         if draft.stage in {FURNISH, POPULATE, SCENE, REVISE, REVIEW}:
             data["circulation"] = design_evidence.access(site)
         if draft.stage == POPULATE:
+            data["stock_report"] = {**(draft.stock_report or {}), "leave_empty": site.plan.stocking.empty}
             data["automatic_population"] = design_evidence.population_allocation(site)
             data["stock_requirement_coverage"] = design_evidence.requirement_coverage(site)
     stage = draft.stage
@@ -3013,7 +3040,7 @@ def apply(repo, draft, proposal):
             program = organize(program, proposal)
         submitted = proposal.model_dump(
             mode="json", by_alias=True, exclude_unset=True,
-            exclude={"assign", "install", "reshape", "program", "shifts", "finishes", "redraw", "compact_spaces"},
+            exclude={"stocking", "assign", "install", "reshape", "program", "shifts", "finishes", "redraw", "compact_spaces"},
         )
         if isinstance(proposal, FirstLayout):
             if proposal.redraw or proposal.compact_spaces:
@@ -3041,6 +3068,7 @@ def apply(repo, draft, proposal):
                 trial_fit(repo, program)
             submitted["arrangements"] = fit_layout(program, proposal)
         if current:
+            submitted["stocking"] = current.stocking
             for field in ("gutters", "parking", "arrangements", "equipment", "nested", "population"):
                 if field not in proposal.model_fields_set:
                     submitted[field] = getattr(current, field)
@@ -3119,6 +3147,13 @@ def apply(repo, draft, proposal):
         plan = current.model_copy(update={"population": proposal})
 
     baseline = (Construction(repo, current, restoring=True), draft.construction_scope) if draft.construction_scope else None
+    if plan.stocking.rooms != [] or plan.stocking.automatic or plan.stocking.empty:
+        scope = baseline
+        if draft.baseline and (local := draft.baseline.local_scope()):
+            scope = (Construction(repo, draft.baseline.plan, restoring=True), local)
+        stocked, report = stocking.stock_plan(repo, plan, revision=scope, refresh=True)
+        draft.stock_report = {key: report[key] for key in ("conflicts", "reward_option")}
+        plan = stocked.plan
     site = Construction(repo, plan, revision=baseline, final=stage in {POPULATE, SCENE})
     if stage == ARCHITECTURE:
         structures.check_intent(site, current)
@@ -3190,7 +3225,7 @@ def apply(repo, draft, proposal):
     draft.functional_program = program
     draft.construction_plan = plan
     draft.revision_route = None
-    return site
+    return suggest_stock(repo, draft, site)
 
 
 def spaces(plan):

@@ -153,15 +153,7 @@
         "~": "t_dirtmoundfloor"
       },
       "furniture": { "ü": "f_gunsafe_ml" },
-      "items": {
-        "q": [
-          { "item": "tools_earthworking", "chance": 65 },
-          { "item": "mechanics", "chance": 40 },
-          { "item": "home_hw", "chance": 50 },
-          { "item": "tools_common", "chance": 50 }
-        ],
-        "ü": { "item": "guns_hunting_safe", "chance": 100 }
-      }
+      "items": { "q": { "item": "SUS_farm_tools", "chance": 100 }, "ü": { "item": "guns_hunting_safe", "chance": 100 } }
     }
   },
   {
@@ -215,12 +207,7 @@
       "items": {
         " ": { "item": "SUS_trash_floor", "chance": 7 },
         "F": { "item": "SUS_fridge_survivor", "chance": 100 },
-        "q": [
-          { "item": "tools_earthworking", "chance": 65 },
-          { "item": "mechanics", "chance": 40 },
-          { "item": "home_hw", "chance": 50 },
-          { "item": "tools_common", "chance": 50 }
-        ],
+        "q": { "item": "SUS_farm_tools", "chance": 100 },
         "ü": { "item": "guns_hunting_safe", "chance": 100 }
       },
       "place_npcs": [ { "class": "farmer", "x": 12, "y": 3 } ]

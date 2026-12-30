@@ -96,18 +96,14 @@
         "K": { "item": "SUS_kitchen_sink", "chance": 100 },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
         "A": { "item": "SUS_bathroom_medicine", "chance": 100 },
-        "z": [
-          { "item": "SUS_silverware", "chance": 100 },
-          { "item": "SUS_utensils", "chance": 100 },
-          { "item": "SUS_knife_drawer", "chance": 100 }
-        ],
+        "z": { "item": "SUS_cutlery_drawer", "chance": 100 },
         "Z": { "item": "SUS_dishes", "chance": 100 },
         "q": { "item": "SUS_junk_drawer", "chance": 100 },
         "M": { "item": "SUS_oven", "chance": 100 },
         "j": { "item": "coat_rack", "chance": 50 },
-        "Y": { "item": "trash_cart", "chance": 50 },
-        "-": [ { "item": "SUS_appliances_cupboard", "chance": 100 }, { "item": "SUS_cookware", "chance": 100 } ],
-        "J": [ { "item": "SUS_pantry", "chance": 100 }, { "item": "SUS_spice_collection", "chance": 100 } ],
+        "Y": { "item": "SUS_cart_waste", "chance": 100 },
+        "-": { "item": "SUS_appliances_and_cookware", "chance": 100 },
+        "J": { "item": "SUS_seasoned_pantry", "chance": 100 },
         "b": { "item": "homebooks", "chance": 100, "repeat": [ 0, 2 ] },
         "P": { "item": "trash_cart", "chance": 100 }
       },
@@ -430,9 +426,9 @@
         "c": { "item": "hoarder", "chance": 50 },
         "l": { "item": "nightstand", "chance": 50, "repeat": [ 0, 2 ] },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
-        "5": [ { "item": "SUS_dresser_mens", "chance": 50 }, { "item": "SUS_dresser_womens", "chance": 50 } ],
+        "5": { "item": "SUS_light_dresser", "chance": 100 },
         "6": { "item": "shower", "chance": 100, "repeat": [ 1, 2 ] },
-        "7": [ { "item": "SUS_wardrobe_mens", "chance": 50 }, { "item": "SUS_wardrobe_womens", "chance": 50 } ]
+        "7": { "item": "SUS_light_wardrobe", "chance": 100 }
       },
       "nested": {
         "0": {
@@ -629,18 +625,14 @@
         "+": { "item": "SUS_dishwasher", "chance": 100 },
         "K": { "item": "SUS_kitchen_sink", "chance": 100 },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
-        "z": [
-          { "item": "SUS_silverware", "chance": 100 },
-          { "item": "SUS_utensils", "chance": 100 },
-          { "item": "SUS_knife_drawer", "chance": 100 }
-        ],
+        "z": { "item": "SUS_cutlery_drawer", "chance": 100 },
         "Z": { "item": "SUS_dishes", "chance": 100 },
         "q": { "item": "SUS_junk_drawer", "chance": 100 },
         "M": { "item": "SUS_oven", "chance": 100 },
         "7": { "item": "coats_unisex", "chance": 50 },
-        "Y": { "item": "trash_cart", "chance": 50 },
-        "-": [ { "item": "SUS_appliances_cupboard", "chance": 100 }, { "item": "SUS_cookware", "chance": 100 } ],
-        "J": [ { "item": "SUS_pantry", "chance": 100 }, { "item": "SUS_spice_collection", "chance": 100 } ],
+        "Y": { "item": "SUS_cart_waste", "chance": 100 },
+        "-": { "item": "SUS_appliances_and_cookware", "chance": 100 },
+        "J": { "item": "SUS_seasoned_pantry", "chance": 100 },
         "b": { "item": "homebooks", "chance": 100, "repeat": [ 0, 2 ] }
       },
       "place_item": [
@@ -908,15 +900,15 @@
         }
       },
       "items": {
-        "A": [ { "item": "SUS_bathroom_cabinet", "chance": 100 }, { "item": "SUS_bathroom_medicine", "chance": 100 } ],
+        "A": { "item": "SUS_medicine_cabinet", "chance": 100 },
         "b": { "item": "homebooks", "chance": 100, "repeat": [ 0, 2 ] },
         "n": { "item": "bed", "chance": 50 },
         "C": { "item": "hoarder", "chance": 100, "repeat": [ 1, 2 ] },
         "l": { "item": "nightstand", "chance": 50, "repeat": [ 0, 2 ] },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
-        "5": [ { "item": "SUS_dresser_mens", "chance": 50 }, { "item": "SUS_dresser_womens", "chance": 50 } ],
+        "5": { "item": "SUS_light_dresser", "chance": 100 },
         "6": { "item": "shower", "chance": 100, "repeat": [ 1, 2 ] },
-        "7": [ { "item": "SUS_wardrobe_mens", "chance": 50 }, { "item": "SUS_wardrobe_womens", "chance": 50 } ]
+        "7": { "item": "SUS_light_wardrobe", "chance": 100 }
       },
       "place_item": [ { "item": "television", "x": 9, "y": 62, "chance": 100 } ],
       "place_monsters": [
@@ -1144,18 +1136,14 @@
         "+": { "item": "SUS_dishwasher", "chance": 100 },
         "K": { "item": "SUS_kitchen_sink", "chance": 100 },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
-        "z": [
-          { "item": "SUS_silverware", "chance": 100 },
-          { "item": "SUS_utensils", "chance": 100 },
-          { "item": "SUS_knife_drawer", "chance": 100 }
-        ],
+        "z": { "item": "SUS_cutlery_drawer", "chance": 100 },
         "Z": { "item": "SUS_dishes", "chance": 100 },
         "q": { "item": "SUS_junk_drawer", "chance": 100 },
         "M": { "item": "SUS_oven", "chance": 100 },
         "j": { "item": "coat_rack", "chance": 50 },
-        "Y": { "item": "trash_cart", "chance": 50 },
-        "-": [ { "item": "SUS_appliances_cupboard", "chance": 100 }, { "item": "SUS_cookware", "chance": 100 } ],
-        "J": [ { "item": "SUS_pantry", "chance": 100 }, { "item": "SUS_spice_collection", "chance": 100 } ],
+        "Y": { "item": "SUS_cart_waste", "chance": 100 },
+        "-": { "item": "SUS_appliances_and_cookware", "chance": 100 },
+        "J": { "item": "SUS_seasoned_pantry", "chance": 100 },
         "b": { "item": "homebooks", "chance": 100, "repeat": [ 0, 2 ] }
       },
       "place_monsters": [
@@ -1448,7 +1436,7 @@
         }
       },
       "items": {
-        "A": [ { "item": "SUS_bathroom_cabinet", "chance": 100 }, { "item": "SUS_bathroom_medicine", "chance": 100 } ],
+        "A": { "item": "SUS_medicine_cabinet", "chance": 100 },
         "b": { "item": "homebooks", "chance": 100, "repeat": [ 0, 2 ] },
         "l": { "item": "nightstand", "chance": 50, "repeat": [ 0, 2 ] },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
@@ -1636,11 +1624,7 @@
         "@": { "item": "SUS_office_desk", "chance": 50 },
         "7": { "item": "SUS_fridge", "chance": 50 },
         "k": { "item": "SUS_bathroom_sink", "chance": 100 },
-        "z": [
-          { "item": "SUS_silverware", "chance": 100 },
-          { "item": "SUS_utensils", "chance": 100 },
-          { "item": "SUS_knife_drawer", "chance": 100 }
-        ],
+        "z": { "item": "SUS_cutlery_drawer", "chance": 100 },
         "Z": { "item": "SUS_dishes", "chance": 100 },
         "R": { "item": "SUS_kitchen_sink", "chance": 100 },
         "r": { "item": "SUS_dishes", "chance": 100 },

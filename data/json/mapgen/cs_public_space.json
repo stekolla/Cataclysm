@@ -56,7 +56,7 @@
         "N": "f_bulletin",
         "f": "f_bluebell"
       },
-      "items": { "D": { "item": "trash_dumpster", "chance": 80 }, "b": { "item": "oa_discarded_news", "chance": 5 } }
+      "items": { "D": { "item": "SUS_outdoor_dumpster", "chance": 100 }, "b": { "item": "oa_discarded_news", "chance": 5 } }
     }
   }
 ]
