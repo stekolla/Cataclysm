@@ -174,6 +174,17 @@ template <typename Fn> void write_array(JsonOut& out, const std::string& name, F
 void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const request& req) {
     const overmap_special_id special(req.id);
     const bool by_special = special.is_valid();
+    // A wreck on the lakebed or a site in the air can have no surface member.
+    // Keep the existing surface scan for region statistics and multi-level sites.
+    int search_z = 0;
+    if (req.mode == "find" && by_special
+        && special->get_subtype() == overmap_special_subtype::fixed) {
+        const auto& members = special->required_locations();
+        if (!members.empty()
+            && std::ranges::none_of(members, [](const auto& entry) { return entry.p.z() == 0; })) {
+            search_z = members.front().p.z();
+        }
+    }
     if (req.id != "-" && !by_special && !oter_type_str_id(req.id).is_valid()
         && !oter_str_id(req.id).is_valid()) {
         throw std::runtime_error("Unknown overmap special or terrain: " + req.id);
@@ -358,8 +369,8 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             if (req.street_layout) { land_cover.resize(OMAPY); }
             for (int y = 0; y < OMAPY; ++y) {
                 for (int x = 0; x < OMAPX; ++x) {
-                    const tripoint_om_omt local(x, y, 0);
-                    const auto abs = tripoint_abs_omt(base + point(x, y), 0);
+                    const tripoint_om_omt local(x, y, search_z);
+                    const auto abs = tripoint_abs_omt(base + point(x, y), search_z);
                     const auto id = om.ter(local);
                     const auto placed = om.overmap_special_at(local);
                     const auto& type = *id->get_type_id();

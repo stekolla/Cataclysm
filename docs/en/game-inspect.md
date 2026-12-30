@@ -261,8 +261,10 @@ identical across revisions, toolchains, or generator changes.
 It reports the generated overmaps and matching coordinates and rotations.
 `--inspect` adds the first matching map if there is one. A miss is a
 valid result (`found: false`), and it does not prove a rare location cannot spawn.
-Searches start at ground-level tiles. For fixed specials the tool matches their full footprint;
-when that is not possible, it groups adjacent tiles with the same recorded special ID and omits
+Searches start at ground level unless a fixed special has no surface member. In that case
+`find` scans the level of its first declared member. Regional statistics stay on the surface.
+For fixed specials the tool matches their full footprint. When the full footprint cannot
+be matched, the tool groups adjacent tiles with the same recorded special ID and omits
 rotation. Such groups are estimates and cannot distinguish touching instances of the same special.
 
 `region` reports per-overmap city counts and terrain and special
