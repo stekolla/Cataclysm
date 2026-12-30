@@ -975,7 +975,27 @@ async def compare_rooms(run_decision, repo, context, sketch, budget):
 def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic, local_repair):
     construction = context.get("construction_workflow", False)
     decision = context.get("_decision")
+    history = context.get("_history")
+    disabled = set()
     handlers = {}
+
+    def offer_repair(name, enabled):
+        # Declare possible repairs up front for a stable prefix, but authorize only
+        # those that have a valid base and apply to the current failure.
+        if enabled:
+            return True
+        if history is None:
+            return False
+        disabled.add(name)
+        return True
+
+    def restrict_tools(allowed):
+        if history is not None and history.messages:
+            disabled.update(handlers.keys() - allowed)
+            return handlers
+        return {k: v for k, v in handlers.items() if k in allowed}
+
+    rejected = context.get("rejected_proposal")
     if not construction and (not semantic or stage == "program"):
         handlers["find_asset"] = (
             FindAsset, "Find supported game IDs by short search terms.", lambda q: search_assets(repo, q),
@@ -1017,13 +1037,13 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                 PatternQuery, "Find two authored architectural precedents by type, pattern or use.",
                 lambda q: [precedents.KEY, precedents.examples(repo, precedents.rank("", q.query)[:2])],
             )
-        if (model in {development.DesignProgram, development.ComposeArea, development.Scene} and context.get("rejected_proposal")
-                and (context.get("issue") or {}).get("code") == "asset"):
+        if (model in {development.DesignProgram, development.ComposeArea, development.Scene}
+                and offer_repair("replace_assets", rejected and (context.get("issue") or {}).get("code") == "asset")):
             handlers["replace_assets"] = (
                 development.AssetCorrection, "Resubmit the rejected design with only ID replacements (old ID to verified "
                 "new ID) in drawing legends, seeds, scene items, ground terrain or furniture.", None,
             )
-        if model == development.DesignProgram and context.get("rejected_proposal"):
+        if model == development.DesignProgram and offer_repair("correct_stations", rejected):
             handlers["correct_stations"] = (
                 development.StationCorrection, "Resubmit the program replacing only the named space drawings. "
                 "Keep all other spaces and decisions.", None,
@@ -1034,7 +1054,7 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                 "whole record by zero-based index, including arrangements. Null value deletes, omit index "
                 "to append. Set z for floor records. Indices are before deletions.", None,
             )
-        if model == development.FirstLayout and (context.get("selected_geometry") or context.get("rejected_proposal")):
+        if model == development.FirstLayout and offer_repair("patch_study", context.get("selected_geometry") or rejected):
             handlers["patch_study"] = (
                 development.StudyPatch, "Submit a partial architectural revision to rejected_proposal if present, "
                 "otherwise selected_geometry. Replace complete records by zero-based index. Null value deletes, "
@@ -1051,9 +1071,11 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                 development.RequiredRevisit, "Only for an unmet explicit requirement or impossible construction. "
                 "Describe the unmet outcome and why local tools cannot satisfy it. No preferred coordinates.", None,
             )
-            if stage != development.SCENE and model != development.ComposeArea and any(context.get(key) for key in (
-                "rejected_proposal", "revision", "review_findings", "develop_only",
-            )):
+            editable = any(context.get(key) for key in (
+                "rejected_proposal", "revision", "review_findings", "develop_only", "local_region",
+            ))
+            if (stage != development.SCENE and model != development.ComposeArea
+                    and offer_repair("patch_design", editable)):
                 description = "Edit the accepted or rejected submission. Keep unmentioned declarations."
                 schema = development.PopulationEdit
                 if stage == development.FURNISH:
@@ -1064,11 +1086,16 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                     description += (" To replace a population declaration, remove its field:index (zero-based, "
                                     "for example stock:0) in the chosen base and add its replacement.")
                 handlers["patch_design"] = (schema, description, None)
+    if model == drawing_workspace.Detail and offer_repair("patch_detail", rejected):
+        handlers["patch_detail"] = (
+            development.DetailPatch, "Amend the last rejected detail submission. Replace siting or individual "
+            "edits. Use zero-based indices before deletions. Null value deletes, omit index to append.", None,
+        )
     if model == drawing_workspace.Review and context.get("sketch_revision") is None:
         handlers["redraw_architecture"] = (
             drawing_workspace.Plan, "Replace the entire design for a different footprint or set of levels.", None,
         )
-    if model == development.DrawSite and context.get("rejected_proposal"):
+    if model == development.DrawSite and offer_repair("patch_drawing", rejected):
         handlers["patch_drawing"] = (
             development.DrawingPatch, "Repair rejected paint only. Use z and zero-based stroke index. A value "
             "replaces one stroke, null deletes it and omitting index appends.", None,
@@ -1077,15 +1104,15 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
         handlers = {k: v for k, v in handlers.items() if k in {
             "submit_design", "browse_structures", "browse_tiles", "inspect_activities", "find_classified_assets",
         }}
-        if context.get("rejected_proposal"):
+        if offer_repair("patch_registration", rejected):
             handlers["patch_registration"] = (
                 development.RegistrationPatch, "Repair rejected_proposal. Replace by original zero-based record "
                 "index, null deletes, omit index to append. Specify z for floor records. For corrections, "
                 "the outer index selects an existing correction. To correct a paint stroke, omit the outer "
                 "index and put the stroke index, z and replacement paint inside value.", None,
             )
-            if decision and len(decision.failures) < 3:
-                handlers.pop("submit_design")
+            if rejected and decision and len(decision.failures) < 3:
+                disabled.add("submit_design")
     if "local_region" in context:
         submit = {development.ARCHITECTURE: "patch_shell", development.SCENE: "submit_design"}.get(stage, "patch_design")
         handlers = {key: handler for key, handler in handlers.items()
@@ -1097,11 +1124,11 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
               and (context.get("issue") or {}).get("code") in {"geometry", "parking", "access", "arrangement"}
               and decision and len(set(decision.failures[-2:])) == len(decision.failures[-2:]))
     if repair:
-        # Keep the complete layout schema out of local repairs. Restore it on persistent trouble.
+        # A first repair is local. Restore full submission on persistent trouble.
         allowed = {"patch_study", "browse_tiles"}
         if len(decision.failures) >= 3:
             allowed.add("submit_design")
-        handlers = {k: v for k, v in handlers.items() if k in allowed}
+        handlers = restrict_tools(allowed)
     if model == development.SpatialChoice:
         handlers = {
             "compare_layout": (development.Alternative, "Check a named change against the current construction. "
@@ -1136,16 +1163,7 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
             ReferenceArea, "Survey a known site's terrain and furniture; use step 4 or 8 for a whole floor.",
             lambda q: reference_area(repo, q, selected),
         )
-    if local_repair and stage == development.POPULATE:
-        submit = "submit_design" if model == development.PopulationEdit else "patch_design"
-        handlers = {k: v for k, v in handlers.items() if k in {
-            submit, "stock_options", "find_classified_assets", "inspect_asset", "find_asset",
-        }}
-    elif local_repair:
-        handlers = {k: v for k, v in handlers.items() if k in {
-            "patch_registration", "patch_shell", "browse_tiles", "inspect_asset", "find_classified_assets",
-        }}
-    if "_inspect_drawing" in context and not local_repair:
+    if "_inspect_drawing" in context:
         inspection = {
             drawing_workspace.Detail: development.DrawingInspection,
             drawing_workspace.Review: development.DrawingInspection,
@@ -1159,7 +1177,14 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                 "or drawing element IDs (z:id if repeated). The accepted plan stays unchanged.",
                 context["_inspect_drawing"],
             )
-    return design_context.decision_tools(handlers, stage, model, rules), repair
+    handlers = design_context.decision_tools(handlers, stage, model, rules)
+    if local_repair:
+        allowed = {"patch_registration", "patch_shell", "browse_tiles", "inspect_asset", "find_classified_assets"}
+        if stage == development.POPULATE:
+            submit = "submit_design" if model == development.PopulationEdit else "patch_design"
+            allowed = {submit, "stock_options", "find_classified_assets", "inspect_asset", "find_asset"}
+        handlers = restrict_tools(allowed)
+    return handlers, repair, disabled
 
 
 def _lookup_limit(stage, model, context, semantic):
@@ -1187,6 +1212,8 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
     from .furnisher import Furnisher
 
     rules = design_context.policy(context)
+    history = context.get("_history")
+    decision = context.get("_decision")
     context = design_context.restricted(context, rules)
     if not context.get("construction_workflow"):
         context = {k: v for k, v in context.items() if k != "_reference_policy"}
@@ -1206,12 +1233,12 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
         ]}
     construction = context.get("construction_workflow", False)
     selected = {item["id"] if isinstance(item, dict) else item for item in context.get("references", [])}
-    decision = context.get("_decision")
     if model == development.TrialVerdict and context.get("_compare_rooms"):
         return await compare_rooms(run_decision, repo, context, sketch, budget)
 
     local_repair = design_context.repair_prompt(model, context)
-    handlers, repair = _stage_tools(repo, stage, model, context, sketch, selected, rules, budget.semantic, local_repair)
+    handlers, repair, disabled = _stage_tools(repo, stage, model, context, sketch, selected, rules,
+                                             budget.semantic, local_repair)
     lookup_limit = _lookup_limit(stage, model, context, budget.semantic)
     prompt = construction_prompt(stage, context, model) if construction else context
     if model == development.ShellAdjustment:
@@ -1270,7 +1297,8 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
             design_context.remember_assets(repo, discovered, row)
 
     def resolve(payload):
-        if isinstance(payload, (development.RegistrationPatch, development.DrawingPatch, development.StationCorrection)):
+        if isinstance(payload, (development.DetailPatch, development.RegistrationPatch, development.DrawingPatch,
+                                development.StationCorrection)):
             return payload.apply(context["rejected_proposal"])
         if isinstance(payload, development.ShellPatch):
             source = context.get("rejected_proposal") or context["current_plan"]
@@ -1290,8 +1318,10 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
     options = dict(
         repo=repo, stage=stage, model=model, construction=construction, budget=budget, checkpoint=decision,
         prompt=prompt, images=images, lookups=lookups, discovered=discovered,
-        lookup_limit=lookup_limit, handlers=handlers, components=rules.use_components, resolve=resolve,
+        lookup_limit=lookup_limit, handlers=handlers, disabled=disabled, components=rules.use_components, resolve=resolve,
     )
+    if history is not None:
+        options["history"] = history
     if model is development.FurnishDrawing and "_furnish" in context and "inspect_drawing" in handlers:
         request = Furnisher(**options, check=context["_furnish"], render=context.get("_render_reference"))
     elif model is development.ComposeArea and "check_area" in handlers:

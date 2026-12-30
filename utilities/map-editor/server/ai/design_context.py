@@ -230,8 +230,8 @@ def decision_tools(handlers, stage, model, rules):
         allowed = {"submit_design", "inspect_drawing", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",
                    "discover_settings", "furniture_examples", "find_arrangements", "view_component", "compare_tiles"}
     elif model in {drawing_workspace.Detail, drawing_workspace.Review}:
-        allowed = {"submit_design", "inspect_drawing", "redraw_architecture", "browse_tiles", "study_sites", "find_locations",
-                   "view_reference", "find_arrangements", "view_component", "compare_tiles"}
+        allowed = {"submit_design", "patch_detail", "inspect_drawing", "redraw_architecture", "browse_tiles",
+                   "study_sites", "find_locations", "view_reference", "find_arrangements", "view_component", "compare_tiles"}
     elif model in {dev.Furnishings, dev.FurnishingFit}:
         allowed = {"submit_design", "patch_design", "revisit_stage", "fixture_options", "inspect_asset",
                    "find_classified_assets", "discover_settings", "browse_tiles", "compare_tiles", "review_construction",

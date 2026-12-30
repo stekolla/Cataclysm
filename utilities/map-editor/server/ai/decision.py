@@ -1,4 +1,4 @@
-"""One bounded Pydantic AI run per location design decision."""
+"""One bounded Pydantic AI conversation per location design decision."""
 
 import asyncio
 import os
@@ -17,6 +17,7 @@ from pydantic_ai import (
     BinaryContent,
     CachePoint,
     FunctionToolset,
+    ModelMessage,
     ModelRequest,
     ModelResponse,
     ModelRetry,
@@ -34,6 +35,7 @@ from pydantic_ai.exceptions import AgentRunError, ModelAPIError, UserError
 from pydantic_ai.models.openai import OpenAIResponsesModel
 from pydantic_ai.profiles.openai import OpenAIJsonSchemaTransformer
 from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.run import AgentRunResult
 
 from .. import development
 from ..cli import FloorImage
@@ -219,6 +221,23 @@ class DesignModel(OpenAIResponsesModel):
             return stream.get()
 
 
+@dataclass(repr=False)
+class DecisionHistory:
+    """Native history for one live decision. Never attach it to a serializable draft."""
+
+    checkpoint: development.DecisionState | None = None
+    messages: list[ModelMessage] = field(default_factory=list)
+    result: AgentRunResult | None = None
+    fields: dict = field(default_factory=dict)
+    images: list[FloorImage] = field(default_factory=list)
+    lookups: list[dict] = field(default_factory=list)
+    expired: list[dict] = field(default_factory=list)
+    saved_count: int = 0
+    resume_text: str | None = None
+    image_round: tuple[int, int] | None = None
+    attempt: int = 0
+
+
 @dataclass(kw_only=True, repr=False)
 class Decision(AbstractCapability):
     """Own the context and limits of a single decision, including its lookup rounds."""
@@ -238,6 +257,8 @@ class Decision(AbstractCapability):
     handlers: dict[str, tuple[type[Model], str, Callable | None]]
     components: bool
     resolve: Callable[[Model], Model]
+    history: DecisionHistory = field(default_factory=DecisionHistory)
+    disabled: set[str] = field(default_factory=set)
 
     def tool(self, name, schema, description, read):
         async def lookup(query: schema):
@@ -280,15 +301,15 @@ class Decision(AbstractCapability):
                 row = {"tool": name, "arguments": args, "result": output}
                 if self.construction:
                     design_context.remember_assets(self.repo, self.discovered, row)
-                metadata["index"] = len(self.expired) + len(self.lookups)
+                metadata["index"] = len(self.history.expired) + len(self.lookups)
                 self.lookups.append(row)
                 payload["result"] = output
             if "furnishing_trials" in self.prompt:
                 payload["furnishing_trials"] = self.prompt["furnishing_trials"]
             content = _encode(payload)
             if images:
-                self.image_round = self.remaining
-                metadata["image_round"] = self.image_round
+                self.history.image_round = (self.history.attempt, self.remaining)
+                metadata["image_round"] = self.history.image_round
                 content = [content, *(item for image in images for item in image_input(image))]
             return ToolReturn(return_value=content, metadata=metadata)
 
@@ -310,6 +331,8 @@ class Decision(AbstractCapability):
         return self.compact(tool_defs)
 
     def can_call(self, name):
+        if name in self.disabled:
+            return False
         if self.handlers[name][2] is not None:
             return bool(self.remaining)
         return not (self.model == development.SpatialChoice and self.remaining and not self.lookups)
@@ -336,10 +359,37 @@ class Decision(AbstractCapability):
 
     def initial_input(self):
         """Seed just this decision. The option-specific fields stay after the reusable prefix."""
+        history = self.history
+        if history.messages:
+            # Keep earlier lookups, reasoning and images in place. Append only the correction.
+            issue = history.checkpoint.issue
+            feedback = {"error": issue["message"], **{k: v for k, v in issue.items() if k != "message"},
+                        "remaining_lookups": self.remaining}
+            changes = {k: v for k, v in self.prompt.items() if k != "issue" and v != history.fields.get(k)}
+            if history.result is not None:
+                # The completed output call already contains the rejected proposal.
+                changes.pop("rejected_proposal", None)
+                messages = history.result.all_messages(output_tool_return_content=_encode(feedback))
+                history.result = None
+            else:
+                # Native validation ran out of retries without a usable output call.
+                # Continue at the last complete request, never replay an unpaired call.
+                messages = history.messages
+                changes["validation_error"] = feedback
+            history.fields.update(changes)
+            history.attempt += 1
+            # A narrow checkpoint repair can be widened after repeated failures.
+            current = [_encode({"correction": changes, "task": "Correct the rejected submission. Keep valid work."})]
+            if self.images and self.images != history.images:
+                for image in self.images:
+                    current.extend(image_input(image))
+                history.images = self.images
+            return messages, current
         prompt = design_context.with_discoveries(self.repo, self.stage, self.prompt, self.discovered, self.lookups)
-        self.initial_fields = prompt.copy()
+        history.fields = prompt.copy()
+        history.images = self.images
         if "furnishing_trials" in prompt:
-            self.initial_fields["furnishing_trials"] = list(prompt["furnishing_trials"])
+            history.fields["furnishing_trials"] = list(prompt["furnishing_trials"])
         reference, working, updates = design_context.prompt_sections(self.stage, prompt)
         parts = []
         for fields, images in ((reference, []), (working, self.images)):
@@ -351,34 +401,35 @@ class Decision(AbstractCapability):
                     content.append(CachePoint())
                 parts.append(UserPromptPart(content if len(content) > 1 else content[0]))
         # A checkpoint holds only the permitted evidence, never a previous run's assistant messages.
-        self.saved_count = len(self.lookups)
-        if self.saved_count:
-            self.resume_text = _encode({"tool_results": self.lookups})
-            parts.append(UserPromptPart(self.resume_text))
+        history.saved_count = len(self.lookups)
+        if history.saved_count:
+            history.resume_text = _encode({"tool_results": self.lookups})
+            parts.append(UserPromptPart(history.resume_text))
         return ([ModelRequest(parts=parts)] if parts else None), _encode({**updates, "remaining_lookups": self.remaining})
 
     def trim_result(self, part):
         """Keep the native result paired with its call even after its bulky evidence expires."""
         info = part.metadata or {}
         index = info.get("index")
-        if index is not None and index < len(self.expired):
-            return replace(part, content={"expired": True, "discovered_assets": self.expired[index]}, metadata=None)
-        if "image_round" in info and info["image_round"] != self.image_round:
+        if index is not None and index < len(self.history.expired):
+            return replace(part, content={"expired": True, "discovered_assets": self.history.expired[index]}, metadata=None)
+        if "image_round" in info and info["image_round"] != self.history.image_round:
             return replace(part, content=part.content[0], metadata={"index": index})
         return part
 
     async def process_history(self, ctx, messages):
         # Let the agent retain model responses (including encrypted reasoning), calls and retries in order.
         # Trim evidence only, never split a turn or copy the conversation into the draft.
-        old_count = len(self.expired)
+        history = self.history
+        old_count = len(history.expired)
         while self.construction and len(self.lookups) > 1 and len(_encode(self.lookups)) > MAX_LOOKUP_CONTEXT_BYTES:
             row = self.lookups.pop(0)
             ids = {}
             design_context.remember_assets(self.repo, ids, row)
-            self.expired.append(design_context.remaining_assets(
-                self.repo, self.stage, self.initial_fields, ids, self.lookups,
+            history.expired.append(design_context.remaining_assets(
+                self.repo, self.stage, history.fields, ids, self.lookups,
             ))
-        if not self.invalid_calls and self.image_round is None and old_count == len(self.expired):
+        if not self.invalid_calls and history.image_round is None and old_count == len(history.expired):
             return messages
         updated = []
         for message in messages:
@@ -391,12 +442,12 @@ class Decision(AbstractCapability):
                 elif isinstance(part, ToolCallPart) and part.tool_call_id in self.invalid_calls:
                     # Validation errors identify the field. Do not echo arbitrary malformed input.
                     part = replace(part, args={})
-                elif (isinstance(part, UserPromptPart) and old_count < self.saved_count
-                      and old_count != len(self.expired) and part.content == self.resume_text):
-                    count = max(0, self.saved_count - len(self.expired))
-                    self.resume_text = _encode({"tool_results": self.lookups[:count],
-                                                "prior_assets": self.expired[:self.saved_count]})
-                    part = replace(part, content=self.resume_text)
+                elif (isinstance(part, UserPromptPart) and old_count < history.saved_count
+                      and old_count != len(history.expired) and part.content == history.resume_text):
+                    count = max(0, history.saved_count - len(history.expired))
+                    history.resume_text = _encode({"tool_results": self.lookups[:count],
+                                                   "prior_assets": history.expired[:history.saved_count]})
+                    part = replace(part, content=history.resume_text)
                 changed |= part is not original
                 parts.append(part)
             updated.append(replace(message, parts=parts) if changed else message)
@@ -404,22 +455,25 @@ class Decision(AbstractCapability):
         return updated
 
     async def prepare_model_request(self, ctx, request_context):
+        if self.history.checkpoint is not None:
+            self.history.messages = list(request_context.messages)
+            self.history.lookups = self.lookups
         if self.pending and self.checkpoint:
             self.checkpoint.lookup_rounds += 1
             self.checkpoint.lookups = list(self.lookups)
             self.budget.publish(self.budget)
         self.pending = False
         available = request_context.model_request_parameters.tool_defs
-        remaining = self.remaining
         tools = [{"type": "function", "name": t.name, "description": t.description, "strict": t.strict,
                   "parameters": t.parameters_json_schema} for t in available.values()]
-        self.weights = input_weights(self.initial_fields, request_context.messages, self.instructions, tools)
+        self.weights = input_weights(self.history.fields, request_context.messages, self.instructions, tools)
         size = sum(self.weights.values())
         self.estimate = size // 3 if self.construction else size
         maximum = self.budget.request(self.estimate, output_limit=self.output_limit)
         request_context.model_settings = {
             "openai_store": False, "max_tokens": maximum,
-            "parallel_tool_calls": self.construction and bool(remaining),
+            # Keep the prefix stable. tool_choice below closes exhausted lookups.
+            "parallel_tool_calls": self.construction,
         }
         if self.explicit_cache:
             # Keep the marked shared prefix. Native tool results also benefit from the implicit end marker.
@@ -484,9 +538,10 @@ class Decision(AbstractCapability):
         return self.resolve(result)
 
     async def run(self, client):
-        self.issue = self.image_round = None
+        self.issue = None
         self.invalid_calls = set()
-        self.expired = []
+        if self.history.messages:
+            self.lookups = self.history.lookups
         self.extended = self.interrupted = False
         self.remaining = max(0, self.lookup_limit - (self.checkpoint.lookup_rounds if self.checkpoint else 0))
         self.pending = False
@@ -531,7 +586,10 @@ class Decision(AbstractCapability):
         try:
             limits = UsageLimits(request_limit=self.remaining + 4)  # Final answer, repair, interruption and extension.
             history, current = self.initial_input()
-            return (await agent.run(current, message_history=history, usage_limits=limits)).output
+            result = await agent.run(current, message_history=history, usage_limits=limits)
+            if self.history.checkpoint is not None:
+                self.history.result = result
+            return result.output
         except (AgentRunError, UserError) as error:
             if self.issue and not isinstance(error, ModelAPIError):
                 raise SpatialError("design", self.issue) from error

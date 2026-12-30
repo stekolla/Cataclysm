@@ -268,7 +268,7 @@ automatic palette images.
 The designer can search beyond the palette by name, material or use. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
 Independent architectural reviewers receive neither palettes nor search history.
-The editor starts a separate Pydantic AI run for each design decision. The designer
+The editor starts a separate Pydantic AI conversation for each design decision. The designer
 uses the same `medium` reasoning effort across stages, tool calls and retries.
 The three sketches share the same instructions, tools, brief, program, grammar and scale
 guidance. Each receives only its own decision after that shared context.
@@ -283,16 +283,23 @@ for prompt caching.
 
 Within one decision, Pydantic AI keeps the model's responses, tool calls and
 matching results in order, including encrypted reasoning on supported models.
-The editor can shorten older results and retire superseded previews while
-preserving the call sequence. Tool results report the remaining lookup rounds
-and any saved furnishing trials. Requests use `store: false`. A new decision
-or a resumed draft starts a fresh conversation. Checkpoints retain permitted
-evidence and named trials without saving encrypted reasoning.
+If the editor rejects a submission during construction, it returns the validation
+error to the original tool call and continues that conversation. The designer can
+correct siting or individual detail edits with `patch_detail`. The editor checks
+the complete revised proposal before accepting it.
+
+The editor can shorten older results and retire superseded previews while preserving
+the call sequence. Tool results report the remaining lookup rounds and any saved
+furnishing trials. Requests use `store: false`. A new decision or a resumed draft
+starts a fresh conversation. Checkpoints retain permitted evidence and named trials
+without saving encrypted reasoning.
 
 Detailing and architectural revisions allow up to two rounds of lookups.
 Whole-property furnishing and active room composition allow up to five.
-Each round can batch up to twelve calls. The designer can submit immediately,
-and all model requests count toward the same run budget.
+Each round can batch up to twelve calls. Parallel tool calling stays enabled even
+after the final lookup round. The editor restricts the allowed calls to submission
+tools at that point and accepts only one submission at a time. All model requests
+count toward the same run budget.
 Furnishing sees the accepted floors and coordinate grids. Stocking sees the available
 surfaces and can use `stock_options` to check compatible groups, rewards and encounters
 by room.

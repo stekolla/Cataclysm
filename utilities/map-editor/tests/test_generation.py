@@ -4281,6 +4281,55 @@ def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(c
     assert draft.architectural_decision == proposals.ideas[0]
 
 
+def test_rejected_detail_keeps_the_call_and_reasoning_for_a_local_correction(construction):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    stage = development.DETAIL
+    state = development.DecisionState(stage=stage)
+    budget = Budget(Limits(), lambda _: None, construction=True)
+    png = PNG_HEADER + b"0" * 8 + pack(">II", 64, 48)
+    context = {"construction_workflow": True, "brief": "Mark the entrance.", "_decision": state,
+               "contract": {"function": {"id": "test_site"}, "activities": []},
+               "_history": decision.DecisionHistory(state), "_floor_images": [
+                   FloorImage(0, (0, 0, 23, 23), "Unfurnished floor", png),
+               ]}
+    siting = architectural_proposal()["brief"]["siting"]
+    edit = {"id": "mark", "value": {"op": "paint", "id": "mark", "asset": "t_floor", "cells": [[5, 1]]}}
+    requests = []
+
+    def create(**request):
+        requests.append(request)
+        assert request["parallel_tool_calls"]
+        if len(requests) == 1:
+            assert "patch_detail" not in callable_tools(request)
+            return stream({"assessment": "Clear entry.", "siting": siting, "edits": [edit]},
+                          written=100, reasoning="detail-reasoning")
+        assert "patch_detail" in callable_tools(request)
+        assert request["tools"] == requests[0]["tools"]
+        assert request["input"][:len(requests[0]["input"])] == requests[0]["input"]
+        assert [m["encrypted_content"] for m in request["input"] if m.get("type") == "reasoning"] == ["detail-reasoning"]
+        prompt, images = decision_prompt(request)
+        assert prompt["validation_error"] == state.issue["message"]
+        assert "rejected_proposal" not in prompt and "rejected_proposal" not in prompt["correction"]
+        assert sum(item["type"] == "input_image" for item in images) == 1
+        return stream({"siting": {**siting, "parcels": [{"omt": [0, 0], "location": "field"}]}},
+                      "patch_detail", turn=2)
+
+    def submit():
+        return asyncio.run(designer.decide(runner_for(create), repo, stage, workspace.Detail, context, None, budget))
+
+    original = submit()
+    state.rejected = original.model_dump(mode="json", by_alias=True, exclude_unset=True)
+    state.issue = {"code": "site", "message": "Use an available parcel."}
+    context.update(issue=state.issue, rejected_proposal=state.rejected)
+    corrected = submit()
+    assert corrected.siting.parcels[0].location == "field" and original.siting.parcels[0].location == "lot"
+    assert corrected.edits == original.edits and len(requests) == 2
+    assert "detail-reasoning" not in state.model_dump_json()
+    assert budget.budget_tokens == 970  # 1000 input, 40 output, 100 reads and 100 writes.
+
+
 def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed_site, monkeypatch):
     from server import direct_drawing, drawing_workspace as workspace, generation
     from server.spatial_observations import Inspection
@@ -4442,6 +4491,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                 assert "world" not in prompt and "architectural_decision" not in prompt
             elif draft.stage == development.OPTIONS:
                 assert fields == {"title", "case_for", "groups", "levels"}
+                assert request["parallel_tool_calls"]
+                assert not any(m.get("type") in {"reasoning", "function_call"} for m in request["input"])
                 schema = request["tools"][0]["parameters"]["$defs"]
                 assert set(schema["SketchDetail"]["properties"]) == {
                     "op", "id", "layout", "at", "entrance", "mirror", "repeat",
@@ -4459,6 +4510,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                 assert prompt["architectural_decision"] == intent["ideas"][shortlist["shortlist"][slot] - 1]
                 assert sum(idea["decision"] in str(request["input"]) for idea in intent["ideas"]) == 1
                 assert "f_desk" not in prompt["palette"] and "architecture" not in prompt
+                return stream(responses.pop(0), reasoning=f"sketch-{slot}")
             elif draft.stage == development.COMPARE:
                 assert fields == {"readings", "selected", "replace", "reason"}
         elif draft.stage == development.DETAIL:
@@ -4503,7 +4555,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert [m["encrypted_content"] for m in request["input"] if m.get("type") == "reasoning"] == [
                 "first-lookup", "second-lookup",
             ]
-            assert tools == {"submit_design"} and not request["parallel_tool_calls"]
+            assert tools == {"submit_design"} and request["parallel_tool_calls"]
             assert len(prompt["tool_results"]) == 1 and "f_desk" in prompt["tool_results"][0]["result"]
             assert prompt["discovered_assets"] == {"terrain": ["t_locked"]}
         if draft.stage == development.DIRECTION:
@@ -4537,6 +4589,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                      development.FurnishDrawing):
         assert development.submission_model(draft) is expected
         sketch, context = development.context(repo, draft)
+        if expected is workspace.RoughSketch:
+            context["_history"] = decision.DecisionHistory(development.DecisionState(stage=draft.stage))
         context["_render_reference"] = lambda *args: pytest.fail("No tile or component preview was requested")
         if "_sketch_renders" in context:
             asyncio.run(generation.render_alternatives(repo, context, budget))

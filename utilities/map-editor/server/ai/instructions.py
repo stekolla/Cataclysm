@@ -960,6 +960,8 @@ def _tools(guide, model, handlers):
         if "preview_area" in handlers:
             guide.capabilities += " Use preview_area for a rendered sample."
         guide.submission += "\nChoose a saved trial with select_furnishing or submit directly with submit_design."
+    if "patch_detail" in handlers:
+        guide.submission += "\nAfter rejection, use patch_detail for local corrections. Omitted edits and siting stay intact."
     if "revisit_stage" in handlers:
         guide.constraints += (
             "\nKeep settled architecture. Use revision_history to avoid repeating work. Revisit only for a "

@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from itertools import islice
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -656,7 +656,7 @@ class StudyEdit(Model):
 
 
 def edit_records(data, edits):
-    levels = {floor["z"]: floor for floor in data["floors"]} if data["floors"] else {0: data}
+    levels = {floor.get("z", 0): floor for floor in data.get("floors") or []} or {0: data}
     changed = set()
     drops = []
     for change in edits:
@@ -681,6 +681,28 @@ def edit_records(data, edits):
             entries[i] = change.value
     for entries, i in sorted(drops, key=lambda pair: pair[1], reverse=True):
         entries.pop(i)
+
+
+class DetailEdit(Model):
+    collection: ClassVar[str] = "edits"
+    index: StrictInt | None = Field(default=None, ge=0)
+    value: dict | None = Field(default=None, description="One complete entry from submit_design.edits.")
+
+
+class DetailPatch(Model):
+    """Use the original detail schema to validate the merged submission once."""
+
+    edits: list[DetailEdit] = Field(default_factory=list, max_length=96)
+    siting: dict | None = Field(default=None, description="Complete replacement for submit_design.siting.")
+
+    def apply(self, rejected):
+        if not self.edits and self.siting is None:
+            raise ValueError("Change at least one edit or the siting.")
+        data = {**rejected, "edits": list(rejected["edits"])}
+        edit_records(data, self.edits)
+        if self.siting is not None:
+            data["siting"] = self.siting
+        return drawing_workspace.Detail.model_validate(data)
 
 
 class RegistrationEdit(StudyEdit):

@@ -2102,6 +2102,7 @@ class Generation:
         try:
             async with AsyncExitStack() as stack:
                 run_decision = None
+                history = None
                 rejected = None
                 rejected_layout = None
                 review_images = None
@@ -2268,6 +2269,18 @@ class Generation:
                             if stage != "conversation" and (draft.decision is None or draft.decision.stage != stage):
                                 draft.decision = development.DecisionState(stage=stage)
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
+                            if stage != "conversation":
+                                # A checkpoint belongs to just one decision, even for consecutive sketches.
+                                if history is None or history.checkpoint is not draft.decision:
+                                    from .ai.decision import DecisionHistory
+
+                                    history = DecisionHistory(draft.decision)
+                                context["_history"] = history
+                                if history.images and ("_sketch_renders" in context or "_drawing_render" in context):
+                                    # A rejected edit never modifies the accepted drawing.
+                                    context.pop("_sketch_renders", None)
+                                    context.pop("_drawing_render", None)
+                                    context["_floor_images"] = history.images
                             if stage in {*development.DRAWING_STAGES, development.PROGRAM,
                                          development.ARCHITECTURE, development.FURNISH, development.SCENE}:
                                 context["_reference_engine"] = self.room_library.engine
@@ -2524,6 +2537,7 @@ class Generation:
                             answered = True
                             break
                         draft.decision = None
+                        history = None
                         rejected = None
                         draft.attempts = 0
                         draft.issues = []

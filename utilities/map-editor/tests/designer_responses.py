@@ -71,7 +71,7 @@ def runner_for(respond):
 
 
 def stream(payload=None, tool="submit_design", *, calls=None, failure=None, incomplete=None,
-           input_tokens=500, output_tokens=20, cached=50, reasoning=None, turn=1):
+           input_tokens=500, output_tokens=20, cached=50, written=0, reasoning=None, turn=1):
     status = "failed" if failure else "incomplete" if incomplete else "completed"
     response = {"id": f"resp_{turn}", "object": "response", "created_at": 1700000000, "model": "test", "output": []}
     events = [{"type": "response.created", "response": {**response, "status": "in_progress", "output": []}}]
@@ -90,7 +90,7 @@ def stream(payload=None, tool="submit_design", *, calls=None, failure=None, inco
     if input_tokens is not None:
         response["usage"] = {
             "input_tokens": input_tokens, "output_tokens": output_tokens, "total_tokens": input_tokens + output_tokens,
-            "input_tokens_details": {"cached_tokens": cached},
+            "input_tokens_details": {"cached_tokens": cached, "cache_write_tokens": written},
         }
     if failure:
         response["error"] = {"code": failure, "message": "private details"}
