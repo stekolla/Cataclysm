@@ -52,6 +52,7 @@
   {
     "type": "GENERIC",
     "id": "DEBUG_hammer",
+    "//design": { "activities": [ "repair" ] },
     "name": { "str": "debugging hammer" },
     "description": "Fix'em all!",
     "copy-from": "hammer",

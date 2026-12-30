@@ -422,6 +422,7 @@
   },
   {
     "id": "reference_fabrication1",
+    "//design": { "activities": [ "hardware_retail", "repair", "mechanical_assembly" ], "reward_tier": "progression" },
     "type": "BOOK",
     "copy-from": "base_book",
     "name": { "str": "Machinery's Handbook", "str_pl": "copies of Machinery's Handbook" },
@@ -476,6 +477,7 @@
   },
   {
     "id": "reference_aircraft",
+    "//design": { "activities": [ "aviation_maintenance" ], "reward_tier": "specialist" },
     "type": "BOOK",
     "copy-from": "reference_fabrication1",
     "name": { "str": "The Amateur Aviator", "str_pl": "copies of The Amateur Aviator" },

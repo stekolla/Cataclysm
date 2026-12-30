@@ -105,6 +105,7 @@
   },
   {
     "id": "reference_firstaid1",
+    "//design": { "activities": [ "medical" ], "reward_tier": "progression" },
     "type": "BOOK",
     "copy-from": "base_book",
     "name": { "str": "Physicians' Desk Reference", "str_pl": "copies of Physicians' Desk Reference" },

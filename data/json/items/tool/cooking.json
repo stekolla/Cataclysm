@@ -278,6 +278,7 @@
   },
   {
     "id": "dehydrator",
+    "//design": { "activities": [ "food_storage", "food_preservation", "kitchen" ], "reward_tier": "specialist" },
     "type": "TOOL",
     "category": "tools_cooking",
     "name": { "str": "food dehydrator" },
@@ -1195,6 +1196,7 @@
   },
   {
     "id": "vac_sealer",
+    "//design": { "activities": [ "food_storage", "food_preservation", "kitchen" ], "reward_tier": "useful" },
     "type": "TOOL",
     "category": "tools_cooking",
     "name": { "str": "vacuum sealer" },

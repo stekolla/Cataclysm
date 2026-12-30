@@ -197,7 +197,7 @@
   },
   {
     "id": "bandages",
-    "//design": { "activities": [ "medical", "storage" ], "reward_tier": "common" },
+    "//design": { "activities": [ "medical", "patient_care" ], "reward_tier": "common" },
     "type": "COMESTIBLE",
     "comestible_type": "MED",
     "name": { "str": "bandage" },

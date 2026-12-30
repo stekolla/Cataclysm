@@ -311,7 +311,13 @@ without the freezer itself being tagged with that stock activity.
 An optional `reward_tier` marks independently selectable groups suitable as primary
 rewards. `--tier` excludes incidental and untiered groups. A tier describes intended
 reward, not every possible roll or a difficulty cap on other loot. Exact items may declare
-`reward_tier` where appropriate.
+`reward_tier` where appropriate. Check inherited classifications on variants as well.
+
+With `--difficulty`, `design resolve` rejects unsupported combinations before generation.
+At least one exact item or eligible group must match the required tier and a required or
+optional activity. Groups also need a compatible target in the location's placement context.
+Restricted groups count only for authorized functions and still require explicit selection.
+Construction checks the activities and stock surfaces actually present in the plan.
 
 Monster groups declare `uses` and `placement` in each native definition. Selectable groups
 declare matching regional `contexts` and, where specialized, `activities`. Only hostile

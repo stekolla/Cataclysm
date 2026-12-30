@@ -20,6 +20,7 @@
   },
   {
     "id": "autoclave",
+    "//design": { "activities": [ "medical", "surgery" ], "reward_tier": "specialist" },
     "type": "TOOL",
     "category": "tools_chemistry",
     "name": { "str": "autoclave" },

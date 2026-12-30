@@ -616,7 +616,8 @@
       "roles": [ "fixture_contents", "personal_effects", "clothing_stock" ],
       "activities": [ "bedroom", "changing" ],
       "placement": "restricted",
-      "storage_roles": [ "dresser" ]
+      "storage_roles": [ "dresser" ],
+      "location_functions": [ "dwelling" ]
     },
     "subtype": "collection",
     "groups": [ [ "harddrugs", 10 ], [ "clothing_shabby", 70 ], [ "clothing_shabby", 50 ], [ "clothing_shabby", 40 ] ]
@@ -1433,7 +1434,8 @@
       "roles": [ "clutter", "waste" ],
       "activities": [ "lounging", "crime_scene" ],
       "placement": "restricted",
-      "terrain_roles": [ "floor", "debris" ]
+      "terrain_roles": [ "floor", "debris" ],
+      "location_functions": [ "dwelling" ]
     },
     "subtype": "distribution",
     "items": [
@@ -1471,7 +1473,8 @@
       "roles": [ "clutter", "waste" ],
       "activities": [ "lounging", "crime_scene" ],
       "placement": "restricted",
-      "terrain_roles": [ "floor", "debris" ]
+      "terrain_roles": [ "floor", "debris" ],
+      "location_functions": [ "dwelling" ]
     },
     "subtype": "distribution",
     "items": [
@@ -1508,7 +1511,8 @@
       "roles": [ "clutter", "personal_effects" ],
       "activities": [ "bedroom", "crime_scene" ],
       "placement": "restricted",
-      "terrain_roles": [ "floor" ]
+      "terrain_roles": [ "floor" ],
+      "location_functions": [ "dwelling" ]
     },
     "subtype": "distribution",
     "items": [
@@ -1563,7 +1567,8 @@
       "roles": [ "clutter", "waste" ],
       "activities": [ "bathroom", "crime_scene" ],
       "placement": "restricted",
-      "terrain_roles": [ "floor" ]
+      "terrain_roles": [ "floor" ],
+      "location_functions": [ "dwelling" ]
     },
     "subtype": "distribution",
     "items": [

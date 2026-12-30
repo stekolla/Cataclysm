@@ -34,7 +34,8 @@
       "activities": [ "bedroom" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "restricted",
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling" ]
     }
   },
   {
@@ -69,7 +70,8 @@
       "activities": [ "bedroom", "weapon_retail" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "restricted",
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "dwelling" ]
     }
   },
   {

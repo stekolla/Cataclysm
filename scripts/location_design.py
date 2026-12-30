@@ -289,6 +289,26 @@ class DesignIndex:
             self.suitable(kind, target, role=role) for role in self.metadata("item_group", group).get(field, ())
         )
 
+    def has_primary_reward(self, function, activities, context, tier):
+        """Check possible rewards before a layout exists. Construction checks the actual placement."""
+        for group in self.public["item_group"]:
+            stock = self.metadata("item_group", group)
+            if stock.get("reward_tier") != tier or not self.stock_eligible(
+                group, activities, function=function, allow_restricted=True,
+            ):
+                continue
+            for kind, field in (("furniture", "storage_roles"), ("terrain", "terrain_roles")):
+                if stock.get(field) and any(
+                    self.compatible(target, group, activities, kind=kind, function=function, allow_restricted=True)
+                    for target, _ in self.context_tiles(kind, context)
+                ):
+                    return True
+        return any(
+            (meta := self.metadata("item", item)).get("reward_tier") == tier
+            and activities.intersection(meta.get("activities", ()))
+            for item in self.public["item"]
+        )
+
     def matches_name(self, kind, ident, search):
         text = search.casefold()
         if text in ident.casefold():
@@ -343,6 +363,13 @@ class DesignIndex:
                 and not self.monster_matches(group, use="location_population", context=context,
                                              difficulty=difficulty, function=function)):
             raise ValueError(f"Default population group {group!r} is not permitted at {difficulty!r} difficulty.")
+        if preset:
+            tier = preset["definition"]["primary_reward_tier"]
+            if not self.has_primary_reward(function, set(required + optional), context, tier):
+                raise ValueError(
+                    f"Unsupported difficulty {difficulty!r} for {function!r}. No {tier!r} primary reward "
+                    "matches its activities as an exact item or eligible stock on a compatible target."
+                )
         return {
             "function": result, "activities": activities, "placement_context": placement,
             **({"difficulty": preset} if preset else {}),

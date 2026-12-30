@@ -3,10 +3,11 @@
     "id": "SUS_fridge_survivor",
     "//design": {
       "roles": [ "fixture_contents", "food_stock", "beverage_stock" ],
-      "activities": [ "survival_stockpiling" ],
+      "activities": [ "survival_stockpiling", "food_storage" ],
       "placement": "restricted",
       "storage_roles": [ "refrigerator" ],
-      "reward_tier": "common"
+      "reward_tier": "common",
+      "location_functions": [ "dwelling" ]
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",

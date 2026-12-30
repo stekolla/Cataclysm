@@ -227,6 +227,52 @@ class DataQueryTests(unittest.TestCase):
         rows, _ = self.query("design", "assets", "--kind", "terrain", "--search", "t_old")
         self.assertEqual([row["id"] for row in rows], ["t_old"])
 
+    def test_design_resolve_requires_a_possible_primary_reward(self):
+        requirement = {"surface": {"minimum": 1, "working_access": 1}}
+        self.write("design.json", [
+            {"type": "location_role", "id": role, "purpose": role}
+            for role in ("surface", "locker", "equipment_stock")
+        ] + [
+            {"type": "location_activity", "id": activity, "requirements": requirement,
+             "required_stock_roles": [], "suitable_stock_roles": []}
+            for activity in ("packing", "sorting", "delivery")
+        ] + [
+            {"type": "region_settings", "id": "default",
+             "omt_population": {"contexts": {"industrial": {}, "commercial": {}}}},
+            {"type": "location_function", "id": "warehouse", "purpose": "Pack orders.",
+             "required_activities": ["packing"], "optional_activities": ["sorting"], "population_activities": ["packing"],
+             "placement_context": "industrial", "default_encounter_group": "workers"},
+            {"type": "location_difficulty", "id": "medium", "rank": 1, "primary_reward_tier": "useful",
+             "guaranteed_hostiles": False, "encounter_types": ["group"], "additional_population": [0, 1]},
+            {"type": "monstergroup", "name": "workers", "//design": {
+                "uses": ["location_population"], "contexts": ["industrial"], "placement": "normal",
+                "minimum_difficulty": "medium"}},
+            {"type": "furniture", "id": "bench", "flags": ["PLACE_ITEM"], "//design": {
+                "roles": ["surface"], "contexts": ["industrial"], "placement": "normal"}},
+            {"type": "furniture", "id": "cabinet", "flags": ["PLACE_ITEM"], "//design": {
+                "roles": ["locker"], "contexts": ["commercial"], "placement": "normal"}},
+        ])
+        resolve = ("design", "resolve", "warehouse", "--difficulty", "medium")
+        stock = {"placement": "restricted", "roles": ["equipment_stock"], "activities": ["packing"],
+                 "storage_roles": ["surface"], "reward_tier": "useful"}
+        for override in (
+            {},
+            {"location_functions": ["warehouse"], "storage_roles": ["locker"]},
+            {"placement": "normal", "activities": ["delivery"]},
+            {"placement": "normal", "reward_tier": "common"},
+        ):
+            with self.subTest(override=override):
+                self.write("loot.json", {"type": "item_group", "id": "kit", "//design": stock | override})
+                error = self.invoke(*resolve, "--path", ".", code=1).stderr
+                self.assertIn("primary reward", error)
+                self.assertIn("useful", error)
+        self.write("loot.json", {"type": "item_group", "id": "kit",
+                                 "//design": stock | {"location_functions": ["warehouse"]}})
+        self.query(*resolve)
+        self.write("loot.json", {"type": "TOOL", "id": "tool",
+                                 "//design": {"activities": ["sorting"], "reward_tier": "useful"}})
+        self.query(*resolve)
+
     def test_design_monsters_filters_uses_activities_and_function_associations(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
         ordinary = {"contexts": ["industrial"], "placement": "normal"}

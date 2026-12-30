@@ -8,7 +8,8 @@
       "placement": "restricted",
       "storage_roles": [ "personal_storage", "crate" ],
       "terrain_roles": [ "floor" ],
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling" ]
     },
     "items": [
       { "group": "homeguns", "prob": 10 },

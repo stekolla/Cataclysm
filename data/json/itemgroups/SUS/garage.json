@@ -3,10 +3,10 @@
     "id": "SUS_welding_gear",
     "//design": {
       "roles": [ "work_supplies", "protective_equipment" ],
-      "activities": [ "welding" ],
+      "activities": [ "welding", "repair", "hardware_retail" ],
       "placement": "normal",
       "storage_roles": [ "workbench", "utility_shelf", "locker" ],
-      "reward_tier": "useful"
+      "reward_tier": "specialist"
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",

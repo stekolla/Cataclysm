@@ -384,7 +384,8 @@
       "activities": [ "lounging" ],
       "placement": "restricted",
       "storage_roles": [ "table", "utility_shelf" ],
-      "terrain_roles": [ "floor" ]
+      "terrain_roles": [ "floor" ],
+      "location_functions": [ "dwelling" ]
     },
     "//": "Items that might be found scattered around the home of a hoarder.",
     "type": "item_group",

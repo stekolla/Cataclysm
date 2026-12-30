@@ -269,10 +269,11 @@
     "id": "harddrugs",
     "//design": {
       "roles": [ "consumable_stock" ],
-      "activities": [ "pharmacy_dispensing" ],
+      "activities": [ "pharmacy_dispensing", "medical" ],
       "placement": "restricted",
       "storage_roles": [ "secure_storage", "cabinet" ],
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "outpatient_clinic" ]
     },
     "items": [
       [ "inhaler", 14 ],
