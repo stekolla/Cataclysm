@@ -215,7 +215,7 @@ class Attachment(Model):
 
 class Element(Model):
     id: Name
-    relative_to: Name | None = Field(default=None, description="Earlier element on this floor or within this group.")
+    relative_to: Name | None = Field(default=None, description="Use integer offsets from an earlier element's corner.")
     corner: Literal["nw", "ne", "sw", "se"] = "nw"
     attach: Attachment | None = Field(default=None, description="Place this local shape by its bounds.")
 
@@ -236,7 +236,7 @@ class Polygon(Element):
 
 class Block(Element):
     op: Literal["shell", "block"]
-    rect: Extent
+    rect: Extent = Field(description="Outer wall cells [x,y,right,bottom], inclusive, at least 3×3.")
     wall: Name = "t_wall"
     floor: Name = "t_floor"
     share_walls: SkipJsonSchema[bool] = False
@@ -303,10 +303,10 @@ class Group(Model):
 class Transform(Element):
     op: Literal["transform"]
     group: Name
-    at: Point
+    at: Point = Field(description="Translate the group by this offset after mirroring.")
     mirror: Literal["none", "x", "y", "both"] = "none"
     count: StrictInt = Field(default=1, ge=1, le=36)
-    step: Position = (0, 0)
+    step: Position = Field(default=(0, 0), description="[dx,dy] between copies. Count includes the original.")
 
 
 class SketchDetail(Model):
@@ -315,7 +315,9 @@ class SketchDetail(Model):
     id: Name = Field(max_length=55)
     layout: Name = Field(description="Architectural detail ID from the enclosure catalog.")
     at: Position = Field(description="NW outer corner after rotation. Align perimeter cells with existing walls.")
-    entrance: Literal["north", "east", "south", "west"] = "north"
+    entrance: Literal["north", "east", "south", "west"] = Field(
+        default="north", description="Rotate the enclosure so the entrance faces this side. Keep the approach clear.",
+    )
     mirror: bool = False
     repeat: StrictInt = Field(default=1, ge=1, le=24, description="Along the aisle, sharing one side wall.")
 
@@ -352,7 +354,7 @@ class LevelSpec(Model):
 
 
 class Level(LevelSpec):
-    elements: list[Operation] = Field(max_length=576)
+    elements: list[Operation] = Field(max_length=576, description="Draw in order. Use short IDs unique per floor.")
 
 
 class WallException(Model):
@@ -396,7 +398,7 @@ class SketchGroup(Model):
 
 class SketchLevel(LevelSpec):
     elements: list[MassBlock | MassPolygon | Wall | Stroke | SketchSteps | Transform | Guide | Zone
-                   | WallOpening | SketchDetail] = Field(max_length=576)
+                   | WallOpening | SketchDetail] = Field(max_length=576, description="Draw in order. Use short IDs unique per floor.")
 
 
 class RoughSketch(Model):

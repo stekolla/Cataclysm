@@ -13,7 +13,7 @@ from contextlib import AsyncExitStack
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import AliasChoices, Field, ValidationError
+from pydantic import AliasChoices, Field, ValidationError, field_validator
 
 from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells
 from .ai import designer
@@ -226,6 +226,24 @@ class Draft(Start):
     timeline: list[Entry] = Field(default_factory=list)
     turn: Turn | None = None
     last_work: WorkReport | None = None
+
+    @field_validator("decision", "review_history", mode="before")
+    @classmethod
+    def discard_retired_review_fields(cls, value):
+        """Keep older drafts readable without changing the live submission schemas."""
+        def clean(record, key):
+            if not isinstance(record, dict):
+                return record
+            record = record.copy()
+            record.pop("impression", None)
+            if isinstance(record.get(key), dict):
+                record[key] = record[key].copy()
+                record[key].pop("response_to_blind_read", None)
+            return record
+
+        if isinstance(value, list):
+            return [clean(entry, "verdict") for entry in value]
+        return clean(value, "rejected")
 
     @property
     def architectural_decision(self):
@@ -2273,9 +2291,10 @@ class Generation:
                         finally:
                             run.request = None
                         if isinstance(proposal, development.SiteReview):
-                            # Keep the independent read and verdict even when the correction limit stops this run.
-                            record = development.ReviewRecord(calls=budget.calls, impression=draft.decision.impression,
-                                                              scope_notes=draft.decision.scope_notes, verdict=proposal)
+                            # Keep the verdict even when the correction limit stops this run.
+                            record = development.ReviewRecord(
+                                calls=budget.calls, scope_notes=draft.decision.scope_notes, verdict=proposal,
+                            )
                             draft.review_history = [*draft.review_history[-3:], record]
                         candidate = draft.model_copy(deep=True)
                         run.update("Checking the designer’s response" if stage == "conversation"

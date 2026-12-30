@@ -56,8 +56,6 @@ def project(stage, model, data):
         # Existing scoped and final review projections already select individual records.
         return data
     keys = DECISIONS.get(model, STAGES.get(stage))
-    if stage == "first_impression":
-        return {"surroundings": data["surroundings"]} if "surroundings" in data else {}
     if keys is None:
         return data  # Earlier saved workflows have their own submission models.
     if model == dev.FurnishDrawing and "contract" in data:
@@ -188,10 +186,10 @@ def remember_assets(repo, discovered, row):
         discovered.setdefault(kind, set()).add(ident)
 
 
-def with_discoveries(repo, stage, prompt, discovered, lookups):
-    """Keep the working vocabulary when earlier descriptions leave the request."""
+def remaining_assets(repo, stage, prompt, discovered, lookups):
+    """Keep IDs relevant to this decision that are absent from its palettes and retained evidence."""
     if not discovered:
-        return prompt
+        return {}
     kinds = discovered.keys()
     if stage in {dev.DETAIL, dev.DIRECTION}:
         kinds = kinds & {"terrain"}
@@ -206,7 +204,12 @@ def with_discoveries(repo, stage, prompt, discovered, lookups):
         for kind, ident in lookup_assets(repo, row):
             if kind in missing:
                 missing[kind].discard(ident)
-    compact = {kind: sorted(ids) for kind, ids in sorted(missing.items()) if ids}
+    return {kind: sorted(ids) for kind, ids in sorted(missing.items()) if ids}
+
+
+def with_discoveries(repo, stage, prompt, discovered, lookups):
+    """Keep the working vocabulary when earlier descriptions leave the request."""
+    compact = remaining_assets(repo, stage, prompt, discovered, lookups)
     return {**prompt, "discovered_assets": compact} if compact else prompt
 
 

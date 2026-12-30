@@ -177,7 +177,7 @@ class MapToolTests(unittest.TestCase):
 
 
 class DesignerTests(unittest.IsolatedAsyncioTestCase):
-    async def test_lookup_results_carry_forward_without_reasoning_history(self):
+    async def test_lookup_replays_native_response_and_result_within_one_decision(self):
         opaque = "opaque-reasoning" * 1000
         concept = {
             "title": "Depot", "history": "Stored parts.", "experience": "Explore stockrooms.",
@@ -196,7 +196,9 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
         activities = []
         budget = Budget(Limits(tokens=8000), lambda _: None,
                         progress=lambda action, *, done: activities.append((action, done)))
-        with patch.object(designer, "MAX_STAGE_LOOKUPS", 1):
+        with patch.object(designer, "MAX_STAGE_LOOKUPS", 1), patch.dict(
+            os.environ, {"MAP_EDITOR_OPENAI_MODEL": assistant.DEFAULT_MODEL},
+        ):
             result = await designer.decide(run_decision, Repo(), "concept", Concept, context, None, budget)
 
         self.assertEqual(result.model_dump(), concept)
@@ -205,14 +207,20 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(activities[-1], ("Waiting for the designer", None))
         self.assertEqual(requests[1]["tool_choice"], "required")
         self.assertEqual([tool["name"] for tool in requests[1]["tools"]], ["submit_design"])
-        next_input = requests[1]["input"]
-        self.assertNotIn(opaque, json.dumps(next_input))
-        self.assertEqual(json.loads(next_input[0]["content"]), {
-            **context, "remaining_lookups": 0, "tool_results": [{
-                "tool": "inspect_asset", "arguments": {"kind": "furniture", "id": "f_desk"},
-                "result": {"id": "f_desk"},
-            }],
-        })
+        self.assertIn("reasoning.encrypted_content", requests[0]["include"])
+        self.assertEqual([request["reasoning"]["effort"] for request in requests], ["medium", "medium"])
+        self.assertEqual(requests[1]["reasoning"]["context"], "all_turns")
+        self.assertNotIn("previous_response_id", requests[1])
+        self.assertNotIn("conversation", requests[1])
+        self.assertEqual(requests[0]["input"], requests[1]["input"][:-3])
+        reasoning, call, result = requests[1]["input"][-3:]
+        self.assertEqual(reasoning["encrypted_content"], opaque)
+        self.assertEqual(call["type"], "function_call")
+        self.assertEqual(call["name"], "inspect_asset")
+        self.assertEqual(json.loads(call["arguments"]), {"kind": "furniture", "id": "f_desk"})
+        self.assertEqual(result["type"], "function_call_output")
+        self.assertEqual(result["call_id"], call["call_id"])
+        self.assertEqual(json.loads(result["output"]), {"result": {"id": "f_desk"}, "remaining_lookups": 0})
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):

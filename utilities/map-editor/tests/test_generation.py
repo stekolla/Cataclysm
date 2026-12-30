@@ -1999,37 +1999,55 @@ def test_unfinished_decision_is_bounded_and_charged(reason, calls):
     budget = Budget(Limits(), lambda _: None, construction=True)
     context = {"construction_workflow": True, "references": []}
     with pytest.raises(SpatialError, match=reason):
-        asyncio.run(designer.decide(run_decision, None, "first_impression", development.FirstImpression,
+        asyncio.run(designer.decide(run_decision, None, development.REVIEW, development.SiteVerdict,
                                     context, None, budget))
     assert budget.calls == calls and budget.output == 5 * calls and not budget.in_flight
 
 
-def test_truncated_submission_is_discarded_and_missing_usage_stays_reserved():
-    result = {"function_and_scale": "Workshop", "routes_risks_and_rewards": "One entry"}
+@pytest.fixture
+def site_verdict():
+    return dict(massing_and_approach="Workshop", largest_voids_and_working_scale="One work bay",
+                building_completeness="Service bench", brief_and_observable_evidence="Clear approach", findings=[])
+
+
+def test_older_draft_keeps_verdict_and_discards_retired_review_fields(site_verdict):
+    previous = {**site_verdict, "response_to_blind_read": "Agreed"}
+    draft = Draft.model_validate_json(json.dumps({
+        "id": "saved", "provider_consent": True,
+        "decision": {"stage": development.REVIEW, "impression": None, "rejected": previous},
+        "review_history": [{"calls": 5, "impression": {}, "verdict": previous}],
+    }))
+    assert draft.decision.rejected == site_verdict
+    assert draft.review_history[0].verdict.model_dump(exclude_none=True) == site_verdict
+
+
+def test_truncated_submission_is_discarded_and_missing_usage_stays_reserved(site_verdict, monkeypatch):
+    monkeypatch.delenv("MAP_EDITOR_OPENAI_MODEL", raising=False)
     limits = []
 
     def respond(**request):
+        assert request["reasoning"]["effort"] == "medium"
         limits.append(request["max_output_tokens"])
         if len(limits) == 1:
             return stream(failure="server_error")
         if len(limits) == 2:
-            return stream({**result, "function_and_scale": "Partial"}, incomplete="max_output_tokens")
-        return stream(result, input_tokens=None)
+            return stream({**site_verdict, "massing_and_approach": "Partial"}, incomplete="max_output_tokens")
+        return stream(site_verdict, input_tokens=None)
 
     budget = Budget(Limits(), lambda _: None, construction=True)
-    answer = asyncio.run(designer.decide(runner_for(respond), None, "first_impression", development.FirstImpression,
+    answer = asyncio.run(designer.decide(runner_for(respond), None, development.REVIEW, development.SiteVerdict,
                                          {"construction_workflow": True}, None, budget))
-    assert answer.function_and_scale == "Workshop"
+    assert answer.massing_and_approach == "Workshop"
     assert limits == [6000, 6000, 12000]
     assert budget.input == 1000 and budget.output == 40 and budget.unreported > limits[-1]
 
 
-def test_blind_review_rejects_multiple_completed_submissions():
-    submission = ("submit_design", {"function_and_scale": "Workshop", "routes_risks_and_rewards": "One entry"})
+def test_site_review_rejects_multiple_completed_submissions(site_verdict):
+    submission = ("submit_design", site_verdict)
     run_decision = runner_for(lambda **request: stream(calls=[submission, submission]))
     budget = Budget(Limits(), lambda _: None, construction=True)
     with pytest.raises(SpatialError, match="did not submit a usable design"):
-        asyncio.run(designer.decide(run_decision, None, "first_impression", development.FirstImpression,
+        asyncio.run(designer.decide(run_decision, None, development.REVIEW, development.SiteVerdict,
                                     {"construction_workflow": True}, None, budget))
     assert budget.calls == 1 and budget.input == 500 and budget.output == 20
 
@@ -2052,9 +2070,10 @@ def test_briefing_retries_invalid_arguments_once_without_echoing_private_input()
     assert "levels.0.z" in prompt["validation_error"] and "private" not in str(requests[-1]["input"])
 
 
-def test_furnisher_can_resume_compare_render_and_select_without_changing_the_shell(construction):
+def test_furnisher_can_resume_compare_render_and_select_without_changing_the_shell(construction, monkeypatch):
     from server import drawing_workspace
 
+    monkeypatch.delenv("MAP_EDITOR_OPENAI_MODEL", raising=False)
     repo, _ = construction
     plan = drawing_workspace.Plan(title="Test", levels=[
         {"z": z, "base": "t_floor", "elements": [
@@ -2095,33 +2114,38 @@ def test_furnisher_can_resume_compare_render_and_select_without_changing_the_she
         if not trials:
             assert "select_furnishing" not in tools
             return stream({"save_as": "blocked", "to": [6, 6, 0], "preview": {"floors": [floor(0, 5), floor(1, 3)]}},
-                          "inspect_drawing")
+                          "inspect_drawing", reasoning="before-pause")
         assert "select_furnishing" in tools
-        assert all("preview" not in row["arguments"] for row in prompt["tool_results"])
+        assert "before-pause" not in str(request)
+        assert "preview" not in prompt["tool_results"][0]["arguments"]
         if trials == ["blocked"]:
             assert not prompt["tool_results"][0]["result"]["preview"]["connected"]
             return stream(calls=[
                 ("inspect_drawing", {"trial": "blocked", "save_as": "clear", "to": [6, 6, 0],
                                      "preview": {"floors": [floor(0, 4)]}}),
                 ("view_furnishing", {"trial": "clear", "z": 0, "bounds": [3, 2, 6, 4]}),
-            ])
+            ], reasoning="after-resume")
+        assert "after-resume" in str(request["input"])
+        assert prompt["tool_results"][-1]["arguments"]["preview"] == {"floors": [floor(0, 4)]}
         assert trials == ["blocked", "clear"] and prompt["tool_results"][-1]["result"]["preview"]["connected"]
         assert "Furnishing trial clear" in content[-2]["text"] and content[-1]["type"] == "input_image"
-        return stream({"trial": "missing"}, "select_furnishing")
+        return stream({"trial": "missing"}, "select_furnishing", reasoning="trial-retry", turn=2)
 
     paused = Budget(Limits(calls=7), lambda _: None, spent=(6, 0, 0, 0, 0), construction=True)
     with pytest.raises(SpatialError, match="call limit"):
         run(paused)
     draft = Draft.model_validate_json(draft.model_dump_json())
     assert draft.decision.lookup_rounds == 1 and list(draft.decision.furnishing_trials) == ["blocked"]
+    assert "before-pause" not in draft.model_dump_json()
     resumed = Budget(Limits(), lambda _: None, construction=True)
     result = run(resumed)
     assert resumed.calls == 3 and resumed.stage_usage[""].rejections == 1
     first, after_resume, compared, repaired = requests
     assert first["tools"] == after_resume["tools"] == compared["tools"] == repaired["tools"]
-    assert first["input"][:-1] == after_resume["input"][:-2] == compared["input"][:-3]
-    assert after_resume["input"][:-1] == compared["input"][:-2]
-    assert compared["input"][:-1] == repaired["input"][:-1]
+    assert first["input"][:-1] == after_resume["input"][:-2]
+    assert after_resume["input"] == compared["input"][:len(after_resume["input"])]
+    assert compared["input"] == repaired["input"][:len(compared["input"])]
+    assert repaired["input"][-3]["encrypted_content"] == "trial-retry"
     floors = result.model_dump(mode="json", exclude_none=True)["floors"]
     assert sorted(floors, key=lambda part: part["z"]) == [floor(0, 4), floor(1, 3)]
     assert draft.workspace == shell and draft.drawing is None
@@ -2679,7 +2703,7 @@ def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_
                   stage="compile", construction_plan=plan, location_function=plan.location_function,
                   difficulty=plan.difficulty)
     verdict = dict(massing_and_approach="ok", largest_voids_and_working_scale="ok",
-                   response_to_blind_read="ok", building_completeness="ok", brief_and_observable_evidence="ok")
+                   building_completeness="ok", brief_and_observable_evidence="ok")
 
     def validate(repo, draft, outputs, cancelled):
         if choice == "native" and draft.baseline:
@@ -2897,16 +2921,13 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
             assert budget.in_flight > request["max_output_tokens"] + sum(
                 decision.image_tokens(image) for image in context["_floor_images"]
             )
-            if "function_and_scale" in request["tools"][0]["parameters"]["properties"]:
-                assert len(request["tools"]) == 1
-                assert "test_site" not in str(prompt) and "Workshop" not in str(prompt)
-                return stream(development.FirstImpression(
-                    function_and_scale="Uncertain", routes_risks_and_rewards="Unknown", weak_areas="Sparse",
-                ).model_dump(mode="json"), input_tokens=1000)
-            assert ("Uncertain" in str(prompt)) == ("verify_after_changes" not in context)
+            assert prompt["program"]["identity"] == program.identity
             return stream(model(findings=findings).model_dump(mode="json"), input_tokens=1000)
 
-        return await designer.decide(runner_for(create), repo, development.REVIEW, model, context, sketch, budget)
+        before = budget.calls
+        verdict = await designer.decide(runner_for(create), repo, development.REVIEW, model, context, sketch, budget)
+        assert budget.calls == before + 1
+        return verdict
 
     async def check():
         reached_furnishing = asyncio.Event()
@@ -3207,6 +3228,21 @@ def test_detail_editing_fit_and_threshold_access(tmp_path):
         hint = scale["optional_components"]["details"]["unit"]
         assert all(word in hint for word in ("3x3 outer", "1x1 inside", "reach through door", "desk", "door N x1"))
     assert "optional_components" not in development._scale(repo, contract, ReferencePolicy(), development.DRESS)
+
+    async def instructions_for(request):
+        return request.instructions
+
+    scale = development._scale(repo, contract, ReferencePolicy(), development.OPTIONS)
+    for enabled in (True, False):
+        context = {"construction_workflow": True, "site_scale": scale,
+                   "_reference_policy": ReferencePolicy(components=enabled)}
+        guide = asyncio.run(designer.decide(instructions_for, repo, development.OPTIONS, w.RoughSketch,
+                                            context, None, Budget(Limits(), lambda _: None, construction=True)))
+        capabilities = guide.split("## Available capabilities")[1].split("## Submission")[0]
+        assert ("op detail" in capabilities) == enabled
+        assert ("optional_components" in capabilities) == enabled
+        assert "find_arrangements" not in guide
+
     rough = w.RoughSketch(title="Test", levels=[{"base": "t_floor", "elements": [
         {"id": "unit", "op": "detail", "layout": "unit", "at": [3, 3], "entrance": "east", "repeat": 2},
     ]}])
@@ -4228,7 +4264,13 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     def create(**request):
         prompt, content = decision_prompt(request)
         assert request["input"][0]["role"] == "developer" and "instructions" not in request
+        instructions = request["input"][0]["content"]
+        assert [line for line in instructions.splitlines() if line.startswith("## ")] == [
+            "## Objective", "## Design judgment", "## Constraints", "## Available capabilities", "## Submission",
+        ]
         assert "previous_response_id" not in request and "conversation" not in request
+        if draft.stage != development.DETAIL:
+            assert "first-lookup" not in str(request) and "second-lookup" not in str(request)
         if draft.stage == development.COMPARE:
             assert len([c for c in content if c["type"] == "input_image"]) == 3
             assert all(f"Sketch {letter}" in str(content) for letter in "ABC")
@@ -4344,15 +4386,19 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert "reconsider" in submit["parameters"]["properties"]
             assert "t_floor" in prompt["palette"] and "t_locked" not in prompt["palette"]
         if draft.stage == development.DETAIL:
-            stable = request["input"][:-(len(prompt["tool_results"]) + 1)]
+            stable = request["input"][:3]  # Developer, shared property data, drawing and render.
             assert stable[-1]["content"][-1]["type"] == "input_image"
             assert "prompt_cache_breakpoint" in stable[-1]["content"][-1]
             detailing.append((request["tools"], stable))
             assert detailing[-1] == detailing[0]
             if not prompt["tool_results"]:
-                return stream({"layer": "terrain", "terms": ["t_locked"]}, "browse_tiles")
+                return stream({"layer": "terrain", "terms": ["t_locked"]}, "browse_tiles", reasoning="first-lookup")
             if "t_locked" in prompt["tool_results"][-1]["result"]:
-                return stream({"layer": "furniture", "terms": ["writing"]}, "browse_tiles")
+                return stream({"layer": "furniture", "terms": ["writing"]}, "browse_tiles",
+                              reasoning="second-lookup", turn=2)
+            assert [m["encrypted_content"] for m in request["input"] if m.get("type") == "reasoning"] == [
+                "first-lookup", "second-lookup",
+            ]
             assert tools == {"submit_design"} and not request["parallel_tool_calls"]
             assert len(prompt["tool_results"]) == 1 and "f_desk" in prompt["tool_results"][0]["result"]
             assert prompt["discovered_assets"] == {"terrain": ["t_locked"]}
@@ -4374,7 +4420,9 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             blocked = {"floors": [{"z": 0, "paint": [{"asset": "f_desk", "cells": [[4, 2]]}]}]}
             if "validation_error" not in prompt:
                 return stream(blocked)
-            assert "t_locked" in prompt["validation_error"] and prompt["rejected_proposal"] == blocked
+            assert "t_locked" in prompt["validation_error"]
+            assert json.loads(request["input"][-2]["arguments"]) == blocked
+            assert "rejected_proposal" not in prompt  # The rejected call already carries the drawing.
             assert draft.drawing is None
         return stream(responses.pop(0))
 
@@ -4709,7 +4757,7 @@ def test_optional_patch_context_and_scope(designed_site, stage, tool, payload):
                   location_function=site.plan.location_function, difficulty=site.plan.difficulty,
                   validated_data="current", validated_output="verified", native_capture_revision=0)
     verdict = development.SiteVerdict(
-        massing_and_approach="ok", largest_voids_and_working_scale="ok", response_to_blind_read="ok",
+        massing_and_approach="ok", largest_voids_and_working_scale="ok",
         building_completeness="ok", brief_and_observable_evidence="ok",
         findings=[dict(stage=stage, severity="significant", issue="Fit", correction="Improve bench",
                        player_test="Work at bench", region={"z": 0, "rect": [3, 6, 8, 10]})])
@@ -4932,7 +4980,7 @@ def test_room_comparison_keeps_labels_private(monkeypatch, swap, winner, choice)
         assert context["A"] == [swap] and context["B"] == [1 - swap]
         assert "experiment" not in context
         return model(winner=winner, comparison="Observed", findings=[], massing_and_approach="Built",
-                     largest_voids_and_working_scale="Fits", response_to_blind_read="Clear",
+                     largest_voids_and_working_scale="Fits",
                      building_completeness="Services", brief_and_observable_evidence="Work")
 
     monkeypatch.setattr(designer, "decide", decide)

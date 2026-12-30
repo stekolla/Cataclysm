@@ -35,18 +35,8 @@ class Furnisher(Decision):
     def __post_init__(self):
         self.trials = self.checkpoint.furnishing_trials if self.checkpoint else {}
         self.prompt["furnishing_trials"] = list(self.trials)
-        self.instructions += (
-            " Decide which uncertainties warrant a search, spatial test or visual comparison. "
-            f"Keep up to {dev.MAX_FURNISHING_TRIALS} alternatives with save_as. Use a fresh name for each revision. "
-            "Choose a saved trial with select_furnishing or submit directly with submit_design."
-        )
         self.handlers["select_furnishing"] = (Selection, "Submit a checked furnishing trial by name.", None)
         if self.model is dev.FurnishDrawing:
-            self.instructions += (
-                " Use inspect_drawing with preview and save_as to test additions. Check routes between doors, "
-                "fixtures and work areas. Give trial to inspect a saved alternative or combine it with preview "
-                "to replace just the listed floors."
-            )
             schema, description, self.measure = self.handlers["inspect_drawing"]
             self.handlers["inspect_drawing"] = (schema, description, self.inspect)
             if self.render:
@@ -55,7 +45,6 @@ class Furnisher(Decision):
                     self.view,
                 )
         else:
-            self.instructions += " Use save_as in check_area to keep the checked proposal for these active spaces."
             self.handlers["check_area"] = (AreaCheck, self.handlers["check_area"][1], self.check_area)
             if self.render and "preview_area" in self.handlers:
                 self.handlers["preview_area"] = (

@@ -7,10 +7,31 @@ from openai import AsyncOpenAI
 
 
 def decision_prompt(request):
-    """Read the fields and labeled images across user messages in a construction request."""
-    prompt, images = {"tool_results": []}, []
+    """Read the current fields, lookup evidence and images in a stateless Responses request."""
+    prompt, images, pending = {"tool_results": []}, [], {}
     for message in request["input"]:
-        if message["role"] != "user":
+        kind = message.get("type")
+        if kind == "function_call":
+            pending[message["call_id"]] = message
+            continue
+        if kind == "function_call_output":
+            call = pending.pop(message["call_id"])
+            content = message["output"]
+            if isinstance(content, list):
+                images.extend(content[1:])
+                content = content[0]["text"]
+            result = json.loads(content)
+            if "error" in result:
+                prompt["validation_error"] = result["error"]
+            if "result" in result:
+                prompt["tool_results"].append({
+                    "tool": call["name"], "arguments": json.loads(call["arguments"]), "result": result["result"],
+                })
+            for key in ("furnishing_trials", "remaining_lookups", "discovered_assets"):
+                if key in result:
+                    prompt[key] = result[key]
+            continue
+        if message.get("role") != "user":
             continue
         content = message["content"]
         if isinstance(content, list):
@@ -20,6 +41,7 @@ def decision_prompt(request):
         prompt["tool_results"].extend(fields.pop("tool_results", []))
         assert not fields.keys() & prompt.keys()
         prompt.update(fields)
+    assert not pending
     return prompt, images
 
 
@@ -49,17 +71,17 @@ def runner_for(respond):
 
 
 def stream(payload=None, tool="submit_design", *, calls=None, failure=None, incomplete=None,
-           input_tokens=500, output_tokens=20, cached=50, reasoning=None):
+           input_tokens=500, output_tokens=20, cached=50, reasoning=None, turn=1):
     status = "failed" if failure else "incomplete" if incomplete else "completed"
-    response = {"id": "resp_test", "object": "response", "created_at": 1700000000, "model": "test", "output": []}
+    response = {"id": f"resp_{turn}", "object": "response", "created_at": 1700000000, "model": "test", "output": []}
     events = [{"type": "response.created", "response": {**response, "status": "in_progress", "output": []}}]
     if reasoning:
-        response["output"].append({"type": "reasoning", "id": "rs_test", "encrypted_content": reasoning, "summary": []})
+        response["output"].append({"type": "reasoning", "id": f"rs_{turn}", "encrypted_content": reasoning, "summary": []})
     if calls is None:
         calls = [(tool, payload)] if payload is not None else []
     for i, (name, args) in enumerate(calls):
         response["output"].append({
-            "type": "function_call", "id": f"fc_{i}", "call_id": f"call_{i}", "name": name,
+            "type": "function_call", "id": f"fc_{turn}_{i}", "call_id": f"call_{turn}_{i}", "name": name,
             "status": "completed", "arguments": json.dumps(args),
         })
     for i, item in enumerate(response["output"]):
