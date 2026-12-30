@@ -10,8 +10,8 @@ from pydantic.json_schema import SkipJsonSchema
 
 from . import arrangements, parking, siting, structures
 from .design import (
-    MAX_FLOOR_SIDE, MAX_FLOOR_TILES, OMT_SIZE, Architecture, Floor, Model, Name, Position, Position3,
-    Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
+    MAX_FLOORS, MAX_FLOOR_SIDE, MAX_FLOOR_TILES, MAX_SURFACES_PER_FLOOR, OMT_SIZE, Architecture, Floor,
+    Model, Name, Position, Position3, Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
 )
 from .furnishing import FurnishingArrangement, Part, Plant, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
@@ -200,7 +200,7 @@ class Assembly(Model):
 
 class Planar(Model):
     assemblies: list[Assembly] = Field(default_factory=list, exclude=True, max_length=64)
-    areas: list[Area] = Field(default_factory=list, max_length=128)
+    areas: list[Area] = Field(default_factory=list, max_length=MAX_SURFACES_PER_FLOOR)
     boundaries: list[Boundary] = Field(default_factory=list, max_length=4 * SIZE**2)
     openings: list[Opening] = Field(default_factory=list, max_length=SIZE**2)
     fixtures: list[Fixture] = Field(default_factory=list, max_length=SIZE**2)
@@ -257,7 +257,7 @@ class PlanGeometry(Planar):
     location_function: Name | None = None
     difficulty: Name | None = None
     base: Name | None = None
-    floors: list[Level] | None = Field(default=None, min_length=1, max_length=5)
+    floors: list[Level] | None = Field(default=None, min_length=1, max_length=MAX_FLOORS)
     stairs: list[Stair] = Field(default_factory=list, max_length=12)
     gutters: list[GutterRun] = Field(default_factory=list, max_length=32)
     parking: list[ParkingRow] = Field(default_factory=list, max_length=24)

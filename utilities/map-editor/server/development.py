@@ -13,7 +13,10 @@ from . import (
 from .construction import (
     Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, ScopeRegion, Space,
 )
-from .design import MAX_FLOOR_SIDE, Description, Model, Name, OMT_SIZE, Position, Position3, Sketch, SpatialError, points
+from .design import (
+    MAX_FLOOR_SIDE, MAX_SURFACES_PER_FLOOR, Description, Model, Name, OMT_SIZE, Position, Position3, Sketch,
+    SpatialError, points,
+)
 from .design_session import MapSpace, entry
 from .furnishing import ArrangementShape, FurnishingArrangement, Plant, check_part, project
 from .population import ConstructionPopulation, ExactItem, Stock
@@ -1442,7 +1445,7 @@ def finish_layout(plan, finishes):
                 for j in range(y, v + 1):
                     walls.pop((i, j), None)
             level.boundaries.append(Boundary(terrain=terrain, **{"from": (x, y), "to": (u, v)}))
-        if len(level.areas) > 128 or len(level.boundaries) > 4 * OMT_SIZE**2:
+        if len(level.areas) > MAX_SURFACES_PER_FLOOR or len(level.boundaries) > 4 * OMT_SIZE**2:
             raise SpatialError("geometry", f"Too many generated areas or walls on floor {z}.")
 
 
@@ -1495,8 +1498,9 @@ def develop_scene(current, proposal):
             raise SpatialError("geometry", f"No floor {treatment.z} for ground treatment.")
         areas = levels[treatment.z].areas
         rects = [*treatment.rectangles, *((x, y, x + 1, y + 1) for x, y in treatment.points)]
-        if not rects or len(areas) + len(rects) > 128:
-            raise SpatialError("geometry", f"Use 1 to {128 - len(areas)} additional ground areas on z={treatment.z}.")
+        remaining = MAX_SURFACES_PER_FLOOR - len(areas)
+        if not rects or len(rects) > remaining:
+            raise SpatialError("geometry", f"Use 1 to {remaining} additional ground areas on z={treatment.z}.")
         areas.extend(Area(terrain=treatment.terrain, rect=rect) for rect in rects)
     if len(plan.arrangements) + len(proposal.arrangements) > OMT_SIZE**2:
         raise SpatialError("arrangement", "Combine repeated furniture in fewer arrangements.")
@@ -1660,7 +1664,7 @@ def compose_area(repo, draft, proposal):
             if addition:
                 pattern.name = f"Layer {len(plan.arrangements)} {pattern.name[:64]}"
             plan.arrangements.append(pattern.place((x, y)))
-        if len(level.areas) > 128:
+        if len(level.areas) > MAX_SURFACES_PER_FLOOR:
             raise SpatialError("geometry", f"Too many terrain runs on floor {z}. Group patches into fewer runs.")
     if len(plan.arrangements) > OMT_SIZE**2:
         raise SpatialError("design", "Too many arrangements. Combine repeated placements.")
@@ -2346,7 +2350,7 @@ def _context(repo, draft, rules):
             data["spacing"] = notes
         data["terrain_layers"] = [
             {"z": z, "base": level.base, "areas": [area.model_dump(exclude_none=True) for area in level.areas],
-             "remaining_areas": 128 - len(level.areas)} for z, level in site.plan.levels()
+             "remaining_areas": MAX_SURFACES_PER_FLOOR - len(level.areas)} for z, level in site.plan.levels()
         ]
     if stage in {PROGRAM, ARCHITECTURE, FURNISH, POPULATE}:
         choices = design_evidence.Choices(repo, data["contract"])

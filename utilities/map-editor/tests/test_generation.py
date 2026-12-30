@@ -1144,6 +1144,19 @@ def test_multi_level_compiles_rectangles_and_sparse_footprints_in_location_coord
         assert {(s["x"], s["y"]) for s in floor["segments"]} == origins
 
 
+def test_multi_level_surface_limit_applies_to_each_floor(multi_level):
+    repo, plan = multi_level
+    plan["floors"][1]["areas"] = [
+        {"rect": [x, y, x + 1, y + 1], "terrain": "t_floor"} for y in range(8) for x in range(16)
+    ]
+    architecture = Construction(repo, Plan.model_validate(plan)).architecture
+    assert len(architecture.surfaces) == 129  # Full ground allowance plus the roof's surface.
+    data = architecture.model_dump()
+    data["surfaces"][-1]["z"] = 0
+    with pytest.raises(ValueError, match="128 surfaces on floor 0"):
+        Architecture.model_validate(data)
+
+
 def test_scope_accepts_internal_stair_and_native_fixture_revisions_across_levels(multi_level):
     repo, original = multi_level
     baseline = Construction(repo, Plan.model_validate(original))

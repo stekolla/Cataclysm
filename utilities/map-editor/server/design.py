@@ -1,9 +1,9 @@
 """The editor-side location design and its deterministic spatial operations."""
 
-from collections import deque
+from collections import Counter, deque
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, field_validator, model_validator
 
 from .mapgen import coordinate
 
@@ -15,6 +15,8 @@ Name = Annotated[str, Field(min_length=1, max_length=80)]
 Description = Annotated[str, Field(min_length=1, max_length=600)]
 DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))
 MAX_DESIGN_CELLS = 72_000
+MAX_FLOORS = 5
+MAX_SURFACES_PER_FLOOR = 128
 OMT_SIZE = 24
 MAX_FLOOR_TILES = 5
 MAX_FLOOR_SIDE = MAX_FLOOR_TILES * OMT_SIZE
@@ -82,14 +84,23 @@ class Road(Model):
 
 
 class Architecture(Model):
-    floors: list[Floor] = Field(max_length=5)
+    floors: list[Floor] = Field(max_length=MAX_FLOORS)
     regions: list[Region] = Field(max_length=36)
-    surfaces: list[Surface] = Field(max_length=128)
+    surfaces: list[Surface] = Field(max_length=MAX_FLOORS * MAX_SURFACES_PER_FLOOR,
+                                    description=f"Up to {MAX_SURFACES_PER_FLOOR} surfaces per floor.")
     entries: list[XYZ] = Field(max_length=12)
     reserves: list[XYZ] = Field(max_length=240)
     stairs: list[tuple[XYZ, XYZ]] = Field(max_length=12)
     road: Road | None
     site_roles: dict[str, list[XYZ]] = Field(default_factory=dict)
+
+    @field_validator("surfaces")
+    @classmethod
+    def check_surface_limit(cls, surfaces):
+        for z, count in Counter(surface.z for surface in surfaces).items():
+            if count > MAX_SURFACES_PER_FLOOR:
+                raise ValueError(f"Use at most {MAX_SURFACES_PER_FLOOR} surfaces on floor {z}.")
+        return surfaces
 
 
 class Object(Model):
