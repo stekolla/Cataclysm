@@ -134,7 +134,10 @@
   {
     "type": "terrain",
     "id": "t_stairs_down_underwater",
-    "//design": { "contexts": [ "water" ] },
+    "//design": {
+      "contexts": [ "water" ],
+      "description": "A submerged stairway descending deeper into a flooded building, with water covering the steps to the level below."
+    },
     "name": "underwater stairs",
     "looks_like": "t_stairs_down",
     "description": "A flight of stairs leading down.",
@@ -158,7 +161,10 @@
   {
     "type": "terrain",
     "id": "t_stairs_up_underwater",
-    "//design": { "contexts": [ "water" ] },
+    "//design": {
+      "contexts": [ "water" ],
+      "description": "A flight of steps rising through deep water toward the next story of a sunken or flooded structure."
+    },
     "looks_like": "t_stairs_up",
     "name": "underwater stairs",
     "description": "A flight of stairs leading up.",
@@ -170,7 +176,10 @@
   {
     "type": "terrain",
     "id": "t_manhole",
-    "//design": { "contexts": [ "sewer" ] },
+    "//design": {
+      "contexts": [ "sewer" ],
+      "description": "A vertical access point from the street down to underground tunnels, such as the entrance to a sewer or utility passage."
+    },
     "name": "manhole",
     "description": "This is a manhole.  The heavy iron cover lies over an entrance to the underworld of hidden tunnels beneath the streets where sewage and rain water frolic freely.",
     "symbol": ">",
@@ -181,7 +190,10 @@
   {
     "type": "terrain",
     "id": "t_manhole_cover",
-    "//design": { "contexts": [ "sewer" ] },
+    "//design": {
+      "contexts": [ "sewer" ],
+      "description": "A removable street access cover over a vertical shaft leading to underground utility infrastructure such as a sewer."
+    },
     "name": "manhole cover",
     "description": "Just a manhole cover.",
     "symbol": "0",
@@ -201,7 +213,10 @@
   {
     "type": "terrain",
     "id": "t_ladder_up_down",
-    "//design": { "contexts": [ "industrial", "agricultural", "basement" ] },
+    "//design": {
+      "contexts": [ "industrial", "agricultural", "basement" ],
+      "description": "An intermediate landing on a continuous vertical ladder, with rungs extending both above and below the current floor."
+    },
     "name": "ladder",
     "description": "A ladder leading up and down.",
     "symbol": "H",
@@ -220,7 +235,10 @@
   {
     "type": "terrain",
     "id": "t_ladder_up",
-    "//design": { "contexts": [ "industrial", "agricultural", "basement" ] },
+    "//design": {
+      "contexts": [ "industrial", "agricultural", "basement" ],
+      "description": "A vertical run of rungs leading to the level above, like the access route from a cellar to a hatch overhead."
+    },
     "name": "ladder",
     "description": "A ladder leading up.",
     "symbol": "<",
@@ -239,7 +257,10 @@
   {
     "type": "terrain",
     "id": "t_ladder_down",
-    "//design": { "contexts": [ "industrial", "agricultural", "basement" ] },
+    "//design": {
+      "contexts": [ "industrial", "agricultural", "basement" ],
+      "description": "The top of a ladder descending into a lower space, such as a service shaft beneath an industrial platform."
+    },
     "name": "ladder",
     "description": "A ladder leading down.",
     "symbol": ">",
@@ -389,7 +410,10 @@
   {
     "type": "terrain",
     "id": "t_low_stairs_begin",
-    "//design": { "contexts": [ "transportation", "developed_recreation" ] },
+    "//design": {
+      "contexts": [ "transportation", "developed_recreation" ],
+      "description": "The bottom section of a short staircase where the first steps start to rise from the lower floor."
+    },
     "name": "low stairs (beginning section)",
     "description": "A flight of stairs leading up.",
     "symbol": "<",
@@ -412,7 +436,10 @@
   {
     "type": "terrain",
     "id": "t_low_stairs_end",
-    "//design": { "contexts": [ "transportation", "developed_recreation" ] },
+    "//design": {
+      "contexts": [ "transportation", "developed_recreation" ],
+      "description": "The upper section of a short flight of steps where the stairs meet the raised floor or landing."
+    },
     "name": "low stairs (end section)",
     "description": "A flight of stairs leading up.",
     "symbol": "<",

@@ -321,7 +321,8 @@
     "//design": {
       "roles": [ "animal_enclosure" ],
       "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A row of upright wooden pickets marking the edge of a front lawn or garden while leaving the house visible."
     },
     "name": "picket fence",
     "description": "A barrier made of wood, it's nothing complicated.  Mildly suggests where not to go.",
@@ -506,7 +507,8 @@
     "//design": {
       "roles": [ "animal_enclosure" ],
       "activities": [ "animal_care", "animal_husbandry" ],
-      "contexts": [ "agricultural", "farmland" ]
+      "contexts": [ "agricultural", "farmland" ],
+      "description": "A simple wire boundary for dividing fields or enclosing a garden, with open views across the property line."
     },
     "name": "wire fence",
     "description": "A barrier made of wire, it's nothing complicated.  Mildly suggests where not to go.",
@@ -533,7 +535,10 @@
   {
     "type": "terrain",
     "id": "t_fence_barbed",
-    "//design": { "contexts": [ "agricultural", "farmland" ] },
+    "//design": {
+      "contexts": [ "agricultural", "farmland" ],
+      "description": "Strands of wire studded with sharp points form a livestock or perimeter barrier along a field or restricted property line."
+    },
     "name": "barbed wire fence",
     "description": "A barrier made of sharp barbed wire.  More persuasive brother of wire fence.",
     "symbol": "$",
@@ -559,7 +564,10 @@
   {
     "type": "terrain",
     "id": "t_fence_rope",
-    "//design": { "contexts": [ "agricultural", "farmland" ] },
+    "//design": {
+      "contexts": [ "agricultural", "farmland" ],
+      "description": "A length of rope marking a boundary or guiding a queue, like the barriers around a display or along a path."
+    },
     "name": "rope fence",
     "description": "A barrier made of rope, it's nothing complicated.  Mildly suggests where not to go.",
     "symbol": "$",
@@ -684,7 +692,10 @@
   {
     "type": "terrain",
     "id": "t_fence_metal",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A see-through metal boundary around a yard or compound, blocking the path while leaving a view of the grounds beyond."
+    },
     "name": "metal fence",
     "description": "A simple metal fence.",
     "symbol": "LINE_OXOX",
@@ -721,7 +732,10 @@
   {
     "type": "terrain",
     "id": "t_gate_metal_c",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A shut metal gate across a break in a fence. The barrier blocks passage while leaving the other side visible."
+    },
     "name": "closed metal gate",
     "description": "A closed metal gate.",
     "symbol": "+",
@@ -762,7 +776,11 @@
   {
     "type": "terrain",
     "id": "t_gate_metal_o",
-    "//design": { "placement": "variant", "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A gap in a metal fence where the gate stands open, allowing passage between an enclosure and the surrounding grounds."
+    },
     "name": "open metal gate",
     "description": "An open metal gate.",
     "symbol": ",",
@@ -826,7 +844,10 @@
   {
     "type": "terrain",
     "id": "t_privacy_fencegate_c",
-    "//design": { "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": {
+      "contexts": [ "residential", "mixed_use", "agricultural" ],
+      "description": "A closed wooden garden gate that blocks the view into a private yard, continuing the screening provided by a tall fence."
+    },
     "name": "closed wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.",
     "symbol": "+",
@@ -866,7 +887,11 @@
   {
     "type": "terrain",
     "id": "t_privacy_fencegate_o",
-    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "mixed_use", "agricultural" ],
+      "description": "The open entrance through a wooden privacy fence, leaving a clear path and a view into the enclosed backyard."
+    },
     "name": "open wooden split rail gate",
     "description": "A commercial quality gate made of wood with a latch system.  The gate is wide open, allowing anything to travel through.",
     "symbol": ".",
@@ -889,7 +914,10 @@
   {
     "type": "terrain",
     "id": "t_railing",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A wooden guard rail along the edge of a porch, stair landing or deck, with a view through to the space beyond."
+    },
     "name": "railing",
     "description": "A section of wooden railing.",
     "symbol": "LINE_OXOX",
@@ -941,7 +969,10 @@
   {
     "type": "terrain",
     "id": "t_glass_railing",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A clear safety barrier at the edge of a balcony, landing or atrium, preserving the view across the drop."
+    },
     "name": "glass railing",
     "description": "A section of railing made out of glass.",
     "symbol": "LINE_OXOX",
@@ -968,7 +999,10 @@
   {
     "type": "terrain",
     "id": "t_metal_railing",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A metal safety rail along an exposed edge, like the barrier around a factory platform, stair landing or elevated walkway."
+    },
     "name": "metal railing",
     "description": "A section of metal railing.",
     "symbol": "LINE_OXOX",
@@ -996,7 +1030,10 @@
   {
     "type": "terrain",
     "id": "t_metal_railing_underwater",
-    "//design": { "contexts": [ "water" ] },
+    "//design": {
+      "contexts": [ "water" ],
+      "description": "A submerged metal guard rail marking the edge of a flooded walkway or the deck of a sunken vessel."
+    },
     "looks_like": "t_metal_railing",
     "name": "underwater metal railing",
     "description": "A section of metal railing.",
@@ -1038,7 +1075,10 @@
   {
     "type": "terrain",
     "id": "t_concrete_railing",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A solid concrete edge barrier for the side of a bridge or raised walkway, separating pedestrians from the drop beyond."
+    },
     "name": "concrete railing",
     "description": "A section of cemented concrete railing.",
     "symbol": "LINE_OXOX",

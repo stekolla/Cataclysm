@@ -262,7 +262,10 @@
     "symbol": "]",
     "color": "light_cyan",
     "ammo_type": "components",
-    "stackable": true
+    "stackable": true,
+    "//design": {
+      "description": "A small flat piece of thin steel, the sort of offcut kept in a workshop for patches or small fabricated parts."
+    }
   },
   {
     "id": "steel_chunk",
@@ -378,6 +381,9 @@
     "weight": "2 g",
     "//": "Density ~ 8g/cm³ ~ 2000kg/250ml @ stack 1000 = 2g/unit",
     "ammo_type": "components",
-    "count": 200
+    "count": 200,
+    "//design": {
+      "description": "A spool of thin metal wire that melts under a hot iron to join electrical contacts during circuit board assembly and repair."
+    }
   }
 ]

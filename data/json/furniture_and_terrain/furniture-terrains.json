@@ -800,7 +800,12 @@
   {
     "type": "furniture",
     "id": "f_rubble_rock",
-    "//design": { "roles": [ "debris" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
+    "//design": {
+      "roles": [ "debris" ],
+      "placement": "restricted",
+      "contexts": [ "undeveloped", "open_country" ],
+      "description": "An unstable heap of broken stone left by a cave-in or structural collapse, creating rough footing across the debris."
+    },
     "name": "pile of rocky rubble",
     "description": "Pile of rocks.  Useless?",
     "symbol": "^",
@@ -1006,7 +1011,12 @@
   {
     "type": "furniture",
     "id": "f_boulder_small_underwater",
-    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "water" ] },
+    "//design": {
+      "roles": [ "natural_feature" ],
+      "placement": "restricted",
+      "contexts": [ "water" ],
+      "description": "A submerged rock on the lake bed, small enough to turn over when searching among the stones on the bottom."
+    },
     "copy-from": "f_boulder_small",
     "symbol": "o",
     "color": "dark_gray",
@@ -1022,7 +1032,12 @@
   {
     "type": "furniture",
     "id": "f_boulder_small_underwater_harvested",
-    "//design": { "roles": [ "natural_feature" ], "placement": "variant", "contexts": [ "water" ] },
+    "//design": {
+      "roles": [ "natural_feature" ],
+      "placement": "variant",
+      "contexts": [ "water" ],
+      "description": "A small rock on the lake bottom that has already been turned over in a search for things sheltering beneath it."
+    },
     "copy-from": "f_boulder_small",
     "symbol": "o",
     "color": "dark_gray",
@@ -1061,7 +1076,12 @@
   {
     "type": "furniture",
     "id": "f_boulder_large",
-    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
+    "//design": {
+      "roles": [ "natural_feature" ],
+      "placement": "restricted",
+      "contexts": [ "undeveloped", "open_country" ],
+      "description": "A massive natural rock that occupies space on the ground and forms an obstacle along a trail or rocky hillside."
+    },
     "name": "large boulder",
     "description": "Now how are you going to move this?",
     "symbol": "O",

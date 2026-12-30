@@ -42,7 +42,10 @@
     "material_thickness": 3,
     "environmental_protection": 1,
     "flags": [ "OVERSIZE", "OUTER", "ALLOWS_NATURAL_ATTACKS", "ALLOWS_TAIL_SNAKE", "ALLOWS_HOOVES" ],
-    "qualities": [ [ "SLEEP_AID", 2 ] ]
+    "qualities": [ [ "SLEEP_AID", 2 ] ],
+    "//design": {
+      "description": "A cotton bed covering to pull over a sleeper for warmth, useful as spare bedding in a linen cupboard or emergency shelter."
+    }
   },
   {
     "id": "down_blanket",

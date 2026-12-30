@@ -15,7 +15,12 @@
   {
     "type": "furniture",
     "id": "f_tacoma_grain_sacks",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "commercial", "agricultural" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "commercial", "agricultural" ],
+      "description": "Torn bags of mixed grain beside a kitchen storage bin, with unusual pink kernels among the grain spilled on the floor."
+    },
     "copy-from": "f_rack_wood",
     "looks_like": "f_rack_wood",
     "name": "mixed grain sacks",

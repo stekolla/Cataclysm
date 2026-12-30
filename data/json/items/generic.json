@@ -156,7 +156,10 @@
     "name": { "str": "INCIDENT REPORT: IMMERSION-27A" },
     "description": "A white piece of paper, with a fancy-looking logo printed on its upper left corner.  It'd probably be very fascinating reading material.",
     "snippet_category": "log_immersion27",
-    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" }
+    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" },
+    "//design": {
+      "description": "A printed expedition incident report describing electromagnetic interference that stranded a research team between dimensions during a trip to sub-scape 27."
+    }
   },
   {
     "type": "GENERIC",
@@ -164,7 +167,10 @@
     "copy-from": "log_immersion27",
     "name": { "str": "MATERIAL: T-SUBSTRATE" },
     "snippet_category": "t-substrate",
-    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" }
+    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" },
+    "//design": {
+      "description": "A laboratory report on samples of the strange material that forms the floor of phase-space, collected during research into other dimensions."
+    }
   },
   {
     "type": "GENERIC",
@@ -172,7 +178,10 @@
     "copy-from": "log_immersion27",
     "name": { "str": "HAADF MICROGRAPH: T-SUBSTRATE" },
     "snippet_category": "HAADF_t-substrate",
-    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" }
+    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" },
+    "//design": {
+      "description": "A printed microscope image of a material from another dimension. The smooth red surface has puzzled someone looking for individual atoms."
+    }
   },
   {
     "type": "GENERIC",
@@ -181,7 +190,10 @@
     "name": { "str": "CONTAINMENT PROCEDURES: PE-025-X" },
     "description": "A white piece of paper, with a fancy-looking logo printed on its upper left corner.  It'd probably be very fascinating reading material.",
     "snippet_category": "physics_anomaly_description",
-    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" }
+    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" },
+    "//design": {
+      "description": "A research facility's containment protocol for an incorporeal anomaly, listing hazards that include unusual gravity and changes to physical matter."
+    }
   },
   {
     "type": "GENERIC",
@@ -189,7 +201,10 @@
     "copy-from": "physics_anomaly_description",
     "name": { "str": "PROCEDURE 025-EPSILON" },
     "snippet_category": "physics_anomaly_epsilon",
-    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" }
+    "extend": { "flags": "SNIPPET_NEEDS_LITERACY" },
+    "//design": {
+      "description": "A printed directive for Procedure 025-Epsilon, describing a coordinated effort to terminate all known instances of PE-025-X after Incident 025-3-12."
+    }
   },
   {
     "type": "GENERIC",
@@ -632,14 +647,20 @@
     "id": "genome_drive_black_rat",
     "copy-from": "genome_drive",
     "name": { "str": "genome drive" },
-    "item_vars": { "specimen_sample": "mon_black_rat", "specimen_sample_progress": "2", "specimen_name": "black rat" }
+    "item_vars": { "specimen_sample": "mon_black_rat", "specimen_sample_progress": "2", "specimen_name": "black rat" },
+    "//design": {
+      "description": "A labeled USB stick holding genetic records from a black rat, a rodent specimen in a laboratory's animal data collection."
+    }
   },
   {
     "type": "GENERIC",
     "id": "genome_drive_wolf_mutant_huge",
     "copy-from": "genome_drive",
     "name": { "str": "genome drive" },
-    "item_vars": { "specimen_sample": "mon_wolf_mutant_huge", "specimen_sample_progress": "5", "specimen_name": "dire wolf" }
+    "item_vars": { "specimen_sample": "mon_wolf_mutant_huge", "specimen_sample_progress": "5", "specimen_name": "dire wolf" },
+    "//design": {
+      "description": "A thumb drive with a tape label identifying the stored specimen as an enormous mutant wolf, part of a canine research collection."
+    }
   },
   {
     "type": "GENERIC",
@@ -700,7 +721,10 @@
     "weight": "1500 g",
     "volume": "250 ml",
     "to_hit": -2,
-    "bashing": 9
+    "bashing": 9,
+    "//design": {
+      "description": "A decorative gold holder for keeping a candle upright on a mantelpiece, formal dining table or altar."
+    }
   },
   {
     "type": "GENERIC",
@@ -863,7 +887,10 @@
     "material": "powder_nonflam",
     "weight": "2340 g",
     "volume": "1 L",
-    "bashing": 4
+    "bashing": 4,
+    "//design": {
+      "description": "A construction mix ready to pour into forms for a foundation, floor slab or other solid building element."
+    }
   },
   {
     "type": "GENERIC",
@@ -1014,7 +1041,10 @@
     "volume": "20 L",
     "bashing": 5,
     "to_hit": -5,
-    "category": "scrap_electronics"
+    "category": "scrap_electronics",
+    "//design": {
+      "description": "A large flat screen for watching broadcasts or movies, typically placed across from seating in a living room or lounge."
+    }
   },
   {
     "type": "GENERIC",
@@ -2005,7 +2035,10 @@
     "weight": "300 g",
     "volume": "750 ml",
     "bashing": 2,
-    "to_hit": -3
+    "to_hit": -3,
+    "//design": {
+      "description": "A small handheld looking glass for checking a reflection while shaving, applying makeup or grooming away from a bathroom sink."
+    }
   },
   {
     "type": "GENERIC",
@@ -2136,7 +2169,10 @@
     "material": "freshclay",
     "weight": "530 g",
     "volume": "250 ml",
-    "to_hit": -4
+    "to_hit": -4,
+    "//design": {
+      "description": "A piece of soft raw clay for shaping pots, tiles or small sculptures before drying and firing in a kiln."
+    }
   },
   {
     "type": "GENERIC",
@@ -2169,7 +2205,10 @@
     "material": "powder_nonflam",
     "weight": "2340 g",
     "volume": "1 L",
-    "bashing": 4
+    "bashing": 4,
+    "//design": {
+      "description": "A masonry mixture for binding bricks or stone blocks together and filling the joints between courses of a wall."
+    }
   },
   {
     "type": "GENERIC",
@@ -2644,7 +2683,10 @@
     "weight": "1 g",
     "description": "A true gentleman always finishes his cigars.",
     "category": "other",
-    "flags": [ "TRADER_AVOID", "TINDER" ]
+    "flags": [ "TRADER_AVOID", "TINDER" ],
+    "//design": {
+      "description": "A short charred stub of rolled tobacco leaf left over after smoking, commonly found among ashes in a lounge."
+    }
   },
   {
     "type": "GENERIC",
@@ -2656,7 +2698,10 @@
     "weight": "1 g",
     "description": "A true gangster always finishes their blunts.",
     "category": "other",
-    "flags": [ "TRADER_AVOID", "TINDER" ]
+    "flags": [ "TRADER_AVOID", "TINDER" ],
+    "//design": {
+      "description": "The small burnt end of a cannabis cigar wrapped in tobacco leaf, a scrap often left in an ashtray after smoking."
+    }
   },
   {
     "type": "GENERIC",
@@ -3422,7 +3467,10 @@
     "material": "plastic",
     "symbol": ".",
     "color": "white",
-    "flags": [ "NO_REPAIR" ]
+    "flags": [ "NO_REPAIR" ],
+    "//design": {
+      "description": "A plastic cube rolled to produce a random number from one to six during board games or tabletop role-playing sessions."
+    }
   },
   {
     "id": "salt_lick",

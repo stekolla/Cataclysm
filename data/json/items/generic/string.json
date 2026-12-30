@@ -174,6 +174,9 @@
     "volume": "1 L",
     "stack_size": 10,
     "weight": "80 g",
-    "flags": [ "NO_SALVAGE" ]
+    "flags": [ "NO_SALVAGE" ],
+    "//design": {
+      "description": "A green plant stem containing tough strands, the sort of raw material gathered for making plant fiber and cordage."
+    }
   }
 ]

@@ -193,7 +193,10 @@
     "encumbrance": 40,
     "storage": "5 L",
     "material_thickness": 1,
-    "flags": [ "OVERSIZE", "BELTED", "RESTRICT_HANDS", "WATER_FRIENDLY", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "OVERSIZE", "BELTED", "RESTRICT_HANDS", "WATER_FRIENDLY", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "A cloth bundle tied to the end of a stick for carrying a traveler's few belongings over one shoulder."
+    }
   },
   {
     "id": "boxpack",
@@ -669,7 +672,8 @@
     "properties": [ [ "creature_size_capacity", "SMALL" ] ],
     "use_action": "CAPTURE_MONSTER_ACT",
     "valid_mods": [ "resized_large", "resized_small" ],
-    "flags": [ "BELTED", "WATERPROOF", "ALLOWS_WINGS" ]
+    "flags": [ "BELTED", "WATERPROOF", "ALLOWS_WINGS" ],
+    "//design": { "description": "A backpack pet carrier for taking a small animal along on foot while keeping both hands free." }
   },
   {
     "id": "plastic_shopping_bag",

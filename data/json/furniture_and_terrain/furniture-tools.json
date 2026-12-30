@@ -182,7 +182,12 @@
   {
     "type": "furniture",
     "id": "f_anvil",
-    "//design": { "roles": [ "forging_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [ "forging_equipment" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural" ],
+      "description": "A heavy work surface on which a blacksmith hammers hot metal into shape, usually positioned within easy reach of the forge."
+    },
     "name": "anvil",
     "description": "Used in metalworking.",
     "symbol": "^",
@@ -1107,7 +1112,12 @@
   {
     "type": "furniture",
     "id": "f_air_compressor",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural" ],
+      "description": "A motor and pressure tank that supply compressed air for pneumatic tools or inflating tires in an automotive service bay."
+    },
     "name": "air compressor",
     "looks_like": "f_standing_tank",
     "description": "This durable tank is topped with a motor that will cram as much air into the tank as possible.",
@@ -1427,7 +1437,12 @@
   {
     "type": "furniture",
     "id": "f_aut_gas_console",
-    "//design": { "roles": [ "control_station" ], "placement": "normal", "contexts": [ "industrial", "institutional" ] },
+    "//design": {
+      "roles": [ "control_station" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "institutional" ],
+      "description": "A self-service payment terminal at a filling station where a customer buys gasoline and selects a fuel pump."
+    },
     "name": "automated gas console",
     "looks_like": "t_console",
     "description": "Automated gas flow control console.",
@@ -1451,7 +1466,12 @@
   {
     "type": "furniture",
     "id": "f_aut_gas_console_o",
-    "//design": { "roles": [ "debris" ], "placement": "variant", "contexts": [ "industrial", "institutional" ] },
+    "//design": {
+      "roles": [ "debris" ],
+      "placement": "variant",
+      "contexts": [ "industrial", "institutional" ],
+      "description": "A damaged fuel payment kiosk at a gas station. The broken controls can no longer direct gasoline to a customer's pump."
+    },
     "name": "broken automated gas console",
     "looks_like": "t_console_broken",
     "description": "Automated gas flow control console.  Broken.  This is not a good thing.",
@@ -1518,7 +1538,12 @@
   {
     "type": "furniture",
     "id": "f_vending_c",
-    "//design": { "roles": [ "vending_machine" ], "placement": "normal", "contexts": [ "commercial", "developed_recreation" ] },
+    "//design": {
+      "roles": [ "vending_machine" ],
+      "placement": "normal",
+      "contexts": [ "commercial", "developed_recreation" ],
+      "description": "An unattended sales machine that accepts cash cards for packaged goods, often placed in a break room or station concourse."
+    },
     "name": "vending machine",
     "looks_like": "t_console",
     "symbol": "{",
@@ -1545,7 +1570,12 @@
   {
     "type": "furniture",
     "id": "f_vending_o",
-    "//design": { "roles": [ "debris" ], "placement": "variant", "contexts": [ "commercial", "developed_recreation" ] },
+    "//design": {
+      "roles": [ "debris" ],
+      "placement": "variant",
+      "contexts": [ "commercial", "developed_recreation" ],
+      "description": "A broken self-service dispenser with merchandise storage inside, the kind of abandoned snack machine found in a deserted lobby."
+    },
     "name": "broken vending machine",
     "looks_like": "t_console_broken",
     "description": "Ponder if you could buy stuff, as it's broken.  Maybe if you broke it more, you wouldn't need to pay at all!",

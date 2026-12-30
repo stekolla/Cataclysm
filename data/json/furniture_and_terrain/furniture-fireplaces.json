@@ -5,7 +5,8 @@
     "//design": {
       "roles": [ "fireplace", "heating" ],
       "placement": "normal",
-      "contexts": [ "residential", "mixed_use", "developed_recreation" ]
+      "contexts": [ "residential", "mixed_use", "developed_recreation" ],
+      "description": "An indoor hearth for an open fire, often the focal point of a sitting room with chairs facing the flames."
     },
     "name": "fireplace",
     "symbol": "#",

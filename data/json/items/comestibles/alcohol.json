@@ -84,7 +84,10 @@
     "phase": "liquid",
     "charges": 5,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 15
+    "fun": 15,
+    "//design": {
+      "description": "A white wine made from Chardonnay grapes, commonly served chilled with dinner or sold by the bottle in a wine shop."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -139,7 +142,10 @@
     "phase": "liquid",
     "charges": 5,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 16
+    "fun": 16,
+    "//design": {
+      "description": "A red wine made from Pinot Noir grapes, the sort of prized bottle a collector might keep in a private cellar."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1204,7 +1210,10 @@
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "phase": "liquid",
     "charges": 7,
-    "fun": 17
+    "fun": 17,
+    "//design": {
+      "description": "A fortified Spanish wine served in small glasses before or after a meal, often kept in a drinks cabinet."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1224,7 +1233,10 @@
     "description": "Fortified wine from Madeira.  A true Royal Navy drink.",
     "price": "24 USD",
     "price_postapoc": "150 cent",
-    "fun": 15
+    "fun": 15,
+    "//design": {
+      "description": "A fortified Portuguese island wine, often kept in a drinks cabinet or used in the kitchen to flavor rich sauces."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1254,7 +1266,10 @@
     "charges": 5,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
     "fun": 20,
-    "vitamins": [ [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ] ],
+    "//design": {
+      "description": "A rough mixed alcoholic drink with an unappealing taste, the sort of improvised cocktail made from whatever is left in the liquor cabinet."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1365,7 +1380,10 @@
     "phase": "liquid",
     "charges": 2,
     "flags": [ "UNSAFE_CONSUME", "EATEN_COLD" ],
-    "fun": 10
+    "fun": 10,
+    "//design": {
+      "description": "A sweet alcoholic drink made with honey, a nourishing golden brew that could sit alongside mead in a cellar."
+    }
   },
   {
     "type": "COMESTIBLE",

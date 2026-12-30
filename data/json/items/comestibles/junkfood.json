@@ -83,7 +83,10 @@
     "copy-from": "chips",
     "description": "Oh man, you love these chips!  Score!",
     "//": "Favorite flavor varies.",
-    "fun": 12
+    "fun": 12,
+    "//design": {
+      "description": "A bag of potato crisps in a particularly well-liked flavor, the kind someone would pick first from a selection of snacks."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -324,6 +327,9 @@
       "activation_message": "You start scarfing down the candy.  They taste a little funny though…",
       "do_weed_msg": true,
       "effects": [ { "id": "weed_high", "duration": "12 m" }, { "id": "pkill1", "duration": "12 m" } ]
+    },
+    "//design": {
+      "description": "Colorful chewy fruit candies containing cannabis. These intoxicating edibles resemble ordinary sweets despite the effect they have when eaten."
     }
   },
   {
@@ -672,7 +678,10 @@
     "volume": "250 ml",
     "charges": 3,
     "vitamins": [ [ "junk_allergen", 1 ] ],
-    "fun": 6
+    "fun": 6,
+    "//design": {
+      "description": "Thin, crunchy slices of potato sold in snack bags at convenience stores and kept in kitchen cupboards for a quick bite."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -869,7 +878,10 @@
     "volume": "1 L",
     "charges": 2,
     "fun": -3,
-    "vitamins": [ [ "meat_allergen", 1 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "junk_allergen", 1 ] ],
+    "//design": {
+      "description": "A boxed convenience meal of meat and starchy sides from the supermarket freezer aisle, still waiting to be heated."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -892,7 +904,10 @@
     "charges": 2,
     "flags": [ "EATEN_HOT" ],
     "fun": 2,
-    "vitamins": [ [ "meat_allergen", 1 ], [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "junk_allergen", 1 ] ],
+    "//design": {
+      "description": "A hot prepared meal with a generous helping of meat and starchy sides. This TV dinner has already been heated."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1038,7 +1053,10 @@
     "charges": 8,
     "flags": [ "EATEN_HOT" ],
     "fun": 6,
-    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ], [ "milk_allergen", 1 ] ],
+    "//design": {
+      "description": "A small tin of processed cheese spread for crackers or sandwiches, the kind of pantry food packed for a camping trip."
+    }
   },
   {
     "type": "COMESTIBLE",

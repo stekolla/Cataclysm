@@ -361,7 +361,10 @@
     "encumbrance": 6,
     "warmth": 10,
     "material_thickness": 2,
-    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ]
+    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ],
+    "//design": {
+      "description": "Wide pleated black cotton trousers worn over a practice uniform for Japanese swordsmanship and other martial arts in a dojo."
+    }
   },
   {
     "id": "hakama",
@@ -663,7 +666,10 @@
     "warmth": 10,
     "material_thickness": 3,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded" ],
-    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ]
+    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ],
+    "//design": {
+      "description": "A thick white cotton uniform for grappling practice, with stiff fabric that gives a training partner a firm grip during throws."
+    }
   },
   {
     "id": "karate_gi",
@@ -684,7 +690,10 @@
     "warmth": 5,
     "material_thickness": 2,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded" ],
-    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ]
+    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ],
+    "//design": {
+      "description": "A loose white cotton training uniform cut to let a martial artist move freely through high kicks and punches."
+    }
   },
   {
     "id": "kariginu",
@@ -728,7 +737,10 @@
     "warmth": 5,
     "material_thickness": 2,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded" ],
-    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ]
+    "flags": [ "VARSIZE", "STURDY", "ALLOWS_WINGS" ],
+    "//design": {
+      "description": "A sturdy white cotton training jacket worn as the upper half of a martial arts uniform, typically fastened with a belt."
+    }
   },
   {
     "id": "kimono",

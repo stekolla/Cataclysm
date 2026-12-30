@@ -40,7 +40,11 @@
   {
     "type": "terrain",
     "id": "t_tree_walnut_harvested",
-    "//design": { "placement": "variant", "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "agricultural", "forest", "farmland" ],
+      "description": "A substantial walnut tree whose crop has been gathered, leaving the standing tree without nuts ready for picking."
+    },
     "name": "walnut tree",
     "description": "A massive tree belonging to the 'Juglans' genus.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -161,7 +165,11 @@
   {
     "type": "terrain",
     "id": "t_tree_chestnut_harvested",
-    "//design": { "placement": "variant", "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "agricultural", "forest", "farmland" ],
+      "description": "A full-grown chestnut tree left standing after the nut harvest, with no chestnuts left to collect this season."
+    },
     "name": "chestnut tree",
     "description": "A massive tree belonging to the 'Castanea' genus.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -223,7 +231,11 @@
   {
     "type": "terrain",
     "id": "t_tree_beech_harvested",
-    "//design": { "placement": "variant", "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "agricultural", "forest", "farmland" ],
+      "description": "A mature beech standing in woodland after the beechnuts have been gathered, with the large trunk and canopy still in place."
+    },
     "name": "beech tree",
     "description": "A massive tree belonging to the 'Fagus' genus.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -286,7 +298,11 @@
   {
     "type": "terrain",
     "id": "t_tree_hazelnut_harvested",
-    "//design": { "placement": "variant", "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "agricultural", "forest", "farmland" ],
+      "description": "A short hazel tree already picked clean of nuts, useful for depicting the edge of a harvested orchard."
+    },
     "name": "hazelnut tree",
     "description": "A stubby tree belonging to the 'Corylus' genus.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -1680,7 +1696,10 @@
   {
     "type": "terrain",
     "id": "t_shrub",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": {
+      "contexts": [ "residential", "agricultural", "forest" ],
+      "description": "A small green bush for low landscaping along a path, scattered scrub in a clearing or the edge of a woodland."
+    },
     "name": "shrub",
     "description": "A small shrub.",
     "symbol": "#",
@@ -2320,7 +2339,10 @@
   {
     "type": "terrain",
     "id": "t_moss",
-    "//design": { "contexts": [ "open_country" ] },
+    "//design": {
+      "contexts": [ "open_country" ],
+      "description": "A soft mat of low vegetation covering damp ground in shady places, such as a forest hollow or stream bank."
+    },
     "name": "moss",
     "looks_like": "t_grass",
     "description": "Moist spongy moss.",
@@ -2394,7 +2416,10 @@
   {
     "type": "terrain",
     "id": "t_grass_dead",
-    "//design": { "contexts": [ "open_country" ] },
+    "//design": {
+      "contexts": [ "open_country" ],
+      "description": "A brown patch of long dead grass, the kind of neglected ground cover found in a dried-out field or abandoned lawn."
+    },
     "name": "dead grass",
     "description": "Long shaggy grass that hasn't been cut recently.",
     "looks_like": "t_dirt",
@@ -2408,7 +2433,10 @@
   {
     "type": "terrain",
     "id": "t_grass_golf",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "Closely trimmed turf for a golf course putting green, with a smooth short surface around the target cup."
+    },
     "name": "golf green",
     "description": "Grass mowed very short and neat.",
     "looks_like": "t_grass",
@@ -2422,7 +2450,10 @@
   {
     "type": "terrain",
     "id": "t_golf_hole",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "The recessed target cup on a putting green where golfers aim to sink the ball at the end of a hole."
+    },
     "name": "golf hole",
     "looks_like": "t_grass_golf",
     "description": "A small plastic cup embedded in the grass.",

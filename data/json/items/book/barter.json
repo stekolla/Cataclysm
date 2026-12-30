@@ -50,6 +50,9 @@
     "max_level": 6,
     "intelligence": 9,
     "time": "30 m",
-    "fun": -1
+    "fun": -1,
+    "//design": {
+      "description": "An upper-level economics text for students studying markets, prices and the exchange of goods, typically shelved in a university business library."
+    }
   }
 ]

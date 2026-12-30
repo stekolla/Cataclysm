@@ -26,7 +26,10 @@
     "material": "steel",
     "symbol": "{",
     "color": "light_cyan",
-    "category": "scrap_electronics"
+    "category": "scrap_electronics",
+    "//design": {
+      "description": "A bulky kitchen appliance for keeping fresh groceries, milk and leftovers cold, typical of a home kitchen or staff break room."
+    }
   },
   {
     "id": "freezer",
@@ -102,7 +105,10 @@
     "material": "steel",
     "symbol": "#",
     "color": "dark_gray",
-    "category": "scrap_electronics"
+    "category": "scrap_electronics",
+    "//design": {
+      "description": "An electric kitchen appliance with an enclosed cooking chamber for baking bread, roasting meat and preparing hot meals at home."
+    }
   },
   {
     "id": "plut_generator_item",
@@ -174,7 +180,10 @@
     "price_postapoc": "5 USD",
     "material": "wood",
     "symbol": "{",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "//design": {
+      "description": "A billiards table taken down for transport, ready to set up in a recreation room with space for cue sticks on all sides."
+    }
   },
   {
     "id": "arcade",
@@ -188,7 +197,10 @@
     "price_postapoc": "5 USD",
     "material": "steel",
     "symbol": "{",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "//design": {
+      "description": "A video game cabinet removed from service, the kind found in an amusement hall. It needs installation and power before play."
+    }
   },
   {
     "id": "pinball",
@@ -272,7 +284,10 @@
     "price_postapoc": "5 USD",
     "material": "wood",
     "symbol": "{",
-    "color": "light_cyan"
+    "color": "light_cyan",
+    "//design": {
+      "description": "A scratched casino gaming table removed from the gambling floor, with places to wager on the outcome of a spinning wheel."
+    }
   },
   {
     "id": "billybass",
@@ -285,6 +300,9 @@
     "price_postapoc": "5 USD",
     "material": [ "wood", "plastic" ],
     "symbol": "B",
-    "color": "green"
+    "color": "green",
+    "//design": {
+      "description": "A novelty fish trophy intended to hang on a wall and play music, currently taken down from its display position."
+    }
   }
 ]

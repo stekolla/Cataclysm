@@ -113,7 +113,10 @@
     "symbol": "o",
     "color": "green",
     "use_action": { "type": "firestarter", "moves": 1000, "moves_slow": 25000, "need_sunlight": true },
-    "flags": [ "FIRESTARTER" ]
+    "flags": [ "FIRESTARTER" ],
+    "//design": {
+      "description": "A handheld lens that enlarges fine print or small details for inspection and can also focus sunlight to start a fire."
+    }
   },
   {
     "id": "matches",

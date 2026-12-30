@@ -231,8 +231,8 @@ python3 scripts/data_query.py nested --activity repair --format json
 python3 scripts/data_query.py design validate
 ```
 
-Use `--search` with a native name or ID substring when looking for a particular asset. Add
-`--include-unclassified` to see unannotated candidates after verified results; those
+Use `--search` with a substring of an ID, native name, design description or tile material or use.
+Add `--include-unclassified` to see unclassified candidates after verified results. Those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
 Ordinary tile and item group discovery returns `normal` placements. Repeat
 `--placement` to inspect multiple classes. Specify `--kind item_group` when inspecting
@@ -289,6 +289,12 @@ Use `"roles": []` for furniture with no such function. A variant keeps only capa
 can still provide. Furniture has no `activities` field. The `--activity` filter uses the
 activity's required, alternative and suitable roles. `suitable_roles` helps discovery
 without making a fixture mandatory. Specialized terrain can still specify `activities`.
+
+Items, furniture and terrain can include a nonblank plain-text `description` in `//design`.
+Describe the asset's purpose, appearance or setting when its native text leaves that unclear.
+The editor searches both descriptions. The nearest design description along `copy-from` wins
+independently of the classification fields, which inherit as a unit. A description alone
+preserves inherited classification and leaves an otherwise unclassified item unclassified.
 
 Terrain and furniture can also include a short `material` description and a list of
 practical `uses` in `//design`. Both are searchable. For example, a table can serve as

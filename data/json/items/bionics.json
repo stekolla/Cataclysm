@@ -153,7 +153,10 @@
     "description": "A battery draining attachment to make use of the energy contained in normal, everyday batteries.",
     "price": "2600 USD",
     "weight": "250 g",
-    "difficulty": 4
+    "difficulty": 4,
+    "//design": {
+      "description": "A cybernetic power adapter that draws energy from ordinary batteries to replenish the user's internal supply for running other implants."
+    }
   },
   {
     "id": "bio_blade",
@@ -1319,7 +1322,10 @@
     "name": { "str": "Itchy Metal Thing" },
     "description": "You can't recognize what this is supposed to be, but it's a very awkward thing to have in one's body.",
     "weight": "200 g",
-    "difficulty": 3
+    "difficulty": 3,
+    "//design": {
+      "description": "A faulty metal implant with an uncomfortable fit. Its original function is hard to identify among the pieces of salvaged cybernetic hardware."
+    }
   },
   {
     "id": "bio_glowy",
@@ -1328,7 +1334,10 @@
     "name": { "str": "Glowy Thing" },
     "description": "It's a… thing?  And it glows, at least it did when it was plugged in.",
     "weight": "5 g",
-    "difficulty": 3
+    "difficulty": 3,
+    "//design": {
+      "description": "A faulty bionic implant that intermittently draws power to emit light, making its wearer glow even when darkness would be preferable."
+    }
   },
   {
     "id": "bio_leaky",
@@ -1355,7 +1364,10 @@
     "name": { "str": "Bionic Nostril" },
     "description": "This thing was up someone's nose, they're probably glad to be rid of it.",
     "weight": "50 g",
-    "difficulty": 3
+    "difficulty": 3,
+    "//design": {
+      "description": "An artificial component removed from a nose, a piece of defective facial hardware that might turn up among discarded surgical implants."
+    }
   },
   {
     "id": "bio_pokedeye",

@@ -221,6 +221,9 @@
       "tools_needed": { "thc_wax": 1 },
       "fields_produced": { "fd_weedsmoke": 1 },
       "moves": 200
+    },
+    "//design": {
+      "description": "A handheld smoking accessory for cannabis concentrate, with a magnetic cover and decorative woodwork that makes it resemble beekeeping equipment."
     }
   }
 ]

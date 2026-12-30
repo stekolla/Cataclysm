@@ -268,7 +268,10 @@
   {
     "type": "terrain",
     "id": "t_intercom",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A fixed voice communication panel for speaking to someone elsewhere in a building, such as a visitor calling from an entrance."
+    },
     "name": "intercom",
     "description": "An intercom panel.  For when you want to scare the crap out of someone, or just talk to them over the intercom system, if you're boring like that.",
     "symbol": "=",
@@ -563,7 +566,11 @@
   {
     "type": "terrain",
     "id": "t_switch_rg",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A yellow puzzle switch that exchanges red and green sections of floor with solid stone of the corresponding colors."
+    },
     "name": "yellow switch",
     "description": "A yellow switch.  Should you activate it?",
     "symbol": "6",
@@ -575,7 +582,11 @@
   {
     "type": "terrain",
     "id": "t_switch_gb",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A cyan control for the colored stone puzzle. It changes the green and blue parts of the path between floor and barrier."
+    },
     "name": "cyan switch",
     "description": "A cyan switch.  Should you activate it?",
     "symbol": "6",
@@ -587,7 +598,11 @@
   {
     "type": "terrain",
     "id": "t_switch_rb",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "The purple switch changes the red and blue obstacles in a puzzle chamber, opening some paths while blocking others."
+    },
     "name": "purple switch",
     "description": "A purple switch.  Should you activate it?",
     "symbol": "6",
@@ -599,7 +614,11 @@
   {
     "type": "terrain",
     "id": "t_switch_even",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A checkered puzzle control that changes the stone blocks and floor tiles in alternating rows, affecting all three colors."
+    },
     "name": "checkered switch",
     "description": "A checkered switch.  Should you activate it?",
     "symbol": "6",

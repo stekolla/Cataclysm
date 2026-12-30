@@ -5,7 +5,8 @@
     "//design": {
       "activities": [ "salvage_recovery" ],
       "roles": [ "outdoor_ground", "debris" ],
-      "contexts": [ "transportation", "subway" ]
+      "contexts": [ "transportation", "subway" ],
+      "description": "A bed of coarse gravel used as railway ballast beneath the tracks, visible between sleepers or where rails have been removed."
     },
     "name": "gravel",
     "description": "A small mallet that a judge uses to call - er, wait.  Oh, gravel!  Gravel is a collection of small stones often used for roads, as railroad ballast, and in many other applications.",
@@ -53,7 +54,10 @@
   },
   {
     "id": "t_railroad_tie",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": {
+      "contexts": [ "transportation", "subway" ],
+      "description": "A crosswise support beneath a railway line, also called a sleeper, that keeps the two rails spaced apart on the track bed."
+    },
     "type": "terrain",
     "name": "railroad tie",
     "description": "This crosstie is used to support the rails.",
@@ -77,7 +81,10 @@
   },
   {
     "id": "t_railroad_track_on_tie",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": {
+      "contexts": [ "transportation", "subway" ],
+      "description": "A section of railway with a rail resting on a crosswise sleeper, part of the repeating pattern along a train line."
+    },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.  A crosstie sits underneath, supporting the rails.",
@@ -199,7 +206,10 @@
   },
   {
     "id": "t_railroad_track_small",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": {
+      "contexts": [ "transportation", "subway" ],
+      "description": "Narrow miniature rails of the kind used by small ride-on trains at an amusement park or model railway attraction."
+    },
     "type": "terrain",
     "name": "small railroad track",
     "description": "Like a railroad track, only smaller.  You could probably run a small vehicle on this.",

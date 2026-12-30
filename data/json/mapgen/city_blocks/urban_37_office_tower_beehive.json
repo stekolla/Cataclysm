@@ -2,7 +2,12 @@
   {
     "id": "f_file_cabinet",
     "type": "furniture",
-    "//design": { "roles": [ "filing_cabinet" ], "placement": "normal", "contexts": [ "commercial" ] },
+    "//design": {
+      "roles": [ "filing_cabinet" ],
+      "placement": "normal",
+      "contexts": [ "commercial" ],
+      "description": "A set of office drawers for keeping paper records in folders, often found behind a reception desk or in a medical records room."
+    },
     "name": "filing cabinet",
     "description": "",
     "symbol": "}",

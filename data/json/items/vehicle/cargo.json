@@ -50,7 +50,10 @@
     "volume": "5 L",
     "price": "35 USD",
     "price_postapoc": "50 cent",
-    "copy-from": "basket"
+    "copy-from": "basket",
+    "//design": {
+      "description": "A folding wire carrier for light cargo on a bicycle, useful for bringing home groceries or carrying a small bag."
+    }
   },
   {
     "type": "GENERIC",

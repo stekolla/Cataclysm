@@ -77,7 +77,8 @@
     "//design": {
       "roles": [ "ventilation" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "An air purifier that draws airborne particles out of indoor air to reduce smoke and dust in an occupied room."
     },
     "name": "central air filter",
     "description": "Cleans out dust mites, smoke particles, and more!",
@@ -176,7 +177,8 @@
     "//design": {
       "roles": [ "dryer" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
+      "description": "A laundry appliance with a drum for tumble drying wet clothing, typically placed next to a washing machine in a utility room or laundromat."
     },
     "name": "dryer",
     "description": "'Dry your clothes!' would be what you'd do if electricity was running.",
@@ -706,7 +708,8 @@
     "//design": {
       "roles": [ "washing_machine" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
+      "description": "A laundry appliance for cleaning clothes and bedding in water, often installed beside a dryer in a utility room or laundromat."
     },
     "name": "washing machine",
     "description": "You could wash your dirty clothes if electricity was running.",
@@ -998,7 +1001,12 @@
   {
     "type": "furniture",
     "id": "f_shredder",
-    "//design": { "roles": [ "industrial_processing_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [ "industrial_processing_equipment" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural" ],
+      "description": "An office machine for cutting confidential papers into strips or small pieces before disposal, commonly kept near a records cabinet."
+    },
     "name": "document shredder",
     "description": "It's not all about hiding government secrets, sometimes you just want to stop identity theft.",
     "symbol": "H",
@@ -1086,7 +1094,12 @@
   {
     "type": "furniture",
     "id": "f_satellite",
-    "//design": { "roles": [ "communications" ], "placement": "normal", "contexts": [ "industrial", "institutional", "roof" ] },
+    "//design": {
+      "roles": [ "communications" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "institutional", "roof" ],
+      "description": "A large bowl-shaped antenna for receiving radio signals from orbit, often mounted on a rooftop or beside a communications building."
+    },
     "name": "large satellite dish",
     "looks_like": "t_radio_tower",
     "description": "Somewhere up there, there are still satellites, orbiting and doing their thing, sending signals down to an Earth that is no longer listening.",
@@ -1702,7 +1715,12 @@
   {
     "type": "furniture",
     "id": "f_gridwelder",
-    "//design": { "roles": [ "welding_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": {
+      "roles": [ "welding_equipment" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural", "specialized" ],
+      "description": "A welding unit connected to shop power for joining metal parts during vehicle repairs or fabrication work in a garage."
+    },
     "looks_like": "welder",
     "name": "grid welder",
     "symbol": "#",
@@ -1726,7 +1744,12 @@
   {
     "type": "furniture",
     "id": "f_gridsmallgunkit",
-    "//design": { "roles": [ "weapon_maintenance_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [ "weapon_maintenance_equipment" ],
+      "placement": "normal",
+      "contexts": [ "specialized" ],
+      "description": "An electrically supplied set of tools for routine gun maintenance and repairs at a range or armory workbench."
+    },
     "looks_like": "small_repairkit",
     "name": "grid firearm repair kit",
     "symbol": "#",
@@ -1750,7 +1773,12 @@
   {
     "type": "furniture",
     "id": "f_gridgunkit",
-    "//design": { "roles": [ "weapon_maintenance_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [ "weapon_maintenance_equipment" ],
+      "placement": "normal",
+      "contexts": [ "specialized" ],
+      "description": "A gunsmith's powered workshop station for servicing firearms and repairing worn or damaged parts, typically found behind the counter of a gun shop."
+    },
     "looks_like": "large_repairkit",
     "name": "grid gunsmith repair kit",
     "symbol": "#",
@@ -1838,7 +1866,12 @@
   {
     "type": "furniture",
     "id": "f_gridforge",
-    "//design": { "roles": [ "forging_equipment" ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [ "forging_equipment" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural" ],
+      "description": "An electric hearth for heating metal until a smith can shape it with a hammer on a nearby anvil."
+    },
     "looks_like": "forge",
     "name": "grid forge",
     "symbol": "U",
@@ -1910,7 +1943,12 @@
   {
     "type": "furniture",
     "id": "f_gridkiln",
-    "//design": { "roles": [ "kiln" ], "placement": "normal", "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": {
+      "roles": [ "kiln" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural", "specialized" ],
+      "description": "An electrically heated chamber for firing pottery and other ceramics, typically installed in a clay studio or school art room."
+    },
     "looks_like": "kiln",
     "name": "grid kiln",
     "symbol": "U",
@@ -2133,7 +2171,12 @@
   {
     "type": "furniture",
     "id": "f_gridelectrolysis_kit",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "institutional", "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "industrial", "institutional", "specialized" ],
+      "description": "Laboratory apparatus that passes electric current through a liquid to drive a chemical reaction, with power supplied by the building."
+    },
     "looks_like": "electrolysis_kit",
     "name": "grid electrolysis kit",
     "symbol": "=",
@@ -2219,7 +2262,8 @@
     "//design": {
       "roles": [ "cooking_appliance" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
+      "description": "A compact electric tabletop burner for heating a pot in a kitchenette or warming a beaker on a laboratory bench."
     },
     "looks_like": "hotplate",
     "name": "grid hotplate",
@@ -2246,7 +2290,8 @@
     "//design": {
       "roles": [ "cooking_appliance" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional", "agricultural" ],
+      "description": "A kitchen appliance for reheating meals quickly, connected to building power in a staff break room or home kitchen."
     },
     "looks_like": "microwave",
     "name": "grid microwave",
@@ -2270,7 +2315,12 @@
   {
     "type": "furniture",
     "id": "f_gridsolderingiron",
-    "//design": { "roles": [ "electronics_workstation" ], "placement": "normal", "contexts": [ "industrial", "institutional" ] },
+    "//design": {
+      "roles": [ "electronics_workstation" ],
+      "placement": "normal",
+      "contexts": [ "industrial", "institutional" ],
+      "description": "An electrically heated hand tool at a repair station for joining wires or attaching small components to circuit boards with solder."
+    },
     "looks_like": "soldering_iron",
     "name": "grid soldering iron",
     "symbol": "=",
@@ -2741,7 +2791,12 @@
   {
     "type": "furniture",
     "id": "f_gridautoclave",
-    "//design": { "roles": [ "sterilization_equipment" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "sterilization_equipment" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "An electric steam sterilizer wired into the building, the kind used for decontaminating instruments in a clinic or laboratory."
+    },
     "name": "grid autoclave",
     "description": "This thing is basically an extremely high tech laundry machine or dishwasher.  It steams things at temperatures that will kill almost anything.  It could be used to mend faulty bionics that need sterilization.",
     "symbol": "0",
@@ -3112,7 +3167,8 @@
     "//design": {
       "roles": [ "additive_manufacturing_equipment" ],
       "placement": "normal",
-      "contexts": [ "industrial", "institutional" ]
+      "contexts": [ "industrial", "institutional" ],
+      "description": "A powered fabrication machine that builds objects layer by layer from a digital design, often found in a prototyping lab or makerspace."
     },
     "looks_like": "f_heavy_lathe",
     "name": "grid 3D printer",
@@ -3137,7 +3193,12 @@
   {
     "type": "furniture",
     "id": "f_3d_printer_advanced",
-    "//design": { "roles": [ "additive_manufacturing_equipment" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [ "additive_manufacturing_equipment" ],
+      "placement": "normal",
+      "contexts": [ "specialized" ],
+      "description": "A high-end additive manufacturing machine for building intricate parts from digital models in a fabrication laboratory or industrial prototyping shop."
+    },
     "looks_like": "f_heavy_lathe",
     "name": "grid 3D printer (advanced)",
     "symbol": "=",
@@ -3406,7 +3467,8 @@
     "//design": {
       "roles": [ "butchering_equipment" ],
       "placement": "normal",
-      "contexts": [ "commercial", "industrial", "agricultural" ]
+      "contexts": [ "commercial", "industrial", "agricultural" ],
+      "description": "A powered meat processing workstation with a flat surface for dressing carcasses and dividing them into cuts in a slaughterhouse or butcher shop."
     },
     "looks_like": "f_scan_bed",
     "name": "advanced butchering station",
@@ -3450,7 +3512,12 @@
   {
     "type": "furniture",
     "id": "f_hydraulic_press",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "industrial", "agricultural" ],
+      "description": "A workshop machine that applies a large squeezing force to shape metal or press tightly fitted mechanical parts together."
+    },
     "name": "grid hydraulic press",
     "looks_like": "t_machinery_light",
     "description": "If you really want to squash something a lot, this would be exactly the right industrial tool for you.",
@@ -3616,7 +3683,12 @@
   {
     "type": "furniture",
     "id": "f_gridmicrocentrifuge",
-    "//design": { "roles": [ "sample_processing" ], "placement": "normal", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [ "sample_processing" ],
+      "placement": "normal",
+      "contexts": [ "specialized" ],
+      "description": "A small laboratory spinner that separates the contents of sample tubes by density, compact enough to sit on a workbench."
+    },
     "looks_like": "f_centrifuge",
     "name": "grid microcentrifuge",
     "symbol": "=",

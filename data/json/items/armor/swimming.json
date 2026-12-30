@@ -39,7 +39,10 @@
     "warmth": 50,
     "material_thickness": 1,
     "environmental_protection": 2,
-    "flags": [ "VARSIZE", "WATER_FRIENDLY", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "VARSIZE", "WATER_FRIENDLY", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "A close-fitting full-length neoprene suit that helps a diver or surfer stay warm during extended time in cold water."
+    }
   },
   {
     "id": "wetsuit_hood",

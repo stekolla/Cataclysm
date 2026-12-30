@@ -69,7 +69,10 @@
     "volume": "250 ml",
     "bashing": 8,
     "to_hit": -3,
-    "//design": { "activities": [ "recreation" ] }
+    "//design": {
+      "activities": [ "recreation" ],
+      "description": "A hard colored billiard ball that rolls across a felt table during a game of pool, normally stored with the cues and rack."
+    }
   },
   {
     "type": "GENERIC",
@@ -188,6 +191,9 @@
     "flags": [ "TRADER_AVOID" ],
     "weight": "3 g",
     "volume": "1 ml",
-    "//design": { "activities": [ "sports", "recreation" ] }
+    "//design": {
+      "activities": [ "sports", "recreation" ],
+      "description": "A printed paper slip with separate boxes for tallying points, the kind handed out to players at a recreational game."
+    }
   }
 ]

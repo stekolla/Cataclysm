@@ -195,7 +195,10 @@
     "material": "steel",
     "symbol": ";",
     "color": "light_gray",
-    "qualities": [ [ "VISE", 1 ] ]
+    "qualities": [ [ "VISE", 1 ] ],
+    "//design": {
+      "description": "A steel gripping tool for holding a workpiece steady on a bench or keeping several pieces pressed together during assembly."
+    }
   },
   {
     "id": "claw_bar",
@@ -261,7 +264,10 @@
     "crafting_speed_modifier": 1.5,
     "qualities": [ [ "DRILL", 3 ], [ "SCREW", 1 ] ],
     "magazines": [ [ "battery", [ "medium_battery_cell" ] ] ],
-    "magazine_well": "500 ml"
+    "magazine_well": "500 ml",
+    "//design": {
+      "description": "A handheld power tool for boring holes and driving screws. Its battery lets a carpenter work away from an electrical outlet."
+    }
   },
   {
     "id": "distaff_spindle",

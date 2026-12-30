@@ -2,7 +2,10 @@
   {
     "type": "terrain",
     "id": "t_pavement_hw_air",
-    "//design": { "contexts": [ "road", "transportation" ] },
+    "//design": {
+      "contexts": [ "road", "transportation" ],
+      "description": "An elevated highway deck carrying road traffic over open space, such as the roadway on a flyover or overpass."
+    },
     "name": "bridge pavement",
     "description": "A bridge section made out of metal and concrete.",
     "looks_like": "t_pavement",
@@ -21,7 +24,10 @@
   {
     "type": "terrain",
     "id": "t_pavement_y_hw_air",
-    "//design": { "contexts": [ "road", "transportation" ] },
+    "//design": {
+      "contexts": [ "road", "transportation" ],
+      "description": "The yellow traffic stripe on an elevated roadway, continuing lane markings along the deck of a highway overpass."
+    },
     "name": "bridge yellow pavement",
     "description": "A bridge section made out of metal and concrete.  It's painted yellow.",
     "looks_like": "t_pavement_y",
@@ -40,7 +46,10 @@
   {
     "type": "terrain",
     "id": "t_sidewalk_hw_air",
-    "//design": { "contexts": [ "road", "transportation" ] },
+    "//design": {
+      "contexts": [ "road", "transportation" ],
+      "description": "A concrete pedestrian path alongside an elevated road, forming the footway across an overpass above the ground below."
+    },
     "name": "bridge sidewalk",
     "description": "The sidewalk section of a concrete bridge.",
     "looks_like": "t_sidewalk",

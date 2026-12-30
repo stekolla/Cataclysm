@@ -203,7 +203,10 @@
     "price": "4 USD",
     "price_postapoc": "250 cent",
     "intelligence": 0,
-    "color": "pink"
+    "color": "pink",
+    "//design": {
+      "description": "An adult entertainment magazine combining glamour photography with interviews and feature articles, the sort of publication sold behind a newsstand counter."
+    }
   },
   {
     "id": "necropolis_freq",
@@ -265,7 +268,10 @@
     "type": "BOOK",
     "name": { "str": "drama novel" },
     "description": "A real book for real adults.",
-    "copy-from": "paperback_novel"
+    "copy-from": "paperback_novel",
+    "//design": {
+      "description": "A dramatic novel for grown-ups, the kind of leisure reading found on the adult fiction shelves of a library or bookstore."
+    }
   },
   {
     "id": "novel_erotic",
@@ -293,7 +299,10 @@
     "type": "BOOK",
     "name": { "str": "horror novel" },
     "description": "Maybe not the best reading material considering the situation.",
-    "copy-from": "paperback_novel"
+    "copy-from": "paperback_novel",
+    "//design": {
+      "description": "A frightening work of fiction meant to build suspense and dread, often shelved with ghost stories and supernatural thrillers."
+    }
   },
   {
     "id": "novel_mystery",
@@ -740,7 +749,10 @@
     "name": { "str": "corporate accounting ledger" },
     "description": "If you knew what to look for something might stand out…",
     "copy-from": "black_box_transcript",
-    "price": "20 USD"
+    "price": "20 USD",
+    "//design": {
+      "description": "A company's financial record book listing transactions for bookkeeping and audits, likely kept with invoices and other business records in an accounts office."
+    }
   },
   {
     "id": "record_patient",
@@ -758,7 +770,10 @@
     "name": { "str_sp": "national weather transcripts" },
     "description": "Old weather records are about as interesting as a rock.",
     "copy-from": "black_box_transcript",
-    "price": "5 USD"
+    "price": "5 USD",
+    "//design": {
+      "description": "Archived reports of past weather conditions, the sort of historical observations kept on file at a forecasting station."
+    }
   },
   {
     "id": "story_book",

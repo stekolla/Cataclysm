@@ -145,7 +145,10 @@
     "to_hit": -1,
     "material": [ "cotton" ],
     "symbol": "[",
-    "color": "dark_gray"
+    "color": "dark_gray",
+    "//design": {
+      "description": "A wide black cotton belt tied around the waist to hold a martial arts uniform closed during training or competition."
+    }
   },
   {
     "id": "police_belt",

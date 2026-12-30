@@ -168,7 +168,10 @@
     "weight": "4 g",
     "ammo_type": "tape",
     "count": 200,
-    "flags": [ "UNRECOVERABLE" ]
+    "flags": [ "UNRECOVERABLE" ],
+    "//design": {
+      "description": "A roll of tough adhesive repair tape for patching torn gear, binding loose parts together or covering gaps in a damaged surface."
+    }
   },
   {
     "type": "AMMO",
@@ -397,7 +400,10 @@
     "stack_size": 200,
     "loudness": 0,
     "speed": 200,
-    "effects": [ "NOGIB", "NEVER_MISFIRES", "NON_FOULING" ]
+    "effects": [ "NOGIB", "NEVER_MISFIRES", "NON_FOULING" ],
+    "//design": {
+      "description": "Small steel pellets sold by the box for air guns, such as the BB guns used for recreational target shooting."
+    }
   },
   {
     "type": "AMMO",
@@ -721,7 +727,10 @@
     "weight": "3 g",
     "ammo_type": "tape",
     "count": 35,
-    "flags": [ "UNRECOVERABLE" ]
+    "flags": [ "UNRECOVERABLE" ],
+    "//design": {
+      "description": "A roll of adhesive first aid tape for securing gauze and dressings, commonly stored with bandages in a clinic supply cabinet."
+    }
   },
   {
     "type": "AMMO",
@@ -842,7 +851,10 @@
     "volume": "250 ml",
     "weight": "12 g",
     "ammo_type": "rebreather_filter",
-    "count": 30
+    "count": 30,
+    "//design": {
+      "description": "A replaceable cartridge for cleaning the air circulated through breathing equipment, the kind of spare kept with diving gear."
+    }
   },
   {
     "type": "AMMO",
@@ -904,7 +916,10 @@
     "volume": "250 ml",
     "weight": "2 g",
     "ammo_type": "components",
-    "count": 50
+    "count": 50,
+    "//design": {
+      "description": "Flavored refill fluid for electronic cigarettes, commonly sold alongside vaping devices and replacement cartridges in a smoke shop."
+    }
   },
   {
     "type": "AMMO",
@@ -1116,7 +1131,10 @@
     "color": "brown",
     "count": 50,
     "ammo_type": "tinder",
-    "effects": [ "NEVER_MISFIRES" ]
+    "effects": [ "NEVER_MISFIRES" ],
+    "//design": {
+      "description": "Fine, dry material that catches a spark or flame easily, the first layer of a campfire beneath the kindling."
+    }
   },
   {
     "type": "AMMO",
@@ -1162,7 +1180,10 @@
     "speed": 36,
     "count": 7,
     "effects": [ "NEVER_MISFIRES" ],
-    "use_action": "RPGDIE"
+    "use_action": "RPGDIE",
+    "//design": {
+      "description": "A metal gaming die for resolving chance events in a tabletop role-playing session, usually kept with character sheets and rulebooks."
+    }
   },
   {
     "id": "scrap_bronze",

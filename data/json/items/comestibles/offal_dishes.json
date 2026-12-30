@@ -19,7 +19,10 @@
     "fun": 15,
     "quench": 3,
     "flags": [ "EATEN_HOT" ],
-    "vitamins": [ [ "meat_allergen", 1 ], [ "fruit_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "fruit_allergen", 1 ] ],
+    "//design": {
+      "description": "A rich imitation of the French liver delicacy prepared with seasoned liver, sweet fruit and vinegar, suited to a restaurant appetizer."
+    }
   },
   {
     "id": "liver_onion",
@@ -128,7 +131,10 @@
     "weight": "70 g",
     "flags": [ "EATEN_HOT" ],
     "calories": 310,
-    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ]
+    "vitamins": [ [ "meat_allergen", 1 ], [ "wheat_allergen", 1 ] ],
+    "//design": {
+      "description": "A dish of deep-fried stomach lining, a cut of offal often served in small pieces with a crisp exterior."
+    }
   },
   {
     "id": "leverpostej",
@@ -241,7 +247,10 @@
     "copy-from": "sweetbread_cooked",
     "name": "grilled sweetbread",
     "fun": 6,
-    "description": "Not sweet, like the name would suggest, but delicious all the same!"
+    "description": "Not sweet, like the name would suggest, but delicious all the same!",
+    "//design": {
+      "description": "A savory dish of grilled organ meat from an animal's thymus or pancreas, often served as a specialty appetizer."
+    }
   },
   {
     "id": "liver_cooked",

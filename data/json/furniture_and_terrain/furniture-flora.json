@@ -61,7 +61,12 @@
   {
     "type": "furniture",
     "id": "f_chamomile",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "open_country", "forest", "farmland" ],
+      "description": "A low herb with small white daisy-like flowers and yellow centers, often grown in herb gardens for herbal tea."
+    },
     "name": "chamomile",
     "description": "Ahh, soothing chamomile tea.",
     "symbol": "f",
@@ -126,7 +131,12 @@
   {
     "type": "furniture",
     "id": "f_cattails",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "wetland" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "wetland" ],
+      "description": "Tall wetland reeds with distinctive brown cylindrical flower heads, growing in dense stands along marshes and shallow pond edges."
+    },
     "name": "cattails",
     "description": "This useful plant is available all year round.  Many parts of the plant are edible.",
     "symbol": "i",
@@ -148,7 +158,12 @@
   {
     "type": "furniture",
     "id": "f_cattails_harvested",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "wetland" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "wetland" ],
+      "description": "A patch of marsh reeds with most of the tall stems cut away and the accessible roots dug out of the wet ground."
+    },
     "copy-from": "f_cattails",
     "name": "harvested cattails",
     "description": "This useful plant has been stripped of most of its stalks, and the easier-to-reach rhizomes have all been pulled up.",
@@ -274,7 +289,12 @@
   {
     "type": "furniture",
     "id": "f_bluebell",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "residential", "recreational" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "residential", "recreational" ],
+      "description": "A woodland wildflower with nodding blue bell-shaped blooms along a slender stalk, often seen in patches under trees."
+    },
     "name": "bluebell",
     "description": "A common bluebell flower.  Pretty.",
     "looks_like": "f_dandelion",
@@ -329,7 +349,12 @@
   {
     "type": "furniture",
     "id": "f_datura",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "open_country", "forest", "farmland" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "open_country", "forest", "farmland" ],
+      "description": "A flowering plant with large trumpet-shaped blossoms that open in the evening, also known as moonflower or thorn apple."
+    },
     "name": "datura",
     "description": "A pretty moonflower.",
     "symbol": "*",

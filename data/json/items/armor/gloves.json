@@ -868,7 +868,10 @@
     "coverage": 60,
     "warmth": 30,
     "material_thickness": 2,
-    "flags": [ "VARSIZE" ]
+    "flags": [ "VARSIZE" ],
+    "//design": {
+      "description": "Long costume gloves that cover the hands and extend up the arms, suited to an evening gown or an opera outfit."
+    }
   },
   {
     "id": "mittens",

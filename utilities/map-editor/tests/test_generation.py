@@ -2369,6 +2369,29 @@ def test_drawings_and_traced_walls_use_plan_cells(construction):
     assert cells[5, 8, 0].terrain == cells[3, 9, 0].terrain == "t_floor"
 
 
+def test_asset_descriptions_inherit_independently_of_classification(tmp_path):
+    from server.discovery import documents
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "TOOL", "abstract": "base_tool", "name": "Pump", "description": "Native text",
+         "//design": {"activities": ["repair"], "reward_tier": "common", "description": "Old wording"}},
+        {"type": "TOOL", "id": "pump", "copy-from": "base_tool", "//design": {"description": "Air supply"}},
+        {"type": "TOOL", "id": "other", "copy-from": "pump", "//design": {"activities": ["assembly"]}},
+        {"type": "terrain", "id": "t_panel", "copy-from": "t_floor", "alias": "t_alias",
+         "//design": {"description": "Raised platform"}},
+    ])
+    item = designer.inspect_asset(repo, designer.InspectAsset(kind="item", id="pump"))
+    assert item["description"] == "Native text"
+    assert item["design"] == {"description": "Air supply", "activities": ["repair"], "reward_tier": "common"}
+    assert repo.design.metadata("item", "other") == {"description": "Air supply", "activities": ["assembly"]}
+    tile = designer.inspect_asset(repo, designer.InspectAsset(kind="terrain", id="t_alias"))
+    assert tile["design"] == {"contexts": ["universal"], "description": "Raised platform"}
+    row = next(row for row in documents(repo) if row["id"] == "other")
+    for field in ("text", "summary"):
+        assert all(row[field].count(term) == 1 for term in ("Air supply", "Native text", "Pump"))
+        assert "Old wording" not in row[field]
+
+
 def test_discovery_filters_before_limits_and_resumes_ranked_pages(tmp_path):
     tiles = [{"type": "furniture", "id": f"f_sample_{i:02}", "name": "sample",
               "//design": {"placement": "internal" if i < 12 else "normal", "roles": []}}

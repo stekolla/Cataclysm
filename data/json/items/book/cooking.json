@@ -71,7 +71,10 @@
     "intelligence": 4,
     "time": "10 m",
     "fun": -5,
-    "flags": [ "BOOK_CANNIBAL" ]
+    "flags": [ "BOOK_CANNIBAL" ],
+    "//design": {
+      "description": "A disturbing collection of cooking instructions that treats human flesh as an ingredient. The title plays on two meanings of serving people."
+    }
   },
   {
     "id": "cookbook_italian",
@@ -520,7 +523,10 @@
     "required_level": 2,
     "max_level": 5,
     "intelligence": 4,
-    "time": "14 m"
+    "time": "14 m",
+    "//design": {
+      "description": "A dairy cookbook devoted to turning fresh milk into a variety of foods, suited to a farmhouse kitchen or creamery reference shelf."
+    }
   },
   {
     "id": "cookbook_liverforkids",

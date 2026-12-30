@@ -695,7 +695,7 @@ def design_query(args, entries):
                     if kind == "item_group" and desired_stock:
                         priority = int(not desired_stock.intersection(meta.get("roles", ())))
                     if verified or (kind != "monstergroup" and args.include_unclassified
-                                    and not meta and not placement_filter):
+                                    and not index.classified(meta) and not placement_filter):
                         matches.append((not verified, priority, kind, ident))
             rows = [
                 {"status": "unclassified" if unclassified else "verified", **index.describe(kind, ident)}
@@ -807,7 +807,7 @@ def parser():
             query.add_argument("function")
             query.add_argument("--difficulty")
         if name in {"assets", "stock", "monsters"}:
-            query.add_argument("--search", help="filter by asset ID or native display name substring")
+            query.add_argument("--search", help="filter by asset ID, name, design description or tile term substring")
             query.add_argument("--include-unclassified", action="store_true")
             query.add_argument("--limit", type=nonnegative, default=25)
             query.add_argument("--offset", type=nonnegative, default=0)

@@ -1,36 +1,49 @@
 [
   {
-    "id": "ax",
+    "abstract": "wood_axe_base",
     "type": "GENERIC",
+    "name": { "str": "woodcutting axe" },
     "category": "tools_farming",
     "weapon_category": [ "2H_AXES" ],
-    "name": { "str": "wood axe" },
-    "description": "This is a large, two-handed wood axe.  It makes a good melee weapon, but is a bit slow to recover between swings.",
-    "weight": "2267 g",
     "volume": "2500 ml",
     "price": "105 USD",
     "price_postapoc": "750 cent",
     "to_hit": 1,
-    "bashing": 20,
-    "cutting": 30,
-    "material": [ "wood", "steel" ],
     "symbol": "/",
-    "color": "light_gray",
     "qualities": [ [ "AXE", 3 ], [ "BUTCHER", -36 ] ],
     "techniques": [ "WBLOCK_1", "BRUTAL", "SWEEP" ],
     "flags": [ "NONCONDUCTIVE", "SHEATH_AXE" ]
   },
   {
-    "id": "ax_bronze",
-    "copy-from": "ax",
+    "id": "ax",
     "type": "GENERIC",
+    "copy-from": "wood_axe_base",
+    "name": { "str": "wood axe" },
+    "description": "This is a large, two-handed wood axe.  It makes a good melee weapon, but is a bit slow to recover between swings.",
+    "weight": "2267 g",
+    "bashing": 20,
+    "cutting": 30,
+    "material": [ "wood", "steel" ],
+    "color": "light_gray",
+    "//design": {
+      "description": "A long-handled steel axe for felling trees and chopping firewood, often kept by a woodpile or in a forestry shed."
+    }
+  },
+  {
+    "id": "ax_bronze",
+    "type": "GENERIC",
+    "copy-from": "wood_axe_base",
+    "looks_like": "ax",
     "name": { "str": "bronze axe" },
     "description": "This is a large, two-handed wood axe with a bronze axehead.  It makes a good melee weapon, but is a bit slow to recover between swings.",
     "weight": "3 kg",
     "bashing": 25,
     "cutting": 25,
     "material": [ "wood", "bronze" ],
-    "color": "yellow"
+    "color": "yellow",
+    "//design": {
+      "description": "A two-handed woodcutting tool with a bronze head mounted on a long wooden handle for chopping logs and felling trees."
+    }
   },
   {
     "id": "chainsaw_off",
@@ -98,7 +111,10 @@
       "WATER_DISABLE",
       "COMBAT_NPC_USE",
       "COMBAT_NPC_ON"
-    ]
+    ],
+    "//design": {
+      "description": "A gasoline logging saw with its engine running, a loud handheld power tool used by forestry crews to cut timber."
+    }
   },
   {
     "id": "circsaw_off",
@@ -249,7 +265,10 @@
       }
     ],
     "flags": [ "MESSY", "TRADER_AVOID", "NONCONDUCTIVE", "FRAGILE_MELEE", "WATER_DISABLE", "COMBAT_NPC_USE", "COMBAT_NPC_ON" ],
-    "magazine_well": "500 ml"
+    "magazine_well": "500 ml",
+    "//design": {
+      "description": "A battery-powered saw running its cutting chain around a guide bar, the cordless electric version of a woodsman's power saw."
+    }
   },
   {
     "id": "primitive_adze",
@@ -314,7 +333,10 @@
     "symbol": ";",
     "color": "brown",
     "qualities": [ [ "AXE", 2 ], [ "SAW_W", 2 ], [ "BUTCHER", -90 ] ],
-    "flags": [ "NONCONDUCTIVE", "BELT_CLIP" ]
+    "flags": [ "NONCONDUCTIVE", "BELT_CLIP" ],
+    "//design": {
+      "description": "A handheld woodworking saw with a thin toothed blade for cutting planks or trimming lumber without a power supply."
+    }
   },
   {
     "id": "stone_chisel",

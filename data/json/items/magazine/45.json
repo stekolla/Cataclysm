@@ -200,50 +200,50 @@
   },
   {
     "id": "glock_21mag",
-    "looks_like": "glock17_17",
     "type": "MAGAZINE",
+    "copy-from": "glock_box_mag_base",
+    "looks_like": "glock17_17",
     "name": { "str": "Glock 21 13-round magazine" },
     "description": "A standard capacity magazine for use with the Glock 21.",
     "weight": "90 g",
     "volume": "105 ml",
     "price": "40 USD",
     "price_postapoc": "1 USD",
-    "material": "plastic",
-    "symbol": "#",
-    "color": "light_gray",
     "ammo_type": "45",
     "capacity": 13,
-    "reliability": 8,
-    "flags": [ "MAG_COMPACT" ]
+    "reliability": 8
   },
   {
     "id": "glock_21mag26",
-    "looks_like": "glock17_17",
     "type": "MAGAZINE",
+    "copy-from": "glock_box_mag_base",
+    "looks_like": "glock17_17",
     "name": { "str": "Glock 21 26-round magazine" },
     "description": "A double capacity magazine for use with the Glock 21.",
     "weight": "85 g",
     "volume": "205 ml",
     "price": "40 USD",
     "price_postapoc": "1 USD",
-    "material": "plastic",
-    "symbol": "#",
-    "color": "light_gray",
     "ammo_type": "45",
     "capacity": 26,
-    "reliability": 7,
-    "flags": [ "MAG_COMPACT" ]
+    "reliability": 7
   },
   {
     "id": "glock21drum40rd",
-    "copy-from": "glock20drum50rd",
     "type": "MAGAZINE",
+    "copy-from": "glock_drum_base",
+    "looks_like": "glock20drum50rd",
     "name": { "str": "Glock 21 40-round drum magazine" },
     "description": "Made to fit the Glock 21.  This drum magazine holds 40 rounds.",
     "price": "70 USD",
     "price_postapoc": "1000 cent",
     "ammo_type": "45",
-    "capacity": 40
+    "capacity": 40,
+    "weight": "160 g",
+    "volume": "500 ml",
+    "//design": {
+      "description": "A circular magazine for the .45 caliber Glock 21 pistol, with space for forty cartridges in a bulky drum under the grip."
+    }
   },
   {
     "id": "m1911bigmag",

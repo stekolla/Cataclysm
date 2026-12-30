@@ -94,7 +94,10 @@
     "bashing": 18,
     "category": "veh_parts",
     "price": "90 USD",
-    "price_postapoc": "1 USD"
+    "price_postapoc": "1 USD",
+    "//design": {
+      "description": "Long wooden oars for propelling a rowboat by hand, commonly stored in pairs beside a dinghy or on a boathouse rack."
+    }
   },
   {
     "type": "GENERIC",
@@ -140,7 +143,10 @@
     "volume": "12500 ml",
     "bashing": 8,
     "to_hit": -1,
-    "category": "veh_parts"
+    "category": "veh_parts",
+    "//design": {
+      "description": "A plastic flotation chamber that forms part of the hull of an inflatable boat, providing buoyancy when filled with air."
+    }
   },
   {
     "type": "GENERIC",
@@ -156,7 +162,10 @@
     "volume": "12500 ml",
     "bashing": 8,
     "to_hit": -1,
-    "category": "veh_parts"
+    "category": "veh_parts",
+    "//design": {
+      "description": "A flexible plastic air chamber for an inflatable boat, fitted to the hull to help keep the craft afloat."
+    }
   },
   {
     "type": "WHEEL",

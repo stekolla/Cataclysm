@@ -131,7 +131,10 @@
     "coverage": 20,
     "warmth": 5,
     "material_thickness": 1,
-    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "Close-fitting cotton underwear with short legs extending onto the thighs, worn as a base layer under trousers or athletic shorts."
+    }
   },
   {
     "id": "boxer_shorts",

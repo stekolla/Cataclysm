@@ -186,7 +186,10 @@
     "storage": "250 ml",
     "warmth": 20,
     "material_thickness": 3,
-    "flags": [ "VARSIZE", "ALLOWS_TAIL_SNAKE" ]
+    "flags": [ "VARSIZE", "ALLOWS_TAIL_SNAKE" ],
+    "//design": {
+      "description": "A traditional Scottish wool garment that wraps around the waist like a pleated skirt and hangs to the knee."
+    }
   },
   {
     "id": "kilt_leather",
@@ -206,7 +209,10 @@
     "storage": "250 ml",
     "warmth": 10,
     "material_thickness": 3,
-    "flags": [ "VARSIZE", "ALLOWS_TAIL_SNAKE" ]
+    "flags": [ "VARSIZE", "ALLOWS_TAIL_SNAKE" ],
+    "//design": {
+      "description": "A wraparound leather garment worn from the waist like a skirt, cut in the style of a traditional Scottish kilt."
+    }
   },
   {
     "id": "leggings",
@@ -691,7 +697,10 @@
       { "id": "technician_pants_gray", "text": "A pair of gray work pants." },
       { "id": "technician_pants_lightblue", "text": "A pair of light-blue work pants." }
     ],
-    "flags": [ "VARSIZE", "POCKETS" ]
+    "flags": [ "VARSIZE", "POCKETS" ],
+    "//design": {
+      "description": "Gray cotton trousers with pockets for small essentials, the sort of uniform pants worn by a mechanic or maintenance technician."
+    }
   },
   {
     "id": "winter_pants_army",
@@ -733,6 +742,9 @@
     "coverage": 80,
     "warmth": 5,
     "material_thickness": 2,
-    "flags": [ "VARSIZE", "STURDY" ]
+    "flags": [ "VARSIZE", "STURDY" ],
+    "//design": {
+      "description": "White cotton training pants worn with a matching jacket and belt for martial arts practice in a dojo."
+    }
   }
 ]

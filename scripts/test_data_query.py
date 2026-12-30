@@ -170,6 +170,24 @@ class DataQueryTests(unittest.TestCase):
         self.assertEqual(child["alternative_requirements"][0]["any_of"], ["surface", "floor"])
         self.assertFalse(child["required_stock_roles"] or child["suitable_stock_roles"])
 
+    def test_design_item_prose_does_not_classify(self):
+        self.write("items.json", [
+            {"type": "TOOL", "abstract": "base", "//design": {"description": "Portable air supply"}},
+            {"type": "TOOL", "id": "pump", "copy-from": "base"},
+            {"type": "TOOL", "id": "bad", "//design": {"description": " "}},
+            {"type": "TOOL", "id": "bad_type", "//design": {"description": ["words"]}},
+            {"type": "TOOL", "id": "incomplete", "copy-from": "base", "//design": {"reward_tier": "common"}},
+        ])
+        findings, _ = self.query("design", "validate", code=1)
+        self.assertEqual({row["id"] for row in findings}, {"bad", "bad_type", "incomplete"})
+        self.write("items.json", [
+            {"type": "TOOL", "id": "pump", "//design": {"description": "Portable air supply"}},
+        ])
+        args = ("design", "assets", "--kind", "item", "--search", "air supply")
+        self.assertEqual(self.query(*args)[0], [])
+        matches, _ = self.query(*args, "--include-unclassified")
+        self.assertEqual([(row["id"], row["status"]) for row in matches], [("pump", "unclassified")])
+
     def test_design_furniture_discovery_respects_activity_and_placement(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
         self.write("design.json", [

@@ -49,7 +49,10 @@
     "contains": "112500 ml",
     "seals": true,
     "watertight": true,
-    "qualities": [ [ "CONTAIN", 1 ] ]
+    "qualities": [ [ "CONTAIN", 1 ] ],
+    "//design": {
+      "description": "A large plastic storage vessel with a lid that closes again after filling, suitable for collecting rainwater beside a shed."
+    }
   },
   {
     "id": "30gal_drum",
@@ -69,7 +72,10 @@
     "contains": "100 L",
     "seals": true,
     "watertight": true,
-    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ]
+    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ],
+    "//design": {
+      "description": "A resealable industrial steel barrel for storing a hundred liters of liquid, compact enough for a small workshop supply area."
+    }
   },
   {
     "id": "55gal_drum",
@@ -89,7 +95,10 @@
     "contains": "200 L",
     "seals": true,
     "watertight": true,
-    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ]
+    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ],
+    "//design": {
+      "description": "A full-size industrial shipping drum with a resealable lid, typical of the large steel containers stacked in a warehouse or freight yard."
+    }
   },
   {
     "id": "bag_canvas",
@@ -154,7 +163,10 @@
     "looks_like": "bag_plastic",
     "description": "A plastic bag with a zipper closure that lets it be resealed.  Essentially trash, though could carry liquids in a pinch.",
     "watertight": true,
-    "seals": true
+    "seals": true,
+    "//design": {
+      "description": "A large six-liter plastic storage bag with a reusable seal, sized for keeping bulky food portions together in a freezer."
+    }
   },
   {
     "id": "bag_zipper_small",
@@ -166,7 +178,10 @@
     "description": "A small plastic bag with a zipper closure that lets it be resealed.  Essentially trash, though could carry liquids in a pinch.",
     "watertight": true,
     "seals": true,
-    "contains": "1 L"
+    "contains": "1 L",
+    "//design": {
+      "description": "A one-liter zip-top bag for sandwich portions, snacks or small loose parts that need to stay together during travel."
+    }
   },
   {
     "id": "bag_body_bag",
@@ -207,7 +222,10 @@
     "contains": "500 ml",
     "seals": true,
     "watertight": true,
-    "flags": [ "TRADER_AVOID" ]
+    "flags": [ "TRADER_AVOID" ],
+    "//design": {
+      "description": "A small plastic fluid bag of the kind hung from a drip stand to supply a patient with intravenous fluids."
+    }
   },
   {
     "id": "bottle_glass",
@@ -376,7 +394,10 @@
     "symbol": ")",
     "color": "white",
     "contains": "84 ml",
-    "seals": true
+    "seals": true,
+    "//design": {
+      "description": "A pocket-sized pack for holding cigarettes together and protecting them from being crushed, usually sold at a tobacco counter."
+    }
   },
   {
     "id": "box_small",
@@ -712,7 +733,10 @@
     "contains": "15 L",
     "seals": true,
     "watertight": true,
-    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ]
+    "qualities": [ [ "BOIL", 2 ], [ "CONTAIN", 1 ] ],
+    "//design": {
+      "description": "A large earthenware water jar. Two handles let the carrier lift the heavy vessel and a third helps tip it to pour."
+    }
   },
   {
     "id": "clay_watercont",
@@ -802,7 +826,10 @@
     "seals": true,
     "watertight": true,
     "qualities": [ [ "BOIL", 1 ], [ "CONTAIN", 1 ] ],
-    "flags": [ "SHATTERS" ]
+    "flags": [ "SHATTERS" ],
+    "//design": {
+      "description": "A narrow glass vial for small liquid samples. A rubber plug closes the mouth between experiments at a laboratory bench."
+    }
   },
   {
     "id": "beaker",
@@ -821,7 +848,10 @@
     "contains": "250ml",
     "seals": false,
     "watertight": true,
-    "qualities": [ [ "BOIL", 1 ], [ "CONTAIN", 1 ] ]
+    "qualities": [ [ "BOIL", 1 ], [ "CONTAIN", 1 ] ],
+    "//design": {
+      "description": "A small glass laboratory cup with an open top for mixing liquids or heating samples at a chemistry bench."
+    }
   },
   {
     "id": "gradcylinder",
@@ -1368,7 +1398,10 @@
     "contains": "3750 ml",
     "watertight": true,
     "seals": true,
-    "properties": [ [ "burst_when_filled", "75" ] ]
+    "properties": [ [ "burst_when_filled", "75" ] ],
+    "//design": {
+      "description": "A single-use latex barrier contraceptive, typically sold with family planning supplies in a pharmacy or kept in a bedside drawer."
+    }
   },
   {
     "id": "balloon",
@@ -1378,7 +1411,10 @@
     "name": { "str": "balloon" },
     "description": "A child's balloon.  This could be used as a makeshift water container.",
     "copy-from": "condom",
-    "weight": "10 g"
+    "weight": "10 g",
+    "//design": {
+      "description": "A stretchy rubber party decoration that expands when filled with air, the sort of toy handed out at a children's birthday celebration."
+    }
   },
   {
     "id": "can_food_big",
@@ -1437,7 +1473,10 @@
     "material": [ "steel", "lead" ],
     "symbol": "0",
     "contains": "200 L",
-    "color": "yellow"
+    "color": "yellow",
+    "//design": {
+      "description": "A yellow industrial container for hazardous substances, recognizable among the ordinary storage barrels in a waste handling area."
+    }
   },
   {
     "id": "trash_can_empty",

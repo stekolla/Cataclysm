@@ -212,7 +212,10 @@
     "name": { "str": "carbon fiber jamadhar" },
     "description": "A custom 3D-printed jamadhar made out of carbon fiber with steel-edged blades.  It is more lightweight than a normal weapon thanks to its method of manufacturing.",
     "material": [ "carbon_fiber", "steel" ],
-    "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 }
+    "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 },
+    "//design": {
+      "description": "A lightweight punch dagger with two narrow steel-edged blades projecting from a printed carbon fiber brace held against the hand."
+    }
   },
   {
     "id": "katar_carbon",
@@ -221,7 +224,10 @@
     "name": { "str": "carbon fiber katar" },
     "description": "A custom 3D-printed katar made out of carbon fiber and a steel edge.  It is more lightweight than a normal weapon thanks to its method of manufacturing.",
     "material": [ "carbon_fiber", "steel" ],
-    "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 }
+    "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 },
+    "//design": {
+      "description": "A single-bladed push dagger with a carbon fiber body and steel cutting edge, held with the blade extending forward from the fist."
+    }
   },
   {
     "id": "cestus_tooth",

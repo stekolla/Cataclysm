@@ -160,7 +160,10 @@
     "price": "1 kUSD",
     "price_postapoc": "250 cent",
     "material": [ "steel", "plastic" ],
-    "category": "spare_parts"
+    "category": "spare_parts",
+    "//design": {
+      "description": "A pair of human-shaped mechanical legs for a walking android, made of steel and plastic and detached from the body."
+    }
   },
   {
     "type": "GENERIC",
@@ -174,7 +177,10 @@
     "price": "1 kUSD",
     "price_postapoc": "250 cent",
     "material": [ "steel", "plastic" ],
-    "category": "spare_parts"
+    "category": "spare_parts",
+    "//design": {
+      "description": "A matching set of mechanical upper limbs shaped like human arms, spare components for a humanoid robot in a robotics workshop."
+    }
   },
   {
     "type": "GENERIC",

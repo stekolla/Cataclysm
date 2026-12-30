@@ -16,7 +16,10 @@
     "price": "60 USD",
     "price_postapoc": "1 USD",
     "qualities": [ [ "COOK", 1 ] ],
-    "stackable": true
+    "stackable": true,
+    "//design": {
+      "description": "A broad, thin piece of flat steel stock for fabrication or repairs, commonly stored with raw materials in a metalworking shop."
+    }
   },
   {
     "type": "GENERIC",

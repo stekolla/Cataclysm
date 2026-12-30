@@ -35,7 +35,8 @@
     "//design": {
       "roles": [  ],
       "placement": "normal",
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A posted notice for directions, instructions or warnings beside a path, at an entrance or near a hazard."
     },
     "name": "sign",
     "symbol": "P",

@@ -13,7 +13,10 @@
     "bashing": 10,
     "category": "veh_parts",
     "price": "90 USD",
-    "price_postapoc": "1 USD"
+    "price_postapoc": "1 USD",
+    "//design": {
+      "description": "Steel rings fitted alongside wheelchair wheels so a seated user can propel and steer the chair by hand."
+    }
   },
   {
     "type": "GENERIC",
@@ -23,6 +26,9 @@
     "description": "The pedal and gear assembly from a bicycle.",
     "to_hit": -2,
     "bashing": 8,
-    "cutting": 2
+    "cutting": 2,
+    "//design": {
+      "description": "A bicycle pedal and gear assembly that converts the rider's leg movement into rotary power for the drivetrain."
+    }
   }
 ]

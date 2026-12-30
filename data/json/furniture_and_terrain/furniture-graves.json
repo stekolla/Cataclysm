@@ -25,7 +25,12 @@
   {
     "type": "furniture",
     "id": "f_grave_head",
-    "//design": { "roles": [ "memorial" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "memorial" ],
+      "placement": "normal",
+      "contexts": [ "cemetery" ],
+      "description": "A marker at the head of a burial plot, typically set in rows to identify individual graves in a cemetery."
+    },
     "name": "headstone",
     "description": "Keeps the bodies.",
     "symbol": "_",
@@ -48,7 +53,12 @@
   {
     "type": "furniture",
     "id": "f_grave_stone",
-    "//design": { "roles": [ "memorial" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "memorial" ],
+      "placement": "normal",
+      "contexts": [ "cemetery" ],
+      "description": "A decorative memorial stone marking a burial site, suitable for a family plot or a more elaborate cemetery monument."
+    },
     "name": "gravestone",
     "description": "Keeps the bodies.  More fancy.",
     "symbol": "^",
@@ -71,7 +81,12 @@
   {
     "type": "furniture",
     "id": "f_grave_stone_old",
-    "//design": { "roles": [ "memorial" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "memorial" ],
+      "placement": "normal",
+      "contexts": [ "cemetery" ],
+      "description": "A weathered grave marker showing the wear of long exposure outdoors, typical of an old churchyard or neglected burial ground."
+    },
     "name": "worn gravestone",
     "description": "A worn-out gravestone.",
     "symbol": "^",
@@ -93,7 +108,12 @@
   {
     "type": "furniture",
     "id": "f_grave_monument",
-    "//design": { "roles": [ "memorial" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "memorial" ],
+      "placement": "normal",
+      "contexts": [ "cemetery" ],
+      "description": "A tall tapering memorial pillar rising above the surrounding grave markers, suitable for a cemetery centerpiece or a public tribute."
+    },
     "name": "obelisk",
     "description": "A monument to the fallen, from a time when the dead weren't so restless.",
     "symbol": "$",

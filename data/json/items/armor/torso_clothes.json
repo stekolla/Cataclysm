@@ -681,7 +681,10 @@
         "id": "mil_punk",
         "text": "A short-sleeved cotton shirt with an AK-47 on the front.  It is held up by a clenched fist around its forestock, the fingers covered in crude looking tattoos."
       }
-    ]
+    ],
+    "//design": {
+      "description": "A short-sleeved cotton souvenir shirt from a concert tour, often sold at the merchandise table of a music venue."
+    }
   },
   {
     "id": "hoodie_drugrug",

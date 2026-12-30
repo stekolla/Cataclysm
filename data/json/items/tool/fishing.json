@@ -41,7 +41,8 @@
     "cutting": 3,
     "material": "steel",
     "symbol": ",",
-    "color": "cyan"
+    "color": "cyan",
+    "//design": { "description": "A small curved steel hook tied to the end of a fishing line to hold bait and catch fish." }
   },
   {
     "id": "fishing_hook_bone",

@@ -126,7 +126,10 @@
       "fault_engine_filter_fuel",
       "fault_engine_immobiliser",
       "fault_engine_pump_fuel"
-    ]
+    ],
+    "//design": {
+      "description": "A small four-stroke motor with one cylinder, the sort of engine used in powered garden equipment or a compact utility machine."
+    }
   },
   {
     "id": "1cyl_combustion_large",
@@ -158,7 +161,10 @@
     "volume": "3500 ml",
     "price": "150 USD",
     "price_postapoc": "1250 cent",
-    "displacement": 160
+    "displacement": 160,
+    "//design": {
+      "description": "A compact car engine with four cylinders arranged in a single straight row, typical of the motors found in small passenger vehicles."
+    }
   },
   {
     "id": "i6_diesel",
@@ -170,7 +176,10 @@
     "volume": "7 L",
     "price": "270 USD",
     "price_postapoc": "15 USD",
-    "displacement": 600
+    "displacement": 600,
+    "//design": {
+      "description": "A diesel motor with six cylinders in a single row, the long engine block commonly seen in a truck maintenance bay."
+    }
   },
   {
     "id": "v2_combustion",
@@ -182,7 +191,10 @@
     "volume": "2 L",
     "price": "100 USD",
     "price_postapoc": "10 USD",
-    "displacement": 100
+    "displacement": 100,
+    "//design": {
+      "description": "A four-stroke motor with two cylinders angled apart in a V, a familiar engine layout in a motorcycle repair shop."
+    }
   },
   {
     "id": "v6_combustion",
@@ -194,7 +206,10 @@
     "volume": "4750 ml",
     "price": "180 USD",
     "price_postapoc": "15 USD",
-    "displacement": 280
+    "displacement": 280,
+    "//design": {
+      "description": "A passenger vehicle engine with six cylinders in two angled banks. Mechanics can study its parts during disassembly and reassembly."
+    }
   },
   {
     "id": "v6_diesel",
@@ -206,7 +221,10 @@
     "volume": "5 L",
     "price": "200 USD",
     "price_postapoc": "15 USD",
-    "displacement": 280
+    "displacement": 280,
+    "//design": {
+      "description": "A diesel vehicle motor with three cylinders on each side of the block, a useful training example in an automotive mechanics class."
+    }
   },
   {
     "id": "v8_combustion",
@@ -218,7 +236,10 @@
     "volume": "7500 ml",
     "price": "250 USD",
     "price_postapoc": "1750 cent",
-    "displacement": 450
+    "displacement": 450,
+    "//design": {
+      "description": "A large automotive motor with four cylinders on each side, often associated with powerful sports cars and full-size pickup trucks."
+    }
   },
   {
     "id": "v8_diesel",
@@ -230,7 +251,10 @@
     "volume": "8 L",
     "price": "265 USD",
     "price_postapoc": "1750 cent",
-    "displacement": 450
+    "displacement": 450,
+    "//design": {
+      "description": "A large diesel engine with two banks of four cylinders, typical of a heavy pickup or commercial truck repair shop."
+    }
   },
   {
     "id": "v12_combustion",

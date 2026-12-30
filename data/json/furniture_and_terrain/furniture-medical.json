@@ -78,7 +78,12 @@
   {
     "type": "furniture",
     "id": "f_autoclave",
-    "//design": { "roles": [ "sterilization_equipment" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "sterilization_equipment" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A laboratory sterilizer that uses hot pressurized steam to decontaminate reusable instruments, glassware and other heat-resistant equipment."
+    },
     "name": "laboratory autoclave",
     "description": "This thing is basically an extremely high tech laundry machine or dishwasher.  It steams things at temperatures that will kill almost anything.  It could be used to mend faulty bionics that need sterilization.",
     "symbol": "0",
@@ -337,7 +342,12 @@
   {
     "type": "furniture",
     "id": "f_IV_pole",
-    "//design": { "roles": [ "infusion_support" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "infusion_support" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A wheeled drip stand with hooks for hanging intravenous fluid bags beside a patient bed or treatment chair in a hospital or infusion clinic."
+    },
     "name": "IV pole",
     "description": "This is basically just a stick on wheels with some hooks at the top.",
     "symbol": "I",
@@ -504,7 +514,12 @@
   {
     "type": "furniture",
     "id": "f_NMR",
-    "//design": { "roles": [ "chemical_analysis" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "chemical_analysis" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A laboratory instrument with a large magnet for studying the structure of molecules in a sample, typically found in a chemistry research facility."
+    },
     "name": "nuclear magnetic resonance spectrometer",
     "description": "This is a giant electromagnet in a kind of sci-fi looking housing.  Somehow it can be used to wiggle molecular bonds or something, and from there, look at the deepest inner workings of chemical structures!  Magnets: how do they work?",
     "symbol": "M",
@@ -590,7 +605,12 @@
   {
     "type": "furniture",
     "id": "f_CTscan",
-    "//design": { "roles": [ "medical_imaging" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "medical_imaging" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A ring-shaped medical imaging machine in a hospital radiology suite. A patient table passes through the opening for cross-sectional X-ray pictures."
+    },
     "name": "CT scanner",
     "description": "This giant donut can take hundreds of x-rays in rapid sequence, making a really cool looking picture of all your innards that have varying degrees of radio-opacity.",
     "symbol": "o",
@@ -634,7 +654,12 @@
   {
     "type": "furniture",
     "id": "f_MRI",
-    "//design": { "roles": [ "medical_imaging" ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [ "medical_imaging" ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A hospital scanner with a narrow tunnel for a patient bed. A powerful magnet and radio waves produce detailed images of soft tissue."
+    },
     "name": "MRI machine",
     "description": "This thing is really an NMR that you stick a person into, but people weren't excited about getting into a tiny hole in a loud machine called a 'nuclear magnetic resonance imager', so they changed it.",
     "symbol": "o",
@@ -765,7 +790,12 @@
   {
     "type": "furniture",
     "id": "f_dialysis",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A blood filtering machine used alongside a treatment chair or hospital bed to remove waste and excess fluid when a patient's kidneys fail."
+    },
     "name": "dialysis machine",
     "description": "If your kidneys don't work, this is a large and inconvenient machine that can do the job instead!  It's super useful in the apocalypse, especially with how it requires power, tons of supplies, and a trained operator.",
     "symbol": "8",
@@ -859,7 +889,12 @@
   {
     "type": "furniture",
     "id": "f_curtain",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A privacy screen drawn across an opening to shield a patient bay, changing cubicle or examination area from view."
+    },
     "name": "privacy curtain",
     "description": "No peeking!",
     "symbol": "|",
@@ -892,7 +927,12 @@
   {
     "type": "furniture",
     "id": "f_curtain_open",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "institutional", "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "institutional", "specialized" ],
+      "description": "A privacy curtain pulled to one side, leaving the entrance to a fitting room or hospital treatment bay clear."
+    },
     "looks_like": "t_curtain_o",
     "name": "open privacy curtain",
     "description": "Stop peeking!",

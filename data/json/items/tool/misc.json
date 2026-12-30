@@ -61,7 +61,8 @@
     "material": [ "brass", "wood" ],
     "symbol": ";",
     "color": "brown",
-    "use_action": "BELL"
+    "use_action": "BELL",
+    "//design": { "description": "A brass livestock bell that hangs from a collar so a farmer can locate grazing cattle by sound." }
   },
   {
     "id": "e_tool",
@@ -180,7 +181,10 @@
     "to_hit": -3,
     "price": "20 USD",
     "price_postapoc": "250 cent",
-    "qualities": [ [ "HAMMER", 1 ], [ "BUTCHER", -5 ] ]
+    "qualities": [ [ "HAMMER", 1 ], [ "BUTCHER", -5 ] ],
+    "//design": {
+      "description": "A butcher's handheld meat hook with a ring grip for lifting or positioning cuts of meat on a processing table."
+    }
   },
   {
     "id": "hand_pump",
@@ -197,7 +201,10 @@
     "volume": "500 ml",
     "bashing": 4,
     "to_hit": -1,
-    "qualities": [ [ "PRESSURIZATION", 1 ] ]
+    "qualities": [ [ "PRESSURIZATION", 1 ] ],
+    "//design": {
+      "description": "A portable air pump worked by hand. The kind of equipment kept with a bicycle repair kit for inflating tires or packed with an inflatable boat."
+    }
   },
   {
     "id": "horn_bicycle",
@@ -581,7 +588,10 @@
     "symbol": "H",
     "color": "brown",
     "use_action": "LADDER",
-    "flags": [ "DESTROY_ON_DECHARGE" ]
+    "flags": [ "DESTROY_ON_DECHARGE" ],
+    "//design": {
+      "description": "A portable set of wooden steps for reaching high shelves or working overhead in a stockroom, workshop or home."
+    }
   },
   {
     "id": "survival_marker",
@@ -721,7 +731,10 @@
     "material": "superalloy",
     "symbol": ";",
     "color": "yellow",
-    "use_action": "CALL_OF_TINDALOS"
+    "use_action": "CALL_OF_TINDALOS",
+    "//design": {
+      "description": "An anomalous metal whistle that opens rifts in nearby corners when sounded, accompanied by a low howl that echoes through the area."
+    }
   },
   {
     "id": "umbrella",

@@ -61,7 +61,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "425 mm",
-    "width": "225 mm"
+    "width": "225 mm",
+    "//design": {
+      "description": "A passenger car wheel with a steel rim and rubber tire, a common replacement part at an auto garage or salvage yard."
+    }
   },
   {
     "id": "wheel_slick",
@@ -133,14 +136,20 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "675 mm",
-    "width": "75 mm"
+    "width": "75 mm",
+    "//design": {
+      "description": "A tall, narrow wheel with a steel rim and rubber tire for a pedal bike, typically kept with spares at a cycle repair shop."
+    }
   },
   {
     "id": "wheel_bicycle_or",
     "copy-from": "wheel_bicycle",
     "type": "WHEEL",
     "name": { "str": "off-road bicycle wheel" },
-    "description": "A wide, studded, bicycle wheel intended for off-road biking."
+    "description": "A wide, studded, bicycle wheel intended for off-road biking.",
+    "//design": {
+      "description": "A studded bike tire on a steel wheel for trail riding, with a broad tread to grip loose ground off the pavement."
+    }
   },
   {
     "id": "wheel_caster",
@@ -158,7 +167,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "100 mm",
-    "width": "25 mm"
+    "width": "25 mm",
+    "//design": {
+      "description": "Small rolling supports for the underside of a trolley or wheeled piece of furniture, like the wheels on a supermarket cart."
+    }
   },
   {
     "id": "wheel_skateboard",
@@ -176,7 +188,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "50 mm",
-    "width": "25 mm"
+    "width": "25 mm",
+    "//design": {
+      "description": "A set of small plastic rollers with steel fittings that mount to the trucks beneath a skateboard deck."
+    }
   },
   {
     "id": "wheel_mount_skateboard",
@@ -209,7 +224,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "250 mm",
-    "width": "100 mm"
+    "width": "100 mm",
+    "//design": {
+      "description": "Four matching rubber tires on small steel wheels, each about ten inches in diameter, suitable for a compact cart."
+    }
   },
   {
     "id": "wheel_metal",
@@ -227,7 +245,10 @@
     "symbol": "]",
     "color": "light_gray",
     "diameter": "500 mm",
-    "width": "100 mm"
+    "width": "100 mm",
+    "//design": {
+      "description": "A solid steel rolling component without a rubber tire, half a meter in diameter and suitable for heavy mechanical assemblies."
+    }
   },
   {
     "id": "wheel_rail",
@@ -276,7 +297,8 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "400 mm",
-    "width": "100 mm"
+    "width": "100 mm",
+    "//design": { "description": "A steel wheel with a rubber tire for a motorcycle, narrower than a typical passenger car wheel." }
   },
   {
     "id": "wheel_motorbike_or",
@@ -320,7 +342,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "250 mm",
-    "width": "75 mm"
+    "width": "75 mm",
+    "//design": {
+      "description": "A single steel and rubber wheel about ten inches across, the size used on a small personal transporter or scooter."
+    }
   },
   {
     "id": "wheel_tricycle",
@@ -356,7 +381,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "500 mm",
-    "width": "50 mm"
+    "width": "50 mm",
+    "//design": {
+      "description": "Two large, narrow wheels with rubber tires for the sides of a mobility chair, often kept as spares in a rehabilitation workshop."
+    }
   },
   {
     "id": "wheel_wide",
@@ -374,7 +402,10 @@
     "symbol": "]",
     "color": "dark_gray",
     "diameter": "600 mm",
-    "width": "350 mm"
+    "width": "350 mm",
+    "//design": {
+      "description": "A broad vehicle wheel with a rubber tire and steel rim, measuring 35 centimeters across the tread and 60 centimeters in diameter."
+    }
   },
   {
     "id": "wheel_wide_or",
@@ -398,7 +429,8 @@
     "symbol": "]",
     "color": "brown",
     "diameter": "500 mm",
-    "width": "75 mm"
+    "width": "75 mm",
+    "//design": { "description": "A handmade wooden wheel for a cart or wagon, the kind a wheelwright would make for a farm vehicle." }
   },
   {
     "id": "wheel_wood_b",

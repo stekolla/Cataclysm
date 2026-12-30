@@ -13,5 +13,24 @@
     "reliability": 6,
     "armor_data": { "covers": [ "torso" ], "coverage": 5 },
     "flags": [ "MAG_BELT", "MAG_DESTROY", "BELTED", "OVERSIZE", "WATER_FRIENDLY" ]
+  },
+  {
+    "abstract": "glock_box_mag_base",
+    "type": "MAGAZINE",
+    "name": { "str": "Glock box magazine" },
+    "material": "plastic",
+    "symbol": "#",
+    "color": "light_gray",
+    "flags": [ "MAG_COMPACT" ]
+  },
+  {
+    "abstract": "glock_drum_base",
+    "type": "MAGAZINE",
+    "name": { "str": "Glock drum magazine" },
+    "material": "plastic",
+    "symbol": "#",
+    "color": "light_gray",
+    "reliability": 8,
+    "flags": [ "MAG_BULKY" ]
   }
 ]

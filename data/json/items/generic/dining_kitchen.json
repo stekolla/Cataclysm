@@ -16,7 +16,10 @@
     "to_hit": -1,
     "category": "other",
     "flags": [ "STAB", "SHEATH_KNIFE" ],
-    "//design": { "activities": [ "dining", "kitchen" ] }
+    "//design": {
+      "activities": [ "dining", "kitchen" ],
+      "description": "A steel eating utensil with narrow prongs for picking up food, normally set beside a dinner plate or stored in a cutlery drawer."
+    }
   },
   {
     "id": "spatula",
@@ -529,6 +532,9 @@
     "volume": "600 ml",
     "bashing": 7,
     "price": "7 USD",
-    "//design": { "activities": [ "kitchen" ] }
+    "//design": {
+      "activities": [ "kitchen" ],
+      "description": "A smooth wooden kitchen roller for flattening dough into sheets of pastry or rolling out cookies on a floured counter."
+    }
   }
 ]

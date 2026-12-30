@@ -225,6 +225,16 @@ class DesignIndex:
             chain.extend([row, *self.ancestry(kind, parent, (*seen, ident))])
         return chain
 
+    def resolved(self, kind, ident):
+        data = {}
+        for row in reversed(self.ancestry(kind, ident)):
+            data.update(row["definition"])
+        return data
+
+    @staticmethod
+    def classified(meta):
+        return bool(meta.keys() - {"description"})
+
     def metadata(self, kind, ident):
         rows = self.records[kind].get(ident, ())
         if len(rows) != 1:
@@ -237,6 +247,29 @@ class DesignIndex:
                     or any(m != declared[0] for m in declared)):
                 raise ValueError(f"Conflicting {META} annotations on {kind} {ident!r}.")
             meta = declared[0]
+        elif kind in ("item", "terrain", "furniture"):
+            # Prose and classification inherit independently. An explicit empty
+            # object still replaces the classification and must be validated.
+            classification = None
+            prose = {}
+            for row in self.ancestry(kind, ident):
+                if META not in row["definition"]:
+                    continue
+                annotation = row["definition"][META]
+                if not isinstance(annotation, dict):
+                    raise ValueError(f"Expected an object for {META} on {kind} {ident!r}.")
+                if "description" in annotation and not prose:
+                    description = annotation["description"]
+                    if not isinstance(description, str) or not description.strip():
+                        raise ValueError(f"Expected a nonblank design description on {kind} {ident!r}.")
+                    prose["description"] = description
+                if classification is None and annotation.keys() != {"description"}:
+                    classification = annotation
+                if classification is not None and prose:
+                    break
+            if kind == "item" and classification == {}:
+                raise ValueError("Expected distinct activities, nonempty for items.")
+            return (classification or {}) | prose
         else:
             meta = next((row["definition"][META] for row in self.ancestry(kind, ident)
                          if META in row["definition"]), {})
@@ -258,7 +291,7 @@ class DesignIndex:
         if kind == "item_group":
             return self.stock_matches(ident, activity=activity, role=role, placements=placements or ("normal",))
         meta = self.metadata(kind, ident)
-        if not meta:
+        if not self.classified(meta):
             return False
         if kind == "monstergroup":
             self.validate_monster(ident, meta)
@@ -355,8 +388,10 @@ class DesignIndex:
             labels = name.values() if isinstance(name, dict) else (name,)
             if any(isinstance(label, str) and text in label.casefold() for label in labels):
                 return True
-        if kind in {"terrain", "furniture"}:
-            return any(text in term.casefold() for term in tile_terms(self.metadata(kind, ident)))
+        if kind in ("item", "terrain", "furniture"):
+            meta = self.metadata(kind, ident)
+            terms = tile_terms(meta) if kind != "item" else []
+            return any(text in term.casefold() for term in [meta.get("description", ""), *terms])
         return False
 
     def resolve(self, function, difficulty=None):
@@ -472,6 +507,8 @@ class DesignIndex:
             return
         if kind == "monstergroup":
             self.validate_monster(ident, data)
+            return
+        if kind == "item" and data.keys() == {"description"}:
             return
         if kind == "furniture" and "activities" in data:
             raise ValueError("Furniture uses roles and contexts. Declare activities on the location function.")

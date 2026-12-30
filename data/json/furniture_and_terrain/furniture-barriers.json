@@ -99,7 +99,12 @@
   {
     "type": "furniture",
     "id": "f_earthbag_wall",
-    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
+    "//design": {
+      "roles": [ "fortification", "barrier" ],
+      "placement": "restricted",
+      "contexts": [ "protected" ],
+      "description": "Courses of bags packed with soil form a thick wall for an improvised shelter or a defensive position."
+    },
     "name": "earthbag wall",
     "symbol": "#",
     "looks_like": "f_sandbag_wall",
@@ -127,7 +132,8 @@
     "//design": {
       "roles": [  ],
       "placement": "normal",
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A low barrier that separates lanes and guides traffic through a marked route, such as an approach to a checkpoint."
     },
     "name": "lane guard",
     "description": "Used to be used for keeping traffic.",
@@ -181,7 +187,12 @@
   {
     "type": "furniture",
     "id": "f_sandbag_wall",
-    "//design": { "roles": [ "fortification", "barrier" ], "placement": "restricted", "contexts": [ "protected" ] },
+    "//design": {
+      "roles": [ "fortification", "barrier" ],
+      "placement": "restricted",
+      "contexts": [ "protected" ],
+      "description": "A barricade of stacked sand-filled sacks, often built as temporary cover around a checkpoint or as a flood barrier."
+    },
     "name": "sandbag wall",
     "symbol": "#",
     "bgcolor": "brown",

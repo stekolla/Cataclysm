@@ -7,7 +7,10 @@
     "name": { "str_sp": "The Spirit of Aikido" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Aikido.",
-    "book_data": { "martial_art": "style_aikido" }
+    "book_data": { "martial_art": "style_aikido" },
+    "//design": {
+      "description": "A Japanese self-defense handbook on redirecting an opponent's movement through defensive throws and disarms while trying to avoid injury."
+    }
   },
   {
     "id": "manual_barbaran",
@@ -43,7 +46,10 @@
     "name": { "str_sp": "Capoeira 100" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Capoeira.",
-    "book_data": { "martial_art": "style_capoeira" }
+    "book_data": { "martial_art": "style_capoeira" },
+    "//design": {
+      "description": "A training book on the Brazilian martial art that combines dance-like footwork with sweeping kicks and constant changes of position."
+    }
   },
   {
     "id": "manual_centipede",
@@ -53,7 +59,10 @@
     "name": { "str_sp": "The Centipede Lu Feng" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Centipede Kung Fu.",
-    "book_data": { "martial_art": "style_centipede" }
+    "book_data": { "martial_art": "style_centipede" },
+    "//design": {
+      "description": "A kung fu text from the Five Deadly Venoms tradition. Its centipede style emphasizes a flurry of strikes in quick succession."
+    }
   },
   {
     "id": "manual_crane",
@@ -63,7 +72,10 @@
     "name": { "str_sp": "The Red Crane" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Crane Kung Fu.",
-    "book_data": { "martial_art": "style_crane" }
+    "book_data": { "martial_art": "style_crane" },
+    "//design": {
+      "description": "A study of the Shaolin bird style, pairing intricate hand movements with agile leaps and evasive footwork."
+    }
   },
   {
     "id": "manual_dragon",
@@ -73,7 +85,10 @@
     "name": { "str_sp": "The Jade Dragon" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Dragon Kung Fu.",
-    "book_data": { "martial_art": "style_dragon" }
+    "book_data": { "martial_art": "style_dragon" },
+    "//design": {
+      "description": "A martial arts guide to the flowing movements and forceful counterattacks that distinguish the dragon among the five Shaolin animal forms."
+    }
   },
   {
     "id": "manual_eskrima",
@@ -83,7 +98,10 @@
     "name": { "str_sp": "Practical Eskrima" },
     "price_postapoc": "30 USD",
     "description": "A complete guide to Eskrima.",
-    "book_data": { "martial_art": "style_eskrima" }
+    "book_data": { "martial_art": "style_eskrima" },
+    "//design": {
+      "description": "A reference on Filipino stick fighting, also called Kali, covering the use of batons, short blades and improvised substitutes."
+    }
   },
   {
     "id": "manual_fencing",
@@ -93,7 +111,10 @@
     "name": { "str_sp": "The Modern Swordsman" },
     "price_postapoc": "30 USD",
     "description": "A complete guide to Fencing.",
-    "book_data": { "martial_art": "style_fencing" }
+    "book_data": { "martial_art": "style_fencing" },
+    "//design": {
+      "description": "A sports manual for students of swordplay, covering techniques practiced with flexible competition blades in a fencing club."
+    }
   },
   {
     "id": "manual_judo",
@@ -103,7 +124,10 @@
     "name": { "str_sp": "Kodokan Judo" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Judo.",
-    "book_data": { "martial_art": "style_judo" }
+    "book_data": { "martial_art": "style_judo" },
+    "//design": {
+      "description": "A handbook of Japanese grappling that covers grips, balance and throws for both attack and defense on the practice mat."
+    }
   },
   {
     "id": "manual_karate",
@@ -113,7 +137,10 @@
     "name": { "str_sp": "The Shotokan Karate Handbook" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Shotokan Karate.",
-    "book_data": { "martial_art": "style_karate" }
+    "book_data": { "martial_art": "style_karate" },
+    "//design": {
+      "description": "A Shotokan training text on the Japanese striking art, with an emphasis on precise movements, rapid attacks and blocks."
+    }
   },
   {
     "id": "manual_kickboxing",
@@ -133,7 +160,10 @@
     "name": { "str_sp": "Complete Krav Maga" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Krav Maga.",
-    "book_data": { "martial_art": "style_krav_maga" }
+    "book_data": { "martial_art": "style_krav_maga" },
+    "//design": {
+      "description": "A practical self-defense manual on the Israeli martial art developed for ending close encounters quickly with straightforward movements."
+    }
   },
   {
     "id": "manual_leopard",
@@ -143,7 +173,10 @@
     "name": { "str_sp": "The Deaf Leopard" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Leopard Kung Fu.",
-    "book_data": { "martial_art": "style_leopard" }
+    "book_data": { "martial_art": "style_leopard" },
+    "//design": {
+      "description": "A guide to the leopard form of Shaolin kung fu, a style that favors dexterity and carefully timed bursts of movement."
+    }
   },
   {
     "id": "manual_lizard",
@@ -153,7 +186,10 @@
     "name": { "str_sp": "The Lizard Kuo Chui" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Lizard Kung Fu.",
-    "book_data": { "martial_art": "style_lizard" }
+    "book_data": { "martial_art": "style_lizard" },
+    "//design": {
+      "description": "A Five Deadly Venoms training book about a kung fu style that takes advantage of nearby walls during a fight."
+    }
   },
   {
     "id": "manual_muay_thai",
@@ -163,7 +199,10 @@
     "name": { "str_sp": "Ultimate Muay Thai" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Muay Thai.",
-    "book_data": { "martial_art": "style_muay_thai" }
+    "book_data": { "martial_art": "style_muay_thai" },
+    "//design": {
+      "description": "A Thai boxing handbook on the sport known as the art of eight limbs for its use of fists, elbows, knees and shins."
+    }
   },
   {
     "id": "manual_ninjutsu",
@@ -173,7 +212,10 @@
     "name": { "str_sp": "Essence of Ninjutsu" },
     "price_postapoc": "30 USD",
     "description": "A complete guide to Ninjutsu.",
-    "book_data": { "martial_art": "style_ninjutsu" }
+    "book_data": { "martial_art": "style_ninjutsu" },
+    "//design": {
+      "description": "A text on the martial traditions of feudal Japanese ninja, with particular attention to stealth, speed and quiet movement."
+    }
   },
   {
     "id": "manual_niten",
@@ -193,7 +235,10 @@
     "name": { "str_sp": "The Modern Pankratiast" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Pankration.",
-    "book_data": { "martial_art": "style_pankration" }
+    "book_data": { "martial_art": "style_pankration" },
+    "//design": {
+      "description": "A study of an ancient Greek combat sport that brings boxing and wrestling together in a single unarmed contest."
+    }
   },
   {
     "id": "manual_scorpion",
@@ -203,7 +248,10 @@
     "name": { "str_sp": "The Scorpion Sun Chien" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Scorpion Kung Fu.",
-    "book_data": { "martial_art": "style_scorpion" }
+    "book_data": { "martial_art": "style_scorpion" },
+    "//design": {
+      "description": "A book on the scorpion school of the Five Deadly Venoms, recognizable by its pincer-like hand positions and distinctive stinging kick."
+    }
   },
   {
     "id": "manual_silat",
@@ -213,7 +261,10 @@
     "name": { "str_sp": "The Indonesian Warrior" },
     "price_postapoc": "30 USD",
     "description": "A complete guide to Pentjak Silat.",
-    "book_data": { "martial_art": "style_silat" }
+    "book_data": { "martial_art": "style_silat" },
+    "//design": {
+      "description": "An Indonesian martial arts reference on Pentjak Silat, a tradition that includes staff fighting as well as shorter hand weapons."
+    }
   },
   {
     "id": "manual_snake",
@@ -223,7 +274,10 @@
     "name": { "str_sp": "The Black Snake" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Snake Kung Fu.",
-    "book_data": { "martial_art": "style_snake" }
+    "book_data": { "martial_art": "style_snake" },
+    "//design": {
+      "description": "A Shaolin animal form manual about the sinuous motion and precisely placed strikes inspired by the movements of a snake."
+    }
   },
   {
     "id": "manual_taekwondo",
@@ -233,7 +287,10 @@
     "name": { "str_sp": "Official Taekwondo Training Manual" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Taekwondo.",
-    "book_data": { "martial_art": "style_taekwondo" }
+    "book_data": { "martial_art": "style_taekwondo" },
+    "//design": {
+      "description": "A training guide to the Korean martial sport best known for its range of kicking techniques and emphasis on footwork."
+    }
   },
   {
     "id": "manual_tai_chi",
@@ -243,7 +300,10 @@
     "name": { "str_sp": "Becoming One with the Tao" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to T'ai Chi Ch'uan.",
-    "book_data": { "martial_art": "style_tai_chi" }
+    "book_data": { "martial_art": "style_tai_chi" },
+    "//design": {
+      "description": "A book on the self-defense side of the flowing Chinese movement practice also taught as gentle physical and mental exercise."
+    }
   },
   {
     "id": "manual_tiger",
@@ -253,7 +313,10 @@
     "name": { "str_sp": "The White Tiger" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Tiger Kung Fu.",
-    "book_data": { "martial_art": "style_tiger" }
+    "book_data": { "martial_art": "style_tiger" },
+    "//design": {
+      "description": "A guide to the strength and sustained aggression that distinguish tiger style from the other Shaolin animal forms."
+    }
   },
   {
     "id": "manual_toad",
@@ -263,7 +326,10 @@
     "name": { "str_sp": "The Toad Lo Mang" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Toad Kung Fu.",
-    "book_data": { "martial_art": "style_toad" }
+    "book_data": { "martial_art": "style_toad" },
+    "//design": {
+      "description": "A defensive kung fu manual from the Five Deadly Venoms school about using concentration to withstand blows in the manner of the toad."
+    }
   },
   {
     "id": "manual_venom_snake",
@@ -273,7 +339,10 @@
     "name": { "str_sp": "The Viper Wei Pai" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Viper Kung Fu.",
-    "book_data": { "martial_art": "style_venom_snake" }
+    "book_data": { "martial_art": "style_venom_snake" },
+    "//design": {
+      "description": "A text on the viper school of the Five Deadly Venoms, distinguished by a linked sequence of three movements."
+    }
   },
   {
     "id": "manual_zui_quan",
@@ -283,7 +352,10 @@
     "name": { "str_sp": "Zui Quan and You" },
     "price_postapoc": "20 USD",
     "description": "A complete guide to Zui Quan.",
-    "book_data": { "martial_art": "style_zui_quan" }
+    "book_data": { "martial_art": "style_zui_quan" },
+    "//design": {
+      "description": "A guide to drunken boxing, a martial art that imitates an unsteady stagger to disguise deliberate changes in balance and direction."
+    }
   },
   {
     "id": "manual_sojutsu",

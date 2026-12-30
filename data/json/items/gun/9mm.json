@@ -472,7 +472,10 @@
     "//2": "Glock 17s cannot load a 15 round magazine. See http://guns-of-fun.com/portals/0/LiveContent/Mounts/Glock-Mags-Comp.jpg and #33038",
     "magazines": [
       [ "9mm", [ "glock17_17", "glock17_22", "glock_drum_50rd", "glock_drum_100rd", "glockbigmag", "kriss_vector_9mm_mag" ] ]
-    ]
+    ],
+    "//design": {
+      "description": "A full-size 9 mm pistol with a plastic frame and steel slide, commonly carried as a police or military duty sidearm."
+    }
   },
   {
     "id": "glock_18c",
@@ -485,7 +488,10 @@
     "price": "1 kUSD",
     "price_postapoc": "25 USD",
     "modes": [ [ "DEFAULT", "semi", 1 ], [ "AUTO", "auto", 6 ] ],
-    "built_in_mods": [ "barrel_ported" ]
+    "built_in_mods": [ "barrel_ported" ],
+    "//design": {
+      "description": "A selective-fire 9 mm machine pistol resembling a Glock 17, with compensator cuts and a choice of firing modes."
+    }
   },
   {
     "id": "kpf9",

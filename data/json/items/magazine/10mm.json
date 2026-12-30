@@ -1,8 +1,9 @@
 [
   {
     "id": "glock20mag",
-    "copy-from": "glock17_17",
     "type": "MAGAZINE",
+    "copy-from": "glock_box_mag_base",
+    "looks_like": "glock17_17",
     "name": { "str": "Glock 20 magazine" },
     "description": "A compact light-weight steel and polymer magazine for use with Glock pistols chambered for 10mm Auto.",
     "weight": "90 g",
@@ -10,33 +11,44 @@
     "price": "24 USD",
     "price_postapoc": "1 USD",
     "capacity": 15,
-    "ammo_type": "10mm"
+    "ammo_type": "10mm",
+    "reliability": 7,
+    "reload_time": 140,
+    "//design": {
+      "description": "A compact fifteen-round magazine for a 10 mm Auto sidearm, sized for the Glock 20 and distinct from the 9 mm model."
+    }
   },
   {
     "id": "glock20bigmag",
-    "copy-from": "glockbigmag",
     "type": "MAGAZINE",
+    "copy-from": "glock_box_mag_base",
+    "looks_like": "glockbigmag",
     "name": { "str": "Glock 20 extended magazine" },
     "description": "An extended 30-round polymer magazine for the Glock 20.",
     "weight": "120 g",
     "volume": "250 ml",
     "price": "47 USD",
     "price_postapoc": "5 USD",
-    "material": "plastic",
-    "symbol": "#",
-    "color": "light_gray",
-    "ammo_type": "10mm"
+    "ammo_type": "10mm",
+    "capacity": 30,
+    "reliability": 7,
+    "reload_time": 140
   },
   {
     "id": "glock20drum50rd",
-    "copy-from": "glock_drum_50rd",
     "type": "MAGAZINE",
+    "copy-from": "glock_drum_base",
+    "looks_like": "glock_drum_50rd",
     "name": { "str": "Glock 20 50-round drum magazine" },
     "description": "Made to fit the Glock 20.  This drum magazine holds 50 rounds.",
     "weight": "160 g",
     "volume": "500 ml",
     "price": "25 USD",
     "price_postapoc": "950 cent",
-    "ammo_type": "10mm"
+    "ammo_type": "10mm",
+    "capacity": 50,
+    "//design": {
+      "description": "A bulky circular magazine for the Glock 20 pistol that stores fifty cartridges of 10 mm Auto ammunition below the grip."
+    }
   }
 ]

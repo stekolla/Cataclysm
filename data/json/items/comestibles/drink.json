@@ -379,7 +379,10 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": 5,
-    "vitamins": [ [ "junk_allergen", 1 ] ]
+    "vitamins": [ [ "junk_allergen", 1 ] ],
+    "//design": {
+      "description": "A brightly colored, heavily caffeinated soft drink sold in cans, typical of the sugary sodas in a convenience store cooler."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -1473,7 +1476,10 @@
     "phase": "liquid",
     "flags": [ "EATEN_COLD", "NO_COOKING_BUFF" ],
     "fun": 1,
-    "vitamins": [ [ "veggy_allergen", 1 ] ]
+    "vitamins": [ [ "veggy_allergen", 1 ] ],
+    "//design": {
+      "description": "A canned vegetable juice blend served cold, the kind of savory breakfast drink stocked beside fruit juices in a grocery aisle."
+    }
   },
   {
     "id": "water",

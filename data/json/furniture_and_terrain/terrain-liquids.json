@@ -231,7 +231,8 @@
     "//design": {
       "roles": [ "swimming_water" ],
       "activities": [ "swimming" ],
-      "contexts": [ "institutional", "developed_recreation", "recreational" ]
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "The shallow end of a swimming pool, where the water is low near the entry steps or a children's wading area."
     },
     "name": "shallow pool water",
     "description": "A shallow pool of water.",
@@ -246,12 +247,18 @@
     "type": "terrain",
     "id": "t_water_pool_outdoors",
     "copy-from": "t_water_pool",
-    "looks_like": "t_water_pool"
+    "looks_like": "t_water_pool",
+    "//design": {
+      "description": "The deep end of an open-air swimming pool, like the lap swimming area beside a summer recreation center or hotel patio."
+    }
   },
   {
     "type": "terrain",
     "id": "t_water_pool_shallow_outdoors",
-    "copy-from": "t_water_pool_shallow"
+    "copy-from": "t_water_pool_shallow",
+    "//design": {
+      "description": "The shallow water of an outdoor swimming or paddling pool, suitable for a backyard or open-air recreation area."
+    }
   },
   {
     "type": "terrain",
@@ -316,7 +323,10 @@
   {
     "type": "terrain",
     "id": "t_lake_moss",
-    "//design": { "contexts": [ "water" ] },
+    "//design": {
+      "contexts": [ "water" ],
+      "description": "A spongy carpet of submerged vegetation growing on the lake bottom, giving a patch of underwater ground a soft green covering."
+    },
     "name": "water moss",
     "looks_like": "t_moss",
     "description": "Moist spongy water moss.",

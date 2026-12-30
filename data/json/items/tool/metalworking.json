@@ -154,7 +154,10 @@
     "material": "ceramic",
     "symbol": ";",
     "color": "dark_gray",
-    "qualities": [ [ "COOK", 1 ], [ "CHEM", 1 ], [ "BOIL", 2 ], [ "CONTAIN", 1 ], [ "CONTAIN_HOT", 2 ] ]
+    "qualities": [ [ "COOK", 1 ], [ "CHEM", 1 ], [ "BOIL", 2 ], [ "CONTAIN", 1 ], [ "CONTAIN_HOT", 2 ] ],
+    "//design": {
+      "description": "A small heat-resistant ceramic vessel for holding molten metal in a foundry or a jeweler's casting workshop."
+    }
   },
   {
     "id": "crucible_clay",
@@ -171,7 +174,10 @@
     "material": "clay",
     "symbol": ";",
     "color": "brown",
-    "qualities": [ [ "COOK", 1 ], [ "CHEM", 1 ], [ "BOIL", 2 ], [ "CONTAIN", 1 ], [ "CONTAIN_HOT", 1 ] ]
+    "qualities": [ [ "COOK", 1 ], [ "CHEM", 1 ], [ "BOIL", 2 ], [ "CONTAIN", 1 ], [ "CONTAIN_HOT", 1 ] ],
+    "//design": {
+      "description": "A simple clay vessel for heating and pouring metal in a small casting workshop or at an improvised forge."
+    }
   },
   {
     "id": "forge",
@@ -340,7 +346,10 @@
     "symbol": ";",
     "color": "light_gray",
     "qualities": [ [ "SWAGING", 1 ], [ "CASING_FORMING", 1 ] ],
-    "flags": [ "DURABLE_MELEE" ]
+    "flags": [ "DURABLE_MELEE" ],
+    "//design": {
+      "description": "Shaped steel blocks and loops that a smith uses to form metal into a consistent profile at the forge."
+    }
   },
   {
     "id": "tongs",

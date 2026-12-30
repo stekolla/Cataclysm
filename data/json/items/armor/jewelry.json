@@ -196,7 +196,10 @@
     "material": [ "plastic" ],
     "symbol": "[",
     "color": "pink",
-    "flags": [ "FANCY" ]
+    "flags": [ "FANCY" ],
+    "//design": {
+      "description": "An ornamental hair clip that holds loose strands in place or fastens a section of hair at the back of the head."
+    }
   },
   {
     "id": "blue_topaz_dental_grill",
@@ -746,7 +749,10 @@
     "material": [ "plastic" ],
     "symbol": "[",
     "color": "dark_gray",
-    "material_thickness": 1
+    "material_thickness": 1,
+    "//design": {
+      "description": "A round plug worn in a stretched piercing in the earlobe, the kind of body jewelry often called an ear gauge."
+    }
   },
   {
     "id": "gold_bracelet",

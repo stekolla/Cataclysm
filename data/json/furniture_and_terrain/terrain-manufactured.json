@@ -60,7 +60,12 @@
   {
     "type": "terrain",
     "id": "t_gas_tank",
-    "//design": { "roles": [ "liquid_storage" ], "activities": [ "fuel_storage" ], "contexts": [ "commercial", "industrial", "road" ] },
+    "//design": {
+      "roles": [ "liquid_storage" ],
+      "activities": [ "fuel_storage" ],
+      "contexts": [ "commercial", "industrial", "road" ],
+      "description": "A stationary gasoline storage tank for a fuel supply area, such as a vehicle depot, service station or maintenance yard."
+    },
     "name": "fuel tank",
     "description": "A tank filled with gasoline.",
     "looks_like": "f_standing_tank",
@@ -83,7 +88,11 @@
   {
     "type": "terrain",
     "id": "t_gas_tank_smashed",
-    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "road" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "commercial", "industrial", "road" ],
+      "description": "A wrecked gasoline storage vessel in a damaged fuel yard. The broken shell marks where the fuel supply used to be."
+    },
     "name": "broken fuel tank",
     "description": "A broken tank which was filled with gasoline.",
     "looks_like": "f_wreckage",
@@ -261,7 +270,10 @@
   {
     "type": "terrain",
     "id": "t_ticket_machine",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": {
+      "contexts": [ "transportation", "subway" ],
+      "description": "An automated admission machine at a paid entrance, such as the access point between a station lobby and the platforms."
+    },
     "name": "ticket machine",
     "looks_like": "t_ticket_vendor",
     "description": "This machine will provide you access to whatever is beyond it - for the price of a ticket, of course.",
@@ -306,7 +318,11 @@
   {
     "type": "terrain",
     "id": "t_generator_broken",
-    "//design": { "placement": "variant", "contexts": [ "commercial", "industrial", "institutional" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "commercial", "industrial", "institutional" ],
+      "description": "A failed power generator in a utility room or backup power installation, still occupying its place but unable to supply electricity."
+    },
     "name": "broken generator",
     "description": "This generator is broken and will not help you produce usable electricity.",
     "symbol": "&",
@@ -392,7 +408,10 @@
   {
     "type": "terrain",
     "id": "t_radio_tower",
-    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
+    "//design": {
+      "contexts": [ "commercial", "industrial", "institutional" ],
+      "description": "A tall antenna structure for broadcasting radio signals over a wide area, often standing beside a transmitter building or control shack."
+    },
     "name": "radio tower",
     "description": "This is the structure of a radio transmission tower.",
     "symbol": "&",
@@ -464,7 +483,10 @@
   {
     "type": "terrain",
     "id": "t_sewage_pipe",
-    "//design": { "contexts": [ "sewer" ] },
+    "//design": {
+      "contexts": [ "sewer" ],
+      "description": "A heavy pipe for carrying wastewater through a sewer or treatment plant, large enough to obstruct a maintenance walkway."
+    },
     "name": "high gauge pipe",
     "description": "This is a section of high gauge pipe.",
     "symbol": "1",
@@ -489,7 +511,10 @@
   {
     "type": "terrain",
     "id": "t_sewage_pump",
-    "//design": { "contexts": [ "sewer" ] },
+    "//design": {
+      "contexts": [ "sewer" ],
+      "description": "A large wastewater pump in a sewer lift station or treatment works. It has no power to move sewage through the pipes."
+    },
     "name": "high gauge pump",
     "description": "This unpowered pump previously would have moved fluids around in a hurry.",
     "symbol": "&",
@@ -523,7 +548,11 @@
   {
     "type": "terrain",
     "id": "t_cvdbody",
-    "//design": { "placement": "restricted", "contexts": [ "industrial", "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "industrial", "protected", "specialized" ],
+      "description": "The main body of a chemical vapor deposition machine for applying diamond coatings, controlled from a separate console in a specialized workshop."
+    },
     "name": "CVD machine",
     "description": "The bulk of a highly technical-looking apparatus controlled by a nearby console.",
     "symbol": "%",
@@ -1151,7 +1180,10 @@
   {
     "type": "terrain",
     "id": "t_current_trans",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "An instrument transformer used to monitor electrical current in power distribution equipment, often found alongside meters and substation switchgear."
+    },
     "name": "current transformer",
     "description": "An electronic component used to transform the voltage of a current.",
     "symbol": "{",
@@ -1192,7 +1224,10 @@
   {
     "type": "terrain",
     "id": "t_potential_trans",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "A voltage transformer for electrical metering and monitoring, the sort of equipment fitted to a high-voltage power distribution station."
+    },
     "name": "potential transformer",
     "description": "A specialized type of electrical transformer.",
     "symbol": "8",
@@ -1233,7 +1268,10 @@
   {
     "type": "terrain",
     "id": "t_conveyor",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "A moving belt for carrying packages or parts between workstations on an assembly line or through a warehouse sorting area."
+    },
     "name": "conveyor belt",
     "description": "A conveyor belt.  Used to transport things.",
     "symbol": "=",
@@ -1265,7 +1303,10 @@
   {
     "type": "terrain",
     "id": "t_machinery_light",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "Smaller mechanical equipment for a workshop or light manufacturing area, with parts that could be salvaged from the machines."
+    },
     "name": "light machinery",
     "description": "Assorted light machinery.  You could scavenge it for parts.",
     "symbol": "$",
@@ -1312,7 +1353,10 @@
   {
     "type": "terrain",
     "id": "t_machinery_heavy",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "Bulky industrial equipment occupying space on a factory floor, the sort of large mechanical assemblies found in a production hall."
+    },
     "name": "heavy machinery",
     "description": "Assorted heavy machinery.  You could scavenge it for parts.",
     "symbol": "%",
@@ -1365,7 +1409,10 @@
   {
     "type": "terrain",
     "id": "t_machinery_old",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "Aged mechanical equipment left in an old workshop or disused factory, a source of spare parts among the remnants of production."
+    },
     "name": "old machinery",
     "description": "Assorted old machinery.  You could scavenge it for parts.",
     "symbol": "&",
@@ -1416,7 +1463,10 @@
   {
     "type": "terrain",
     "id": "t_machinery_electronic",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": {
+      "contexts": [ "agricultural", "industrial" ],
+      "description": "A collection of electronic equipment in a plant or equipment room, with components that could be salvaged for repair work."
+    },
     "name": "electronic machinery",
     "description": "Assorted electronic machinery.  You could scavenge it for parts.",
     "symbol": "$",
@@ -1506,7 +1556,10 @@
   },
   {
     "id": "t_bulk_tank",
-    "//design": { "contexts": [ "agricultural", "farmland" ] },
+    "//design": {
+      "contexts": [ "agricultural", "farmland" ],
+      "description": "A large stationary storage vessel for holding bulk supplies, typical of an industrial processing area or a farm storage facility."
+    },
     "type": "terrain",
     "name": "bulk tank",
     "description": "A heavy, high capacity tank.",

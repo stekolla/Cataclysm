@@ -320,7 +320,10 @@
     "encumbrance": 15,
     "warmth": 25,
     "material_thickness": 4,
-    "flags": [ "VARSIZE", "STURDY", "OUTER" ]
+    "flags": [ "VARSIZE", "STURDY", "OUTER" ],
+    "//design": {
+      "description": "A decorative suit of traditional Japanese warrior armor with iron and leather sections, suitable for a museum display of samurai equipment."
+    }
   },
   {
     "id": "armor_scavenger",
@@ -724,7 +727,10 @@
     "warmth": 25,
     "material_thickness": 2,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded" ],
-    "flags": [ "VARSIZE", "FANCY", "POCKETS", "ALLOWS_WINGS" ]
+    "flags": [ "VARSIZE", "FANCY", "POCKETS", "ALLOWS_WINGS" ],
+    "//design": {
+      "description": "A matching cotton jacket and trousers for business meetings, formal appointments or special occasions, typically worn over a dress shirt."
+    }
   },
   {
     "id": "survivor_suit",

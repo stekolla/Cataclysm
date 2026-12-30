@@ -68,7 +68,12 @@
   {
     "type": "furniture",
     "id": "f_coffin_c",
-    "//design": { "roles": [ "burial_container" ], "placement": "normal", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "burial_container" ],
+      "placement": "normal",
+      "contexts": [ "cemetery" ],
+      "description": "A closed casket for transporting or burying a body, with the lid fastened shut over the burial compartment."
+    },
     "name": "coffin",
     "looks_like": "f_coffin_o",
     "description": "Holds the bodies of the countless killed in the Cataclysm.",
@@ -124,7 +129,12 @@
   {
     "type": "furniture",
     "id": "f_coffin_o",
-    "//design": { "roles": [ "burial_container" ], "placement": "variant", "contexts": [ "cemetery" ] },
+    "//design": {
+      "roles": [ "burial_container" ],
+      "placement": "variant",
+      "contexts": [ "cemetery" ],
+      "description": "A burial casket with the lid open and the interior exposed, as for a viewing at a funeral home."
+    },
     "name": "open coffin",
     "description": "You can only hope you'll look good enough for one of these, when the time comes.",
     "symbol": "O",
@@ -162,7 +172,8 @@
     "//design": {
       "roles": [ "crate", "stock_storage" ],
       "placement": "normal",
-      "contexts": [ "industrial", "commercial", "agricultural" ]
+      "contexts": [ "industrial", "commercial", "agricultural" ],
+      "description": "A sealed shipping container for boxed goods or supplies in a freight depot. The lid must be pried up to reach the cargo."
     },
     "name": "crate",
     "description": "What's inside?  Pry it open to find out!  Or just smash it, but you might break the contents.",
@@ -207,7 +218,8 @@
     "//design": {
       "roles": [ "crate", "stock_storage" ],
       "placement": "variant",
-      "contexts": [ "industrial", "commercial", "agricultural" ]
+      "contexts": [ "industrial", "commercial", "agricultural" ],
+      "description": "An open shipping box for loose cargo, with the contents accessible from above in a warehouse, loading bay or storeroom."
     },
     "name": "open crate",
     "description": "What's inside?  Look in it!",
@@ -346,7 +358,12 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_o",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A heavy firearm safe with its door standing open, exposing the storage space for guns, spare ammunition and accessories."
+    },
     "name": "open gun safe",
     "description": "A large and heavy container with thick metal walls and a rotary combination lock, this is designed to securely store firearms, weapon mods, and ammunition.",
     "symbol": "O",
@@ -411,7 +428,8 @@
     "//design": {
       "roles": [ "secure_storage" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A locked firearm storage cabinet for keeping rifles and other guns secured in a home, sporting goods store or armory."
     },
     "name": "gun safe",
     "description": "Oooooohhhh.  Shiny.",
@@ -456,7 +474,12 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_mj",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A firearm cabinet with a jammed locking mechanism. The door is stuck shut, leaving any weapons inside inaccessible by ordinary opening."
+    },
     "name": "jammed gun safe",
     "looks_like": "f_gunsafe_ml",
     "description": "Does it have guns in it?  You won't find out.  It's jammed.",
@@ -488,7 +511,8 @@
     "//design": {
       "roles": [ "secure_storage" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A secure firearm cabinet with an electronic lock controlling access to the guns stored inside, suitable for an armory or gun shop."
     },
     "name": "electronic gun safe",
     "looks_like": "f_gunsafe_ml",
@@ -538,7 +562,8 @@
       "placement": "normal",
       "material": "sheet metal",
       "uses": [ "personal gear", "equipment storage" ],
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A tall personal storage cabinet for uniforms, bags or equipment in a school corridor, employee changing area or gym locker room."
     },
     "name": "locker",
     "symbol": "{",
@@ -597,7 +622,8 @@
     "//design": {
       "roles": [ "clothing_display", "display" ],
       "placement": "normal",
-      "contexts": [ "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "commercial", "mixed_use", "institutional" ],
+      "description": "A horizontal bar for hanging garments side by side on hangers, as in a boutique, coat check or walk-in closet."
     },
     "name": "clothing rail",
     "looks_like": "f_rack",
@@ -638,7 +664,8 @@
       "placement": "normal",
       "material": "metal",
       "uses": [ "retail display", "stockroom shelving" ],
-      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "Open shelving for rows of merchandise in a shop aisle or for supplies picked by hand in a warehouse."
     },
     "name": "display rack",
     "description": "Display your items.",
@@ -679,7 +706,8 @@
       "placement": "normal",
       "material": "wood",
       "uses": [ "merchandise display", "pantry shelving" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A simple wooden shelving unit for displaying goods at a market stall or organizing supplies in a pantry or shed."
     },
     "name": "wooden rack",
     "symbol": "{",
@@ -756,7 +784,12 @@
   {
     "type": "furniture",
     "id": "f_safe_c",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A closed but unlocked safe for cash and valuables. Its door can be opened to reach the storage compartment."
+    },
     "name": "safe",
     "looks_like": "f_gunsafe_ml",
     "description": "Holds items.  Securely.",
@@ -789,7 +822,8 @@
     "//design": {
       "roles": [ "secure_storage" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A locked strongbox for valuables, cash or confidential papers, such as a business might keep in the manager's office."
     },
     "name": "safe",
     "looks_like": "f_safe_c",
@@ -830,7 +864,12 @@
   {
     "type": "furniture",
     "id": "f_safe_o",
-    "//design": { "roles": [  ], "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "description": "A strongbox with the door standing open, leaving the compartment for money, documents or other valuables exposed and accessible."
+    },
     "name": "open safe",
     "looks_like": "f_safe_c",
     "description": "Grab the firearms!",
@@ -1083,7 +1122,8 @@
       "roles": [ "display_case", "display" ],
       "placement": "normal",
       "uses": [ "exhibit", "protected merchandise display" ],
-      "contexts": [ "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "commercial", "mixed_use", "institutional" ],
+      "description": "A locked showcase that lets customers see valuable merchandise while keeping it behind a barrier, as at a jewelry counter or museum exhibit."
     },
     "name": "display case",
     "looks_like": "f_rack",
@@ -1131,7 +1171,8 @@
     "//design": {
       "roles": [ "display_case", "display" ],
       "placement": "variant",
-      "contexts": [ "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "commercial", "mixed_use", "institutional" ],
+      "description": "A damaged showcase with the contents exposed. The broken barrier leaves merchandise within reach in a looted store or vandalized exhibit."
     },
     "name": "broken display case",
     "looks_like": "f_rack",
@@ -1177,6 +1218,9 @@
       "items": [ { "item": "glass_shard", "count": [ 1, 5 ] } ],
       "//": "reduction matches that of the underlying broken case, destroy_threshold matches str_min since glass might shatter",
       "ranged": { "reduction": [ 8, 8 ], "destroy_threshold": 6, "block_unaimed_chance": "75%" }
+    },
+    "//design": {
+      "description": "An intact but unlocked showcase for displaying merchandise or collectibles. The contents are accessible without breaking the case."
     }
   },
   {
@@ -1279,7 +1323,12 @@
   {
     "type": "furniture",
     "id": "f_butter_churn",
-    "//design": { "roles": [  ], "placement": "normal", "contexts": [ "commercial", "industrial", "agricultural" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "normal",
+      "contexts": [ "commercial", "industrial", "agricultural" ],
+      "description": "A dairy machine operated by foot pedals that agitates cream to separate butter from buttermilk in a farm kitchen or creamery."
+    },
     "name": "butter churn",
     "description": "A pedal driven butter churn.",
     "symbol": "H",
@@ -1374,7 +1423,12 @@
   {
     "type": "furniture",
     "id": "f_chest",
-    "//design": { "roles": [ "personal_storage" ], "placement": "normal", "contexts": [ "residential", "mixed_use", "institutional" ] },
+    "//design": {
+      "roles": [ "personal_storage" ],
+      "placement": "normal",
+      "contexts": [ "residential", "mixed_use", "institutional" ],
+      "description": "A large wooden storage trunk with a hinged lid, suitable for keeping blankets and personal belongings at the foot of a bed."
+    },
     "copy-from": "f_crate_o",
     "name": "wooden chest",
     "description": "A nice big wooden box with a hinged lid, to store all manner of things in.",

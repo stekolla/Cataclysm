@@ -2,7 +2,11 @@
   {
     "type": "terrain",
     "id": "t_sandbox",
-    "//design": { "placement": "restricted", "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "A children's play area filled with loose sand for digging and building castles, often found in a backyard or preschool playground."
+    },
     "name": "sandbox",
     "description": "Children used to play in this sandbox.  The population of lice probably diminished considerably now that they no longer do.",
     "symbol": "#",
@@ -35,7 +39,10 @@
   {
     "type": "terrain",
     "id": "t_slide",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "Playground equipment with a sloping chute for children to ride down, typically found in a park or schoolyard near the swings."
+    },
     "name": "slide",
     "description": "A children's slide.  Too small to slide on comfortably anymore.",
     "symbol": "#",
@@ -77,7 +84,10 @@
   {
     "type": "terrain",
     "id": "t_backboard",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "The upright panel behind a basketball hoop at the end of a court, used to rebound bank shots toward the basket."
+    },
     "name": "backboard",
     "description": "A basketball backboard.",
     "looks_like": "t_chainfence",
@@ -101,7 +111,10 @@
   },
   {
     "id": "t_backboard_in",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "A metal panel behind the basket on an indoor basketball court, typically mounted at either end of a school gymnasium."
+    },
     "type": "terrain",
     "name": "backboard",
     "description": "A metal backboard.",

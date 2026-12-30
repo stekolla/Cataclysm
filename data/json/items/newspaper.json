@@ -13,7 +13,10 @@
     "material": "paper",
     "flags": [ "TRADER_AVOID", "SNIPPET_NEEDS_LITERACY" ],
     "weight": "3 g",
-    "volume": "5 ml"
+    "volume": "5 ml",
+    "//design": {
+      "description": "A printed advertising handout combining pictures and promotional text, the kind distributed on a street corner or pinned to a notice board."
+    }
   },
   {
     "type": "GENERIC",
@@ -46,7 +49,10 @@
     "material": "paper",
     "flags": [ "TRADER_AVOID", "SNIPPET_NEEDS_LITERACY" ],
     "weight": "3 g",
-    "volume": "5 ml"
+    "volume": "5 ml",
+    "//design": {
+      "description": "A paper record of a tabletop role-playing character's abilities and statistics, usually found beside a rulebook and dice."
+    }
   },
   {
     "type": "GENERIC",

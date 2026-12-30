@@ -258,7 +258,10 @@
     "material": "cardboard",
     "volume": "250 ml",
     "charges": 10,
-    "fun": -20
+    "fun": -20,
+    "//design": {
+      "description": "A stiff piece of paperboard like the material used for packing cartons, useful for making dividers, patterns or simple models."
+    }
   },
   {
     "type": "COMESTIBLE",

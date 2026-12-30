@@ -181,7 +181,12 @@
   {
     "type": "furniture",
     "id": "f_planter_harvest",
-    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
+    "//design": {
+      "roles": [ "planting_bed" ],
+      "placement": "variant",
+      "contexts": [ "residential", "agricultural" ],
+      "description": "A crop in a slatted garden box has reached the stage where its produce is ready to pick."
+    },
     "name": "planter with harvestable plant",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seed",
     "symbol": "#",
@@ -218,7 +223,12 @@
   {
     "type": "furniture",
     "id": "f_planter_mature",
-    "//design": { "roles": [ "planting_bed" ], "placement": "variant", "contexts": [ "residential", "agricultural" ] },
+    "//design": {
+      "roles": [ "planting_bed" ],
+      "placement": "variant",
+      "contexts": [ "residential", "agricultural" ],
+      "description": "A planted garden box with an established crop growing in the soil, past the seedling stage but still short of harvest."
+    },
     "name": "planter with maturing plant",
     "description": "A garden planter full of soil and slatted to allow adequate drainage.  Can be used for planting crops.  This one contains a planted seed",
     "symbol": "#",

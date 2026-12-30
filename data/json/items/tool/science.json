@@ -191,7 +191,10 @@
     "initial_charges": 24,
     "max_charges": 24,
     "charges_per_use": 1,
-    "looks_like": "oxygen_tank"
+    "looks_like": "oxygen_tank",
+    "//design": {
+      "description": "A pressurized CO2 cylinder of the kind found among laboratory gas supplies or alongside the equipment for dispensing carbonated drinks."
+    }
   },
   {
     "id": "platinum_grille",
@@ -470,7 +473,10 @@
     "bashing": 1,
     "material": [ "glass" ],
     "symbol": "|",
-    "color": "white"
+    "color": "white",
+    "//design": {
+      "description": "A short length of hollow glass tubing, the kind kept with spare laboratory glassware for small apparatus and repairs."
+    }
   },
   {
     "id": "microscope",
@@ -691,6 +697,9 @@
     "looks_like": "glass_tube_small",
     "symbol": "|",
     "color": "light_blue",
-    "//design": { "activities": [ "chemical_research" ] }
+    "//design": {
+      "activities": [ "chemical_research" ],
+      "description": "A graduated glass tube with a tap at the bottom for dispensing measured amounts of liquid during a laboratory titration."
+    }
   }
 ]

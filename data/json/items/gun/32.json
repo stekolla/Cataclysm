@@ -89,7 +89,10 @@
       [ "underbarrel", 1 ]
     ],
     "magazine_well": "250 ml",
-    "magazines": [ [ "32", [ "ppkmag" ] ] ]
+    "magazines": [ [ "32", [ "ppkmag" ] ] ],
+    "//design": {
+      "description": "A compact .32 caliber pistol with a steel body and wooden grips, small enough to carry discreetly as a personal sidearm."
+    }
   },
   {
     "id": "kp32",

@@ -70,7 +70,10 @@
     "ammo": "battery",
     "initial_charges": 100,
     "max_charges": 100,
-    "charges_per_use": 25
+    "charges_per_use": 25,
+    "//design": {
+      "description": "Powered livestock clippers for cutting a fleece from a sheep, typically kept with grooming tools in a barn or shearing shed."
+    }
   },
   {
     "id": "horse_tack",

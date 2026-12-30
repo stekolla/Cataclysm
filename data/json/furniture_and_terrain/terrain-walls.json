@@ -447,7 +447,10 @@
   {
     "type": "terrain",
     "id": "t_rock_wall",
-    "//design": { "contexts": [ "residential", "mixed_use", "agricultural", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "mixed_use", "agricultural", "institutional" ],
+      "description": "A solid masonry wall of stone that can carry a roof, suitable for the exterior of a stone building or enclosed courtyard."
+    },
     "name": "stone wall",
     "description": "A sturdy stone wall.",
     "symbol": "LINE_OXOX",
@@ -1261,7 +1264,10 @@
   {
     "type": "terrain",
     "id": "t_wall_glass",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A transparent wall panel for dividing rooms while preserving sight lines, as in a glass office partition or showroom frontage."
+    },
     "name": "glass wall",
     "description": "A barrier made of glass, it's nothing complicated, and looks extremely fragile.  Some contain glass break sensors or window sensors that trigger if the glass is tampered.",
     "symbol": "LINE_OXOX",
@@ -1286,7 +1292,10 @@
   {
     "type": "terrain",
     "id": "t_wall_glass_alarm",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A transparent glass barrier connected to a security alarm, suitable for enclosing a shop display or a protected interior room."
+    },
     "looks_like": "t_wall_glass",
     "name": "glass wall",
     "description": "A barrier made of glass, it's nothing complicated, and looks extremely fragile.  Some contain glass break sensors or window sensors that trigger if the glass is tampered.",
@@ -1311,7 +1320,10 @@
   {
     "type": "terrain",
     "id": "t_laminated_glass",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "A safety glazing panel with plastic bonded between layers of glass to help hold the pieces together if the pane cracks."
+    },
     "name": "laminated glass",
     "looks_like": "t_reinforced_glass",
     "description": "Laminated glass is composed of layers of glass and plastic held together by an interlayer.",
@@ -1336,7 +1348,10 @@
   {
     "type": "terrain",
     "id": "t_ballistic_glass",
-    "//design": { "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "contexts": [ "protected", "specialized" ],
+      "description": "A transparent security barrier built from multiple layers of laminated glazing, the kind used to shield a teller counter or guard booth."
+    },
     "name": "ballistic glass",
     "looks_like": "t_reinforced_glass",
     "description": "Ballistic glass consists of layers of laminated glass.",
@@ -1613,7 +1628,10 @@
   {
     "type": "terrain",
     "id": "t_rock_red",
-    "//design": { "contexts": [ "cave" ] },
+    "//design": {
+      "contexts": [ "cave" ],
+      "description": "A raised red block interrupting a route through the puzzle, the solid counterpart of the walkable red floor."
+    },
     "name": "red stone",
     "description": "A red stone.",
     "symbol": "#",
@@ -1641,7 +1659,10 @@
   {
     "type": "terrain",
     "id": "t_rock_green",
-    "//design": { "contexts": [ "cave" ] },
+    "//design": {
+      "contexts": [ "cave" ],
+      "description": "A green stone obstacle in the color puzzle. The matching floor appears when the block recedes from the path."
+    },
     "name": "green stone",
     "description": "A green stone.",
     "symbol": "#",
@@ -1669,7 +1690,10 @@
   {
     "type": "terrain",
     "id": "t_rock_blue",
-    "//design": { "contexts": [ "cave" ] },
+    "//design": {
+      "contexts": [ "cave" ],
+      "description": "A solid blue stone blocking the puzzle path where a blue floor tile would otherwise provide a way through."
+    },
     "name": "blue stone",
     "description": "A blue stone.",
     "symbol": "#",
@@ -2091,7 +2115,10 @@
   {
     "type": "terrain",
     "id": "t_little_column",
-    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
+    "//design": {
+      "contexts": [ "commercial", "industrial", "institutional" ],
+      "description": "A narrow support post for carrying overhead loads where a porch, canopy or other covered space has open sides."
+    },
     "name": "little column",
     "looks_like": "t_column",
     "description": "A small support column.",
@@ -2137,7 +2164,10 @@
   {
     "type": "terrain",
     "id": "t_column",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A vertical concrete pillar supporting the structure above it, often spaced in rows across an open parking garage or industrial floor."
+    },
     "name": "column",
     "description": "A concrete column.",
     "symbol": "1",
@@ -2159,7 +2189,10 @@
   {
     "type": "terrain",
     "id": "t_support_l",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A large structural support in a building frame, the kind of heavy metal beam found in a warehouse or factory hall."
+    },
     "name": "large metal support",
     "description": "A heavy-duty metal support beam.",
     "symbol": "T",
@@ -2194,7 +2227,10 @@
   {
     "type": "terrain",
     "id": "t_support_s",
-    "//design": { "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A small metal beam forming part of the structural framework of a building, suited to lighter bracing around an opening."
+    },
     "name": "small metal support",
     "description": "A metal support beam.",
     "symbol": "l",

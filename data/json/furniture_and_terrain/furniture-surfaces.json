@@ -42,7 +42,8 @@
       "placement": "normal",
       "material": "wood",
       "uses": [ "dish storage", "supply cabinet" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "Kitchen storage for stacks of plates, cups and dry pantry goods, usually placed along the wall near a food preparation area."
     },
     "name": "cupboard",
     "symbol": "#",
@@ -136,7 +137,8 @@
       "placement": "normal",
       "material": "wood",
       "uses": [ "writing or study", "reception", "office workstation" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A workstation with a flat writing surface and space for office supplies, often paired with a chair for paperwork or study."
     },
     "name": "desk",
     "symbol": "#",

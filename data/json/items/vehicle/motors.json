@@ -12,7 +12,10 @@
     "bashing": 4,
     "category": "veh_parts",
     "price": "120 USD",
-    "price_postapoc": "15 USD"
+    "price_postapoc": "15 USD",
+    "//design": {
+      "description": "An electrical drive unit that turns a shaft to power machinery or propel a vehicle, commonly kept among electromechanical workshop parts."
+    }
   },
   {
     "type": "GENERIC",

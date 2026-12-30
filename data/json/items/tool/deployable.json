@@ -161,7 +161,10 @@
       "unfold_msg": "You lay the skateboard down on the ground.",
       "moves": 0
     },
-    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ]
+    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ],
+    "//design": {
+      "description": "A compact wheeled board a rider stands on and pushes along with one foot, common at skate parks and on sidewalks."
+    }
   },
   {
     "id": "folding_wagon",
@@ -185,7 +188,10 @@
       "unfold_msg": "You unfold the folding wagon.",
       "moves": 100
     },
-    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ]
+    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ],
+    "//design": {
+      "description": "A collapsible handcart that unfolds for hauling supplies on foot and folds down for storage between trips."
+    }
   },
   {
     "id": "sea_scooter",
@@ -203,7 +209,10 @@
     "symbol": "0",
     "color": "light_gray",
     "use_action": { "type": "unfold_vehicle", "vehicle_name": "sea_scooter", "unfold_msg": "You place the sea scooter down.", "moves": 0 },
-    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ]
+    "flags": [ "ALLOWS_REMOTE_USE", "DESTROY_ON_DECHARGE" ],
+    "//design": {
+      "description": "A rechargeable personal watercraft for exploring the water, with a lamp for navigating after dark and solar charging for daylight trips."
+    }
   },
   {
     "id": "generic_folded_vehicle",
@@ -433,7 +442,10 @@
     "description": "A huge metal kiln with a door cut in to allow easy loading and unloading of char materials. When deployed, it can process up to 200L of bone or wood into charcoal.",
     "price": "250 USD",
     "price_postapoc": "5 USD",
-    "use_action": { "type": "deploy_furn", "furn_type": "f_kiln_metal_empty" }
+    "use_action": { "type": "deploy_furn", "furn_type": "f_kiln_metal_empty" },
+    "//design": {
+      "description": "A steel drum converted into a charcoal furnace, with a door in the side for loading wood and removing the finished fuel."
+    }
   },
   {
     "id": "delivery_drone_item",

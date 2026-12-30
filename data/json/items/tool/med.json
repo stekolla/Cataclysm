@@ -131,7 +131,10 @@
     "price_postapoc": "10 cent",
     "material": "plastic",
     "symbol": ",",
-    "color": "white"
+    "color": "white",
+    "//design": {
+      "description": "A plastic medical instrument with a narrow barrel and plunger for drawing up liquid medication and giving a measured injection."
+    }
   },
   {
     "id": "dna",

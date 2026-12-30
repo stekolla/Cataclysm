@@ -31,7 +31,10 @@
     "bashing": 1,
     "material": "plastic",
     "symbol": "/",
-    "color": "light_gray"
+    "color": "light_gray",
+    "//design": {
+      "description": "A hand brush with stiff bristles for scouring dirty surfaces, of the kind kept with cleaning supplies under a sink."
+    }
   },
   {
     "id": "elec_hairtrimmer",

@@ -249,7 +249,10 @@
     "material_thickness": 1,
     "environmental_protection": 1,
     "valid_mods": [ "steel_padded", "hard_steel_padded", "alloy_padded", "resized_large", "resized_small" ],
-    "flags": [ "WATER_FRIENDLY" ]
+    "flags": [ "WATER_FRIENDLY" ],
+    "//design": {
+      "description": "A plastic disguise with a fixed smile, curled mustache and pointed beard, recognizable from street protests and costume parties."
+    }
   },
   {
     "id": "mask_hockey",

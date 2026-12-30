@@ -42,7 +42,10 @@
     "copy-from": "food_bush",
     "looks_like": "t_shrub_blueberry_harvested",
     "name": "uprooted blueberry bush",
-    "description": "A blueberry bush that's ready for transplanting."
+    "description": "A blueberry bush that's ready for transplanting.",
+    "//design": {
+      "description": "An uprooted blueberry shrub after the berries have been picked, ready for replanting in a garden or berry patch."
+    }
   },
   {
     "id": "strawberry_bush",

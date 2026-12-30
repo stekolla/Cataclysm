@@ -227,7 +227,12 @@
   {
     "type": "furniture",
     "id": "f_straw_bed",
-    "//design": { "roles": [ "bed" ], "placement": "restricted", "contexts": [ "agricultural", "farmland" ] },
+    "//design": {
+      "roles": [ "bed" ],
+      "placement": "restricted",
+      "contexts": [ "agricultural", "farmland" ],
+      "description": "A rough sleeping place made from a layer of straw, suitable for a farm outbuilding or a makeshift shelter without mattresses."
+    },
     "name": "straw bed",
     "symbol": "#",
     "description": "Kinda itches when you lay on it.",

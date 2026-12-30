@@ -162,7 +162,10 @@
   {
     "type": "terrain",
     "id": "t_pavement_bg_dp",
-    "//design": { "contexts": [ "transportation", "road", "water" ] },
+    "//design": {
+      "contexts": [ "transportation", "road", "water" ],
+      "description": "The driving surface of a road bridge, carrying vehicle lanes across a span supported by metal and concrete."
+    },
     "name": "bridge pavement",
     "description": "A bridge section made out of metal and concrete.",
     "looks_like": "t_pavement",
@@ -182,7 +185,10 @@
   {
     "type": "terrain",
     "id": "t_pavement_y_bg_dp",
-    "//design": { "contexts": [ "transportation", "road", "water" ] },
+    "//design": {
+      "contexts": [ "transportation", "road", "water" ],
+      "description": "A yellow road marking on the deck of a bridge, continuing the painted traffic divider across the span."
+    },
     "name": "bridge yellow pavement",
     "description": "A bridge section made out of metal and concrete.  It's painted yellow.",
     "looks_like": "t_pavement_y",

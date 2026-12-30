@@ -140,7 +140,10 @@
     "bashing": 20,
     "cutting": 6,
     "to_hit": 2,
-    "qualities": [ [ "COOK", 1 ] ]
+    "qualities": [ [ "COOK", 1 ] ],
+    "//design": {
+      "description": "A long fiberglass shaft with a steel hook for reaching overhead, often carried on fire engines for pulling down ceilings."
+    }
   },
   {
     "id": "ny_hook",
@@ -162,6 +165,9 @@
     "cutting": 13,
     "to_hit": 1,
     "qualities": [ [ "PRY", 3 ], [ "HAMMER", 1 ], [ "DIG", 1 ] ],
-    "use_action": [ "HAMMER" ]
+    "use_action": [ "HAMMER" ],
+    "//design": {
+      "description": "A firefighter's long steel roof tool combining hooks and a pry bar for pulling down building material during rescue work."
+    }
   }
 ]

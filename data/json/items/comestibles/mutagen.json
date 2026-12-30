@@ -328,7 +328,10 @@
     "copy-from": "mutagen_flavor",
     "type": "COMESTIBLE",
     "name": "cephalopod mutagen",
-    "use_action": { "type": "mutagen", "mutation_category": "CEPHALOPOD" }
+    "use_action": { "type": "mutagen", "mutation_category": "CEPHALOPOD" },
+    "//design": {
+      "description": "A research chemical linked to the traits of tentacled sea creatures such as octopuses and squid, supplied as a drinkable liquid."
+    }
   },
   {
     "id": "mutagen_chimera",
@@ -353,7 +356,10 @@
     "copy-from": "mutagen_flavor",
     "type": "COMESTIBLE",
     "name": "feline mutagen",
-    "use_action": { "type": "mutagen", "mutation_category": "FELINE" }
+    "use_action": { "type": "mutagen", "mutation_category": "FELINE" },
+    "//design": {
+      "description": "A liquid preparation that can induce cat-like features, a specimen from research into transferring animal traits to human subjects."
+    }
   },
   {
     "id": "mutagen_fish",
@@ -389,7 +395,10 @@
     "copy-from": "mutagen_flavor",
     "type": "COMESTIBLE",
     "name": "lupine mutagen",
-    "use_action": { "type": "mutagen", "mutation_category": "LUPINE" }
+    "use_action": { "type": "mutagen", "mutation_category": "LUPINE" },
+    "//design": {
+      "description": "An experimental liquid associated with wolf-like changes in the drinker, the kind of canine mutation research sample kept in a laboratory flask."
+    }
   },
   {
     "id": "mutagen_medical",
@@ -450,14 +459,20 @@
     "copy-from": "mutagen_flavor",
     "type": "COMESTIBLE",
     "name": "troglobite mutagen",
-    "use_action": { "type": "mutagen", "mutation_category": "TROGLOBITE" }
+    "use_action": { "type": "mutagen", "mutation_category": "TROGLOBITE" },
+    "//design": {
+      "description": "A mutagenic drink associated with traits of creatures adapted to life in dark caves and other underground environments."
+    }
   },
   {
     "id": "mutagen_ursine",
     "copy-from": "mutagen_flavor",
     "type": "COMESTIBLE",
     "name": "ursine mutagen",
-    "use_action": { "type": "mutagen", "mutation_category": "URSINE" }
+    "use_action": { "type": "mutagen", "mutation_category": "URSINE" },
+    "//design": {
+      "description": "A liquid that can give the drinker bear-like traits, part of the experimental research into animal mutations in humans."
+    }
   },
   {
     "id": "mutagen_mouse",

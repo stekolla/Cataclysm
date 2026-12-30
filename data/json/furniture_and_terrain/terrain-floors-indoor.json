@@ -532,7 +532,10 @@
   {
     "type": "terrain",
     "id": "t_elevator",
-    "//design": { "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ] },
+    "//design": {
+      "contexts": [ "commercial", "mixed_use", "institutional", "transportation" ],
+      "description": "The floor inside a lift car, forming the standing area for passengers or the loading space for freight between stories."
+    },
     "name": "elevator",
     "description": "The interior section of an elevator.",
     "symbol": ".",
@@ -544,7 +547,10 @@
   {
     "type": "terrain",
     "id": "t_floor_red",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "The red portion of a puzzle floor, level with the path until a yellow or purple switch raises matching stone barriers."
+    },
     "name": "red floor",
     "description": "A red section of flooring.",
     "symbol": ".",
@@ -555,7 +561,10 @@
   {
     "type": "terrain",
     "id": "t_floor_green",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "A green path through the colored stone puzzle, linked to the yellow and cyan switches that change which tiles are passable."
+    },
     "name": "green floor",
     "description": "A green section of flooring.",
     "symbol": ".",
@@ -566,7 +575,10 @@
   {
     "type": "terrain",
     "id": "t_floor_blue",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "A walkable blue tile in a color puzzle. The cyan and purple switches can turn the blue path into stone obstacles."
+    },
     "name": "blue floor",
     "description": "A blue section of flooring.",
     "symbol": ".",
@@ -733,7 +745,10 @@
   },
   {
     "id": "t_floor_waxed_y",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": {
+      "contexts": [ "institutional", "developed_recreation", "recreational" ],
+      "description": "Painted markings on a smooth waxed playing surface, like the yellow boundary lines on an indoor gymnasium or basketball court."
+    },
     "type": "terrain",
     "name": "painted waxed floor",
     "description": "This section of wax flooring has been painted.",

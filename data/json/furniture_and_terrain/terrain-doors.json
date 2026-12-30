@@ -135,7 +135,8 @@
     "//design": {
       "roles": [ "containment_barrier" ],
       "activities": [ "specimen_containment" ],
-      "contexts": [ "protected", "specialized" ]
+      "contexts": [ "protected", "specialized" ],
+      "description": "A shut laboratory entrance with steel mesh embedded in the glazing, allowing staff to see through the closed door."
     },
     "name": "closed reinforced glass door",
     "description": "A closed glass door reinforced with woven steel wires in a stylish, but practical pattern.",
@@ -186,7 +187,11 @@
   {
     "type": "terrain",
     "id": "t_reinforced_door_glass_lab_o",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A laboratory doorway standing open, with a wire-reinforced glass panel moved aside for passage between rooms."
+    },
     "name": "open reinforced glass door",
     "description": "A glass door reinforced with woven steel wires in a stylish, but practical pattern.  Yep, it's open.",
     "symbol": "'",
@@ -249,7 +254,10 @@
   {
     "type": "terrain",
     "id": "t_door_lab_c",
-    "//design": { "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "contexts": [ "protected", "specialized" ],
+      "description": "An ordinary wooden door shut across a laboratory room entrance, suitable for a staff office within a research facility."
+    },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.",
     "symbol": "+",
@@ -1260,7 +1268,11 @@
   {
     "type": "terrain",
     "id": "t_door_lab_o",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "protected", "specialized" ],
+      "description": "An open wooden doorway connecting a laboratory corridor to an office or workroom, with the door swung clear of the opening."
+    },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open.",
     "symbol": "'",
@@ -1448,7 +1460,10 @@
   {
     "type": "terrain",
     "id": "t_door_locked_interior",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A locked wooden room door for restricting access within a building, such as a private office opening onto a shared corridor."
+    },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has an extra keyhole, so it's likely locked.  You could pry it open or pick the lock.",
     "symbol": "+",
@@ -1500,7 +1515,10 @@
   {
     "type": "terrain",
     "id": "t_door_locked",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A shut wooden entrance with a lock securing it from outside. A person inside the building can open it from that side."
+    },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has a deadbolt keyhole, so it's likely locked.  You could pry it open or pick the lock, or unlock the deadbolt from the inside.",
     "symbol": "+",
@@ -1562,7 +1580,10 @@
   {
     "type": "terrain",
     "id": "t_door_locked_peep",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A locked front door with a small viewer for checking visitors from inside a house or apartment before opening it."
+    },
     "name": "closed wood door",
     "description": "A regular door made of ordinary wood, except this one has a peephole.  If you examined it more closely, you'd be able to peek through the hole.  This one has a deadbolt keyhole, so it's likely locked.  You could pry it open or pick the lock, or unlock the deadbolt from the inside.",
     "symbol": "+",
@@ -1624,7 +1645,10 @@
   {
     "type": "terrain",
     "id": "t_door_locked_alarm",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A closed wooden entrance protected by a lock and a burglar alarm, suitable for the secured entrance of a home or small business."
+    },
     "name": "closed wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one has an extra keyhole, so it's likely locked.  You could pry it open or pick the lock.",
     "symbol": "+",
@@ -2160,7 +2184,11 @@
   {
     "type": "terrain",
     "id": "t_secretdoor_metal_c",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A concealed entrance disguised as part of a continuous metal wall. The closed panel hides the passage behind it."
+    },
     "name": "metal wall",
     "description": "An industrially fabricated thick sheet carefully positioned and joined seamlessly with perimeter sealant, this wall is capable of resisting extreme elements as well as hostile forces.  Blast load rated and extremely fire-retardant, breaching will require specialized tools or industrial vehicles.",
     "symbol": "LINE_OXOX",
@@ -2183,7 +2211,11 @@
   {
     "type": "terrain",
     "id": "t_secretdoor_metal_o",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A concealed panel in the metal wall has swung open, exposing the secret doorway and the route through to the space beyond."
+    },
     "copy-from": "t_secretdoor_metal_c",
     "name": "open secret door",
     "looks_like": "t_mdoor_frame",
@@ -2198,7 +2230,10 @@
   {
     "type": "terrain",
     "id": "t_door_metal_lab_c",
-    "//design": { "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "contexts": [ "protected", "specialized" ],
+      "description": "A closed steel laboratory door forming a solid partition between a research room and the rest of the facility."
+    },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.",
     "symbol": "+",
@@ -2265,7 +2300,11 @@
   {
     "type": "terrain",
     "id": "t_door_metal_lab_o",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "protected", "specialized" ],
+      "description": "An open laboratory entrance with the heavy steel door clear of the passage, leaving a route between work areas."
+    },
     "name": "open metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  It's open, so no tools are needed to break in.",
     "symbol": "'",
@@ -2523,12 +2562,18 @@
     },
     "symbol": "+",
     "color": "cyan",
-    "flags": [ "NOITEM", "NO_SCENT", "CONNECT_TO_WALL", "LOCKED", "BLOCK_WIND", "PICKABLE", "WELDABLE_DOOR" ]
+    "flags": [ "NOITEM", "NO_SCENT", "CONNECT_TO_WALL", "LOCKED", "BLOCK_WIND", "PICKABLE", "WELDABLE_DOOR" ],
+    "//design": {
+      "description": "A locked steel door separating a restricted room from an interior corridor, with a key lock securing passage from either side."
+    }
   },
   {
     "type": "terrain",
     "id": "t_door_metal_pickable",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A heavy steel entrance with a keyed lock on the outside, secured against entry while allowing occupants to open it from inside."
+    },
     "name": "closed metal door",
     "description": "An extremely resilient door made of assorted steel, carved and pounded into shape.  This one has an extra keyhole, so it's likely locked.  You could probably pick the lock, or a very strong tool could pry it open.",
     "//": "Actually pickable, but locked",
@@ -2757,7 +2802,10 @@
   {
     "type": "terrain",
     "id": "t_door_glass_c",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A clear sliding panel across an entrance, allowing a view through the closed doorway at a store or onto a patio."
+    },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -2784,7 +2832,10 @@
   {
     "type": "terrain",
     "id": "t_door_glass_lab_c",
-    "//design": { "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "contexts": [ "protected", "specialized" ],
+      "description": "A transparent sliding door across a laboratory entrance, allowing staff to see into the adjoining space while the door is closed."
+    },
     "name": "closed glass door",
     "description": "A sliding glass door, the kind that was on social media with people and animals running into.  This one is closed, so don't hurt yourself.",
     "symbol": "+",
@@ -2813,7 +2864,8 @@
     "id": "t_door_glass_o",
     "//design": {
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A sliding glass entrance with the panel pushed aside, leaving a clear path between the rooms or out to a patio."
     },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
@@ -2839,7 +2891,11 @@
   {
     "type": "terrain",
     "id": "t_door_glass_lab_o",
-    "//design": { "placement": "variant", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "protected", "specialized" ],
+      "description": "An open laboratory doorway with a clear glass panel that slides across the passage to separate adjacent work areas."
+    },
     "name": "open glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -2864,7 +2920,10 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_c",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A closed sliding door of milky white glass that screens the room beyond, useful where a partition needs to provide privacy."
+    },
     "name": "closed frosted glass door",
     "description": "A sliding door of frosted white glass.",
     "symbol": "+",
@@ -2877,7 +2936,10 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_lab_c",
-    "//design": { "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "contexts": [ "protected", "specialized" ],
+      "description": "A white frosted sliding panel in a laboratory doorway. The closed door obscures the view from the corridor into the work area."
+    },
     "name": "closed frosted glass door",
     "description": "A sliding door of frosted white glass.",
     "symbol": "+",
@@ -2890,7 +2952,11 @@
   {
     "type": "terrain",
     "id": "t_door_glass_frosted_o",
-    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A frosted glass privacy door slid aside to leave an open passage, as between a changing area and an adjoining room."
+    },
     "name": "open frosted glass door",
     "description": "A sliding glass door that has been left open for all manner of things to travel through.",
     "symbol": "'",
@@ -2910,7 +2976,10 @@
     "color": "white",
     "flags": [ "TRANSPARENT", "FLAT", "CONNECT_TO_WALL", "ROAD" ],
     "close": "t_door_glass_frosted_lab_c",
-    "copy-from": "t_door_glass_lab_o"
+    "copy-from": "t_door_glass_lab_o",
+    "//design": {
+      "description": "A laboratory entrance with its frosted glass panel slid back, opening the line of sight between the corridor and work area."
+    }
   },
   {
     "type": "terrain",
@@ -3270,7 +3339,10 @@
   {
     "type": "terrain",
     "id": "t_door_window_c",
-    "//design": { "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A shut wooden door with a glazed opening that lets someone see through to the other side before entering."
+    },
     "name": "closed wood windowed door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too. This one has a window.",
     "symbol": "+",
@@ -3311,7 +3383,11 @@
   {
     "type": "terrain",
     "id": "t_door_window_o",
-    "//design": { "placement": "variant", "contexts": [ "residential", "commercial", "mixed_use", "institutional" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A wooden door with a window swung out of the way, leaving the doorway clear for people to pass through."
+    },
     "name": "open wood door",
     "description": "A standard wooden door that doesn't look very resilient.  It'd probably burn easily, too.  This one is wide open, and has a window.",
     "symbol": "'",

@@ -39,7 +39,8 @@
     "//design": {
       "roles": [ "barrier" ],
       "placement": "variant",
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A long public seat tipped over to form a low obstacle, as in a hurried barricade across a waiting room."
     },
     "copy-from": "f_bench",
     "name": "flipped bench",
@@ -72,7 +73,8 @@
       "placement": "normal",
       "material": "upholstered wood",
       "uses": [ "reading", "lounge seating" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A roomy seat with armrests for one person, suitable for a reading corner in a living room or a quiet lounge."
     },
     "name": "arm chair",
     "symbol": "H",
@@ -140,7 +142,8 @@
       "placement": "normal",
       "material": "wood",
       "uses": [ "dining", "desk seating", "waiting area" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural", "transportation" ],
+      "description": "A single seat with a back that can be drawn up to a dining table, office desk or meeting table."
     },
     "name": "chair",
     "symbol": "#",
@@ -171,7 +174,8 @@
       "placement": "normal",
       "material": "upholstered wood",
       "uses": [ "shared lounge seating", "reception seating" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A long couch with room for several people to sit together or one person to stretch out in a lounge or living room."
     },
     "name": "sofa",
     "symbol": "H",
@@ -206,7 +210,8 @@
       "placement": "normal",
       "material": "wood",
       "uses": [ "counter seating", "workshop seat" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "industrial", "institutional", "agricultural" ],
+      "description": "A compact backless seat for one person, useful where diners sit along a counter or a worker faces a bench."
     },
     "name": "stool",
     "symbol": "#",

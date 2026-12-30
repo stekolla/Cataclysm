@@ -14,7 +14,10 @@
     "max_level": 1,
     "intelligence": 3,
     "time": "8 m",
-    "fun": 1
+    "fun": 1,
+    "//design": {
+      "description": "A celebrity gossip magazine covering famous people and entertainment news, typical light reading for a waiting room or checkout line."
+    }
   },
   {
     "id": "manual_speech",
@@ -66,6 +69,9 @@
     "skill": "speech",
     "max_level": 5,
     "intelligence": 9,
-    "time": "30 m"
+    "time": "30 m",
+    "//design": {
+      "description": "A tabletop role-playing rulebook for the person running a fantasy adventure, with reference material for planning stories and managing a game session."
+    }
   }
 ]

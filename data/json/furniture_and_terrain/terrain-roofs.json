@@ -1,7 +1,11 @@
 [
   {
     "id": "t_open_air_rooved",
-    "//design": { "placement": "variant", "contexts": [ "residential", "mixed_use", "commercial" ] },
+    "//design": {
+      "placement": "variant",
+      "contexts": [ "residential", "mixed_use", "commercial" ],
+      "description": "An interior void beneath a roof, such as the open space above an atrium or the center of a stairwell."
+    },
     "type": "terrain",
     "name": "open air",
     "description": "This is open air.",
@@ -16,7 +20,10 @@
   {
     "type": "terrain",
     "id": "t_open_air",
-    "//design": { "contexts": [ "universal" ] },
+    "//design": {
+      "contexts": [ "universal" ],
+      "description": "A gap with no floor or roof overhead, such as the space beyond a balcony or between two buildings at an upper level."
+    },
     "name": "open air",
     "description": "This is open air.",
     "symbol": " ",
@@ -259,7 +266,10 @@
   {
     "type": "terrain",
     "id": "t_web_bridge",
-    "//design": { "contexts": [ "forest", "dense_forest" ] },
+    "//design": {
+      "contexts": [ "forest", "dense_forest" ],
+      "description": "A suspended crossing made of woven spider silk, sagging like a hammock between the two sides of a gap."
+    },
     "name": "web bridge",
     "description": "A hammock like bridge spun from spider silk.",
     "symbol": "w",

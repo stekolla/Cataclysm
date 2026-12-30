@@ -5,7 +5,8 @@
     "//design": {
       "roles": [ "decoration" ],
       "placement": "normal",
-      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "residential", "commercial", "mixed_use", "institutional" ],
+      "description": "A tall freestanding mirror for checking an outfit from head to toe in a bedroom, dressing room or tailor's shop."
     },
     "name": "standing mirror",
     "symbol": "{",
@@ -100,7 +101,12 @@
   {
     "type": "furniture",
     "id": "f_shackle",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "specialized" ],
+      "description": "Restraints for holding a prisoner in place, the sort of hardware found in a dungeon or holding cell."
+    },
     "name": "manacles",
     "description": "Chain serfs in your dungeon.  All you need now is an iron ball to chain to it.",
     "symbol": "8",
@@ -148,7 +154,8 @@
     "//design": {
       "roles": [ "clothing_display", "display", "mannequin" ],
       "placement": "normal",
-      "contexts": [ "commercial", "mixed_use", "institutional" ]
+      "contexts": [ "commercial", "mixed_use", "institutional" ],
+      "description": "A human-shaped display dummy used to show complete outfits in a clothing shop window or on the sales floor."
     },
     "name": "mannequin",
     "description": "Put clothes on it, talk to it.  Who's around to judge you?  Wait… did it just move?  Assuming it doesn't talk back, could be used to practice the Speech skill.",
@@ -268,7 +275,8 @@
     "//design": {
       "roles": [ "decoration", "entertainment_equipment", "exhibit" ],
       "placement": "normal",
-      "contexts": [ "residential" ]
+      "contexts": [ "residential" ],
+      "description": "A novelty singing fish mounted like a fishing trophy, a humorous decoration for a den, bar or lakeside cabin."
     },
     "name": "big mouth billy bass",
     "symbol": "B",

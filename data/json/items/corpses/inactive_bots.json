@@ -383,7 +383,10 @@
       "moves": 150,
       "skills": [ "electronics", "computer" ]
     },
-    "flags": [ "ALLOWS_REMOTE_USE" ]
+    "flags": [ "ALLOWS_REMOTE_USE" ],
+    "//design": {
+      "description": "An inactive supermarket service robot intended to help shoppers with their groceries, the kind kept near the shopping carts at a store entrance."
+    }
   },
   {
     "id": "bot_grocerybot_busted",
@@ -408,7 +411,10 @@
       "moves": 150,
       "skills": [ "electronics", "computer" ]
     },
-    "flags": [ "ALLOWS_REMOTE_USE" ]
+    "flags": [ "ALLOWS_REMOTE_USE" ],
+    "//design": {
+      "description": "A damaged supermarket robot in storage. Its arms are too badly broken to push a shopping cart, though it can still carry a bag."
+    }
   },
   {
     "id": "bot_broken_cyborg",
@@ -545,7 +551,10 @@
       "is_pet": true,
       "skills": [ "electronics", "computer" ]
     },
-    "flags": [ "ALLOWS_REMOTE_USE" ]
+    "flags": [ "ALLOWS_REMOTE_USE" ],
+    "//design": {
+      "description": "A powered-down janitorial robot for scrubbing floors, the sort of automated cleaning equipment kept in a maintenance closet or decontamination area."
+    }
   },
   {
     "id": "bot_haulerbot",

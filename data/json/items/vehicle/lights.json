@@ -11,7 +11,10 @@
     "weight": "1000 g",
     "volume": "1 L",
     "price": "30 USD",
-    "price_postapoc": "1 USD"
+    "price_postapoc": "1 USD",
+    "//design": {
+      "description": "A forward-facing vehicle lamp for lighting the road at night, a standard replacement part for the front of a car."
+    }
   },
   {
     "id": "motorcycle_headlight",
@@ -22,7 +25,8 @@
     "volume": "250 ml",
     "price": "50 USD",
     "price_postapoc": "1 USD",
-    "copy-from": "car_headlight"
+    "copy-from": "car_headlight",
+    "//design": { "description": "A front lamp for a motorbike, positioned to light the road ahead of the rider in low visibility." }
   },
   {
     "id": "car_wide_headlight",
@@ -34,7 +38,10 @@
     "volume": "1250 ml",
     "price": "40 USD",
     "price_postapoc": "150 cent",
-    "copy-from": "car_headlight"
+    "copy-from": "car_headlight",
+    "//design": {
+      "description": "A vehicle headlamp with a broad beam that illuminates the shoulders of the road as well as the lane ahead."
+    }
   },
   {
     "type": "GENERIC",
@@ -72,7 +79,13 @@
     "bashing": 1,
     "price": "400 USD",
     "price_postapoc": "1 USD",
-    "copy-from": "car_headlight"
+    "//design": {
+      "description": "A rotating roof beacon that warns traffic of an approaching emergency vehicle, the kind fitted to ambulances and police cars."
+    },
+    "looks_like": "car_headlight",
+    "category": "veh_parts",
+    "symbol": ";",
+    "volume": "1 L"
   },
   {
     "type": "GENERIC",
@@ -102,7 +115,13 @@
     "bashing": 5,
     "price": "900 USD",
     "price_postapoc": "5 USD",
-    "copy-from": "car_headlight"
+    "//design": {
+      "description": "A heavy vehicle lamp that spreads light over a broad area for work after dark, such as lighting a roadside recovery scene."
+    },
+    "looks_like": "car_headlight",
+    "category": "veh_parts",
+    "symbol": ";",
+    "color": "white"
   },
   {
     "type": "GENERIC",

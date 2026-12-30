@@ -1849,7 +1849,10 @@
     "material": [ "plastic" ],
     "weight": "4 g",
     "flags": [ "FANCY" ],
-    "repair_difficulty": 2
+    "repair_difficulty": 2,
+    "//design": {
+      "description": "A decorative pink plastic clip for pinning back hair, with a floral pattern suited to a dressing table or jewelry box."
+    }
   },
   {
     "id": "towel",
@@ -2452,6 +2455,9 @@
       "noise_variant": "whistle",
       "noise": 38,
       "moves": 100
+    },
+    "//design": {
+      "description": "A small metal signaling instrument on a neck cord, the sort a referee, coach or lifeguard blows to attract attention."
     }
   },
   {
@@ -2481,7 +2487,10 @@
     "material": [ "steel" ],
     "volume": "250 ml",
     "flags": [ "BELTED", "OVERSIZE", "COMPACT", "SLEEP_IGNORE" ],
-    "material_thickness": 1
+    "material_thickness": 1,
+    "//design": {
+      "description": "A mouth organ supported by a wearable rack so a musician can play it while holding another instrument such as a guitar."
+    }
   },
   {
     "id": "acoustic_guitar",
@@ -2519,7 +2528,10 @@
     "bashing": 8,
     "flags": [ "BELTED", "OVERSIZE", "COMPACT", "SLEEP_IGNORE" ],
     "coverage": 10,
-    "material_thickness": 2
+    "material_thickness": 2,
+    "//design": {
+      "description": "A hollow wooden string instrument played by picking or strumming, with a shoulder strap for playing folk songs while standing."
+    }
   },
   {
     "type": "TOOL_ARMOR",
@@ -2562,7 +2574,10 @@
     "bashing": 8,
     "flags": [ "BELTED", "OVERSIZE", "COMPACT", "SLEEP_IGNORE" ],
     "coverage": 10,
-    "material_thickness": 2
+    "material_thickness": 2,
+    "//design": {
+      "description": "A strap-supported string instrument designed for amplified music, the sort of guitar found alongside speakers and cables in a rock band's rehearsal space."
+    }
   },
   {
     "type": "TOOL_ARMOR",
@@ -2639,7 +2654,10 @@
     "encumbrance": 30,
     "bashing": 13,
     "coverage": 20,
-    "material_thickness": 4
+    "material_thickness": 4,
+    "//design": {
+      "description": "A large low-pitched brass instrument with loops of tubing and a wide bell, providing the bass line in a marching band."
+    }
   },
   {
     "type": "TOOL_ARMOR",
@@ -2680,7 +2698,10 @@
     "encumbrance": 30,
     "bashing": 12,
     "coverage": 20,
-    "material_thickness": 4
+    "material_thickness": 4,
+    "//design": {
+      "description": "A curved brass woodwind instrument with a reed mouthpiece and a neck strap, often heard in jazz bands and school ensembles."
+    }
   },
   {
     "id": "powered_earmuffs",
@@ -2794,7 +2815,10 @@
     "covers": [ "torso" ],
     "encumbrance": 1,
     "flags": [ "BELTED", "OVERSIZE", "COMPACT", "SAFECRACK" ],
-    "coverage": 5
+    "coverage": 5,
+    "//design": {
+      "description": "A clinician places the chest piece against a patient and listens through the earpieces for heartbeats or breathing sounds during an examination."
+    }
   },
   {
     "id": "makeshift_stethoscope",
@@ -3116,7 +3140,10 @@
     "magazines": [ [ "battery", [ "medium_battery_cell" ] ] ],
     "magazine_well": "500 ml",
     "valid_mods": [ "resized_large", "resized_small" ],
-    "flags": [ "OUTER", "SUN_GLASSES" ]
+    "flags": [ "OUTER", "SUN_GLASSES" ],
+    "//design": {
+      "description": "A restaurant mascot costume head with a battery-powered display inside. The electronics are switched off in this version."
+    }
   },
   {
     "id": "foodperson_mask_on",
@@ -3127,7 +3154,10 @@
     "turns_per_charge": 60,
     "revert_to": "foodperson_mask",
     "use_action": "FOODPERSON",
-    "flags": [ "OUTER", "SUN_GLASSES", "NO_TAKEOFF", "LIGHT_20", "WATCH", "NO_UNLOAD" ]
+    "flags": [ "OUTER", "SUN_GLASSES", "NO_TAKEOFF", "LIGHT_20", "WATCH", "NO_UNLOAD" ],
+    "//design": {
+      "description": "A powered mascot mask with the wearer's display lit up for a shift. The active headpiece gives off light and cannot be removed while running."
+    }
   },
   {
     "id": "attached_ear_plugs_on",

@@ -424,7 +424,10 @@
     "encumbrance": 20,
     "warmth": 20,
     "material_thickness": 2,
-    "flags": [ "VARSIZE", "WATERPROOF" ]
+    "flags": [ "VARSIZE", "WATERPROOF" ],
+    "//design": {
+      "description": "Improvised footwear assembled from mismatched pieces of iron and steel, with metal covering the feet in place of ordinary leather uppers."
+    }
   },
   {
     "id": "boots_steel",
@@ -858,7 +861,10 @@
     "warmth": 5,
     "material_thickness": 2,
     "environmental_protection": 1,
-    "flags": [ "VARSIZE", "WATERPROOF" ]
+    "flags": [ "VARSIZE", "WATERPROOF" ],
+    "//design": {
+      "description": "Traditional Japanese sandals with raised wooden soles and fabric straps that pass between the toes to hold the footwear in place."
+    }
   },
   {
     "id": "heels",
@@ -1120,7 +1126,10 @@
     "encumbrance": 4,
     "warmth": 10,
     "material_thickness": 2,
-    "flags": [ "VARSIZE" ]
+    "flags": [ "VARSIZE" ],
+    "//design": {
+      "description": "Lightweight athletic shoes for everyday walking or exercise, of the kind kept in a gym bag with sports clothes."
+    }
   },
   {
     "id": "straw_sandals",
@@ -1267,7 +1276,10 @@
     "coverage": 100,
     "encumbrance": 20,
     "material_thickness": 4,
-    "flags": [ "VARSIZE", "STURDY" ]
+    "flags": [ "VARSIZE", "STURDY" ],
+    "//design": {
+      "description": "Medieval foot armor made from linked steel rings, shaped like protective booties to cover the feet beneath a suit of mail."
+    }
   },
   {
     "id": "leg_warmers_xlf",
@@ -1328,7 +1340,10 @@
     "coverage": 100,
     "warmth": 5,
     "material_thickness": 1,
-    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "Cotton hosiery worn inside shoes to cushion the feet and keep bare skin from rubbing against the lining."
+    }
   },
   {
     "id": "socks_ankle",
@@ -1517,7 +1532,10 @@
     "coverage": 100,
     "warmth": 5,
     "material_thickness": 1,
-    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "Black Japanese split-toe socks worn with formal traditional dress. A gap beside the big toe accommodates a sandal strap."
+    }
   },
   {
     "id": "tabi_gi",
@@ -1537,7 +1555,10 @@
     "coverage": 100,
     "warmth": 5,
     "material_thickness": 1,
-    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ]
+    "flags": [ "VARSIZE", "SKINTIGHT", "POWERARMOR_COMPATIBLE" ],
+    "//design": {
+      "description": "White split-toe socks worn with a Japanese martial arts training uniform, with a separate pocket for the big toe."
+    }
   },
   {
     "id": "sandal_armor",

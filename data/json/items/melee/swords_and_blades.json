@@ -1915,7 +1915,10 @@
     "symbol": ";",
     "color": "dark_gray",
     "qualities": [ [ "CUT", 1 ], [ "BUTCHER", 20 ] ],
-    "flags": [ "STAB", "SHEATH_KNIFE", "NONCONDUCTIVE", "DURABLE_MELEE" ]
+    "flags": [ "STAB", "SHEATH_KNIFE", "NONCONDUCTIVE", "DURABLE_MELEE" ],
+    "//design": {
+      "description": "A short medieval iron sidearm of the baselard type, identifiable by a grip with a crosspiece at either end."
+    }
   },
   {
     "id": "dagger_bronze",
@@ -1927,7 +1930,10 @@
     "bashing": 4,
     "cutting": 16,
     "material": [ "bronze" ],
-    "color": "yellow"
+    "color": "yellow",
+    "//design": {
+      "description": "A short bronze sidearm with an old-fashioned profile and a sharp edge, the kind of blade found in a collection of ancient weapons."
+    }
   },
   {
     "type": "TOOL",
@@ -2001,13 +2007,10 @@
     "proportional": { "weight": 0.6, "price": 2, "price_postapoc": 2 }
   },
   {
-    "id": "knife_stinger",
+    "abstract": "stinger_dagger_base",
     "type": "GENERIC",
-    "copy-from": "dagger_medieval",
-    "looks_like": "bone_knife",
     "name": { "str": "stinger dagger" },
-    "description": "A dagger made from a sharpened mutant insect stinger.  It's only natural that the Cataclysm would advent new, creative forms of old weapons.",
-    "material": [ "chitin" ],
+    "copy-from": "dagger_medieval",
     "proportional": { "weight": 0.8, "cutting": 0.9 },
     "relic_data": {
       "passive_effects": [
@@ -2026,9 +2029,22 @@
     }
   },
   {
+    "id": "knife_stinger",
+    "type": "GENERIC",
+    "copy-from": "stinger_dagger_base",
+    "looks_like": "bone_knife",
+    "name": { "str": "stinger dagger" },
+    "description": "A dagger made from a sharpened mutant insect stinger.  It's only natural that the Cataclysm would advent new, creative forms of old weapons.",
+    "material": [ "chitin" ],
+    "//design": {
+      "description": "A short pointed blade fashioned from the hard stinger of a mutant insect, recognizable by its natural chitin construction."
+    }
+  },
+  {
     "id": "knife_triffid",
     "type": "GENERIC",
-    "copy-from": "knife_stinger",
+    "copy-from": "stinger_dagger_base",
+    "looks_like": "knife_stinger",
     "name": { "str": "triffid dagger" },
     "description": "A dagger made from the stinger of a strange plant monster.  Fitting that the Cataclysm brings with it a few creative twists on ancient weapons.",
     "material": [ "wood" ],
@@ -2046,6 +2062,9 @@
           ]
         }
       ]
+    },
+    "//design": {
+      "description": "A pointed wooden stabbing knife fashioned from the natural spike of a hostile plant, a trophy blade of botanical origin."
     }
   },
   {
@@ -2058,7 +2077,10 @@
     "material": [ "bone_heavy", "wood" ],
     "proportional": { "weight": 0.8 },
     "//": "Same qualities as all the other daggers but gains fine cutting",
-    "qualities": [ [ "CUT", 1 ], [ "CUT_FINE", 1 ], [ "BUTCHER", 20 ] ]
+    "qualities": [ [ "CUT", 1 ], [ "CUT_FINE", 1 ], [ "BUTCHER", 20 ] ],
+    "//design": {
+      "description": "A wooden handgrip edged with a row of sharp shark teeth, forming a small serrated knife from natural materials."
+    }
   },
   {
     "id": "tooth_leiomano",
@@ -2280,7 +2302,10 @@
       "success_message": "Die Klinge deines Schwertes brennt!",
       "lacks_fuel_message": "Dein Flammenschwert hat keinen Brennstoff mehr."
     },
-    "extend": { "flags": [ "COMBAT_NPC_USE" ] }
+    "extend": { "flags": [ "COMBAT_NPC_USE" ] },
+    "//design": {
+      "description": "A German two-handed greatsword modified to feed gasoline along its steel blade for a sustained flame. The blade is currently unlit."
+    }
   },
   {
     "id": "zweifire_on",
@@ -2319,7 +2344,10 @@
       },
       { "type": "firestarter", "moves": 30 }
     ],
-    "extend": { "flags": [ "FIRE", "LIGHT_240", "CHARGEDIM", "TRADER_AVOID", "COMBAT_NPC_ON" ] }
+    "extend": { "flags": [ "FIRE", "LIGHT_240", "CHARGEDIM", "TRADER_AVOID", "COMBAT_NPC_ON" ] },
+    "//design": {
+      "description": "A burning two-handed sword with a gasoline-fed flame along its blade, the active version of the German flammenschwert."
+    }
   },
   {
     "id": "radiant_blade",

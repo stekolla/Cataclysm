@@ -556,7 +556,10 @@
     "color": "green",
     "description": "Some wild vegetable stems.",
     "charges": 2,
-    "seed_data": { "plant_name": "wild vegetable", "fruit": "veggy_wild", "byproducts": [ "withered" ], "grow": "14 days" }
+    "seed_data": { "plant_name": "wild vegetable", "fruit": "veggy_wild", "byproducts": [ "withered" ], "grow": "14 days" },
+    "//design": {
+      "description": "Cuttings from wild vegetables saved for planting, useful for starting a garden plot from plants found while foraging."
+    }
   },
   {
     "type": "COMESTIBLE",
@@ -586,7 +589,10 @@
     "color": "green",
     "description": "Some rhubarb stems.",
     "charges": 2,
-    "seed_data": { "plant_name": "rhubarb", "fruit": "rhubarb", "byproducts": [ "withered" ], "grow": "14 days" }
+    "seed_data": { "plant_name": "rhubarb", "fruit": "rhubarb", "byproducts": [ "withered" ], "grow": "14 days" },
+    "//design": {
+      "description": "Sections of rhubarb kept as planting stock for starting another crop in a vegetable patch or kitchen garden."
+    }
   },
   {
     "id": "datura_seed",

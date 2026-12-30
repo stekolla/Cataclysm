@@ -37,7 +37,10 @@
     "weight": "35 kg",
     "volume": "150 L",
     "material_thickness": 4,
-    "environmental_protection": 7
+    "environmental_protection": 7,
+    "//design": {
+      "description": "A mesh-backed suit of animal armor with silica-reinforced shell plates shaped to fit the neck, breast and rump of a medium quadruped."
+    }
   },
   {
     "type": "PET_ARMOR",
@@ -52,7 +55,10 @@
     "weight": "35 kg",
     "volume": "150 L",
     "material_thickness": 3,
-    "environmental_protection": 4
+    "environmental_protection": 4,
+    "//design": {
+      "description": "Pieces of hard insect shell mounted on mesh form a suit of animal armor for a medium-sized four-legged mount or pet."
+    }
   },
   {
     "type": "PET_ARMOR",

@@ -126,6 +126,8 @@ def inspect_asset(repo, query):
         if key not in repo.asset_details:
             raise ValueError("No indexed asset with that kind and ID.")
         details = {"id": query.id, **repo.asset_details[key]}
+        if query.kind == "item":
+            details["design"] = repo.design.metadata("item", query.id)
         if query.kind == "vehicle":
             parts = repo.vehicle_footprints.get(query.id, ())
             details["prototype_offsets"] = sorted(parts)
@@ -135,8 +137,8 @@ def inspect_asset(repo, query):
     tile = repo.tile(query.id)
     if tile["layer"] != query.kind:
         raise ValueError("Asset belongs to a different layer.")
-    fields = ("id", "name", "move_cost", "move_cost_mod", "open", "flags", "connect_groups", "workbench")
-    return {key: tile[key] for key in fields if key in tile}
+    fields = ("id", "name", "description", "move_cost", "move_cost_mod", "open", "flags", "connect_groups", "workbench")
+    return {"design": tile["//design"], **{key: tile[key] for key in fields if key in tile}}
 
 
 def reference_summary(repo, ident, *, furnished):

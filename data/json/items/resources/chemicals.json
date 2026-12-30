@@ -14,7 +14,10 @@
     "symbol": "=",
     "color": "dark_gray",
     "count": 250,
-    "ammo_type": "components"
+    "ammo_type": "components",
+    "//design": {
+      "description": "A crystalline mineral salt also called potash alum, traditionally used as a mordant to help dyes bind to textile fibers."
+    }
   },
   {
     "id": "dye_powder",

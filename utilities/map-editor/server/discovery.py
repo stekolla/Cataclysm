@@ -67,18 +67,11 @@ def _members(index, kind, ident):
                 if child[0] in ("item_group", "monstergroup"):
                     pending.append(child)
                 else:
-                    data = _resolved(index, *child)
+                    data = index.resolved(*child)
                     yield display_text(data.get("name"))
                     yield from names(data.get("material"))
                 if len(seen) >= 25:
                     return
-
-
-def _resolved(index, kind, ident):
-    data = {}
-    for row in reversed(index.ancestry(kind, ident)):
-        data.update(row["definition"])
-    return data
 
 
 def _row(kind, ident, parts, flags=()):
@@ -93,9 +86,11 @@ def documents(repo):
     index = repo.design
     for kind in ("terrain", "furniture", "item", "item_group", "monstergroup"):
         for ident in sorted(index.public[kind]):
-            data = _resolved(index, kind, ident)
+            data = index.resolved(kind, ident)
             meta = index.metadata(kind, ident)
             parts = [display_text(data.get(k)) for k in ("name", "description", "purpose")]
+            if description := meta.get("description"):
+                parts.append(description)
             parts.extend(names(data.get("material")))
             for key in ("uses", "material", "roles", "activities", "storage_roles", "terrain_roles"):
                 parts.extend(names(meta.get(key)))

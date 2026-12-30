@@ -58,7 +58,10 @@
     "skill": "mechanics",
     "max_level": 3,
     "intelligence": 5,
-    "time": "18 m"
+    "time": "18 m",
+    "//design": {
+      "description": "A workshop reference for learning how vehicles work and how to maintain them, useful on a garage bookshelf beside the service manuals."
+    }
   },
   {
     "id": "textbook_atomic_lab",

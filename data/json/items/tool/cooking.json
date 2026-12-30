@@ -1230,7 +1230,10 @@
     "material": "iron",
     "symbol": ")",
     "color": "dark_gray",
-    "qualities": [ [ "COOK", 1 ] ]
+    "qualities": [ [ "COOK", 1 ] ],
+    "//design": {
+      "description": "A hinged cooking mold with patterned plates that press batter into a grid of crisp pockets as it cooks."
+    }
   },
   {
     "id": "water_purifier",

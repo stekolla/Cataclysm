@@ -595,7 +595,10 @@
     },
     "flags": [ "RADIO_ACTIVATION", "RADIOSIGNAL_2" ],
     "magazines": [ [ "battery", [ "light_battery_cell", "light_minus_battery_cell" ] ] ],
-    "magazine_well": "250 ml"
+    "magazine_well": "250 ml",
+    "//design": {
+      "description": "A remotely controlled electric light in a plastic and aluminum housing, useful for illuminating an area from a distance."
+    }
   },
   {
     "id": "smart_lamp_on",

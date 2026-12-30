@@ -271,6 +271,9 @@
     "material_thickness": 3,
     "environmental_protection": 1,
     "flags": [ "OVERSIZE", "OUTER", "ALLOWS_TAIL_SNAKE" ],
-    "qualities": [ [ "SLEEP_AID", 4 ] ]
+    "qualities": [ [ "SLEEP_AID", 4 ] ],
+    "//design": {
+      "description": "A wearable cotton blanket with sleeves, designed to keep someone warm on the couch while leaving their hands free to read."
+    }
   }
 ]

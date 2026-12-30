@@ -37,7 +37,10 @@
     "weight": "5362 g",
     "volume": "4500 ml",
     "material_thickness": 3,
-    "environmental_protection": 7
+    "environmental_protection": 7,
+    "//design": {
+      "description": "Protective gear for a small four-legged companion, with glassy shell sections on mesh covering the neck, chest and hindquarters."
+    }
   },
   {
     "type": "PET_ARMOR",
@@ -52,7 +55,10 @@
     "weight": "5 kg",
     "volume": "4500 ml",
     "material_thickness": 3,
-    "environmental_protection": 4
+    "environmental_protection": 4,
+    "//design": {
+      "description": "Homemade pet armor with hard shell pieces arranged over a mesh backing to shield a small animal's neck, chest and rear."
+    }
   },
   {
     "type": "PET_ARMOR",

@@ -18,7 +18,7 @@ from .validation import changes_for, connectivity, encode_cells
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts"))
 from cata_json import json_paths  # noqa: E402
-from location_design import ITEM_TYPES, DesignIndex  # noqa: E402
+from location_design import ITEM_TYPES, META, DesignIndex  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
@@ -229,12 +229,11 @@ class Repository:
                                 offsets = {(part["x"], part["y"]) for part in parts}
                                 if all(abs(n) <= 16 for offset in offsets for n in offset):
                                     footprints.setdefault(entry["id"], set()).update(offsets)
-                    if kind in ITEM_TYPES or kind in {"MONSTER", "vehicle", "field_type"}:
-                        category = "item" if kind in ITEM_TYPES else kind
+                    if kind in {"MONSTER", "vehicle", "field_type"}:
                         details = {field: entry[field] for field in ("name", "volume", "size", "flags", "material")
                                    if field in entry}
                         for id_ in ids(entry.get("id")):
-                            asset_details[category, id_] = details
+                            asset_details[kind, id_] = details
                     if kind != "mapgen":
                         continue
                     for map_kind, member in MAP_IDS.items():
@@ -252,6 +251,13 @@ class Repository:
             self.definitions = definitions
             self.sources = sources
             self.assets = assets
+            for ident in design.public["item"]:
+                raw = design.records["item"][ident][-1]["definition"]
+                data = design.resolved("item", ident)
+                asset_details["item", ident] = {
+                    **{key: raw[key] for key in ("volume", "size", "flags", "material") if key in raw},
+                    **{key: data[key] for key in ("name", "description") if key in data},
+                }
             self.asset_details = asset_details
             self.vehicle_footprints = footprints
             self.furniture_samples = {}
@@ -323,7 +329,7 @@ class Repository:
                     conn = "WALL"
                 groups = [conn] if isinstance(conn, str) and conn != "NONE" else []
                 catalog[id_] = {
-                    **resolved, **self.sources[layer, id_], "id": id_, "layer": layer,
+                    **resolved, META: self.design.metadata(layer, id_), **self.sources[layer, id_], "id": id_, "layer": layer,
                     "name": display_text(resolved.get("name")) or id_,
                     "description": display_text(resolved.get("description")),
                     "connect_groups": groups, "connects_to": groups,

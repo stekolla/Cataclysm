@@ -80,7 +80,10 @@
     "warmth": 5,
     "material_thickness": 2,
     "environmental_protection": 1,
-    "flags": [ "FANCY", "VARSIZE", "ALLOWS_NATURAL_ATTACKS", "ALLOWS_HORNS" ]
+    "flags": [ "FANCY", "VARSIZE", "ALLOWS_NATURAL_ATTACKS", "ALLOWS_HORNS" ],
+    "//design": {
+      "description": "A formal hat with a rounded dome and a narrow curled brim, also called a derby and often worn with a suit."
+    }
   },
   {
     "id": "cowboy_hat",
@@ -602,7 +605,10 @@
     "warmth": 5,
     "material_thickness": 2,
     "environmental_protection": 1,
-    "flags": [ "VARSIZE", "SUPER_FANCY", "ALLOWS_NATURAL_ATTACKS", "ALLOWS_HORNS" ]
+    "flags": [ "VARSIZE", "SUPER_FANCY", "ALLOWS_NATURAL_ATTACKS", "ALLOWS_HORNS" ],
+    "//design": {
+      "description": "A tall formal hat with a straight cylindrical crown and flat top, typical of evening dress or a stage magician's costume."
+    }
   },
   {
     "id": "tricorne",
@@ -645,7 +651,10 @@
     "encumbrance": 5,
     "warmth": 10,
     "material_thickness": 1,
-    "flags": [ "OVERSIZE", "ALLOWS_NATURAL_ATTACKS" ]
+    "flags": [ "OVERSIZE", "ALLOWS_NATURAL_ATTACKS" ],
+    "//design": {
+      "description": "Strips of cloth wound in overlapping layers around the head to form a wrapped head covering without a brim."
+    }
   },
   {
     "id": "hat_golf",

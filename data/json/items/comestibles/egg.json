@@ -291,7 +291,8 @@
     "stack_size": 4,
     "fun": 1,
     "vitamins": [ [ "egg_allergen", 1 ] ],
-    "flags": [ "RAW" ]
+    "flags": [ "RAW" ],
+    "//design": { "description": "A cluster of fish eggs also known as roe, taken from a catch of unknown species and still raw." }
   },
   {
     "type": "COMESTIBLE",

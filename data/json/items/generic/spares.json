@@ -115,7 +115,10 @@
     "weight": "2800 g",
     "volume": "1250 ml",
     "price": "289 USD",
-    "price_postapoc": "750 cent"
+    "price_postapoc": "750 cent",
+    "//design": {
+      "description": "A mechanical unit for moving fluid under high pressure, the sort of heavy equipment component found among industrial maintenance spares."
+    }
   },
   {
     "id": "well_pump",
@@ -127,6 +130,9 @@
     "weight": "2400 g",
     "volume": "1 L",
     "price": "18 USD",
-    "price_postapoc": "5 USD"
+    "price_postapoc": "5 USD",
+    "//design": {
+      "description": "A cast iron impeller assembly from a water pump, a replacement part for machinery that draws water from a well."
+    }
   }
 ]

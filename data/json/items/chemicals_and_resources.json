@@ -95,7 +95,10 @@
     "range": 10,
     "loudness": 0,
     "dispersion": 14,
-    "effects": [ "NEVER_MISFIRES", "NON_FOULING" ]
+    "effects": [ "NEVER_MISFIRES", "NON_FOULING" ],
+    "//design": {
+      "description": "Pieces of pale sedimentary rock quarried for building stone and as a raw material for lime and cement production."
+    }
   },
   {
     "type": "AMMO",
@@ -1175,7 +1178,10 @@
     "volume": "250 ml",
     "weight": "1 g",
     "ammo_type": "components",
-    "count": 20
+    "count": 20,
+    "//design": {
+      "description": "Small shavings of bar soap that dissolve in water for hand washing clothes, often kept with laundry supplies."
+    }
   },
   {
     "type": "AMMO",
@@ -1259,7 +1265,10 @@
     "volume": "250 ml",
     "ammo_type": "lubricant",
     "effects": [ "STREAM_INDUSTRIAL_LUBRICANT" ],
-    "phase": "liquid"
+    "phase": "liquid",
+    "//design": {
+      "description": "A thick fluid for reducing friction between moving machine parts, usually kept with maintenance supplies in a factory or repair shop."
+    }
   },
   {
     "type": "COMESTIBLE",

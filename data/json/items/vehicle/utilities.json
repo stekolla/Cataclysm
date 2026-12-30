@@ -63,7 +63,10 @@
     "bashing": 12,
     "category": "veh_parts",
     "price": "200 USD",
-    "price_postapoc": "15 USD"
+    "price_postapoc": "15 USD",
+    "//design": {
+      "description": "A vehicle climate control unit that cools the surrounding area, intended for keeping a passenger compartment comfortable in hot weather."
+    }
   },
   {
     "type": "GENERIC",
@@ -79,7 +82,10 @@
     "bashing": 12,
     "category": "veh_parts",
     "price": "200 USD",
-    "price_postapoc": "15 USD"
+    "price_postapoc": "15 USD",
+    "//design": {
+      "description": "A heating unit for installation in a vehicle to warm the space around the occupants during cold weather."
+    }
   },
   {
     "type": "GENERIC",
@@ -95,7 +101,10 @@
     "bashing": 4,
     "category": "veh_parts",
     "price": "30 USD",
-    "price_postapoc": "10 cent"
+    "price_postapoc": "10 cent",
+    "//design": {
+      "description": "A wooden rail with towels draped over it, the kind of bathroom fitting mounted beside a washbasin or shower in a camper."
+    }
   },
   {
     "type": "GENERIC",
@@ -196,7 +205,10 @@
     "color": "yellow",
     "weight": "34500 g",
     "volume": "76 L",
-    "copy-from": "minifridge"
+    "copy-from": "minifridge",
+    "//design": {
+      "description": "A vehicle-powered steam sterilizer for reusable medical equipment, useful for outfitting a mobile surgical unit or field laboratory."
+    }
   },
   {
     "type": "GENERIC",
@@ -209,7 +221,10 @@
     "price_postapoc": "75 USD",
     "weight": "120000 g",
     "volume": "50 L",
-    "looks_like": "f_autodoc"
+    "looks_like": "f_autodoc",
+    "//design": {
+      "description": "A robotic surgical station designed to run from a vehicle's electrical supply, suitable for a mobile clinic handling bionic implants."
+    }
   },
   {
     "type": "GENERIC",
@@ -222,7 +237,10 @@
     "color": "red",
     "weight": "100000 g",
     "volume": "40 L",
-    "looks_like": "f_autodoc_couch"
+    "looks_like": "f_autodoc_couch",
+    "//design": {
+      "description": "A patient support for a vehicle-mounted automated surgery system, positioned beneath the machinery in a mobile operating room."
+    }
   },
   {
     "type": "CONTAINER",

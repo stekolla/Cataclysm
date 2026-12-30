@@ -44,7 +44,12 @@
   {
     "type": "furniture",
     "id": "f_midden",
-    "//design": { "roles": [  ], "placement": "restricted", "contexts": [ "specialized" ] },
+    "//design": {
+      "roles": [  ],
+      "placement": "restricted",
+      "contexts": [ "specialized" ],
+      "description": "A foul-smelling pit dug among the roots where discarded organic matter collects and breaks down into compost."
+    },
     "name": "composting midden",
     "description": "A hole that has been dug into the roots here, a pretty unpleasant smell emits from it.",
     "symbol": "O",

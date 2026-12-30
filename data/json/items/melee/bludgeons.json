@@ -235,7 +235,10 @@
     "flags": [ "DURABLE_MELEE" ],
     "volume": "2250 ml",
     "bashing": 11,
-    "price": "10 USD"
+    "price": "10 USD",
+    "//design": {
+      "description": "A target set upright at the far end of a bowling lane in a triangular group for players to knock down with a ball."
+    }
   },
   {
     "id": "cane",
@@ -337,7 +340,10 @@
     "to_hit": 1,
     "price": "120 USD",
     "price_postapoc": "5 USD",
-    "qualities": [ [ "HAMMER", 2 ] ]
+    "qualities": [ [ "HAMMER", 2 ] ],
+    "//design": {
+      "description": "A two-handed demolition tool with a heavy steel head on a wooden handle, suited to breaking up masonry on a construction site."
+    }
   },
   {
     "id": "hammer_sledge_short",
@@ -351,7 +357,10 @@
     "volume": "900 ml",
     "bashing": 35,
     "to_hit": -1,
-    "price_postapoc": "250 cent"
+    "price_postapoc": "250 cent",
+    "//design": {
+      "description": "A cut-down sledge with a short wooden handle for working in tight spaces while retaining the weight of a full steel head."
+    }
   },
   {
     "id": "hammer_sledge_heavy",
@@ -382,7 +391,10 @@
     "to_hit": -1,
     "price": "60 USD",
     "price_postapoc": "250 cent",
-    "qualities": [ [ "HAMMER", 3 ] ]
+    "qualities": [ [ "HAMMER", 3 ] ],
+    "//design": {
+      "description": "A compact demolition hammer with a stout handle and a heavy steel head, small enough to carry on a tool belt."
+    }
   },
   {
     "id": "hockey_stick",
