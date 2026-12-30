@@ -7,8 +7,12 @@ from pydantic import Field, StrictInt, ValidationError
 from pydantic.json_schema import SkipJsonSchema
 
 from . import arrangements, study_geometry
-from .construction import Access, GutterRun, Level, NamedRoute, Opening, Plan, Route, Space, Stair, barrier, doors
-from .design import DIRS, MAX_FLOOR_SIDE, OMT_SIZE, Model, Name, Position, Sketch, SpatialError, points
+from .construction import (
+    NORMAL, Access, GutterRun, Level, NamedRoute, Opening, Plan, Route, Space, Stair, barrier, doors,
+)
+from .design import (
+    DIRS, MAX_FLOOR_SIDE, OMT_SIZE, Model, Name, Position, Sketch, SpatialError, points, reachable_points,
+)
 from .furnishing import Native, Part, check_part
 from .parking import Equipment, ParkingRow
 
@@ -56,9 +60,17 @@ class RoomLabel(Model):
     supports: list[Name] = Field(default_factory=list)
 
 
+class RegionLabel(Model):
+    """Name one complete registerable region from the furnished drawing."""
+    region: Name
+    name: Name
+    activities: list[Name] = Field(default_factory=list)
+    supports: list[Name] = Field(default_factory=list)
+
+
 class Labels(Model):
     z: int = 0
-    spaces: list[RoomLabel | Space] = Field(max_length=36)
+    spaces: list[RegionLabel | RoomLabel | Space] = Field(max_length=36)
     openings: list[Opening] = Field(default_factory=list, max_length=576)
     reserves: list[Position] = Field(default_factory=list, max_length=576)
 
@@ -270,40 +282,109 @@ def enclosed_space(repo, sheet, terrain, label):
     return Space(**label.model_dump(), **shape)
 
 
-def lower(repo, sheet, labels, groups, *, sources=None):
-    terrain, furniture = layers(repo, sheet, sources=sources)
-    z = sheet.z
-    owners = {}
-    spaces = []
-    for label in labels.spaces:
-        space = enclosed_space(repo, sheet, terrain, label) if isinstance(label, RoomLabel) else label
-        if space.approach in sheet.reach_ins and space.approach in furniture:
-            space = space.model_copy(update={"reach_in": True})
-        spaces.append(space)
-        for x, y, _ in points(space.outline(), z):
-            if (x, y) in owners:
-                raise SpatialError("geometry", f"{space.name} overlaps {owners[x, y]} at {(x, y, z)}. "
-                                   "Specify a rect or polygon for each zone sharing an open room.",
-                                   position=(x, y, z), space=space.name, other_space=owners[x, y])
-            owners[x, y] = space.name
-    for x, y in sheet.reach_ins:
-        if (x, y) in furniture and (x, y) not in owners:
-            name = f"Recess {x} {y} z{z}"
-            spaces.append(Space(name=name, approach=(x, y), rect=(x, y, x + 1, y + 1), reach_in=True))
-            owners[x, y] = name
-    by_stroke = defaultdict(list)
-    for pos, index in furniture.items():
-        if pos not in owners:
-            raise SpatialError("region", f"Include {sheet.paint[index].asset} at {(*pos, z)} in a named space.",
-                               position=(*pos, z))
-        by_stroke[index, owners[pos]].append(pos)
-    for (index, space), cells in by_stroke.items():
-        stroke = sheet.paint[index]
-        for x, y, right, bottom in rectangles(cells):
-            groups.append(dict(name=f"{stroke.asset[:48]} {x} {y} z{z}", space=space, anchors=[(x, y)],
-                               parts=[Part(asset=stroke.asset, native=stroke.native,
-                                           rect=(0, 0, right - x - 1, bottom - y - 1))]))
+def _bind_regions(labels, survey):
+    bound = {}
+    for z, floor in labels.items():
+        for index, label in enumerate(floor.spaces):
+            if not isinstance(label, RegionLabel):
+                continue
+            region = label.region
+            if not survey or region not in survey.regions:
+                reason = "unknown region"
+            elif next(iter(survey.regions[region]))[2] != z:
+                reason = "wrong floor"
+            elif region in bound:
+                reason = "duplicate region"
+            elif region not in survey.registerable:
+                reason = "not a registerable room"
+            else:
+                bound[region] = survey.regions[region]
+                continue
+            raise SpatialError("geometry", f"z={z} spaces:{index} {label.name} ({region}): {reason}. "
+                               "Use a registerable ID on this floor or explicit geometry.", space=label.name)
+    return bound
 
+
+def _installations(repo, registration, labels):
+    """Reserve the same occupied cells that Construction will install after paint."""
+    names = {label.name for label in labels.spaces if isinstance(label, RegionLabel)}
+    z = labels.z
+    occupied = {}
+    if z == 0:
+        for row in registration.parking:
+            occupied.update(dict.fromkeys((p for p, _ in row.cells()), "parking bay"))
+    for spec in registration.equipment:
+        if spec.space in names:
+            occupied.update(dict.fromkeys(spec.footprint(repo, z) | {(*spec.at, z)}, spec.prototype))
+    for spec in registration.nested:
+        if spec.space in names:
+            x, y = spec.at
+            _, cells = spec.projection(repo.arrangements)
+            for (dx, dy), (_, asset) in cells.items():
+                if asset:
+                    occupied[x + dx, y + dy, z] = asset
+    return occupied
+
+
+def _door_faces(z, openings):
+    entrances = set()
+    for opening in openings:
+        dx, dy = NORMAL[opening.axis]
+        for x, y, _ in opening.span(z)[0]:
+            entrances.update(((x - dx, y - dy, z), (x + dx, y + dy, z)))
+    return entrances
+
+
+def _room_shapes(repo, sheet, terrain, labels, bound):
+    """Check corrected footprints before diagnosing downstream framing and access errors."""
+    shapes = {}
+    for index, label in enumerate(labels.spaces):
+        if not isinstance(label, RegionLabel):
+            continue
+        if not bound or label.region not in bound:
+            raise SpatialError("geometry", f"Resolve {label.region} against the furnished survey before lowering.")
+        cells = bound[label.region]
+        start = min(cells, key=lambda p: p[::-1])
+        try:
+            traced = _enclosed_cells(repo, sheet, terrain, start[:2], label.name)
+        except SpatialError:
+            traced = set()
+        if {(*p, sheet.z) for p in traced} != cells:
+            raise SpatialError("geometry", f"z={sheet.z} spaces:{index} {label.name} ({label.region}) changed "
+                               "after corrections. Patch this record with a manual approach label or explicit "
+                               "rectangles or polygons.", space=label.name)
+        shapes[label.region] = study_geometry.outline(traced)
+    return shapes
+
+
+def _approach(cells, faces, stairs, occupied, label, furniture):
+    walk = cells - occupied.keys()
+    if not walk:
+        start = min(cells, key=lambda p: p[::-1])
+        asset = occupied[start]
+        raise SpatialError("access", f"{label.name} ({label.region}) has no clear approach. "
+                           f"{asset} obstructs {start}.", space=label.name, position=start,
+                           blockers=[{"at": start, "asset": asset}] if start[:2] in furniture else [])
+
+    # Construction checks stairs first. Stay on their side of a furniture
+    # barrier so the opening check can identify the blockers and repair options.
+    pending = (stairs | faces) & walk
+    candidates = set()
+    best = (0, 0)
+    while pending:
+        component = reachable_points(next(iter(pending)), walk.__contains__, {})
+        pending -= component
+        score = len(component & stairs), len(component & faces)
+        if score > best:
+            candidates.clear()
+            best = score
+        if score == best:
+            candidates.update(component)
+    return min(candidates or walk, key=lambda p: (p in stairs, p in faces, p[1], p[0]))[:2]
+
+
+def _structure(repo, sheet, terrain, labels):
+    z = sheet.z
     surfaces = defaultdict(list)
     boundaries = []
     openings = list(labels.openings)
@@ -347,18 +428,80 @@ def lower(repo, sheet, labels, groups, *, sources=None):
                 surfaces[asset].append(pos)
             continue
         boundaries.append({"terrain": asset, "from": pos, "to": pos})
+
+    return surfaces, boundaries, openings
+
+
+def lower(repo, sheet, labels, groups, *, sources=None, survey=None, bound=None, registration=None):
+    terrain, furniture = layers(repo, sheet, sources=sources)
+    z = sheet.z
+    shapes = _room_shapes(repo, sheet, terrain, labels, bound)
+    surfaces, boundaries, openings = _structure(repo, sheet, terrain, labels)
+    if shapes:
+        faces = _door_faces(z, openings)
+        stairs = {p for stair in registration.stairs for p in (stair.lower, stair.upper)}
+        occupied = _installations(repo, registration, labels)
+        for region in shapes:
+            for point in bound[region]:
+                pos = point[:2]
+                asset = terrain.get(pos, sheet.base)
+                tile = repo.tile_catalog[asset]
+                if pos in furniture:
+                    occupied[point] = sheet.paint[furniture[pos]].asset
+                elif barrier(tile) or "DEEP_WATER" in tile["flags"]:
+                    occupied[point] = asset
+    owners = {}
+    spaces = []
+    for label in labels.spaces:
+        if isinstance(label, RegionLabel):
+            approach = _approach(bound[label.region], faces, stairs, occupied, label, furniture)
+            space = Space(**label.model_dump(exclude={"region"}), approach=approach, **shapes[label.region])
+        elif isinstance(label, RoomLabel):
+            space = enclosed_space(repo, sheet, terrain, label)
+        else:
+            space = label
+        if space.approach in sheet.reach_ins and space.approach in furniture:
+            space = space.model_copy(update={"reach_in": True})
+        spaces.append(space)
+        for x, y, _ in points(space.outline(), z):
+            if (x, y) in owners:
+                raise SpatialError("geometry", f"{space.name} overlaps {owners[x, y]} at {(x, y, z)}. "
+                                   "Specify a rect or polygon for each zone sharing an open room.",
+                                   position=(x, y, z), space=space.name, other_space=owners[x, y])
+            owners[x, y] = space.name
+    for x, y in sheet.reach_ins:
+        if (x, y) in furniture and (x, y) not in owners:
+            name = f"Recess {x} {y} z{z}"
+            spaces.append(Space(name=name, approach=(x, y), rect=(x, y, x + 1, y + 1), reach_in=True))
+            owners[x, y] = name
+    by_stroke = defaultdict(list)
+    for pos, index in furniture.items():
+        if pos not in owners:
+            region = survey.owner.get((*pos, z)) if survey else None
+            location = f" in surveyed region {region}" if region else ""
+            raise SpatialError("region", f"Include {sheet.paint[index].asset} at {(*pos, z)}{location} "
+                               "in a named space.", position=(*pos, z))
+        by_stroke[index, owners[pos]].append(pos)
+    for (index, space), cells in by_stroke.items():
+        stroke = sheet.paint[index]
+        for x, y, right, bottom in rectangles(cells):
+            groups.append(dict(name=f"{stroke.asset[:48]} {x} {y} z{z}", space=space, anchors=[(x, y)],
+                               parts=[Part(asset=stroke.asset, native=stroke.native,
+                                           rect=(0, 0, right - x - 1, bottom - y - 1))]))
+
     areas = [dict(terrain=asset, rect=rect) for asset, cells in surfaces.items() for rect in rectangles(cells)]
     return Level(z=z, tiles=sheet.tiles, base=sheet.base, areas=areas, boundaries=boundaries,
                  openings=openings, spaces=spaces, reserves=labels.reserves)
 
 
-def plan(repo, drawing, registration):
+def plan(repo, drawing, registration, *, survey=None):
     labels = {f.z: f for f in registration.floors}
     if len(labels) != len(registration.floors) or labels.keys() != {s.z for s in drawing.floors}:
         raise SpatialError("geometry", "Annotate each drawn floor once.")
     groups = []
     try:
         floors = []
+        bound = _bind_regions(labels, survey)
         revised = corrected(drawing, registration.corrections)
         for original, sheet in zip(drawing.floors, revised.floors, strict=True):
             sources = None
@@ -368,7 +511,8 @@ def plan(repo, drawing, registration):
                                 original.paint[index] if index is not None else None)
                     for index, change, _ in _strokes(original, registration.corrections)
                 ]
-            floors.append(lower(repo, sheet, labels[sheet.z], groups, sources=sources))
+            floors.append(lower(repo, sheet, labels[sheet.z], groups, sources=sources, survey=survey,
+                                bound=bound, registration=registration))
         return Plan(title=drawing.title, floors=floors, arrangements=groups,
                     **registration.model_dump(exclude={"floors", "corrections"}, by_alias=True))
     except ValidationError as error:

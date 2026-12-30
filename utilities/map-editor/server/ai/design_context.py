@@ -302,10 +302,24 @@ def repair_prompt(model, context):
         c, d = shape[2:] if len(shape) == 4 else (a, b)
         return min(a, c) <= right and max(a, c) >= left and min(b, d) <= bottom and max(b, d) >= top
 
+    survey = context.get("_survey") if model == direct_drawing.Registration else None
+    ids = {room["region"] for room in level.get("spaces", []) if "region" in room}
+    if ids and (not survey or not ids <= survey.registerable):
+        return None
+    nearby_regions = set()
+    if survey:
+        nearby_regions = {name for name, cells in survey.regions.items() if any(map(near, cells))}
+        if issue["code"] == "region":
+            # An uncovered exterior or unsupported outline needs a manual mask.
+            # A local patch cannot inspect the rest of that footprint.
+            owner = survey.owner.get((x, y, z))
+            if not owner or (owner not in survey.registerable and not all(map(near, survey.regions[owner]))):
+                return None
+
     def relevant(row):
         if not isinstance(row, dict):
             return near(row)
-        if (row.get("name") in names or row.get("space") in names
+        if (row.get("region") in nearby_regions or row.get("name") in names or row.get("space") in names
                 or issue.get("opening") and row.get("id") == issue["opening"]):
             return True
         if row.get("polygon"):
@@ -338,6 +352,12 @@ def repair_prompt(model, context):
     result = {"brief": context.get("brief", ""), "issue": issue, "records": records,
               "region": {"z": z, "inclusive": [left, top, right, bottom]}}
     if model == direct_drawing.Registration:
+        if survey:
+            relevant_ids = nearby_regions | {row["region"] for key, row in records.items()
+                                             if key.startswith("spaces:") and "region" in row}
+            if len(relevant_ids) > 20 or any(next(iter(survey.regions[r]))[2] != z for r in relevant_ids):
+                return None
+            result["spatial"] = {"regions": [survey.region_row(r) for r in sorted(relevant_ids)]}
         level = next((floor for floor in context["drawing"]["floors"] if floor["z"] == z), None)
         if level is None:
             return None
@@ -346,8 +366,13 @@ def repair_prompt(model, context):
                 records[f"paint:{i}"] = stroke
         for i, change in enumerate(rejected.get("corrections", [])):
             cells = (change.get("value") or {}).get("cells", [])
-            if change.get("z", 0) == z and (f"paint:{change.get('index')}" in records or any(map(near, cells))):
+            index = change.get("index")
+            if change.get("z", 0) == z and (f"paint:{index}" in records or any(map(near, cells))):
                 records[f"corrections:{i}"] = change
+                if index is not None:
+                    if index >= len(level["paint"]):
+                        return None
+                    records[f"paint:{index}"] = level["paint"][index]
         if context.get("paint_repairs"):
             result["paint_repairs"] = context["paint_repairs"]
     for key in ("base", "tiles"):

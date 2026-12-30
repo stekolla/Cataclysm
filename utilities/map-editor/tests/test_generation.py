@@ -4601,6 +4601,213 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     assert draft.stage == development.POPULATE
 
 
+@pytest.fixture
+def furnished_registration(designed_site):
+    from server import direct_drawing, drawing_workspace as workspace
+    from server.spatial_observations import Inspection
+
+    repo, geometry, draft, _ = study_inputs(designed_site)
+    repo.design.require("location_activity", "test_service")["definition"]["stocking"] = {"surface": ["test_stock"]}
+    draft.stage = development.ARCHITECTURE
+    draft.workspace = workspace.draw(repo, workspace.Plan(title="Shop", levels=[{
+        "base": "t_paving", "elements": [
+            {"op": "shell", "id": "shop", "rect": [2, 5, 8, 10]},
+            {"op": "opening", "id": "entry", "asset": "t_locked", "cells": [[4, 5]]},
+            {"op": "zone", "id": "work", "at": [3, 7]},
+            {"op": "zone", "id": "sales", "at": [6, 8]},
+        ],
+    }]))
+    draft.drawing = draft.workspace.furnish(repo, [workspace.Additions(z=0, paint=[
+        {"asset": "f_desk", "cells": [[3, 7]]},
+    ])])
+    _, context = development.context(repo, draft)
+    region = context["_inspect_drawing"](Inspection(at="work"))["id"]
+    labels = direct_drawing.Registration(access=geometry["access"], floors=[{"spaces": [
+        {"name": "front", "rect": [3, 0, 7, 5], "approach": [3, 3], "activities": ["test_support"]},
+        {"name": "inside", "region": region, "activities": ["test_service"]},
+    ]}])
+    return repo, draft, labels, context
+
+
+def test_furnished_region_registration(furnished_registration):
+    from server.spatial_observations import Inspection, registered_links
+
+    repo, draft, labels, context = furnished_registration
+    inspect = context["_inspect_drawing"]
+    room = inspect(Inspection(at="work"))
+    region = room["id"]
+    assert room["registerable"] and inspect(Inspection(at="sales"))["id"] == region
+    assert context["spatial"]["regions"][0]["registerable"]
+    assert not inspect(Inspection(offset=1))["regions"][0].get("registerable")
+    submitted = labels.model_dump(mode="json", by_alias=True, exclude_unset=True)
+    manual = development.RegistrationPatch(edits=[{"collection": "spaces", "index": 1, "value": {
+        "name": "inside", "approach": [3, 6], "activities": ["test_service"],
+    }}]).apply(submitted)
+    expected = development.apply(repo, draft.model_copy(deep=True), manual)
+    site = development.apply(repo, draft.model_copy(deep=True), labels)
+    assert site.plan.floors[0].spaces == expected.plan.floors[0].spaces
+    assert site.plan.arrangements == expected.plan.arrangements and site.plan.arrangements[0].space == "inside"
+    assert registered_links(site) == registered_links(expected)
+    assert site.plan.stocking == expected.plan.stocking
+    assert site.plan.population.stock == expected.plan.population.stock
+    assert [row.at for row in site.plan.stocking.automatic] == [(3, 7)]
+
+    for invalid, reason in (("R999", "unknown"), (inspect(Inspection(at=(0, 0, 0)))["id"], "not a registerable")):
+        bad = labels.model_copy(deep=True)
+        bad.floors[0].spaces[1].region = invalid
+        with pytest.raises(SpatialError, match=reason):
+            development.apply(repo, draft, bad)
+    duplicate = labels.model_copy(deep=True)
+    duplicate.floors[0].spaces.append(duplicate.floors[0].spaces[1])
+    with pytest.raises(SpatialError, match="duplicate region"):
+        development.apply(repo, draft, duplicate)
+
+    missing = labels.model_copy(deep=True)
+    missing.floors[0].spaces.pop()
+    with pytest.raises(SpatialError, match=region):
+        development.apply(repo, draft, missing)
+
+
+def test_region_registration_beyond_first_survey_page(furnished_registration):
+    from server import direct_drawing
+    from server.spatial_observations import Inspection
+
+    repo, draft, labels, _ = furnished_registration
+    # A grid of one-cell rooms pushes the final room past the summary limit.
+    walls = [[10, y, 20, y] for y in range(10, 21, 2)] + [[x, 10, x, 20] for x in range(10, 21, 2)]
+    draft.drawing.floors[0].paint.extend([
+        direct_drawing.Paint(asset="t_floor", cells=[[10, 10, 20, 20]]),
+        direct_drawing.Paint(asset="t_wall", cells=walls),
+    ])
+    _, context = development.context(repo, draft)
+    page = context["_inspect_drawing"](Inspection(offset=20))
+    room = next(row for row in page["regions"] if row["registerable"])
+    assert room["id"] not in {row["id"] for row in context["spatial"]["regions"]}
+    labels.floors[0].spaces.append(direct_drawing.RegionLabel(
+        region=room["id"], name="Store", activities=["sorting", "packing"], supports=["delivery"],
+    ))
+    plan = direct_drawing.plan(repo, draft.drawing, labels, survey=context["_survey"])
+    store = plan.floors[0].spaces[-1]
+    assert store.approach == room["xyxy"][:2]
+    assert store.activities == ["sorting", "packing"] and store.supports == ["delivery"]
+    repair = design_context.repair_prompt(type(labels), {
+        **context, "rejected_proposal": labels.model_dump(mode="json"),
+        "issue": {"code": "access", "position": [*store.approach, 0]},
+    })
+    assert repair["records"]["spaces:2"]["region"] == room["id"]
+    assert room["id"] in {row["id"] for row in repair["spatial"]["regions"]}
+
+
+def test_region_registration_respects_installations(furnished_registration, monkeypatch):
+    repo, draft, labels, _ = furnished_registration
+    repo.vehicle_footprints["cart"] = {(0, 0)}
+    layout = SimpleNamespace(kind="furnishings", id="work",
+                             placement=SimpleNamespace(host=("clear", "walkable_floor"), alternatives=lambda: [()]))
+    repo.arrangements.layouts["work"] = layout
+    projection = {(0, 0): (None, "f_desk"), (1, 0): (None, None)}
+    monkeypatch.setattr(repo.reuse, "verified", lambda _: ((2, 1), {0: [(projection, {"loot"})]}))
+    proposal = development.RegistrationPatch(edits=[
+        {"collection": "equipment", "value": {"space": "inside", "prototype": "cart", "at": [3, 6], "rotation": 0}},
+        {"collection": "nested", "value": {"space": "inside", "layout": "work", "at": [5, 6]}},
+    ]).apply(labels.model_dump())
+    site = development.apply(repo, draft, proposal)
+    assert site.approaches["inside"] == (6, 6, 0)
+    assert (3, 6, 0) in site.equipment_cells
+    assert site.sketch.cells[5, 6, 0].furniture == "f_desk"
+
+
+def test_region_registration_keeps_stairs_connected_for_door_diagnostics(furnished_registration):
+    from server import direct_drawing
+    from server.spatial_observations import Survey
+
+    repo, draft, labels, _ = furnished_registration
+    for name, flag in (("up", "GOES_UP"), ("down", "GOES_DOWN")):
+        repo.tile_catalog[name] = {**repo.tile_catalog["t_floor"], "flags": [flag]}
+    draft.drawing.floors.append(draft.drawing.floors[0].model_copy(update={"z": 1, "paint": []}))
+    survey = Survey.registration(repo, draft.workspace, draft.drawing)
+    labels.floors.append(direct_drawing.Labels(z=1, spaces=[
+        {"name": "upper", "rect": [3, 6, 8, 10], "approach": [4, 8]},
+    ]))
+    labels.stairs.append(direct_drawing.Stair(lower=(5, 9, 0), upper=(5, 9, 1), up="up", down="down"))
+    labels.corrections.append(direct_drawing.Correction(value={"asset": "f_desk", "cells": [[4, 7, 7, 7]]}))
+    plan = direct_drawing.plan(repo, draft.drawing, labels, survey=survey)
+    with pytest.raises(SpatialError) as failure:
+        Construction(repo, plan)
+    assert failure.value.issue["code"] == "access"
+    assert failure.value.issue["blockers"][0]["asset"] == "f_desk"
+    labels.floors[0].spaces[1].region = survey.owner[4, 8, 1]
+    with pytest.raises(SpatialError, match="wrong floor"):
+        direct_drawing.plan(repo, draft.drawing, labels, survey=survey)
+
+
+def test_region_registration_corrections_and_repair(furnished_registration):
+    from server import direct_drawing
+    from server.spatial_observations import Survey
+
+    repo, draft, labels, context = furnished_registration
+    region = labels.floors[0].spaces[1].region
+    submitted = labels.model_dump(mode="json", by_alias=True, exclude_unset=True)
+
+    def correct(asset, cells, index=None):
+        return development.RegistrationPatch(edits=[{"collection": "corrections", "value": {
+            "index": index, "value": {"asset": asset, "cells": cells},
+        }}]).apply(submitted)
+
+    # Add an earlier component. The same ID in a fresh survey now denotes a different room.
+    extra = correct("t_wall", [[12, 1, 16, 1], [12, 3, 16, 3], [12, 2], [16, 2]])
+    changed = direct_drawing.corrected(draft.drawing, extra.corrections)
+    assert Survey(repo, draft.workspace, drawing=changed).owner[3, 7, 0] != region
+    assert development.apply(repo, draft.model_copy(deep=True), extra).space_at[3, 7, 0] == "inside"
+    with pytest.raises(SpatialError, match="spaces:1.*inside.*manual"):
+        development.apply(repo, draft, correct("t_wall", [[5, 6, 5, 9]]))
+
+    # Losing a door jamb also merges the room with the exterior. Identify
+    # the stale record before suggesting a local doorway repair.
+    wall = draft.drawing.floors[0].paint[0]
+    with pytest.raises(SpatialError, match="spaces:1.*inside.*manual"):
+        development.apply(repo, draft, correct("t_wall", [[2, 5], [4, 5, 8, 5], *wall.cells[1:]], 0))
+
+    stroke = len(draft.drawing.floors[0].paint) - 1
+    # The only connected approach is the door face, even with clear floor beyond the desks.
+    tight = correct("f_desk", [[3, 6], [5, 6], [3, 7, 7, 7]], stroke)
+    plan = direct_drawing.plan(repo, draft.drawing, tight, survey=context["_survey"])
+    assert plan.floors[0].spaces[1].approach == (4, 6)
+    with pytest.raises(SpatialError, match="inside.*no clear approach.*f_desk"):
+        development.apply(repo, draft, correct("f_desk", [[3, 6, 7, 9]], stroke))
+
+    blocked = correct("f_desk", [[4, 6]], stroke)
+    with pytest.raises(SpatialError, match="obstructed") as failure:
+        development.apply(repo, draft, blocked)
+    draft.decision = development.DecisionState(stage=draft.stage, issue=failure.value.issue,
+                                               rejected=blocked.model_dump(mode="json", exclude_unset=True))
+    resumed = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    _, context = development.context(repo, resumed)
+    local = design_context.repair_prompt(type(labels), context)
+    assert local["records"]["spaces:1"]["region"] == region
+    unnamed = {**context, "issue": {"code": "region", "position": [3, 7, 0]}}
+    assert design_context.repair_prompt(type(labels), unnamed)["records"]["spaces:1"]["region"] == region
+    assert design_context.repair_prompt(type(labels), {**unnamed, "_survey": None}) is None
+    # The cropped exterior cannot establish a complete explicit mask.
+    outside = {**context, "issue": {"code": "region", "position": [7, 3, 0]}}
+    assert design_context.repair_prompt(type(labels), outside) is None
+    assert region in {row["id"] for row in local["spatial"]["regions"]}
+    assert local["paint_repairs"][0]["correction_index"] == 0
+    assert local["records"]["corrections:0"]["index"] == stroke
+    # Keep the original paint visible even when the correction moved it into the crop.
+    distant = deepcopy(context["drawing"])
+    distant["floors"][0]["paint"][stroke]["cells"] = [[22, 22]]
+    moved = design_context.repair_prompt(type(labels), {**context, "drawing": distant})
+    assert moved["records"][f"paint:{stroke}"]["cells"] == [[22, 22]]
+    repaired = development.RegistrationPatch(edits=[{"collection": "corrections", "index": 0, "value": {
+        "index": stroke, "value": {"asset": "f_desk", "cells": [[3, 6]]},
+    }}]).apply(resumed.decision.rejected)
+    resumed.decision = None
+    fixed = development.apply(repo, resumed, repaired)
+    assert fixed.approaches["inside"] == (5, 6, 0)
+    assert fixed.sketch.cells[3, 6, 0].furniture == "f_desk"
+    assert resumed.stage == development.POPULATE
+
+
 @pytest.mark.parametrize("door", ["t_locked", "t_door_open"])
 def test_direct_drawing_replays_through_construction_and_stocking(designed_site, door):
     repo, geometry, draft, _ = study_inputs(designed_site)

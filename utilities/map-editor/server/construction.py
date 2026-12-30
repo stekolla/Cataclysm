@@ -486,14 +486,11 @@ class Construction:
     def project_nested(self, spec, index):
         from .planner import _host_matches
 
-        library = self.sketch.repo.arrangements
-        layout = library.layouts.get(spec.layout)
-        resolved = library.native(layout)
-        if not resolved or spec.turn not in resolved[1] or spec.space not in self.approaches:
+        layout, cells = spec.projection(self.sketch.repo.arrangements)
+        if spec.space not in self.approaches:
             raise SpatialError("arrangement", f"Choose a verified nested furnishing and turn for {spec.layout}.")
         x, y = spec.at
         z = self.approaches[spec.space][2]
-        cells, _ = resolved[1][spec.turn][0]
         shape = {(x + a, y + b, z) for a, b in cells}
         if (any(self.space_at.get(p) != spec.space or p in self.equipment_cells or p in self.parking_bays
                 or (p[0] // OMT_SIZE, p[1] // OMT_SIZE) != (x // OMT_SIZE, y // OMT_SIZE)

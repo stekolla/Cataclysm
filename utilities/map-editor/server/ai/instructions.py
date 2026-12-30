@@ -299,20 +299,29 @@ def _furnishing(model, context):
 
 
 def _registration(context):
+    room_rule = (
+        'Default to {"region":"R3","name":"Hallway"} for a whole room marked registerable in spatial. '
+        "Reuse a clear intent zone name. The editor supplies the mask and approach. "
+        if context.get("spatial") else
+        "Give a name and interior approach to trace an enclosed room. "
+    )
     guide = Instructions(
         "Register the finished drawing for construction. Only correct paint for mechanical errors.",
         "Identify actual uses, required and appropriate optional activities. Use supports for stock serving "
         "activities performed elsewhere. Trace entry, circulation and access to occupied recesses.",
         "Space masks must cover furniture and approaches without overlap. Exclude walls and doors. Use a clear "
-        "reachable absolute approach inside each mask. An occupied one-cell reach-in is accessed from its doorway "
+        "reachable absolute approach for manual masks. An occupied one-cell reach-in is accessed from its doorway "
         "and may be named at the fixture or left for automatic naming. Keep other door faces clear.\n"
         "Painted doors are inferred and need a named space on at least one side. Leave walkable gaps open. "
         "Explicit openings cut solid walls. Paint endpoints and edge access spans are inclusive. Fit each span "
         "inside its named space and align the drive approach.\n"
         "Marked parking needs rows at the NW bay stripe, entry facing the aisle, total run bays*(width+1)+1. "
         "Include planned access, vehicle equipment and nested placements. Omitted stairs inherit drawn_stairs.",
-        "For an enclosed room give name, approach and activities or supports so the editor traces the walls. "
-        "Use half-open rectangles or polygon vertices for exteriors, complex shapes and shared zones.\n"
+        room_rule + "Assign activities from design intent. Multiple activities are allowed. Never infer activities "
+        "from fixtures. Intent markers do not divide rooms. "
+        "Keep site access explicit. For exteriors, unsupported shapes and deliberate subdivisions use half-open "
+        "rectangles or polygons with approaches. Never claim both a room and its subdivisions. For manual tracing "
+        "or a room changed by corrections, replace the ID with an interior approach or explicit geometry.\n"
         "A gutter replaces a straight exposed ROOF edge. Its drop needs solid WALL below at every lower level. "
         "One cell outward needs open air through intermediate levels and plowable ground, sidewalk, concrete "
         "or pavement at ground. Omit runs without a valid drop. Avoid duplicating painted drainage.",
@@ -581,7 +590,9 @@ def _repair(stage, model, prompt, handlers, local_repair, repair):
             )
         elif local_repair and model == direct_drawing.Registration:
             guide.submission += (
-                " Use patch_registration. For paint, edit corrections using correction_index as outer index "
+                " Use patch_registration. Region IDs refer to the original furnished rooms. Preserve the ID for "
+                "fixture moves. For a changed footprint replace it with a manual approach or explicit geometry. "
+                "For paint, edit corrections using correction_index as outer index "
                 "when present, otherwise append. Give z, the original paint_index as index and complete stroke as value."
             )
         return guide

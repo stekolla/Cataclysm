@@ -17,6 +17,13 @@ class NativeLayout(Model):
     at: Position
     turn: Literal[0, 1, 2, 3] = 0
 
+    def projection(self, library):
+        layout = library.layouts.get(self.layout)
+        resolved = library.native(layout)
+        if not resolved or self.turn not in resolved[1]:
+            raise SpatialError("arrangement", f"Choose a verified nested furnishing and turn for {self.layout}.")
+        return layout, resolved[1][self.turn][0][0]
+
 
 class Search(Model):
     query: str = Field(default="", max_length=100)

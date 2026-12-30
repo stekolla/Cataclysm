@@ -7,7 +7,7 @@ from typing import Annotated
 
 from pydantic import Field, StrictInt
 
-from . import design_evidence, direct_drawing, structures
+from . import design_evidence, direct_drawing, structures, study_geometry
 from .construction import barrier, doors
 from .design import Model, OMT_SIZE, Position3, SpatialError, nearby, reachable_points
 from .generation_content import DIRECTIONS
@@ -90,6 +90,7 @@ class Survey:
     """Derive enclosure separately from travel. Furniture affects clearance, never room outlines."""
 
     def __init__(self, repo, workspace, *, drawing=None, rough=False):
+        self.registerable = set()
         self.rough = rough
         self.workspace = workspace
         self._read(workspace, repo, drawing or workspace.drawing)
@@ -100,6 +101,29 @@ class Survey:
         self.edge_regions = {self.owner[p] for p in self.edge & self.walk if p in self.owner}
         self._relationships()
         self.reached = self._from_edge(self.walk)
+
+    @classmethod
+    def registration(cls, repo, workspace, drawing):
+        """Only advertise regions that round-trip through the manual room tracer."""
+        survey = cls(repo, workspace, drawing=drawing)
+        sheets = {sheet.z: sheet for sheet in drawing.floors}
+        terrain = defaultdict(dict)
+        for (x, y, z), asset in survey.terrain.items():
+            terrain[z][x, y] = asset
+        occupied = survey.reach_ins & survey.furniture.keys()
+        for name, cells in survey.regions.items():
+            if cells <= survey.outdoor or cells & occupied or name in survey.edge_regions:
+                continue
+            x, y, z = next(iter(cells))
+            try:
+                traced = direct_drawing._enclosed_cells(repo, sheets[z], terrain[z], (x, y), name)
+                if {(*p, z) for p in traced} != cells:
+                    continue
+                study_geometry.outline(traced)
+            except SpatialError:
+                continue
+            survey.registerable.add(name)
+        return survey
 
     def _from_edge(self, domain):
         reached, _ = design_evidence.floor_paths(self.edge & domain, domain.__contains__, self.vertical)
@@ -241,11 +265,13 @@ class Survey:
         return {"occupied_door_faces": sorted(blocked)[:24], "stairs_without_landing": sorted(stranded),
                 "invalid_reach_ins": sorted(self.reach_ins - set(self.recesses.values()))[:24]}
 
-    def _region(self, name, *, compact=False):
+    def region_row(self, name, *, compact=False):
         cells = self.regions[name]
         z = next(iter(cells))[2]
         row = {"id": name, "z": z, "xyxy": _bounds(cells), "area": len(cells),
                "position": _position(cells, self.lots[0])}
+        if name in self.registerable:
+            row["registerable"] = True
         if name in self.edge_regions:
             row["touches_clear_edge"] = True
         if cells <= self.outdoor:
@@ -283,7 +309,7 @@ class Survey:
             "lots_xyxy_by_z": self.lots,
             "built_clusters_z_xyxy_cells": sorted(self.footprints, key=lambda row: -row[2])[:10],
             "region_count": len(order),
-            "regions": [self._region(name, compact=compact) for name in order[offset:offset + limit]],
+            "regions": [self.region_row(name, compact=compact) for name in order[offset:offset + limit]],
         }
         if self.rough:
             result["provisional"] = True
@@ -409,13 +435,16 @@ class Survey:
             result["region_count"] = len(regions)
             result["regions"] = [{"id": name, "cells_in_element": regions[name]}
                                  for name in sorted(regions)[offset:offset + 20]]
+            for row in result["regions"]:
+                if row["id"] in self.registerable:
+                    row["registerable"] = True
             return result
         name = next(iter(regions))
         cells = self.regions[name]
         runs = _runs(self.wall_faces[name])
         openings = sorted(self.openings[name].items())
         bare = cells & self.bare
-        result.update(self._region(name), clear_cells=len(bare),
+        result.update(self.region_row(name), clear_cells=len(bare),
                       clear_wall_count=len(runs), clear_walls=runs[offset:offset + 24],
                       opening_count=len(openings), openings=_opening_rows(openings, offset),
                       stair_landings=sorted((p, p in self.walk) for p in cells & self.landings)[:24],

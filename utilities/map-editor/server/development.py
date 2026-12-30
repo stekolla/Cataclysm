@@ -2227,7 +2227,8 @@ def _context(repo, draft, rules):
             if draft.workspace.plan.principles:
                 data["architectural_intent"] = draft.workspace.plan.principles
             data["drawn_stairs"] = [s.model_dump(exclude_none=True) for s in draft.workspace.stairs]
-            furnished = spatial_observations.Survey(repo, draft.workspace, drawing=draft.drawing)
+            furnished = spatial_observations.Survey.registration(repo, draft.workspace, draft.drawing)
+            data["_survey"] = furnished
             data["spatial"] = furnished.summary()
             data["spatial"]["since_furnishing"] = furnished.changes_since(
                 spatial_observations.Survey(repo, draft.workspace)
@@ -3035,7 +3036,9 @@ def apply(repo, draft, proposal):
                 raise SpatialError("design", "This request excludes furnished layouts. Use the drawn fixtures.")
             if draft.workspace and draft.workspace.stairs and not proposal.stairs:
                 proposal = proposal.model_copy(update={"stairs": draft.workspace.stairs})
-            proposal = direct_drawing.plan(repo, draft.drawing, proposal)
+            survey = (spatial_observations.Survey.registration(repo, draft.workspace, draft.drawing)
+                      if draft.workspace else None)
+            proposal = direct_drawing.plan(repo, draft.drawing, proposal, survey=survey)
         original_layout = proposal
         if ((proposal.location_function is not None and proposal.location_function != draft.location_function)
                 or (proposal.difficulty is not None and proposal.difficulty != draft.difficulty)):

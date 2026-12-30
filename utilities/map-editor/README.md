@@ -600,16 +600,28 @@ can show a generated sample of it. A paused decision keeps its alternatives.
 The agent can submit the checked additions by name with `select_furnishing`.
 The editor validates the selection again before changing the draft.
 
-The next decision labels spaces, activities, approaches and property access.
-For an enclosed room the editor traces its perimeter from the approach cell,
-stopping at walls, doors and windows. Furniture and changes in flooring
-do not divide rooms. Outside or where several uses share an open space,
-the designer can specify a rectangle or polygon for each area. Rectangles
-use exclusive right and bottom edges. The designer also specifies mechanical
-details such as controlled openings, parking rows, drainage, equipment and
-verified nested layouts. The editor carries forward drawn stairs and derives
-surfaces, boundaries, ordinary doors and editable furniture arrangements
-from the drawing and validates the resulting [construction plan](#explicit-construction).
+Registration names spaces and declares property access explicitly. For a whole
+room marked `registerable` in the furnished survey or a page of `inspect_drawing`,
+use `{"region":"R3","name":"Hallway"}`. Reuse a clear architectural zone name
+when available. Access, routes and repairs refer to that name. Assign any
+applicable `activities` and `supports` from the design. A room can serve several
+activities. Furniture does not determine purpose and intent markers do not
+divide a room.
+
+The editor traces the room, selects a clear approach and assigns its fixtures.
+A manual label can instead supply an interior `approach` to trace from. Walls,
+doors and windows stop the trace. Furniture and flooring changes do not.
+Use rectangles or polygons with explicit approaches for exteriors, unsupported
+outlines and deliberate subdivisions. Rectangles exclude the right and bottom
+edges. Never register both a whole room and its subdivisions. IDs refer to the
+original furnished cells. If a paint correction changes the footprint, patch the
+affected record with a manual label or explicit geometry.
+
+The designer also specifies mechanical details such as controlled openings,
+parking rows, drainage, equipment and verified nested layouts. The editor
+carries forward drawn stairs and derives surfaces, boundaries, ordinary doors
+and editable furniture arrangements from the drawing. It then validates the
+resulting [construction plan](#explicit-construction).
 An occupied one-cell reach-in can be named at the fixture or left for the
 editor to label. The approach is its single operable interior door. The
 opposite room must have a clear, connected approach. Ordinary doorways

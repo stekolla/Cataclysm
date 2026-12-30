@@ -163,14 +163,20 @@ class Equipment(Vehicle):
     at: Position
     rotation: Literal[0, 90, 180, 270] = 0
 
+    def footprint(self, repo, z):
+        x, y = self.at
+        parts = repo.vehicle_footprints.get(self.prototype)
+        if not parts:
+            raise SpatialError("vehicle", f"Unknown equipment or space: {self.prototype} in {self.space}.")
+        return {(x + a, y + b, z) for a, b in (rotate(p, self.rotation // 90) for p in parts)}
+
 
 def place_equipment(site, spec):
-    parts = site.sketch.repo.vehicle_footprints.get(spec.prototype)
-    if not parts or spec.space not in site.approaches:
+    if spec.space not in site.approaches:
         raise SpatialError("vehicle", f"Unknown equipment or space: {spec.prototype} in {spec.space}.")
     x, y = spec.at
     z = site.approaches[spec.space][2]
-    shape = {(x + a, y + b, z) for a, b in (rotate(p, spec.rotation // 90) for p in parts)}
+    shape = spec.footprint(site.sketch.repo, z)
     for p in shape | {(x, y, z)}:
         if (site.space_at.get(p) != spec.space or not site.walkable(p, "vehicle")
                 or p in site.sketch.reserved or p in site.sketch.protected
