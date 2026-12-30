@@ -901,6 +901,9 @@ class DecisionState(Model):
         def keep(row):
             if not policy.allows(row["tool"]):
                 return False
+            if not policy.furnished_examples and row["tool"] in {"inspect_location", "study_sites", "view_reference"}:
+                # A saved lookup may predate a change to terrain-only access.
+                return False
             args = row.get("arguments") or {}
             if args.get("save_as") in removed or args.get("trial") in removed:
                 return False
@@ -1967,11 +1970,15 @@ def _scale(repo, contract, rules, stage):
                   for label, bounds in activity.get("//design", {}).get("typical_area", {}).get(context, {}).items()}
         if ranges:
             scale["typical_interior_tiles_optional"] = ranges
-    if rules.use_components and stage in {DETAIL, DIRECTION}:
-        scale["optional_details_outer_wh"] = {
-            key: size for key, (size, _) in repo.arrangements.details.items()
-            if {context, "universal"}.intersection(repo.arrangements.layouts[key].tags)
-        }
+    if rules.use_components:
+        components = repo.arrangements.guidance(
+            context, {a["id"] for a in contract["activities"]},
+            {ident for ident, meta in repo.design.context_tiles("furniture", context)
+             if meta.get("placement") == "normal"},
+            include_details=stage != DRESS,
+        )
+        if components:
+            scale["optional_components"] = components
     return scale
 
 
@@ -2024,7 +2031,7 @@ def context(repo, draft):
     data["_reference_policy"] = rules
     if draft.stage in {*DRAWING_STAGES, PROGRAM, ARCHITECTURE, FURNISH, POPULATE, SCENE}:
         data["_discovered_assets"] = draft.discovered_assets
-    if not rules.full_plans:
+    if not rules.plans:
         data["references"] = []
     return sketch, data
 
@@ -2322,6 +2329,8 @@ def _context(repo, draft, rules):
             performing = choices.function["required_activities"]
         if stage == PROGRAM:
             performing = [a["id"] for a in data["contract"]["activities"]]
+            data["stock_fixture_choices"] = choices.stock_fixtures(performing)
+            data["growing_assets"] = choices.growing_assets(performing)
             core = choices.physical_assets(choices.function["required_activities"], optional=False)
             primary = {asset for roles in core.values() for ids in roles.values() for asset in ids}
             if rules.full_plans:
@@ -2362,8 +2371,6 @@ def _context(repo, draft, rules):
             if examples := furniture_examples.references(repo, draft.location_function, relevant, priority):
                 data["furniture_examples"] = examples
         if stage == PROGRAM and rules.full_plans:
-            data["stock_fixture_choices"] = choices.stock_fixtures(performing)
-            data["growing_assets"] = choices.growing_assets(performing)
             fixtures = {part.asset for spec in site.plan.arrangements if not focus or spec.space in focus
                         for part in spec.parts} if site else set()
             if sample := design_evidence.studied_group(repo, draft.study_sources, data["physical_assets"], fixtures):

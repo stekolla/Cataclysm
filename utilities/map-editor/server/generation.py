@@ -7,7 +7,6 @@ import os
 import re
 import threading
 import time
-from functools import lru_cache
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 from contextlib import AsyncExitStack
@@ -640,8 +639,13 @@ def check_population(repo, draft, sketch, population, editable=True):
 
 def fit_program(repo, draft, program, cancelled):
     try:
-        draft.architecture, draft.compositions, draft.shell_source, draft.shell_rejections = shells.plan(
-            repo, program, draft.references, cancelled, fixture_rooms=draft.fixture_rooms)
+        if for_draft(draft).plans:
+            draft.architecture, draft.compositions, draft.shell_source, draft.shell_rejections = shells.plan(
+                repo, program, draft.references, cancelled, fixture_rooms=draft.fixture_rooms)
+        else:
+            draft.architecture, draft.compositions = planner.plan(
+                repo, program, cancelled, fixture_rooms=draft.fixture_rooms)
+            draft.shell_source, draft.shell_rejections = None, []
     except SpatialError as error:
         if not error.issue.get("fixture_option"):
             raise
@@ -776,24 +780,6 @@ async def render_drawing(repo, context, budget, port=None):
     if context.get("drawing_feedback", {}).get("reserved_fixtures"):
         label = "Floor with reserved fixtures"
     context["_floor_images"] = await _render_plan(repo, *context.pop("_drawing_render"), budget, port, label)
-
-
-def render_palette(root, layer, ids, *, port, remaining):
-    """Render every entry, paging only to keep the ID labels readable."""
-    if not ids:
-        return []
-    columns, size = 5, 60
-    pages, bounds = {}, {}
-    for i, start in enumerate(range(0, len(ids), size)):
-        page = ids[start:start + size]
-        pages[i] = {"contactSheet": {"layer": layer, "ids": page}}
-        bounds[i] = (0, 0, min(columns, len(page)) - 1, (len(page) - 1) // columns)
-    images = render_floor_images(root, pages, bounds, port=port, remaining=remaining)
-    for image in images:
-        image.source = (f"tile samples · {layer} · sheet {image.z + 1}/{len(pages)}. "
-                        "Palette order, left to right. Single tile on the left, three adjacent copies on the right. "
-                        "The run illustrates joins. Choose the footprint separately.")
-    return images
 
 
 async def render_alternatives(repo, context, budget, port=None):
@@ -998,7 +984,7 @@ def stage_result(repo, draft, model, cancelled):
             raise SpatialError("brief", "Choose an existing location to redevelop, or start a new construction.")
         if bool(model.target) == bool(model.content_id):
             raise SpatialError("intent", "Specify either a new content ID or one existing location to edit.")
-        references = model.references if for_draft(draft).full_plans else []
+        references = model.references if for_draft(draft).plans else []
         try:
             target, draft.sources = resolve_source(repo, model.content_id, model.target, references,
                                                    whole_floor=draft.semantic)
@@ -1100,6 +1086,8 @@ def restart_design(draft, next_stage):
 
 def prompt_context(repo, draft, cancelled):
     sketch, _ = source_scene(repo, draft)
+    rules = for_draft(draft)
+    references = draft.references if rules.plans else []
     arch = draft.architecture
     scope = {
         "target": draft.target.model_dump() if draft.target else None,
@@ -1112,8 +1100,8 @@ def prompt_context(repo, draft, cancelled):
         "brief": draft.brief, "revision": draft.revision, "scope": scope,
         "context_hint": draft.context_hint.model_dump() if draft.context_hint else None,
         "approach": draft.approach,
-        "references": [designer.reference_summary(repo, ident) for ident in draft.references]
-        if draft.stage in {"concept", "architecture", "review"} else draft.references,
+        "references": [designer.reference_summary(repo, ident, furnished=rules.furnished_examples)
+                       for ident in references] if draft.stage in {"concept", "architecture", "review"} else references,
         "concept": draft.concept.model_dump() if draft.concept else None,
         "architecture": arch.model_dump() if arch else None,
         "arrangements": [{"name": comp.spec.name, "region": comp.spec.region, "purpose": comp.spec.purpose,
@@ -1272,10 +1260,12 @@ class Generation:
         return draft
 
     def start(self, options, *, semantic=True):
-        policy = options.reference_policy.restrict(options.brief, options.site_constraints.notes
-                                                   if options.site_constraints else None)
+        policy = options.reference_policy
+        if options.references and "plans" not in policy.model_fields_set:
+            policy = policy.model_copy(update={"plans": True})
+        policy = policy.restrict(options.brief, options.site_constraints.notes if options.site_constraints else None)
         options = options.model_copy(update={"reference_policy": policy,
-                                             "references": options.references if policy.full_plans else []})
+                                             "references": options.references if policy.plans else []})
         if selected := options.map_selection:
             if options.target or options.content_id:
                 raise ValueError("Choose either the open map selection or an explicit design target.")
@@ -1976,10 +1966,6 @@ class Generation:
         budget = Budget(limits, usage, spent, semantic=draft.semantic,
                         construction=draft.construction_workflow, progress=run.update)
 
-        @lru_cache(maxsize=2)
-        def palette_images(layer, ids):
-            return render_palette(self.repo.root, layer, ids, port=self.render_port, remaining=budget.remaining)
-
         answered = False
         try:
             async with AsyncExitStack() as stack:
@@ -2152,7 +2138,6 @@ class Generation:
                             sketch, context = await asyncio.to_thread(development.context, self.repo, draft)
                             if stage in {*development.DRAWING_STAGES, development.PROGRAM,
                                          development.ARCHITECTURE, development.FURNISH, development.SCENE}:
-                                context["_render_palette"] = palette_images
                                 context["_reference_engine"] = self.room_library.engine
                                 context["_render_reference"] = lambda z, floor, extent: render_floor_images(
                                     self.repo.root, {z: floor}, {z: extent}, port=self.render_port,

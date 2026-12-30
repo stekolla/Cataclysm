@@ -20,9 +20,9 @@ _OPT_OUT = re.compile(
 )
 _CONTINUATION = re.compile(r"\s*(?:,\s*(?:(?:and|or|nor)\s+)?|(?:and|or|nor|/)\s*)" + _SOURCE)
 
-_PLAN_TOOLS = {"find_locations", "inspect_location", "describe_reference", "study_sites", "view_reference",
-               "study_patterns", "study_placement", "discover_settings", "room_example", "study_rooms"}
-_EXAMPLE_TOOLS = {"furniture_examples", "study_groups", "compare_props"}
+_PLAN_TOOLS = {"find_locations", "inspect_location", "study_sites", "view_reference", "study_placement"}
+_MIXED_TOOLS = {"describe_reference", "study_patterns", "discover_settings", "room_example", "study_rooms", "study_groups"}
+_EXAMPLE_TOOLS = {"furniture_examples", "compare_props"}
 _COMPONENT_TOOLS = {"find_arrangements", "find_layouts", "station_options", "view_component"}
 _NO_COMPONENTS = re.compile(r"\b(?:without|no|avoid|skip|exclude|do not use|don't use)\s+"
                             r"(?:(?:any|standard|standardized|reusable|library|architectural|furniture)\s+)*"
@@ -30,15 +30,15 @@ _NO_COMPONENTS = re.compile(r"\b(?:without|no|avoid|skip|exclude|do not use|don'
 
 
 class ReferencePolicy(Model):
-    plans: bool = True
-    furnished_examples: bool = True
+    plans: bool = False
+    furnished_examples: bool = False
     components: bool | None = None
     scale_guidance: bool = True
 
     @property
     def use_components(self):
-        # Older saved jobs excluded the library along with furnished examples.
-        return self.furnished_examples if self.components is None else self.components
+        # Older saved jobs may have null here. Components are independent of reference material.
+        return self.components is not False
 
     def restrict(self, *texts):
         """An explicit exclusion overrides defaults and persists when a job resumes."""
@@ -54,15 +54,11 @@ class ReferencePolicy(Model):
                 scale = False
             if re.search(r"\b(?:reference|example) free\b", text):
                 plans = examples = False
-                if components:
-                    components = False
             for match in _OPT_OUT.finditer(text):
                 while match:
                     source = match["source"]
                     if source.startswith(("example", "sample", "reference", "precedent")) or "furnish" in match[0]:
                         examples = False
-                        if components:
-                            components = False
                     if not source.startswith(("example", "sample")):
                         plans = False
                     match = _CONTINUATION.match(text, match.end())
@@ -70,7 +66,7 @@ class ReferencePolicy(Model):
 
     @property
     def full_plans(self):
-        # Existing site previews and grids can include furniture.
+        # Sources that combine floor plans with furnished examples require both permissions.
         return self.plans and self.furnished_examples
 
     def allows(self, tool):
@@ -79,6 +75,8 @@ class ReferencePolicy(Model):
         if tool in {"discover_settings", "compare_props"} and not self.use_components:
             return False
         if tool in _PLAN_TOOLS:
+            return self.plans
+        if tool in _MIXED_TOOLS:
             return self.full_plans
         if tool in _EXAMPLE_TOOLS:
             return self.furnished_examples
@@ -95,8 +93,9 @@ def for_draft(draft):
 def enforce(draft):
     """Apply the current request to saved evidence before starting or resuming a decision."""
     policy = draft.reference_policy = for_draft(draft)
-    if not policy.full_plans:
+    if not policy.plans:
         draft.references = []
+    if not policy.full_plans:
         draft.study_sources = []
     if draft.decision and (not policy.full_plans or not policy.use_components):
         draft.decision.restrict_references(policy)

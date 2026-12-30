@@ -337,6 +337,14 @@ occupied interior cell. A stairwell has one ascending tile and a landing.
 The editor expands these into editable geometry on placement and pairs the
 stair with the floor above. Leave loot, spawns and randomized effects out.
 
+The location designer reads these contracts before sketching. Tag details with
+their placement contexts, or `universal` if they fit any setting. Furniture
+arrangements match the property's activities and use either a matching context
+tag or the setting's furniture palette. Describe the relationship between fixtures
+in `purpose`. The editor derives dimensions and clear edges from the actual drawing
+and reads capacity and approaches from the contract. Keep the space inside the
+drawing distinct from the extra clearance outside each port.
+
 For rooms whose layout should vary, an activity can supply optional area
 guidance in `//design`. For example,
 `{"typical_area":{"residential":{"double bedroom":[16,25]}}}` gives a

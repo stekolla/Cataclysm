@@ -113,9 +113,12 @@ def restricted(context, rules):
     if not rules.use_components:
         hidden.update(COMPONENT_FIELDS)
     result = {key: value for key, value in context.items() if key not in hidden}
+    if not rules.use_components and "site_scale" in result:
+        result["site_scale"] = {k: v for k, v in result["site_scale"].items() if k != "optional_components"}
     if rules.full_plans:
         return result
-    result["references"] = []
+    if not rules.plans:
+        result["references"] = []
     if result.get("direction"):
         result["direction"] = {k: v for k, v in result["direction"].items() if k != "reference_lessons"}
     if "_floor_images" in result:
@@ -202,10 +205,10 @@ def decision_tools(handlers, stage, model, rules):
                    "inspect_asset", "find_asset", "review_construction", "describe_area"}
     elif model == dev.FurnishDrawing:
         allowed = {"submit_design", "inspect_drawing", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",
-                   "discover_settings", "furniture_examples", "find_arrangements", "view_component"}
+                   "discover_settings", "furniture_examples", "find_arrangements", "view_component", "compare_tiles"}
     elif model in {drawing_workspace.Detail, drawing_workspace.Review}:
         allowed = {"submit_design", "inspect_drawing", "redraw_architecture", "browse_tiles", "study_sites", "find_locations",
-                   "view_reference", "find_arrangements", "view_component"}
+                   "view_reference", "find_arrangements", "view_component", "compare_tiles"}
     elif model in {dev.Furnishings, dev.FurnishingFit}:
         allowed = {"submit_design", "patch_design", "revisit_stage", "fixture_options", "inspect_asset",
                    "find_classified_assets", "discover_settings", "browse_tiles", "compare_tiles", "review_construction",

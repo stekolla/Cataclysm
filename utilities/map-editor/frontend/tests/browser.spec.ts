@@ -417,6 +417,7 @@ test("the location designer develops a catalog function without a brief", async 
                         location_function: "equipment_workshop",
                         difficulty: "moderate",
                         references: [],
+                        reference_policy: { plans: false, furnished_examples: false },
                         site_constraints: {},
                         provider_consent: true,
                     });

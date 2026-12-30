@@ -1,6 +1,7 @@
 """Discover nested layouts and borrow deterministic furniture geometry for construction."""
 
 import re
+from collections import Counter
 from functools import cached_property
 from typing import Literal
 
@@ -53,6 +54,52 @@ class Placement(Model):
         stamp = repo.arrangements.drawing(self.layout)
         for point, symbol in transformed(stamp["rows"], self.at, self.turn, self.mirror, self.repeat, self.stride):
             yield point, stamp["legend"][symbol]
+
+
+def _access(contract):
+    """Express the required approaches in the same orientation as the catalog drawing."""
+    def label(port):
+        axis = int(port.direction in ("east", "west"))
+        offsets = ",".join(str(i) for i in sorted(p[axis] for p in port.cells))
+        mode = "vehicle " if port.mode == "vehicle" else ""
+        depth = f" clear {port.clearance}" if port.clearance != 1 else ""
+        return f"{mode}{port.direction[0].upper()} {'xy'[axis]}{offsets}{depth}"
+
+    return " or ".join(" and ".join(map(label, choice)) for choice in contract.alternatives())
+
+
+def _guide(layout, size, fixtures):
+    """Summarize verified geometry without carrying editable rows or legends into a sketch."""
+    w, h = size
+    contract = layout.placement
+    detail = contract.detail
+    border = 1 if detail else 0
+    edges = (0, 0, 0, 0)
+    if fixtures:
+        xs, ys = zip(*fixtures)
+        edges = min(ys), w - max(xs) - 1, h - max(ys) - 1, min(xs)
+    margins = " ".join(f"{side}{n - border}" for side, n in zip("NESW", edges) if n > border)
+    if detail:
+        inside = (w - 2) * (h - 2)
+        parts = [f"{w}x{h} outer", f"{w - 2}x{h - 2} inside", f"{inside - len(fixtures)} open"]
+        if margins:
+            parts[-1] += f" ({margins})"
+        if detail == "reach_in":
+            parts.append("reach through door")
+        elif detail == "stairwell":
+            parts.append("two floors")
+    else:
+        parts = [f"{w}x{h}"]
+        if margins:
+            north, east, south, west = edges
+            parts = [f"{w - west - east}x{h - north - south} in {w}x{h}", f"open {margins}"]
+        parts.extend(tag for tag in layout.tags if tag in {"wall", "corner", "island", "repeatable", "freestanding"})
+    parts.extend(f"{unit}={count}" for unit, count in contract.capacity.items())
+    parts.append(("door " if detail else "access ") + _access(contract))
+    if fixtures and (detail or not layout.purpose):
+        contents = Counter(asset.removeprefix("f_") for asset in fixtures.values())
+        parts.append(" + ".join(f"{n} {asset}" if n > 1 else asset for asset, n in contents.items()))
+    return ", ".join(parts) + (f". {layout.purpose}" if layout.purpose else "")
 
 
 class Library:
@@ -135,6 +182,25 @@ class Library:
             raise SpatialError("design", f"Unknown or unsupported architectural detail {ident}.")
         return self.details[ident]
 
+    def guidance(self, context, activities, palette, *, include_details):
+        """Offer setting-specific details and activity matches without limiting explicit searches."""
+        details, arrangements = {}, {}
+        for layout in self.layouts.values():
+            if layout.id in self.details:
+                if include_details and {context, "universal"}.intersection(layout.tags):
+                    size, cells = self.details[layout.id]
+                    fixtures = {p: f or "stairs" for p, (t, f) in cells.items() if f or t == "t_stairs_up"}
+                    details[layout.id] = _guide(layout, size, fixtures)
+                continue
+            if not activities.intersection(layout.activities) or not (stamp := self.stamp(layout)):
+                continue
+            legend, rows = stamp["legend"], stamp["rows"]
+            if context not in layout.tags and not palette.issuperset(legend.values()):
+                continue
+            fixtures = {(x, y): legend[c] for y, row in enumerate(rows) for x, c in enumerate(row) if c in legend}
+            arrangements[layout.id] = _guide(layout, (len(rows[0]), len(rows)), fixtures)
+        return {kind: group for kind, group in (("details", details), ("arrangements", arrangements)) if group}
+
     def search(self, request, *, components_only=False, stamps_only=False):
         query = request.query.strip().lower()
         terms = set(re.findall(r"[a-z0-9]+", query)) - {"f"}
@@ -178,14 +244,18 @@ class Library:
                 row.update(purpose=layout.purpose, tags=layout.tags)
             if layout.placement and layout.placement.capacity:
                 row["capacity"] = layout.placement.capacity
-            if detail := self.details.get(layout.id):
+            detail = self.details.get(layout.id)
+            stamp = self.stamp(layout)
+            if detail or stamp:
+                row["approach"] = _access(layout.placement)
+            if detail:
                 (w, h), cells = detail
                 row["detail"] = dict(interior=[w - 2, h - 2], access=layout.placement.detail,
                                      doors=[p for port in layout.placement.ports for p in port.cells],
                                      fixtures=[[x, y, f] for (x, y), (_, f) in cells.items() if f])
                 results.append(row)
                 continue
-            if stamp := self.stamp(layout):
+            if stamp:
                 row["stamp"] = stamp
             if not components_only and (native := self.native(layout)):
                 size, rotations = native

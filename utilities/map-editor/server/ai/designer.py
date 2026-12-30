@@ -40,8 +40,7 @@ GUIDANCE = (
 STAGE_GUIDANCE = {
     "intent": (
         "Interpret the user's brief and choose the context yourself. Search the fixed-location catalog for named "
-        "targets and useful references; choose at most three references, and use none if they do not help. An open "
-        "location or selection is a hint, not an instruction to edit it. If the brief requests a new place, propose "
+        "targets. Use the open location or selection as a hint. If the brief requests a new place, propose "
         "a unique lowercase content ID and no target. For changes to an existing site, verify its identity, floor "
         "using discovery; prefer the open floor when it matches the request. For an inferred semantic target "
         "the server surveys the supported floor; bounds are "
@@ -299,7 +298,7 @@ def inspect_asset(repo, query):
     return {key: tile[key] for key in fields if key in tile}
 
 
-def reference_summary(repo, ident):
+def reference_summary(repo, ident, *, furnished):
     special = repo.definitions["overmap_special"].get(ident)
     if not special:
         return {"id": ident, "problem": "Unknown reference."}
@@ -313,10 +312,13 @@ def reference_summary(repo, ident):
             segments.append({
                 "origin": [seg["x"], seg["y"]], "width": doc["width"], "height": doc["height"],
                 "terrain": Counter(cell["terrain"] for row in doc["cells"] for cell in row).most_common(12),
-                "furnishing": Counter(cell["furniture"] for row in doc["cells"] for cell in row
-                                      if cell["furniture"]).most_common(12),
-                "placements": Counter(p["kind"] for p in doc["placements"]).most_common(6),
             })
+            if furnished:
+                segments[-1].update(
+                    furnishing=Counter(cell["furniture"] for row in doc["cells"] for cell in row
+                                       if cell["furniture"]).most_common(12),
+                    placements=Counter(p["kind"] for p in doc["placements"]).most_common(6),
+                )
         floors.append({"z": z, "segments": segments})
     return {"id": ident, "floors": floors}
 
@@ -572,11 +574,11 @@ def inspect_classified(repo, query):
 
 def construction_tools(repo, stage, context, selected):
     rules = design_context.policy(context)
-    tools = _construction_tools(repo, stage, design_context.restricted(context, rules), selected)
+    tools = _construction_tools(repo, stage, design_context.restricted(context, rules), selected, rules)
     return design_context.filter_tools(tools, rules)
 
 
-def _construction_tools(repo, stage, context, selected):
+def _construction_tools(repo, stage, context, selected, rules):
     index = repo.design
     contract = context.get("contract")
 
@@ -654,7 +656,7 @@ def _construction_tools(repo, stage, context, selected):
     def inspect_site(query):
         if query.id not in selected:
             raise SpatialError("query", "Select or discover the reference first.")
-        return reference_summary(repo, query.id)
+        return reference_summary(repo, query.id, furnished=rules.furnished_examples)
 
     def palette(query):
         result = {}
@@ -689,6 +691,8 @@ def _construction_tools(repo, stage, context, selected):
                 docs.append({**sample, "key": seg["key"]})
             else:
                 docs.append(repo.document(seg["key"]))
+        if not rules.furnished_examples:
+            docs = [design_evidence.terrain_only(doc) for doc in docs]
         left = min(seg["x"] for seg in segments)
         top = min(seg["y"] for seg in segments)
         right = max(seg["x"] + doc["width"] for seg, doc in zip(segments, docs))
@@ -742,19 +746,23 @@ def _construction_tools(repo, stage, context, selected):
             ActivityQuery, "Get compatible fixtures by role, stock surfaces and planting options for activity IDs.",
             fixtures,
         )
+    compare_tiles = (TileSamples, "Preview up to 24 terrain or furniture IDs in the game tileset.",
+                     lambda q: tile_samples(repo, q, context["_render_reference"]))
+    reference_layers = "terrain and furniture" if rules.furnished_examples else "terrain only"
     if stage in development.DRAWING_STAGES:
         tools = {
             "study_placement": (SiteQueries, "Find catalog variants by family, form, preference or ID and "
                                 "specials by location or ID. Use short terms.",
                                 lambda q: siting.discover(repo, q.queries)),
             "study_sites": (SiteQueries, "Compare authored floor grids by up to three map IDs or short search "
-                            "phrases. Includes standalone mapgen. Each symbol is furniture or underlying terrain, "
+                            f"phrases. Shows {reference_layers}. "
                             "? marks rare or unresolved tiles. Static previews exclude random placements.",
-                            lambda q: design_evidence.study_sites(repo, q.queries)),
+                            lambda q: design_evidence.study_sites(repo, q.queries, furnished=rules.furnished_examples)),
             "find_locations": discovery["find_locations"],
         }
         if "_render_reference" in context:
-            tools["view_reference"] = (ReferenceFloor, "See a selected or discovered fixed site.", render_reference)
+            tools["compare_tiles"] = compare_tiles
+            tools["view_reference"] = (ReferenceFloor, f"See a fixed site, {reference_layers}.", render_reference)
         if context.get("architectural_brief"):
             tools.pop("study_placement")
         if "_inspect_drawing" in context:
@@ -805,8 +813,7 @@ def _construction_tools(repo, stage, context, selected):
         tools["browse_tiles"] = (Palette, "Search names, materials, uses, descriptions and flags by several "
                                  "alternative terms. Check mechanics with inspect_asset.", palette)
         if "_render_reference" in context:
-            tools["compare_tiles"] = (TileSamples, "Compare up to 24 terrain or furniture IDs in the game tileset.",
-                                      lambda q: tile_samples(repo, q, context["_render_reference"]))
+            tools["compare_tiles"] = compare_tiles
     if engine and "_render_reference" in context and stage in {development.FURNISH, development.SCENE}:
         async def props(query):
             return await compare_props(repo, query, engine, context["_render_reference"])
@@ -815,8 +822,7 @@ def _construction_tools(repo, stage, context, selected):
             "compare vehicle conditions or inspect nested furnishings. Hidden or absent rolls may look empty.", props,
         )
     if "_render_reference" in context and stage in {development.PROGRAM, development.ARCHITECTURE}:
-        tools["view_reference"] = (ReferenceFloor, "View a selected authored floor using game tiles. "
-                                   "One seed including nested contents when the engine is available.", render_reference)
+        tools["view_reference"] = (ReferenceFloor, f"See a fixed site, {reference_layers}.", render_reference)
     if stage == development.POPULATE and "stock_choices" in context:
         tools["stock_options"] = (
             StockQuery, "Get compatible stock by fixture and role, rewards and eligible threats for named rooms.", stock,
@@ -1608,11 +1614,11 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
                                      "actual plan, clear areas and unmet needs or the construction error.",
                                      context["_test_study"])
     elif construction:
-        if decision and rules.full_plans:
+        if decision and rules.plans:
             for lookup in decision.lookups:
                 if lookup["tool"] == "find_locations" and isinstance(lookup["result"], list):
                     selected.update(match["id"] for match in lookup["result"])
-        handlers.update(_construction_tools(repo, stage, context, selected))
+        handlers.update(_construction_tools(repo, stage, context, selected, rules))
         if (rules.full_plans and stage in {development.PROGRAM, development.ARCHITECTURE}
                 and not context.get("current_plan")):
             handlers["study_patterns"] = (
@@ -1724,11 +1730,11 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
         def inspect_site(query):
             if query.id not in selected:
                 raise SpatialError("query", "Find the location by name before inspecting its footprint.")
-            return reference_summary(repo, query.id)
+            return reference_summary(repo, query.id, furnished=rules.furnished_examples)
 
         handlers["find_locations"] = (LocationQuery, "Find up to eight existing fixed locations by name or ID.", find_sites)
         handlers["inspect_location"] = (LocationID, "Summarize the floors and dimensions of a discovered site.", inspect_site)
-        if not rules.full_plans:
+        if not rules.plans:
             handlers["find_target"] = (
                 LocationQuery, "Find the ID of an existing location the user wants to edit.",
                 lambda q: [row["id"] for row in find_sites(q)],
@@ -2390,6 +2396,15 @@ def _stage_guidance(stage, model, context, handlers, semantic):
                 "The separate isolated_from_site_edge check assumes doors open. "
                 "Site edges describe owned land only. ROAD denotes the terrain flag, not vehicle suitability."
             )
+    if context.get("site_scale", {}).get("optional_components"):
+        instructions += (
+            " Use optional_components to judge fit. Adapt, rotate, mirror or ignore them. Dimensions are WxH, "
+            "north up. Details include shareable walls. Arrangements give fixture bounds within the stamp. "
+            "Open S1 means one empty south row within the interior or stamp. Access and doors give edge and "
+            "zero-based x or y from NW. Leave one tile clear outside there unless specified."
+        )
+        if stage in {development.PROPERTY, development.OPTIONS}:
+            instructions += " Allow space now. Place individual components only when developing the selected plan."
     if "inspect_drawing" in handlers and model not in {development.FurnishDrawing, direct_drawing.Registration}:
         instructions += (
             " Use inspect_drawing when uncertain. Its optional preview measures a proposed change "
@@ -2404,7 +2419,7 @@ def _stage_guidance(stage, model, context, handlers, semantic):
         if "find_arrangements" in handlers:
             instructions += (
                 " Use op arrangement to carry a furniture stamp forward as editable fixtures. "
-                "For routine enclosures only, optional op detail takes a layout from find_arrangements, "
+                "For routine enclosures only, optional op detail takes a detail ID, "
                 "at the outer NW corner, entrance side, optional mirror and repeat along an aisle. Align outer "
                 "walls with existing walls. It expands into individually editable blocks, doors, fixtures "
                 "and paired stairs where applicable. Include the upper floor for stairwells."
@@ -2412,7 +2427,8 @@ def _stage_guidance(stage, model, context, handlers, semantic):
     if model in {development.FurnishDrawing, drawing_workspace.Detail, drawing_workspace.Review}:
         if "find_arrangements" in handlers:
             instructions += (
-                " Optional furniture stamps go in a floor's arrangements. Use a stamp layout ID, NW at, "
+                " Use find_arrangements for exact rows, fixtures or other options. "
+                "Optional furniture stamps go in a floor's arrangements. Use a stamp layout ID, NW at, "
                 "mirror before clockwise turn in degrees and optional repeat with absolute [dx,dy] stride. "
                 "Draw original groups freely. Adapt individual cells with omit and paint."
             )
@@ -2586,9 +2602,8 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
             f" {field} lists unranked {layer} options by function. Choose what fits your design. "
             "Uses are suggestions. Observe actual roles and clearances. Search for missing options."
         )
-        if render := context.get("_render_palette"):
-            sheets = await asyncio.to_thread(render, layer, tuple(catalog))
-            images = [*images, *sheets]
+    if "compare_tiles" in handlers:
+        instructions += " Use compare_tiles for a visual check of specific IDs when appearance matters."
     if "fixture_options" in handlers:
         instructions += " Use fixture_options by activity ID for missing fixtures, stock surfaces and seeds."
     discovered = {}
@@ -2603,9 +2618,10 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
         # An older paused decision may have results but no draft-wide ID history yet.
         for row in lookups:
             design_context.remember_assets(repo, discovered, row)
-    if not rules.full_plans:
-        instructions += " Follow the user's reference exclusions. Use this project's own geometry and available tools."
-        if stage == "intent":
+    if stage == "intent":
+        if rules.plans:
+            instructions += " Choose up to three relevant reference plans when useful."
+        else:
             instructions += " Use find_target only to identify an edit target. Leave references empty."
 
     def resolve(payload):
@@ -2619,7 +2635,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
         if isinstance(payload, development.AssetCorrection):
             return payload.apply(model, context["rejected_proposal"])
         if stage == "intent" and not payload.clarification:
-            if not rules.full_plans:
+            if not rules.plans:
                 payload.references = []
             chosen = set(payload.references) | ({payload.target.id} if payload.target else set())
             if not chosen <= selected:
@@ -2629,7 +2645,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
     options = dict(
         repo=repo, stage=stage, model=model, construction=construction, budget=budget, checkpoint=decision,
         instructions=instructions, prompt=prompt, images=images, lookups=lookups, discovered=discovered,
-        lookup_limit=lookup_limit, handlers=handlers, examples=rules.use_components, resolve=resolve,
+        lookup_limit=lookup_limit, handlers=handlers, components=rules.use_components, resolve=resolve,
     )
     if model is development.FurnishDrawing and "_furnish" in context and "inspect_drawing" in handlers:
         return await run_decision(Furnisher(**options, check=context["_furnish"], render=context.get("_render_reference")))

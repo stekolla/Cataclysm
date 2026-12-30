@@ -260,10 +260,10 @@ include normal tiles tagged for the function's placement context or as universal
 Aliases stay out of the palettes. Whole-property furnishing includes all matching
 fixtures, including details with no validation role. When working by area, the editor
 narrows fixtures to roles required or supported by the active spaces' activities.
-Each palette groups IDs by function and shows materials,
-possible uses and crafting multipliers where available. The accompanying tileset
-contact sheets label each ID and show a single tile beside three adjacent copies
-to illustrate joins. These samples contain no rooms or reference layouts.
+Each text palette groups IDs by function and shows materials, possible uses and
+crafting multipliers where available. The designer can request a visual comparison
+of specific terrain or furniture IDs with `compare_tiles`. The editor sends no
+automatic palette images.
 
 The designer can search beyond the palette by name, material or use. The draft keeps
 discovered IDs across decisions and resumes even when detailed search results expire.
@@ -277,14 +277,20 @@ Furnishing sees the accepted floors and coordinate grids. Stocking sees the avai
 surfaces and can use `stock_options` to check compatible groups, rewards and encounters
 by room.
 
-To work independently, include “Work without furnished examples or reference plans”
-in the brief or site notes. The editor also recognizes exclusions such as “no references”
-and “no furnished examples” in revisions. API clients can set
-`"reference_policy": {"plans": false, "furnished_examples": false}` on
-`POST /api/generation`. Either exclusion disables sources that mix complete plans and
-furnishings. Excluding furnished examples also disables library components by default.
-For components alone, set `"plans": false, "furnished_examples": false, "components": true`
-inside `reference_policy`. Explicit exclusions in the request still apply.
+New designs start with reference plans and furnished examples **off**. Under
+**Site constraints and references**, select **Allow reference plans** to let the
+designer look up existing building plans. You can supply up to three location IDs.
+Plans show terrain alone unless you also select **Allow furnished examples**.
+That option alone allows furniture groupings and observed footprints. Sources
+that combine plans and furnishings require both options.
+
+API clients can enable either option with `reference_policy` on `POST /api/generation`,
+for example `"reference_policy": {"plans": true, "furnished_examples": false}`.
+Supplying location IDs in `references` with no explicit `plans` setting enables
+plans without changing the furnished example setting.
+Exclusions such as “no references” or “no furnished examples” in the brief, site
+notes or revisions still override these settings. Reusable components and scale
+guidance are available independently by default.
 Use `"components": false` or “no standard components” to disable reusable arrangements
 and enclosures. Use `"scale_guidance": false` or “no scale guidance” to omit sizing advice.
 The restrictions follow the draft through retries and resumes, including saved lookups.
@@ -338,6 +344,21 @@ needs space to land. Where activity data supplies typical areas for the setting,
 the designer gets those ranges as guidance. A 16-tile bedroom could be irregular.
 Its shape and usable widths still need to suit the bed and other furnishings.
 There is no area score or minimum room size.
+
+During property planning and in each independent sketch, `site_scale.optional_components`
+summarizes verified game layouts. Details match the placement context or carry the
+universal tag. Furniture arrangements match a required or optional activity and
+either carry the setting tag or use fixtures from its palette. The editor derives
+the dimensions, contents, capacity and approaches from the same layouts used for
+placement. The designer can use the measurements to leave space, customize the
+component later or draw something else. Sketching requires no library lookups.
+
+For example, `compact_half_bath` has a 4×4 exterior and a 2×2 interior. The toilet
+and sink leave two open tiles by the door. The `dining_banquette` seats four
+in a 2×3 furniture group. Its 2×4 stamp includes an open row at the south end.
+An approach marked `S x1` needs a clear tile just outside that edge at local
+x = 1, counting from zero at the northwest corner. The designer can rotate or
+mirror the whole component, including its approach.
 
 The designer contrasts two other architectural traditions on the same
 program and site. The grammar describes spatial qualities that make the
@@ -482,8 +503,9 @@ The next revision and the furnished drawing include a summary of changes.
 The first impression remains visual. Final review uses connections between
 the actual registered spaces.
 
-After sketch selection the architect can search with `find_arrangements`
-and render an individual result with `view_component`. Use `kind` to request
+After sketch selection the architect can place a listed ID directly, search
+the full catalog with `find_arrangements` for precise rows and fixtures, or
+render an individual result with `view_component`. Use `kind` to request
 furniture stamps or architectural details. Filter by activity, minimum
 capacity or `fits` with a maximum width and height in either orientation.
 The catalog comes from
@@ -596,7 +618,8 @@ proposal against construction before submission. `preview_area` renders a
 space or a complete area proposal on a copy using seed 11 or 29. Each accepted area becomes a
 checkpoint. Later population edits can preserve its stock.
 
-When the designer requests `room_example` for an unfinished area, the native preview
+With both reference options enabled, the designer can request `room_example`
+for an unfinished area. The native preview
 worker samples up to 80 related OMT segments
 and seed combinations per location function, including nested placements.
 It caches distinct furnished rooms and partial views in memory until content
@@ -615,7 +638,8 @@ a mirror or clockwise turn and a local destination. Construction saves ordinary
 editable arrangements. Walls, vehicles and sampled contents stay with the
 reference. The designer supplies any desired stock explicitly.
 
-The designer can use `discover_settings` to explore up to four short concepts,
+With both reference options and components enabled, the designer can use
+`discover_settings` to explore up to four short concepts,
 activities or asset IDs together. The editor indexes the current game assets and
 nested layouts on demand. It returns the leading station drawing separately
 from name and role matches, an example room or crop where available, observed
@@ -627,10 +651,11 @@ furniture, verified nested layouts and vehicles with a specified condition.
 A hidden item or empty roll can leave a surface looking bare.
 
 During furnishing, `fixture_options` finds game assets by activity, including stock
-surfaces and plants. When examples are allowed, the designer can request small diagrams
+surfaces and plants. When components are enabled, the designer can request small diagrams
 of relevant [nested layouts](../../docs/en/add-a-building-layout.md#catalog-a-layout)
 with `station_options`. The shortlist uses the brief, setting and installed furniture.
-Companion groups can serve a shared space without changing its activity contract.
+With furnished examples enabled, companion groups can serve a shared space
+without changing its activity contract.
 They must match the setting and use fixtures seen together in a single related
 map preview. Co-occurrence provides evidence for the choice of objects only.
 The area workspace includes a one-cell margin of actual walls, glazing, openings
@@ -653,8 +678,9 @@ cannot move accepted furniture. A furnishing correction can also add a station
 as an overlay while preserving existing stock. Construction checks fit and access.
 The population pass handles occupants and any additional stock.
 
-The designer can look up furniture footprints and small groups in related authored
-maps. The editor counts edge-connected runs of the same furniture ID in static map
+With furnished examples enabled, the designer can look up furniture footprints
+and small groups in related authored maps. The editor counts edge-connected runs
+of the same furniture ID in static map
 previews, combining rotations. For example, a 1×2 ordinary bed represents a single
 and a 2×2 bed represents a double. The designer can use the example rows and legend
 directly, or adapt them to the occupants and the setting. Repeated parallel runs on

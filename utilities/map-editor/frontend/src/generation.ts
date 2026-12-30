@@ -208,6 +208,9 @@ export class GenerationPanel {
     constructor(private editor: EditorConnection) {
         onInput("generation-draft-query", () => this.render());
         onInput("generation-message", () => this.renderControls());
+        onInput("generation-plans", () => {
+            input("generation-references").disabled = !input("generation-plans").checked;
+        });
         designSelect("mode").addEventListener("change", () => {
             this.explicitMode = true;
             this.renderControls();
@@ -357,7 +360,9 @@ export class GenerationPanel {
             }
             const locationFunction = designSelect("function").value;
             if ((!develop || !locationFunction) && message.length < 3) return;
-            const references = input("generation-references").value.split(",").map(id => id.trim()).filter(Boolean);
+            const plans = input("generation-plans").checked;
+            const references = input("generation-references");
+            const examples = input("generation-examples");
             const footprint = input("generation-footprint").valueAsNumber;
             await this.set(
                 await post<LocationDraft>("generation", {
@@ -373,7 +378,10 @@ export class GenerationPanel {
                                 frontage: designSelect("frontage").value || undefined,
                                 notes: input("generation-site-notes").value.trim() || undefined,
                             },
-                            references,
+                            references: plans
+                                ? references.value.split(",").map(id => id.trim()).filter(Boolean)
+                                : [],
+                            reference_policy: { plans, furnished_examples: examples.checked },
                         }
                         : {
                             target: hint?.bounds ? hint : undefined,
@@ -385,6 +393,9 @@ export class GenerationPanel {
                 false,
                 true,
             );
+            input("generation-plans").checked = examples.checked = false;
+            references.value = "";
+            references.disabled = true;
         }
         if (composer.value.trim() === message) composer.value = "";
     }

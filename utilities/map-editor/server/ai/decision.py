@@ -105,7 +105,7 @@ def input_weights(prompt, lookups, instructions, available, context_size, image_
     return weights
 
 
-def construction_schema(name, schema, handlers, *, examples=True):
+def construction_schema(name, schema, handlers, *, components=True):
     # The complete proposal schema is already on submit_design. Keep the original validators
     # for preview and dry-run calls, without publishing three copies of the same definitions.
     proposal = {"type": "object", "properties": {}, "additionalProperties": True,
@@ -114,7 +114,7 @@ def construction_schema(name, schema, handlers, *, examples=True):
         return {**proposal, "properties": {"save_as": schema["properties"]["save_as"]}}
     if (name not in {"inspect_drawing", "preview_area"}
             and "Station" not in schema.get("$defs", {})
-            and (examples or not {"StandardDetail", "Additions"} & schema.get("$defs", {}).keys())
+            and (components or not {"StandardDetail", "Additions"} & schema.get("$defs", {}).keys())
             and not {"borrow", "nested"} & schema["properties"].keys()):
         return schema
     schema = deepcopy(schema)
@@ -127,7 +127,7 @@ def construction_schema(name, schema, handlers, *, examples=True):
         )}
         if "fit" in schema["properties"]:
             shape = "Temporary {floors:[{z,paint:[{asset,cells}],omit:[[x,y]]"
-            if examples:
+            if components:
                 shape += ",arrangements:[{layout,at,turn,mirror,repeat,stride}]"
             schema["properties"]["fit"] = {**proposal, "description": (
                 shape + "}]}. All but z optional. Use absolute coordinates after any preview edits."
@@ -139,12 +139,12 @@ def construction_schema(name, schema, handlers, *, examples=True):
     if area and "room_example" not in handlers:
         schema["properties"].pop("borrow", None)
         schema.get("$defs", {}).pop("Borrow", None)
-    if (area and "find_arrangements" not in handlers or not examples) and "nested" in schema["properties"]:
+    if (area and "find_arrangements" not in handlers or not components) and "nested" in schema["properties"]:
         schema["properties"].pop("nested", None)
         schema.get("$defs", {}).pop("NativeLayout", None)
     if "Station" in schema.get("$defs", {}) and "find_arrangements" not in handlers:
         schema["$defs"]["Station"]["properties"].pop("layout", None)
-    if not examples:
+    if not components:
         definitions = schema.get("$defs", {})
         if "Additions" in definitions:
             definitions["Additions"]["properties"].pop("arrangements", None)
@@ -209,7 +209,7 @@ class Decision(AbstractCapability):
     discovered: dict
     lookup_limit: int
     handlers: dict[str, tuple[type[Model], str, Callable | None]]
-    examples: bool
+    components: bool
     resolve: Callable[[Model], Model]
 
     def tool(self, name, schema, description, read):
@@ -256,7 +256,7 @@ class Decision(AbstractCapability):
         if not self.construction:
             return tools
         return [replace(t, parameters_json_schema=construction_schema(
-            t.name, t.parameters_json_schema, self.handlers, examples=self.examples,
+            t.name, t.parameters_json_schema, self.handlers, components=self.components,
         )) for t in tools]
 
     async def prepare_tools(self, ctx, tool_defs):

@@ -1940,6 +1940,7 @@ def site_direction():
 
 def test_site_study_keeps_floor_context_and_skips_duplicate_references():
     row = [{"terrain": "t_floor", "furniture": ident} for ident in (None, "a", "b", "c")] * 2
+    row[1] = {"terrain": "t_other", "furniture": "a"}
     repo = SimpleNamespace(
         maps=lambda query, limit: [{"kind": "overmap", "key": "shop", "id": "shop"}],
         document=lambda key: {"id": "shop", "width": 8, "height": 8, "cells": [row] * 8, "placements": [{"kind": "items"}]},
@@ -1947,6 +1948,9 @@ def test_site_study_keeps_floor_context_and_skips_duplicate_references():
     example, = design_evidence.study_sites(repo, ["shop", "store"])
     assert [example["legend"][c] for c in example["rows"][0]] == ["t_floor", "a", "b", "c"] * 2
     assert example["placements"] == [("items", 1)]
+    plan, = design_evidence.study_sites(repo, ["shop"], furnished=False)
+    assert set(plan["legend"].values()) == {"t_floor", "t_other"}
+    assert "placements" not in plan
     group = design_evidence.studied_group(repo, ["shop"], {}, {"b"})
     assert group["reference"] == "shop" and group["shared_fixtures"] == ["b"]
     assert design_evidence.studied_group(repo, ["shop"], {}, {"missing"}) is None
@@ -3098,6 +3102,11 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
     del other["reuse"]
     repo = fixture_repo(tmp_path, [nest, reference, variant, other])
     library = repo.arrangements
+    guide = library.guidance("study", {"office"}, set(), include_details=True)
+    assert set(guide["arrangements"]) == {"pair"}
+    assert all(value in guide["arrangements"]["pair"] for value in ("2x2", "Writing desk.", "seats=1", "S x0"))
+    assert not library.guidance("other", {"office"}, {"f_desk"}, include_details=True)
+    assert not library.guidance("study", {"other"}, {"f_desk", "f_chair"}, include_details=True)
     assert list(library.suggestions(["office"])["office"]) == ["pair"]
     discovery = settings.search(repo, settings.Search(concepts=["writing desk", "f_chair"]), "office", ["office"])
     for example in discovery.values():
@@ -3170,11 +3179,17 @@ def test_detail_editing_fit_and_threshold_access(tmp_path):
         {"type": "terrain", "id": "t_door_c", "name": "door", "move_cost": 0, "open": "t_floor", "flags": ["DOOR"]},
         {"type": "mapgen", "nested_mapgen_id": "unit", "method": "json",
          "reuse": {"kind": "room", "activities": ["office"], "host": ["clear", "walkable_floor"],
-                   "detail": "reach_in", "access": [["use"]],
+                   "detail": "reach_in", "access": [["use"]], "tags": ["industrial"],
                    "ports": [{"id": "use", "direction": "north", "cells": [[1, 0]], "clearance": 1}]},
          "object": {"mapgensize": [3, 3], "rows": ["#D#", "#F#", "###"],
                     "terrain": {"#": "t_wall", "D": "t_door_c"}, "furniture": {"F": "f_desk"}}},
     ])
+    contract = {"function": {"placement_context": "industrial"}, "activities": [{"id": "office"}]}
+    for stage in (development.PROPERTY, development.OPTIONS, development.DETAIL):
+        scale = development._scale(repo, contract, ReferencePolicy(), stage)
+        hint = scale["optional_components"]["details"]["unit"]
+        assert all(word in hint for word in ("3x3 outer", "1x1 inside", "reach through door", "desk", "door N x1"))
+    assert "optional_components" not in development._scale(repo, contract, ReferencePolicy(), development.DRESS)
     plan = w.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
         {"id": "unit", "op": "detail", "layout": "unit", "at": [3, 3], "entrance": "east", "repeat": 2},
     ]}])
@@ -3232,20 +3247,20 @@ def test_scale_and_component_permissions_are_independent(designed_site):
     contract = {"function": {"placement_context": "industrial"}, "activities": [
         {"//design": {"typical_area": {"industrial": {"sample": [7, 11]}, "other": {"unused": [1, 2]}}}},
     ]}
-    library = ReferencePolicy(plans=False, furnished_examples=False, components=True)
+    library = ReferencePolicy()
     assert library.allows("find_arrangements") and library.allows("view_component")
     assert not library.allows("study_sites") and not library.allows("furniture_examples")
     assert library.restrict("No reference plans").use_components
-    assert not library.restrict("No furnished examples").use_components
+    assert library.restrict("No furnished examples").use_components
     assert not library.restrict("No standard details").use_components
     rules = ReferencePolicy().restrict("No components")
     scale = development._scale(repo, contract, rules, development.DETAIL)
     assert scale["typical_interior_tiles_optional"] == {"sample": [7, 11]}
-    assert "optional_details_outer_wh" not in scale
+    assert "optional_components" not in scale
     assert development._scale(repo, contract, rules.restrict("No scale guidance"), development.DETAIL) == development.SITE_SCALE
     for model in (w.Detail, w.Review, development.DrawingInspection, development.FurnishDrawing):
         tool = "inspect_drawing" if model is development.DrawingInspection else "submit_design"
-        schema = decision.construction_schema(tool, model.model_json_schema(), {}, examples=False)
+        schema = decision.construction_schema(tool, model.model_json_schema(), {}, components=False)
         assert not any(name in str(schema) for name in ("StandardDetail", "ReservedArrangement", "arrangements"))
         assert "prefixItems" not in json.dumps(decision.DesignSchema(schema, strict=False).walk())
     state = development.DecisionState(stage=development.DRESS, furnishing_trials={
@@ -3544,7 +3559,8 @@ def test_structural_search_deduplicates_overlapping_sources(construction):
     samples = {"family": obs, "selected": obs}
     evidence = structures.profile(repo, samples)
     assert evidence["framed_runs"] == [["t_wall", "t_locked", 2, "t_wall", 1, "sample"]]
-    tools = designer.construction_tools(repo, development.ARCHITECTURE, {"_building_samples": samples}, [])
+    context = {"_building_samples": samples, "_reference_policy": ReferencePolicy(plans=True, furnished_examples=True)}
+    tools = designer.construction_tools(repo, development.ARCHITECTURE, context, [])
     schema, _, browse = tools["browse_structures"]
     result = browse(schema(family="security", query="locked"))["matches"]["t_locked"]
     assert result["previews"] == 1
@@ -4115,14 +4131,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     png = PNG_HEADER + b"\x00\x00\x00\x0dIHDR" + pack(">II", 480, 480)
 
     def render(root, floors, bounds, **options):
-        if "contactSheet" in floors[0]:
-            sheet = floors[0]["contactSheet"]
-            if sheet["layer"] == "terrain":
-                assert "t_floor" in sheet["ids"] and "t_locked" not in sheet["ids"]
-            else:
-                assert sheet["ids"] == ("f_desk",)
-        else:
-            assert floors[0]["docs"][0]["cells"][3][3]["terrain"] == "t_floor"
+        assert floors[0]["docs"][0]["cells"][3][3]["terrain"] == "t_floor"
         return [FloorImage(0, bounds[0], "", png)]
 
     monkeypatch.setattr(generation, "render_floor_images", render)
@@ -4186,11 +4195,12 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert list(prompt["proposals"]) == list("ABC")
         elif draft.workspace:
             assert content[-1]["type"] == "input_image"
+            assert sum(c["type"] == "input_image" for c in content) == 1
+            assert "tile samples" not in str(content)
             prompt = json.loads(content[0]["text"])
             if draft.stage == development.INDEPENDENT:
                 assert [t["name"] for t in request["tools"]] == ["submit_design"]
                 assert "discovered_assets" not in prompt and "palette" not in prompt
-                assert "tile samples" not in str(content)
                 assert "secret" not in str(content) and "withhold_until_drawing" not in str(content)
                 assert "grids" not in prompt["drawing_feedback"] and prompt["drawn_stairs"] == []
                 assert prompt["brief"] == draft.brief
@@ -4268,18 +4278,17 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
         assert "Arrangement 0" not in str(prompt) and "Title 0" not in str(prompt)
         tools = {t["name"] for t in request["tools"]}
         if draft.stage in development.DRAWING_STAGES and prompt["remaining_lookups"]:
-            assert "inspect_drawing" in tools
+            assert {"inspect_drawing", "find_arrangements", "view_component", "compare_tiles"} <= tools
             inspector = next(t for t in request["tools"] if t["name"] == "inspect_drawing")
             assert "preview" in inspector["parameters"]["properties"] and "$defs" not in inspector["parameters"]
         assert not tools.intersection({"study_sites", "view_reference", "find_locations", "study_placement",
-                                       "discover_settings", "find_arrangements", "furniture_examples"})
+                                       "discover_settings", "furniture_examples"})
         assert "physical_assets" not in prompt and "difficulty" not in prompt
         assert ("space_needs" in prompt) == (draft.stage in {development.PROPERTY, development.DETAIL, development.DRESS})
         if draft.stage in {development.DETAIL, development.DIRECTION}:
             submit = next(t for t in request["tools"] if t["name"] == "submit_design")
             assert "reconsider" in submit["parameters"]["properties"]
             assert "t_floor" in prompt["palette"] and "t_locked" not in prompt["palette"]
-            assert "tile samples · terrain" in content[-2]["text"]
         if draft.stage == development.DETAIL:
             if not prompt["tool_results"]:
                 return stream({"layer": "terrain", "terms": ["t_locked"]}, "browse_tiles")
@@ -4294,7 +4303,6 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert not prompt["tool_results"]
         if draft.stage == development.DRESS:
             assert {"fixture_options", "browse_tiles"} <= tools
-            assert "tile samples · furniture" in content[-2]["text"]
             assert set(prompt["fixture_palette"]) == {"f_desk"}
             assert all(term in prompt["fixture_palette"]["f_desk"] for term in ("oak", "writing", "service station", "×1.1"))
             assert "f_desk" not in prompt.get("discovered_assets", {}).get("furniture", [])
@@ -4319,8 +4327,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
                      development.FurnishDrawing):
         assert development.submission_model(draft) is expected
         sketch, context = development.context(repo, draft)
-        context["_render_palette"] = lambda layer, ids: generation.render_palette(
-            repo.root, layer, ids, port=None, remaining=budget.remaining)
+        context["_render_reference"] = lambda *args: pytest.fail("No tile or component preview was requested")
         if "_sketch_renders" in context:
             asyncio.run(generation.render_alternatives(repo, context, budget))
         if draft.workspace:
@@ -4763,11 +4770,16 @@ def test_shape_changes_trace_masks_and_move_shared_thresholds(construction):
 
 def test_reference_choices_apply_to_discovery_and_saved_evidence(designed_site):
     repo, geometry = designed_site
-    assert ReferencePolicy().restrict("Use furnished examples. No garage.").full_plans
-    assert not ReferencePolicy().restrict("Don’t use existing floor plans.").plans
-    assert not ReferencePolicy().restrict("Avoid using any furnished room examples.").furnished_examples
+    both = ReferencePolicy(plans=True, furnished_examples=True)
+    assert both.restrict("Use furnished examples. No garage.").full_plans
+    examples = both.restrict("Don’t use existing floor plans.")
+    assert examples.allows("furniture_examples") and not examples.allows("study_sites")
+    plans = both.restrict("Avoid using any furnished room examples.")
+    assert plans.allows("study_sites") and not plans.allows("furniture_examples")
+    assert not plans.allows("room_example") and not examples.allows("room_example")
     assert not ReferencePolicy(plans=False).restrict("Use a reference.").full_plans
     draft = Draft(id="test", provider_consent=True, stage=development.FURNISH, location_function="test_site",
+                  reference_policy=both,
                   difficulty="test_difficulty", construction_workflow=True, construction_plan=Plan(**geometry),
                   direction=site_direction(), pending_areas=[["inside"]], references=["other"], study_sources=["source"],
                   decision=development.DecisionState(stage=development.FURNISH, room_example={"rows": ["A"]},
@@ -4801,18 +4813,19 @@ def test_reference_choices_apply_to_discovery_and_saved_evidence(designed_site):
     _, context = development.context(repo, resumed)
     context["_room_example"] = lambda: pytest.fail("Reference request disabled")
     tools = designer.construction_tools(repo, resumed.stage, context, {"other"})
-    assert not {"room_example", "find_arrangements", "study_rooms", "study_groups", "discover_settings",
-                "station_options", "furniture_examples", "describe_reference", "compare_props"} & tools.keys()
-    assert {"fixture_options", "browse_tiles", "check_area"} <= tools.keys()
+    assert not {"room_example", "study_rooms", "study_groups", "discover_settings",
+                "furniture_examples", "describe_reference", "compare_props"} & tools.keys()
+    assert {"find_arrangements", "station_options", "fixture_options", "browse_tiles", "check_area"} <= tools.keys()
     schema = decision.construction_schema("submit_design", development.ComposeArea.model_json_schema(), tools)
-    assert not {"borrow", "nested"} & schema["properties"].keys()
-    assert "layout" not in schema["$defs"]["Station"]["properties"]
+    assert "borrow" not in schema["properties"] and "nested" in schema["properties"]
+    assert "layout" in schema["$defs"]["Station"]["properties"]
     assert "f_desk" in str(tools["fixture_options"][2](designer.ActivityQuery(ids=["test_service"])))
 
 
 def test_borrowing_and_stock_follow_the_checkpoint(designed_site):
     repo, geometry = designed_site
     draft = Draft(id="test", provider_consent=True, stage=development.FURNISH, location_function="test_site",
+                  reference_policy=ReferencePolicy(plans=True, furnished_examples=True),
                   difficulty="test_difficulty", construction_workflow=True, construction_plan=Plan(**geometry),
                   direction=site_direction(), pending_areas=[["inside"], ["front"]],
                   decision=development.DecisionState(stage=development.FURNISH, room_example={

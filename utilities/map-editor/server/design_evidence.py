@@ -236,7 +236,13 @@ def material_evidence(repo, function, assets, site):
     return examples
 
 
-def study_sites(repo, queries):
+def terrain_only(doc):
+    """A plan-only reference carries no furnishings, entities or placement annotations."""
+    return {**{key: doc[key] for key in ("key", "width", "height") if key in doc},
+            "cells": [[{"terrain": cell["terrain"], "furniture": None} for cell in row] for row in doc["cells"]]}
+
+
+def study_sites(repo, queries, *, furnished=True):
     """Read authored mapgen, including ordinary buildings outside fixed overmap specials."""
     examples = []
     used = set()
@@ -253,14 +259,17 @@ def study_sites(repo, queries):
                 continue
             if not (8 <= doc["width"] <= 48 and 8 <= doc["height"] <= 48):
                 continue
+            if not furnished:
+                doc = terrain_only(doc)
             grid = tile_grid(doc["cells"])
-            if len(grid["legend"]) < 4:
+            if len(grid["legend"]) < (4 if furnished else 2):
                 continue
             examples.append({"query": query, "id": entry["id"], "source": entry["key"], **grid,
                              "street_variants": street_variants(repo, entry["id"]),
                              "terrain_cells": Counter(c["terrain"] for row in doc["cells"] for c in row
-                                                      if c["terrain"]).most_common(8),
-                             "placements": Counter(p["kind"] for p in doc["placements"]).most_common(6)})
+                                                      if c["terrain"]).most_common(8)})
+            if furnished:
+                examples[-1]["placements"] = Counter(p["kind"] for p in doc["placements"]).most_common(6)
             used.add(entry["key"])
             break
     return examples
