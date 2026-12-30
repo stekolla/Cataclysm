@@ -43,7 +43,12 @@
 #    include "ui/component_gallery.h"
 #endif
 #include "ui_manager.h"
-#include "wcwidth.h"
+#if defined(__EMSCRIPTEN__)
+#    include "cata_tiles.h"
+#    include "sdltiles.h"
+
+#    include <emscripten.h>
+#endif
 #include "worldfactory.h"
 #if defined(CATA_BROWSER_GAMEPLAY)
 #    include "json.h"
@@ -54,10 +59,8 @@
 #endif
 
 #include <algorithm>
-#include <cmath>
 #include <cstdint>
 #include <cstdio>
-#include <cstring>
 #include <ctime>
 #include <exception>
 #include <functional>
@@ -72,8 +75,30 @@ static constexpr auto max_menu_opts = static_cast<int>(main_menu_opts::QUIT);
 static int getopt(main_menu_opts o) { return static_cast<int>(o); }
 
 namespace {
-point prev_submenu_top_left;
-point prev_submenu_size;
+#if defined(__EMSCRIPTEN__)
+// The shell draws the same glyphs for the homepage and an offscreen RGBA surface.
+// Only the artwork crosses this boundary. SDL owns composition, focus and input.
+EM_JS(bool, copy_title_art, (int width, int height, void* pixels), {
+    if (!Module["titleArt"]) { return false; }
+    HEAPU8.set(Module["titleArt"](width, height), pixels);
+    return true;
+});
+
+auto prepare_title(point size) -> SDL_Texture_Ptr {
+    auto surface = CreateSurface(SDL_PIXELFORMAT_RGBA32, size.x, size.y);
+    if (!copy_title_art(size.x, size.y, surface->pixels)) { return {}; }
+    return CreateTextureFromSurface(get_sdl_renderer(), surface);
+}
+#endif
+
+auto quit_to_home() -> bool {
+#if defined(__EMSCRIPTEN__)
+    if (!browser_storage::flush_with_feedback()) { return false; }
+    EM_ASM({ window.location.replace("./"); });
+#endif
+    return true;
+}
+
 
 bool start_new_character(WORLDINFO& world, const std::function<bool()>& initialize_game) {
     const auto world_name = world.world_name;
@@ -125,73 +150,32 @@ public:
     }
 };
 
-// CJK characters have a width of 2, etc
-static int utf8_width_notags(const char* s) {
-    int len = strlen(s);
-    const char* ptr = s;
-    int w = 0;
-    bool inside_tag = false;
-    while (len > 0) {
-        uint32_t ch = UTF8_getch(&ptr, &len);
-        if (ch == UNKNOWN_UNICODE) { continue; }
-        if (ch == '<') {
-            inside_tag = true;
-        } else if (ch == '>') {
-            inside_tag = false;
-            continue;
-        }
-        if (inside_tag) { continue; }
-        w += mk_wcwidth(ch);
-    }
-    return w;
-}
-
-std::vector<int> main_menu::print_menu_items(
-    const catacurses::window& w_in, const std::vector<std::string>& vItems, size_t iSel,
-    point offset, int spacing, bool main) {
-    const point win_offset(getbegx(w_in), getbegy(w_in));
-    std::vector<int> ret;
-    std::string text;
-    for (size_t i = 0; i < vItems.size(); ++i) {
-        if (i > 0) { text += std::string(spacing, ' '); }
-        ret.push_back(utf8_width_notags(text.c_str()));
-
-        std::string temp = shortcut_text(iSel == i ? hilite(c_yellow) : c_yellow, vItems[i]);
-        text +=
-            string_format("[%s]", colorize(temp, iSel == i ? hilite(c_light_gray) : c_light_gray));
+auto main_menu::print_menu_items(int row, int width) -> int {
+    main_menu_button_map.clear();
+    auto labels = std::vector<std::string>{};
+    int used = 0;
+    for (const auto& item : vMenuItems) {
+        labels.push_back("[" + shortcut_text(c_yellow, item) + "]");
+        used += utf8_width(labels.back(), true);
     }
 
-    int text_width = utf8_width_notags(text.c_str());
-    if (text_width > getmaxx(w_in)) { offset.y -= std::ceil(text_width / getmaxx(w_in)); }
-
-    std::vector<std::string> menu_txt = foldstring(text, getmaxx(w_in), ']');
-
-    int y_off = 0;
-    int sel_opt = 0;
-    for (const std::string& txt : menu_txt) {
-        trim_and_print(w_in, offset + point(0, y_off), getmaxx(w_in), c_light_gray, txt);
-        if (!main) {
-            y_off++;
-            continue;
+    const int spacing = (width - used) / static_cast<int>(labels.size());
+    int x = (getmaxx(w_open) - used - spacing * (static_cast<int>(labels.size()) - 1)) / 2;
+    int selected_x = x;
+    for (int i = 0; i < static_cast<int>(labels.size()); ++i) {
+        const auto& label = labels[i];
+        const int length = utf8_width(label, true);
+        if (i == sel1) {
+            selected_x = x;
+            mvwprintz(w_open, point(x, row), i_yellow, remove_color_tags(label));
+        } else {
+            trim_and_print(w_open, point(x, row), length, c_white, label);
         }
-        std::vector<std::string> tmp_chars = utf8_display_split(remove_color_tags(txt));
-        for (int x = 0; static_cast<size_t>(x) < tmp_chars.size(); x++) {
-            if (tmp_chars.at(x) == "[") {
-                for (int x2 = x; static_cast<size_t>(x2) < tmp_chars.size(); x2++) {
-                    if (tmp_chars.at(x2) == "]") {
-                        inclusive_rectangle<point>
-                            rec(win_offset + offset + point(x, y_off),
-                                win_offset + offset + point(x2, y_off));
-                        main_menu_button_map.emplace_back(rec, sel_opt++);
-                        break;
-                    }
-                }
-            }
-        }
-        y_off++;
+        main_menu_button_map
+            .emplace_back(inclusive_rectangle<point>{point(x, row), point(x + length - 1, row)}, i);
+        x += length + spacing;
     }
-
-    return ret;
+    return selected_x;
 }
 
 void main_menu::display_sub_menu(int sel, const point& bottom_left) {
@@ -232,9 +216,6 @@ void main_menu::display_sub_menu(int sel, const point& bottom_left) {
     auto top_left = bottom_left + point(0, -(visible_count + 1));
     top_left.x = clamp(top_left.x, 0, TERMX - win_width);
 
-    prev_submenu_top_left = top_left;
-    prev_submenu_size = point(win_width, visible_count + 2);
-
     auto w_sub = catacurses::newwin(visible_count + 2, win_width, top_left);
     werase(w_sub);
     draw_border(w_sub, c_light_gray);
@@ -253,106 +234,71 @@ void main_menu::display_sub_menu(int sel, const point& bottom_left) {
     wnoutrefresh(w_sub);
 }
 
-void main_menu::print_menu(const catacurses::window& w_open, int iSel, const point& offset) {
-    main_menu_button_map.clear();
-
-    // If a submenu was drawn on a previous frame, clear it *before* drawing the main menu.
-    // This ensures the title/logo background is repainted instead of leaving a black rectangle.
-    if (prev_submenu_size.x > 0 && prev_submenu_size.y > 0) {
-        point tl = prev_submenu_top_left;
-        tl.x = clamp(tl.x, 0, TERMX - 1);
-        tl.y = clamp(tl.y, 0, TERMY - 1);
-
-        const int w = clamp(prev_submenu_size.x, 0, TERMX - tl.x);
-        const int h = clamp(prev_submenu_size.y, 0, TERMY - tl.y);
-        if (w > 0 && h > 0) {
-            auto w_clear = catacurses::newwin(h, w, tl);
-            werase(w_clear);
-            wnoutrefresh(w_clear);
-        }
-        prev_submenu_top_left = point_zero;
-        prev_submenu_size = point_zero;
+auto main_menu::print_text_title(int rows) -> void {
+    if (current_holiday == holiday::halloween) {
+        fold_and_print_from(w_open, point_zero, 30, 0, c_white, halloween_spider());
+        fold_and_print_from(
+            w_open, point(getmaxx(w_open) - 25, rows - 7), 25, 0, c_white, halloween_graves());
     }
+    int y = std::max(0, (rows - static_cast<int>(mmenu_title.size())) / 2);
+    if (mmenu_title.size() == 1) {
+        center_print(w_open, y, c_light_cyan, mmenu_title.front());
+        return;
+    }
+    const int x = (getmaxx(w_open) - FULL_SCREEN_WIDTH) / 2;
+    for (const auto& line : mmenu_title) {
+        if (y >= rows) { break; }
+        auto color = c_white;
+        print_colored_text(w_open, point(x, y++), color, c_white, line);
+    }
+}
 
-    // Clear Lines
+auto main_menu::print_menu() -> void {
     werase(w_open);
+    const int height = getmaxy(w_open);
+    const int width = getmaxx(w_open);
+    const int footer = std::clamp(height / 5, 6, 11);
+    const int divider = height - footer;
+    const int menu_row = divider + (footer >= 8 ? 2 : 1);
+    const int hint_row = menu_row + (footer >= 7 ? 2 : 1);
+    const int version_row = height - (footer >= 8 ? 2 : 1);
+    const int menu_width = std::clamp(width * 6 / 7, FULL_SCREEN_WIDTH - 2, 152);
 
-    // Define window size
-    int window_width = getmaxx(w_open);
-    int window_height = getmaxy(w_open);
-
-    // Draw horizontal line
-    for (int i = 1; i < window_width - 1; ++i) {
-        mvwputch(w_open, point(i, window_height - 5), c_white, LINE_OXOX);
+#if defined(__EMSCRIPTEN__)
+    const point size(get_sdl_display_buffer_size().x, divider * get_sdl_font_size().y);
+    if (dusk_title && !title_texture) { title_texture = prepare_title(size); }
+    if (!title_texture)
+#endif
+    {
+        print_text_title(divider);
     }
 
-    if (iSel == getopt(main_menu_opts::NEWCHAR)) {
-        const auto lines = foldstring(
-            _("Choose your starting scenario, profession, backgrounds, traits, and identity."),
-            window_width - 2);
-        center_print(w_open, window_height - 3, c_yellow, lines[0]);
-        if (lines.size() > 1) { center_print(w_open, window_height - 2, c_yellow, lines[1]); }
-        if (lines.size() > 2) { center_print(w_open, window_height - 1, c_yellow, lines[2]); }
-    } else {
-        std::vector<std::string> lines =
-            foldstring(string_format(_("Tip of the day: %s"), vdaytip), window_width - 2);
-        center_print(w_open, window_height - 2, c_light_cyan, lines[0]);
-        if (lines.size() > 1) { center_print(w_open, window_height - 1, c_light_cyan, lines[1]); }
+    const int left = (width - menu_width) / 2;
+    for (int x = left; x < left + menu_width; ++x) {
+        mvwputch(w_open, point(x, divider), c_dark_gray, LINE_OXOX);
     }
-
-    int iLine = 0;
-    const int iOffsetX = (window_width - FULL_SCREEN_WIDTH) / 2;
-
-    switch (current_holiday) {
-        case holiday::new_year:
-        case holiday::easter:
-            break;
-        case holiday::halloween:
-            fold_and_print_from(w_open, point_zero, 30, 0, c_white, halloween_spider());
-            fold_and_print_from(
-                w_open, point(getmaxx(w_open) - 25, offset.y - 8), 25, 0, c_white,
-                halloween_graves());
-            break;
-        case holiday::thanksgiving:
-        case holiday::christmas:
-        case holiday::none:
-        case holiday::num_holiday:
-        default:
-            break;
+    const int selected_x = print_menu_items(menu_row, menu_width);
+    const auto hint =
+        sel1 == getopt(main_menu_opts::NEWCHAR)
+            ? _("Choose your starting scenario, profession, backgrounds, traits, and identity.")
+            : string_format(_("Tip of the day: %s"), vdaytip);
+    int y = hint_row;
+    for (const auto& line : foldstring(hint, menu_width)) {
+        if (y >= version_row) { break; }
+        center_print(w_open, y++, c_light_gray, line);
     }
-
-    if (mmenu_title.size() > 1) {
-        for (const std::string& i_title : mmenu_title) {
-            nc_color cur_color = c_white;
-            nc_color base_color = c_white;
-            print_colored_text(w_open, point(iOffsetX, iLine++), cur_color, base_color, i_title);
-        }
-    } else {
-        center_print(w_open, iLine++, c_light_cyan, mmenu_title[0]);
-    }
-
-    iLine++;
-    center_print(w_open, iLine, c_light_blue, string_format(_("Version: %s"), getVersionString()));
-
-    int menu_length = 0;
-    for (size_t i = 0; i < vMenuItems.size(); ++i) {
-        menu_length += utf8_width_notags(vMenuItems[i].c_str()) + 2;
-        if (!vMenuHotkeys[i].empty()) { menu_length += utf8_width(vMenuHotkeys[i][0]); }
-    }
-    const int free_space = std::max(0, window_width - menu_length - offset.x);
-    const int spacing = free_space / (static_cast<int>(vMenuItems.size()) + 1);
-    const int width_of_spacing = spacing * (vMenuItems.size() + 1);
-    const int adj_offset = std::max(0, (free_space - width_of_spacing) / 2);
-    const int final_offset = offset.x + adj_offset + spacing;
-
-    std::vector<int> offsets = print_menu_items(
-        w_open, vMenuItems, iSel, point(final_offset, offset.y - 1), spacing, true);
-
+    center_print(w_open, version_row, c_dark_gray,
+                 string_format(_("Version: %s"), getVersionString()));
     wnoutrefresh(w_open);
 
-    const point p_offset(catacurses::getbegx(w_open), catacurses::getbegy(w_open));
-
-    display_sub_menu(iSel, p_offset + point(offsets[iSel], offset.y - 3));
+#if defined(__EMSCRIPTEN__)
+    if (title_texture) {
+        const SDL_FRect target{0, 0, static_cast<float>(size.x), static_cast<float>(size.y)};
+        SDL_RenderTexture(get_sdl_renderer().get(), title_texture.get(), nullptr, &target);
+        cata_tiles::invalidate_preview_cells(point_zero, point(width, divider));
+    }
+#endif
+    display_sub_menu(sel1, point(selected_x, divider - 1));
 }
 
 std::vector<std::string> main_menu::load_file(
@@ -374,31 +320,14 @@ std::vector<std::string> main_menu::load_file(
 
 holiday main_menu::get_holiday_from_time() { return ::get_holiday_from_time(0, true); }
 
-void main_menu::init_windows() {
-    if (LAST_TERM == point(TERMX, TERMY)) { return; }
-
-    // main window should also expand to use available display space.
-    // expanding to evenly use up half of extra space, for now.
-    extra_w = ((TERMX - FULL_SCREEN_WIDTH) / 2) - 1;
-    int extra_h = ((TERMY - FULL_SCREEN_HEIGHT) / 2) - 1;
-    extra_w = (extra_w > 0 ? extra_w : 0);
-    extra_h = (extra_h > 0 ? extra_h : 0);
-    const int total_w = FULL_SCREEN_WIDTH + extra_w;
-    const int total_h = FULL_SCREEN_HEIGHT + extra_h;
-
-    // position of window within main display
-    const point p0((TERMX - total_w) / 2, (TERMY - total_h) / 2);
-
-    w_open = catacurses::newwin(total_h, total_w, p0);
-
-    menu_offset.y = total_h - 3;
-
-    LAST_TERM = point(TERMX, TERMY);
-}
-
 void main_menu::init_strings() {
-    // ASCII Art
-    mmenu_title = load_file(PATH_INFO::title(current_holiday), _("Cataclysm: Fault Lines"));
+    const auto path = PATH_INFO::title(current_holiday);
+    mmenu_title = load_file(path, _("Cataclysm: Fault Lines"));
+#if defined(__EMSCRIPTEN__)
+    dusk_title =
+        path == PATH_INFO::datadir() + "title/en.title" && current_holiday != holiday::halloween;
+    title_texture.reset();
+#endif
 
     // fill menu with translated menu items
     vMenuItems.clear();
@@ -418,7 +347,6 @@ void main_menu::init_strings() {
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "A<u|U>topickup"));
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "Sa<f|F>emode"));
     vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "<D|d>istractions"));
-    vSettingsSubItems.emplace_back(pgettext("Main Menu|Settings", "Colo<r|R>s"));
 
     vSettingsHotkeys.clear();
     for (const std::string& item : vSettingsSubItems) {
@@ -510,9 +438,12 @@ bool main_menu::opening_screen() {
     background_pane background;
 
     ui_adaptor ui;
-    ui.on_redraw([&](const ui_adaptor&) { print_menu(w_open, sel1, menu_offset); });
+    ui.on_redraw([&](const ui_adaptor&) { print_menu(); });
     ui.on_screen_resize([this](ui_adaptor& ui) {
-        init_windows();
+        w_open = catacurses::newwin(TERMY, TERMX, point_zero);
+#if defined(__EMSCRIPTEN__)
+        title_texture.reset();
+#endif
         ui.position_from_window(w_open);
     });
     ui.mark_resize();
@@ -615,7 +546,7 @@ bool main_menu::opening_screen() {
         // also check special keys
         if (action == "QUIT") {
             ui_manager::redraw();
-            if (query_yn(_("Really quit?"))) { return false; }
+            if (query_yn(_("Really quit?")) && quit_to_home()) { return false; }
         } else if (action == "LEFT" || action == "PREV_TAB") {
             if (sel1 > 0) {
                 sel1--;
@@ -662,7 +593,8 @@ bool main_menu::opening_screen() {
                     get_help().display_help();
                     break;
                 case main_menu_opts::QUIT:
-                    return false;
+                    if (quit_to_home()) { return false; }
+                    break;
                 case main_menu_opts::SETTINGS:
                     if (sel2 == 0) { /// Options
                         get_options().show(false);
@@ -677,8 +609,6 @@ bool main_menu::opening_screen() {
                         get_safemode().show();
                     } else if (sel2 == 4) {
                         get_distraction_manager().show();
-                    } else if (sel2 == 5) {
-                        all_colors.show_gui();
                     }
                     break;
                 case main_menu_opts::LOADCHAR:

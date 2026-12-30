@@ -3433,12 +3433,6 @@
   },
   {
     "type": "keybinding",
-    "name": "Color manager",
-    "category": "DEFAULTMODE",
-    "id": "open_color"
-  },
-  {
-    "type": "keybinding",
     "name": "Active World Mods",
     "category": "DEFAULTMODE",
     "id": "open_world_mods"
@@ -4087,20 +4081,6 @@
     "id": "holster",
     "category": "ITEM_ACTIONS",
     "bindings": [ { "input_method": "keyboard", "key": "h" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "REMOVE_CUSTOM",
-    "category": "COLORS",
-    "name": "Remove custom color",
-    "bindings": [ { "input_method": "keyboard", "key": "r" }, { "input_method": "keyboard", "key": "R" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "LOAD_TEMPLATE",
-    "category": "COLORS",
-    "name": "Load color template",
-    "bindings": [ { "input_method": "keyboard", "key": "t" }, { "input_method": "keyboard", "key": "T" } ]
   },
   {
     "type": "keybinding",

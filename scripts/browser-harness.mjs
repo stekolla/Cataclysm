@@ -15,6 +15,8 @@ const executable = "cataclysm-tiles.wasm";
 const assets = "cataclysm-assets.data";
 const playerFiles = new Map([
     [entry, "text/html; charset=utf-8"],
+    ["index.html", "text/html; charset=utf-8"],
+    ["dusk.js", "application/javascript"],
     ["cataclysm-tiles.js", "application/javascript"],
     [executable, "application/wasm"],
     ["cataclysm-assets.js", "application/javascript"],
@@ -72,7 +74,7 @@ function listen(server, ...args) {
 }
 
 const web = createServer((req, res) => {
-    const file = req.url?.slice(1);
+    const file = req.url === "/" ? "index.html" : req.url?.slice(1);
     if (req.method === "GET" && file === "favicon.ico") {
         res.writeHead(204).end();
         return;
@@ -233,7 +235,8 @@ async function load(reload = false) {
     const clear = watchdog(timeout + 10_000, reload ? "reload" : "startup");
     try {
         await artifactTracker.beginLoad();
-        if (reload) await page.reload({ waitUntil: "commit" });
+        // Quit returns to the homepage. A harness reload always targets the player.
+        if (reload && page.url() === url) await page.reload({ waitUntil: "commit" });
         else await page.goto(url, { waitUntil: "commit" });
         await waitForSize(timeout);
         artifactTracker.finishLoad();
@@ -536,6 +539,13 @@ async function dispatch(command, args) {
         const after = await observe();
         requireHealthy();
         return after.focus === "game canvas" ? {} : { warning: `Focus moved to ${after.focus}.` };
+    } catch (error) {
+        // Quit can replace the document while we wait for the last key to render.
+        if (["press", "sequence", "type"].includes(command) && error.message.includes("Execution context was destroyed")) {
+            await page.waitForURL(new URL("/", url).href, { timeout: 2000 });
+            return { warning: "Returned to the homepage. Run ./browser reload to reopen the player." };
+        }
+        throw error;
     } finally {
         busy = false;
     }

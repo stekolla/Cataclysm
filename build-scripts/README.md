@@ -25,9 +25,10 @@ From the repository root, build and serve the game:
 ./play
 ```
 
-Open <http://127.0.0.1:8000/cataclysm-tiles.html> when the build finishes. Leave the command
-running while you play; press Ctrl+C to stop it. The first build can take a while, but later runs
-reuse it.
+Open <http://127.0.0.1:8000/> when the build finishes. Choose **Play fullscreen** to load the
+game. If the browser declines fullscreen, the game fills the tab. The direct player URL
+<http://127.0.0.1:8000/cataclysm-tiles.html> skips the homepage. Leave the command running
+while you play and press Ctrl+C to stop it. Later builds reuse the first build's outputs.
 
 The build output is at `out/build/wasm-tiles/web` inside Docker. With
 [bind-mounted storage](#docker-build-storage), it is also at `out/docker-build/wasm-tiles/web`
@@ -555,8 +556,9 @@ bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh \
     wasm-tiles --target cataclysm-assets
 ```
 
-Serve or distribute the player HTML, JavaScript, Wasm, `cataclysm-assets.js`, and
-`cataclysm-assets.data` together from the `wasm-tiles/web` output. The Wasm test build also has
+Serve `index.html`, `dusk.js`, `cataclysm-tiles.html`, `cataclysm-tiles.js`, `cataclysm-tiles.wasm`,
+`cataclysm-assets.js` and `cataclysm-assets.data` together from the preset's `web` directory.
+Use HTTPS outside localhost so the browser can open the save directory. The Wasm test build also has
 a separate `cataclysm-test-assets` package for test fixtures and tilesets. Refresh it with the same
 wrapper and `--target cataclysm-test-assets` when those inputs change.
 

@@ -2857,10 +2857,6 @@ bool game::handle_action() {
                 get_distraction_manager().show();
                 break;
 
-            case ACTION_COLOR:
-                all_colors.show_gui();
-                break;
-
             case ACTION_WORLD_MODS:
                 world_generator->show_active_world_mods(
                     world_generator->active_world->info->active_mod_order);

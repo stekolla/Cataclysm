@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="424" viewBox="0 0 900 424" xml:space="preserve" role="img" aria-labelledby="art-title">
+  <title id="art-title">Firefighter’s helmet, Storm lantern, Hiking pack with rolled bedroll, Welding goggles, First aid case, Survival knife</title>
+  <style>
+    text { font: bold 20px Menlo, Consolas, "DejaVu Sans Mono", FreeMono, "Liberation Mono", monospace; font-variant-ligatures: none; white-space: pre; }
+    .cream { fill: #fff1cc; }
+    .gold { fill: #ffcc72; }
+    .amber { fill: #ee9350; }
+    .rust { fill: #b45039; }
+    .coral { fill: #ff7960; }
+    .silver { fill: #b6d0ca; }
+    .teal { fill: #75b5be; }
+    .slate { fill: #41677b; }
+    .lichen { fill: #d4d79d; }
+    .moss { fill: #a8b47c; }
+    .pine { fill: #698565; }
+  </style>
+  <rect width="900" height="424" fill="#09171f"/>
+  <g transform="translate(0 0)">
+    <title>Firefighter’s helmet</title>
+    <text x="48" y="52">       <tspan class="gold">_╥_</tspan></text>
+    <text x="48" y="72">    <tspan class="amber">,▄▀</tspan><tspan class="rust">▒</tspan><tspan class="gold">║</tspan><tspan class="rust">▒</tspan><tspan class="amber">▀▄,</tspan></text>
+    <text x="48" y="92">   <tspan class="gold">/</tspan><tspan class="amber">▓░</tspan><tspan class="gold">╭─╨─╮</tspan><tspan class="rust">░▒</tspan><tspan class="amber">╲</tspan></text>
+    <text x="48" y="112">  <tspan class="amber">/▓</tspan><tspan class="rust">▒░</tspan><tspan class="gold">│</tspan><tspan class="cream"> 7 </tspan><tspan class="gold">│</tspan><tspan class="rust">░▒▓</tspan><tspan class="amber">╲</tspan></text>
+    <text x="48" y="132"> <tspan class="amber">▄</tspan><tspan class="gold">╧═══╰─v─╯═══╧</tspan><tspan class="rust">▄</tspan></text>
+    <text x="48" y="152"><tspan class="gold">╱</tspan><tspan class="amber">▄▄████▀▀▀████▄▄</tspan><tspan class="rust">╲</tspan></text>
+    <text x="48" y="172">  <tspan class="rust">▀▀─────────▀▀</tspan></text>
+  </g>
+  <g transform="translate(300 0)">
+    <title>Storm lantern</title>
+    <text x="78" y="32">   <tspan class="teal">.────.</tspan></text>
+    <text x="78" y="52"> <tspan class="teal">.′</tspan><tspan class="silver"> ▄▄▄▄ </tspan><tspan class="teal">′.</tspan></text>
+    <text x="78" y="72"><tspan class="teal">/</tspan>   <tspan class="slate">▐</tspan><tspan class="silver">≡≡</tspan><tspan class="slate">▌</tspan>   <tspan class="teal">╲</tspan></text>
+    <text x="78" y="92"><tspan class="teal">╰</tspan><tspan class="silver">╥══▀▀▀▀══╥</tspan><tspan class="teal">╯</tspan></text>
+    <text x="78" y="112"> <tspan class="teal">║</tspan><tspan class="gold">╱</tspan>  <tspan class="amber">(</tspan>   <tspan class="gold">╲</tspan><tspan class="slate">║</tspan></text>
+    <text x="78" y="132"> <tspan class="teal">║</tspan><tspan class="gold">│</tspan> <tspan class="amber">(</tspan><tspan class="cream">▄</tspan><tspan class="amber">)</tspan>  <tspan class="gold">│</tspan><tspan class="slate">║</tspan></text>
+    <text x="78" y="152"> <tspan class="teal">║</tspan><tspan class="amber">╲</tspan><tspan class="gold">__</tspan><tspan class="cream">▀▀</tspan><tspan class="gold">__</tspan><tspan class="amber">╱</tspan><tspan class="slate">║</tspan></text>
+    <text x="78" y="172"> <tspan class="silver">╠═══</tspan><tspan class="gold">◉</tspan><tspan class="silver">════╣</tspan></text>
+    <text x="78" y="192"> <tspan class="slate">╚▀▀▀▀▀▀▀▀╝</tspan></text>
+  </g>
+  <g transform="translate(600 0)">
+    <title>Hiking pack with rolled bedroll</title>
+    <text x="60" y="42"><tspan class="moss">╭──</tspan><tspan class="silver">╥</tspan><tspan class="moss">───────</tspan><tspan class="silver">╥</tspan><tspan class="moss">──╮</tspan></text>
+    <text x="60" y="62"><tspan class="moss">(</tspan><tspan class="lichen">@</tspan><tspan class="moss">░</tspan><tspan class="gold">║</tspan><tspan class="moss">▒░▒░▒░▒</tspan><tspan class="gold">║</tspan><tspan class="moss">▒▓)</tspan></text>
+    <text x="60" y="82"> <tspan class="pine">╭─</tspan><tspan class="amber">╨</tspan><tspan class="moss">───────</tspan><tspan class="amber">╨</tspan><tspan class="pine">─╮</tspan></text>
+    <text x="60" y="102"> <tspan class="moss">│╲</tspan><tspan class="amber">│</tspan><tspan class="moss">░░░░░░░</tspan><tspan class="amber">│</tspan><tspan class="moss">╱│</tspan></text>
+    <text x="60" y="122"><tspan class="pine">╔╡ </tspan><tspan class="gold">▣</tspan><tspan class="moss">───────</tspan><tspan class="gold">▣</tspan><tspan class="pine"> ╞╗</tspan></text>
+    <text x="60" y="142"><tspan class="moss">║</tspan><tspan class="pine">│ </tspan><tspan class="amber">╵</tspan><tspan class="lichen">┌─────┐</tspan><tspan class="amber">╵</tspan><tspan class="pine"> │║</tspan></text>
+    <text x="60" y="162"><tspan class="pine">╚╡▒▓</tspan><tspan class="moss">│▒░░░▒│</tspan><tspan class="pine">▓▒╞╝</tspan></text>
+    <text x="60" y="182"> <tspan class="moss">╰─</tspan><tspan class="pine">─┴─────┴──╯</tspan></text>
+  </g>
+  <g transform="translate(0 212)">
+    <title>Welding goggles</title>
+    <text x="36" y="72">   <tspan class="slate">_▄▄▄_</tspan>   <tspan class="slate">_▄▄▄_</tspan></text>
+    <text x="36" y="92"> <tspan class="amber">.</tspan><tspan class="teal">╱▓▀▀▀▓╲</tspan><tspan class="amber">═</tspan><tspan class="teal">╱▓▀▀▀▓╲</tspan><tspan class="amber">.</tspan></text>
+    <text x="36" y="112"><tspan class="amber">═╡</tspan><tspan class="teal">▐</tspan><tspan class="slate">░</tspan><tspan class="cream">/</tspan><tspan class="teal"> /</tspan><tspan class="slate">░</tspan><tspan class="teal">▌</tspan><tspan class="silver">─</tspan><tspan class="teal">▐</tspan><tspan class="slate">░</tspan><tspan class="cream">/</tspan><tspan class="teal"> /</tspan><tspan class="slate">░</tspan><tspan class="teal">▌</tspan><tspan class="amber">╞═</tspan></text>
+    <text x="36" y="132"> <tspan class="rust">'</tspan><tspan class="slate">╲▓▄▄▄▓╱</tspan> <tspan class="slate">╲▓▄▄▄▓╱</tspan><tspan class="rust">'</tspan></text>
+    <text x="36" y="152">   <tspan class="slate">‾▀▀▀‾</tspan>   <tspan class="slate">‾▀▀▀‾</tspan></text>
+  </g>
+  <g transform="translate(300 212)">
+    <title>First aid case</title>
+    <text x="66" y="62">    <tspan class="silver">╔════╗</tspan></text>
+    <text x="66" y="82"><tspan class="coral">╭───</tspan><tspan class="silver">╨</tspan><tspan class="coral">────</tspan><tspan class="silver">╨</tspan><tspan class="coral">───╮</tspan></text>
+    <text x="66" y="102"><tspan class="coral">│</tspan><tspan class="rust">▒</tspan><tspan class="silver">╥</tspan><tspan class="rust">░░░</tspan><tspan class="cream">██</tspan><tspan class="rust">░░░</tspan><tspan class="silver">╥</tspan><tspan class="rust">▒</tspan><tspan class="coral">│</tspan></text>
+    <text x="66" y="122"><tspan class="coral">╞═</tspan><tspan class="silver">▣</tspan><tspan class="coral">═</tspan><tspan class="cream">██████</tspan><tspan class="coral">═</tspan><tspan class="silver">▣</tspan><tspan class="coral">═╡</tspan></text>
+    <text x="66" y="142"><tspan class="rust">│▒▓▒▒▒</tspan><tspan class="cream">██</tspan><tspan class="rust">▒▒▒▓▒│</tspan></text>
+    <text x="66" y="162"><tspan class="rust">╰▀▀▀▀▀▀▀▀▀▀▀▀╯</tspan></text>
+  </g>
+  <g transform="translate(600 212)">
+    <title>Survival knife</title>
+    <text x="36" y="72">      <tspan class="silver">╥</tspan></text>
+    <text x="36" y="92"><tspan class="amber">╭─────</tspan><tspan class="silver">╫</tspan><tspan class="cream">───────────╱</tspan></text>
+    <text x="36" y="112"><tspan class="amber">(</tspan><tspan class="gold">•</tspan><tspan class="rust">╱</tspan><tspan class="amber">╱</tspan><tspan class="rust">╱</tspan><tspan class="amber">╱</tspan><tspan class="silver">║</tspan><tspan class="slate">▒▒</tspan><tspan class="teal">░░░░░</tspan><tspan class="silver">▄▄╱</tspan></text>
+    <text x="36" y="132"><tspan class="rust">╰─────</tspan><tspan class="silver">╫</tspan><tspan class="silver">═══════▀▀</tspan></text>
+    <text x="36" y="152">      <tspan class="slate">╨</tspan></text>
+  </g>
+</svg>

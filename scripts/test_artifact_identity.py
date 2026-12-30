@@ -57,6 +57,7 @@ class ArtifactIdentityTest(unittest.TestCase):
                 ("tests/tools/game_inspect.cpp", {"native_inspector"}),
                 ("src/untracked_engine.cpp", {"native_inspector", "wasm_engine"}),
                 ("build-data/web/storage.js", {"browser_player"}),
+                ("build-data/web/dusk.js", {"browser_player"}),
                 ("scripts/browser-harness.mjs", {"browser_harness"}),
         ):
             with self.subTest(path=path):

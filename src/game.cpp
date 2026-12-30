@@ -3413,7 +3413,6 @@ input_context get_default_mode_input_context() {
     ctxt.register_action("open_autonotes");
     ctxt.register_action("open_safemode");
     ctxt.register_action("open_distraction_manager");
-    ctxt.register_action("open_color");
     ctxt.register_action("open_world_mods");
     ctxt.register_action("debug");
     ctxt.register_action("lua_console");

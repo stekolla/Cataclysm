@@ -6,6 +6,9 @@
 #include "input.h"
 #include "point.h"
 #include "worldfactory.h"
+#if defined(__EMSCRIPTEN__)
+#    include "sdl_wrappers.h"
+#endif
 
 #include <cstddef>
 #include <string>
@@ -20,7 +23,11 @@ public:
     bool opening_screen();
 
 private:
-    // ASCII art that says "Cataclysm Dark Days Ahead"
+#if defined(__EMSCRIPTEN__)
+    bool dusk_title = false;
+    SDL_Texture_Ptr title_texture;
+#endif
+    // Alternate titles and the text fallback for the default title.
     std::vector<std::string> mmenu_title;
     std::vector<std::string> vMenuItems;
     std::vector<std::string> vSettingsSubItems;
@@ -52,41 +59,16 @@ private:
     input_context ctxt;
     int sel1 = 0;
     int sel2 = 1;
-    point LAST_TERM;
     catacurses::window w_open;
-    point menu_offset;
-    int extra_w = 0;
     std::vector<std::pair<inclusive_rectangle<point>, std::pair<int, int>>>
         main_menu_sub_button_map;
     std::vector<std::pair<inclusive_rectangle<point>, int>> main_menu_button_map;
 
-    /**
-     * Prints a horizontal list of options
-     *
-     * @param w_in Window we are printing in
-     * @param vItems Main menu items
-     * @param iSel Which index of vItems is selected. This menu item will be highlighted to
-     * make it stand out from the other menu items.
-     * @param offset Offset of menu items
-     * @param spacing: How many spaces to print between each menu item
-     * @returns A list of horizontal offsets, one for each menu item
-     */
-    std::vector<int> print_menu_items(
-        const catacurses::window& w_in, const std::vector<std::string>& vItems, size_t iSel,
-        point offset, int spacing = 1, bool main = false);
-
-    /**
-     * Called by @ref opening_screen, this prints all the text that you see on the main menu
-     *
-     * @param w_open Window to print menu in
-     * @param iSel which index in vMenuItems is selected
-     * @param offset Menu location in window
-     */
-    void print_menu(const catacurses::window& w_open, int iSel, const point& offset);
+    auto print_menu_items(int row, int width) -> int;
+    auto print_menu() -> void;
+    auto print_text_title(int rows) -> void;
 
     void display_sub_menu(int sel, const point& bottom_left);
-
-    void init_windows();
 
     holiday get_holiday_from_time();
 

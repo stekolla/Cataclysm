@@ -19,6 +19,6 @@ exec bash "$repo_root/build-scripts/run-docker.sh" bash -lc '
     set -euo pipefail
     bash build-scripts/build-preset.sh "$2"
     printf "Ready to serve after %ss\n" "$(( $(date +%s) - $1 ))"
-    echo "Open http://127.0.0.1:8000/cataclysm-tiles.html"
+    echo "Open http://127.0.0.1:8000/"
     exec python3 -m http.server 8000 --bind 0.0.0.0 --directory "out/build/$2/web"
 ' _ "$started" "$preset"

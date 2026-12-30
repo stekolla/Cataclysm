@@ -186,7 +186,6 @@ template <> std::string io::enum_to_string<action_id>(action_id data) {
         PAIR(ACTION_AUTOPICKUP)
         PAIR(ACTION_AUTONOTES)
         PAIR(ACTION_SAFEMODE)
-        PAIR(ACTION_COLOR)
         PAIR(ACTION_WORLD_MODS)
         PAIR(ACTION_DISTRACTION_MANAGER)
 
@@ -549,8 +548,6 @@ std::string action_ident(action_id act) {
             return "open_autonotes";
         case ACTION_SAFEMODE:
             return "open_safemode";
-        case ACTION_COLOR:
-            return "open_color";
         case ACTION_WORLD_MODS:
             return "open_world_mods";
         case ACTION_DISTRACTION_MANAGER:
@@ -605,7 +602,6 @@ bool can_action_change_worldstate(const action_id act) {
         case ACTION_AUTOPICKUP:
         case ACTION_AUTONOTES:
         case ACTION_SAFEMODE:
-        case ACTION_COLOR:
         case ACTION_WORLD_MODS:
         case ACTION_DISTRACTION_MANAGER:
         case ACTION_TOGGLE_CHARACTER_PREVIEW_CLOTHES:
@@ -1193,8 +1189,8 @@ action_id handle_main_menu() {
     register_actions(
         {ACTION_OPEN_WIKI, ACTION_OPEN_HHG, ACTION_HELP, ACTION_KEYBINDINGS, ACTION_OPTIONS,
          ACTION_AUTOPICKUP, ACTION_AUTONOTES, ACTION_SAFEMODE, ACTION_DISTRACTION_MANAGER,
-         ACTION_COLOR, ACTION_WORLD_MODS, ACTION_ACTIONMENU, ACTION_QUICKSAVE, ACTION_SAVE,
-         ACTION_DEBUG, ACTION_LUA_CONSOLE, ACTION_LUA_RELOAD});
+         ACTION_WORLD_MODS, ACTION_ACTIONMENU, ACTION_QUICKSAVE, ACTION_SAVE, ACTION_DEBUG,
+         ACTION_LUA_CONSOLE, ACTION_LUA_RELOAD});
 
     uilist smenu;
     smenu.settext(_("MAIN MENU"));

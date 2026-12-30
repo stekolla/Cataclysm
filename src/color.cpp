@@ -3,24 +3,13 @@
 #include "cata_utility.h"
 #include "cursesdef.h"
 #include "debug.h"
-#include "filesystem.h"
-#include "fstream_utils.h"
-#include "input.h"
 #include "json.h"
-#include "output.h"
-#include "path_info.h"
-#include "point.h"
 #include "rng.h"
 #include "string_formatter.h"
 #include "translations.h"
-#include "ui.h"
-#include "ui_manager.h"
 
 #include <algorithm> // for std::count
-#include <cstdlib>
 #include <iterator>
-#include <map>
-#include <vector>
 
 void nc_color::serialize(JsonOut& jsout) const { jsout.write(attribute_value); }
 
@@ -50,24 +39,11 @@ void color_manager::finalize() {
     for (auto& entry : color_array) {
         entry.invert = get(entry.invert_id);
 
-        if (!entry.name_custom.empty()) {
-            // Not using name_to_color because we want default color of this name
-            const auto id = name_to_id(entry.name_custom);
-            auto& other = color_array[id];
-            entry.custom = other.color;
-        }
-
-        if (!entry.name_invert_custom.empty()) {
-            const auto id = name_to_id(entry.name_invert_custom);
-            auto& other = color_array[id];
-            entry.custom = other.color;
-        }
-
         inverted_map[entry.color] = entry.col_id;
         inverted_map[entry.invert] = entry.invert_id;
     }
 
-    // Highlights in a next run, to make sure custom colors are set
+    // Highlight lookup uses the completed inverse map.
     for (auto& entry : color_array) {
         const std::string my_name = get_name(entry.color);
         const std::string root = my_name.substr(2, my_name.length() - 2);
@@ -85,10 +61,7 @@ void color_manager::finalize() {
 
 nc_color color_manager::name_to_color(
     const std::string& name, const report_color_error color_error) const {
-    const color_id id = name_to_id(name, color_error);
-    const color_struct& entry = color_array[id];
-
-    return entry.custom > 0 ? entry.custom : entry.color;
+    return get(name_to_id(name, color_error));
 }
 
 color_id color_manager::name_to_id(
@@ -126,9 +99,7 @@ nc_color color_manager::get(const color_id id) const {
         return nc_color();
     }
 
-    auto& entry = color_array[id];
-
-    return entry.custom > 0 ? entry.custom : entry.color;
+    return color_array[id].color;
 }
 
 std::string color_manager::get_name(const nc_color& color) const {
@@ -137,10 +108,7 @@ std::string color_manager::get_name(const nc_color& color) const {
 }
 
 nc_color color_manager::get_invert(const nc_color& color) const {
-    const color_id id = color_to_id(color);
-    auto& entry = color_array[id];
-
-    return entry.invert_custom > 0 ? entry.invert_custom : entry.invert;
+    return color_array[color_to_id(color)].invert;
 }
 
 nc_color color_manager::get_random() const { return random_entry(color_array).color; }
@@ -148,18 +116,13 @@ nc_color color_manager::get_random() const { return random_entry(color_array).co
 void color_manager::add_color(
     const color_id col, const std::string& name, const nc_color& color_pair,
     const color_id inv_id) {
-    color_struct st = {
-        color_pair,
-        nc_color(),
-        nc_color(),
-        nc_color(),
-        {{nc_color(), nc_color(), nc_color(), nc_color(), nc_color(), nc_color(), nc_color()}},
-        col,
-        inv_id,
-        name,
-        "",
-        ""};
-    color_array[col] = st;
+    color_array[col] =
+        {.color = color_pair,
+         .invert = {},
+         .highlight = {},
+         .col_id = col,
+         .invert_id = inv_id,
+         .name = name};
     inverted_map[color_pair] = col;
     name_map[name] = col;
 }
@@ -363,6 +326,7 @@ void color_manager::load_default() {
     add_color(def_c_cyan_cyan, "c_cyan_cyan", color_pair(71), def_c_cyan_cyan);
     add_color(def_c_light_cyan_cyan, "c_light_cyan_cyan", color_pair(71).bold(),
               def_c_light_cyan_cyan);
+    finalize();
 }
 
 void init_colors() {
@@ -452,7 +416,6 @@ void init_colors() {
     init_pair(71, cyan, cyan);
 
     all_colors.load_default();
-    all_colors.load_custom();
 
     // The short color codes (e.g. "br") are intentionally untranslatable.
     color_by_string_map = {
@@ -642,361 +605,4 @@ std::list<std::pair<std::string, std::string>> get_note_color_names() {
     }
 
     return color_list;
-}
-
-void color_manager::clear() {
-    name_map.clear();
-    inverted_map.clear();
-    for (auto& entry : color_array) {
-        entry.name.clear();
-        entry.name_custom.clear();
-        entry.name_invert_custom.clear();
-    }
-}
-
-static void draw_header(const catacurses::window& w) {
-    int tmpx = 0;
-    tmpx +=
-        shortcut_print(w, point(tmpx, 0), c_white, c_light_green, _("<R>emove custom color")) + 2;
-    tmpx += shortcut_print(w, point(tmpx, 0), c_white, c_light_green, _("<Arrow Keys> To navigate"))
-          + 2;
-    tmpx += shortcut_print(w, point(tmpx, 0), c_white, c_light_green, _("<Enter>-Edit")) + 2;
-    shortcut_print(w, point(tmpx, 0), c_white, c_light_green, _("Load <T>emplate"));
-
-    // NOLINTNEXTLINE(cata-use-named-point-constants)
-    mvwprintz(w, point(0, 1), c_white, _("Some color changes may require a restart."));
-
-    mvwhline(w, point(0, 2), LINE_OXOX, getmaxx(w));    // Draw line under header
-    mvwputch(w, point(48, 2), BORDER_COLOR, LINE_OXXX); //^|^
-
-    mvwprintz(w, point(3, 3), c_white, _("Colorname"));
-    mvwprintz(w, point(21, 3), c_white, _("Normal"));
-    mvwprintz(w, point(52, 3), c_white, _("Invert"));
-
-    wnoutrefresh(w);
-}
-
-void color_manager::show_gui() {
-    const int iHeaderHeight = 4;
-    int iContentHeight = 0;
-
-    point iOffset;
-
-    std::vector<int> vLines;
-    vLines.push_back(-1);
-    vLines.push_back(48);
-
-    const int iTotalCols = vLines.size();
-
-    catacurses::window w_colors_border;
-    catacurses::window w_colors_header;
-    catacurses::window w_colors;
-
-    const auto calc_offset_y = []() -> int {
-        return TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0;
-    };
-
-    ui_adaptor ui;
-    const auto init_windows = [&](ui_adaptor& ui) {
-        iContentHeight = FULL_SCREEN_HEIGHT - 2 - iHeaderHeight;
-
-        iOffset.x = TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0;
-        iOffset.y = calc_offset_y();
-
-        w_colors_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
-        w_colors_header =
-            catacurses::newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point_south_east);
-        w_colors = catacurses::
-            newwin(iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, iHeaderHeight + 1));
-
-        ui.position_from_window(w_colors_border);
-    };
-    init_windows(ui);
-    ui.on_screen_resize(init_windows);
-
-    int iCurrentLine = 0;
-    int iCurrentCol = 1;
-    int iStartPos = 0;
-    const int iMaxColors = color_array.size();
-    bool bStuffChanged = false;
-    input_context ctxt("COLORS");
-    ctxt.register_cardinal();
-    ctxt.register_action("CONFIRM");
-    ctxt.register_action("QUIT");
-    ctxt.register_action("REMOVE_CUSTOM");
-    ctxt.register_action("LOAD_TEMPLATE");
-    ctxt.register_action("HELP_KEYBINDINGS");
-
-    std::map<std::string, color_struct> name_color_map;
-
-    for (const auto& pr : name_map) { name_color_map[pr.first] = color_array[pr.second]; }
-
-    ui.on_redraw([&](const ui_adaptor&) {
-        draw_border(w_colors_border, BORDER_COLOR, _(" COLOR MANAGER "));
-        mvwputch(w_colors_border, point(0, 3), BORDER_COLOR, LINE_XXXO); // |-
-        mvwputch(w_colors_border, point(getmaxx(w_colors_border) - 1, 3), BORDER_COLOR,
-                 LINE_XOXX); // -|
-
-        for (auto& iCol : vLines) {
-            if (iCol > -1) {
-                mvwputch(w_colors_border, point(iCol + 1, FULL_SCREEN_HEIGHT - 1), BORDER_COLOR,
-                         LINE_XXOX); // _|_
-                mvwputch(w_colors_header, point(iCol, 3), BORDER_COLOR, LINE_XOXO);
-            }
-        }
-        wnoutrefresh(w_colors_border);
-
-        draw_header(w_colors_header);
-
-        // Clear all lines
-        for (int i = 0; i < iContentHeight; i++) {
-            for (int j = 0; j < 79; j++) {
-                mvwputch(w_colors, point(j, i), c_black, ' ');
-
-                for (auto& iCol : vLines) {
-                    if (iCol == j) { mvwputch(w_colors, point(j, i), BORDER_COLOR, LINE_XOXO); }
-                }
-            }
-        }
-
-        calcStartPos(iStartPos, iCurrentLine, iContentHeight, iMaxColors);
-
-        draw_scrollbar(w_colors_border, iCurrentLine, iContentHeight, iMaxColors, point(0, 5));
-        wnoutrefresh(w_colors_border);
-
-        auto iter = name_color_map.begin();
-        std::advance(iter, iStartPos);
-
-        // display color manager
-        for (int i = iStartPos; iter != name_color_map.end(); ++iter, ++i) {
-            if (i >= iStartPos
-                && i < iStartPos + (iContentHeight > iMaxColors ? iMaxColors : iContentHeight)) {
-                auto& entry = iter->second;
-
-                if (iCurrentLine == i) {
-                    mvwprintz(w_colors, point(vLines[iCurrentCol - 1] + 2, i - iStartPos), c_yellow,
-                              ">");
-                }
-
-                mvwprintz(w_colors, point(3, i - iStartPos), c_white, iter->first); // color name
-                mvwprintz(w_colors, point(21, i - iStartPos), entry.color, _("default")); // default
-                                                                                          // color
-
-                if (!entry.name_custom.empty()) {
-                    mvwprintz(
-                        w_colors, point(30, i - iStartPos), name_color_map[entry.name_custom].color,
-                        entry.name_custom); // custom color
-                }
-
-                mvwprintz(w_colors, point(52, i - iStartPos), entry.invert,
-                          _("default")); // invert default color
-
-                if (!entry.name_invert_custom.empty()) {
-                    mvwprintz(w_colors, point(61, i - iStartPos),
-                              name_color_map[entry.name_invert_custom].color,
-                              entry.name_invert_custom); // invert custom color
-                }
-            }
-        }
-
-        wnoutrefresh(w_colors);
-    });
-
-    while (true) {
-        ui_manager::redraw();
-
-        const std::string action = ctxt.handle_input();
-
-        if (action == "QUIT") {
-            break;
-        } else if (action == "UP") {
-            iCurrentLine--;
-            if (iCurrentLine < 0) { iCurrentLine = iMaxColors - 1; }
-        } else if (action == "DOWN") {
-            iCurrentLine++;
-            if (iCurrentLine >= static_cast<int>(iMaxColors)) { iCurrentLine = 0; }
-        } else if (action == "LEFT") {
-            iCurrentCol--;
-            if (iCurrentCol < 1) { iCurrentCol = iTotalCols; }
-        } else if (action == "RIGHT") {
-            iCurrentCol++;
-            if (iCurrentCol > iTotalCols) { iCurrentCol = 1; }
-        } else if (action == "REMOVE_CUSTOM") {
-            auto& entry = std::next(name_color_map.begin(), iCurrentLine)->second;
-
-            if (iCurrentCol == 1 && !entry.name_custom.empty()) {
-                bStuffChanged = true;
-                entry.name_custom.clear();
-
-            } else if (iCurrentCol == 2 && !entry.name_invert_custom.empty()) {
-                bStuffChanged = true;
-                entry.name_invert_custom.clear();
-            }
-
-            finalize(); // Need to recalculate caches
-
-        } else if (action == "LOAD_TEMPLATE") {
-            auto vFiles = get_files_from_path(".json", PATH_INFO::color_templates(), false, true);
-
-            if (!vFiles.empty()) {
-                uilist ui_templates;
-                ui_templates.w_y_setup = [&](int) -> int {
-                    return iHeaderHeight + 1 + calc_offset_y();
-                };
-                ui_templates.w_height_setup = 18;
-
-                ui_templates.text = _("Color templates:");
-
-                for (const auto& filename : vFiles) {
-                    ui_templates.addentry(filename.substr(filename.find_last_of('/') + 1));
-                }
-
-                ui_templates.query();
-
-                if (ui_templates.ret >= 0
-                    && static_cast<size_t>(ui_templates.ret) < vFiles.size()) {
-                    bStuffChanged = true;
-
-                    clear();
-
-                    load_default();
-                    load_custom(vFiles[ui_templates.ret]);
-
-                    name_color_map.clear();
-                    for (const auto& pr : name_map) {
-                        name_color_map[pr.first] = color_array[pr.second];
-                    }
-                }
-            }
-
-            finalize(); // Need to recalculate caches
-
-        } else if (action == "CONFIRM") {
-            uilist ui_colors;
-            ui_colors.w_y_setup = [&](int) -> int { return iHeaderHeight + 1 + calc_offset_y(); };
-            ui_colors.w_height_setup = 18;
-
-            const auto& entry = std::next(name_color_map.begin(), iCurrentLine)->second;
-
-            std::string sColorType = _("Normal");
-            std::string sSelected = entry.name_custom;
-
-            if (iCurrentCol == 2) {
-                sColorType = _("Invert");
-                sSelected = entry.name_invert_custom;
-            }
-
-            ui_colors.text = string_format(_("Custom %s color:"), sColorType);
-
-            int i = 0;
-            for (auto& iter : name_color_map) {
-                std::string sColor = iter.first;
-                std::string sType = _("default");
-
-                std::string name_custom;
-
-                if (sSelected == sColor) { ui_colors.selected = i; }
-
-                if (!iter.second.name_custom.empty()) {
-                    name_custom =
-                        " <color_" + iter.second.name_custom + ">" + iter.second.name_custom
-                        + "</color>";
-                }
-
-                ui_colors.addentry(string_format(
-                    "%-17s <color_%s>%s</color>%s", iter.first, sColor, sType, name_custom));
-
-                i++;
-            }
-
-            ui_colors.query();
-
-            if (ui_colors.ret >= 0 && static_cast<size_t>(ui_colors.ret) < name_color_map.size()) {
-                bStuffChanged = true;
-
-                auto iter = name_color_map.begin();
-                std::advance(iter, ui_colors.ret);
-
-                auto& entry = std::next(name_color_map.begin(), iCurrentLine)->second;
-
-                if (iCurrentCol == 1) {
-                    entry.name_custom = iter->first;
-
-                } else if (iCurrentCol == 2) {
-                    entry.name_invert_custom = iter->first;
-                }
-            }
-
-            finalize(); // Need to recalculate caches
-        }
-    }
-
-    if (bStuffChanged && query_yn(_("Save changes?"))) {
-        for (const auto& pr : name_color_map) {
-            color_id id = name_to_id(pr.first);
-            color_array[id].name_custom = pr.second.name_custom;
-            color_array[id].name_invert_custom = pr.second.name_invert_custom;
-        }
-
-        finalize();
-        save_custom();
-
-        clear();
-        load_default();
-        load_custom();
-    }
-}
-
-bool color_manager::save_custom() {
-    const auto savefile = PATH_INFO::custom_colors();
-
-    return write_to_file(
-        savefile,
-        [&](std::ostream& fout) {
-            JsonOut jsout(fout);
-            serialize(jsout);
-        },
-        _("custom colors"));
-}
-
-void color_manager::load_custom(const std::string& sPath) {
-    const auto file = sPath.empty() ? PATH_INFO::custom_colors() : sPath;
-
-    read_from_file_json(file, [this](JsonIn& jsonin) { deserialize(jsonin); }, true);
-    finalize(); // Need to finalize regardless of success
-}
-
-void color_manager::serialize(JsonOut& json) const {
-    json.start_array();
-    for (auto& entry : color_array) {
-        if (!entry.name_custom.empty() || !entry.name_invert_custom.empty()) {
-            json.start_object();
-
-            json.member("name", id_to_name(entry.col_id));
-            json.member("custom", entry.name_custom);
-            json.member("invertcustom", entry.name_invert_custom);
-
-            json.end_object();
-        }
-    }
-
-    json.end_array();
-}
-
-void color_manager::deserialize(JsonIn& jsin) {
-    jsin.start_array();
-    while (!jsin.end_array()) {
-        JsonObject joColors = jsin.get_object();
-
-        const std::string name = joColors.get_string("name");
-        const std::string name_custom = joColors.get_string("custom");
-        const std::string name_invert_custom = joColors.get_string("invertcustom");
-
-        color_id id = name_to_id(name);
-        auto& entry = color_array[id];
-
-        if (!name_custom.empty()) { entry.name_custom = name_custom; }
-
-        if (!name_invert_custom.empty()) { entry.name_invert_custom = name_invert_custom; }
-    }
 }

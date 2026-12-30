@@ -49,6 +49,14 @@ function(cata_configure_web_target target)
         set(shell "${CMAKE_SOURCE_DIR}/build-data/web/test_shell.html")
     else()
         set(shell "${CMAKE_SOURCE_DIR}/build-data/web/shell.html")
+        set(art "${CMAKE_SOURCE_DIR}/build-data/web/dusk.js")
+        # The same shell serves the site root and the direct player URL.
+        set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${art}")
+        add_custom_command(TARGET ${target} POST_BUILD
+            BYPRODUCTS "${web_dir}/index.html" "${web_dir}/dusk.js"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_FILE:${target}>" "${web_dir}/index.html"
+            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${art}" "${web_dir}/dusk.js"
+            VERBATIM)
     endif()
     set(storage "${CMAKE_SOURCE_DIR}/build-data/web/storage.js")
     if (NOT TARGET cataclysm-assets)

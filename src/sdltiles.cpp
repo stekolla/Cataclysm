@@ -84,6 +84,13 @@
 #        include <emscripten.h>
 
 namespace {
+EM_JS(bool, browser_fullscreen, (), { return Boolean(document.fullscreenElement); });
+
+auto browser_canvas_size() -> point {
+    return point(EM_ASM_INT({ return Module.canvas.clientWidth; }),
+                 EM_ASM_INT({ return Module.canvas.clientHeight; }));
+}
+
 EM_JS(void, set_browser_canvas_minimum_size, (int width, int height), {
     const canvas = Module.canvas;
     canvas.style.removeProperty("width");
@@ -182,7 +189,8 @@ static bool operator==(const cata_cursesport::WINDOW* const lhs, const catacurse
 }
 
 static void ClearScreen() {
-    SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    const auto& background = windowsPalette[catacurses::black];
+    SetRenderDrawColor(renderer, background.r, background.g, background.b, 255);
     RenderClear(renderer);
 }
 
@@ -272,6 +280,17 @@ static void WinCreate() {
     set_browser_canvas_minimum_size(
         fontwidth * FULL_SCREEN_WIDTH * scaling_factor,
         fontheight * FULL_SCREEN_HEIGHT * scaling_factor);
+    // Play may already have entered fullscreen during the user's click. Creating a
+    // windowed SDL window would ask the browser to leave it again. SDL ignores
+    // subsequent window size requests in fullscreen, so start at the canvas size.
+    if (browser_fullscreen()) {
+        const auto size = browser_canvas_size();
+        WindowWidth = size.x;
+        WindowHeight = size.y;
+        window_flags &= ~SDL_WINDOW_MAXIMIZED;
+        window_flags |= SDL_WINDOW_FULLSCREEN;
+        fullscreen = true;
+    }
 #    endif
     ::window.reset(SDL_CreateWindow(version.c_str(), WindowWidth, WindowHeight, window_flags));
     throwErrorIf(!::window, "SDL_CreateWindow failed");
@@ -2022,6 +2041,10 @@ void toggle_fullscreen_window() {
     static int restore_win_w = get_option<int>("TERMINAL_X") * fontwidth * scaling_factor;
     static int restore_win_h = get_option<int>("TERMINAL_Y") * fontheight * scaling_factor;
 
+#    if defined(__EMSCRIPTEN__)
+    // The browser can also leave fullscreen independently, e.g. via Escape.
+    fullscreen = browser_fullscreen();
+#    endif
     if (fullscreen) {
         if (printErrorIf(!SDL_SetWindowFullscreen(window.get(), false),
                          "SDL_SetWindowFullscreen failed")) {
@@ -3514,6 +3537,16 @@ static void CheckMessages() {
     }
     bool resized = false;
     if (resize_dims.has_value()) {
+#    if defined(__EMSCRIPTEN__)
+        // Play makes the entire document fullscreen. SDL only receives exit events
+        // for its own canvas, so reconcile on resize before applying the CSS minimum.
+        if (fullscreen && !browser_fullscreen()) {
+            fullscreen = false;
+            SDL_SetWindowFullscreen(window.get(), false);
+            resize_dims = browser_canvas_size();
+            SDL_SetWindowSize(window.get(), resize_dims->x, resize_dims->y);
+        }
+#    endif
         restore_on_out_of_scope<input_event> prev_last_input(last_input);
         needupdate = resized = handle_resize(resize_dims.value().x, resize_dims.value().y);
     }
@@ -3546,7 +3579,7 @@ int projected_window_width() { return get_option<int>("TERMINAL_X") * fontwidth;
 // Calculates the new height of the window
 int projected_window_height() { return get_option<int>("TERMINAL_Y") * fontheight; }
 
-#    if !defined(__ANDROID__)
+#    if !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
 // Measures scaling factor for high-dpi displays
 static std::pair<float, float> get_display_scale(int display_index) {
     SDL_Window* w =
@@ -3596,6 +3629,11 @@ static void init_term_size_and_scaling_factor() {
         const SDL_DisplayMode* current_display = SDL_GetDesktopDisplayMode(current_display_id);
 
         if (current_display) {
+#        if defined(__EMSCRIPTEN__)
+            // A temporary SDL window would take over the page's only game canvas.
+            max_width = current_display->w;
+            max_height = current_display->h;
+#        else
             if (get_option<std::string>("FULLSCREEN") == "no") {
 
                 // Make a maximized test window to determine maximum windowed size
@@ -3620,6 +3658,7 @@ static void init_term_size_and_scaling_factor() {
                 max_width = static_cast<int>(dpi_scale_w * current_display->w);
                 max_height = static_cast<int>(dpi_scale_h * current_display->h);
             }
+#        endif
         } else {
             dbg(DL::Warn) << "Failed to get current Display Mode, assuming infinite display size.";
             max_width = INT_MAX;

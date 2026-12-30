@@ -1,13 +1,10 @@
 #pragma once
 
-#include "debug.h"
-#include "filesystem.h"
 #include "json.h"
 #include "path_info.h"
 
 #include <array>
 #include <fstream>
-#include <map>
 #include <string>
 
 template <typename ColorType> class color_loader {
@@ -17,8 +14,6 @@ public:
 private:
     static ColorType from_rgb(int r, int g, int b);
 
-    std::map<std::string, ColorType> consolecolors;
-
     // color names as read from the json file
     static const std::array<std::string, COLOR_NAMES_COUNT>& main_color_names() {
         static const std::array<std::string, COLOR_NAMES_COUNT> names{
@@ -27,53 +22,20 @@ private:
         return names;
     }
 
-    void load_colors(const JsonObject& jsobj) {
-        for (size_t c = 0; c < main_color_names().size(); c++) {
-            const std::string& color = main_color_names()[c];
-            JsonArray jsarr = jsobj.get_array(color);
-            consolecolors[color] = from_rgb(jsarr.get_int(0), jsarr.get_int(1), jsarr.get_int(2));
-        }
-    }
-    ColorType ccolor(const std::string& color) const {
-        const auto it = consolecolors.find(color);
-        if (it == consolecolors.end()) {
-            throw std::runtime_error(std::string("requested non-existing color ") + color);
-        }
-        return it->second;
-    }
-
-    void load_colorfile(const std::string& path) {
-        std::ifstream colorfile(path.c_str(), std::ifstream::in | std::ifstream::binary);
+public:
+    auto load(std::array<ColorType, COLOR_NAMES_COUNT>& colors) -> void {
+        std::ifstream colorfile(PATH_INFO::colors(), std::ifstream::in | std::ifstream::binary);
         JsonIn jsin(colorfile);
         jsin.start_array();
-        while (!jsin.end_array()) {
-            JsonObject jo = jsin.get_object();
-            // This isn't actually read (here), so just ignore it
-            jo.get_string("type");
-            load_colors(jo);
-            jo.finish();
-        }
-    }
-
-public:
-    /// @throws std::exception upon any kind of error.
-    void load(std::array<ColorType, COLOR_NAMES_COUNT>& windowsPalette) {
-        const std::string default_path = PATH_INFO::colors();
-        const std::string custom_path = PATH_INFO::base_colors();
-
-        if (!file_exist(custom_path)) { copy_file(default_path, custom_path); }
-
-        try {
-            load_colorfile(custom_path);
-        } catch (const JsonError& err) {
-            debugmsg("Failed to load color data from \"%s\": %s", custom_path, err.what());
-
-            // this should succeed, otherwise the installation is botched
-            load_colorfile(default_path);
-        }
-
-        for (size_t c = 0; c < main_color_names().size(); c++) {
-            windowsPalette[c] = ccolor(main_color_names()[c]);
-        }
+        if (jsin.end_array()) { jsin.error("Expected a color definition"); }
+        do {
+            auto definition = jsin.get_object();
+            definition.get_string("type");
+            for (size_t c = 0; c < colors.size(); ++c) {
+                auto rgb = definition.get_array(main_color_names()[c]);
+                colors[c] = from_rgb(rgb.get_int(0), rgb.get_int(1), rgb.get_int(2));
+            }
+            definition.finish();
+        } while (!jsin.end_array());
     }
 };

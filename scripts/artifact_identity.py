@@ -21,7 +21,7 @@ FILES = {
     "wasm_engine": ("web/cataclysm-tiles.wasm",),
     "game_data": PACKAGE,
     "visual_assets": PACKAGE,
-    "browser_player": ("web/cataclysm-tiles.html", "web/cataclysm-tiles.js"),
+    "browser_player": ("web/cataclysm-tiles.html", "web/cataclysm-tiles.js", "web/dusk.js"),
 }
 NINJA_OUTPUT = {
     "native_inspector": "tests/cata_inspect",
@@ -105,7 +105,7 @@ def component_inputs(root, selected):
     if selected & {"game_data", "visual_assets"}:
         result.update(asset_inputs(root))
     if "browser_player" in selected:
-        result["browser_player"] = {"build-data/web/shell.html", "build-data/web/storage.js"}
+        result["browser_player"] = {"build-data/web/shell.html", "build-data/web/storage.js", "build-data/web/dusk.js"}
     if "browser_harness" in selected:
         result["browser_harness"] = set(HARNESS_REQUIRED) | {
             name for name in tree(root, "scripts")

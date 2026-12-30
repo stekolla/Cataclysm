@@ -51,10 +51,11 @@ class DevTools:
             json.dumps({"id": self.message_id, "method": method, "params": params})
         )
 
-    def evaluate(self, expression, *, await_promise=False):
+    def evaluate(self, expression, *, await_promise=False, user_gesture=False):
         return self.send(
             "Runtime.evaluate",
             expression=expression,
+            userGesture=user_gesture,
             returnByValue=True,
             awaitPromise=await_promise,
         )["result"].get("value")
@@ -113,6 +114,8 @@ def run_catch_tests(devtools, url, timeout):
 
 SIZE_STATE = """(() => {
             const canvas = document.querySelector("#canvas");
+            const status = document.querySelector("#status")?.textContent;
+            if (status?.startsWith("Cataclysm stopped:")) throw new Error(status);
             if (typeof FS === "undefined" || !FS.analyzePath("/userdata/config/options.json").exists) {
               return {output: "waiting for game options"};
             }
@@ -125,8 +128,7 @@ SIZE_STATE = """(() => {
               terminalWidth: Number(option("TERMINAL_X")), terminalHeight: Number(option("TERMINAL_Y")),
               fontWidth: Number(option("FONT_WIDTH")), fontHeight: Number(option("FONT_HEIGHT")),
               tiles: option("TILES"), overmapTiles: option("OVERMAP_TILES"),
-              bundledTiles: FS.readdir("/gfx").filter(name => name !== "." && name !== ".."),
-              status: document.querySelector("#status").textContent
+              bundledTiles: FS.readdir("/gfx").filter(name => name !== "." && name !== "..")
             })};
           })()"""
 
@@ -168,25 +170,43 @@ def check_game_size(devtools, width, height, scale):
                 and state["bundledTiles"] == ["MSX++UnDeadPeopleEdition"]
             ):
                 return
-            if state["status"].startswith("Cataclysm stopped:"):
-                raise RuntimeError(state["status"])
         time.sleep(0.5)
     raise RuntimeError(
         f"Game did not resize to {width}x{height} at {scale}x: {last_state}"
     )
 
 
+def launch_from_home(devtools, *, fullscreen):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if devtools.evaluate('document.readyState === "complete" && !!document.querySelector("#play:enabled")'):
+            devtools.evaluate("""(() => {
+                if (document.querySelector("script[src='cataclysm-assets.js']") || typeof FS !== "undefined")
+                    throw new Error("Game started before Play");
+                document.querySelector("#play").click();
+            })()""", user_gesture=fullscreen)
+            return
+        time.sleep(0.1)
+    raise RuntimeError("Homepage did not offer Play")
+
+
 def check_game(devtools, base_url):
     devtools.resize(1280, 720, 2)
     started = time.monotonic()
-    devtools.send("Page.navigate", url=f"{base_url}/cataclysm-tiles.html")
+    devtools.send("Page.navigate", url=f"{base_url}/")
+    launch_from_home(devtools, fullscreen=True)
     check_game_size(devtools, 1280, 720, 2)
+    if not devtools.evaluate('!!document.fullscreenElement && document.activeElement.id === "canvas"'):
+        raise RuntimeError("Play did not keep the game focused in fullscreen")
+    devtools.evaluate("document.exitFullscreen()", await_promise=True)
     print(f"Game page to ready: {time.monotonic() - started:.3f}s")
     for width, height in [(1024, 640), (500, 300)]:
         check_game_size(devtools, width, height, 2)
 
     devtools.evaluate(SAVE_LEGACY_PROFILE, await_promise=True)
     devtools.send("Page.reload")
+    # Without a user gesture the browser denies fullscreen. The game should still start.
+    launch_from_home(devtools, fullscreen=False)
     check_game_size(devtools, 500, 300, 2)
     preserved = devtools.evaluate(
         'FS.readFile("/userdata/resize-test-preserved", {encoding: "utf8"})'

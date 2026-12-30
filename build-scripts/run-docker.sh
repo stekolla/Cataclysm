@@ -133,6 +133,8 @@ cata_docker_args=(
     "${storage_mounts[@]}"
     --workdir /workspace
     --env HOME=/tmp
+    # A linked worktree's .git file can point outside the container mount.
+    --env "CATA_SOURCE_REVISION=$(git rev-parse --short HEAD 2>/dev/null || true)"
     --env CATA_BUILD_JOBS
     --env CATA_LINK_JOBS
     --env CCACHE_MAXSIZE=32G

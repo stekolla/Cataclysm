@@ -378,29 +378,21 @@ class color_manager {
 private:
     void add_color(
         color_id col, const std::string& name, const nc_color& color_pair, color_id inv_id);
-    void clear();
     void finalize(); // Caches colors properly
 
     struct color_struct {
-        nc_color color;         // Default color
-        nc_color invert;        // Inverted color (not set until finalization)
-        nc_color custom;        // Custom color if > 0 (not set until finalization)
-        nc_color invert_custom; // Custom inverted color if > 0 (not set until finalization)
+        nc_color color;                         // Default color
+        nc_color invert;                        // Inverted color (not set until finalization)
         std::array<nc_color, NUM_HL> highlight; // Cached highlights (not set until finalization)
 
         color_id col_id;    // Index of this color
         color_id invert_id; // Index of inversion of this color
         std::string name;
-        // String names for custom colors
-        std::string name_custom;
-        std::string name_invert_custom;
     };
 
     std::array<color_struct, num_colors> color_array;
     std::unordered_map<nc_color, color_id> inverted_map;
     std::unordered_map<std::string, color_id> name_map;
-
-    bool save_custom();
 
 public:
     color_manager() = default;
@@ -424,12 +416,6 @@ public:
     nc_color highlight_from_names(const std::string& name, const std::string& bg_name) const;
 
     void load_default();
-    void load_custom(const std::string& sPath = "");
-
-    void show_gui();
-
-    void serialize(JsonOut& json) const;
-    void deserialize(JsonIn& jsin);
 };
 
 color_manager& get_all_colors();

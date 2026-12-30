@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="468" viewBox="0 0 900 468" xml:space="preserve" role="img" aria-labelledby="art-title">
+  <title id="art-title">Shambling zombie, Giant wasp, Antlered horror, Giant spider, Fungaloid shedding spores, Floating eye with trailing tendrils</title>
+  <style>
+    text { font: bold 20px Menlo, Consolas, "DejaVu Sans Mono", FreeMono, "Liberation Mono", monospace; font-variant-ligatures: none; white-space: pre; }
+    .cream { fill: #fff1cc; }
+    .gold { fill: #ffcc72; }
+    .amber { fill: #ee9350; }
+    .rust { fill: #b45039; }
+    .coral { fill: #ff7960; }
+    .silver { fill: #b6d0ca; }
+    .teal { fill: #75b5be; }
+    .slate { fill: #41677b; }
+    .lichen { fill: #d4d79d; }
+    .moss { fill: #a8b47c; }
+    .pine { fill: #698565; }
+  </style>
+  <rect width="900" height="468" fill="#09171f"/>
+  <g transform="translate(0 0)">
+    <title>Shambling zombie</title>
+    <text x="60" y="33">        <tspan class="moss">▄</tspan><tspan class="pine">▓</tspan><tspan class="moss">▄▄</tspan><tspan class="pine">,</tspan></text>
+    <text x="60" y="53">       <tspan class="lichen">▐</tspan><tspan class="moss">▒░</tspan><tspan class="pine">▀▓▌</tspan></text>
+    <text x="60" y="73">       <tspan class="moss">▐</tspan><tspan class="coral">•</tspan><tspan class="pine"> ▄</tspan><tspan class="moss">▸</tspan><tspan class="pine">╱</tspan></text>
+    <text x="60" y="93"><tspan class="moss">╭┬─</tspan><tspan class="pine">▄</tspan>   <tspan class="lichen">╘╧╛</tspan><tspan class="rust">╱</tspan><tspan class="slate">▄</tspan></text>
+    <text x="60" y="113"><tspan class="pine">′′</tspan><tspan class="moss">▀▓</tspan><tspan class="slate">▀▀▓▓</tspan><tspan class="teal">▒╱▓</tspan><tspan class="slate">▒▓╲</tspan></text>
+    <text x="60" y="133">  <tspan class="moss">╭┬─</tspan><tspan class="pine">▄</tspan><tspan class="teal">▄▄▄</tspan><tspan class="slate">▓▓</tspan><tspan class="rust">╱</tspan><tspan class="slate">▀╱</tspan></text>
+    <text x="60" y="153">  <tspan class="pine">′′</tspan>   <tspan class="slate">╱</tspan><tspan class="teal">▒</tspan><tspan class="rust">╱</tspan><tspan class="slate">░▓╵</tspan></text>
+    <text x="60" y="173">       <tspan class="slate">▐▓▀▀╲</tspan><tspan class="pine">▒▌</tspan></text>
+    <text x="60" y="193">      <tspan class="pine">╱</tspan><tspan class="moss">▒</tspan>    <tspan class="slate">▀▓╮</tspan></text>
+    <text x="60" y="213">    <tspan class="moss">▀▀</tspan><tspan class="pine">─′</tspan>    <tspan class="slate">─▀′</tspan></text>
+  </g>
+  <g transform="translate(300 0)">
+    <title>Giant wasp</title>
+    <text x="54" y="43"> <tspan class="silver">╭──╮</tspan>     <tspan class="teal">.──╮</tspan></text>
+    <text x="54" y="63"> <tspan class="silver">╲</tspan><tspan class="teal">░░</tspan><tspan class="silver">╲</tspan>   <tspan class="teal">╱</tspan><tspan class="slate">░░░</tspan><tspan class="teal">╱</tspan></text>
+    <text x="54" y="83"><tspan class="amber">╲</tspan> <tspan class="silver">╲</tspan><tspan class="teal">░░</tspan><tspan class="silver">╲</tspan> <tspan class="teal">╱</tspan><tspan class="slate">░▒</tspan><tspan class="teal">╱</tspan>    <tspan class="gold">╱</tspan></text>
+    <text x="54" y="103"> <tspan class="amber">╲</tspan><tspan class="silver"> ╲</tspan><tspan class="teal">▒▒</tspan><tspan class="silver">╲</tspan><tspan class="slate">╱─′</tspan>  <tspan class="amber">▄▓</tspan><tspan class="gold">╱</tspan></text>
+    <text x="54" y="123"> <tspan class="gold">╭</tspan><tspan class="amber">▓▓▄</tspan><tspan class="rust">▓▓</tspan><tspan class="gold">▄</tspan><tspan class="slate">▓</tspan><tspan class="amber">▄</tspan><tspan class="slate">▓</tspan><tspan class="gold">▄</tspan><tspan class="slate">▓</tspan><tspan class="amber">▀</tspan></text>
+    <text x="54" y="143"><tspan class="amber">╱</tspan><tspan class="rust">▐</tspan><tspan class="coral">◉</tspan><tspan class="amber">▒</tspan><tspan class="rust">██▓</tspan><tspan class="gold">█</tspan><tspan class="slate">▓</tspan><tspan class="gold">█</tspan><tspan class="slate">▓</tspan><tspan class="amber">▒╱</tspan></text>
+    <text x="54" y="163">  <tspan class="cream">V</tspan><tspan class="amber">╱</tspan><tspan class="rust">╱</tspan><tspan class="amber">╲</tspan><tspan class="rust">▀</tspan><tspan class="amber">╲</tspan><tspan class="rust">▀▀′</tspan></text>
+    <text x="54" y="183">  <tspan class="amber">╱</tspan><tspan class="rust">╱</tspan>  <tspan class="amber">╲ ╰─╮</tspan></text>
+    <text x="54" y="203">  <tspan class="amber">′</tspan>    <tspan class="amber">′  ′</tspan></text>
+  </g>
+  <g transform="translate(600 0)">
+    <title>Antlered horror</title>
+    <text x="48" y="43"> <tspan class="gold">╲</tspan> <tspan class="amber">║</tspan><tspan class="gold">╱</tspan>       <tspan class="gold">╲</tspan><tspan class="amber">║</tspan> <tspan class="gold">╱</tspan></text>
+    <text x="48" y="63">  <tspan class="gold">╲</tspan><tspan class="amber">╣</tspan>  <tspan class="amber">╱</tspan>   <tspan class="amber">╲</tspan>  <tspan class="amber">╠</tspan><tspan class="gold">╱</tspan></text>
+    <text x="48" y="83"><tspan class="amber">╲__</tspan><tspan class="rust">╚═</tspan><tspan class="amber">╦╯</tspan>   <tspan class="amber">╰╦</tspan><tspan class="rust">═╝</tspan><tspan class="amber">__╱</tspan></text>
+    <text x="48" y="103">  <tspan class="slate">▀▀╲</tspan><tspan class="rust">╚</tspan><tspan class="silver">▄</tspan><tspan class="cream">███</tspan><tspan class="silver">▄</tspan><tspan class="rust">╝</tspan><tspan class="slate">╱▀▀</tspan></text>
+    <text x="48" y="123">    <tspan class="silver">▐</tspan><tspan class="cream">▓╲</tspan><tspan class="silver">▒░▒</tspan><tspan class="cream">╱▓</tspan><tspan class="silver">▌</tspan></text>
+    <text x="48" y="143">     <tspan class="silver">╲</tspan><tspan class="coral">•</tspan><tspan class="cream">╲</tspan><tspan class="silver">▓</tspan><tspan class="cream">╱</tspan><tspan class="coral">•</tspan><tspan class="silver">╱</tspan></text>
+    <text x="48" y="163">      <tspan class="slate">╲</tspan><tspan class="silver">▐</tspan><tspan class="cream">▒</tspan><tspan class="silver">▌</tspan><tspan class="slate">╱</tspan></text>
+    <text x="48" y="183">       <tspan class="silver">│</tspan><tspan class="slate">∩</tspan><tspan class="silver">│</tspan></text>
+    <text x="48" y="203">       <tspan class="silver">╘╧╛</tspan></text>
+  </g>
+  <g transform="translate(0 234)">
+    <title>Giant spider</title>
+    <text x="30" y="53">       <tspan class="rust">▄▓</tspan><tspan class="coral">██</tspan><tspan class="rust">▓▄</tspan></text>
+    <text x="30" y="73">  <tspan class="amber">╭╲</tspan>  <tspan class="rust">▐</tspan><tspan class="coral">▒</tspan><tspan class="gold">╲</tspan><tspan class="rust">▓▓</tspan><tspan class="gold">╱</tspan><tspan class="coral">▒</tspan><tspan class="rust">▌</tspan>  <tspan class="amber">╱╮</tspan></text>
+    <text x="30" y="93"> <tspan class="amber">╱</tspan>  <tspan class="coral">╲</tspan> <tspan class="rust">╘▓</tspan><tspan class="gold">╱</tspan><tspan class="coral">▒▒</tspan><tspan class="gold">╲</tspan><tspan class="rust">▓╛</tspan> <tspan class="coral">╱</tspan>  <tspan class="amber">╲</tspan></text>
+    <text x="30" y="113"><tspan class="rust">╱</tspan> <tspan class="coral">╱╲</tspan> <tspan class="rust">╲</tspan><tspan class="coral">▄▓</tspan><tspan class="amber">████</tspan><tspan class="coral">▓▄</tspan><tspan class="rust">╱</tspan> <tspan class="coral">╱╲</tspan> <tspan class="rust">╲</tspan></text>
+    <text x="30" y="133"> <tspan class="coral">╱</tspan> <tspan class="amber">╭╲</tspan><tspan class="rust">╲▐</tspan><tspan class="gold">••</tspan><tspan class="rust">░░</tspan><tspan class="gold">••</tspan><tspan class="rust">▌╱</tspan><tspan class="amber">╱╮</tspan> <tspan class="coral">╲</tspan></text>
+    <text x="30" y="153"><tspan class="rust">╱</tspan> <tspan class="amber">╱</tspan> <tspan class="rust">╱─╲</tspan><tspan class="coral">▓</tspan><tspan class="gold">◉</tspan><tspan class="rust">░░</tspan><tspan class="gold">◉</tspan><tspan class="coral">▓</tspan><tspan class="rust">╱─╲</tspan> <tspan class="amber">╲</tspan> <tspan class="rust">╲</tspan></text>
+    <text x="30" y="173"> <tspan class="rust">╱</tspan> <tspan class="coral">╱</tspan>   <tspan class="silver">╰╮</tspan>  <tspan class="silver">╭╯</tspan>   <tspan class="coral">╲</tspan> <tspan class="rust">╲</tspan></text>
+    <text x="30" y="193">  <tspan class="coral">╱</tspan>     <tspan class="cream">′</tspan>  <tspan class="cream">′</tspan>     <tspan class="coral">╲</tspan></text>
+  </g>
+  <g transform="translate(300 234)">
+    <title>Fungaloid shedding spores</title>
+    <text x="54" y="43"> <tspan class="lichen">·</tspan>     <tspan class="gold">*</tspan>     <tspan class="silver">.</tspan></text>
+    <text x="54" y="63">     <tspan class="moss">▄</tspan><tspan class="lichen">▒██</tspan><tspan class="moss">▄</tspan>     <tspan class="gold">°</tspan></text>
+    <text x="54" y="83"> <tspan class="gold">°</tspan> <tspan class="moss">▄▓</tspan><tspan class="cream">•</tspan><tspan class="lichen">▒░</tspan><tspan class="moss">▓</tspan><tspan class="cream">•</tspan><tspan class="moss">▓▄</tspan></text>
+    <text x="54" y="103">  <tspan class="lichen">╱░▒</tspan><tspan class="moss">▓░</tspan><tspan class="cream">•</tspan><tspan class="moss">░▒▓░╲</tspan></text>
+    <text x="54" y="123"> <tspan class="moss">╰▀</tspan><tspan class="pine">╥</tspan><tspan class="moss">╥</tspan><tspan class="pine">╥</tspan><tspan class="moss">╥</tspan><tspan class="pine">╥</tspan><tspan class="moss">╥</tspan><tspan class="pine">╥</tspan><tspan class="moss">╥</tspan><tspan class="pine">╥</tspan><tspan class="moss">▀╯</tspan></text>
+    <text x="54" y="143"> <tspan class="teal">▄▄</tspan><tspan class="pine">╯</tspan>  <tspan class="silver">▓░</tspan><tspan class="teal">▌</tspan> <tspan class="pine">╰</tspan><tspan class="teal">▄▒▄</tspan></text>
+    <text x="54" y="163"><tspan class="teal">╱</tspan><tspan class="cream">°</tspan><tspan class="silver">░</tspan><tspan class="teal">╲</tspan> <tspan class="silver">▐░</tspan><tspan class="teal">▒▌</tspan> <tspan class="teal">╱▒</tspan><tspan class="cream">•</tspan><tspan class="silver">░</tspan><tspan class="teal">╲</tspan></text>
+    <text x="54" y="183"><tspan class="slate">╰╥╥╯</tspan><tspan class="teal">╱</tspan><tspan class="silver">▓▒</tspan><tspan class="teal">░▓╲</tspan> <tspan class="slate">╰╥╥╯</tspan></text>
+    <text x="54" y="203"><tspan class="slate">╱╯╰▀</tspan><tspan class="teal">╱╯</tspan><tspan class="slate">╰─</tspan><tspan class="teal">╰╲</tspan><tspan class="slate">▀╯╰╲</tspan></text>
+  </g>
+  <g transform="translate(600 234)">
+    <title>Floating eye with trailing tendrils</title>
+    <text x="48" y="43">     <tspan class="rust">╲</tspan>  <tspan class="amber">│</tspan>  <tspan class="rust">╱</tspan></text>
+    <text x="48" y="63">  <tspan class="rust">╲</tspan>  <tspan class="slate">▄</tspan><tspan class="teal">▒▓█▓▒</tspan><tspan class="slate">▄</tspan>  <tspan class="rust">╱</tspan></text>
+    <text x="48" y="83">   <tspan class="teal">▄▓</tspan><tspan class="silver">╱</tspan><tspan class="gold">─▀▀▀─</tspan><tspan class="silver">╲</tspan><tspan class="teal">▓▄</tspan></text>
+    <text x="48" y="103"><tspan class="amber">─</tspan> <tspan class="slate">▐</tspan><tspan class="teal">▓</tspan><tspan class="silver">( </tspan><tspan class="amber">▐</tspan><tspan class="gold">▓</tspan><tspan class="cream">◉</tspan><tspan class="gold">▓</tspan><tspan class="amber">▌</tspan><tspan class="silver"> )</tspan><tspan class="teal">▓</tspan><tspan class="slate">▌</tspan> <tspan class="amber">─</tspan></text>
+    <text x="48" y="123">   <tspan class="slate">▀▓</tspan><tspan class="teal">╲</tspan><tspan class="amber">─▄▄▄─</tspan><tspan class="teal">╱</tspan><tspan class="slate">▓▀</tspan></text>
+    <text x="48" y="143">  <tspan class="teal">╭─╯</tspan><tspan class="slate">▀</tspan><tspan class="teal">▓</tspan><tspan class="slate">▓▓▓</tspan><tspan class="teal">▓</tspan><tspan class="slate">▀</tspan><tspan class="teal">╰─╮</tspan></text>
+    <text x="48" y="163"> <tspan class="teal">╭╯</tspan> <tspan class="teal">╭─╯</tspan> <tspan class="silver">│</tspan> <tspan class="teal">╰─╮ ╰╮</tspan></text>
+    <text x="48" y="183"> <tspan class="slate">╰╮</tspan> <tspan class="teal">╰╮</tspan> <tspan class="silver">╭╯</tspan>  <tspan class="teal">╭╯</tspan> <tspan class="slate">╭╯</tspan></text>
+    <text x="48" y="203">     <tspan class="slate">′</tspan> <tspan class="teal">╰╮</tspan>  <tspan class="slate">′</tspan></text>
+  </g>
+</svg>

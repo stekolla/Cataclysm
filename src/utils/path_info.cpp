@@ -64,14 +64,9 @@ auto find_translated_file(
 }
 
 auto PATH_INFO::autopickup() -> std::string { return autopickup_value; }
-auto PATH_INFO::base_colors() -> std::string { return config_dir_value + "base_colors.json"; }
 auto PATH_INFO::base_path() -> std::string { return base_path_value; }
 auto PATH_INFO::colors() -> std::string { return datadir_value + "raw/" + "colors.json"; }
-auto PATH_INFO::color_templates() -> std::string {
-    return datadir_value + "raw/" + "color_templates/";
-}
 auto PATH_INFO::config_dir() -> std::string { return config_dir_value; }
-auto PATH_INFO::custom_colors() -> std::string { return config_dir_value + "custom_colors.json"; }
 auto PATH_INFO::datadir() -> std::string { return datadir_value; }
 auto PATH_INFO::debug() -> std::string { return config_dir_value + "debug.log"; }
 auto PATH_INFO::defaultsounddir() -> std::string { return datadir_value + "sound"; }

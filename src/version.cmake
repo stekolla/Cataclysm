@@ -5,14 +5,13 @@ if (GIT_EXECUTABLE)
         OUTPUT_STRIP_TRAILING_WHITESPACE
         RESULT_VARIABLE version_result
         ERROR_QUIET)
-    if (NOT version_result EQUAL 0)
-        set(VERSION "NULL")
+endif ()
+if (NOT GIT_EXECUTABLE OR NOT version_result EQUAL 0)
+    if ("$ENV{CATA_SOURCE_REVISION}" MATCHES "^[0-9a-f]+$")
+        set(VERSION "$ENV{CATA_SOURCE_REVISION}")
+    else ()
+        set(VERSION "unversioned")
     endif ()
-else ()
-    message(WARNING "Git binary not found. \
-            Build version will be set to NULL. \
-            Install Git package or use -DGIT_BINARY to set path to git binary.")
-    set(VERSION "NULL")
 endif ()
 
 configure_file(${SRC} ${DST} @ONLY)
