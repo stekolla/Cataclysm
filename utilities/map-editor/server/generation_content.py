@@ -19,6 +19,7 @@ from .locations import location, locations, map_locations
 from .repository import ConflictError, mapgen_reuse
 
 DIRECTIONS = dict(zip(("north", "east", "south", "west"), DIRS))
+MAP_SYMBOLS = ascii_letters + digits + punctuation
 ContentID = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{2,43}$")]
 
 
@@ -152,6 +153,7 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
     for floor in sorted(arch.floors, key=lambda f: f.z):
         z = floor.z
         omts = sorted(floor.occupied_tiles(), key=lambda p: p[::-1])
+        pairs = {}
         for x, y in omts:
             level = f"b{-z}" if z < 0 else f"z{z}"
             ident = f"{content_id}_{level}_{x}_{y}"
@@ -159,34 +161,39 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
                 raise ConflictError(f"Generated terrain or mapgen ID already exists: {ident}.")
             terrain_ids[x, y, z] = ident
             special_tiles.append({"point": [x, y, z], "overmap": ident + "_north"})
+            for sy in range(y * OMT_SIZE, (y + 1) * OMT_SIZE):
+                for sx in range(x * OMT_SIZE, (x + 1) * OMT_SIZE):
+                    point = sx, sy, z
+                    tile = original.cells[point] if point in nested_cells else sketch.cells[point]
+                    seed = seeds.pop(point, None)
+                    pairs[sx, sy] = tile.terrain, tile.furniture if seed or point not in native_cells else None, seed
 
-        left, top = (min(axis) for axis in zip(*omts))
-        groups = [(left, top, floor.columns, floor.rows)] if len(omts) == floor.rows * floor.columns else [
-            (x, y, 1, 1) for x, y in omts
-        ]
+        # A mapgen definition shares one symbol table across all its OMTs.
+        if len(omts) == floor.rows * floor.columns and len(set(pairs.values())) <= len(MAP_SYMBOLS):
+            left, top = omts[0]
+            groups = [(left, top, floor.columns, floor.rows)]
+        else:
+            groups = [(x, y, 1, 1) for x, y in omts]
         for left, top, width, height in groups:
             grid = [[terrain_ids[x, y, z] for x in range(left, left + width)] for y in range(top, top + height)]
             symbols = {}
             terrain, furniture, sealed, rows = {}, {}, {}, []
-            available = iter(ascii_letters + digits + punctuation)
+            available = iter(MAP_SYMBOLS)
             ox, oy = left * OMT_SIZE, top * OMT_SIZE
             for y in range(oy, oy + height * OMT_SIZE):
                 row = []
                 for x in range(ox, ox + width * OMT_SIZE):
-                    point = x, y, z
-                    tile = original.cells[point] if point in nested_cells else sketch.cells[point]
-                    seed = seeds.pop(point, None)
-                    pair = tile.terrain, tile.furniture if seed or point not in native_cells else None, seed
+                    pair = pairs[x, y]
                     if pair not in symbols:
                         symbol = next(available, None)
                         if symbol is None:
-                            raise SpatialError("compile", f"Floor {z} has too many distinct terrain/furniture pairs.")
+                            raise SpatialError("compile", f"Overmap tile {(left, top, z)} exceeds {len(MAP_SYMBOLS)} map symbols.")
                         symbols[pair] = symbol
-                        terrain[symbol] = tile.terrain
+                        terrain[symbol], furnishing, seed = pair
                         if seed:
-                            sealed[symbol] = {"furniture": tile.furniture, "item": {"item": seed}}
-                        elif pair[1]:
-                            furniture[symbol] = pair[1]
+                            sealed[symbol] = {"furniture": furnishing, "item": {"item": seed}}
+                        elif furnishing:
+                            furniture[symbol] = furnishing
                     row.append(symbols[pair])
                 rows.append("".join(row))
             obj = {"rows": rows, "terrain": terrain, "furniture": furniture}

@@ -1144,6 +1144,21 @@ def test_multi_level_compiles_rectangles_and_sparse_footprints_in_location_coord
         assert {(s["x"], s["y"]) for s in floor["segments"]} == origins
 
 
+def test_dense_rectangular_floor_splits_symbols_and_localizes_stock(multi_level):
+    repo, plan = multi_level
+    site = Construction(repo, Plan.model_validate(plan))
+    for n in range(96):
+        site.sketch.cells[n % 48, n // 48, 0] = Tile(terrain=f"t_test_{n}")
+
+    (_, raw), = site.compile("test_dense").values()
+    west, east = [e["object"] for e in json.loads(raw)
+                  if e["type"] == "mapgen" and e["om_terrain"][0][0].startswith("test_dense_z0_")]
+    assert west["terrain"][west["rows"][1][1]] == "t_test_49"
+    assert east["terrain"][east["rows"][1][1]] == "t_test_73"
+    assert [s["x"] for s in west["place_items"]] == [22, 23]
+    assert [s["x"] for s in east["place_items"]] == [0, 1]
+
+
 def test_multi_level_surface_limit_applies_to_each_floor(multi_level):
     repo, plan = multi_level
     plan["floors"][1]["areas"] = [
