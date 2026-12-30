@@ -225,7 +225,7 @@ on the same extent and floors. Relative crops and floor numbers use Map A coordi
 ## Configure AI on the server
 
 Set `OPENAI_API_KEY` in the server environment before starting the editor. Optionally set
-`MAP_EDITOR_OPENAI_MODEL` to override the default model (`gpt-6.2-sol`). Keep credentials in the environment.
+`MAP_EDITOR_OPENAI_MODEL` to override the default model (`gpt-6.3-astra`). Keep credentials in the environment.
 
 ## Generate or redevelop a location
 
