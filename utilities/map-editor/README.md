@@ -67,8 +67,9 @@ explicitly to restrict a search. Use the returned native kind for inspection and
 
 For example, searching for a hospital bed can return both a wheeled bed and ordinary
 furniture. Place the wheeled prototype as [equipment](#native-arrangements-and-equipment)
-using its pivot and footprint. Only furniture belongs in furniture drawings. Vehicles
-do not satisfy furniture roles or appear in automatic furniture palettes.
+using its pivot and footprint. The designer lists compatible prototypes in
+`equipment_options`, separately from furniture and stock targets. Only roles
+declared on the whole vehicle can satisfy room requirements.
 Use `find_asset` with `kind: "vehicle"` to look up registered prototypes even when
 the editor lacks a usable footprint. The manual tile picker remains limited to
 terrain and furniture.
@@ -1399,6 +1400,17 @@ coordinates from the space's northwest corner. Scene edits use absolute coordina
   uses the vehicle's actual pivot. Rotation is clockwise in degrees from east.
   Construction reserves its entire footprint, including for optional spawns.
   Both placement types must fit in one OMT. Use parking rows for marked stalls.
+- When furnishing a drawing, put `{"prototype":"hospital_bed","at":[6,8],"rotation":90}`
+  in the floor's `equipment` list. The pivot is absolute. The preview marks
+  both occupied cells. Register one named space covering the entire footprint.
+  Registration installs the bed automatically. To revise it, use `equipment_corrections`
+  with the floor `z`, the original zero-based `index` and a replacement `value` or
+  `null` to remove it. Room-local submissions keep their local pivots.
+- For ordinary fixture requirements, each guaranteed pristine installation counts
+  once at its pivot. Drawings default to pristine equipment. In registration
+  and room-local submissions, specify `"status": 0` for required equipment.
+  Working access counts distinct reachable cells along the
+  footprint's cardinal edges. Parking and optional spawns give no credit.
 - Both stall vehicles and equipment accept `chance` (1–100), `fuel` (percentage
   or −1 for the engine default), optional `locked` and `status`. Status −1 uses
   ordinary generation, 0 requests pristine condition and 1 rolls damage.

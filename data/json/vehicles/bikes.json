@@ -3,6 +3,7 @@
     "id": "bicycle",
     "type": "vehicle",
     "name": "Bicycle",
+    "//design": { "description": "A pedal bike for everyday errands and commuting along city streets." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -18,6 +19,7 @@
     "id": "bicycle_dirt",
     "type": "vehicle",
     "name": "Mountain bike",
+    "//design": { "description": "An off-road bicycle for riding over rough ground and wooded trails." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -29,6 +31,7 @@
     "id": "bicycle_electric",
     "type": "vehicle",
     "name": "Electric Bicycle",
+    "//design": { "description": "A pedal-assist e-bike with a small electric motor for commuting and hill climbing." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -46,6 +49,7 @@
     "id": "motorcycle_cross",
     "type": "vehicle",
     "name": "Motocross Bike",
+    "//design": { "description": "A dirt bike for racing on rough motocross tracks and riding over jumps." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 1, "y": 0, "parts": [ "frame_vertical_2", "wheel_mount_light_steerable", "wheel_motorbike_or" ] },
@@ -69,6 +73,7 @@
     "id": "motorcycle_enduro",
     "type": "vehicle",
     "name": "Street-Legal Dirt Bike",
+    "//design": { "description": "A dual-sport motorbike equipped for both public roads and unpaved trails." },
     "blueprint": [ "o#o" ],
     "parts": [
       {
@@ -98,6 +103,7 @@
     "id": "motorcycle",
     "type": "vehicle",
     "name": "Motorcycle",
+    "//design": { "description": "A road motorbike with a saddle and handlebars for a rider." },
     "blueprint": [ "o#>o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor", "motorcycle_kickstand" ] },
@@ -114,6 +120,7 @@
     "id": "motorcycle_chassis",
     "type": "vehicle",
     "name": "Motorcycle Chassis",
+    "//design": { "description": "An unfinished motorbike with wheels, a fuel tank and a saddle but no engine." },
     "blueprint": [ "o#>o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor" ] },
@@ -126,6 +133,7 @@
     "id": "motorcycle_sidecart",
     "type": "vehicle",
     "name": "Motorcycle",
+    "//design": { "description": "A motorcycle with a sidecar alongside the rider for carrying an extra load." },
     "blueprint": [
       [ "o#>o" ],
       [ " #> " ]
@@ -152,6 +160,7 @@
     "id": "quad_bike",
     "type": "vehicle",
     "name": "Quad Bike",
+    "//design": { "description": "A four-wheeled all-terrain vehicle, also called an ATV, for farm tracks and trails." },
     "blueprint": [
       [ "O O" ],
       [ "=#>" ],
@@ -173,6 +182,7 @@
     "id": "quad_bike_chassis",
     "type": "vehicle",
     "name": "Quad Bike Chassis",
+    "//design": { "description": "A stripped four-wheeler frame awaiting parts in an ATV repair shop." },
     "blueprint": [
       [ "O O" ],
       [ "|#>" ],
@@ -192,6 +202,7 @@
     "id": "scooter",
     "type": "vehicle",
     "name": "Scooter",
+    "//design": { "description": "A small gasoline motor scooter for short trips in city traffic." },
     "blueprint": [ "o>o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_handle", "headlight", "saddle_motor", "controls", "controls_electronic" ] },
@@ -206,6 +217,7 @@
     "id": "scooter_electric",
     "type": "vehicle",
     "name": "Electric Scooter",
+    "//design": { "description": "A quiet battery-powered motor scooter for getting around town." },
     "blueprint": [ "o>o" ],
     "parts": [
       {
@@ -231,6 +243,7 @@
     "id": "superbike",
     "type": "vehicle",
     "name": "Superbike",
+    "//design": { "description": "A high-performance sport motorcycle built for speed on paved roads and racing circuits." },
     "blueprint": [ "o#>o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_vertical_2", "saddle_motor", "motorcycle_kickstand" ] },
@@ -247,6 +260,7 @@
     "id": "tandem",
     "type": "vehicle",
     "name": "Tandem",
+    "//design": { "description": "A bicycle built for two riders who pedal in line, one behind the other." },
     "blueprint": [ "o##o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_motor", "horn_bicycle", "foot_pedals" ] },
@@ -263,6 +277,7 @@
     "id": "tricycle",
     "type": "vehicle",
     "name": "Children's Tricycle",
+    "//design": { "description": "A child's three-wheeled pedal cycle for a driveway or playground." },
     "blueprint": [ "#" ],
     "parts": [ { "x": 0, "y": 0, "parts": [ "xlframe_vertical", "saddle_pedal", "foot_pedals", "wheel_tricycle" ] } ]
   },
@@ -270,6 +285,7 @@
     "id": "unicycle",
     "type": "vehicle",
     "name": "Unicycle",
+    "//design": { "description": "A single wheel with pedals and a saddle for balancing acts and circus practice." },
     "blueprint": [ "#" ],
     "parts": [ { "x": 0, "y": 0, "parts": [ "frame_handle", "saddle", "foot_pedals", "wheel_mount_light", "wheel_unicycle" ] } ]
   },
@@ -277,6 +293,7 @@
     "id": "bicycle_plastic",
     "type": "vehicle",
     "name": "Plastic Bicycle",
+    "//design": { "description": "A plastic-framed pedal bike with a small rear basket for errands." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_plastic_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -292,6 +309,7 @@
     "id": "bicycle_carbon",
     "type": "vehicle",
     "name": "Carbon Fiber Bicycle",
+    "//design": { "description": "A lightweight carbon fiber road bike for competitive cycling." },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_carbon_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -307,6 +325,7 @@
     "id": "skateboard",
     "type": "vehicle",
     "name": "Skateboard",
+    "//design": { "description": "A short deck on small wheels for skating along sidewalks and doing tricks at a skate park." },
     "blueprint": [ "$" ],
     "parts": [ { "x": 0, "y": 0, "parts": [ "frame_wood_deck", "wheel_mount_skateboard", "wheel_skateboard" ] } ]
   }

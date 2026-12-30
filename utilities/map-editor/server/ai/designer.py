@@ -116,6 +116,8 @@ def search_assets(repo, query):
         return [{"id": tile["id"], "name": tile["name"], "flags": tile["flags"]}
                 for tile in repo.tiles(query.query, query.kind, 20)]
     values = repo.assets[aliases.get(query.kind, query.kind)]
+    if query.kind == "vehicle":
+        values = [i for i in values if repo.design.metadata("vehicle", i)["placement"] != "internal"]
     if query.kind in ("item", "vehicle"):
         return repo.discovery.rank((query.kind,), query.query, values)[:24]
     terms = query.query.casefold().replace("_", " ").split()
@@ -132,10 +134,13 @@ def inspect_asset(repo, query):
         if query.kind == "item":
             details["design"] = repo.design.metadata("item", query.id)
         if query.kind == "vehicle":
+            details["design"] = repo.design.metadata("vehicle", query.id)
+            if details["design"]["placement"] == "internal":
+                raise ValueError("Internal vehicle unavailable for design.")
             parts = repo.vehicle_footprints.get(query.id, ())
             details["prototype_offsets"] = sorted(parts)
             if parts:
-                details.update(settings.equipment_info(parts))
+                details.update(settings.equipment_option(repo, query.id))
         return details
     tile = repo.tile(query.id)
     if tile["//design"]["placement"] == "internal":
@@ -335,34 +340,28 @@ class ConstructionReviewQuery(Model):
 
 
 def fixture_matches(repo, kind, query, preferences, *, activity=None, role=None):
-    # Vehicles have no physical roles. A search result cannot satisfy a furniture requirement.
-    kinds = []
+    kinds = ("furniture", "vehicle") if kind == "fixture" else (kind,)
     candidates = []
-    if kind != "vehicle":
-        kinds.append("furniture")
-        for ident in repo.design.public["furniture"]:
-            if ident == "f_null" or repo.tile(ident)["//design"]["placement"] == "internal":
+    for category in kinds:
+        for ident in repo.design.public[category]:
+            if category == "vehicle" and not repo.vehicle_footprints.get(ident):
                 continue
-            if (activity or role) and not repo.design.suitable("furniture", ident, activity=activity, role=role):
+            if (category == "furniture" and ident == "f_null"
+                    or repo.design.metadata(category, ident)["placement"] == "internal"):
                 continue
-            candidates.append(("furniture", ident))
-    if kind != "furniture" and not (activity or role):
-        kinds.append("vehicle")
-        candidates.extend(("vehicle", ident) for ident, parts in repo.vehicle_footprints.items() if parts)
+            if (activity or role) and not repo.design.suitable(category, ident, activity=activity, role=role):
+                continue
+            candidates.append((category, ident))
 
     def preference(category, ident):
-        meta = repo.tile(ident)["//design"] if category == "furniture" else {}
-        return preferences.asset(meta, activity)
+        return preferences.asset(repo.design.metadata(category, ident), activity)
 
     return repo.discovery.rank_assets(kinds, query, candidates, preference) if candidates else []
 
 
 def fixture_info(repo, kind, ident):
     if kind == "vehicle":
-        parts = repo.vehicle_footprints[ident]
-        name = display_text(repo.asset_details.get((kind, ident), {}).get("name")) or ident
-        return {"id": ident, "kind": kind, "name": name, "place_as": "equipment",
-                **parking.dimensions(parts), **settings.equipment_info(parts)}
+        return settings.equipment_option(repo, ident)
     tile = repo.tile(ident)
     result = {"id": ident, "kind": kind, "name": tile["name"], "place_as": "furniture",
               "width": 1, "depth": 1, "design": tile["//design"]}
@@ -501,7 +500,8 @@ def _construction_tools(repo, stage, context, selected, rules):
         if not set(query.ids) <= choices.activities.keys():
             raise SpatialError("query", "Select activities from this property's contract.")
         assets = choices.physical_assets(query.ids, optional=True)
-        result = {"fixtures": assets, "stock_surfaces": choices.stock_fixtures(query.ids)}
+        result = {"fixtures": assets, "stock_surfaces": choices.stock_fixtures(query.ids),
+                  "equipment_options": choices.equipment_options(query.ids)}
         if growing := choices.growing_assets(query.ids):
             result["plants"] = growing
         if context.get("empty_workspace"):

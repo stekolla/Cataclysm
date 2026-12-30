@@ -3,6 +3,7 @@
     "id": "oldtractor",
     "type": "vehicle",
     "name": "Primitive Tractor",
+    "//design": { "description": "A steam-powered farm tractor with a plow for tilling fields." },
     "blueprint": [
       [ " O  O " ],
       [ "&&#==&" ],
@@ -35,6 +36,7 @@
     "id": "autotractor",
     "type": "vehicle",
     "name": "Automatic Tractor",
+    "//design": { "description": "A driverless electric farm machine that plows fields and harvests crops." },
     "blueprint": [
       [ "O---O" ],
       [ "8|=x|" ],
@@ -97,6 +99,7 @@
     "id": "tractor_plow",
     "type": "vehicle",
     "name": "Plow Tractor",
+    "//design": { "description": "A farm tractor with a plow for turning soil before planting." },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],
@@ -143,6 +146,7 @@
     "id": "tractor_reaper",
     "type": "vehicle",
     "name": "Reaper Tractor",
+    "//design": { "description": "A crop harvester that cuts mature plants in a farmer's field." },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],
@@ -186,6 +190,7 @@
     "id": "tractor_seed",
     "type": "vehicle",
     "name": "Planter Tractor",
+    "//design": { "description": "A tractor with a seed drill for sowing rows of crops." },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],
@@ -229,6 +234,7 @@
     "id": "uncovered_wagon",
     "type": "vehicle",
     "name": "Uncovered Wagon",
+    "//design": { "description": "An open farm wagon for hauling hay, produce and other bulky loads." },
     "blueprint": [
       [ "H H" ],
       [ "###" ],
@@ -258,6 +264,7 @@
     "id": "covered_wagon",
     "type": "vehicle",
     "name": "Covered Wagon",
+    "//design": { "description": "A farm wagon with a canopy that shelters its load from the weather." },
     "blueprint": [
       [ "H H" ],
       [ "###" ],
@@ -299,6 +306,7 @@
     "id": "tractor_heavy_seed",
     "type": "vehicle",
     "name": "Heavy Planter Tractor",
+    "//design": { "description": "A large agricultural tractor with a wide planter for sowing fields." },
     "blueprint": [
       [ "&ooooo " ],
       [ "H|-+'||" ],
@@ -352,6 +360,7 @@
     "id": "tractor_heavy_plow",
     "type": "vehicle",
     "name": "Heavy Plow Tractor",
+    "//design": { "description": "A heavy farm tractor for breaking up soil across a broad strip of farmland." },
     "blueprint": [
       [ "&ooooo " ],
       [ "H|-+'||" ],
@@ -405,6 +414,7 @@
     "id": "tractor_heavy_reaper",
     "type": "vehicle",
     "name": "Heavy Reaper Tractor",
+    "//design": { "description": "A large harvesting tractor with a wide reaper for cutting field crops." },
     "blueprint": [
       [ "&ooooo " ],
       [ "H|-+'||" ],

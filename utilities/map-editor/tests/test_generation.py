@@ -5021,6 +5021,65 @@ def test_region_registration_beyond_first_survey_page(furnished_registration):
     assert room["id"] in {row["id"] for row in repair["spatial"]["regions"]}
 
 
+def test_drawn_equipment_registration_and_correction(furnished_registration):
+    from server import drawing_workspace as workspace
+    from server.spatial_observations import Survey
+
+    repo, draft, labels, context = furnished_registration
+    repo.design.add({}, {"type": "vehicle", "id": "station", "//design": {"roles": ["surface"]}})
+    repo.vehicle_footprints["station"] = {(0, 0), (-1, 0)}
+    spec = {"prototype": "station", "at": [6, 8], "rotation": 90}
+    options = design_evidence.Choices(repo, context["contract"]).equipment_options(["test_service"])
+    assert [(v["kind"], v["id"], v["prototype_offsets"]) for v in options] == [
+        ("vehicle", "station", [(-1, 0), (0, 0)]),
+    ]
+    with pytest.raises(SpatialError, match="clear floor"):
+        draft.workspace.furnish(repo, [workspace.Additions(z=0, equipment=[spec],
+                                                          paint=[{"asset": "f_desk", "cells": [[6, 7]]}])])
+    draft.drawing = draft.workspace.furnish(repo, [workspace.Additions(z=0, equipment=[spec])])
+    draft = Draft.model_validate_json(draft.model_dump_json(by_alias=True))
+    survey = Survey.registration(repo, draft.workspace, draft.drawing)
+    assert set(survey.equipment) == {(6, 8, 0), (6, 7, 0)}
+    assert not survey.walk.intersection(survey.equipment)
+    cells = workspace.floor_preview(repo, draft.drawing.floors[0])["docs"][0]["cells"]
+    assert all(cells[y][6]["visual"]["direction"] == 90 and not cells[y][6]["furniture"] for y in (7, 8))
+    duplicate = development.RegistrationPatch(edits=[{
+        "collection": "equipment", "value": {**spec, "space": "inside"},
+    }]).apply(labels.model_dump())
+    with pytest.raises(SpatialError, match="resubmit"):
+        development.apply(repo, draft.model_copy(deep=True), duplicate)
+    patch = development.RegistrationPatch(edits=[{"collection": "equipment_corrections",
+                                                  "value": {"index": 0, "value": {**spec, "at": [5, 8]}}}])
+    revised = patch.apply(labels.model_dump())
+    site = development.apply(repo, draft, revised)
+    assert site.equipment_cells == {(5, 8, 0), (5, 7, 0)}
+    assert not revised.equipment
+    assert site.design_summary["activity_coverage"]["inside"]["test_service"]["roles"] == {"surface": 1}
+    (_, raw), = site.compile("temporary_shop").values()
+    vehicle, = next(d["object"]["place_vehicles"] for d in json.loads(raw) if d["type"] == "mapgen")
+    assert (vehicle["vehicle"], vehicle["x"], vehicle["y"], vehicle["status"]) == ("station", 5, 8, 0)
+
+
+def test_equipment_access_uses_whole_footprint(designed_site):
+    repo, geometry = designed_site
+    repo.design.add({}, {"type": "vehicle", "id": "station", "//design": {"roles": ["surface"]}})
+    repo.vehicle_footprints["station"] = {(0, 0), (-1, 0)}
+    spec = {"space": "inside", "prototype": "station", "at": [7, 9], "rotation": 90, "status": 0}
+    rule = {"any_of": ["surface"], "working_access": 2}
+
+    def coverage(**changes):
+        site = Construction(repo, Plan(**geometry, equipment=[{**spec, **changes}]))
+        return site.physical_coverage("inside", "test_service", rule)
+
+    assert coverage() == {(7, 9, 0)}
+    assert not coverage(chance=90)
+    assert not coverage(status=1)
+    assert not coverage(status=-1)
+    geometry["arrangements"] = [{"name": "block", "space": "inside", "anchors": [[6, 8]],
+                                 "parts": [{"asset": "f_chair", "rect": [0, 0, 0, 1]}]}]
+    assert not coverage()
+
+
 def test_region_registration_respects_installations(furnished_registration, monkeypatch):
     repo, draft, labels, _ = furnished_registration
     repo.vehicle_footprints["cart"] = {(0, 0)}

@@ -3,6 +3,7 @@
     "id": "hearse",
     "type": "vehicle",
     "name": "Hearse",
+    "//design": { "description": "A funeral vehicle with a long curtained rear compartment for transporting a coffin." },
     "blueprint": [
       [ "o''-+-o" ],
       [ "+==|#'|" ],
@@ -75,6 +76,9 @@
     "id": "pickup_technical",
     "type": "vehicle",
     "name": "Technical",
+    "//design": {
+      "description": "A diesel pickup converted into an improvised fighting vehicle with an M60 machine gun mounted in the back."
+    },
     "blueprint": [
       [ "o--+-ox" ],
       [ "=='#'|x" ],
@@ -169,6 +173,7 @@
     "id": "pickup_technical_m1919",
     "type": "vehicle",
     "name": "Technical",
+    "//design": { "description": "An armed pickup truck with a mounted M1919 machine gun in the cargo bed." },
     "blueprint": [
       [ "o--+-ox" ],
       [ "=='#'|x" ],
@@ -263,6 +268,7 @@
     "id": "pickup_technical_PKM",
     "type": "vehicle",
     "name": "Technical",
+    "//design": { "description": "An improvised patrol truck carrying a PKM machine gun on a pickup bed." },
     "blueprint": [
       [ "o--+-ox" ],
       [ "=='#'|x" ],
@@ -357,6 +363,7 @@
     "id": "car_roadwarrior",
     "type": "vehicle",
     "name": "Wasteland Interceptor",
+    "//design": { "description": "A V8 pursuit car adapted for wasteland travel with a compartment for an animal." },
     "blueprint": [
       [ "o--+-o" ],
       [ "_=##'|" ],
@@ -423,6 +430,7 @@
     "id": "tractor_bandit",
     "type": "vehicle",
     "name": "Bandit Bulldozer",
+    "//design": { "description": "A tracked bulldozer converted into a raider vehicle with a spiked ram and improvised armor." },
     "blueprint": [
       [ "ooo=# x" ],
       [ "|-+'||x" ],
@@ -517,6 +525,7 @@
     "id": "motorcycle_methcart",
     "type": "vehicle",
     "name": "Meth Bike",
+    "//design": { "description": "A motorbike with an attached cargo box for transporting illicit drug supplies." },
     "blueprint": [
       [ "o#>o-" ],
       [ " #>- " ]

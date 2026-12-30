@@ -917,7 +917,10 @@
   {
     "type": "terrain",
     "id": "t_railing_underwater",
-    "//design": { "contexts": [ "water" ] },
+    "//design": {
+      "contexts": [ "water" ],
+      "description": "A flooded wooden railing barely breaks the water surface along a submerged deck."
+    },
     "copy-from": "t_railing",
     "name": "underwater railing",
     "description": "A flooded section of wooden railing.  Much less effective at stopping you from jumping overboard, now.",

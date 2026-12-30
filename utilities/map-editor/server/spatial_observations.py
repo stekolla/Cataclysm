@@ -131,6 +131,7 @@ class Survey:
 
     def _read(self, workspace, repo, drawing):
         self.terrain, self.furniture, self.lots = {}, {}, {}
+        self.equipment = {}
         self.reach_ins = {(*at, sheet.z) for sheet in drawing.floors for at in sheet.reach_ins}
         if drawing is workspace.drawing:
             for fixture in workspace.reservations:
@@ -143,6 +144,7 @@ class Survey:
             self.zones[marker.id].append((*marker.at, marker.z))
         for sheet in drawing.floors:
             terrain, furniture = direct_drawing.layers(repo, sheet)
+            self.equipment.update(direct_drawing.equipment_cells(repo, sheet, terrain, furniture))
             for a, b in sheet.tiles:
                 for y in range(b * OMT_SIZE, (b + 1) * OMT_SIZE):
                     for x in range(a * OMT_SIZE, (a + 1) * OMT_SIZE):
@@ -188,7 +190,7 @@ class Survey:
                 self.frame.add(p)
             else:
                 floor.add(p)
-            if p in self.furniture or "DEEP_WATER" in flags:
+            if p in self.furniture or p in self.equipment or "DEEP_WATER" in flags:
                 continue
             if p in self.passages:
                 if self.passages[p] in {"door", "sketch_gap"}:
@@ -258,7 +260,7 @@ class Survey:
 
     def fixture_clearance(self):
         """Report physical conflicts without selecting or scoring a candidate."""
-        blocked = (self.faces & self.furniture.keys()) - set(self.recesses.values())
+        blocked = (self.faces & (self.furniture.keys() | self.equipment.keys())) - set(self.recesses.values())
         stranded = [p for p in self.stairs if not any(
             q in self.walk and q not in self.stairs and self.owner.get(q) == self.owner.get(p) for q in nearby(p)
         )]
@@ -311,6 +313,8 @@ class Survey:
             "region_count": len(order),
             "regions": [self.region_row(name, compact=compact) for name in order[offset:offset + limit]],
         }
+        if self.equipment:
+            result["equipment_cells"] = [(p, spec.prototype) for p, spec in sorted(self.equipment.items())][:96]
         if self.rough:
             result["provisional"] = True
         if self.labels.get(None):
@@ -423,6 +427,8 @@ class Survey:
             point = next(iter(points))
             result["cell"] = {"at": point, "terrain": self.terrain[point], "furniture": self.furniture.get(point),
                               "opening": self.passages.get(point), "clear": point in self.walk}
+            if point in self.equipment:
+                result["cell"]["equipment"] = self.equipment[point].model_dump(exclude_defaults=True)
             if point in self.stairs:
                 result["cell"]["paired_with"] = self.stairs[point]
         # A shell may contain many rooms. Do not silently select its northwest corner.
@@ -518,7 +524,8 @@ class Survey:
             x, y, z = min(points, key=lambda p: ((2 * p[0] - a - r)**2 + (2 * p[1] - b - d)**2, p))
             a, b, r, d = self.lots[z]
             left, top = max(a, x - query.radius), max(b, y - query.radius)
-            cells = [[{"terrain": self.terrain.get((i, j, z)), "furniture": self.furniture.get((i, j, z))}
+            cells = [[{"terrain": self.terrain.get((i, j, z)), "furniture": self.furniture.get((i, j, z)),
+                       "equipment": (spec.prototype if (spec := self.equipment.get((i, j, z))) else None)}
                       for i in range(left, min(r, x + query.radius) + 1)]
                      for j in range(top, min(d, y + query.radius) + 1)]
             result["grid"] = {"origin": (left, top, z), **design_evidence.tile_grid(cells)}

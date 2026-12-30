@@ -9,9 +9,9 @@ STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
 DRAWING = INTENT | {"site_scale", "use", "architecture", "drawing_feedback", "architectural_brief", "palette"}
 CHANGE = {"revision_reason", "revision_scope", "review_findings", "revision_history", "map_focus", "experiment"}
-FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract", "fixture_palette",
-                    "empty_workspace", "setting_intentions", "provisions", "program", "last_area", "spacing",
-                    "unfinished"}
+FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract",
+                    "fixture_palette", "equipment_options", "empty_workspace", "setting_intentions", "provisions",
+                    "program", "last_area", "spacing", "unfinished"}
 
 # Every stage gets just the facts used to make that decision. In particular, the earlier
 # style comparisons and the unselected designs cannot follow the winner into detailing.
@@ -39,8 +39,8 @@ DECISIONS = {
     drawing_workspace.Detail: DRAWING | {"world", "selected_sketch", "selection_reason", "case_for", "space_needs"},
     drawing_workspace.Review: DRAWING | {"independent_review", "review_focus", "prior_responses",
                                          "addressed_findings", "revision_number"},
-    dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs", "fixture_palette",
-                                  "architectural_character", "design_effect", "use"},
+    dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs",
+                                  "fixture_palette", "equipment_options", "architectural_character", "design_effect", "use"},
     direct_drawing.Registration: {"drawing", "drawn_stairs", "contract", "surroundings", "paint_repairs",
                                   "architectural_intent", "spatial"},
     dev.ComposeArea: FITTING | {"detail_groups", "equipment", "nested"},
@@ -93,7 +93,7 @@ def prompt_sections(stage, prompt):
     changing = {"rejected_proposal", "validation_error", "issue", "recovery", "recent_errors",
                 "discovered_assets", "furnishing_trials"}
     shared = {"brief", "revision", "site_constraints", "site_scale", "use", "property_program",
-              "palette", "fixture_palette", "space_needs", *STYLE}
+              "palette", "fixture_palette", "equipment_options", "space_needs", *STYLE}
     if stage == dev.OPTIONS:
         # Even the lot coordinates can be new in B, once A has chosen the ground parcels.
         changing.update(prompt.keys() - shared)
@@ -171,6 +171,8 @@ def lookup_assets(repo, row):
     elif tool == "browse_structures":
         tiles = result["matches"]
     elif tool == "fixture_options":
+        for option in result.get("equipment_options", ()):
+            yield option["kind"], option["id"]
         tiles = {ident for section in ("fixtures", "stock_surfaces")
                  for roles in result[section].values() for choices in roles.values() for ident in choices}
         plants = result.get("plants", {})
@@ -210,6 +212,8 @@ def remaining_assets(repo, stage, prompt, discovered, lookups):
         missing["terrain"].difference_update(prompt.get("palette", ()), prompt.get("building_materials", ()))
     if "furniture" in missing:
         missing["furniture"].difference_update(prompt.get("fixture_palette", ()))
+    if "vehicle" in missing:
+        missing["vehicle"].difference_update(o["id"] for o in prompt.get("equipment_options", ()))
     for row in lookups:
         for kind, ident in lookup_assets(repo, row):
             if kind in missing:
@@ -371,6 +375,12 @@ def repair_prompt(model, context):
         level = next((floor for floor in context["drawing"]["floors"] if floor["z"] == z), None)
         if level is None:
             return None
+        for i, spec in enumerate(level.get("equipment", [])):
+            if near(spec["at"]) or issue.get("equipment_index") == i:
+                records[f"drawn_equipment:{i}"] = spec
+        for i, change in enumerate(rejected.get("equipment_corrections", [])):
+            if change.get("z", 0) == z:
+                records[f"equipment_corrections:{i}"] = change
         for i, stroke in enumerate(level["paint"]):
             if any(near(cell) for cell in stroke["cells"]):
                 records[f"paint:{i}"] = stroke

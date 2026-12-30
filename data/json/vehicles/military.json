@@ -3,6 +3,7 @@
     "id": "aapc-gl",
     "type": "vehicle",
     "name": "Mechanized Infantry Carrier",
+    "//design": { "description": "A wheeled armored troop carrier with a mounted grenade launcher for mechanized infantry." },
     "//": "Wheeled, composite-armor variant based on Stryker; grenade launcher version",
     "color_palette": "military_standard",
     "parts": [
@@ -97,6 +98,7 @@
     "id": "aapc-mg",
     "type": "vehicle",
     "name": "Mechanized Infantry Carrier",
+    "//design": { "description": "A wheeled armored infantry transport with a mounted machine gun." },
     "color_palette": "military_standard",
     "parts": [
       { "y": 2, "x": 5, "parts": [ "hdframe_ne", "hdhalfboard_ne", "plating_military" ] },
@@ -186,6 +188,7 @@
     "id": "apc",
     "type": "vehicle",
     "name": "Armored Personnel Carrier",
+    "//design": { "description": "A tracked armored troop transport for moving infantry through combat zones." },
     "//": "Tracked variant with lighter armor, based off M113",
     "color_palette": "military_standard",
     "parts": [
@@ -256,6 +259,7 @@
     "id": "apc-gl",
     "type": "vehicle",
     "name": "Armored Personnel Carrier",
+    "//design": { "description": "A tracked personnel carrier equipped with a grenade launcher." },
     "//": "grenade launcher version",
     "color_palette": "military_standard",
     "items": [ { "y": -1, "x": 3, "chance": 2, "items": [ "id_military" ] } ],
@@ -330,6 +334,7 @@
     "id": "ifv_m2_bradley",
     "type": "vehicle",
     "name": "M2 Bradley Infantry Fighting Vehicle",
+    "//design": { "description": "A tracked infantry fighting vehicle that carries troops and provides armored fire support." },
     "blueprint": [
       [ "oooooooooo" ],
       [ "----+-|+||" ],
@@ -524,6 +529,7 @@
     "id": "humvee",
     "type": "vehicle",
     "name": "Humvee",
+    "//design": { "description": "A military utility truck with a mounted machine gun for patrol and convoy escort." },
     "blueprint": [
       [ "O-++-OH" ],
       [ "|H##'|H" ],
@@ -604,6 +610,7 @@
     "id": "humvee_gl",
     "type": "vehicle",
     "name": "Humvee",
+    "//design": { "description": "A high-mobility military patrol truck fitted with a grenade launcher." },
     "blueprint": [
       [ "O-++-OH" ],
       [ "|H##'|H" ],
@@ -684,6 +691,7 @@
     "id": "humvee_tow",
     "type": "vehicle",
     "name": "Humvee",
+    "//design": { "description": "A military utility vehicle carrying a TOW anti-tank missile launcher." },
     "blueprint": [
       [ "O-++-OH" ],
       [ "|H##'|H" ],
@@ -775,6 +783,7 @@
     "id": "jltv",
     "type": "vehicle",
     "name": "Joint Light Tactical Vehicle",
+    "//design": { "description": "A light armored military truck for patrols, escort duty and off-road transport." },
     "color_palette": "military_standard",
     "parts": [
       { "y": 3, "x": 3, "parts": [ "hdframe_horizontal", "plating_military" ] },
@@ -900,6 +909,7 @@
     "id": "jltv_gl",
     "type": "vehicle",
     "name": "Joint Light Tactical Vehicle",
+    "//design": { "description": "A light tactical patrol vehicle with a mounted grenade launcher." },
     "color_palette": "military_standard",
     "parts": [
       { "y": 3, "x": 3, "parts": [ "hdframe_horizontal", "plating_military" ] },
@@ -1025,6 +1035,7 @@
     "id": "jltv_tow",
     "type": "vehicle",
     "name": "Joint Light Tactical Vehicle",
+    "//design": { "description": "A light armored truck equipped with a TOW anti-tank missile system." },
     "color_palette": "military_standard",
     "parts": [
       { "y": 3, "x": 3, "parts": [ "hdframe_horizontal", "plating_military" ] },
@@ -1156,6 +1167,7 @@
     "id": "military_cargo_truck",
     "type": "vehicle",
     "name": "Military Cargo Truck",
+    "//design": { "description": "An army supply truck for hauling equipment and provisions in a military convoy." },
     "blueprint": [
       [ "-OO--+-O-" ],
       [ "#OO#'#'|>" ],
@@ -1237,6 +1249,7 @@
     "id": "cannon_3in",
     "type": "vehicle",
     "name": "cannon",
+    "//design": { "description": "A historical three-inch artillery piece on a wooden wheeled carriage." },
     "blueprint": [
       [ " H" ],
       [ "-U" ],
@@ -1253,6 +1266,7 @@
     "id": "gatling_carriage",
     "type": "vehicle",
     "name": "Gatling carriage",
+    "//design": { "description": "A hand-cranked Gatling gun mounted on a wheeled carriage for a historical display." },
     "blueprint": [
       [ " H" ],
       [ "-U" ],
@@ -1269,6 +1283,7 @@
     "id": "ballista_mount",
     "type": "vehicle",
     "name": "Scorpio ballista",
+    "//design": { "description": "A Roman-style siege crossbow mounted on a frame for firing large bolts." },
     "blueprint": [ [ "-U" ] ],
     "color_palette": "wooden_standard",
     "parts": [
@@ -1280,6 +1295,7 @@
     "id": "whillys_mb",
     "type": "vehicle",
     "name": "Jeep",
+    "//design": { "description": "A vintage military utility jeep adapted for civilian driving without a mounted weapon." },
     "//": "Working version, possibly in civilian hands, thus spawns fueled up but no weapon mounted",
     "blueprint": [
       [ " o|_'oH" ],
@@ -1347,6 +1363,7 @@
     "id": "whillys_mb_display",
     "type": "vehicle",
     "name": "Jeep",
+    "//design": { "description": "A vintage army jeep on static display with a mounted weapon and no fuel or ammunition." },
     "//": "Version for display in military locations, weapon mounted but with no fuel or ammo",
     "blueprint": [
       [ " o|_'oH" ],
@@ -1398,6 +1415,7 @@
     "id": "tank_m60_patton",
     "type": "vehicle",
     "name": "M60 Patton Main Battle Tank",
+    "//design": { "description": "A Cold War tracked battle tank with heavy armor and a turret gun." },
     "blueprint": [
       [ "oooooooooo " ],
       [ "|||-+-|+|| " ],
@@ -1583,6 +1601,7 @@
     "id": "tank_m60_patton_mothballed",
     "type": "vehicle",
     "name": "M60 Patton Main Battle Tank",
+    "//design": { "description": "A retired Patton tank in long-term storage with no fuel or secondary armament." },
     "//": "Variant with no secondary armament, fuel, or items.  Implied to have been shelved or on display.",
     "blueprint": [
       [ "oooooooooo " ],
@@ -1742,6 +1761,7 @@
     "id": "tank_m60_patton_decoy",
     "type": "vehicle",
     "name": "M60 Patton Main Battle Tank",
+    "//design": { "description": "A stationary dummy tank with the outline of a Patton but no engine, controls or armament." },
     "flags": [ "VEHICLE_LOCKED" ],
     "//": "Variant with no armament, fuel, engine, items, or controls.  Used as a decoy in the military blacksite.",
     "blueprint": [
@@ -1880,6 +1900,7 @@
     "id": "tank_m1_abrams",
     "type": "vehicle",
     "name": "M1 Abrams Main Battle Tank",
+    "//design": { "description": "A heavily armored American main battle tank on tracks with a large turret cannon." },
     "blueprint": [
       [ "ooooooooooo" ],
       [ "|||--+-|+||" ],
@@ -2097,6 +2118,7 @@
     "id": "howitzer_m109",
     "type": "vehicle",
     "name": "M109 Self-Propelled Howitzer",
+    "//design": { "description": "A self-propelled artillery gun on an armored tracked chassis for mobile bombardment." },
     "blueprint": [
       [ "ooooooooo  " ],
       [ "=--+-|+||  " ],
@@ -2268,6 +2290,7 @@
     "id": "tank_xm7_elec",
     "type": "vehicle",
     "name": "XM7 Atomic Tankette",
+    "//design": { "description": "A compact experimental tank with nuclear power and electric drive." },
     "blueprint": [
       [ "oooooo  " ],
       [ "=--+-|  " ],
@@ -2403,6 +2426,7 @@
     "id": "tank_xm_hover",
     "type": "vehicle",
     "name": "XMH Hover Tank",
+    "//design": { "description": "An experimental armored combat vehicle that hovers above the ground." },
     "flags": [ "VEHICLE_LOCKED" ],
     "color_palette": "military_standard",
     "parts": [
@@ -2545,6 +2569,7 @@
     "id": "xapc_hover",
     "type": "vehicle",
     "name": "Experimental Hover APC",
+    "//design": { "description": "An experimental hover transport for carrying infantry under armor." },
     "flags": [ "VEHICLE_LOCKED" ],
     "color_palette": "military_standard",
     "parts": [

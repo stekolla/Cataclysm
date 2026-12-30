@@ -2423,7 +2423,11 @@
   {
     "type": "terrain",
     "id": "t_fortification_stone",
-    "//design": { "placement": "restricted", "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "placement": "restricted",
+      "contexts": [ "protected", "specialized" ],
+      "description": "A defensive stone wall with a narrow firing hole for a shooter standing behind it."
+    },
     "copy-from": "t_rock_wall",
     "name": "stone fortification",
     "description": "A sturdy stone wall with a firing hole chiseled out, letting you fire unhindered when adjacent to it.  An excellent source of cover against anything short of siege weapons.",

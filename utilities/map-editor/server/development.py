@@ -708,7 +708,7 @@ class DetailPatch(Model):
 
 class RegistrationEdit(StudyEdit):
     collection: Literal["spaces", "openings", "reserves", "access", "gutters", "parking", "stairs",
-                        "routes", "equipment", "nested", "corrections"]
+                        "routes", "equipment", "nested", "corrections", "equipment_corrections"]
 
 
 class RegistrationPatch(Model):
@@ -2299,6 +2299,7 @@ def _context(repo, draft, rules):
             choices = design_evidence.Choices(repo, data["contract"])
             if draft.stage == DRESS:
                 data["fixture_palette"] = choices.furnishing_palette()
+                data["equipment_options"] = choices.equipment_options(choices.activities)
             if not draft.workspace:
                 data["physical_assets"] = choices.physical_assets(choices.activities, optional=True)
                 data["growing_assets"] = choices.growing_assets(choices.function["required_activities"])
@@ -2408,6 +2409,8 @@ def _context(repo, draft, rules):
             data["fixture_palette"] = choices.furnishing_palette((performing | supported) & choices.activities.keys())
         if stage == PROGRAM or stage == ARCHITECTURE and not site:
             data["physical_assets"] = choices.physical_assets(performing, optional=stage != ARCHITECTURE)
+        if stage == FURNISH:
+            data["equipment_options"] = choices.equipment_options(performing)
         if rules.full_plans and (stage == PROGRAM or stage == ARCHITECTURE and not site):
             relevant = {asset for roles in data.get("physical_assets", {}).values()
                         for ids in roles.values() for asset in ids}
@@ -3277,6 +3280,8 @@ def floor_preview(site, draft, z):
     floor = next((floor for floor in site.architecture.floors if floor.z == z), None)
     if floor is None:
         raise ValueError("This construction has no preview for the selected floor.")
+    equipment = {(x, y): spec.preview() for spec in site.plan.equipment
+                 for x, y, level in site.installations[spec.model_dump_json()] if level == z}
     markers = defaultdict(list)
     for (x, y, level), kind, data in (*site.population_objects, *site.furnishings.native_objects(), *site.nested_objects()):
         if level == z:
@@ -3286,7 +3291,7 @@ def floor_preview(site, draft, z):
         ox, oy = tx * OMT_SIZE, ty * OMT_SIZE
         key = f"draft:{draft.id}:{z}:{tx}:{ty}"
         cells = [
-            [{**site.sketch.cells[x, y, z].model_dump(), "symbol": "", "warnings": [],
+            [{**site.sketch.cells[x, y, z].model_dump(), **equipment.get((x, y), {}), "symbol": "", "warnings": [],
               "locked": "Revise this tile through the construction plan.", "placements": markers[x, y]}
              for x in range(ox, ox + OMT_SIZE)]
             for y in range(oy, oy + OMT_SIZE)

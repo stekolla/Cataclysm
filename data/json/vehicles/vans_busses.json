@@ -3,6 +3,7 @@
     "id": "armored_car",
     "type": "vehicle",
     "name": "Armored Car",
+    "//design": { "description": "A steel-plated security vehicle with reinforced glass for guarded transport of valuables." },
     "blueprint": [
       [ "O-++-O>" ],
       [ "|H##'|>" ],
@@ -119,6 +120,7 @@
     "id": "cube_van",
     "type": "vehicle",
     "name": "Cube Van",
+    "//design": { "description": "A box truck with an enclosed rectangular cargo body for commercial deliveries." },
     "blueprint": [
       [ "     o " ],
       [ "O----+-O" ],
@@ -210,6 +212,7 @@
     "id": "cube_van_cheap",
     "type": "vehicle",
     "name": "Moving Van",
+    "//design": { "description": "A rental moving truck with a box body for transporting household furniture between homes." },
     "blueprint": [
       [ "     o " ],
       [ "O----+-O" ],
@@ -292,6 +295,7 @@
     "id": "blinkie_van",
     "type": "vehicle",
     "name": "Blinkie Van",
+    "//design": { "description": "A delivery van with a shutter door and cargo space for packages of Blinkie snack cakes." },
     "blueprint": [
       [ "     o " ],
       [ "O----+-O" ],
@@ -377,6 +381,7 @@
     "id": "hippie_van",
     "type": "vehicle",
     "name": "Hippie Van",
+    "//design": { "description": "A retro passenger van for road trips, camping and music festivals." },
     "blueprint": [
       [ "o---+-o" ],
       [ "+=###'|" ],
@@ -457,6 +462,7 @@
     "id": "camper_van",
     "type": "vehicle",
     "name": "Camper Van",
+    "//design": { "description": "A compact motorhome converted from a van for sleeping on the road." },
     "blueprint": [
       [ "o---+-o" ],
       [ "+TF=#'|" ],
@@ -546,6 +552,7 @@
     "id": "hippie_van_electric",
     "type": "vehicle",
     "name": "Electric Hippie Van",
+    "//design": { "description": "A battery-powered version of a vintage road trip van." },
     "blueprint": [
       [ "o---+-o" ],
       [ "+=###'|" ],
@@ -623,6 +630,7 @@
     "id": "icecream_truck",
     "type": "vehicle",
     "name": "Ice Cream Truck",
+    "//design": { "description": "A frozen dessert van with a freezer for selling ice cream along neighborhood streets." },
     "blueprint": [
       [ "     o " ],
       [ "O---+-O" ],
@@ -720,6 +728,7 @@
     "id": "food_truck",
     "type": "vehicle",
     "name": "Food Truck",
+    "//design": { "description": "A mobile restaurant with a kitchen on wheels and cold storage for serving street food." },
     "blueprint": [
       [ "     o " ],
       [ "O---+-O" ],
@@ -842,6 +851,7 @@
     "id": "food_truck_delivery_mission",
     "type": "vehicle",
     "name": "Food Truck",
+    "//design": { "description": "A mobile kitchen van used in a food truck delivery mission." },
     "blueprint": [
       [ "     o " ],
       [ "O---+-O" ],
@@ -964,6 +974,7 @@
     "id": "lux_rv",
     "type": "vehicle",
     "name": "Luxury RV",
+    "//design": { "description": "A luxury motorhome with spacious living quarters for extended road trips." },
     "color_palette": "car_standard",
     "blueprint": [  ],
     "parts": [
@@ -1102,6 +1113,7 @@
     "id": "surv_rv",
     "type": "vehicle",
     "name": "Survivor RV",
+    "//design": { "description": "A motorhome adapted as a mobile shelter for survivors traveling through dangerous territory." },
     "blueprint": [  ],
     "color_palette": "car_standard",
     "parts": [
@@ -1249,6 +1261,7 @@
     "id": "meth_lab",
     "type": "vehicle",
     "name": "Mobile Meth Lab",
+    "//design": { "description": "A van fitted out as a clandestine mobile drug laboratory with curtains for privacy." },
     "blueprint": [
       [ "       o " ],
       [ "+OO---+-O" ],
@@ -1385,6 +1398,7 @@
     "id": "rv",
     "type": "vehicle",
     "name": "RV",
+    "//design": { "description": "A recreational vehicle with living and sleeping quarters for camping and long road trips." },
     "blueprint": [
       [ "       o " ],
       [ "+OO---+-O" ],
@@ -1503,6 +1517,7 @@
     "id": "limousine",
     "type": "vehicle",
     "name": "Limousine",
+    "//design": { "description": "A chauffeur-driven stretch limo with reclining leather seats for weddings and formal events." },
     "blueprint": [
       [ "o-+----+-o" ],
       [ "|#==TF+#'|" ],
@@ -1608,6 +1623,7 @@
     "id": "schoolbus",
     "type": "vehicle",
     "name": "Schoolbus",
+    "//design": { "description": "A bus for transporting students on a daily route with stops to pick up pupils before school." },
     "blueprint": [
       [ "''O'''''''O" ],
       [ "'########'H" ],
@@ -1702,6 +1718,7 @@
     "id": "bus_prison",
     "type": "vehicle",
     "name": "Prison Bus",
+    "//design": { "description": "A secure corrections vehicle for transferring inmates between a jail and a courthouse." },
     "blueprint": [
       [ "''O'''''''O" ],
       [ "'########'H" ],
@@ -1820,6 +1837,7 @@
     "id": "bus",
     "type": "vehicle",
     "name": "Bus",
+    "//design": { "description": "A city transit vehicle with rows of passenger seating for a public bus route." },
     "blueprint": [
       [ "            o" ],
       [ "''O''''''''''O" ],
@@ -1938,6 +1956,7 @@
     "id": "bus_tour",
     "type": "vehicle",
     "name": "Tour Bus",
+    "//design": { "description": "A sightseeing coach for carrying groups of tourists on excursions." },
     "blueprint": [
       [ "            o" ],
       [ "''O-------'''O" ],
@@ -2068,6 +2087,7 @@
     "id": "security_van",
     "type": "vehicle",
     "name": "Security Van",
+    "//design": { "description": "An armored van for cash transport between banks and businesses, with space for guards." },
     "blueprint": [
       [ "     o " ],
       [ "O----+-O" ],
@@ -2192,6 +2212,7 @@
     "id": "wienermobile",
     "type": "vehicle",
     "name": "Wienermobile",
+    "//design": { "description": "A novelty promotional vehicle shaped like a giant hot dog for parades and advertising." },
     "blueprint": [
       [ "      o " ],
       [ "+-O---O+" ],

@@ -4,7 +4,7 @@ from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 
 from .construction import placement_cells, wall_member
-from . import furniture_examples, room_examples, structures
+from . import furniture_examples, room_examples, settings, structures
 from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
@@ -107,11 +107,16 @@ def access(site):
 
 def tile_grid(cells):
     """Show fixtures together with terrain and thresholds. Rare symbols share a fallback."""
-    tiles = Counter(c["furniture"] or c["terrain"] for row in cells for c in row)
+    def label(cell):
+        if cell.get("equipment"):
+            return "vehicle:" + cell["equipment"]
+        return cell["furniture"] or cell["terrain"]
+
+    tiles = Counter(label(c) for row in cells for c in row)
     tiles.pop(None, None)
     symbols = ".:#=+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     legend = {asset: symbol for symbol, (asset, _) in zip(symbols, tiles.most_common(36))}
-    rows = ["".join(legend.get(c["furniture"] or c["terrain"], "?") for c in row) for row in cells]
+    rows = ["".join(legend.get(label(c), "?") for c in row) for row in cells]
     return {"legend": {v: k for k, v in legend.items()}, "rows": rows}
 
 
@@ -709,6 +714,7 @@ class Choices:
         })
 
     def __init__(self, repo, contract, preferences=None):
+        self.repo = repo
         self.preferences = preferences or Preferences(contract)
         self.index = repo.design
         self.tiles = repo.tile_catalog
@@ -759,6 +765,17 @@ class Choices:
             if choices:
                 result[activity] = choices
         return result
+
+    def equipment_options(self, activities):
+        options = []
+        for ident, meta in self.index.declared_tiles("vehicle"):
+            if meta["placement"] != "normal" or not meta["roles"] or not self.repo.vehicle_footprints.get(ident):
+                continue
+            uses = sorted(a for a in activities if self.index.suitable("vehicle", ident, activity=a))
+            if uses:
+                options.append({**settings.equipment_option(self.repo, ident), "activities": uses})
+        options.sort(key=lambda option: self.preferences.asset(option["design"]))
+        return options[:12]
 
     def furnishing_palette(self, activities=None):
         """Use the whole setting for property design. Narrow room queries by physical capability."""

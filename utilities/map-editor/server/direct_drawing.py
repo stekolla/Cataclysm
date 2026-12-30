@@ -14,7 +14,7 @@ from .design import (
     DIRS, MAX_FLOOR_SIDE, OMT_SIZE, Model, Name, Position, Sketch, SpatialError, points, reachable_points,
 )
 from .furnishing import Native, Part, check_part
-from .parking import Equipment, ParkingRow
+from .parking import DrawingEquipment, Equipment, ParkingRow
 
 WALL_FAMILIES = {"walls", "windows", "doors", "gates", "perimeter"}
 
@@ -38,7 +38,24 @@ class Sheet(Model):
     tiles: list[Position] = Field(min_length=1, max_length=25)
     base: Name
     paint: list[Paint] = Field(max_length=576)
+    equipment: list[DrawingEquipment] = Field(default_factory=list, max_length=96, exclude_if=lambda v: not v)
     reach_ins: list[Position] = Field(default_factory=list, max_length=576, exclude_if=lambda v: not v)
+
+
+def equipment_cells(repo, sheet, terrain, furniture):
+    occupied = {}
+    for index, spec in enumerate(sheet.equipment):
+        tile = tuple(n // OMT_SIZE for n in spec.at)
+        for point in spec.footprint(repo, sheet.z) | {(*spec.at, sheet.z)}:
+            x, y, _ = point
+            surface = repo.tile_catalog[terrain.get((x, y), sheet.base)]
+            if (tile not in sheet.tiles or (x // OMT_SIZE, y // OMT_SIZE) != tile or point in occupied
+                    or (x, y) in furniture or barrier(surface) or doors(surface)
+                    or "NO_FLOOR" in surface["flags"]):
+                raise SpatialError("vehicle", f"Equipment {index} ({spec.prototype}) needs clear floor on one OMT "
+                                   f"at {point}.", position=point, equipment_index=index)
+            occupied[point] = spec
+    return occupied
 
 
 class Drawing(Model):
@@ -50,6 +67,12 @@ class Correction(Model):
     z: int = 0
     index: int | None = Field(default=None, ge=0, description="Original zero-based paint index on z. Omit to append.")
     value: Paint | None = Field(default=None, description="Replace the whole stroke. Null deletes it.")
+
+
+class EquipmentCorrection(Model):
+    z: StrictInt = 0
+    index: StrictInt = Field(ge=0, description="Original zero-based equipment index on this floor.")
+    value: DrawingEquipment | None = Field(description="Replace this placement. Null removes it.")
 
 
 class RoomLabel(Model):
@@ -79,6 +102,7 @@ class Registration(Model):
     floors: list[Labels] = Field(min_length=1, max_length=5)
     access: list[Access] = Field(min_length=1, max_length=96)
     corrections: list[Correction] = Field(default_factory=list, max_length=96)
+    equipment_corrections: list[EquipmentCorrection] = Field(default_factory=list, max_length=96)
     stairs: list[Stair] = Field(default_factory=list, max_length=12)
     gutters: list[GutterRun] = Field(default_factory=list, max_length=32)
     parking: list[ParkingRow] = Field(default_factory=list, max_length=24)
@@ -100,11 +124,20 @@ def _strokes(floor, changes):
             yield None, i, change.value
 
 
-def corrected(drawing, changes):
-    if not changes:
+def corrected(drawing, changes, equipment_changes=()):
+    if not changes and not equipment_changes:
         return drawing
     result = drawing.model_copy(deep=True)
     floors = {f.z: f for f in result.floors}
+    edits = {}
+    for change in equipment_changes:
+        floor = floors.get(change.z)
+        key = change.z, change.index
+        if not floor or change.index >= len(floor.equipment) or key in edits:
+            raise SpatialError("vehicle", f"Unknown or repeated equipment index {key}.")
+        edits[key] = change.value
+    for f in result.floors:
+        f.equipment = [value for i, spec in enumerate(f.equipment) if (value := edits.get((f.z, i), spec))]
     replacements = set()
     for change in changes:
         floor = floors.get(change.z)
@@ -435,12 +468,14 @@ def _structure(repo, sheet, terrain, labels):
 def lower(repo, sheet, labels, groups, *, sources=None, survey=None, bound=None, registration=None):
     terrain, furniture = layers(repo, sheet, sources=sources)
     z = sheet.z
+    equipment = equipment_cells(repo, sheet, terrain, furniture)
     shapes = _room_shapes(repo, sheet, terrain, labels, bound)
     surfaces, boundaries, openings = _structure(repo, sheet, terrain, labels)
     if shapes:
         faces = _door_faces(z, openings)
         stairs = {p for stair in registration.stairs for p in (stair.lower, stair.upper)}
         occupied = _installations(repo, registration, labels)
+        occupied.update({p: spec.prototype for p, spec in equipment.items()})
         for region in shapes:
             for point in bound[region]:
                 pos = point[:2]
@@ -474,6 +509,20 @@ def lower(repo, sheet, labels, groups, *, sources=None, survey=None, bound=None,
             name = f"Recess {x} {y} z{z}"
             spaces.append(Space(name=name, approach=(x, y), rect=(x, y, x + 1, y + 1), reach_in=True))
             owners[x, y] = name
+    if equipment:
+        names = {space.name for space in spaces}
+        for existing in registration.equipment:
+            if existing.space in names:
+                overlap = equipment.keys() & (existing.footprint(repo, z) | {(*existing.at, z)})
+                if overlap:
+                    raise SpatialError("vehicle", "Do not resubmit or overlap accepted equipment.",
+                                       position=min(overlap))
+    for spec in sheet.equipment:
+        owner = owners.get(spec.at)
+        if not owner or any(owners.get(p[:2]) != owner for p in spec.footprint(repo, z)):
+            raise SpatialError("region", f"Include all of {spec.prototype} at {(*spec.at, z)} in one named space.",
+                               position=(*spec.at, z))
+        registration.equipment.append(Equipment(space=owner, **spec.model_dump()))
     by_stroke = defaultdict(list)
     for pos, index in furniture.items():
         if pos not in owners:
@@ -502,7 +551,8 @@ def plan(repo, drawing, registration, *, survey=None):
     try:
         floors = []
         bound = _bind_regions(labels, survey)
-        revised = corrected(drawing, registration.corrections)
+        revised = corrected(drawing, registration.corrections, registration.equipment_corrections)
+        registration = registration.model_copy(update={"equipment": list(registration.equipment)})
         for original, sheet in zip(drawing.floors, revised.floors, strict=True):
             sources = None
             if any(change.z == sheet.z for change in registration.corrections):
@@ -514,7 +564,7 @@ def plan(repo, drawing, registration, *, survey=None):
             floors.append(lower(repo, sheet, labels[sheet.z], groups, sources=sources, survey=survey,
                                 bound=bound, registration=registration))
         return Plan(title=drawing.title, floors=floors, arrangements=groups,
-                    **registration.model_dump(exclude={"floors", "corrections"}, by_alias=True))
+                    **registration.model_dump(exclude={"floors", "corrections", "equipment_corrections"}, by_alias=True))
     except ValidationError as error:
         raise SpatialError("geometry", str(error)[:600]) from error
 
@@ -530,4 +580,4 @@ def validate(repo, drawing, siting):
             not 0 <= n * OMT_SIZE < MAX_FLOOR_SIDE for tile in floor.tiles for n in tile
         ):
             raise SpatialError("geometry", f"Invalid or duplicate OMTs on floor {floor.z}.")
-        layers(repo, floor)
+        equipment_cells(repo, floor, *layers(repo, floor))

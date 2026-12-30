@@ -3,6 +3,7 @@
     "id": "flatbed_truck",
     "type": "vehicle",
     "name": "Flatbed Truck",
+    "//design": { "description": "A gasoline truck with an open platform for loading bulky freight and building materials." },
     "blueprint": [
       [ "-O------+-O" ],
       [ "======='#'|" ],
@@ -96,6 +97,7 @@
     "id": "flatbed_truck_diesel",
     "type": "vehicle",
     "name": "Diesel Flatbed Truck",
+    "//design": { "description": "A diesel lorry with an open cargo deck for hauling machinery and oversized loads." },
     "blueprint": [
       [ "-O------+-O" ],
       [ "======='#'|" ],
@@ -189,6 +191,7 @@
     "id": "afs_avgas_tanker",
     "type": "vehicle",
     "name": "Avgas Tanker",
+    "//design": { "description": "A tanker trailer for delivering aviation gasoline to piston aircraft at airfields." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -214,6 +217,7 @@
     "id": "afs_jp8_tanker",
     "type": "vehicle",
     "name": "JP-8 Tanker",
+    "//design": { "description": "A military aviation fuel trailer for supplying jet turbines with JP-8." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -239,6 +243,7 @@
     "id": "afs_diesel_tanker",
     "type": "vehicle",
     "name": "Diesel Tanker",
+    "//design": { "description": "A fuel tanker trailer for bulk diesel deliveries to truck stops and fleet depots." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -264,6 +269,7 @@
     "id": "afs_fertilizer_tanker",
     "type": "vehicle",
     "name": "Fertilizer Tanker",
+    "//design": { "description": "A farm tanker trailer for delivering liquid fertilizer rich in plant nutrients to fields." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -294,6 +300,7 @@
     "id": "afs_bleach_tanker",
     "type": "vehicle",
     "name": "Bleach Tanker",
+    "//design": { "description": "A chemical tanker trailer carrying bulk bleach for sanitation and industrial cleaning." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -319,6 +326,7 @@
     "id": "afs_ammonia_tanker",
     "type": "vehicle",
     "name": "Ammonia Tanker",
+    "//design": { "description": "An industrial tanker trailer for transporting ammonia to chemical plants." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -344,6 +352,7 @@
     "id": "afs_gas_tanker",
     "type": "vehicle",
     "name": "Gas Tanker",
+    "//design": { "description": "A gasoline delivery trailer for replenishing underground fuel tanks at service stations." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -374,6 +383,7 @@
     "id": "afs_superglue_tanker",
     "type": "vehicle",
     "name": "Superglue Tanker",
+    "//design": { "description": "A chemical freight trailer for carrying industrial adhesive in bulk." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -404,6 +414,7 @@
     "id": "afs_water_tanker",
     "type": "vehicle",
     "name": "Water Tanker",
+    "//design": { "description": "A utility tanker trailer for bulk water delivery to sites without a piped supply." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -429,6 +440,7 @@
     "id": "afs_ether_tanker",
     "type": "vehicle",
     "name": "Ether Tanker",
+    "//design": { "description": "A chemical tanker trailer for bulk transport of ether solvent." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -454,6 +466,7 @@
     "id": "afs_industrial_lubricant_tanker",
     "type": "vehicle",
     "name": "Industrial Lubricant Tanker",
+    "//design": { "description": "A tanker trailer carrying lubricating oil for heavy machinery at industrial sites." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -484,6 +497,7 @@
     "id": "afs_formaldehyde_tanker",
     "type": "vehicle",
     "name": "Formaldehyde Tanker",
+    "//design": { "description": "A chemical tanker trailer for shipping formaldehyde to industrial facilities." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -514,6 +528,7 @@
     "id": "afs_cooking_oil_tanker",
     "type": "vehicle",
     "name": "Cooking Oil Tanker",
+    "//design": { "description": "A food industry tanker trailer carrying edible oil to processing plants." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -544,6 +559,7 @@
     "id": "afs_plutonium_slurry_tanker",
     "type": "vehicle",
     "name": "Plutonium Slurry Tanker",
+    "//design": { "description": "A specialized tanker trailer for transporting radioactive slurry between nuclear facilities." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -574,6 +590,7 @@
     "id": "afs_beer_tanker",
     "type": "vehicle",
     "name": "Beer Tanker",
+    "//design": { "description": "A brewery tanker trailer for shipping large quantities of beer." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -599,6 +616,7 @@
     "id": "afs_hydrogen_peroxide_tanker",
     "type": "vehicle",
     "name": "Hydrogen Peroxide Tanker",
+    "//design": { "description": "A bulk chemical trailer carrying hydrogen peroxide for industrial use." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -629,6 +647,7 @@
     "id": "afs_sewage_tanker",
     "type": "vehicle",
     "name": "Sewage Tanker",
+    "//design": { "description": "A waste tanker trailer for hauling sewage to a wastewater treatment plant." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -659,6 +678,7 @@
     "id": "afs_sulfuric_acid_tanker",
     "type": "vehicle",
     "name": "Sulfuric Acid Tanker",
+    "//design": { "description": "An industrial tanker trailer for transporting corrosive sulfuric acid." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -689,6 +709,7 @@
     "id": "afs_milk_tanker",
     "type": "vehicle",
     "name": "Milk Tanker",
+    "//design": { "description": "A dairy tanker trailer that collects milk from farms for delivery to a processing plant." },
     "blueprint": [
       "Y-ww-----U",
       "|FWWFFFFF|",
@@ -715,6 +736,7 @@
     "id": "pickup",
     "type": "vehicle",
     "name": "Pickup Truck",
+    "//design": { "description": "A light truck with an open cargo bed behind the cab for tools and supplies." },
     "blueprint": [
       [ "o---+-o" ],
       [ "==='#'|" ],
@@ -790,6 +812,7 @@
     "id": "pickup_diesel",
     "type": "vehicle",
     "name": "Diesel Pickup Truck",
+    "//design": { "description": "A diesel pickup with an open bed for hauling loads around a farm or work site." },
     "blueprint": [
       [ "o---+-o" ],
       [ "==='#'|" ],
@@ -861,6 +884,7 @@
     "id": "semi_truck",
     "type": "vehicle",
     "name": "Semi Truck",
+    "//design": { "description": "A highway tractor unit that pulls a semi-trailer on long-distance freight routes." },
     "blueprint": [
       [ "       o  " ],
       [ "OO ---+-O-" ],
@@ -964,6 +988,7 @@
     "id": "truck_trailer",
     "type": "vehicle",
     "name": "Truck Trailer",
+    "//design": { "description": "An enclosed semi-trailer with a roll-up cargo door for loading freight at a warehouse dock." },
     "blueprint": [
       [ "--OO------" ],
       [ "||OO||||||" ],
@@ -1089,6 +1114,7 @@
     "id": "tatra_truck",
     "type": "vehicle",
     "name": "Heavy Duty Cargo Truck",
+    "//design": { "description": "A heavy cargo lorry with a canvas cover for hauling supplies on rough roads." },
     "blueprint": [
       [ "-OO--+-O " ],
       [ "|+++'#'|>" ],
@@ -1201,6 +1227,7 @@
     "id": "animalctrl",
     "type": "vehicle",
     "name": "Animal Control Truck",
+    "//design": { "description": "An animal control vehicle for collecting stray dogs and transporting them to a shelter." },
     "blueprint": [
       [ "o++-+-o" ],
       [ "+==+#'|" ],

@@ -3,6 +3,7 @@
     "id": "4x4_car",
     "type": "vehicle",
     "name": "Offroad Car",
+    "//design": { "description": "A four-wheel-drive passenger vehicle for rough tracks and back roads." },
     "blueprint": [
       [ "-o-+-oH" ],
       [ "+==#'|H" ],
@@ -94,6 +95,7 @@
     "id": "beetle",
     "type": "vehicle",
     "name": "Beetle",
+    "//design": { "description": "A small rounded economy car with the distinctive shape of a vintage VW bug." },
     "blueprint": [
       [ "o+-o" ],
       [ "|=|=" ],
@@ -146,6 +148,7 @@
     "id": "bubble_car",
     "type": "vehicle",
     "name": "Bubble Car",
+    "//design": { "description": "A tiny rounded microcar for short trips and tight urban parking spaces." },
     "blueprint": [
       [ " --- " ],
       [ "+o#o-" ],
@@ -194,6 +197,7 @@
     "id": "car",
     "type": "vehicle",
     "name": "Car",
+    "//design": { "description": "A typical passenger automobile for commuting, errands and family trips." },
     "blueprint": [
       [ "o-++-o" ],
       [ "+=##'|" ],
@@ -272,6 +276,7 @@
     "id": "car_anmlcmpt",
     "type": "vehicle",
     "name": "Car",
+    "//design": { "description": "A passenger car fitted with a pet carrier compartment for transporting an animal." },
     "blueprint": [
       [ "o-++-o" ],
       [ "+=##'|" ],
@@ -350,6 +355,7 @@
     "id": "car_chassis",
     "type": "vehicle",
     "name": "Car Chassis",
+    "//design": { "description": "A stripped car frame awaiting assembly or salvage in a garage or junkyard." },
     "blueprint": [
       [ "o----o" ],
       [ "|==#-|" ],
@@ -393,6 +399,7 @@
     "id": "car_mini",
     "type": "vehicle",
     "name": "City Car",
+    "//design": { "description": "A compact city runabout sized for crowded streets and small parking spaces." },
     "blueprint": [
       [ "o+-o" ],
       [ "+#'|" ],
@@ -461,6 +468,7 @@
     "id": "car_hatch",
     "type": "vehicle",
     "name": "Hatchback",
+    "//design": { "description": "A compact passenger car with a lift-up rear hatch for loading luggage." },
     "blueprint": [
       [ "o++-o" ],
       [ "+##'|" ],
@@ -538,6 +546,7 @@
     "id": "car_sports",
     "type": "vehicle",
     "name": "Sports Car",
+    "//design": { "description": "A low, fast performance coupe for recreational driving on paved roads." },
     "blueprint": [
       [ "o-+-o" ],
       [ "+=#'|" ],
@@ -604,6 +613,7 @@
     "id": "car_sports_atomic",
     "type": "vehicle",
     "name": "Atomic Sports Car",
+    "//design": { "description": "A high-performance sports car powered by a nuclear reactor." },
     "blueprint": [
       [ "o--+-o" ],
       [ "=>'#'|" ],
@@ -682,6 +692,7 @@
     "id": "car_sports_electric",
     "type": "vehicle",
     "name": "Electric Sports Car",
+    "//design": { "description": "A sporty battery-powered coupe with an electric drivetrain for rapid acceleration." },
     "blueprint": [
       [ "o-+-o" ],
       [ "+=#'|" ],
@@ -745,6 +756,7 @@
     "id": "car_racing_electric",
     "type": "vehicle",
     "name": "Electric Racing Car",
+    "//design": { "description": "An electric competition car built for high speeds on a race track." },
     "blueprint": [
       [ "o-+-o" ],
       [ "+=#'|" ],
@@ -799,6 +811,7 @@
     "id": "electric_car",
     "type": "vehicle",
     "name": "Electric Car",
+    "//design": { "description": "A battery-powered passenger car that recharges at an electric charging station." },
     "blueprint": [
       [ "##++-o" ],
       [ "+=##'|" ],
@@ -868,6 +881,7 @@
     "id": "rara_x",
     "type": "vehicle",
     "name": "Solar Car",
+    "//design": { "description": "A small solar vehicle powered by the sun through photovoltaic panels." },
     "blueprint": [
       [ "   ###o " ],
       [ " ###--+-" ],
@@ -925,6 +939,7 @@
     "id": "suv",
     "type": "vehicle",
     "name": "SUV",
+    "//design": { "description": "A sport utility vehicle with room for passengers and luggage on family outings." },
     "blueprint": [
       [ "-o-++-o" ],
       [ "+==##'|" ],
@@ -1018,6 +1033,7 @@
     "id": "suv_electric",
     "type": "vehicle",
     "name": "Electric SUV",
+    "//design": { "description": "A battery-powered sport utility vehicle for carrying passengers and gear." },
     "blueprint": [
       [ "-o-++-o" ],
       [ "+==##'|" ],
@@ -1100,6 +1116,7 @@
     "id": "suv_electric_rack",
     "type": "vehicle",
     "name": "Electric SUV with Bike Rack",
+    "//design": { "description": "An electric sport utility vehicle with a bicycle carrier for hauling bikes to a trailhead." },
     "blueprint": [
       [ "-o-++-o" ],
       [ "+==##'|" ],
@@ -1182,6 +1199,7 @@
     "id": "surv_car",
     "type": "vehicle",
     "name": "Survivor Car",
+    "//design": { "description": "A survivor vehicle with off-road tires and a spiked ram for clearing obstacles." },
     "blueprint": [  ],
     "color_palette": "car_standard",
     "parts": [
@@ -1256,6 +1274,7 @@
     "id": "sedan",
     "type": "vehicle",
     "name": "Sedan",
+    "//design": { "description": "A conventional family saloon with a separate trunk for luggage." },
     "blueprint": [  ],
     "color_palette": "car_standard",
     "parts": [
@@ -1329,6 +1348,7 @@
     "id": "electric_sedan",
     "type": "vehicle",
     "name": "Electric Sedan",
+    "//design": { "description": "A family sedan with an electric motor and rechargeable batteries." },
     "blueprint": [  ],
     "color_palette": "car_standard",
     "parts": [
@@ -1401,6 +1421,7 @@
     "id": "muscle_car",
     "type": "vehicle",
     "name": "Muscle Car",
+    "//design": { "description": "An American performance car with a powerful engine for straight-line acceleration." },
     "blueprint": [  ],
     "color_palette": "car_standard",
     "parts": [
@@ -1474,6 +1495,7 @@
     "id": "formula1_car",
     "type": "vehicle",
     "name": "Formula One Car",
+    "//design": { "description": "A single-seat open-wheel race car for a Grand Prix circuit." },
     "flags": [ "VEHICLE_UNLOCKED", "VEHICLE_NO_LOCKS" ],
     "blueprint": [  ],
     "parts": [
@@ -1524,6 +1546,7 @@
     "id": "hydrogen_sedan",
     "type": "vehicle",
     "name": "Fuel-Cell Sedan",
+    "//design": { "description": "A passenger sedan that uses a hydrogen fuel cell to supply electric power." },
     "blueprint": [
       [ "o-++-o" ],
       [ "+'##'|" ],

@@ -233,7 +233,10 @@ def _furnishing(model, context):
             "Use each floor's render, grids and principles to place believable groups of furniture, equipment "
             "and landscaping. Preserve the architectural character, defining relationships and chosen fixed needs.",
             "Keep shell and finishes intact. Keep thresholds, both door faces, routes, stairs and landings clear. "
-            "Reserve equipment footprints and reachable fixtures for stock. Use verified furniture or service and "
+            "For equipment_options put the ID in floors[].equipment as prototype with absolute pivot at and "
+            "clockwise rotation (0 east, 90 south). Keep every offset clear in one room and OMT. Never paint "
+            "vehicles or use them as stock targets. Required equipment needs chance 100 and pristine status 0. "
+            "Keep stock fixtures reachable. Use verified furniture or service and "
             "security fixtures. Growing PLANT furniture requires a native plant record and verified seed.\n"
             + COORDINATES + " Paint absolute cells or inclusive rectangles.",
             "Judge fit from the working faces of each group and the routes between groups.",
@@ -264,7 +267,7 @@ def _furnishing(model, context):
             "Finish appropriate surfaces, planting, shelter and outdoor equipment.",
             "Preserve architecture. Use whole objects, backing, working faces and clear cardinal gaps. Only add to "
             "free cells. Work locally from each space's NW corner [0,0]. Use verified IDs and seeds for PLANT.\n"
-            "Reserve full equipment footprints. Use local vehicle pivot xy, degrees 0 east and 90 south. "
+            "Use chance 100 and pristine status 0 for required equipment. Reserve full footprints. Use local vehicle pivot xy, degrees 0 east and 90 south. "
             "Use chassis for unfinished work, status 1 for random damage, registered variants for damaged furniture.",
             "Use drawings with a local legend and transparent dots for replacement. Use add to extend a group "
             "and retain to keep successful spaces.",
@@ -316,7 +319,9 @@ def _registration(context):
         "Explicit openings cut solid walls. Paint endpoints and edge access spans are inclusive. Fit each span "
         "inside its named space and align the drive approach.\n"
         "Marked parking needs rows at the NW bay stripe, entry facing the aisle, total run bays*(width+1)+1. "
-        "Include planned access, vehicle equipment and nested placements. Omitted stairs inherit drawn_stairs.",
+        "Include access and nested placements. Accepted drawing equipment registers automatically. Never repaint "
+        "or resubmit it. Label one space covering each footprint. To move or remove it use equipment_corrections "
+        "with z, original equipment index and a complete replacement or null. Omitted stairs inherit drawn_stairs.",
         room_rule + "Assign activities from design intent. Multiple activities are allowed. Never infer activities "
         "from fixtures. Intent markers do not divide rooms. "
         "Keep site access explicit. For exteriors, unsupported shapes and deliberate subdivisions use half-open "
@@ -592,6 +597,8 @@ def _repair(stage, model, prompt, handlers, local_repair, repair):
             guide.submission += (
                 " Use patch_registration. Region IDs refer to the original furnished rooms. Preserve the ID for "
                 "fixture moves. For a changed footprint replace it with a manual approach or explicit geometry. "
+                "For drawn_equipment append equipment_corrections with z, original index and replacement value "
+                "or null. Edit an existing correction by its outer index. Never paint or resubmit accepted equipment. "
                 "For paint, edit corrections using correction_index as outer index "
                 "when present, otherwise append. Give z, the original paint_index as index and complete stroke as value."
             )
@@ -923,12 +930,12 @@ def _tools(guide, model, handlers):
         guide.capabilities += (
             "\nUse browse_tiles with layer fixture for furniture and vehicle equipment together, or terrain for "
             "building materials. Place vehicles as equipment at their pivot on clear floor in one space and one OMT. "
-            "Only furniture IDs belong in furniture drawings."
+            "Only furniture IDs belong in furniture drawings. Use chance 100 and status 0 for required equipment."
         )
     if "compare_tiles" in handlers:
         guide.capabilities += "\nUse compare_tiles when the appearance of specific IDs matters."
     if "fixture_options" in handlers:
-        guide.capabilities += "\nUse fixture_options for missing fixtures, stock surfaces and seeds by activity."
+        guide.capabilities += "\nUse fixture_options for fixtures, equipment, stock surfaces and seeds by activity."
     if "browse_structures" in handlers:
         guide.capabilities += "\nUse browse_structures to check materials, mechanisms and structural behavior."
     if "discover_settings" in handlers:

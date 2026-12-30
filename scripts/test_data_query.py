@@ -181,12 +181,16 @@ class DataQueryTests(unittest.TestCase):
         findings, _ = self.query("design", "validate", code=1)
         self.assertEqual({row["id"] for row in findings}, {"bad", "bad_type", "incomplete"})
         self.write("items.json", [
-            {"type": "TOOL", "id": "pump", "//design": {"description": "Portable air supply"}},
+            {"type": "TOOL", "abstract": "base", "description": {"str": "Inflate rubber tires."}},
+            {"type": "TOOL", "id": "pump", "copy-from": "base", "//design": {"description": "Portable air supply"}},
         ])
         args = ("design", "assets", "--kind", "item", "--search", "air supply")
         self.assertEqual(self.query(*args)[0], [])
         matches, _ = self.query(*args, "--include-unclassified")
         self.assertEqual([(row["id"], row["status"]) for row in matches], [("pump", "unclassified")])
+
+        native, _ = self.query(*args[:-1], "rubber tires", "--include-unclassified")
+        self.assertEqual(native, matches)
 
     def test_design_furniture_discovery_respects_activity_and_placement(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}
@@ -200,6 +204,8 @@ class DataQueryTests(unittest.TestCase):
              "required_stock_roles": [], "suitable_stock_roles": []},
             {"type": "location_activity", "id": "sorting", "requirements": requirement,
              "required_stock_roles": [], "suitable_stock_roles": []},
+            {"type": "vehicle", "id": "roller", "//design": {"roles": ["seat"], "contexts": ["industrial"]}},
+            {"type": "vehicle", "id": "van", "parts": [{"x": 0, "y": 0, "parts": ["seat"]}]},
             {"type": "furniture", "id": "f_seat",
              "//design": {"roles": ["seat"], "contexts": ["universal"], "placement": "normal"}},
             {"type": "furniture", "id": "f_upended", "copy-from": "f_seat",
@@ -226,6 +232,11 @@ class DataQueryTests(unittest.TestCase):
         self.query("design", "validate")
         rows, _ = self.query("design", "assets", "--kind", "furniture", "--context", "commercial")
         self.assertEqual([row["id"] for row in rows], ["f_missing", "f_seat"])
+        vehicles = ("design", "assets", "--kind", "vehicle", "--role", "seat", "--activity")
+        rows, _ = self.query(*vehicles, "packing", "--context", "industrial")
+        self.assertEqual([row["id"] for row in rows], ["roller"])
+        self.assertEqual(self.query(*vehicles, "sorting")[0], [])
+        self.assertEqual(self.query(*vehicles, "packing", "--context", "commercial")[0], [])
 
     def test_design_tile_contexts_and_retired_furniture_activities(self):
         self.write("design.json", [

@@ -3,6 +3,7 @@
     "id": "plane_small",
     "type": "vehicle",
     "name": "Small 2-seater Plane",
+    "//design": { "description": "A two-seat light aircraft for private flights and pilot training at a small airfield." },
     "blueprint": [
       [ "       |   " ],
       [ "       |   " ],
@@ -89,6 +90,7 @@
     "id": "floatplane_small",
     "type": "vehicle",
     "name": "Small 2-seater Floatplane",
+    "//design": { "description": "A two-seat seaplane that lands on water using floats, useful for reaching remote lakes." },
     "blueprint": [
       [ "       |   " ],
       [ "    ###|## " ],
@@ -180,6 +182,7 @@
     "id": "plane_small_wood",
     "type": "vehicle",
     "name": "Homebuilt Wooden Plane",
+    "//design": { "description": "A homebuilt light airplane with a wooden airframe, the sort assembled in a hobbyist's hangar." },
     "blueprint": [
       [ "     |   " ],
       [ "     |   " ],
@@ -252,6 +255,7 @@
     "id": "biplane_wood",
     "type": "vehicle",
     "name": "Wooden Biplane",
+    "//design": { "description": "A vintage wooden airplane with two stacked wings, suited to an air show or aviation museum." },
     "blueprint": [
       [ "     | |  " ],
       [ "     | |  " ],
@@ -345,6 +349,7 @@
     "id": "blimp",
     "type": "vehicle",
     "name": "Commercial Blimp",
+    "//design": { "description": "A commercial advertising balloon with a powered gondola for flights over crowds." },
     "blueprint": [
       "  OOOOOOOOOOOO ",
       " OOO->OOOOOOOOO ",
@@ -441,6 +446,7 @@
     "type": "vehicle",
     "id": "airship",
     "name": "airship",
+    "//design": { "description": "A large lighter-than-air vessel with an enclosed passenger cabin suspended beneath a gas envelope." },
     "blueprint": [
       "    OOOOOOOOOOOOOO    ",
       "  OOOOOOOOOOOOOOOOOO  ",
@@ -506,6 +512,7 @@
     "type": "vehicle",
     "id": "airboat",
     "name": "airboat",
+    "//design": { "description": "A small airborne vessel with a boat-shaped gondola suspended under a balloon." },
     "blueprint": [
       "  OOOOOOOO  ",
       " OO1-+-7OOO ",
@@ -552,6 +559,7 @@
     "type": "vehicle",
     "id": "aircanoe",
     "name": "aircanoe",
+    "//design": { "description": "A narrow wooden flying craft with a sail, a propeller and overhead balloons." },
     "blueprint": [ [ "<OO>" ] ],
     "color_palette": "wooden_standard",
     "parts": [
@@ -585,6 +593,7 @@
     "id": "passenger_plane",
     "type": "vehicle",
     "name": "Passenger Plane",
+    "//design": { "description": "A fixed-wing aircraft with rows of seating for travelers at an airport terminal." },
     "color_palette": "aircraft_commercial",
     "parts": [
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "trunk_floor" ] },
@@ -793,6 +802,7 @@
     "id": "cargo_plane",
     "type": "vehicle",
     "name": "Cargo Plane",
+    "//design": { "description": "A freight airplane for flying goods between airport cargo depots." },
     "color_palette": "aircraft_commercial",
     "parts": [
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space", "aisle_lights" ] },
@@ -970,6 +980,7 @@
     "id": "motorcycle_plane",
     "type": "vehicle",
     "name": "Bikeplane",
+    "//design": { "description": "A lightweight carbon fiber motorbike with a folding passenger seat." },
     "parts": [
       { "x": 1, "y": 0, "parts": [ "frame_carbon_vertical_2", "wheel_mount_light_steerable", "wheel_motorbike_or" ] },
       {
@@ -1004,6 +1015,7 @@
     "id": "plane_f35_lightning",
     "type": "vehicle",
     "name": "F-35 Strike Fighter",
+    "//design": { "description": "A modern stealth fighter jet for strike missions from a military airbase." },
     "blueprint": [
       "  |&       ",
       "! {|!      ",
@@ -1088,6 +1100,7 @@
     "id": "plane_av8_harrier",
     "type": "vehicle",
     "name": "AV-8 Harrier",
+    "//design": { "description": "A military jump jet designed for short takeoffs and vertical landings." },
     "blueprint": [
       "  |&       ",
       "  |b!      ",
@@ -1172,6 +1185,7 @@
     "id": "plane_f15e_eagle",
     "type": "vehicle",
     "name": "F-15E Strike Eagle",
+    "//design": { "description": "A twin-engine combat jet for air superiority and ground attack missions." },
     "color_palette": "military_fighter",
     "parts": [
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "wing_carbon_horizontal", "carbon_halfboard_vertical" ] },
@@ -1372,6 +1386,7 @@
     "id": "plane_f35_lightning_wreckage",
     "type": "vehicle",
     "name": "F-35 Strike Fighter",
+    "//design": { "description": "The wreckage of a crashed stealth fighter, with remnants of its military airframe." },
     "parts": [
       { "x": -6, "y": -3, "part": "wing_carbon_external_horizontal" },
       { "x": -5, "y": -3, "part": "lit_wing_carbon_external_left" },
@@ -1484,6 +1499,7 @@
     "id": "plane_av8_harrier_wreckage",
     "type": "vehicle",
     "name": "AV-8 Harrier",
+    "//design": { "description": "A wrecked military jump jet at a crash site or aircraft salvage yard." },
     "parts": [
       { "x": -5, "y": -2, "parts": [ "xlframe_vertical", "trunk_carbon", "wheel_mount_light", "wheel_small" ] },
       { "x": -6, "y": -1, "part": "wing_carbon_external_horizontal" },
@@ -1592,6 +1608,7 @@
     "id": "plane_f15e_eagle_wreckage",
     "type": "vehicle",
     "name": "F-15E Strike Eagle",
+    "//design": { "description": "The broken airframe of a twin-engine strike fighter after a crash." },
     "parts": [
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "wing_carbon_horizontal", "carbon_halfboard_vertical" ] },
       {
@@ -1764,6 +1781,7 @@
     "type": "vehicle",
     "id": "minijet",
     "name": "Passenger Jet",
+    "//design": { "description": "A compact private passenger jet for business flights from a regional airport." },
     "blueprint": [
       "      Bf               ",
       "      BBf              ",
@@ -1830,6 +1848,7 @@
     "type": "vehicle",
     "id": "commercial_airliner",
     "name": "Commercial Airliner",
+    "//design": { "description": "A large passenger jet with a long cabin for scheduled airline flights." },
     "blueprint": [
       "                 AAAu                    ",
       "                 AAAA                    ",
@@ -2014,6 +2033,7 @@
     "type": "vehicle",
     "id": "commercial_airliner_cargo",
     "name": "Commercial Cargo Jet",
+    "//design": { "description": "A large commercial freight jet for carrying bulk shipments between air cargo hubs." },
     "blueprint": [
       "                 AAAu                    ",
       "                 AAAA                    ",
@@ -2135,6 +2155,7 @@
     "id": "plane_adfx02",
     "type": "vehicle",
     "name": "ADFX-02 Merlin",
+    "//design": { "description": "An experimental military fighter aircraft with lightweight carbon wings." },
     "parts": [
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left", "wing_carbon_horizontal" ] },
       { "x": -5, "y": -1, "parts": [ "xlframe_vertical", "carbon_halfboard_vertical_left" ] },
@@ -2320,6 +2341,7 @@
     "id": "delivery_drone",
     "type": "vehicle",
     "name": "Delivery Drone",
+    "//design": { "description": "An unmanned aircraft that carries parcels from a distribution center to customers." },
     "blueprint": [ "#" ],
     "parts": [
       {
@@ -2341,6 +2363,7 @@
     "id": "combat_drone",
     "type": "vehicle",
     "name": "Small Combat Drone",
+    "//design": { "description": "A small unmanned military aircraft for aerial combat." },
     "blueprint": [ "#" ],
     "parts": [
       {

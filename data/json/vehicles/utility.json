@@ -3,6 +3,7 @@
     "id": "autosweeper",
     "type": "vehicle",
     "name": "Automatic Street Sweeper",
+    "//design": { "description": "A robotic street cleaning vehicle that collects litter and debris from pavement." },
     "blueprint": [
       [ "o--o" ],
       [ "+=Xo" ],
@@ -57,6 +58,7 @@
     "id": "excavator",
     "type": "vehicle",
     "name": "Excavator",
+    "//design": { "description": "A heavy construction machine for digging foundations and moving earth at a building site." },
     "//": "Please replace the rockwheel with an excavator turret or something if that gets added to the game.",
     "blueprint": [
       [ "o-=o" ],
@@ -130,12 +132,18 @@
       { "x": 1, "y": 0, "chance": 50, "items": [ "jumper_cable" ] },
       { "x": 1, "y": 0, "chance": 30, "items": [ "jumper_cable_heavy" ] },
       { "x": 1, "y": 0, "chance": 20, "item_groups": [ "fuel_gasoline" ] }
-    ]
+    ],
+    "//design": {
+      "description": "A portable generator for supplying electricity at a work site or during an outage.",
+      "contexts": [ "industrial" ],
+      "roles": [  ]
+    }
   },
   {
     "id": "road_roller",
     "type": "vehicle",
     "name": "Road Roller",
+    "//design": { "description": "A heavy compactor for flattening asphalt and gravel during road construction." },
     "blueprint": [
       [ "B--+'B" ],
       [ "B='H'B" ],
@@ -221,12 +229,18 @@
       { "x": 0, "y": 0, "chance": 5, "items": [ "hat_hard" ] },
       { "x": 2, "y": 0, "chance": 10, "items": [ "2x4" ] },
       { "x": 2, "y": 1, "chance": 10, "items": [ "2x4" ] }
-    ]
+    ],
+    "//design": {
+      "description": "A powered lift truck for moving pallet loads between warehouse racks and loading docks.",
+      "contexts": [ "industrial", "commercial" ],
+      "roles": [  ]
+    }
   },
   {
     "id": "trencher",
     "type": "vehicle",
     "name": "Trencher",
+    "//design": { "description": "A ditch digging machine for cutting narrow channels for buried pipes and cables." },
     "blueprint": [
       [ "o-=o " ],
       [ "|X==&" ],
@@ -266,6 +280,7 @@
     "id": "roadheader_mining",
     "type": "vehicle",
     "name": "Mining Roadheader",
+    "//design": { "description": "A tunneling machine with a cutting head for excavating underground mine passages." },
     "color_palette": "construction_standard",
     "parts": [
       { "x": 0, "y": 0, "parts": [ "hdframe_cross", "seat", "controls", "seatbelt", "dashboard", "vehicle_alarm", "hdroof" ] },
@@ -311,6 +326,11 @@
         "parts": [ "xlframe_vertical_2", "wheel_caster", "small_storage_battery", "floodlight", "controls_electronic" ]
       }
     ],
-    "items": [  ]
+    "items": [  ],
+    "//design": {
+      "description": "A mobile work light for illuminating a construction site after dark.",
+      "contexts": [ "industrial" ],
+      "roles": [  ]
+    }
   }
 ]

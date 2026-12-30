@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from . import furniture_examples
+from . import furniture_examples, parking
 from .design import Model, Name, SpatialError
 from .repository import display_text
 
@@ -77,6 +77,14 @@ def equipment_info(parts):
     return {"bounds_from_pivot_east": [min(xs), min(ys), max(xs), max(ys)], "occupied": len(parts)}
 
 
+def equipment_option(repo, ident):
+    parts = repo.vehicle_footprints[ident]
+    name = display_text(repo.asset_details.get(("vehicle", ident), {}).get("name")) or ident
+    return {"id": ident, "kind": "vehicle", "name": name, "place_as": "equipment",
+            "design": repo.design.metadata("vehicle", ident), "prototype_offsets": sorted(parts),
+            **parking.dimensions(parts), **equipment_info(parts)}
+
+
 def index(repo):
     """Build only on first free-text search. Refresh with the underlying repository."""
     with repo.lock:
@@ -91,12 +99,11 @@ def index(repo):
             for asset in assets:
                 tile = repo.tile_catalog.get(asset, {}) if kind in ("terrain", "furniture") else {}
                 name = display_text((tile or repo.asset_details.get((kind, asset), {})).get("name"))
-                meta = repo.design.metadata(kind, asset) if kind != "vehicle" else {}
+                meta = repo.design.metadata(kind, asset)
                 if asset.startswith(("debug_", "test_")) or meta.get("placement") in ("component", "internal"):
                     continue
                 labels = [asset, name, *meta.get("roles", ()), *meta.get("activities", ())]
-                if description := meta.get("description"):
-                    labels.append(description)
+                labels.extend(repo.design.descriptions(kind, asset))
                 for term in words(" ".join(labels)):
                     postings[term].add((kind, asset))
         for layout in repo.arrangements.layouts.values():
@@ -135,10 +142,10 @@ def search(repo, request, function, activities):
             kind, ident = key
             if kind == "layout":
                 relevant = active.intersection(repo.arrangements.layouts[ident].activities)
-            elif kind == "furniture":
+            elif kind in ("furniture", "vehicle"):
                 relevant = roles.intersection(repo.design.metadata(kind, ident).get("roles", ()))
             else:
-                relevant = kind != "vehicle" and active.intersection(repo.design.metadata(kind, ident).get("activities", ()))
+                relevant = active.intersection(repo.design.metadata(kind, ident).get("activities", ()))
             return (ident != concept, -hits[key], -len(terms & words(ident)),
                     not relevant, -context[key], len(ident), ident)
 
@@ -174,8 +181,8 @@ def search(repo, request, function, activities):
                                       stock=any(e for vs in native[1].values() for _, e in vs))
         if matches:
             info["name_or_role_matches"] = dict(matches)
-        if vehicles := {v: equipment_info(parts) for v in matches.get("vehicle", [])
-                        if (parts := repo.vehicle_footprints.get(v))}:
+        if vehicles := {v: equipment_option(repo, v) for v in matches.get("vehicle", [])
+                        if repo.vehicle_footprints.get(v)}:
             info["equipment"] = vehicles
         if states := {a: links for a in [*fixtures, *matches.get("terrain", [])]
                       if (links := related_states(repo, a))}:

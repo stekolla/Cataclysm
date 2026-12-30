@@ -13,7 +13,7 @@ from pathlib import Path
 from cata_json import json_paths, read_entries
 from data_query_location import LocationIndex
 from location_design import (
-    ASSETS as DESIGN_ASSETS, HOSTILE_USES, MONSTER_USES, PLACEMENTS, SELECTABLE_STOCK, STOCK_PLACEMENTS,
+    ASSETS as DESIGN_ASSETS, HOSTILE_USES, MONSTER_USES, PHYSICAL, PLACEMENTS, SELECTABLE_STOCK, STOCK_PLACEMENTS,
     TIERS, DesignIndex,
 )
 from mapgen_reuse import KINDS, ContractError, Index as ReuseIndex, describe_layout, report as reuse_report
@@ -618,15 +618,15 @@ def design_query(args, entries):
                 kind = args.kind or ("item_group" if stock_filter else "furniture" if placement_filter else None)
                 if stock_filter and kind != "item_group":
                     raise ValueError("--storage-role, --terrain-role and stock-only placements require item groups.")
-                if placement_filter and (kind not in ("terrain", "furniture", "item_group") or not set(placement_filter) <=
+                if placement_filter and (kind not in (*PHYSICAL, "item_group") or not set(placement_filter) <=
                                          set(STOCK_PLACEMENTS if kind == "item_group" else PLACEMENTS)):
                     raise ValueError(f"Invalid placement filter for {kind!r}.")
                 kinds = (kind,) if kind else DESIGN_ASSETS
                 if args.context:
                     index.context(args.context)
-                    if kind and kind not in ("terrain", "furniture"):
-                        raise ValueError("--context requires furniture or terrain.")
-                    kinds = (kind,) if kind else ("terrain", "furniture")
+                    if kind and kind not in PHYSICAL:
+                        raise ValueError("--context requires furniture, vehicle or terrain.")
+                    kinds = (kind,) if kind else PHYSICAL
             elif args.design_command == "stock":
                 placement_filter = args.placement
                 if (args.furniture is None) == (args.terrain is None):
@@ -819,7 +819,7 @@ def parser():
             query.add_argument("--storage-role", help="compatible furniture role for item groups")
             query.add_argument("--terrain-role", help="compatible terrain role for item groups")
             query.add_argument("--placement", action="append", choices=tuple(dict.fromkeys((*PLACEMENTS, *STOCK_PLACEMENTS))),
-                               help="terrain, furniture or item group placement to include (repeatable; default: normal)")
+                               help="terrain, furniture, vehicle or item group placement to include (repeatable; default: normal)")
             query.add_argument("--tier", choices=TIERS)
         elif name == "stock":
             query.add_argument("furniture", nargs="?")

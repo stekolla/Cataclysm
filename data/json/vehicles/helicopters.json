@@ -3,6 +3,7 @@
     "id": "2seater2_scenario",
     "type": "vehicle",
     "name": "2-seater helicopter",
+    "//design": { "description": "A two-person light helicopter configured for a pilot's starting scenario." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -46,6 +47,7 @@
     "id": "2seater2",
     "type": "vehicle",
     "name": "2-seater helicopter",
+    "//design": { "description": "A small civilian helicopter for a pilot and one passenger on short flights." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -101,6 +103,7 @@
     "id": "SmallFlier1",
     "type": "vehicle",
     "name": "Small helicopter",
+    "//design": { "description": "A compact single-seat civilian helicopter with a small turbine engine." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -142,6 +145,7 @@
     "id": "2seater2_Wreck",
     "type": "vehicle",
     "name": "2-seater helicopter",
+    "//design": { "description": "The remains of a crashed two-seat helicopter with parts of the cockpit and rotor assembly." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -193,6 +197,7 @@
     "id": "SmallFlier3_Wreck",
     "type": "vehicle",
     "name": "Small helicopter",
+    "//design": { "description": "A small helicopter wreck with the turbine and pilot's seat still in the fuselage." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -232,6 +237,7 @@
     "id": "SmallFlier2",
     "type": "vehicle",
     "name": "Small helicopter",
+    "//design": { "description": "A light personal helicopter with an aluminum cabin and a single pilot seat." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -280,6 +286,7 @@
     "id": "Medevac1",
     "type": "vehicle",
     "name": "Medevac helicopter",
+    "//design": { "description": "An air ambulance for flying injured patients to an emergency department on a stretcher." },
     "blueprint": [  ],
     "color_palette": "ems_standard",
     "parts": [
@@ -337,6 +344,7 @@
     "id": "Smallflier1_Wreck",
     "type": "vehicle",
     "name": "Small helicopter",
+    "//design": { "description": "A fragment of a crashed personal helicopter with a pilot's seat and turbine." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -371,6 +379,7 @@
     "id": "SmallFlier2_Wreck",
     "type": "vehicle",
     "name": "SmallFlier2 Wreck",
+    "//design": { "description": "A wrecked single-seat civilian helicopter missing its main rotor." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -408,6 +417,7 @@
     "id": "Medevac1_Wreck",
     "type": "vehicle",
     "name": "Medevac helicopter",
+    "//design": { "description": "The wreckage of a medical evacuation helicopter with part of the patient cabin remaining." },
     "blueprint": [  ],
     "color_palette": "ems_standard",
     "parts": [
@@ -478,6 +488,7 @@
     "id": "SmallFlier3",
     "type": "vehicle",
     "name": "Small helicopter",
+    "//design": { "description": "A single-pilot utility helicopter with a light airframe and civilian rotors." },
     "blueprint": [  ],
     "color_palette": "aircraft_standard",
     "parts": [
@@ -525,6 +536,7 @@
     "id": "Medevac2",
     "type": "vehicle",
     "name": "Medevac helicopter",
+    "//design": { "description": "A medical transport helicopter with a sliding cabin door and room for a patient lying down." },
     "blueprint": [  ],
     "color_palette": "ems_standard",
     "parts": [
@@ -586,6 +598,7 @@
     "id": "Medevac2_Wreck",
     "type": "vehicle",
     "name": "Medevac helicopter",
+    "//design": { "description": "A crashed air ambulance with a damaged cabin and no main rotor." },
     "blueprint": [  ],
     "color_palette": "ems_standard",
     "parts": [
@@ -648,6 +661,7 @@
     "id": "helicopter_apache_1a",
     "type": "vehicle",
     "name": "AH-64 Apache",
+    "//design": { "description": "A two-seat military attack helicopter with a cannon and guided missiles." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -824,6 +838,7 @@
     "id": "helicopter_apache_1b",
     "type": "vehicle",
     "name": "AH-64 Apache",
+    "//design": { "description": "A shortened Apache gunship airframe with two crew seats and a mounted cannon." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -960,6 +975,7 @@
     "id": "helicopter_apache_1c",
     "type": "vehicle",
     "name": "AH-64 Apache",
+    "//design": { "description": "An incomplete attack helicopter with a single remaining crew seat and a military rotor." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -1049,6 +1065,7 @@
     "id": "helicopter_atomic",
     "type": "vehicle",
     "name": "XRH-187 Atomic Helicopter",
+    "//design": { "description": "An experimental nuclear-powered gunship with electric propulsion and a plasma weapon." },
     "blueprint": [
       [ "        t     " ],
       [ "       ||     " ],
@@ -1178,6 +1195,7 @@
     "id": "helicopter_atomic_wreck",
     "type": "vehicle",
     "name": "XRH-187 Atomic Helicopter",
+    "//design": { "description": "The broken remains of an experimental atomic gunship at a military crash site." },
     "blueprint": [
       [ "       xx-'x  " ],
       [ " xx--xx-X=#_x " ],
@@ -1267,6 +1285,7 @@
     "id": "helicopter_osprey_2a",
     "type": "vehicle",
     "name": "V-22 Osprey",
+    "//design": { "description": "A large military tiltrotor aircraft for carrying troops in a long passenger cabin." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -1605,6 +1624,7 @@
     "id": "helicopter_osprey_2b",
     "type": "vehicle",
     "name": "V-22 Osprey",
+    "//design": { "description": "A military transport aircraft with tilting rotors and rows of seats for twenty people." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -1861,6 +1881,7 @@
     "id": "helicopter_osprey_2c",
     "type": "vehicle",
     "name": "V-22 Osprey",
+    "//design": { "description": "A damaged military tiltrotor transport missing its engines and rotors." },
     "color_palette": "military_heli",
     "blueprint": [  ],
     "parts": [
@@ -2029,6 +2050,7 @@
     "id": "helicopter_blackhawk_3a",
     "type": "vehicle",
     "name": "UH-60 Blackhawk",
+    "//design": { "description": "A military troop transport helicopter with a cargo bay and eight seats." },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -2196,6 +2218,9 @@
     "id": "helicopter_blackhawk_3b",
     "type": "vehicle",
     "name": "UH-60 Blackhawk",
+    "//design": {
+      "description": "A utility helicopter for airlifting soldiers and supplies, with a turbine engine and military rotor."
+    },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -2365,6 +2390,7 @@
     "id": "helicopter_blackhawk_3c",
     "type": "vehicle",
     "name": "UH-60 Blackhawk",
+    "//design": { "description": "A damaged military transport helicopter with troop seating and a missing main rotor." },
     "color_palette": "military_heli",
     "blueprint": [  ],
     "parts": [
@@ -2471,6 +2497,7 @@
     "id": "helicopter_gyro",
     "type": "vehicle",
     "name": "Gyrocopter",
+    "//design": { "description": "A compact single-seat autogyro with a motorcycle undercarriage and overhead rotor." },
     "blueprint": [ [ "-X#" ] ],
     "color_palette": "aircraft_standard",
     "parts": [

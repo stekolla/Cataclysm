@@ -105,11 +105,16 @@ def documents(repo):
     for ident in sorted(repo.assets["vehicle"]):
         details = repo.asset_details.get(("vehicle", ident), {})
         name = display_text(details.get("name")) or ident.replace("_", " ")
-        row = _row("vehicle", ident, [name])
+        meta = index.metadata("vehicle", ident)
+        if meta["placement"] == "internal":
+            continue
+        labels = [*index.descriptions("vehicle", ident), *meta["roles"]]
+        row = _row("vehicle", ident, [name, *labels])
         if parts := repo.vehicle_footprints.get(ident):
             # Keep prototype IDs searchable without repeating the name in the embedding.
             unit = "tile" if len(parts) == 1 else "tiles"
-            row["summary"] = f"{name} occupies {len(parts)} {unit}."
+            row["summary"] = " ".join([f"{name} occupies {len(parts)} {unit}.",
+                                       *(s.replace("_", " ") for s in labels)])
         yield row
     library = repo.arrangements
     for ident, layout in sorted(library.layouts.items()):
@@ -161,7 +166,7 @@ class Discovery:
     def _has_design_phrase(self, hits, query):
         phrase = re.compile(r"(?<!\w)" + re.escape(query.casefold()) + r"(?!\w)")
         for hit in hits:
-            if hit["kind"] in ("terrain", "furniture", "item"):
+            if hit["kind"] in ("terrain", "furniture", "item", "vehicle"):
                 meta = self.repo.design.metadata(hit["kind"], hit["id"])
                 if meta.get("placement") != "internal" and phrase.search(meta.get("description", "").casefold()):
                     return True

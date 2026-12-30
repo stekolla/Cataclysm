@@ -3,6 +3,7 @@
     "id": "canoe",
     "type": "vehicle",
     "name": "canoe",
+    "//design": { "description": "A narrow open boat paddled along lakes and rivers, often launched from a campsite." },
     "blueprint": [ [ "<OO>" ] ],
     "color_palette": "wooden_standard",
     "parts": [
@@ -17,6 +18,7 @@
     "id": "DUKW",
     "type": "vehicle",
     "name": "Amphibious Truck",
+    "//design": { "description": "A military amphibious cargo truck that travels over land and crosses water by boat." },
     "blueprint": [  ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "frame_cross", "seat", "seatbelt", "controls", "dashboard", "roof", "metal_boat_hull" ] },
@@ -78,6 +80,7 @@
     "id": "kayak",
     "type": "vehicle",
     "name": "kayak",
+    "//design": { "description": "A small paddle craft with a low hull for exploring rivers and sheltered water." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "plastic_boat_hull" ] },
@@ -90,6 +93,7 @@
     "id": "kayak_racing",
     "type": "vehicle",
     "name": "racing kayak",
+    "//design": { "description": "A slender racing boat for competitive paddling on flat water." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "carbonfiber_boat_hull" ] },
@@ -102,6 +106,7 @@
     "id": "kayak_motorized",
     "type": "vehicle",
     "name": "motorized kayak",
+    "//design": { "description": "A small kayak with a motor for cruising waterways without constant paddling." },
     "blueprint": [ [ "<O>" ] ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "seat", "hand_paddles", "carbonfiber_boat_hull" ] },
@@ -125,6 +130,7 @@
     "id": "jetski",
     "type": "vehicle",
     "name": "Jetski",
+    "//design": { "description": "A personal watercraft ridden astride for fast recreation on lakes and coastal waters." },
     "blueprint": [ [ "<O#" ] ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_horizontal", "controls", "seat", "plastic_boat_hull" ] },
@@ -148,6 +154,7 @@
     "id": "sea_scooter",
     "type": "vehicle",
     "name": "sea scooter",
+    "//design": { "description": "A compact underwater propulsion device that pulls a swimmer or diver through the water." },
     "blueprint": [ [ "O" ] ],
     "parts": [
       {
@@ -162,6 +169,7 @@
     "id": "raft",
     "type": "vehicle",
     "name": "raft",
+    "//design": { "description": "A floating platform for crossing a river or drifting downstream." },
     "blueprint": [
       [ "OO" ],
       [ "OO" ]
@@ -179,6 +187,7 @@
     "id": "inflatable_boat",
     "type": "vehicle",
     "name": "inflatable boat",
+    "//design": { "description": "A rubber dinghy with buoyant air chambers for shore landings and short trips." },
     "color_palette": "visibility_standard",
     "blueprint": [
       [ "OO" ],
@@ -196,6 +205,7 @@
     "id": "boat_motor_single",
     "type": "vehicle",
     "name": "motor boat",
+    "//design": { "description": "A small powered launch for getting across a lake or traveling between docks." },
     "blueprint": [
       [ "OOOO " ],
       [ "O=#'O" ],
@@ -237,6 +247,7 @@
     "id": "hovercraft_motor_single",
     "type": "vehicle",
     "name": "hovercraft",
+    "//design": { "description": "A small craft that travels on a cushion of air over water and flat shores." },
     "blueprint": [
       [ "OOOO " ],
       [ "O=#'O" ],
@@ -278,6 +289,7 @@
     "id": "wood_rowboat_double",
     "type": "vehicle",
     "name": "wooden rowboat",
+    "//design": { "description": "A wooden rowing boat propelled by oars, often tied up at a lakeside dock." },
     "blueprint": [
       [ " /\\" ],
       [ "/oo\\" ],
@@ -312,6 +324,7 @@
     "id": "sailboat",
     "type": "vehicle",
     "name": "Sailboat",
+    "//design": { "description": "A wind-powered wooden sailing vessel with a sheltered cabin for coastal cruising." },
     "blueprint": [
       [ " ||||||||++|||  " ],
       [ "||heeh|s____s|| " ],
@@ -453,6 +466,7 @@
     "id": "pirate_ship",
     "type": "vehicle",
     "name": "Pirate Ship",
+    "//design": { "description": "An old-fashioned sailing ship associated with sea raiders and maritime exhibits." },
     "blueprint": [
       [ " ||||||||++|||   " ],
       [ "||heeh|s____t||  " ],
@@ -636,6 +650,7 @@
     "id": "CG_patrol_boat",
     "type": "vehicle",
     "name": "Coast Guard Patrol Boat",
+    "//design": { "description": "A compact Coast Guard launch for coastal rescue and harbor patrol." },
     "//": "Roughly based off a mix of the RB-S II and Defender-class boats",
     "blueprint": [
       [ "|O||'+'||| " ],
@@ -819,6 +834,7 @@
     "id": "CG_cutter",
     "type": "vehicle",
     "name": "Coast Guard Cutter",
+    "//design": { "description": "A large Coast Guard vessel for offshore patrols, maritime law enforcement and search and rescue." },
     "//": "Based on Sentinel-class but greatly reduced in size to actually spawn and compacted into a 2D floorplan, 25mm also swapped for a mk 19.",
     "blueprint": [
       [ "||OO||||||||||||||   " ],
@@ -1207,6 +1223,7 @@
     "id": "CG_cutter_25mm",
     "type": "vehicle",
     "name": "Coast Guard Cutter",
+    "//design": { "description": "A Coast Guard patrol ship equipped with a 25 mm cannon for armed offshore service." },
     "//": "Based on Sentinel-class but greatly reduced in size to actually spawn and compacted into a 2D floorplan, 25mm version of above cutter.",
     "blueprint": [
       [ "||OO||||||||||||||   " ],
@@ -1590,6 +1607,7 @@
     "id": "boat_motor_police",
     "type": "vehicle",
     "name": "Police Boat",
+    "//design": { "description": "A law enforcement patrol boat for pursuing suspects on rivers and around harbors." },
     "blueprint": [
       [ "|||| " ],
       [ "=#'||" ],
@@ -1661,6 +1679,7 @@
     "id": "boat_motor_smuggler",
     "type": "vehicle",
     "name": "Smuggling Speedboat",
+    "//design": { "description": "A fast armed powerboat for moving contraband along the coast." },
     "//": "Go-fast boats aren't normally armed, but keeps things interesting plus could assume Hell's Raiders up-gunned one.",
     "blueprint": [
       [ "=|||| " ],
@@ -1723,6 +1742,7 @@
     "id": "barge_trailer",
     "type": "vehicle",
     "name": "Barge Trailer",
+    "//design": { "description": "A flat cargo barge with a metal hull for towing freight across waterways." },
     "blueprint": [  ],
     "color_palette": "cargo_standard",
     "parts": [
@@ -1765,6 +1785,7 @@
     "id": "scuba_boat",
     "type": "vehicle",
     "name": "Scuba Boat",
+    "//design": { "description": "A dive boat with folding seats and storage for divers' gear on offshore trips." },
     "//": "has foldable seats,floor trunks for individual divers and a heater for warming up after diving. the main trunk generally has spare tanks or rebreathers.",
     "blueprint": [  ],
     "color_palette": "car_standard",
@@ -1843,6 +1864,7 @@
     "id": "fishing_boat",
     "type": "vehicle",
     "name": "Fishing Boat",
+    "//design": { "description": "A powered aluminum boat with refrigerated storage for the day's catch." },
     "//": "has a fridge and floor trunks. the main fridge generally has alcohol and fish.",
     "blueprint": [  ],
     "color_palette": "car_standard",
@@ -1920,6 +1942,7 @@
     "id": "water_autosweeper",
     "type": "vehicle",
     "name": "Automatic Water Skimmer",
+    "//design": { "description": "An unmanned electric boat that scoops up floating trash and debris in waterways." },
     "blueprint": [  ],
     "parts": [
       {
@@ -1957,6 +1980,7 @@
     "type": "vehicle",
     "id": "carbon_catamaran",
     "name": "Carbon Catamaran",
+    "//design": { "description": "A lightweight twin-hulled boat with a broad deck between its carbon hulls." },
     "blueprint": [
       "y======-++---u",
       "/.CeeC#......$",

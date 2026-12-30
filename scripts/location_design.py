@@ -8,7 +8,8 @@ PLACEMENTS = ("normal", "variant", "restricted", "internal")
 STOCK_PLACEMENTS = ("normal", "component", "restricted", "non_location", "internal")
 SELECTABLE_STOCK = ("normal", "restricted")
 CONTEXT_INDEPENDENT_STOCK_ROLES = {"clutter", "fixture_contents", "waste"}
-ASSETS = ("terrain", "furniture", "item", "item_group", "monstergroup")
+PHYSICAL = ("terrain", "furniture", "vehicle")
+ASSETS = (*PHYSICAL, "item", "item_group", "monstergroup")
 ITEM_TYPES = frozenset(
     "AMMO ARMOR BATTERY BIONIC BIONIC_ITEM BOOK COMESTIBLE CONTAINER ENGINE FUEL GENERIC GUN GUNMOD MAGAZINE "
     "PET_ARMOR TOOL TOOLMOD TOOL_ARMOR WHEEL".split()
@@ -33,7 +34,7 @@ def distinct_names(value):
 
 def stock_surface(kind, flags):
     return not {"NOITEM", "DESTROY_ITEM"}.intersection(flags) and (
-        kind == "terrain" or bool({"PLACE_ITEM", "FLAT_SURF"}.intersection(flags))
+        kind == "terrain" or kind == "furniture" and bool({"PLACE_ITEM", "FLAT_SURF"}.intersection(flags))
     )
 
 
@@ -255,7 +256,7 @@ class DesignIndex:
                     or any(m != declared[0] for m in declared)):
                 raise ValueError(f"Conflicting {META} annotations on {kind} {ident!r}.")
             meta = declared[0]
-        elif kind in ("item", "terrain", "furniture"):
+        elif kind in ("item", *PHYSICAL):
             # Prose and classification inherit independently. An explicit empty
             # object still replaces the classification and must be validated.
             classification = None
@@ -283,7 +284,7 @@ class DesignIndex:
                          if META in row["definition"]), {})
         if not isinstance(meta, dict):
             raise ValueError(f"Expected an object for {META} on {kind} {ident!r}.")
-        if kind in ("terrain", "furniture"):
+        if kind in PHYSICAL:
             contexts = [] if meta.get("placement") == "internal" else ["universal"]
             return {"placement": "normal", "roles": [], "contexts": contexts} | meta
         return meta
@@ -318,9 +319,9 @@ class DesignIndex:
         roles = meta.get("roles", ())
         if role and role not in roles:
             return False
-        if kind in ("terrain", "furniture") and meta["placement"] == "internal":
+        if kind in PHYSICAL and meta["placement"] == "internal":
             return False
-        if kind == "furniture":
+        if kind in ("furniture", "vehicle"):
             placement = meta["placement"]
             if placement not in PLACEMENTS or (placements and placement not in placements):
                 return False
@@ -362,6 +363,8 @@ class DesignIndex:
         return context_independent_stock(stock) or bool(set(activities).intersection(stock.get("activities", ())))
 
     def compatible(self, target, group, activities, *, kind="furniture", function=None, allow_restricted=False):
+        if kind not in ("terrain", "furniture"):
+            return False
         field = "storage_roles" if kind == "furniture" else "terrain_roles"
         return self.stock_eligible(group, activities, function=function, allow_restricted=allow_restricted) and any(
             self.suitable(kind, target, role=role) for role in self.metadata("item_group", group).get(field, ())
@@ -403,6 +406,11 @@ class DesignIndex:
                 matches.update(activities.intersection(meta.get("activities", ())))
         return matches
 
+    def descriptions(self, kind, ident):
+        native = self.resolved(kind, ident).get("description")
+        labels = native.values() if isinstance(native, dict) else (native,)
+        return [s for s in (*labels, self.metadata(kind, ident).get("description")) if isinstance(s, str)]
+
     def matches_name(self, kind, ident, search):
         text = search.casefold()
         if text in ident.casefold():
@@ -412,9 +420,8 @@ class DesignIndex:
             labels = name.values() if isinstance(name, dict) else (name,)
             if any(isinstance(label, str) and text in label.casefold() for label in labels):
                 return True
-        if kind in ("item", "terrain", "furniture"):
-            meta = self.metadata(kind, ident)
-            return text in meta.get("description", "").casefold()
+        if kind in ("item", *PHYSICAL):
+            return any(text in label.casefold() for label in self.descriptions(kind, ident))
         return False
 
     def resolve(self, function, difficulty=None):
@@ -518,7 +525,7 @@ class DesignIndex:
                 check(kind, ident, validate)
         for kind in ASSETS:
             for ident, rows in sorted(self.records[kind].items()):
-                if (kind in {"terrain", "furniture", "item_group", "monstergroup"} and ident in self.public[kind]
+                if (kind in {*PHYSICAL, "item_group", "monstergroup"} and ident in self.public[kind]
                         or any(META in row["definition"] for row in rows)):
                     check(kind, ident, lambda name: self.validate_metadata(kind, name))
         return errors
@@ -533,14 +540,14 @@ class DesignIndex:
             return
         if kind == "item" and data.keys() == {"description"}:
             return
-        if kind == "furniture" and "activities" in data:
-            raise ValueError("Furniture uses roles and contexts. Declare activities on the location function.")
+        if kind in ("furniture", "vehicle") and "activities" in data:
+            raise ValueError("Furniture and vehicles use roles and contexts. Declare activities on the location function.")
         activities = data.get("activities", [])
         if not distinct_names(activities) or (kind == "item" and not activities):
             raise ValueError("Expected distinct activities, nonempty for items.")
         for activity in activities:
             self.activity(activity)
-        if kind in ("terrain", "furniture"):
+        if kind in PHYSICAL:
             unknown = data.keys() - {"description", "placement", "roles", "contexts", "activities"}
             if unknown:
                 raise ValueError(f"Unknown tile design fields: {sorted(unknown)}.")

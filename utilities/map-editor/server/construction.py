@@ -604,7 +604,7 @@ class Construction:
                                        position=point)
                 eligible[omt(point)].add(("primary_reward", ident, space))
             rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
-                            "tier": tier, "status": "verified" if meta else "unclassified"})
+                            "tier": tier, "status": "verified" if index.classified(meta) else "unclassified"})
 
         def stock(kind, target, group, point, *, primary=False, allow_restricted=False, repeat=1):
             space = self.space_at.get(point)
@@ -679,6 +679,17 @@ class Construction:
             if any(index.suitable(kind, ident, activity=activity, role=role)
                    for kind, ident in assets for role in rule["any_of"]):
                 matches.add(point)
+        if not arrangement:
+            for spec in self.plan.equipment:
+                if spec.space != space or spec.chance != 100 or spec.status != 0:
+                    continue
+                if not any(index.suitable("vehicle", spec.prototype, activity=activity, role=role)
+                           for role in rule["any_of"]):
+                    continue
+                footprint = self.installations[spec.model_dump_json()]
+                neighbors = {p for cell in footprint for p in nearby(cell)} - footprint
+                if len(neighbors & access) >= rule["working_access"]:
+                    matches.add((*spec.at, self.approaches[space][2]))
         if arrangement == "contiguous":
             remaining, best = matches.copy(), set()
             while remaining:

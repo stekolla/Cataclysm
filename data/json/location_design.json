@@ -322,6 +322,11 @@
   },
   {
     "type": "location_role",
+    "id": "mobility_aid",
+    "purpose": "Help a patient move between rooms or reach a care station."
+  },
+  {
+    "type": "location_role",
     "id": "surgical_equipment",
     "purpose": "Provide instruments or machinery for operative treatment."
   },
@@ -1180,7 +1185,7 @@
     "id": "medical",
     "purpose": "Examine and treat patients with supplies close at hand.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 2 }, "work_surface": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "washbasin", "cabinet", "locker" ],
+    "suitable_roles": [ "washbasin", "cabinet", "locker", "mobility_aid" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "tool_stock" ], "scope": "location" }, { "any_of": [ "consumable_stock" ], "scope": "location" } ],
     "suitable_stock_roles": [ "work_supplies", "reference_material" ],
@@ -1195,7 +1200,7 @@
     "id": "patient_care",
     "purpose": "Support and monitor a patient at the bedside.",
     "requirements": { "patient_bed": { "minimum": 1, "working_access": 1 } },
-    "suitable_roles": [ "infusion_support" ],
+    "suitable_roles": [ "infusion_support", "mobility_aid" ],
     "alternative_requirements": [  ],
     "required_stock_roles": [ { "any_of": [ "consumable_stock" ], "scope": "location" } ],
     "suitable_stock_roles": [ "work_supplies", "household_goods", "personal_effects", "fixture_contents" ]

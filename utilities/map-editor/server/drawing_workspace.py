@@ -962,6 +962,8 @@ def _expand_components(repo, plan, allow_components, *, exploring):
 
 
 class Additions(Model):
+    equipment: list[direct_drawing.DrawingEquipment] = Field(default_factory=list, max_length=96,
+                                                           exclude_if=lambda v: not v)
     z: StrictInt = Field(ge=-4, le=4)
     paint: list[direct_drawing.Paint] = Field(default_factory=list, max_length=576)
     arrangements: list[Placement] = Field(default_factory=list, max_length=96, exclude_if=lambda v: not v)
@@ -1105,6 +1107,9 @@ class Workspace(Model):
                 if point in surfaces and repo.structural_families[surfaces[point]] not in {"services", "security"}:
                     raise SpatialError("geometry", f"Preserve accepted terrain at {(*point, sheet.z)}.")
             sheet.paint.extend(extra)
+            sheet.equipment.extend(part.equipment)
+            if sheet.equipment:
+                direct_drawing.equipment_cells(repo, sheet, *direct_drawing.layers(repo, sheet))
         return result
 
 
@@ -1217,7 +1222,8 @@ def _wall_errors(spans, exceptions):
         yield f"z={z} thick wall {list(rect)} inclusive. Reduce ordinary walls to one tile and share the boundary."
 
 
-def _samples(sheet, terrain, furniture):
+def _samples(repo, sheet, terrain, furniture):
+    equipment = direct_drawing.equipment_cells(repo, sheet, terrain, furniture)
     for a, b in sheet.tiles:
         rows = []
         for y in range(b * OMT_SIZE, (b + 1) * OMT_SIZE):
@@ -1226,12 +1232,14 @@ def _samples(sheet, terrain, furniture):
                 index = furniture.get((x, y))
                 row.append({"terrain": terrain.get((x, y), sheet.base),
                             "furniture": sheet.paint[index].asset if index is not None else None})
+                if spec := equipment.get((x, y, sheet.z)):
+                    row[-1].update(spec.preview())
             rows.append(row)
         yield {"omt": (a, b, sheet.z), "id": f"{a}_{b}_{sheet.z}", "cells": rows}
 
 
 def floor_preview(repo, sheet):
-    return engine_preview.draft_floors(_samples(sheet, *direct_drawing.layers(repo, sheet)))[sheet.z]
+    return engine_preview.draft_floors(_samples(repo, sheet, *direct_drawing.layers(repo, sheet)))[sheet.z]
 
 
 class ComponentView(Model):
@@ -1281,7 +1289,7 @@ def inspect(repo, workspace):
         except (SpatialError, ValidationError) as error:
             errors.append(f"z={z} {str(error)[:500]}")
         bounds[z] = floor_bounds(sheet)
-        for sample in _samples(visible, terrain, furniture):
+        for sample in _samples(repo, visible, terrain, furniture):
             samples.append(sample)
             a, b, _ = sample["omt"]
             rows = sample["cells"]

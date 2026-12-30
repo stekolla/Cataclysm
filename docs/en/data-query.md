@@ -217,6 +217,7 @@ python3 scripts/data_query.py design roles
 python3 scripts/data_query.py design difficulties
 python3 scripts/data_query.py design assets --kind furniture --activity repair --role work_surface
 python3 scripts/data_query.py design assets --kind furniture --context residential --limit 200
+python3 scripts/data_query.py design assets --kind vehicle --activity medical --role patient_bed
 python3 scripts/data_query.py design assets --kind terrain --context residential --search door
 python3 scripts/data_query.py design assets --placement variant --search fridge
 python3 scripts/data_query.py design assets --kind item_group --activity food_retail --storage-role refrigerated_display
@@ -231,12 +232,12 @@ python3 scripts/data_query.py nested --activity repair --format json
 python3 scripts/data_query.py design validate
 ```
 
-Use `--search` with a substring of an ID, native name or design description.
+Use `--search` with a substring of an ID, native name, native description or design description.
 Add `--include-unclassified` to see unclassified candidates after verified results. Those
 candidates do **not** satisfy the filters. Query counts are paged with `--limit` and `--offset`.
 Ordinary tile and item group discovery returns `normal` placements. Repeat
 `--placement` to inspect multiple classes. Specify `--kind item_group` when inspecting
-`restricted` or `internal` item groups. Furniture and terrain also support
+`restricted` or `internal` item groups. Furniture, vehicles and terrain also support
 `variant`. Item groups also support `component` and `non_location`.
 Group results include reachable group and member declarations, retaining the original
 weights and conditions. Declarations include `copy-from` ancestry and native directives;
@@ -274,7 +275,7 @@ Keep a location-specific outer chance only for deliberate depletion. Keep region
 map when each roll must choose a new coordinate. See the
 [editor workflow](../../utilities/map-editor/README.md#populate-a-furnished-draft).
 
-Asset annotations live in `//design` on native definitions. Furniture and terrain default
+Asset annotations live in `//design` on native definitions. Furniture, vehicle prototypes and terrain default
 to `normal` placement, no roles and general applicability. List `contexts` only when the
 setting matters, such as a domestic window or industrial machine. `--context` returns
 canonical IDs in that setting and general-purpose tiles. Omit the filter to search
@@ -285,13 +286,15 @@ Use `variant` for an alternate state, `restricted` for exceptional placements an
 stay out of discovery.
 
 Give a tile only roles used for physical requirements, arrangements or stock compatibility.
-A variant keeps only capabilities it can still provide. Furniture has no `activities` field.
+A variant keeps only capabilities it can still provide. Furniture and vehicles have no `activities` field.
+Declare only capabilities provided by the entire vehicle prototype. Individual
+parts never grant roles. Vehicles cannot serve as stock targets.
 The `--activity` filter uses the activity's required, alternative and suitable roles.
 `suitable_roles` helps discovery without making a fixture mandatory. Use terrain
 `activities` to distinguish specialized uses of a shared role, such as detention bars
 and specimen containment glass.
 
-Items, furniture and terrain can include a nonblank plain-text `description` in `//design`.
+Items, furniture, vehicles and terrain can include a nonblank plain-text `description` in `//design`.
 Describe purpose, appearance, materials or setting when native text leaves them unclear.
 The editor searches both descriptions. The nearest design description along `copy-from` wins
 independently of the classification fields, which inherit as a unit. A description alone

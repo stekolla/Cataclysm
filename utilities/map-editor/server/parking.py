@@ -157,18 +157,29 @@ def verify_native(site, generated, result):
             raise SpatialError("native_content", f"Engine vehicle at {point} differs from planned {spec['vehicle']}.")
 
 
-class Equipment(Vehicle):
-    """Place a registered vehicle by its actual pivot without constructing a parking bay."""
-    space: Name
+class PivotPlacement(Vehicle):
     at: Position
     rotation: Literal[0, 90, 180, 270] = 0
+
+    def preview(self):
+        # Draft cells use the renderer's vehicle marker until native generation selects the part sprite.
+        return {"equipment": self.prototype, "visual": {"part": f"vehicle:{self.prototype}", "direction": self.rotation}}
 
     def footprint(self, repo, z):
         x, y = self.at
         parts = repo.vehicle_footprints.get(self.prototype)
-        if not parts:
-            raise SpatialError("vehicle", f"Unknown equipment or space: {self.prototype} in {self.space}.")
+        if not parts or repo.design.metadata("vehicle", self.prototype).get("placement") == "internal":
+            raise SpatialError("vehicle", f"Unavailable equipment: {self.prototype}.")
         return {(x + a, y + b, z) for a, b in (rotate(p, self.rotation // 90) for p in parts)}
+
+
+class DrawingEquipment(PivotPlacement):
+    """Absolute vehicle pivot before the containing room has been named."""
+    status: Literal[-1, 0, 1] = Field(default=0, description="Use pristine (0) for required equipment.")
+
+
+class Equipment(PivotPlacement):
+    space: Name
 
 
 def place_equipment(site, spec):
