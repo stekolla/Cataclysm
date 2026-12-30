@@ -205,7 +205,7 @@
     "id": "boat_motor_single",
     "type": "vehicle",
     "name": "motor boat",
-    "//design": { "description": "A small powered launch for getting across a lake or traveling between docks." },
+    "//design": { "description": "A small powered launch for getting across a lake or traveling between docks.", "roles": [ "boat" ] },
     "blueprint": [
       [ "OOOO " ],
       [ "O=#'O" ],
@@ -289,7 +289,7 @@
     "id": "wood_rowboat_double",
     "type": "vehicle",
     "name": "wooden rowboat",
-    "//design": { "description": "A wooden rowing boat propelled by oars, often tied up at a lakeside dock." },
+    "//design": { "description": "A wooden rowing boat propelled by oars, often tied up at a lakeside dock.", "roles": [ "boat" ] },
     "blueprint": [
       [ " /\\" ],
       [ "/oo\\" ],
@@ -324,7 +324,10 @@
     "id": "sailboat",
     "type": "vehicle",
     "name": "Sailboat",
-    "//design": { "description": "A wind-powered wooden sailing vessel with a sheltered cabin for coastal cruising." },
+    "//design": {
+      "description": "A wind-powered wooden sailing vessel with a sheltered cabin for coastal cruising.",
+      "roles": [ "boat" ]
+    },
     "blueprint": [
       [ " ||||||||++|||  " ],
       [ "||heeh|s____s|| " ],
@@ -1864,7 +1867,7 @@
     "id": "fishing_boat",
     "type": "vehicle",
     "name": "Fishing Boat",
-    "//design": { "description": "A powered aluminum boat with refrigerated storage for the day's catch." },
+    "//design": { "description": "A powered aluminum boat with refrigerated storage for the day's catch.", "roles": [ "boat" ] },
     "//": "has a fridge and floor trunks. the main fridge generally has alcohol and fish.",
     "blueprint": [  ],
     "color_palette": "car_standard",

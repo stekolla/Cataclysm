@@ -68,6 +68,8 @@ class DesignIndex:
         kind = definition.get("type")
         if kind == "region_settings" and "id" in definition:
             self.regions[definition["id"]] = {"source": source, "definition": definition}
+        if kind in ("overmap_location", "overmap_connection"):
+            self.public[kind].update(names(definition.get("id")))
         if kind in ITEM_TYPES:
             kind = "item"
         if kind not in (*TYPES, *ASSETS, "MONSTER"):
@@ -376,6 +378,10 @@ class DesignIndex:
     def primary_reward_activities(self, function, activities, context, tier):
         """Find feasible activities before construction checks actual placements."""
         activities = set(activities)
+        if function:
+            sources = self.require("location_function", function)["definition"].get("primary_reward_activities")
+            if sources is not None:
+                activities.intersection_update(sources)
         matches = set()
         targets = {}
         for group in self.public["item_group"]:
@@ -424,32 +430,114 @@ class DesignIndex:
             return any(text in label.casefold() for label in self.descriptions(kind, ident))
         return False
 
-    def resolve(self, function, difficulty=None):
+    def validate_placement(self, function, rules):
+        if (not isinstance(rules, dict) or rules.keys() - {"locations", "connections", "perimeter", "span"}
+                or not rules.get("locations")):
+            raise ValueError(f"Invalid placement requirements for {function!r}.")
+        for field, kind in (("locations", "overmap_location"), ("connections", "overmap_connection")):
+            values = rules.get(field, [])
+            if (not distinct_names(values) or not set(values) <= self.public[kind]
+                    or field == "connections" and not set(values) <= {"local_road", "local_railroad", "forest_trail"}):
+                raise ValueError(f"Invalid {field} for {function!r}.")
+        if "perimeter" in rules:
+            tiles = rules["perimeter"]
+            if not tiles or not distinct_names(tiles) or not set(tiles) <= self.public["terrain"]:
+                raise ValueError(f"Invalid perimeter for {function!r}.")
+        if "span" in rules:
+            span = rules["span"]
+            if (not isinstance(span, dict) or span.keys() != {"surface", "banks", "water", "shallows"}
+                    or len(rules["locations"]) != 2 or any(not ids or not distinct_names(ids)
+                    or not set(ids) <= self.public["terrain"] for ids in span.values())):
+                raise ValueError(f"Invalid span for {function!r}.")
+
+    def validate_site(self, data, preset, *, include_encounters):
+        """Physical requirements and rewards apply even when encounter design is deferred."""
+        function = data["id"]
+        rules = data.get("site_requirements")
+        profile = data.get("population_profile")
+        if (not isinstance(rules, list) or not rules
+                or data.get("reward_policy") not in ("required", "optional", "none")
+                or type(data.get("vacant", False)) is not bool):
+            raise ValueError(f"Expected site requirements and explicit policies for {function!r}.")
+        assets = set()
+        for rule in rules:
+            if (not isinstance(rule, dict) or rule.keys() - {"minimum", "maximum", "any_of", "contiguous", "z"}
+                    or type(rule.get("minimum")) is not int or rule["minimum"] < 1
+                    or type(rule.get("maximum", 0)) is not int or rule.get("maximum", rule["minimum"]) < rule["minimum"]
+                    or type(rule.get("contiguous", False)) is not bool or type(rule.get("z", 0)) is not int
+                    or not distinct_names(rule.get("any_of")) or not rule["any_of"]):
+                raise ValueError(f"Invalid physical site requirement for {function!r}: {rule!r}.")
+            assets.update(rule["any_of"])
+        for asset in assets:
+            if not any(asset in self.public[kind] and self.metadata(kind, asset).get("placement") in
+                       {"normal", "restricted", "variant"} for kind in ("terrain", "furniture")):
+                raise ValueError(f"Unknown or internal site asset {asset!r} for {function!r}.")
+        if data.get("vacant") and (data["reward_policy"] != "none" or data["required_activities"]):
+            raise ValueError(f"Incompatible vacant site policy for {function!r}.")
+        if not include_encounters:
+            return
+        if not isinstance(profile, dict):
+            raise ValueError(f"Expected a population profile for {function!r}.")
+        group = data.get("default_encounter_group")
+        if profile == {"mode": "ambient"}:
+            if group is not None:
+                raise ValueError(f"Incompatible ambient or vacant site policy for {function!r}.")
+            return
+        near = profile.get("near")
+        monsters = profile.get("required_monsters", [])
+        if (profile.get("mode") != "habitat" or data.get("vacant")
+                or profile.keys() - {"mode", "near", "radius", "required_monsters"}
+                or not distinct_names(near) or not near or not set(near) <= assets
+                or type(profile.get("radius")) is not int or not 1 <= profile["radius"] <= 8
+                or not isinstance(monsters, list) or names(monsters) != monsters
+                or not set(monsters) <= self.public["MONSTER"]
+                or not (group or monsters)):
+            raise ValueError(f"Invalid habitat or required monsters for {function!r}.")
+        if preset and (not preset["guaranteed_hostiles"] or monsters and "exact" not in preset["encounter_types"]
+                       or len(monsters) + bool(group) > preset["additional_population"][1]):
+            raise ValueError(f"Difficulty {preset['id']!r} cannot support the required population for {function!r}.")
+
+    def resolve(self, function, difficulty=None, *, include_encounters=True):
         result = self.require("location_function", function)
         data = result["definition"]
         if not isinstance(data.get("purpose"), str) or not data["purpose"].strip():
             raise ValueError(f"Missing purpose for location function {function!r}.")
         required, optional = data.get("required_activities"), data.get("optional_activities")
-        if (not required or not distinct_names(required) or not distinct_names(optional)
+        site = "site_requirements" in data
+        preset = self.difficulty(difficulty) if difficulty else None
+        if (not (required or site) or not distinct_names(required) or not distinct_names(optional)
                 or set(required) & set(optional)):
             raise ValueError(f"Invalid required or optional activities for {function!r}.")
+        if site or {"population_profile", "reward_policy", "vacant"} & data.keys():
+            self.validate_site(data, preset["definition"] if preset else None, include_encounters=include_encounters)
+        needs_reward = data.get("reward_policy", "required") == "required"
+        declared = set(required + optional)
+        reward_sources = data.get("primary_reward_activities", required + optional)
+        if (needs_reward and not reward_sources or not distinct_names(reward_sources) or set(reward_sources) - declared):
+            raise ValueError(f"Expected primary reward activities declared by {function!r}.")
         defining = data.get("population_activities")
-        if not defining or not distinct_names(defining) or set(defining) - set((*required, *optional)):
+        if include_encounters and (not defining and not site or not distinct_names(defining)
+                                   or set(defining) - declared or site and defining):
             raise ValueError(f"Expected nonempty population activities declared by {function!r}.")
         context = data.get("placement_context")
         placement = self.context(context)
+        if "placement_requirements" in data:
+            self.validate_placement(function, data["placement_requirements"])
+            if not site and "span" in data["placement_requirements"]:
+                raise ValueError(f"A span requires site evidence for {function!r}.")
         region = self.regions["default"]["definition"]
         role = data.get("settlement_role")
         catalog = region.get("city", {}).get("catalog", {})
         if role is not None and not any(entry.get("role") == role for entry in catalog.values()):
             raise ValueError(f"Unknown settlement catalog role {role!r} for {function!r}.")
-        group = data.get("default_encounter_group")
-        if not isinstance(group, str):
+        group = data.get("default_encounter_group") if include_encounters else None
+        if include_encounters and (not site or group is not None) and not isinstance(group, str):
             raise ValueError(f"Missing default encounter group for {function!r}.")
-        minimum = self.metadata("monstergroup", group).get("minimum_difficulty")
-        if not self.monster_matches(group, use="location_population", context=context, difficulty=minimum,
-                                    function=function):
-            raise ValueError(f"Default population group {group!r} is not classified for {context!r} in {function!r}.")
+        if group is not None:
+            minimum = self.metadata("monstergroup", group).get("minimum_difficulty")
+            if not self.monster_matches(group, use="location_population", context=context, difficulty=minimum,
+                                        function=function):
+                raise ValueError(f"Default population group {group!r} is not classified for {context!r} in {function!r}.")
         activities = [self.activity(ident) for ident in (*required, *optional)]
         extra_stock = self.function_stock_requirements(function)
         for row in activities:
@@ -460,15 +548,14 @@ class DesignIndex:
                 ]}
         if any(not any(physical_requirements(row["definition"])) for row in activities[:len(required)]):
             raise ValueError(f"Required activities must have physical requirements for {function!r}.")
-        preset = self.difficulty(difficulty) if difficulty else None
-        if (preset and preset["definition"]["additional_population"][1] > 0
+        if (group is not None and preset and preset["definition"]["additional_population"][1] > 0
                 and not self.monster_matches(group, use="location_population", context=context,
                                              difficulty=difficulty, function=function)):
             raise ValueError(f"Default population group {group!r} is not permitted at {difficulty!r} difficulty.")
-        if preset:
+        if preset and data.get("reward_policy") != "none":
             tier = preset["definition"]["primary_reward_tier"]
-            rewards = self.primary_reward_activities(function, required + optional, context, tier)
-            if not rewards:
+            rewards = self.primary_reward_activities(function, declared, context, tier)
+            if not rewards and needs_reward:
                 raise ValueError(
                     f"Unsupported difficulty {difficulty!r} for {function!r}. No {tier!r} primary reward "
                     "matches its activities as an exact item or eligible stock on a compatible target."
@@ -476,6 +563,19 @@ class DesignIndex:
             for row in activities:
                 if row["definition"]["id"] in rewards:
                     row["definition"]["primary_reward_tier"] = tier
+        if not include_encounters:
+            # Keep habitat landmarks for access checks without exposing spawn instructions.
+            physical = {k: v for k, v in data.items() if k not in {
+                "population_activities", "population_profile", "default_encounter_group",
+            }}
+            profile = data.get("population_profile")
+            if isinstance(profile, dict) and profile.get("near"):
+                physical["site_landmarks"] = profile["near"]
+            result = {**result, "definition": physical}
+            if preset:
+                preset = {**preset, "definition": {k: v for k, v in preset["definition"].items() if k not in {
+                    "additional_population", "encounter_types", "guaranteed_hostiles",
+                }}}
         return {
             "function": result, "activities": activities, "placement_context": placement,
             **({"difficulty": preset} if preset else {}),

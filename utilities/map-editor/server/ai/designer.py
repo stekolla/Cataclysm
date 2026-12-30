@@ -155,9 +155,13 @@ def reference_summary(repo, ident, *, furnished):
     special = repo.definitions["overmap_special"].get(ident)
     if not special:
         return {"id": ident, "problem": "Unknown reference."}
+    if special.get("subtype") == "mutable":
+        return {"id": ident, "root": special["root"], "pieces": list(special["overmaps"])[:16],
+                "phases": len(special["phases"]), "shared": special.get("shared", {})}
     floors = []
     for z in sorted({member["point"][2] for member in special.get("overmaps", [])
-                     if isinstance(member.get("point"), list) and len(member["point"]) == 3})[:5]:
+                     if isinstance(member, dict) and isinstance(member.get("point"), list)
+                     and len(member["point"]) == 3})[:5]:
         info = location(repo, ident, z)
         segments = []
         for seg in info["segments"][:12]:
@@ -483,13 +487,10 @@ def _construction_tools(repo, stage, context, selected, rules):
     index = repo.design
     contract = context.get("contract")
     preferences = Preferences(contract, context.get("_site"), context.get("develop_only"))
+    encounters = context.get("include_encounters", True)
 
     def find_functions(query):
-        terms = query.query.replace("_", " ").casefold().split()
-        return [record for record in development.catalog(index)["functions"]
-                if (not query.context or record["context"] == query.context)
-                and all(term in (record["id"].replace("_", " ") + " " + record["purpose"]).casefold()
-                        for term in terms)][:16]
+        return development.find_functions(repo, query.query, query.context, limit=16)
 
     def activities(query):
         resolved = {activity["id"]: activity for activity in contract["activities"]} if contract else {}
@@ -521,8 +522,8 @@ def _construction_tools(repo, stage, context, selected, rules):
             "primary_rewards": choices.primary_rewards(
                 active, context.get("current_primary_rewards", []), performed=performed,
             ),
-            "eligible_encounter_groups": {name: context["eligible_encounter_groups"].get(name, [])
-                                          for name in query.spaces},
+            **({"eligible_encounter_groups": {name: context["eligible_encounter_groups"].get(name, [])
+                                               for name in query.spaces}} if encounters else {}),
         }
 
     inspected = None
@@ -745,7 +746,8 @@ def _construction_tools(repo, stage, context, selected, rules):
         tools["view_reference"] = (ReferenceFloor, f"See a fixed site, {reference_layers}.", render_reference)
     if stage == development.POPULATE and "stock_choices" in context:
         tools["stock_options"] = (
-            StockQuery, "Get compatible stock by fixture and role, rewards and eligible threats for named rooms.", stock,
+            StockQuery, "Get compatible stock by fixture and role and primary rewards for named rooms."
+            + (" Includes eligible threats." if encounters else ""), stock,
         )
     if stage == development.FURNISH and "fixture_options" in discovery:
         tools["fixture_options"] = discovery["fixture_options"]
@@ -796,10 +798,10 @@ def _construction_tools(repo, stage, context, selected, rules):
         tools["study_groups"] = (SiteQueries, "Find furnished examples by map keyword or ID, e.g. garage, "
                                  "bakery, cabin. Returns local working groups at actual scale.",
                                  lambda q: design_evidence.reference_groups(repo, q.queries))
-    if stage in {development.FURNISH, development.SCENE}:
+    if stage in {development.FURNISH, development.SCENE, development.POPULATE}:
         tools["find_asset"] = (FindAsset, "Find exact item IDs by short name.",
                                lambda q: search_assets(repo, q))
-    if stage == development.POPULATE and "exact" in contract["difficulty"]["encounter_types"]:
+    if stage == development.POPULATE and encounters and "exact" in contract["difficulty"]["encounter_types"]:
         tools["find_asset"] = (FindAsset, "Find native IDs, including exact monsters for authorized encounters.",
                                lambda q: search_assets(repo, q))
     if render := context.get("_render_floors"):
@@ -882,7 +884,7 @@ def local_edit_prompt(stage, context):
 def review_prompt(prompt):
     """Native images carry the layout. Keep observed use and exceptions alongside them."""
     result = {k: v for k, v in prompt.items() if k in {
-        "brief", "revision", "difficulty", "issue", "experiment", "impact",
+        "brief", "revision", "difficulty", "issue", "experiment", "impact", "site_contract",
         "surroundings", "frontage_observed", "structural_review", "lot_evidence", "direction",
         "reward_paths", "current_primary_rewards", "verify_after_changes", "outstanding_architecture",
         "provisions", "floor_bounds", "revision_scope", "planned_activities_absent", "registered_connections",
@@ -1043,6 +1045,7 @@ async def compare_rooms(run_decision, repo, context, sketch, budget):
         candidates.reverse()
         candidate = "A"
     evidence = {"construction_workflow": True, "references": [], "brief": context["brief"],
+                "include_encounters": context.get("include_encounters", True),
                 "requested_outcome": context["experiment"], "_floor_images": []}
     for label, (images, contents) in zip(("A", "B"), candidates):
         evidence[label] = contents
@@ -1304,7 +1307,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
         if not context.get("_floor_images"):
             raise SpatialError("rendering", "Independent architectural review needs the rendered floors.")
         intent = {k: context[k] for k in (
-            "brief", "revision", "site_constraints", "property_program", "architectural_style",
+            "brief", "revision", "site_constraints", "include_encounters", "property_program", "architectural_style",
             "architectural_grammar", "architectural_brief",
             "architectural_decision", "site_scale", "drawn_stairs", "drawing_feedback", "review_focus",
         ) if k in context}
@@ -1399,6 +1402,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
 
     options = dict(
         repo=repo, stage=stage, model=model, construction=construction, budget=budget, checkpoint=decision,
+        include_encounters=context.get("include_encounters", True),
         prompt=prompt, images=images, lookups=lookups, discovered=discovered,
         lookup_limit=lookup_limit, handlers=handlers, disabled=disabled, components=rules.use_components, resolve=resolve,
     )

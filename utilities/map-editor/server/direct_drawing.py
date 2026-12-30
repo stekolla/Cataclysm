@@ -100,7 +100,7 @@ class Labels(Model):
 
 class Registration(Model):
     floors: list[Labels] = Field(min_length=1, max_length=5)
-    access: list[Access] = Field(min_length=1, max_length=96)
+    access: list[Access] = Field(max_length=96)
     corrections: list[Correction] = Field(default_factory=list, max_length=96)
     equipment_corrections: list[EquipmentCorrection] = Field(default_factory=list, max_length=96)
     stairs: list[Stair] = Field(default_factory=list, max_length=12)

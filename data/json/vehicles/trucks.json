@@ -736,7 +736,10 @@
     "id": "pickup",
     "type": "vehicle",
     "name": "Pickup Truck",
-    "//design": { "description": "A light truck with an open cargo bed behind the cab for tools and supplies." },
+    "//design": {
+      "description": "A light truck with an open cargo bed behind the cab for tools and supplies.",
+      "roles": [ "parked_vehicle" ]
+    },
     "blueprint": [
       [ "o---+-o" ],
       [ "==='#'|" ],

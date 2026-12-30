@@ -435,7 +435,8 @@
       "activities": [ "animal_husbandry", "security" ],
       "placement": "normal",
       "storage_roles": [ "locker", "utility_shelf" ],
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "highway_patrol", "police_station", "animal_shelter", "military_base" ]
     },
     "id": "dog_cop",
     "subtype": "distribution",

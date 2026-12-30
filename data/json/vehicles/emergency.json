@@ -3,7 +3,10 @@
     "id": "ambulance",
     "type": "vehicle",
     "name": "Ambulance",
-    "//design": { "description": "A paramedic rescue vehicle for emergency patient transport from an accident scene to a hospital." },
+    "//design": {
+      "description": "A paramedic rescue vehicle for emergency patient transport from an accident scene to a hospital.",
+      "roles": [ "patient_transport" ]
+    },
     "blueprint": [
       [ "      o " ],
       [ "O----+-O" ],
@@ -335,7 +338,10 @@
     "id": "fire_truck",
     "type": "vehicle",
     "name": "Fire Truck",
-    "//design": { "description": "A large emergency truck carrying firefighters and rescue gear from the fire station." },
+    "//design": {
+      "description": "A large emergency truck carrying firefighters and rescue gear from the fire station.",
+      "roles": [ "rescue_vehicle" ]
+    },
     "blueprint": [
       [ "        o" ],
       [ "|+++-+-+-" ],
@@ -483,7 +489,10 @@
     "id": "policecar",
     "type": "vehicle",
     "name": "Police Car",
-    "//design": { "description": "A marked patrol cruiser with emergency lights for traffic stops and police calls." },
+    "//design": {
+      "description": "A marked patrol cruiser with emergency lights for traffic stops and police calls.",
+      "roles": [ "patrol_vehicle" ]
+    },
     "blueprint": [
       [ "o-++-o" ],
       [ "+=##'|" ],
@@ -557,7 +566,10 @@
     "id": "policecar_k9",
     "type": "vehicle",
     "name": "Police K9 Unit",
-    "//design": { "description": "A police patrol sedan with an animal compartment for a canine officer's dog." },
+    "//design": {
+      "description": "A police patrol sedan with an animal compartment for a canine officer's dog.",
+      "roles": [ "patrol_vehicle" ]
+    },
     "blueprint": [
       [ "o-++-o" ],
       [ "+=##'|" ],

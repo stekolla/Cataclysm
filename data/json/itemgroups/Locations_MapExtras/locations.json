@@ -781,7 +781,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "tool_stock", "protective_equipment" ],
-      "activities": [ "fishing" ],
+      "activities": [ "fishing", "boating" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "locker", "crate" ],
       "reward_tier": "useful"
@@ -1337,9 +1337,9 @@
     "type": "item_group",
     "//design": {
       "roles": [ "clutter", "equipment_stock" ],
-      "activities": [ "sports" ],
+      "activities": [ "sports", "golf" ],
       "placement": "normal",
-      "terrain_roles": [ "outdoor_ground" ]
+      "terrain_roles": [ "outdoor_ground", "putting_green" ]
     },
     "id": "golf_green",
     "items": [ [ "golf_club", 3 ] ]
@@ -1963,7 +1963,8 @@
       "roles": [ "consumable_stock", "weapon_accessory_stock" ],
       "activities": [ "evidence_storage" ],
       "placement": "restricted",
-      "storage_roles": [ "secure_storage", "cabinet" ]
+      "storage_roles": [ "secure_storage", "cabinet" ],
+      "location_functions": [ "police_station", "highway_patrol" ]
     },
     "id": "cop_evidence",
     "subtype": "distribution",
@@ -2740,7 +2741,8 @@
       "roles": [ "valuables", "currency", "equipment_stock" ],
       "activities": [ "secure_asset_storage" ],
       "placement": "restricted",
-      "storage_roles": [ "secure_storage" ]
+      "storage_roles": [ "secure_storage" ],
+      "location_functions": [ "bank", "bank_residence" ]
     },
     "id": "vault",
     "items": [ { "group": "vault_good", "prob": 500 }, { "group": "vault_bad", "prob": 500 } ]
@@ -3430,7 +3432,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "food_stock", "beverage_stock" ],
-      "activities": [ "emergency_sheltering", "food_preservation" ],
+      "activities": [ "emergency_sheltering", "food_preservation", "survival_stockpiling" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "crate" ],
       "reward_tier": "common"

@@ -297,7 +297,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "clothing_stock" ],
-      "activities": [ "freight_storage", "changing" ],
+      "activities": [ "freight_storage", "changing", "dry_storage" ],
       "placement": "normal",
       "storage_roles": [ "crate", "warehouse_shelf" ],
       "reward_tier": "common"
@@ -323,7 +323,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "household_goods" ],
-      "activities": [ "freight_storage", "laundry" ],
+      "activities": [ "freight_storage", "laundry", "dry_storage" ],
       "placement": "normal",
       "storage_roles": [ "crate", "warehouse_shelf" ],
       "reward_tier": "common"
@@ -336,7 +336,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "household_goods", "equipment_stock" ],
-      "activities": [ "freight_storage", "kitchen" ],
+      "activities": [ "freight_storage", "kitchen", "dry_storage" ],
       "placement": "normal",
       "storage_roles": [ "crate", "warehouse_shelf" ],
       "reward_tier": "useful"
@@ -375,7 +375,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "component_stock", "work_supplies" ],
-      "activities": [ "vehicle_service", "electronics_repair", "fabrication" ],
+      "activities": [ "vehicle_service", "electronics_repair", "fabrication", "dry_storage" ],
       "placement": "normal",
       "storage_roles": [ "crate", "warehouse_shelf" ],
       "reward_tier": "useful"
@@ -2336,7 +2336,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "tool_stock", "protective_equipment", "work_supplies" ],
-      "activities": [ "cultivation" ],
+      "activities": [ "cultivation", "burial", "park_leisure", "ornamental_gardening" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "locker", "workbench" ],
       "reward_tier": "useful"

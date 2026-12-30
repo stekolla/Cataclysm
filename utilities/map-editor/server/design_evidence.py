@@ -25,6 +25,8 @@ def _material_family(tile, family, meta, activities):
         return family
     if meta.get("activities") and not activities.intersection(meta["activities"]):
         return None
+    if family == "perimeter" and "containment_barrier" in meta.get("roles", ()):
+        return family
     for role in ("floor", "outdoor_ground", "roof_surface"):
         if role in meta.get("roles", ()):
             return role
@@ -645,7 +647,10 @@ def observed_contents(site, capture):
     positions = {tuple(tile["position"]): p for p, tile in tiles.items()}
     by_space = defaultdict(lambda: defaultdict(Counter))
     items_at = defaultdict(Counter)
-    for kind in ("items", "deferred_spawns", "monsters", "vehicles", "fields", "traps"):
+    kinds = ("items", "vehicles", "fields", "traps")
+    if site.plan.include_encounters:
+        kinds += ("deferred_spawns", "monsters")
+    for kind in kinds:
         for record in capture.get(kind, ()):
             p = positions.get(tuple(record["position"]))
             if p in site.sketch.cells and record.get("id"):
@@ -724,6 +729,9 @@ class Choices:
         groups = {ident: self.index.metadata("item_group", ident) for ident in sorted(self.index.public["item_group"])}
         # Only implicitly propose normally placed stock. Discovery can find authorized restricted stock.
         self.groups = {ident: meta for ident, meta in groups.items() if meta.get("placement") == "normal"}
+        self.restricted = {ident: meta for ident, meta in groups.items() if meta.get("placement") == "restricted"
+                           and self.function.get("id") in meta.get("location_functions", ())}
+        self.reward_sources = set(self.function.get("primary_reward_activities", self.activities))
         tier = self.difficulty["primary_reward_tier"]
         self.tiered_groups = {ident: meta for ident, meta in groups.items() if meta.get("reward_tier") == tier}
 
@@ -807,12 +815,12 @@ class Choices:
         )]
 
     def primary(self, ident, activities):
-        meta = self.groups[ident]
-        return (meta.get("reward_tier") == self.difficulty["primary_reward_tier"]
-                and bool(set(activities).intersection(meta.get("activities", ()))))
+        return ident in self.tiered_groups and bool(
+            self.reward_sources.intersection(activities, self.tiered_groups[ident]["activities"])
+        )
 
     def primary_rewards(self, activities, current, *, performed=None):
-        result = {act: {"exact_items": []} for act in sorted(activities)}
+        result = {act: {"exact_items": []} for act in sorted(self.reward_sources.intersection(activities))}
         exact_activities = result.keys() if performed is None else result.keys() & performed
         prioritized = {row["id"] for row in current}
         groups = sorted(self.tiered_groups, key=lambda ident: (ident not in prioritized, ident))
@@ -845,10 +853,11 @@ class Choices:
         """Show which furniture can host required stock or the primary reward before fitting."""
         result = {}
         for activity in sorted(activities):
-            groups = self.stock_groups((activity,))
+            groups = {g: self.groups[g] for g in self.stock_groups((activity,))}
+            groups.update(self.restricted)
             roles = self.stock_roles((activity,), performing=(activity,))
             for role in (*roles, "primary_reward"):
-                usable = [meta for ident in groups if activity in (meta := self.groups[ident])["activities"]
+                usable = [meta for ident, meta in groups.items() if activity in meta["activities"]
                           and (self.primary(ident, (activity,)) if role == "primary_reward" else role in meta["roles"])]
                 if not usable:
                     continue
@@ -952,20 +961,22 @@ class Choices:
                     choices[role] = matches[:2]
             if rewards := [ident for ident in groups if self.primary(ident, activities)]:
                 choices["primary_reward"] = rewards[:3]
-            restricted = [ident for ident, meta in self.tiered_groups.items()
-                          if meta["placement"] == "restricted" and self.index.compatible(
-                              asset, ident, activities, kind=kind, function=self.function["id"], allow_restricted=True,
-                          )]
+            explicit = [ident for ident in self.restricted if self.index.compatible(
+                asset, ident, activities, kind=kind, function=self.function["id"], allow_restricted=True,
+            )]
+            restricted = [ident for ident in explicit if self.primary(ident, activities)]
             if restricted:
                 choices["restricted_primary_reward"] = restricted[:3]
-            needed = {}
-            for act in activities:
-                for role in self.stock_roles((act,), performing=spec.activities):
-                    if matches := [ident for ident in groups if role in self.groups[ident]["roles"]
-                                   and act in self.groups[ident]["activities"]]:
-                        needed.setdefault(act, {})[role] = matches[:3]
-            if needed:
-                choices["required_groups_by_activity"] = needed
+            for key, options, catalog in (("required_groups_by_activity", groups, self.groups),
+                                          ("restricted_groups_by_activity", explicit, self.restricted)):
+                needed = {}
+                for act in activities:
+                    for role in self.stock_roles((act,), performing=spec.activities):
+                        if matches := [g for g in options if role in catalog[g]["roles"]
+                                       and act in catalog[g]["activities"]]:
+                            needed.setdefault(act, {})[role] = matches[:3]
+                if needed:
+                    choices[key] = needed
             return choices
 
         result = {}
@@ -981,7 +992,7 @@ class Choices:
         return result
 
     def encounter_groups(self, site):
-        if "group" not in self.difficulty["encounter_types"]:
+        if "population_profile" in self.function or "group" not in self.difficulty["encounter_types"]:
             return {}
         groups = sorted(self.index.public["monstergroup"])
         eligible = {tuple(record["omt"]) for record in site.design_summary["additional_population"]}

@@ -17,7 +17,8 @@
       "activities": [  ],
       "contexts": [ "specialized" ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "fungal_bloom" ]
     }
   },
   {
@@ -50,11 +51,12 @@
       { "monster": "mon_fungaloid_tower", "freq": 0, "cost_multiplier": 0 }
     ],
     "//design": {
-      "uses": [ "encounter" ],
+      "uses": [ "location_population", "encounter" ],
       "activities": [  ],
       "contexts": [ "specialized" ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "fungal_tower" ]
     }
   },
   {

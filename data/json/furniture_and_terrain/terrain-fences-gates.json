@@ -416,7 +416,7 @@
   {
     "type": "terrain",
     "id": "t_chickenwire_fence",
-    "//design": { "roles": [ "animal_enclosure" ], "contexts": [ "agricultural", "farmland" ] },
+    "//design": { "roles": [ "animal_enclosure", "poultry_fence" ], "contexts": [ "agricultural", "farmland" ] },
     "name": "chickenwire fence",
     "description": "A rather flimsy tall fence made of 2x4s and woven wire, suitable for containing small livestock like chickens.",
     "symbol": "LINE_OXOX",
@@ -1051,7 +1051,8 @@
     "type": "terrain",
     "id": "t_concrete_railing",
     "//design": {
-      "description": "A solid concrete edge barrier for the side of a bridge or raised walkway, separating pedestrians from the drop beyond."
+      "description": "A solid concrete edge barrier for the side of a bridge or raised walkway, separating pedestrians from the drop beyond.",
+      "roles": [ "skate_rail" ]
     },
     "name": "concrete railing",
     "description": "A section of cemented concrete railing.",

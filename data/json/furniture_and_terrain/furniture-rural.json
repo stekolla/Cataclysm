@@ -4,7 +4,8 @@
     "id": "f_hay",
     "//design": {
       "contexts": [ "agricultural", "farmland" ],
-      "description": "A compact bundle of dried grass for feeding livestock, often stacked in a barn loft or left in a field after cutting."
+      "description": "A compact bundle of dried grass for feeding livestock, often stacked in a barn loft or left in a field after cutting.",
+      "roles": [ "animal_feed" ]
     },
     "name": "bale of hay",
     "description": "A bale of hay.  You could sleep on it, if desperate.",

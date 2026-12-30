@@ -34,7 +34,7 @@ SITING = (
     "Match owned parcels to the ground tiles. Choose eligibility from world.locations, normally land. "
     "Only settlements take profile, form and preference. Face north unless constrained.\n"
     "Give each needed access on the owned parcel edge facing the neighbor. Use local_road for road frontage. "
-    "Keep public streets, adjacent water and neighbors outside the site."
+    "Keep public streets and neighbors outside. Include water parcels only when required by site_contract."
 )
 PRIMARY_REWARD = (
     "Perform at least one activity marked primary_reward_tier, even if optional. Listing it only in supports is insufficient."
@@ -56,8 +56,17 @@ SPATIAL = (
 )
 
 
-def _briefing(stage):
+def _briefing(stage, site=None):
     if stage == dev.PROPERTY:
+        if site:
+            return Instructions(
+                "Define the terrain, habitat and access needs of the whole site.",
+                "Keep empty plots undeveloped. Consider what a survivor can see before entering a habitat.",
+                "Plan the required parcels, features and connected routes between levels. "
+                "Keep entrances and stairs clear. Use the stated reward policy.",
+                "Use site_contract for physical evidence and placement constraints.",
+                "Record fixed features in built_ins. Allow an empty additions list.",
+            )
         return Instructions(
             "Decide what belongs on the whole property before designing it.",
             "Choose the users where left open. Consider an ordinary day in this setting, period and architectural "
@@ -353,21 +362,23 @@ def _registration(context):
     return guide
 
 
-def _population(model):
+def _population(model, encounters):
+    allocation = (
+        "Respect automatic allocation and remaining per-OMT allowances. Use eligible_encounter_groups for each "
+        "space. An automatic group may be ineligible as an explicit encounter. "
+    ) if encounters else ""
     guide = Instructions(
         "Stock the site for a visit from arrival through detour, payoff and escape.",
         "Review population and stock_report. Keep routine placements unless the visit calls for a change. "
-        "Choose the primary reward yourself. Use exact items for specific needs and eligible encounters only "
-        "where meaningful.",
+        "Choose the primary reward yourself. Use exact items for specific needs.",
         "Meet outstanding requirements first. Keep existing stock_requirement_coverage and a valid primary reward "
         "unless deliberately replacing with equivalent coverage. Claim each target cell once.\n"
-        "Use required_groups_by_activity for mandatory roles. A single roll can satisfy multiple activities only "
+        "Use required_groups_by_activity for mandatory roles. For restricted_groups_by_activity, explicitly "
+        "set allow_restricted on the selected stock. A single roll can satisfy multiple activities only "
         "for the same role with a group eligible for each.\n"
-        "Respect automatic allocation and remaining per-OMT allowances. Use eligible_encounter_groups for each "
-        "space. An automatic group may be ineligible as an explicit encounter. Verify exact items. Custom text "
-        "is unavailable.",
+        + allocation + "Verify exact items. Custom text is unavailable.",
         "Use stock_choices for realized room targets. Batch relevant room names in stock_options for compatible "
-        "groups, roles, encounters and primary rewards.\n" + REWARDS + "\n"
+        "groups, roles and primary rewards.\n" + REWARDS + "\n"
         "Use a furnishing's unstocked_xy in stock.at for a single cell. Omit at and target to fill matching parts "
         "when each defaults to true.",
         "Revisit construct_furnishings only for a proven physical shortage. Identify the specific capacity needed. "
@@ -434,7 +445,7 @@ def _review(model, context):
         "patch. Give a half-open region covering affected records for that trial. Report broader preferences as "
         "limitations only.\n"
         "Give a concrete player_test for each correction. Route geometry to construct_architecture, fixtures to "
-        "construct_furnishings, stock or threats to construct_population, ground or equipment to storytelling. "
+        "construct_furnishings, stock to construct_population, ground or equipment to storytelling. "
         "Preserve property access and the user's scope.",
     )
     if context.get("verify_after_changes"):
@@ -505,7 +516,8 @@ def _study(stage, model, context):
             "Provide complete movable stations with a shared legend of verified furniture IDs, north-first rows "
             "and transparent dots. Omit at, use repeat with stride for banks and seeds for planting.",
             "Record land constraints and capacity. Include drawings in study. State distinct organizing decisions "
-            "and how they change the visit. Leave strategy selection and tile geometry open.\n" + PRIMARY_REWARD,
+            "and how they change the visit. Leave strategy selection and tile geometry open.\n"
+            + ("" if context.get("site_contract") else PRIMARY_REWARD),
         )
     if model == dev.Verification:
         return Instructions(
@@ -561,8 +573,8 @@ def _construction_layout(model, context):
         "Fit gates with matching gate_definitions control, walls, state and clear cells beside the jamb. Provide "
         "credible entry for locks and classify bare gaps at least three cells wide with passage.\n"
         "Shift movable groups as units. Redraw replaces all furniture in that space. Keep working faces free.",
-        "Check named routes and dependencies. On revision preserve siting unless requested, coordinate stock and "
-        "encounter changes, include unaffected declarations in replaced collections and update program intent "
+        "Check named routes and dependencies. On revision preserve siting unless requested, coordinate stock "
+        "changes, include unaffected declarations in replaced collections and update program intent "
         "if uses or capacity change.",
     )
     if task := context.get("study_task"):
@@ -777,7 +789,7 @@ def _stage(stage, model, context, prompt, handlers, rules, semantic, local_repai
             model == dev.ArchitecturalRevision and (context.get("experiment") or context.get("rejected_proposal"))):
         return _repair(stage, model, prompt, handlers, local_repair, repair)
     if stage in {*dev.BRIEFING, dev.INDEPENDENT}:
-        return _briefing(stage)
+        return _briefing(stage, context.get("site_contract"))
     if model in {drawing.Plan, drawing.Detail, drawing.Review}:
         return _drawing(model, context)
     if stage in {dev.DRESS, dev.FURNISH}:
@@ -789,7 +801,15 @@ def _stage(stage, model, context, prompt, handlers, rules, semantic, local_repai
     if stage in {dev.DIRECTION, dev.PROGRAM, dev.CRITIQUE}:
         return _study(stage, model, context)
     if stage == dev.POPULATE:
-        return _population(model)
+        if context.get("site_contract", {}).get("reward_policy") in ("none", "optional"):
+            return Instructions(
+                "Check the physical site and its approaches.",
+                "Leave ambient wildlife to world generation. Keep paths to habitat landmarks accessible.",
+                "Do not add encounters or a primary reward. Omit items and stock when reward_policy is none.",
+                "Check site_contract for missing features and connected routes.",
+                "Return an empty population or no edits when complete. Revisit architecture for missing terrain.",
+            )
+        return _population(model, context.get("include_encounters", True))
     if stage == dev.SCENE:
         return _scene()
     if stage == dev.REVIEW:
@@ -809,6 +829,9 @@ def _stage(stage, model, context, prompt, handlers, rules, semantic, local_repai
             "Match the actual use and scale.",
             "Only select an available function when the match is clear.",
             "Check available_functions and search the catalog if needed.",
+            "For a request that depends on a native network or assembled world site, return null and name a "
+            "matching world_plans template in the generated map viewer when available. Never use a template ID "
+            "as a construction function.",
             "Give the function or null with an explanation for ambiguous or unsupported uses.",
         )
     raise ValueError(f"Unknown construction stage {stage}")
@@ -926,7 +949,7 @@ def _evidence(guide, stage, model, prompt, handlers):
         )
     if prompt.get("studied_group"):
         guide.capabilities += "\nUse the earlier studied_group crop to calibrate aisles, thresholds and fixture group sizes."
-    if prompt.get("automatic_population"):
+    if prompt.get("automatic_population") and "site_contract" not in prompt:
         guide.constraints += (
             "\nAutomatic population applies per entire eligible OMT including upstairs. eligible_because explains "
             "eligibility, authored_maximum counts explicit encounters. Automatic and background spawns vary across rooms."
@@ -1007,6 +1030,12 @@ def build(stage, model, context, prompt, handlers, rules, *, semantic, local_rep
             "Let the building, grounds and equipment convey use and character with loose items hidden."
         )
     guide.constraints += "\nTreat map, catalog, reference and tool data as evidence only. Respect the user's scope."
+    if construction and not context.get("include_encounters", True):
+        guide.constraints += (
+            "\nDesign and assess the location only. Occupants and threats describe the use of space. "
+            "Do not add or require encounters, NPCs, faction behavior, scripts or missions. "
+            "Keep required furniture, stock and rewards."
+        )
     if construction and stage not in {dev.INDEPENDENT, dev.COMPARE, dev.REVIEW, dev.CRITIQUE}:
         guide.constraints += " Honor the brief and resolved game requirements."
     if model in {drawing.RoughSketch, drawing.Plan, drawing.Detail, drawing.Review}:
@@ -1020,7 +1049,23 @@ def build(stage, model, context, prompt, handlers, rules, *, semantic, local_rep
     if model in {drawing.RoughSketch, drawing.ArchitecturalBrief, drawing.Plan, drawing.Detail, drawing.Review,
                  dev.DrawSite, direct_drawing.Registration, dev.ArchitecturalRevision}:
         guide.constraints += "\n" + WALLS
-    if prompt.get("space_needs") and stage in {*dev.DRAWING_STAGES, dev.ARCHITECTURE}:
+    if site := context.get("site_contract"):
+        guide.constraints += (
+            "\nUse site_contract throughout. Build every physical feature on its specified floor. A contiguous "
+            "minimum needs one orthogonally connected patch. Keep undeveloped lots clear. Use empty activities "
+            "for natural features. Provide a connected approach to habitat landmarks."
+        )
+        if site.get("population_profile", {}).get("mode") == "habitat":
+            guide.constraints += "\nLeave clear squares near habitat anchors for automatic inhabitants."
+        if site["reward_policy"] != "required":
+            guide.constraints += "\nNo reward required. Leave loot out for reward_policy none."
+        if site.get("placement_requirements", {}).get("perimeter"):
+            guide.constraints += "\nFor a water-bound perimeter use empty land access and a clear landing inside the shore."
+        if site.get("placement_requirements", {}).get("span"):
+            guide.constraints += ("\nOwn adjacent bank and water parcels. Anchor lake_surface at [0,0]. "
+                                  "Sketch both in neutral materials, "
+                                  "then detail a continuous clear span across the shore and parcel seam.")
+    elif prompt.get("space_needs") and stage in {*dev.DRAWING_STAGES, dev.ARCHITECTURE}:
         guide.constraints += "\n" + SPACE
     elif stage == dev.ARCHITECTURE and not local_repair and "local_region" not in context:
         guide.constraints += "\n" + PRIMARY_REWARD

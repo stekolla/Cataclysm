@@ -63,6 +63,9 @@ def structural_family(tile, catalog=None):
         return "vertical"
     if any(t in ident for t in ("fence", "railing", "guardrail", "bollard", "palisade", "barricade")):
         return "perimeter"
+    if (tile.get("layer") == "terrain" and "containment_barrier" in tile.get(META, {}).get("roles", ())
+            and tile.get("move_cost", 0) <= 0):
+        return "perimeter"
     roof_parts = ("gutter", "vent_pipe", "chimney", "skylight", "_roof_", "t_roof_")
     if "ROOF" in flags or ("no_roof" not in ident and any(t in ident for t in roof_parts)):
         return "roof"
@@ -89,7 +92,7 @@ class ConflictError(ValueError):
 
 MAP_IDS = {"overmap": "om_terrain", "nested": "nested_mapgen_id", "update": "update_mapgen_id"}
 INDEX_TYPES = {"gate", "palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings",
-               "overmap_location"}
+               "overmap_location", "overmap_connection"}
 PLACEMENT_TYPES = {
     "place_npcs": ("npc",), "place_monster": ("MONSTER",),
     "place_monsters": ("monstergroup",), "place_items": ("item_group", "item"),
@@ -307,6 +310,10 @@ class Repository:
                 parent = canonical if canonical != id_ and isinstance(raw["id"], str) else (
                     raw.get("looks_like") or raw.get("copy-from")
                 )
+                # Abstract definitions are absent from the renderer's catalog.
+                # Follow their inherited sprite hint without bypassing concrete parents.
+                if "abstract" in definitions.get(parent, {}):
+                    parent = resolved.get("looks_like")
                 variants = distributions.get(layer, {}).get(id_, {})
                 if variants:
                     parent = max(variants, key=variants.get)
@@ -321,7 +328,7 @@ class Repository:
                     "name": display_text(resolved.get("name")) or id_,
                     "description": display_text(resolved.get("description")),
                     "connect_groups": groups, "connects_to": groups,
-                    **({"parent": parent} if parent else {}),
+                    **({"parent": parent} if parent and parent != id_ else {}),
                 }
         return catalog
 

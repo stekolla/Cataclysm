@@ -232,7 +232,7 @@
     "id": "tools_hunting",
     "//design": {
       "roles": [ "tool_stock", "work_supplies" ],
-      "activities": [ "hunting" ],
+      "activities": [ "hunting", "hunting_blind" ],
       "placement": "normal",
       "storage_roles": [ "locker", "utility_shelf" ],
       "reward_tier": "useful"
@@ -347,7 +347,14 @@
     "id": "tools_electronics",
     "//design": {
       "roles": [ "tool_stock" ],
-      "activities": [ "electronics_repair" ],
+      "activities": [
+        "electronics_repair",
+        "electrical_distribution",
+        "communications",
+        "solar_generation",
+        "wind_generation",
+        "broadcasting"
+      ],
       "placement": "normal",
       "storage_roles": [ "electronics_workstation", "workbench", "cabinet" ],
       "reward_tier": "useful"
@@ -410,7 +417,7 @@
     "id": "tools_mechanic",
     "//design": {
       "roles": [ "tool_stock" ],
-      "activities": [ "vehicle_service", "mechanical_assembly" ],
+      "activities": [ "vehicle_service", "mechanical_assembly", "aviation_maintenance" ],
       "placement": "normal",
       "storage_roles": [ "workbench", "utility_shelf" ],
       "reward_tier": "useful"
@@ -489,7 +496,7 @@
     "id": "tools_lighting",
     "//design": {
       "roles": [ "equipment_stock" ],
-      "activities": [ "camping", "repair" ],
+      "activities": [ "camping", "repair", "cave_exploration", "foraging", "watchkeeping" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "cabinet" ],
       "reward_tier": "useful"
@@ -622,7 +629,7 @@
     "id": "tools_science",
     "//design": {
       "roles": [ "tool_stock" ],
-      "activities": [ "chemical_research", "biological_research" ],
+      "activities": [ "chemical_research", "biological_research", "experimental_physics" ],
       "placement": "normal",
       "storage_roles": [ "lab_bench", "cabinet" ],
       "reward_tier": "useful"
@@ -810,7 +817,7 @@
     "id": "tools_tree_cutting",
     "//design": {
       "roles": [ "tool_stock" ],
-      "activities": [ "forestry", "woodworking" ],
+      "activities": [ "forestry", "woodworking", "tree_farming" ],
       "placement": "normal",
       "storage_roles": [ "workbench", "utility_shelf" ],
       "reward_tier": "useful"

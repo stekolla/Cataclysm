@@ -4,7 +4,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "protective_equipment" ],
-      "activities": [ "sports", "recreation" ],
+      "activities": [ "sports", "recreation", "skating" ],
       "placement": "normal",
       "storage_roles": [ "locker" ],
       "terrain_roles": [ "outdoor_ground" ],

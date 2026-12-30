@@ -306,7 +306,7 @@
     "type": "terrain",
     "id": "t_pavement_y",
     "//design": {
-      "roles": [ "outdoor_ground" ],
+      "roles": [ "outdoor_ground", "parking_stripe" ],
       "contexts": [ "commercial", "industrial", "transportation", "parking" ],
       "description": "A yellow stripe on asphalt marks a traffic lane or parking bay."
     },
@@ -363,7 +363,7 @@
     "type": "terrain",
     "id": "t_pavement_w",
     "//design": {
-      "roles": [ "outdoor_ground" ],
+      "roles": [ "outdoor_ground", "parking_stripe" ],
       "contexts": [ "commercial", "industrial", "transportation", "parking" ],
       "description": "White markings on asphalt separate traffic lanes on roads and driveways or guide parking."
     },

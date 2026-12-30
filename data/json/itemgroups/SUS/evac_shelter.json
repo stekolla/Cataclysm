@@ -6,7 +6,8 @@
       "activities": [ "emergency_sheltering" ],
       "placement": "restricted",
       "storage_roles": [ "locker" ],
-      "reward_tier": "common"
+      "reward_tier": "common",
+      "location_functions": [ "evacuation_shelter" ]
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
@@ -66,7 +67,8 @@
       "activities": [ "emergency_sheltering" ],
       "placement": "restricted",
       "storage_roles": [ "cabinet" ],
-      "reward_tier": "common"
+      "reward_tier": "common",
+      "location_functions": [ "evacuation_shelter" ]
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
@@ -206,7 +208,8 @@
       "roles": [ "fixture_contents", "consumable_stock" ],
       "activities": [ "emergency_sheltering" ],
       "placement": "restricted",
-      "storage_roles": [ "washbasin", "cabinet" ]
+      "storage_roles": [ "washbasin", "cabinet" ],
+      "location_functions": [ "evacuation_shelter" ]
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",

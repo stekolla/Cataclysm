@@ -141,7 +141,7 @@
     "id": "SUS_grooming_storage",
     "//design": {
       "roles": [ "personal_effects", "consumable_stock" ],
-      "activities": [ "bathroom" ],
+      "activities": [ "bathroom", "hairdressing" ],
       "placement": "normal",
       "storage_roles": [ "cabinet", "counter" ],
       "reward_tier": "common"
@@ -278,7 +278,18 @@
     "id": "SUS_utility_tools",
     "//design": {
       "roles": [ "tool_stock", "work_supplies" ],
-      "activities": [ "repair" ],
+      "activities": [
+        "repair",
+        "construction",
+        "mining",
+        "forestry",
+        "vehicle_parking",
+        "aviation_maintenance",
+        "oil_drilling",
+        "salvage_recovery",
+        "aviation",
+        "electrical_distribution"
+      ],
       "placement": "normal",
       "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
       "reward_tier": "useful"
@@ -295,7 +306,7 @@
     "id": "SUS_desk",
     "//design": {
       "roles": [ "fixture_contents", "records" ],
-      "activities": [ "office", "reception" ],
+      "activities": [ "office", "reception", "distribution_control", "watchkeeping" ],
       "placement": "normal",
       "storage_roles": [ "desk" ],
       "reward_tier": "useful"
@@ -513,7 +524,7 @@
     "id": "SUS_workbench",
     "//design": {
       "roles": [ "tool_stock" ],
-      "activities": [ "repair" ],
+      "activities": [ "repair", "vehicle_service", "mechanical_assembly", "fabrication" ],
       "placement": "normal",
       "storage_roles": [ "workbench", "work_surface" ],
       "reward_tier": "useful"
@@ -526,7 +537,7 @@
     "id": "SUS_parts_shelf",
     "//design": {
       "roles": [ "component_stock" ],
-      "activities": [ "repair" ],
+      "activities": [ "repair", "mechanical_assembly", "fabrication" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "display_rack", "cabinet", "workbench", "work_surface" ],
       "reward_tier": "useful"
@@ -582,7 +593,7 @@
     "id": "SUS_garden_cabinet",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "cultivation", "garden_retail" ],
+      "activities": [ "cultivation", "garden_retail", "beekeeping", "pond_management", "park_leisure" ],
       "placement": "normal",
       "storage_roles": [ "cabinet", "utility_shelf" ],
       "reward_tier": "useful"
@@ -612,7 +623,7 @@
     "id": "SUS_farm_tools",
     "//design": {
       "roles": [ "tool_stock", "work_supplies" ],
-      "activities": [ "repair" ],
+      "activities": [ "repair", "animal_husbandry", "orchard_farming", "beekeeping", "poultry_rearing" ],
       "placement": "normal",
       "storage_roles": [ "workbench", "cabinet", "utility_shelf" ],
       "reward_tier": "useful"
@@ -949,7 +960,7 @@
     "id": "SUS_maintenance_locker",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "janitorial" ],
+      "activities": [ "janitorial", "water_storage", "pumping", "water_treatment", "sewer_service", "waste_collection", "recycling" ],
       "placement": "normal",
       "storage_roles": [ "locker", "cabinet", "utility_shelf" ],
       "reward_tier": "useful"
@@ -1000,7 +1011,7 @@
     "id": "SUS_garden_tool_rack",
     "//design": {
       "roles": [ "tool_stock", "merchandise" ],
-      "activities": [ "cultivation", "garden_retail" ],
+      "activities": [ "cultivation", "garden_retail", "orchard_farming", "ornamental_gardening" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "utility_shelf", "workbench" ],
       "reward_tier": "useful"
@@ -1026,7 +1037,7 @@
     "id": "SUS_cleaning_supplies",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "janitorial" ],
+      "activities": [ "janitorial", "laundry" ],
       "placement": "normal",
       "storage_roles": [ "washbasin", "counter", "utility_shelf", "cabinet", "locker", "display_rack" ],
       "reward_tier": "useful"
@@ -1305,5 +1316,233 @@
     },
     "subtype": "collection",
     "entries": [ { "group": "office_supplies", "prob": 70 }, { "group": "office_mess", "prob": 70, "repeat": [ 1, 3 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dispatch_tools",
+    "//design": {
+      "roles": [ "tool_stock", "work_supplies" ],
+      "activities": [ "freight_handling", "parcel_sorting" ],
+      "storage_roles": [ "work_surface", "utility_shelf" ],
+      "placement": "normal",
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "scissors", "prob": 65 },
+      { "item": "permanent_marker", "prob": 80 },
+      { "item": "string_36", "prob": 60, "repeat": [ 1, 3 ] },
+      { "item": "bubblewrap", "prob": 45 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_livestock_feed",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "animal_husbandry" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "utility_shelf" ],
+      "reward_tier": "common",
+      "location_functions": [ "working_farm", "livestock_barn", "dairy_farm", "zoo" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "item": "cattlefodder", "prob": 80, "repeat": [ 1, 3 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_poultry_feed",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "poultry_rearing" ],
+      "placement": "normal",
+      "storage_roles": [ "crate", "utility_shelf" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [ { "item": "birdfood", "prob": 80, "repeat": [ 1, 3 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_vigil_supplies",
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "outdoor_rite" ],
+      "placement": "normal",
+      "storage_roles": [ "table" ],
+      "terrain_roles": [ "outdoor_ground" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "candle", "prob": 85, "repeat": [ 1, 3 ] },
+      { "item": "matches", "prob": 65 },
+      { "item": "oil_lamp", "prob": 35 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_school_desk",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "work_supplies", "reference_material" ],
+      "activities": [ "teaching" ],
+      "placement": "normal",
+      "storage_roles": [ "desk" ],
+      "reward_tier": "common"
+    },
+    "entries": [ { "group": "school", "prob": 45 }, { "group": "writing_utensils", "prob": 65 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_classroom_shelf",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "reference_material" ],
+      "activities": [ "teaching" ],
+      "placement": "normal",
+      "storage_roles": [ "bookcase" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "book_school", "prob": 60, "repeat": [ 1, 3 ] }, { "group": "textbooks_school", "prob": 35 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_child_care_supplies",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "work_supplies", "household_goods" ],
+      "activities": [ "child_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "common"
+    },
+    "entries": [ { "group": "daycare_misc", "prob": 70, "repeat": [ 1, 2 ] }, { "group": "toy_box", "prob": 45 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_turnout_locker",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "protective_equipment", "work_supplies" ],
+      "activities": [ "firefighting" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "fireman_locker", "prob": 70 }, { "group": "fireman_cabinet", "prob": 30 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_veterinary_cabinet",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "equipment_stock", "consumable_stock" ],
+      "activities": [ "animal_care" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "vet_softdrug", "prob": 65, "repeat": [ 1, 2 ] }, { "group": "vet_utility", "prob": 40 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_dispensary_shelf",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "merchandise", "consumable_stock" ],
+      "activities": [ "medical_retail", "pharmacy_dispensing" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "drugs_pharmacy", "prob": 65, "repeat": [ 1, 2 ] }, { "group": "drugs_analgesic", "prob": 25 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_specimen_freezer",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "sample_stock" ],
+      "activities": [ "sample_storage", "genetic_research" ],
+      "placement": "normal",
+      "storage_roles": [ "sample_freezer" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "supplies_samples_lab", "prob": 60, "repeat": [ 1, 2 ] }, { "group": "hospital_samples", "prob": 20 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_training_locker",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "equipment_stock", "clothing_stock" ],
+      "activities": [ "exercise" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "locker_gym", "prob": 60 }, { "group": "gym", "prob": 35 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_range_locker",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "protective_equipment" ],
+      "activities": [ "target_practice" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "useful"
+    },
+    "entries": [ { "group": "ear_protection", "prob": 65, "repeat": [ 1, 2 ] } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_practice_uniforms",
+    "subtype": "collection",
+    "//design": {
+      "roles": [ "clothing_stock" ],
+      "activities": [ "martial_arts" ],
+      "placement": "normal",
+      "storage_roles": [ "locker" ],
+      "reward_tier": "common"
+    },
+    "entries": [ { "group": "gi", "prob": 55 }, { "group": "judo_belts", "prob": 35 } ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_ice_cream_freezer",
+    "//design": {
+      "roles": [ "food_stock" ],
+      "activities": [ "frozen_desserts" ],
+      "placement": "normal",
+      "storage_roles": [ "freezer" ],
+      "reward_tier": "common"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "icecream", "prob": 45 },
+      { "item": "icecream_candy", "prob": 25 },
+      { "item": "icecream_sorbet", "prob": 20 },
+      { "item": "icecream_custard", "prob": 15 }
+    ]
+  },
+  {
+    "type": "item_group",
+    "id": "SUS_soda_fountain",
+    "//design": {
+      "roles": [ "equipment_stock", "fixture_contents" ],
+      "activities": [ "bar_service", "frozen_desserts", "beverage_service" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "counter" ],
+      "reward_tier": "useful"
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "glass", "prob": 65, "repeat": [ 1, 3 ] },
+      { "item": "soda_machine", "prob": 45 },
+      { "item": "carbondioxide_tank", "prob": 10 }
+    ]
   }
 ]

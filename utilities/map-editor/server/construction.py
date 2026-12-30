@@ -5,13 +5,13 @@ from collections import Counter, defaultdict
 from itertools import groupby
 from typing import Literal
 
-from pydantic import Field, StrictInt, model_validator
+from pydantic import Field, StrictBool, StrictInt, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from . import arrangements, parking, siting, structures
+from . import arrangements, parking, site_features, siting, structures
 from .design import (
     MAX_FLOORS, MAX_FLOOR_SIDE, MAX_FLOOR_TILES, MAX_SURFACES_PER_FLOOR, OMT_SIZE, Architecture, Floor,
-    Model, Name, Position, Position3, Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
+    Model, Name, Position, Position3, Road, Sketch, SpatialError, Surface, Tile, nearby, points, reachable_points,
 )
 from .furnishing import FurnishingArrangement, Part, Plant, Toilet, Vending, furnish
 from .generation_content import DIRECTIONS, compile_new_draft, native_tiles, validate_content
@@ -288,6 +288,8 @@ class StockingState(Model):
 
 
 class Plan(PlanGeometry):
+    # Unmarked saved plans predate the split and may rely on automatic encounters.
+    include_encounters: SkipJsonSchema[StrictBool] = True
     equipment: list[parking.Equipment] = Field(default_factory=list, max_length=96)
     nested: list[arrangements.NativeLayout] = Field(default_factory=list, max_length=96)
     siting: SiteIntent | None = None
@@ -349,8 +351,12 @@ class Construction:
         self.parking_bays = set()
         self.plan = plan
         self.contract = None
+        if not plan.include_encounters and plan.population.encounters:
+            raise SpatialError("population", "Location-only plans cannot declare encounters. "
+                               "Keep them in a separate copy or enable encounters.")
         if plan.location_function and plan.difficulty:
-            self.contract = repo.design.resolve(plan.location_function, plan.difficulty)
+            self.contract = repo.design.resolve(plan.location_function, plan.difficulty,
+                                                include_encounters=plan.include_encounters)
         elif final or plan.location_function or plan.difficulty:
             raise SpatialError("design", "A construction plan needs both location_function and difficulty.")
         levels = plan.levels()
@@ -552,8 +558,13 @@ class Construction:
         definitions.update((row["definition"]["id"], row["definition"]) for row in self.contract["activities"])
         function = self.contract["function"]["definition"]
         required = set(function["required_activities"])
-        defining = set(function["population_activities"])
+        defining = set(function.get("population_activities", ()))
         eligible, missing, coverage, rewards, placements = defaultdict(set), [], {}, [], []
+        features = {}
+        if "site_requirements" in function:
+            if performed - required - set(function["optional_activities"]):
+                raise SpatialError("design", "Only declared activities are permitted on this site.")
+            features = site_features.evaluate(self, function, eligible, missing)
         supplied = {space: (*assigned, *spaces[space].supports) for space, assigned in activities.items()}
 
         def omt(point):
@@ -590,19 +601,24 @@ class Construction:
         missing.extend(f"Missing required activity: {activity}" for activity in sorted(required - performed))
         if "retail" in performed and not any(definitions[a].get("furniture_activity") == "retail" for a in performed):
             missing.append("Retail needs a specialized retail activity to identify its merchandise.")
-        target_tier = self.contract["difficulty"]["definition"]["primary_reward_tier"]
+        policy = function.get("reward_policy", "required")
+        target_tier = self.contract["difficulty"]["definition"]["primary_reward_tier"] if policy != "none" else None
 
         def reward(kind, ident, point, primary=False):
+            if policy == "none":
+                raise SpatialError("design", "This site does not allow authored loot.", position=point)
             space = self.space_at.get(point)
             assigned = (supplied if kind == "item_group" else activities).get(space, ())
             meta = index.metadata(kind, ident)
             tier = meta.get("reward_tier")
             if primary:
-                if tier != target_tier or not set(assigned).intersection(meta.get("activities", ())):
-                    raise SpatialError("design", f"Primary reward {ident} in {space!r} must match a space activity "
+                sources = function.get("primary_reward_activities", assigned)
+                if tier != target_tier or not set(assigned).intersection(sources, meta.get("activities", ())):
+                    raise SpatialError("design", f"Primary reward {ident} in {space!r} must match an eligible space activity "
                                        f"and reward tier {target_tier!r}; found {tier or 'unclassified'}.",
                                        position=point)
-                eligible[omt(point)].add(("primary_reward", ident, space))
+                if self.plan.include_encounters and not features:
+                    eligible[omt(point)].add(("primary_reward", ident, space))
             rewards.append({"kind": kind, "id": ident, "space": space, "at": point, "primary": primary,
                             "tier": tier, "status": "verified" if index.classified(meta) else "unclassified"})
 
@@ -635,12 +651,18 @@ class Construction:
                 stock("furniture", self.sketch.cells[point].furniture, fixture.item_group, point,
                       allow_restricted=fixture.allow_restricted)
         location_stock = self.review_stock(coverage, definitions, performed, placements, missing)
-        if not any(row["primary"] for row in rewards):
+        if policy == "required" and not any(row["primary"] for row in rewards):
             missing.append(f"Missing primary reward of tier {target_tier!r}")
-        populations, operations = site_population(self, eligible, activities)
+        if not self.plan.include_encounters:
+            populations, operations = [], []
+        elif features:
+            populations, operations = site_features.populate(self, function, eligible, missing)
+        else:
+            populations, operations = site_population(self, eligible, activities)
         self.population_sources = {tile: sorted(sources) for tile, sources in eligible.items()}
         return {
-            "function": self.plan.location_function, "difficulty": self.plan.difficulty,
+            "function": self.plan.location_function, "difficulty": self.plan.difficulty, **features,
+            "include_encounters": self.plan.include_encounters,
             "placement_context": function["placement_context"], "required_activities": sorted(required),
             "activity_coverage": coverage, "missing": missing, "primary_reward_tier": target_tier,
             "location_stock_coverage": location_stock, "rewards": rewards, "additional_population": populations,
@@ -1180,8 +1202,8 @@ class Construction:
             scope.reject("site placement", "can only be changed in an unrestricted revision")
         if baseline.plan.title != self.plan.title:
             scope.reject("the location title", "can only be changed in an unrestricted revision")
-        if (baseline.plan.location_function, baseline.plan.difficulty) != (self.plan.location_function,
-                                                                        self.plan.difficulty):
+        if any(getattr(baseline.plan, key) != getattr(self.plan, key)
+               for key in ("location_function", "difficulty", "include_encounters")):
             scope.reject("the design contract", "can only be changed in an unrestricted revision")
         guard = scope.guard(baseline.sketch)
 
@@ -1231,6 +1253,7 @@ class Construction:
                     continue
                 (x, y, z), _, _ = operation
                 omt = (x // SIZE, y // SIZE)
+                x, y = omt[0] * SIZE, omt[1] * SIZE
                 raise SpatialError(
                     "population_scope",
                     f"This change alters the automatic population allocation for overmap tile {omt} on floor {z}. "
@@ -1443,9 +1466,10 @@ class Construction:
                                  objects=self.population_objects, access_openings=self.access_openings,
                                  native_furniture=[*self.furnishings.native_objects(), *self.nested_objects()],
                                  population_context=placement.get("placement_context"),
-                                 settlement_role=placement.get("settlement_role"))
+                                 settlement_role=placement.get("settlement_role"), placement=siting.placement(self))
 
-    def validate_native(self, content_id, outputs, *, samples=None, cancelled=lambda: False, remaining=None, progress=None):
+    def validate_native(self, content_id, outputs, *, samples=None, cancelled=lambda: False, remaining=None, progress=None,
+                        find_naturally=False):
         repo = self.sketch.repo
         regional = repo.definitions["region_settings"].get("default", {}).get(
             "terrain_and_furniture", {},
@@ -1463,6 +1487,12 @@ class Construction:
             if generated.keys() != self.sketch.cells.keys():
                 raise SpatialError("native_content", "The engine did not generate exactly the declared floor footprint.")
             parking.verify_native(self, generated, result)
+            if samples is None and self.additional_population:
+                # Inspector exports include deferred spawns. Scratch renders need not include a trace.
+                deferred = {(tuple(row["position"]), row["id"]) for row in result.get("deferred_spawns", ())}
+                for p, kind, operation in self.additional_population:
+                    if kind == "place_monster" and (tuple(generated[p]["position"]), operation["monster"]) not in deferred:
+                        raise SpatialError("native_content", f"Missing required {operation['monster']} at {p}.")
             items = defaultdict(list)
             if self.furnishings.native:
                 for item in result["items"]:
@@ -1509,8 +1539,10 @@ class Construction:
                                 f"rotation {generated['rotation']}.")
             return evidence, capture
 
+        roads = [Road(tile=n.omt, direction=n.edge) for n in self.plan.siting.neighbors
+                 if n.connection == "local_road" and n.relationship == "required"] if siting.placement(self) else []
         _, evidence = validate_content(
-            repo, content_id, outputs, cancelled, verify, find_naturally=False, suppress_map_extras=True,
-            remaining=remaining, progress=progress,
+            repo, content_id, outputs, cancelled, verify, find_naturally=find_naturally, suppress_map_extras=True,
+            remaining=remaining, progress=progress, roads=roads,
         )
         return evidence, capture

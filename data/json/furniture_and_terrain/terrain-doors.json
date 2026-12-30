@@ -135,7 +135,7 @@
     "//design": {
       "roles": [ "containment_barrier" ],
       "activities": [ "specimen_containment" ],
-      "contexts": [ "protected", "specialized" ],
+      "contexts": [ "protected", "specialized", "institutional" ],
       "description": "A shut laboratory entrance with steel mesh embedded in the glazing, allowing staff to see through the closed door."
     },
     "name": "closed reinforced glass door",
@@ -2730,7 +2730,11 @@
   {
     "type": "terrain",
     "id": "t_door_bar_locked",
-    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ], "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "roles": [ "containment_barrier" ],
+      "activities": [ "detention" ],
+      "contexts": [ "protected", "specialized", "institutional" ]
+    },
     "name": "closed bar door",
     "description": "A detention door made up of crisscrossed stainless steel bars.  The locking mechanism appears to be engaged.  The mechanism could be picked open with enough skill.",
     "//": "Locked",

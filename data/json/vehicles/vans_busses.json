@@ -462,7 +462,10 @@
     "id": "camper_van",
     "type": "vehicle",
     "name": "Camper Van",
-    "//design": { "description": "A compact motorhome converted from a van for sleeping on the road." },
+    "//design": {
+      "description": "A compact motorhome converted from a van for sleeping on the road.",
+      "roles": [ "recreational_vehicle" ]
+    },
     "blueprint": [
       [ "o---+-o" ],
       [ "+TF=#'|" ],
@@ -1837,7 +1840,10 @@
     "id": "bus",
     "type": "vehicle",
     "name": "Bus",
-    "//design": { "description": "A city transit vehicle with rows of passenger seating for a public bus route." },
+    "//design": {
+      "description": "A city transit vehicle with rows of passenger seating for a public bus route.",
+      "roles": [ "passenger_transport" ]
+    },
     "blueprint": [
       [ "            o" ],
       [ "''O''''''''''O" ],
@@ -1956,7 +1962,10 @@
     "id": "bus_tour",
     "type": "vehicle",
     "name": "Tour Bus",
-    "//design": { "description": "A sightseeing coach for carrying groups of tourists on excursions." },
+    "//design": {
+      "description": "A sightseeing coach for carrying groups of tourists on excursions.",
+      "roles": [ "passenger_transport" ]
+    },
     "blueprint": [
       [ "            o" ],
       [ "''O-------'''O" ],

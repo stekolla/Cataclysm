@@ -11,6 +11,8 @@ game or edit saves.
   [AI design conversation](#generate-or-redevelop-a-location) for supported locations.
 - **Inspecting what the game generated:** Open a capture in the
   [generated map viewer](#inspect-a-generated-map).
+- **Networks, terrain-dependent sites and branching locations** use
+  [world plans](#world-plans) in that viewer or the offline CLI.
 
 ## Start and browse
 
@@ -128,6 +130,56 @@ Check warnings for omitted world effects such as NPC creation and tank contents.
 World-dependent generators and unregistered variants can return errors. A seed here
 does not replay the random sequence of a world. Use the [generated map viewer](#inspect-a-generated-map)
 for actual overmap placement, world effects and cross-tile interactions.
+
+## World plans
+
+Use **World plans** in the generated map viewer for a site assembled from existing native
+map generators. Choose a layout, edit its parameters, and select **Preview as Map A**.
+Each preview uses one forced seed and rotation with the local Docker inspector. The
+viewer offers downloads of the plan, draft special, and capture after the checks pass.
+It opens the most densely mapped floor. Use the floor selector for entrances and other
+levels or Map B for a second capture. Nothing is registered in the checkout or a save.
+
+For a repeatable CLI workflow, search by name or purpose and save the chosen row's
+`plan` object. The catalog lists legal options separately. These examples use a small
+colony and one extra approach tile on each end of a road.
+
+```sh
+./map-editor world --search "ant colony"
+./map-editor world --search "railroad crossing"
+printf '%s\n' '{"kind":"world-plan","template":"Anthill","shared":{"size":1}}' > out/colony.plan.json
+printf '%s\n' '{"kind":"world-plan","template":"railroad_level_crossing","extend":{"local_road":1}}' > out/crossing.plan.json
+./map-editor architecture --id trial_colony --plan out/colony.plan.json \
+  --validate-native --world-seed 12345 --generated-map out/colony.capture.json \
+  --mapgen-output out/colony.special.json > out/colony.draft.json
+```
+
+The CLI accepts either the plan or the resulting `world-draft`. Use a fresh ID and
+output paths outside game data. Without validation it compiles a draft only. For native
+checks, [build the inspector](../../docs/en/game-inspect.md) first. The CLI samples all
+allowed rotations of the first seed (default 12345) and an unrotated sample of each
+additional `--world-seed`. Forced placement can put a land entrance under water.
+Inspect the failure and try an appropriate seed. Add `--find-natural` to require a
+separate placement match in up to four overmaps per seed. A miss is inconclusive
+about other worlds.
+
+- **Networks** expose straight approaches through `extend` (1–6 extra tiles at each
+  applicable endpoint). List connection IDs in `require_existing` to require an existing
+  network at placement. The generated check follows roads, water, tracks, ramps and
+  station access through the owned footprint. It cannot establish where an external
+  connection ends. A new connector may terminate in a stub.
+- **Terrain layouts** preserve the source footprint, elevation, filters, native occupants
+  and flags. Use `min_city_distance` to narrow the native placement range. Checks use
+  the actual generated terrain, furniture, transitions and applicable items.
+  The viewer records native spawns as observations. An empty roll can still pass the
+  physical checks. The [inventory](location-coverage.csv) lists separate gameplay considerations. These are native
+  variants for evaluation. Registering a second ID for a unique site could create a
+  duplicate in a world.
+- **Mutable layouts** let you fix a shared value within its original bounds and set
+  positive integer `weights` by the phase and piece keys shown in the catalog. The game
+  resolves joins, orientation, chunks and closure. Checks trace a continuous stream
+  or a route from the surface to branching underground galleries or the deepest slime
+  pools. A route into an adjoining basement alone cannot satisfy a colony check.
 
 ## Inspect a generated map
 
@@ -276,6 +328,20 @@ optional when you select a function. You can also describe the location and let 
 infer a matching function. Expand **Site constraints and references** to specify a maximum
 ground footprint, frontage, environmental notes, reference location IDs, or a content ID.
 
+New designs default to **Location only**. Finish the layout, approaches, furnishings,
+equipment, stock and required rewards without designing encounters, NPCs, faction
+behavior or missions. Difficulty still sets the reward tier. Regional spawns and native
+content remain in effect. To use the function's existing encounter rules, check
+**Include site encounters** before selecting **Generate**. The draft keeps that choice
+for revisions and reviews. Older drafts retain their original encounter behavior.
+
+For inference, the editor ranks IDs and purposes against the brief using local discovery.
+It shows up to eight candidates and can search the full catalog again by ID, purpose or
+context. Exact IDs take priority. If the local index is unavailable, the editor matches
+words in IDs and purposes. The designer can leave the choice open with an explanation
+when the brief is ambiguous or unsupported. Later planning uses the selected function.
+See [location coverage](../../docs/en/location-design-coverage.md) for examples and limits.
+
 After [configuring AI on the server](#configure-ai-on-the-server), selecting **Generate** sends
 the request and relevant game-data summaries to OpenAI. The designer can also send rendered
 images of game tiles, reference locations and the generated draft for visual review. Revisions use the
@@ -340,8 +406,10 @@ after the final lookup round. The editor restricts the allowed calls to submissi
 tools at that point and accepts only one submission at a time. All model requests
 count toward the same run budget.
 Furnishing sees the accepted floors and coordinate grids. Stocking sees the available
-surfaces and can use `stock_options` to check compatible groups, rewards and encounters
-by room.
+surfaces and can use `stock_options` to check compatible groups and rewards by room.
+When enabled, site encounters also appear here. Authorized restricted supplies appear separately under
+`restricted_groups_by_activity` even when they cannot be the primary reward.
+Choose these explicitly with `allow_restricted`. Automatic stocking leaves them out.
 
 New designs start with reference plans and furnished examples **off**. Under
 **Site constraints and references**, select **Allow reference plans** to let the
@@ -415,8 +483,9 @@ During property and spatial programming, `site_scale.optional_components` shows
 setting-specific and universal details alongside furniture arrangements for permitted
 activities. Before each sketch the editor searches locally across settings for each
 proposed area, using its name, intent and relationships. It groups up to three
-arrangements and two details per area in `optional_components.by_area`, reserving a
-place in each group for a direct activity match when available. If hybrid search
+arrangements and two details per area in `optional_components.by_area`. It reserves
+one place across both kinds for a direct activity match when available. Shortlists
+can be shorter when only a few results fit. If hybrid search
 is unavailable, the sketch gets the broader planning examples. The editor derives
 the dimensions, contents, capacity and approaches from the same layouts used for
 placement. The designer checks a routine enclosure's purpose, footprint and entrance
@@ -767,7 +836,7 @@ legend. Dots leave the underlying space untouched. Turn, mirror and repeat work 
 either form. The editor saves the expanded drawing so subsequent library changes
 cannot move accepted furniture. A furnishing correction can also add a station
 as an overlay while preserving existing stock. Construction checks fit and access.
-The population pass handles occupants and any additional stock.
+The stocking pass handles additional supplies and any enabled site encounters.
 
 With furnished examples enabled, the designer can look up furniture footprints
 and small groups in related authored maps. The editor counts edge-connected runs
@@ -986,6 +1055,22 @@ before fitting the defining activities. Set `location_function` and `difficulty`
 and list activity IDs in the `activities` field of each space that performs them. Use
 `supports` on a supply space to stock an activity performed elsewhere, without adding that
 activity's physical requirements or encounters to the supply space.
+
+Set `"include_encounters": false` in a fixed plan or use `--location-only` to validate
+and compile it without additional encounters. This keeps the final physical and stock
+checks. Unmarked plans and older drafts retain the original encounter rules. An
+explicit flag overrides the plan and the resulting draft records the choice. Make a
+copy before changing scope. A location-only plan with manually authored encounters is
+rejected so that they cannot be silently lost. A scoped revision must keep the same mode.
+
+```sh
+./map-editor architecture --id site_workshop --plan out/finished.plan.json --location-only > out/site.draft.json
+./map-editor architecture --id site_workshop --plan out/site.draft.json --with-encounters
+```
+
+The second command checks the site's encounter requirements as well. For habitats
+this may require a higher difficulty. World plans always preserve native spawns.
+
 From the repository root, create `out/` if needed. For a single
 24×24 ground floor, save a plan such as `out/site.plan.json`:
 
@@ -993,6 +1078,7 @@ From the repository root, create `out/` if needed. For a single
 {
   "title": "Workshop entrance sketch",
   "location_function": "equipment_workshop",
+  "include_encounters": false,
   "difficulty": "low",
   "base": "t_grass",
   "areas": [
@@ -1159,7 +1245,12 @@ For distinct public, staff, or service approaches, give each opening and frontag
 declaration its own ID and connect each to the appropriate spaces and routes.
 Compilation writes declared spans to the existing
 [overmap terrain access contract](../../docs/en/place-a-location-on-the-overmap.md#declare-designed-access-openings);
-it does not request an overmap road. Use a separate route to require a connection such as
+an access span alone does not request an overmap road. A function with
+`placement_requirements` checks the siting parcels and required neighbors, then exports
+the corresponding terrain filters and existing network connections. A lake site must
+start on `lake_surface` at (0, 0). For a dock, draw one walkable span across the shore
+and lake parcels, touching bank, shallows and deep water. An island needs open water
+around the full exposed perimeter. Use a separate route to require a connection such as
 `parking` to `dining` through `front_walk`. A route checks only its endpoint spaces and any
 optional intermediate spaces named in `through`. Other spaces need not be reachable. These
 are geometric checks: a locked door can connect spaces geometrically, but that does not make
@@ -1520,7 +1611,20 @@ adding the workbench to the workshop, use the following declarations.
   target space unless the group is general-purpose. Restricted groups require an explicit
   association with that function. Functional occupants are not hostile encounters.
 
-Each occupied OMT with qualifying roles for the function's `population_activities` or a
+For a landscape or habitat, read the function's `site_requirements` before drawing.
+Paint the required terrain or furniture on the
+specified floors. A connected patch must satisfy its minimum as a single component.
+Vacant sites allow only undeveloped ground. Keep a path from ground access or an
+exposed edge to habitat landmarks, including connected stairs for other floors.
+Follow `reward_policy` when deciding whether to place a primary reward.
+
+With site encounters enabled, an ambient `population_profile` adds no authored
+encounters. Habitat profiles reserve required inhabitants once per site and place
+eligible group rolls near reachable features within each qualifying OMT's allowance.
+Keep access, stairs and landing squares clear. Leave manual encounters empty.
+
+For activity-based sites with encounters enabled, each occupied OMT with qualifying
+roles for the function's `population_activities` or a
 valid primary reward has one additional population allowance. Supporting activities alone
 do not qualify an OMT. Authored encounters reserve their maximum from that allowance;
 the function's default group can use the remainder on eligible native tiles across that OMT.

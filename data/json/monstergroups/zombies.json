@@ -20,7 +20,7 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "recreation" ],
+      "activities": [ "recreation", "park_leisure" ],
       "contexts": [ "recreational", "developed_recreation" ],
       "minimum_difficulty": "moderate",
       "placement": "normal"
@@ -65,10 +65,11 @@
     ],
     "//design": {
       "uses": [ "location_population", "encounter" ],
-      "activities": [ "recreation" ],
+      "activities": [ "recreation", "outdoor_play" ],
       "contexts": [ "recreational", "developed_recreation" ],
       "minimum_difficulty": "moderate",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "playground" ]
     }
   },
   {
@@ -339,7 +340,8 @@
       "activities": [ "security", "detention" ],
       "contexts": [ "institutional" ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "police_station", "highway_patrol" ]
     }
   },
   {
@@ -688,7 +690,8 @@
       "activities": [ "detention" ],
       "contexts": [ "institutional", "specialized" ],
       "minimum_difficulty": "moderate",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "prison", "prison_lab" ]
     }
   },
   {
@@ -932,7 +935,8 @@
       "activities": [ "vehicle_service", "repair", "firefighting" ],
       "contexts": [ "institutional" ],
       "minimum_difficulty": "moderate",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "fire_station" ]
     }
   },
   {

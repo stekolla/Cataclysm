@@ -36,7 +36,7 @@
   {
     "type": "terrain",
     "id": "t_gas_pump",
-    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
+    "//design": { "contexts": [ "commercial", "industrial", "road" ], "roles": [ "fuel_dispenser" ] },
     "name": "gasoline pump",
     "looks_like": "t_machinery_heavy",
     "description": "Precious GASOLINE.  The former world bowed to their petroleum god as it led them to their ruin.  There's plenty left over to fuel your inner road warrior.  If this gas dispenser doesn't give up the goods for free, you may have to pay at a nearby terminal.",
@@ -119,7 +119,7 @@
   {
     "type": "terrain",
     "id": "t_gas_pump_a",
-    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
+    "//design": { "contexts": [ "commercial", "industrial", "road" ], "roles": [ "fuel_dispenser" ] },
     "name": "gasoline pump",
     "description": "Precious GASOLINE.  The former world bowed to their petroleum god as it led them to their ruin.  There's plenty left over to fuel your inner road warrior.  If this gas dispenser doesn't give up the goods for free, you may have to pay at a nearby terminal.",
     "//": "clone of t_gas_pump, but other color, must be clone every time",
@@ -172,7 +172,7 @@
   {
     "type": "terrain",
     "id": "t_diesel_pump",
-    "//design": { "contexts": [ "commercial", "industrial", "road" ] },
+    "//design": { "contexts": [ "commercial", "industrial", "road" ], "roles": [ "fuel_dispenser" ] },
     "name": "diesel pump",
     "description": "This is a diesel fuel pump.  This roadside attraction provides all the thick, gloopy liquid POWER you need to move your sensibly oversized APOCALYPTIC SUPERTRUCK from point A to points beyond.  If it doesn't dispense fuel immediately, try banging on it or grunt your way over the nearby payment terminal.",
     "symbol": "&",
@@ -248,7 +248,7 @@
   {
     "type": "terrain",
     "id": "t_ticket_vendor",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": { "contexts": [ "transportation", "subway" ], "roles": [ "passenger_transport" ] },
     "name": "ticket vendor",
     "description": "This machine has a little screen, and slots intended to take your money and provide you with a ticket.",
     "symbol": "&",
@@ -272,7 +272,8 @@
     "id": "t_ticket_machine",
     "//design": {
       "contexts": [ "transportation", "subway" ],
-      "description": "An automated admission machine at a paid entrance, such as the access point between a station lobby and the platforms."
+      "description": "An automated admission machine at a paid entrance, such as the access point between a station lobby and the platforms.",
+      "roles": [ "passenger_transport" ]
     },
     "name": "ticket machine",
     "looks_like": "t_ticket_vendor",
@@ -410,7 +411,8 @@
     "id": "t_radio_tower",
     "//design": {
       "contexts": [ "commercial", "industrial", "institutional" ],
-      "description": "A tall antenna structure for broadcasting radio signals over a wide area, often standing beside a transmitter building or control shack."
+      "description": "A tall antenna structure for broadcasting radio signals over a wide area, often standing beside a transmitter building or control shack.",
+      "roles": [ "broadcast_equipment", "communications" ]
     },
     "name": "radio tower",
     "description": "This is the structure of a radio transmission tower.",
@@ -434,7 +436,7 @@
   {
     "type": "terrain",
     "id": "t_radio_controls",
-    "//design": { "contexts": [ "commercial", "industrial", "institutional" ] },
+    "//design": { "contexts": [ "commercial", "industrial", "institutional" ], "roles": [ "broadcast_equipment", "communications" ] },
     "name": "radio controls",
     "description": "This console appears to control a nearby radio transmission tower.  It doesn't seem to be fully operational.",
     "symbol": "6",
@@ -485,7 +487,8 @@
     "id": "t_sewage_pipe",
     "//design": {
       "contexts": [ "sewer" ],
-      "description": "A heavy pipe for carrying wastewater through a sewer or treatment plant, large enough to obstruct a maintenance walkway."
+      "description": "A heavy pipe for carrying wastewater through a sewer or treatment plant, large enough to obstruct a maintenance walkway.",
+      "roles": [ "sewage_system" ]
     },
     "name": "high gauge pipe",
     "description": "This is a section of high gauge pipe.",
@@ -513,7 +516,8 @@
     "id": "t_sewage_pump",
     "//design": {
       "contexts": [ "sewer" ],
-      "description": "A large wastewater pump in a sewer lift station or treatment works. It has no power to move sewage through the pipes."
+      "description": "A large wastewater pump in a sewer lift station or treatment works. It has no power to move sewage through the pipes.",
+      "roles": [ "sewage_system" ]
     },
     "name": "high gauge pump",
     "description": "This unpowered pump previously would have moved fluids around in a hurry.",
@@ -793,7 +797,7 @@
   {
     "type": "terrain",
     "id": "t_water_pump",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": { "contexts": [ "agricultural", "industrial" ], "roles": [ "pumping", "water_collection" ] },
     "name": "water pump",
     "looks_like": "t_machinery_heavy",
     "description": "Deep well collecting ground water.  Installed water pump allows you to draw water from it.",
@@ -857,7 +861,7 @@
   {
     "type": "terrain",
     "id": "t_sai_box",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": { "contexts": [ "agricultural", "industrial" ], "roles": [ "communications" ] },
     "name": "telecom cabinet",
     "description": "A cabinet full of telecoms equipment.  With the lines down, you might be able to take it apart for its useful electronics.",
     "symbol": "#",
@@ -1015,7 +1019,7 @@
   {
     "type": "terrain",
     "id": "t_switchgear_l",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": { "contexts": [ "agricultural", "industrial" ], "roles": [ "electrical_distribution" ] },
     "name": "large switchgear",
     "description": "A switchgear panel.  It's covered in breaker switches, fuses, and gauges.",
     "symbol": "H",
@@ -1057,7 +1061,7 @@
   {
     "type": "terrain",
     "id": "t_switchgear_s",
-    "//design": { "contexts": [ "agricultural", "industrial" ] },
+    "//design": { "contexts": [ "agricultural", "industrial" ], "roles": [ "electrical_distribution" ] },
     "name": "small switchgear",
     "description": "A small switchgear panel.  It's covered in breaker switches, fuses, and gauges.",
     "symbol": "L",
@@ -1270,7 +1274,8 @@
     "id": "t_conveyor",
     "//design": {
       "contexts": [ "agricultural", "industrial" ],
-      "description": "A moving belt for carrying packages or parts between workstations on an assembly line or through a warehouse sorting area."
+      "description": "A moving belt for carrying packages or parts between workstations on an assembly line or through a warehouse sorting area.",
+      "roles": [ "conveyor_belt" ]
     },
     "name": "conveyor belt",
     "description": "A conveyor belt.  Used to transport things.",
@@ -1523,7 +1528,7 @@
   },
   {
     "id": "t_milking_machine",
-    "//design": { "contexts": [ "agricultural", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "farmland" ], "roles": [ "milking_equipment" ] },
     "type": "terrain",
     "name": "milking machine",
     "description": "A machine used in the dairy industry to milk cows.",
@@ -1558,7 +1563,8 @@
     "id": "t_bulk_tank",
     "//design": {
       "contexts": [ "agricultural", "farmland" ],
-      "description": "A large stationary storage vessel for holding bulk supplies, typical of an industrial processing area or a farm storage facility."
+      "description": "A large stationary storage vessel for holding bulk supplies, typical of an industrial processing area or a farm storage facility.",
+      "roles": [ "industrial_tank", "liquid_storage" ]
     },
     "type": "terrain",
     "name": "bulk tank",
@@ -1743,7 +1749,7 @@
   {
     "type": "terrain",
     "id": "t_drill_string",
-    "//design": { "contexts": [ "industrial", "transportation" ] },
+    "//design": { "contexts": [ "industrial", "transportation" ], "roles": [ "oil_extraction" ] },
     "name": "drill string",
     "description": "An extremely resistant length of mechanical tubing used to reach deep under water and drill into pockets of oil.",
     "looks_like": "t_little_column",
@@ -1768,7 +1774,7 @@
   {
     "type": "terrain",
     "id": "t_underwater_drill_string",
-    "//design": { "contexts": [ "water" ] },
+    "//design": { "contexts": [ "water" ], "roles": [ "oil_extraction" ] },
     "name": "drill string",
     "description": "An extremely resistant length of mechanical tubing used to reach deep under water and drill into pockets of oil.",
     "looks_like": "t_little_column",

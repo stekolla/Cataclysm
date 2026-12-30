@@ -134,19 +134,36 @@ def input_weights(prompt, messages, instructions, available):
     return weights
 
 
-def construction_schema(name, schema, handlers, *, components=True):
+def construction_schema(name, schema, handlers, *, components=True, include_encounters=True):
     # The complete proposal schema is already on submit_design. Keep the original validators
     # for preview and dry-run calls, without publishing three copies of the same definitions.
     proposal = {"type": "object", "properties": {}, "additionalProperties": True,
                 "description": "The same arguments as submit_design."}
     if name == "check_area":
         return {**proposal, "properties": {"save_as": schema["properties"]["save_as"]}}
+    if not include_encounters:
+        # The same stock declarations appear in full plans, furnishing revisions and patches.
+        schema = deepcopy(schema)
+        definitions = schema.get("$defs", {})
+        definitions.pop("Encounter", None)
+        for record in (schema, *definitions.values()):
+            properties = record.get("properties", {})
+            properties.pop("encounters", None)
+            if removal := properties.get("remove_population"):
+                removal["items"]["pattern"] = r"^(stock|terrain_stock|items):[0-9]{1,3}$"
+            kind = properties.get("kind", {})
+            if "monstergroup" in kind.get("enum", ()):
+                kind["enum"].remove("monstergroup")
+                properties.pop("use", None)
+            if "monster" in kind.get("enum", ()):
+                kind["enum"].remove("monster")
     if (name not in {"inspect_drawing", "preview_area"}
             and "Station" not in schema.get("$defs", {})
             and (components or not (COMPONENT_OPERATIONS | {"Additions"}) & schema.get("$defs", {}).keys())
             and not {"borrow", "nested"} & schema["properties"].keys()):
         return schema
-    schema = deepcopy(schema)
+    if include_encounters:
+        schema = deepcopy(schema)
     if name == "inspect_drawing" and "preview" in schema["properties"]:
         # Validate previews with the submission models without paying for a second copy of the drawing tools.
         schema.pop("$defs", None)
@@ -257,6 +274,7 @@ class Decision(AbstractCapability):
     handlers: dict[str, tuple[type[Model], str, Callable | None]]
     components: bool
     resolve: Callable[[Model], Model]
+    include_encounters: bool = True
     history: DecisionHistory = field(default_factory=DecisionHistory)
     disabled: set[str] = field(default_factory=set)
 
@@ -320,6 +338,7 @@ class Decision(AbstractCapability):
             return tools
         return [replace(t, parameters_json_schema=construction_schema(
             t.name, t.parameters_json_schema, self.handlers, components=self.components,
+            include_encounters=self.include_encounters,
         )) for t in tools]
 
     async def prepare_tools(self, ctx, tool_defs):

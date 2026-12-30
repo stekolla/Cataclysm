@@ -3,7 +3,7 @@
     "type": "furniture",
     "id": "f_bigmirror",
     "//design": {
-      "roles": [ "decoration" ],
+      "roles": [ "decoration", "grooming_mirror" ],
       "description": "A tall freestanding mirror for checking an outfit from head to toe in a bedroom, dressing room or tailor's shop."
     },
     "name": "standing mirror",

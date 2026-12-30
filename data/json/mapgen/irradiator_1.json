@@ -88,7 +88,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "freight_storage" ],
+      "activities": [ "freight_storage", "parcel_sorting" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "warehouse_shelf", "work_surface" ],
       "reward_tier": "common"

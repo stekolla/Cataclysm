@@ -99,7 +99,7 @@
     "id": "tractor_plow",
     "type": "vehicle",
     "name": "Plow Tractor",
-    "//design": { "description": "A farm tractor with a plow for turning soil before planting." },
+    "//design": { "description": "A farm tractor with a plow for turning soil before planting.", "roles": [ "farm_machinery" ] },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],
@@ -146,7 +146,7 @@
     "id": "tractor_reaper",
     "type": "vehicle",
     "name": "Reaper Tractor",
-    "//design": { "description": "A crop harvester that cuts mature plants in a farmer's field." },
+    "//design": { "description": "A crop harvester that cuts mature plants in a farmer's field.", "roles": [ "farm_machinery" ] },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],
@@ -190,7 +190,7 @@
     "id": "tractor_seed",
     "type": "vehicle",
     "name": "Planter Tractor",
-    "//design": { "description": "A tractor with a seed drill for sowing rows of crops." },
+    "//design": { "description": "A tractor with a seed drill for sowing rows of crops.", "roles": [ "farm_machinery" ] },
     "blueprint": [
       [ "&    " ],
       [ "+O  O" ],

@@ -735,7 +735,7 @@
     "id": "dojo_manuals",
     "//design": {
       "roles": [ "reference_material" ],
-      "activities": [ "sports", "reference_collection" ],
+      "activities": [ "sports", "reference_collection", "martial_arts" ],
       "placement": "normal",
       "storage_roles": [ "bookcase", "display_rack" ],
       "reward_tier": "useful"

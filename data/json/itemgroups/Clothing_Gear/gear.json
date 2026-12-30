@@ -125,7 +125,7 @@
     ],
     "//design": {
       "roles": [ "work_supplies", "tool_stock" ],
-      "activities": [ "camping" ],
+      "activities": [ "camping", "emergency_sheltering", "survival_stockpiling" ],
       "storage_roles": [ "locker", "crate", "personal_storage" ],
       "placement": "normal",
       "reward_tier": "useful"

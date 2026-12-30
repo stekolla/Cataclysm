@@ -242,7 +242,8 @@
       "roles": [ "merchandise", "equipment_stock", "weapon_stock", "valuables" ],
       "activities": [ "pawn_retail" ],
       "placement": "restricted",
-      "storage_roles": [ "display_case", "display_rack", "secure_storage" ]
+      "storage_roles": [ "display_case", "display_rack", "secure_storage" ],
+      "location_functions": [ "pawn_shop" ]
     },
     "id": "pawn",
     "items": [
@@ -940,7 +941,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "food_stock", "merchandise" ],
-      "activities": [ "recreation", "toy_retail" ],
+      "activities": [ "recreation", "toy_retail", "arcade_play" ],
       "placement": "normal",
       "storage_roles": [ "display_case", "display_rack" ],
       "reward_tier": "common"
@@ -1010,7 +1011,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "protective_equipment" ],
-      "activities": [ "sports", "sporting_retail" ],
+      "activities": [ "sports", "sporting_retail", "paintball" ],
       "placement": "normal",
       "storage_roles": [ "locker", "display_rack" ],
       "reward_tier": "useful"
@@ -1247,7 +1248,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "clothing_stock" ],
-      "activities": [ "sporting_retail", "sports" ],
+      "activities": [ "sporting_retail", "sports", "bowling" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "locker" ],
       "reward_tier": "common"
@@ -1264,7 +1265,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock" ],
-      "activities": [ "sports" ],
+      "activities": [ "sports", "bowling" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "locker" ],
       "terrain_roles": [ "floor" ]
@@ -1310,7 +1311,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "merchandise", "component_stock", "equipment_stock" ],
-      "activities": [ "vehicle_retail" ],
+      "activities": [ "vehicle_retail", "bicycle_sales" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "warehouse_shelf" ],
       "reward_tier": "useful"
@@ -1774,7 +1775,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "component_stock" ],
-      "activities": [ "vehicle_service", "vehicle_retail" ],
+      "activities": [ "vehicle_service", "vehicle_retail", "car_sales" ],
       "placement": "normal",
       "storage_roles": [ "warehouse_shelf", "display_rack" ],
       "reward_tier": "useful"
@@ -1789,7 +1790,8 @@
       "roles": [ "merchandise", "equipment_stock", "clothing_stock" ],
       "activities": [ "adult_retail" ],
       "placement": "restricted",
-      "storage_roles": [ "display_rack", "display_case" ]
+      "storage_roles": [ "display_rack", "display_case" ],
+      "location_functions": [ "adult_shop" ]
     },
     "id": "ss_merch_1",
     "//": "for cs_sex_shop",
@@ -1812,7 +1814,8 @@
       "roles": [ "merchandise", "reading_material" ],
       "activities": [ "adult_retail" ],
       "placement": "restricted",
-      "storage_roles": [ "display_rack" ]
+      "storage_roles": [ "display_rack" ],
+      "location_functions": [ "adult_shop" ]
     },
     "id": "ss_merch_2",
     "//": "for cs_sex_shop",
@@ -1824,7 +1827,8 @@
       "roles": [ "merchandise", "clothing_stock" ],
       "activities": [ "adult_retail" ],
       "placement": "restricted",
-      "storage_roles": [ "clothing_display", "display_rack" ]
+      "storage_roles": [ "clothing_display", "display_rack" ],
+      "location_functions": [ "adult_shop" ]
     },
     "id": "ss_merch_3",
     "//": "for cs_sex_shop",
@@ -2532,7 +2536,8 @@
       "activities": [ "freight_storage", "electronics_retail" ],
       "placement": "normal",
       "storage_roles": [ "warehouse_shelf", "crate", "display_rack" ],
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "automated_depot", "electronics_store", "robotics_showroom", "superstore" ]
     },
     "items": [
       [ "remotevehcontrol", 75 ],

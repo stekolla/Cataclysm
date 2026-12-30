@@ -1,5 +1,6 @@
 """Construction-backed stages of a location generation draft."""
 
+import re
 from collections import defaultdict
 from itertools import islice
 from typing import Annotated, ClassVar, Literal
@@ -74,7 +75,7 @@ ACTIONS = {
     PROGRAM: "Developing the functional program",
     ARCHITECTURE: "Defining construction details",
     FURNISH: "Arranging the furnishings",
-    POPULATE: "Developing stock and populations",
+    POPULATE: "Stocking the location",
     SCENE: "Revising grounds, equipment and details",
     REVIEW: "Reviewing and correcting the location",
     REVISE: "Planning the requested revision",
@@ -1139,14 +1140,37 @@ MODELS = {
 }
 
 
+def _functions(index):
+    for ident in sorted(index.public["location_function"]):
+        function = index.require("location_function", ident)["definition"]
+        yield {"id": ident, "purpose": function["purpose"], "context": function["placement_context"]}
+
+
+def find_functions(repo, query, context=None, *, limit=8):
+    """Shortlist uses for inference. Explicit lookup always searches the full catalog."""
+    records = {f["id"]: f for f in _functions(repo.design) if not context or context == f["context"]}
+    query = query.strip().casefold()
+    if not records or not query:
+        return list(records.values())[:limit]
+    exact = "_".join(query.split())
+    if exact in records:
+        return [records[exact]]
+    try:
+        ranked = repo.discovery.rank(("location_function",), query, records)
+    except (ImportError, OSError, RuntimeError):
+        # Keep ID and purpose lookup available even when the local index cannot open.
+        def words(text):
+            return set(re.findall(r"[^\W_]+", text.casefold()))
+
+        terms = words(query) - {"a", "an", "the", "in", "of", "and", "with", "for", "to", "on", "at"}
+        scores = {i: (len(terms & words(i)), len(terms & words(f["purpose"]))) for i, f in records.items()}
+        ranked = sorted((i for i in scores if any(scores[i])), key=scores.get, reverse=True)
+    return [records[i] for i in ranked[:limit]]
+
+
 def catalog(index):
     return {
-        "functions": [
-            {"id": ident, "purpose": row["definition"]["purpose"],
-             "context": row["definition"]["placement_context"]}
-            for ident in sorted(index.public["location_function"])
-            for row in [index.require("location_function", ident)]
-        ],
+        "functions": list(_functions(index)),
         "difficulties": [
             {"id": row["id"], "rank": row["rank"], "primary_reward_tier": row["primary_reward_tier"]}
             for row in sorted(
@@ -1173,6 +1197,8 @@ def check_activities(contract, performed, supporting):
     if missing := supporting - performed:
         raise SpatialError("design", f"Supporting spaces name activities no space performs: {', '.join(sorted(missing))}.")
 
+    if function.get("reward_policy", "required") != "required":
+        return
     difficulty = contract["difficulty"]["definition"]
     tier = difficulty["primary_reward_tier"]
     rewards = [row["definition"]["id"] for row in contract["activities"]
@@ -2090,6 +2116,7 @@ def context(repo, draft):
     rules = reference_policy.for_draft(draft)
     sketch, data = _context(repo, draft, rules)
     data["_reference_policy"] = rules
+    data["include_encounters"] = draft.include_encounters
     if draft.stage in {*DRAWING_STAGES, PROGRAM, ARCHITECTURE, FURNISH, POPULATE, SCENE}:
         data["_discovered_assets"] = draft.discovered_assets
     if not rules.plans:
@@ -2136,15 +2163,32 @@ def _context(repo, draft, rules):
         data["recovery"] = ("The same check has failed more than once. Address the reported cause with a different "
                             "layout, asset, or target. Keep the unaffected decisions.")
     if draft.stage == INFER:
-        data["available_functions"] = catalog(repo.design)["functions"][:24]
+        data["available_functions"] = find_functions(repo, draft.brief) if draft.brief else []
+        if draft.brief:
+            from .world_design import catalog as world_catalog
+
+            options = world_catalog(repo, draft.brief, suggest=True)
+            if options:
+                data["world_plans"] = [{"template": row["plan"]["template"], "purpose": row["purpose"]}
+                                       for row in options[:3]]
     if draft.location_function:
-        contract = site.contract if site else repo.design.resolve(draft.location_function, draft.difficulty)
+        contract = site.contract if site else repo.design.resolve(
+            draft.location_function, draft.difficulty, include_encounters=draft.include_encounters)
         data["contract"] = {
             "function": contract["function"]["definition"],
             "activities": [row["definition"] for row in contract["activities"]],
             "difficulty": contract["difficulty"]["definition"],
             "placement_context": contract["placement_context"]["definition"],
         }
+        function = data["contract"]["function"]
+        if "site_requirements" in function:
+            data["site_contract"] = {k: function[k] for k in (
+                "site_requirements", "vacant", "reward_policy", "placement_requirements",
+                "site_landmarks", "population_profile", "default_encounter_group",
+            ) if k in function}
+            if site:
+                data["site_contract"]["coverage"] = site.design_summary["site_coverage"]
+                data["site_contract"]["missing"] = site.design_summary["missing"]
         if draft.stage in BRIEFING or draft.stage in DRAWING_STAGES:
             study = draft.exploration
             program = None
@@ -2170,6 +2214,7 @@ def _context(repo, draft, rules):
             "construction_workflow": True, "references": [], "brief": draft.brief, "revision": draft.revision,
             "site_constraints": draft.site_constraints.model_dump(exclude_none=True) if draft.site_constraints else None,
             "site_scale": data["site_scale"],
+            **({"site_contract": data["site_contract"]} if "site_contract" in data else {}),
             "use": {k: function[k] for k in ("id", "purpose", "required_activities") if k in function},
         }
         if draft.stage in {PROPERTY, SPATIAL}:
@@ -2287,6 +2332,7 @@ def _context(repo, draft, rules):
             "additional_fixtures": sorted({ident for roles in assets.values() for ids in roles.values()
                                            for ident in ids if ident.startswith("f_")}),
             "construction_workflow": True, "references": [], "brief": draft.brief, "issue": issue,
+            **({"site_contract": data["site_contract"]} if "site_contract" in data else {}),
             "spaces": design_evidence.composition(site), "land": design_evidence.lot_evidence(site),
             "surroundings": siting.surroundings(site.plan.siting), "access": design_evidence.access(site),
             "_decision": decision, "_trial": lambda change: preview(repo, draft, change),
@@ -2350,7 +2396,8 @@ def _context(repo, draft, rules):
             data["circulation"] = design_evidence.access(site)
         if draft.stage == POPULATE:
             data["stock_report"] = {**(draft.stock_report or {}), "leave_empty": site.plan.stocking.empty}
-            data["automatic_population"] = design_evidence.population_allocation(site)
+            if draft.include_encounters:
+                data["automatic_population"] = design_evidence.population_allocation(site)
             data["stock_requirement_coverage"] = design_evidence.requirement_coverage(site)
     stage = draft.stage
     if stage == ARCHITECTURE and not site and draft.functional_program and draft.functional_program.study:
@@ -2535,7 +2582,8 @@ def _context(repo, draft, rules):
                     for pair, count in source.stock.items():
                         observed[pair] += count
             data["stock_choices"] = choices.stock(site, observed)
-            data["eligible_encounter_groups"] = choices.encounter_groups(site)
+            if draft.include_encounters:
+                data["eligible_encounter_groups"] = choices.encounter_groups(site)
     if stage in {POPULATE, REVIEW}:
         data["current_primary_rewards"] = [row for row in site.design_summary["rewards"] if row["primary"]]
     if site and draft.functional_program:
@@ -2726,7 +2774,8 @@ def _apply_legacy_design(repo, draft, proposal):
             draft.stage = PROGRAM
         return
     if stage == PROGRAM:
-        contract = repo.design.resolve(draft.location_function, draft.difficulty)
+        contract = repo.design.resolve(draft.location_function, draft.difficulty,
+                                       include_encounters=draft.include_encounters)
         if len({space.name for space in proposal.spaces}) != len(proposal.spaces):
             raise SpatialError("design", "Give each proposed space a distinct name.")
         check_activities(contract, {act for space in proposal.spaces for act in space.activities},
@@ -2860,6 +2909,8 @@ def _develop_selection(repo, draft, proposal):
     if first:
         siting.orient(intent, draft.site_constraints)
         siting.validate(repo, intent, draft.site_constraints)
+        siting.check_placement(intent, repo.design.require(
+            "location_function", draft.location_function)["definition"].get("placement_requirements"))
         ground = next(f for f in previous.drawing.floors if f.z == 0)
         if {p.omt for p in intent.parcels} != set(ground.tiles):
             raise SpatialError("site", "Keep the selected sketch's ground parcels.")
@@ -2904,7 +2955,7 @@ def apply(repo, draft, proposal):
     if stage == INFER:
         if not proposal.location_function:
             raise SpatialError("brief", proposal.explanation)
-        repo.design.resolve(proposal.location_function, draft.difficulty)
+        repo.design.resolve(proposal.location_function, draft.difficulty, include_encounters=draft.include_encounters)
         draft.location_function = proposal.location_function
         draft.stage = PROPERTY
         return
@@ -2948,13 +2999,22 @@ def apply(repo, draft, proposal):
         draft.stage = SPATIAL
         return
     if stage == SPATIAL:
-        contract = repo.design.resolve(draft.location_function, draft.difficulty)
+        contract = repo.design.resolve(draft.location_function, draft.difficulty,
+                                       include_encounters=draft.include_encounters)
         _check_activity_ids(contract, {activity for area in proposal.areas for activity in area.activities})
         study = draft.exploration
         study.programs[study.pending()] = proposal
         draft.stage = OPTIONS
         return
     if stage == OPTIONS:
+        if draft.location_function:
+            function = repo.design.require("location_function", draft.location_function)["definition"]
+            if rules := function.get("placement_requirements"):
+                tiles = {p for level in proposal.levels if level.z == 0 for p in level.tiles}
+                if len(tiles) < len(rules["locations"]) or "span" in rules and not any(
+                    (x + 1, y) in tiles or (x, y + 1) in tiles for x, y in tiles
+                ):
+                    raise SpatialError("site", f"Reserve connected ground parcels for {rules['locations']}.")
         drawing_workspace.add_alternative(repo, draft.exploration, proposal, draft.site_constraints,
                                           allow_components=reference_policy.for_draft(draft).use_components)
         if len(draft.exploration.sketches) == len(drawing_workspace.OPTIONS):
@@ -3077,7 +3137,7 @@ def apply(repo, draft, proposal):
         draft.stage = proposal.stage
         return
 
-    contract = repo.design.resolve(draft.location_function, draft.difficulty)
+    contract = repo.design.resolve(draft.location_function, draft.difficulty, include_encounters=draft.include_encounters)
     current = draft.construction_plan
     if stage == REVIEW:
         site = construct(repo, draft)
@@ -3148,6 +3208,7 @@ def apply(repo, draft, proposal):
             submitted["siting"] = draft.direction.siting
         plan = Plan.model_validate({
             **submitted, "location_function": draft.location_function, "difficulty": draft.difficulty,
+            "include_encounters": draft.include_encounters,
         })
         if isinstance(proposal, FirstLayout) and proposal.finishes:
             finish_layout(plan, proposal.finishes)
@@ -3174,7 +3235,7 @@ def apply(repo, draft, proposal):
             settings.amend([], updated.intentions, [], names)
             building_details.validate(repo, updated)
             program = updated
-        if not plan.access:
+        if not plan.access and not contract["function"]["definition"].get("placement_requirements", {}).get("perimeter"):
             raise SpatialError("access", "Declare at least one property entrance and its approach.")
     elif stage == FURNISH and isinstance(proposal, SpatialChoice):
         plan = current

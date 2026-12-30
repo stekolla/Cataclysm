@@ -41,7 +41,8 @@
     "id": "t_slide",
     "//design": {
       "contexts": [ "institutional", "developed_recreation", "recreational" ],
-      "description": "Playground equipment with a sloping chute for children to ride down, typically found in a park or schoolyard near the swings."
+      "description": "Playground equipment with a sloping chute for children to ride down, typically found in a park or schoolyard near the swings.",
+      "roles": [ "play_equipment" ]
     },
     "name": "slide",
     "description": "A children's slide.  Too small to slide on comfortably anymore.",
@@ -63,7 +64,7 @@
   {
     "type": "terrain",
     "id": "t_monkey_bars",
-    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ] },
+    "//design": { "contexts": [ "institutional", "developed_recreation", "recreational" ], "roles": [ "play_equipment" ] },
     "name": "monkey bars",
     "looks_like": "t_ladder_up",
     "description": "A set of monkey bars, to be used by children to train their arms by hanging from the bars, and have fun.",

@@ -13,7 +13,7 @@ from contextlib import AsyncExitStack
 from typing import Literal, NamedTuple
 from uuid import uuid4
 
-from pydantic import AliasChoices, Field, ValidationError, field_validator, model_validator
+from pydantic import AliasChoices, Field, StrictBool, ValidationError, field_validator, model_validator
 
 from . import design_evidence, development, drawing_workspace, engine_preview, generated_rooms, planner, shells, stocking
 from .ai import designer
@@ -92,6 +92,7 @@ class ConstructionLimits(Limits):
 
 
 class Start(Model):
+    include_encounters: StrictBool = False
     brief: str = Field(default="", max_length=5000)
     location_function: Name | None = None
     difficulty: Name | None = None
@@ -164,6 +165,8 @@ class StageUsage(Model):
 
 
 class Draft(Start):
+    # Generation.start writes the choice explicitly. Missing on disk means a legacy draft.
+    include_encounters: StrictBool = True
     id: str
     schema_version: Literal[1] = 1
     version: int = 0
@@ -360,6 +363,7 @@ class Draft(Start):
                               and self.construction_plan.location_function and self.construction_plan.difficulty),
             "native_capture_revision": self.native_capture_revision,
             "location_function": self.location_function, "difficulty": self.difficulty,
+            "include_encounters": self.include_encounters,
             "title": (self.construction_plan.title if self.construction_plan else
                       self.functional_program.title if self.functional_program else
                       self.concept.title if self.concept else (content_id or self.brief[:72])),
@@ -1388,7 +1392,8 @@ class Generation:
                 raise ValueError("Select a location function or describe the location to develop.")
             self.repo.design.difficulty(options.difficulty)
             if options.location_function:
-                self.repo.design.resolve(options.location_function, options.difficulty)
+                self.repo.design.resolve(options.location_function, options.difficulty,
+                                         include_encounters=options.include_encounters)
             ident = uuid4().hex
             if not options.content_id:
                 stem = re.sub(r"[^a-z0-9_]", "_", (options.location_function or "site").lower())[:25]
@@ -2115,7 +2120,8 @@ class Generation:
                     if draft.stage == development.RESOLVE:
                         run.update(development.ACTIONS[draft.stage], stage=draft.stage)
                         if draft.location_function:
-                            self.repo.design.resolve(draft.location_function, draft.difficulty)
+                            self.repo.design.resolve(draft.location_function, draft.difficulty,
+                                                     include_encounters=draft.include_encounters)
                             draft.stage = development.PROPERTY
                         else:
                             draft.stage = development.INFER
@@ -2265,6 +2271,7 @@ class Generation:
                             sketch, context = await asyncio.to_thread(self.checkpoint_context, draft)
                             if draft.construction_workflow:
                                 context["construction_workflow"] = True
+                                context["include_encounters"] = draft.include_encounters
                         elif draft.construction_workflow:
                             if stage != "conversation" and (draft.decision is None or draft.decision.stage != stage):
                                 draft.decision = development.DecisionState(stage=stage)

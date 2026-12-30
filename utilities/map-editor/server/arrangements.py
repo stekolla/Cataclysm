@@ -226,27 +226,29 @@ class Library:
 
     def _area_guidance(self, program, ordered, include_details):
         groups, details, stamps = {}, {}, {}
+        limits = {False: 3, True: 2 if include_details else 0}
         for area in program.areas:
             links = [link.intent for link in program.relationships if area.name in link.between]
             ranked = self._rank_area(" ".join([area.name, area.intent, *links]))
             activities = set(area.activities)
+            # Take one shortlist before applying either ceiling. Searching down
+            # the tail for the second kind can turn a weak hit into a recommendation.
+            hits = [i for i in ranked if include_details or i not in self.details]
+            window = hits[:sum(limits.values())]
+            picks = {kind: [i for i in window if (i in self.details) == kind][:limit]
+                     for kind, limit in limits.items()}
             direct = [item.id for item in ordered if activities.intersection(item.activities)
-                      and (item.id in self.details or self.stamp(item))]
-            selected = []
-            for detail, group, limit in ((False, stamps, 3), (True, details, 2)):
-                if detail and not include_details:
-                    continue
-                hits = [i for i in ranked if (i in self.details) == detail]
-                matches = [i for i in direct if (i in self.details) == detail]
-                picks = hits[:limit]
-                if matches and not set(picks).intersection(matches):
-                    best = next((i for i in hits if i in matches), matches[0])
-                    picks = picks[:limit - 1] + [best]
-                picks = list(dict.fromkeys(picks + matches))[:limit]
-                for ident in picks:
-                    if ident not in group:
-                        group[ident] = self._guide(ident)
-                selected.extend(picks)
+                      and ((include_details and item.id in self.details) or self.stamp(item))]
+            if direct and not any(i in direct for group in picks.values() for i in group):
+                # Reserve just one direct match across both kinds, even on a search miss.
+                best = next((i for i in hits if i in direct), direct[0])
+                kind = best in self.details
+                picks[kind] = picks[kind][:limits[kind] - 1] + [best]
+            selected = picks[False] + picks[True]
+            for ident in selected:
+                group = details if ident in self.details else stamps
+                if ident not in group:
+                    group[ident] = self._guide(ident)
             if selected:
                 groups[area.name] = selected
         return {k: v for k, v in (("by_area", groups), ("details", details), ("arrangements", stamps)) if v}

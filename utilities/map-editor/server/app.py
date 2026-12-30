@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from . import world_design
 from .development import catalog
 from .discovery import DiscoveryError, require_model
 from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPin, Start, StockAction, Version
@@ -200,6 +201,20 @@ def create_app(root=None, *, render_port=None):
     @app.get("/api/location")
     def open_location(id: str, z: int):
         return location(repo, id, z)
+
+    @app.get("/api/world")
+    def world_templates():
+        return world_design.catalog(repo)
+
+    @app.post("/api/world/preview")
+    def preview_world(request: world_design.Preview):
+        with repo.lock:
+            special, seams, outputs = world_design.compile_world(repo, request.plan, request.id)
+        evidence, observations, capture = world_design.validate_world(
+            repo, request.id, special, seams, outputs, [request.seed], rotation=request.rotation,
+            template=request.plan.template,
+        )
+        return {"capture": capture, "special": special, "sample": observations[0], "evidence": evidence}
 
     @app.post("/api/overlay")
     def preview_update(edit: UpdatePreview):

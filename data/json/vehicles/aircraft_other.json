@@ -3,7 +3,10 @@
     "id": "plane_small",
     "type": "vehicle",
     "name": "Small 2-seater Plane",
-    "//design": { "description": "A two-seat light aircraft for private flights and pilot training at a small airfield." },
+    "//design": {
+      "description": "A two-seat light aircraft for private flights and pilot training at a small airfield.",
+      "roles": [ "aircraft" ]
+    },
     "blueprint": [
       [ "       |   " ],
       [ "       |   " ],
@@ -90,7 +93,10 @@
     "id": "floatplane_small",
     "type": "vehicle",
     "name": "Small 2-seater Floatplane",
-    "//design": { "description": "A two-seat seaplane that lands on water using floats, useful for reaching remote lakes." },
+    "//design": {
+      "description": "A two-seat seaplane that lands on water using floats, useful for reaching remote lakes.",
+      "roles": [ "aircraft" ]
+    },
     "blueprint": [
       [ "       |   " ],
       [ "    ###|## " ],
@@ -182,7 +188,10 @@
     "id": "plane_small_wood",
     "type": "vehicle",
     "name": "Homebuilt Wooden Plane",
-    "//design": { "description": "A homebuilt light airplane with a wooden airframe, the sort assembled in a hobbyist's hangar." },
+    "//design": {
+      "description": "A homebuilt light airplane with a wooden airframe, the sort assembled in a hobbyist's hangar.",
+      "roles": [ "aircraft" ]
+    },
     "blueprint": [
       [ "     |   " ],
       [ "     |   " ],
@@ -255,7 +264,10 @@
     "id": "biplane_wood",
     "type": "vehicle",
     "name": "Wooden Biplane",
-    "//design": { "description": "A vintage wooden airplane with two stacked wings, suited to an air show or aviation museum." },
+    "//design": {
+      "description": "A vintage wooden airplane with two stacked wings, suited to an air show or aviation museum.",
+      "roles": [ "aircraft" ]
+    },
     "blueprint": [
       [ "     | |  " ],
       [ "     | |  " ],
@@ -593,7 +605,10 @@
     "id": "passenger_plane",
     "type": "vehicle",
     "name": "Passenger Plane",
-    "//design": { "description": "A fixed-wing aircraft with rows of seating for travelers at an airport terminal." },
+    "//design": {
+      "description": "A fixed-wing aircraft with rows of seating for travelers at an airport terminal.",
+      "roles": [ "aircraft" ]
+    },
     "color_palette": "aircraft_commercial",
     "parts": [
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "trunk_floor" ] },
@@ -802,7 +817,7 @@
     "id": "cargo_plane",
     "type": "vehicle",
     "name": "Cargo Plane",
-    "//design": { "description": "A freight airplane for flying goods between airport cargo depots." },
+    "//design": { "description": "A freight airplane for flying goods between airport cargo depots.", "roles": [ "aircraft" ] },
     "color_palette": "aircraft_commercial",
     "parts": [
       { "x": 4, "y": 0, "parts": [ "frame_vertical_2", "roof", "cargo_space", "aisle_lights" ] },
@@ -1185,7 +1200,7 @@
     "id": "plane_f15e_eagle",
     "type": "vehicle",
     "name": "F-15E Strike Eagle",
-    "//design": { "description": "A twin-engine combat jet for air superiority and ground attack missions." },
+    "//design": { "description": "A twin-engine combat jet for air superiority and ground attack missions.", "roles": [ "aircraft" ] },
     "color_palette": "military_fighter",
     "parts": [
       { "x": -6, "y": -1, "parts": [ "xlframe_vertical", "wing_carbon_horizontal", "carbon_halfboard_vertical" ] },

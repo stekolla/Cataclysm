@@ -24,7 +24,7 @@
     "id": "SUS_engineering_bookcase",
     "//design": {
       "roles": [ "reference_material" ],
-      "activities": [ "reference_collection", "mechanical_assembly", "fabrication" ],
+      "activities": [ "reference_collection", "mechanical_assembly", "fabrication", "experimental_physics" ],
       "placement": "normal",
       "storage_roles": [ "bookcase" ],
       "reward_tier": "useful"

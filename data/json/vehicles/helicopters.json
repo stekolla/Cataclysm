@@ -2050,7 +2050,7 @@
     "id": "helicopter_blackhawk_3a",
     "type": "vehicle",
     "name": "UH-60 Blackhawk",
-    "//design": { "description": "A military troop transport helicopter with a cargo bay and eight seats." },
+    "//design": { "description": "A military troop transport helicopter with a cargo bay and eight seats.", "roles": [ "aircraft" ] },
     "blueprint": [  ],
     "color_palette": "military_heli",
     "parts": [
@@ -2497,7 +2497,10 @@
     "id": "helicopter_gyro",
     "type": "vehicle",
     "name": "Gyrocopter",
-    "//design": { "description": "A compact single-seat autogyro with a motorcycle undercarriage and overhead rotor." },
+    "//design": {
+      "description": "A compact single-seat autogyro with a motorcycle undercarriage and overhead rotor.",
+      "roles": [ "aircraft" ]
+    },
     "blueprint": [ [ "-X#" ] ],
     "color_palette": "aircraft_standard",
     "parts": [

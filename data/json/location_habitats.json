@@ -1,0 +1,237 @@
+[
+  {
+    "type": "location_function",
+    "id": "fungal_bloom",
+    "purpose": "An expanding fungal colony spreads from a spire on a fungal mound through beds of fungus and infected shrubs.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_fungus", "t_fungus_mound", "t_shrub_fungal" ], "minimum": 36, "z": 0, "contiguous": true },
+      { "any_of": [ "t_fungus_mound" ], "minimum": 2, "z": 0 },
+      { "any_of": [ "t_shrub_fungal", "t_tree_fungal_young", "t_tree_fungal" ], "minimum": 3, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "default_encounter_group": "GROUP_FUNGI",
+    "population_profile": { "mode": "habitat", "near": [ "t_fungus_mound" ], "radius": 2, "required_monsters": [ "mon_fungaloid_queen" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "fungal_tower",
+    "purpose": "An active fungal spire fortified by a living tower, tangled growth and fungal mounds.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_fungus", "t_fungus_mound" ], "minimum": 40, "z": 0, "contiguous": true },
+      { "any_of": [ "t_fungus_mound" ], "minimum": 4, "z": 0 },
+      { "any_of": [ "f_fungal_tangle", "f_fungal_mass" ], "minimum": 4, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "default_encounter_group": "GROUP_FUNGI_TOWER",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_fungus_mound" ],
+      "radius": 2,
+      "required_monsters": [ "mon_fungaloid_tower", "mon_fungaloid_queen" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "mi_go_camp",
+    "purpose": "An occupied alien forward camp where Mi-Go guards defend resin pods and a surgeon tends a fleshy altar.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_floor_resin" ], "minimum": 32, "z": 0, "contiguous": true },
+      { "any_of": [ "t_wall_resin" ], "minimum": 14, "z": 0 },
+      { "any_of": [ "f_alien_pod", "f_alien_pod_resin", "f_alien_pod_organ" ], "minimum": 3, "z": 0 },
+      { "any_of": [ "f_alien_table" ], "minimum": 1, "z": 0 }
+    ],
+    "reward_policy": "optional",
+    "default_encounter_group": "GROUP_MI-GO_BASE_COMMON",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "f_alien_pod", "f_alien_pod_resin", "f_alien_pod_organ", "f_alien_table" ],
+      "radius": 3,
+      "required_monsters": [ "mon_mi_go_guard", "mon_mi_go_surgeon" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "mi_go_scout_tower",
+    "purpose": "A vertical alien observation post with a Mi-Go scout watching from an elevated resin platform above a guarded nest of pods.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_floor_resin" ], "minimum": 24, "z": 0, "contiguous": true },
+      { "any_of": [ "t_wall_resin" ], "minimum": 16, "z": 0 },
+      { "any_of": [ "f_alien_pod", "f_alien_pod_resin", "f_alien_pod_organ" ], "minimum": 3, "z": 0 },
+      { "any_of": [ "t_platform_resin" ], "minimum": 16, "z": 1, "contiguous": true },
+      { "any_of": [ "f_alien_tendril", "f_alien_zapper" ], "minimum": 2, "z": 1 }
+    ],
+    "reward_policy": "optional",
+    "default_encounter_group": "GROUP_MI-GO_BASE_COMMON",
+    "population_profile": { "mode": "habitat", "near": [ "t_platform_resin" ], "radius": 2, "required_monsters": [ "mon_mi_go_scout" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "nether_incursion",
+    "purpose": "A breach filled with invading creatures from the Nether. A molten core and shallow pits scar a field of bare rock and rubble.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_lava" ], "minimum": 2, "z": 0, "contiguous": true },
+      { "any_of": [ "t_pit_shallow" ], "minimum": 5, "z": 0 },
+      { "any_of": [ "t_rock_floor_no_roof", "t_railroad_rubble" ], "minimum": 24, "z": 0, "contiguous": true },
+      { "any_of": [ "f_rubble_rock" ], "minimum": 2, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "default_encounter_group": "GROUP_NETHER_LESSER_INCURSION",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_rock_floor_no_roof", "t_railroad_rubble" ],
+      "radius": 2,
+      "required_monsters": [ "mon_gracke" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "triffid_sprout",
+    "purpose": "A triffid sprout with a living root network. Descend through the bark to the queen and her sprigs in underground root chambers.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_triffid_bark_wall", "t_triffid_wood_wall" ], "minimum": 18, "z": 0 },
+      { "any_of": [ "t_triffid_slope_down" ], "minimum": 1, "z": 0 },
+      { "any_of": [ "t_triffid_slope_up" ], "minimum": 1, "z": -1 },
+      { "any_of": [ "t_root_floor" ], "minimum": 36, "z": -1, "contiguous": true },
+      { "any_of": [ "t_root_wall" ], "minimum": 18, "z": -1 },
+      { "any_of": [ "f_glowingbulb", "f_brambles" ], "minimum": 3, "z": -1 }
+    ],
+    "reward_policy": "none",
+    "default_encounter_group": "GROUP_TRIFFID_OUTER",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_root_floor" ],
+      "radius": 1,
+      "required_monsters": [ "mon_triffid_queen", "mon_triffid_sprig", "mon_triffid_sprig" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "wild_bee_hive",
+    "purpose": "A wild giant bee hive with a colony defending wax combs in woodland. Leave gaps in the cell walls for foragers.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "forest",
+    "site_requirements": [
+      { "any_of": [ "t_floor_wax" ], "minimum": 15, "z": 0, "contiguous": true },
+      { "any_of": [ "t_wax" ], "minimum": 12, "z": 0 }
+    ],
+    "reward_policy": "optional",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_floor_wax" ],
+      "radius": 1,
+      "required_monsters": [ "mon_bee", "mon_bee", "mon_bee", "mon_bee" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "wasp_tower",
+    "purpose": "A radio tower converted into a wasp nest. Guards shelter among layered paper walls and brood cells above the tower base.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_radio_tower" ], "minimum": 2, "z": 0 },
+      {
+        "any_of": [ "t_floor_paper", "t_floor_paper_hard", "t_floor_paper_noroof" ],
+        "minimum": 16,
+        "z": 1,
+        "contiguous": true
+      },
+      { "any_of": [ "t_paper", "t_paper_hard" ], "minimum": 8, "z": 1 },
+      { "any_of": [ "t_paper_brood" ], "minimum": 3, "z": 1 }
+    ],
+    "reward_policy": "optional",
+    "default_encounter_group": "GROUP_WASP_NEST",
+    "population_profile": { "mode": "habitat", "near": [ "t_paper_brood" ], "radius": 3, "required_monsters": [ "mon_wasp_guard" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "dermatik_nest",
+    "purpose": "A large dermatik nest infested with living parasites. Midwives and larvae shelter around trapped hosts in pits inside a paper nest.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "specialized",
+    "site_requirements": [
+      { "any_of": [ "t_floor_paper", "t_mud_underground" ], "minimum": 24, "z": 0, "contiguous": true },
+      { "any_of": [ "t_paper" ], "minimum": 10, "z": 0 },
+      { "any_of": [ "t_pit_shallow" ], "minimum": 3, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "default_encounter_group": "GROUP_DERMATIK",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_pit_shallow" ],
+      "radius": 3,
+      "required_monsters": [ "mon_dermatik_incubator_deer", "mon_dermatik_midwife", "mon_dermatik_larva", "mon_dermatik" ]
+    }
+  },
+  {
+    "type": "location_function",
+    "id": "spider_pit",
+    "purpose": "An active spider burrow below a forest pit. Giant web spiders guard egg sacks in a rocky underground chamber.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "cave",
+    "site_requirements": [
+      { "any_of": [ "t_slope_down" ], "minimum": 1, "z": 0 },
+      { "any_of": [ "t_slope_up" ], "minimum": 1, "z": -1 },
+      { "any_of": [ "t_rock_floor" ], "minimum": 24, "z": -1, "contiguous": true },
+      { "any_of": [ "t_rock" ], "minimum": 20, "z": -1 },
+      { "any_of": [ "f_egg_sackws" ], "minimum": 3, "z": -1 }
+    ],
+    "reward_policy": "optional",
+    "default_encounter_group": "GROUP_SPIDER",
+    "population_profile": { "mode": "habitat", "near": [ "f_egg_sackws" ], "radius": 3, "required_monsters": [ "mon_spider_web" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "rat_cave",
+    "purpose": "A subterranean rat lair where a colony of sewer rats guards the rat king inside a rough stone cave.",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "placement_context": "cave",
+    "site_requirements": [
+      { "any_of": [ "t_slope_down" ], "minimum": 1, "z": 0 },
+      { "any_of": [ "t_slope_up" ], "minimum": 1, "z": -1 },
+      { "any_of": [ "t_rock_floor" ], "minimum": 24, "z": -1, "contiguous": true },
+      { "any_of": [ "t_rock" ], "minimum": 24, "z": -1 }
+    ],
+    "reward_policy": "optional",
+    "population_profile": {
+      "mode": "habitat",
+      "near": [ "t_rock_floor" ],
+      "radius": 1,
+      "required_monsters": [ "mon_rat_king", "mon_sewer_rat", "mon_sewer_rat", "mon_sewer_rat", "mon_sewer_rat" ]
+    }
+  }
+]

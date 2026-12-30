@@ -3,7 +3,7 @@
     "id": "SUS_office_supplies",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "storage", "freight_storage" ],
+      "activities": [ "storage", "freight_storage", "postal_service" ],
       "placement": "normal",
       "storage_roles": [ "warehouse_shelf", "crate" ],
       "reward_tier": "useful"

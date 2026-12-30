@@ -1,0 +1,215 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "barber_chair",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "hairdressing" ],
+      "purpose": "Seat the client at the mirror beside a basin and grooming cupboard. Leave the aisle behind the chair free for the barber.",
+      "tags": [ "commercial", "mixed_use", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "CMS",
+        "...",
+        ".H.",
+        "..."
+      ],
+      "furniture": { "C": "f_cupboard", "M": "f_bigmirror", "S": "f_sink", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "espresso_pickup",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "coffee_service", "beverage_service" ],
+      "purpose": "Brew and rinse coffee behind a short pickup counter with milk in the end fridge. Keep the staff end out of the customer queue.",
+      "tags": [ "commercial", "mixed_use" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "approach", "staff" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "FKSC",
+        "....",
+        "CCC.",
+        "...."
+      ],
+      "furniture": { "F": "f_fridge", "K": "f_gridcoffeemaker", "S": "f_sink", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "scoop_counter",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "frozen_desserts" ],
+      "purpose": "Scoop ice cream from two freezer wells at the front counter with a sink and cupboard behind the server.",
+      "tags": [ "commercial", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "approach", "staff" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "SC..",
+        "....",
+        "FFC.",
+        "...."
+      ],
+      "furniture": { "S": "f_sink", "C": "f_cupboard", "F": "f_glass_freezer" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "taproom_bar",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bar_service" ],
+      "purpose": "Three stools at a pub bar facing the bottle rack and fridge. Bring drinks to tables through the open staff end.",
+      "tags": [ "commercial", "mixed_use" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "approach", "direction": "south", "cells": [ [ 1, 4 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 4, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "approach", "staff" ] ],
+      "capacity": { "seats": 3 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "RRFSA",
+        ".....",
+        "CCCC.",
+        "H.HH.",
+        "....."
+      ],
+      "furniture": { "R": "f_rack", "F": "f_fridge", "S": "f_sink", "A": "f_cupboard", "C": "f_counter", "H": "f_stool" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "secured_sales_counter",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "weapon_retail", "pawn_retail", "security" ],
+      "purpose": "Two locked showcases flank an appraisal counter. Stand in the staff aisle with the safe and accessory cupboard behind.",
+      "tags": [ "commercial", "secured" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "approach", "staff" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "LA..",
+        "....",
+        "GCG.",
+        "...."
+      ],
+      "furniture": { "L": "f_safe_l", "A": "f_cupboard", "G": "f_displaycase", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "shelter_bunks",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "emergency_sheltering", "survival_stockpiling" ],
+      "purpose": "Two bunks face one another across a shared aisle. Keep ration shelves and a crate of survival gear within reach at the heads of the beds.",
+      "tags": [ "institutional", "shared", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "R..U",
+        "B..B",
+        "B..B",
+        "...."
+      ],
+      "furniture": { "R": "f_utility_shelf", "U": "f_crate_c", "B": "f_bunkbed" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "hotel_guest_bay",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bedroom" ],
+      "purpose": "A single guest bed and bedside table face a writing desk and luggage bench. Keep the aisle to the wardrobe clear.",
+      "tags": [ "commercial", "lodging" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "approach" ] ],
+      "capacity": { "sleepers": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "BTW.D",
+        "B...H",
+        "....L",
+        "....."
+      ],
+      "furniture": { "B": "f_bed", "T": "f_coffee_table", "W": "f_wardrobe", "D": "f_desk", "H": "f_chair", "L": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "bike_tune_up",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "bicycle_sales", "vehicle_service" ],
+      "purpose": "Sales racks and fitting counter opposite a repair bench. Reserve the clear row below the bench for a bicycle and leave the central aisle open.",
+      "tags": [ "commercial", "workshop" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "approach", "direction": "south", "cells": [ [ 3, 4 ] ], "clearance": 1 },
+        { "id": "staff", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "approach", "staff" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 5 ],
+      "rows": [
+        "RCR.",
+        "....",
+        "WWU.",
+        "....",
+        "...."
+      ],
+      "furniture": { "R": "f_rack", "C": "f_counter", "W": "f_workbench", "U": "f_utility_shelf" }
+    }
+  }
+]

@@ -141,7 +141,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "fixture_contents", "equipment_stock", "currency" ],
-      "activities": [ "recreation" ],
+      "activities": [ "recreation", "gambling" ],
       "placement": "normal",
       "storage_roles": [ "table", "game_equipment" ]
     },

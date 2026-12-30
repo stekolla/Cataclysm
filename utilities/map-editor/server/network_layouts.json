@@ -1,0 +1,131 @@
+{
+  "railroad_level_crossing": {
+    "purpose": "A working railroad level crossing with two tracks, warning signals and a through road.",
+    "locations": [ "land" ],
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "railroad_level_crossing_north" },
+      { "point": [ 0, -1, 0 ], "overmap": "railroad_ns" },
+      { "point": [ 0, 1, 0 ], "overmap": "railroad_ns" },
+      { "point": [ -1, 0, 0 ], "overmap": "road_ew" },
+      { "point": [ 1, 0, 0 ], "overmap": "road_ew" }
+    ],
+    "connections": [
+      { "point": [ -2, 0, 0 ], "from": [ -1, 0, 0 ], "connection": "local_road" },
+      { "point": [ 2, 0, 0 ], "from": [ 1, 0, 0 ], "connection": "local_road" },
+      { "point": [ 0, -2, 0 ], "from": [ 0, -1, 0 ], "connection": "local_railroad" },
+      { "point": [ 0, 2, 0 ], "from": [ 0, 1, 0 ], "connection": "local_railroad" }
+    ],
+    "seams": [
+      { "from": [ -1, 0, 0 ], "to": [ 0, 0, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ 0, 0, 0 ], "to": [ 1, 0, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ 0, -1, 0 ], "to": [ 0, 0, 0 ], "kind": "rail", "minimum": 4 },
+      { "from": [ 0, 0, 0 ], "to": [ 0, 1, 0 ], "kind": "rail", "minimum": 4 }
+    ]
+  },
+  "bridge": {
+    "purpose": "An elevated road bridge over a river with drivable ramps and a navigable channel beneath the span.",
+    "locations": [ "land" ],
+    "flags": [ "RIVER" ],
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "bridge_under_north", "locations": [ "water" ] },
+      { "point": [ -1, 0, 0 ], "overmap": "river_center", "locations": [ "water" ] },
+      { "point": [ 1, 0, 0 ], "overmap": "river_center", "locations": [ "water" ] },
+      { "point": [ 0, -2, 0 ], "overmap": "road_ns" },
+      { "point": [ 0, -1, 0 ], "overmap": "bridgehead_ground_north", "locations": [ "water" ] },
+      { "point": [ 0, 1, 0 ], "overmap": "bridgehead_ground_south", "locations": [ "water" ] },
+      { "point": [ 0, 2, 0 ], "overmap": "road_ns" },
+      { "point": [ 0, -1, 1 ], "overmap": "bridgehead_ramp_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 0, 1 ], "overmap": "bridge_road_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 1, 1 ], "overmap": "bridgehead_ramp_south", "locations": [ "open_air" ] }
+    ],
+    "connections": [
+      { "point": [ 0, -3, 0 ], "from": [ 0, -2, 0 ], "connection": "local_road" },
+      { "point": [ 0, 3, 0 ], "from": [ 0, 2, 0 ], "connection": "local_road" }
+    ],
+    "seams": [
+      { "from": [ 0, -2, 0 ], "to": [ 0, -1, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ 0, -1, 0 ], "to": [ 0, -1, 1 ], "kind": "road", "minimum": 32 },
+      { "from": [ 0, -1, 1 ], "to": [ 0, 0, 1 ], "kind": "road", "minimum": 16 },
+      { "from": [ 0, 0, 1 ], "to": [ 0, 1, 1 ], "kind": "road", "minimum": 16 },
+      { "from": [ 0, 1, 0 ], "to": [ 0, 1, 1 ], "kind": "road", "minimum": 32 },
+      { "from": [ 0, 1, 0 ], "to": [ 0, 2, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ -1, 0, 0 ], "to": [ 0, 0, 0 ], "kind": "water", "minimum": 14 },
+      { "from": [ 0, 0, 0 ], "to": [ 1, 0, 0 ], "kind": "water", "minimum": 14 }
+    ]
+  },
+  "dam": {
+    "purpose": "A river dam carrying a road across a turbine hall, with maintenance stairs and a central water passage.",
+    "locations": [ "land" ],
+    "flags": [ "RIVER" ],
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "dam_center_under_north", "locations": [ "water" ] },
+      { "point": [ -1, 0, 0 ], "overmap": "river_center", "locations": [ "water" ] },
+      { "point": [ 1, 0, 0 ], "overmap": "river_center", "locations": [ "water" ] },
+      { "point": [ 0, -3, 0 ], "overmap": "road_ns" },
+      { "point": [ 0, -2, 0 ], "overmap": "damhead_ground_north", "locations": [ "water" ] },
+      { "point": [ 0, -1, 0 ], "overmap": "dam_under_north", "locations": [ "water" ] },
+      { "point": [ 0, 1, 0 ], "overmap": "dam_under_north", "locations": [ "water" ] },
+      { "point": [ 0, 2, 0 ], "overmap": "damhead_ground_south", "locations": [ "water" ] },
+      { "point": [ 0, 3, 0 ], "overmap": "road_ns" },
+      { "point": [ 0, -2, 1 ], "overmap": "damhead_ramp_north", "locations": [ "open_air" ] },
+      { "point": [ 0, -1, 1 ], "overmap": "dam_road_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 0, 1 ], "overmap": "dam_road_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 1, 1 ], "overmap": "dam_road_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 2, 1 ], "overmap": "damhead_ramp_south", "locations": [ "open_air" ] }
+    ],
+    "connections": [
+      { "point": [ 0, -4, 0 ], "from": [ 0, -3, 0 ], "connection": "local_road" },
+      { "point": [ 0, 4, 0 ], "from": [ 0, 3, 0 ], "connection": "local_road" }
+    ],
+    "seams": [
+      { "from": [ 0, -3, 0 ], "to": [ 0, -2, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ 0, -2, 0 ], "to": [ 0, -2, 1 ], "kind": "road", "minimum": 32 },
+      { "from": [ 0, -2, 1 ], "to": [ 0, -1, 1 ], "kind": "road", "minimum": 16 },
+      { "from": [ 0, -1, 1 ], "to": [ 0, 0, 1 ], "kind": "road", "minimum": 14 },
+      { "from": [ 0, 0, 1 ], "to": [ 0, 1, 1 ], "kind": "road", "minimum": 14 },
+      { "from": [ 0, 1, 1 ], "to": [ 0, 2, 1 ], "kind": "road", "minimum": 16 },
+      { "from": [ 0, 2, 0 ], "to": [ 0, 2, 1 ], "kind": "road", "minimum": 32 },
+      { "from": [ 0, 2, 0 ], "to": [ 0, 3, 0 ], "kind": "road", "minimum": 12 },
+      { "from": [ 0, -2, 0 ], "to": [ 0, -2, 1 ], "kind": "stairs", "minimum": 2 },
+      { "from": [ 0, -1, 0 ], "to": [ 0, -1, 1 ], "kind": "stairs", "minimum": 4 },
+      { "from": [ 0, 0, 0 ], "to": [ 0, 0, 1 ], "kind": "stairs", "minimum": 4 },
+      { "from": [ 0, 1, 0 ], "to": [ 0, 1, 1 ], "kind": "stairs", "minimum": 4 },
+      { "from": [ 0, 2, 0 ], "to": [ 0, 2, 1 ], "kind": "stairs", "minimum": 2 },
+      { "from": [ -1, 0, 0 ], "to": [ 0, 0, 0 ], "kind": "water", "minimum": 14 },
+      { "from": [ 0, 0, 0 ], "to": [ 1, 0, 0 ], "kind": "water", "minimum": 14 }
+    ]
+  },
+  "subway": {
+    "purpose": "An underground subway tunnel linking two stations, each with street access and stairs down through the sewer level.",
+    "locations": [ "land" ],
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "sub_station_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "sub_station_roof_north", "locations": [ "open_air" ] },
+      { "point": [ 0, 0, -1 ], "overmap": "sewer_sub_station_north", "locations": [ "subterranean" ] },
+      { "point": [ 0, 0, -2 ], "overmap": "underground_sub_station_north", "locations": [ "subterranean_subway" ] },
+      { "point": [ 0, 1, -2 ], "overmap": "subway_ns", "locations": [ "subterranean_subway" ] },
+      { "point": [ 0, 2, -2 ], "overmap": "underground_sub_station_south", "locations": [ "subterranean_subway" ] },
+      { "point": [ 0, 2, -1 ], "overmap": "sewer_sub_station_south", "locations": [ "subterranean" ] },
+      { "point": [ 0, 2, 0 ], "overmap": "sub_station_south" },
+      { "point": [ 0, 2, 1 ], "overmap": "sub_station_roof_south", "locations": [ "open_air" ] },
+      { "point": [ 0, -1, -2 ], "overmap": "subway_ns", "locations": [ "subterranean_subway" ] },
+      { "point": [ 0, 3, -2 ], "overmap": "subway_ns", "locations": [ "subterranean_subway" ] }
+    ],
+    "connections": [
+      { "point": [ 0, -1, 0 ], "from": [ 0, 0, 0 ], "connection": "local_road" },
+      { "point": [ 0, 3, 0 ], "from": [ 0, 2, 0 ], "connection": "local_road" },
+      { "point": [ 0, -2, -2 ], "from": [ 0, -1, -2 ], "connection": "subway_tunnel" },
+      { "point": [ 0, 4, -2 ], "from": [ 0, 3, -2 ], "connection": "subway_tunnel" }
+    ],
+    "seams": [
+      { "from": [ 0, 0, -1 ], "to": [ 0, 0, 0 ], "kind": "subway", "minimum": 6 },
+      { "from": [ 0, 0, -2 ], "to": [ 0, 0, -1 ], "kind": "subway", "minimum": 4 },
+      { "from": [ 0, 0, -2 ], "to": [ 0, 1, -2 ], "kind": "subway", "minimum": 4 },
+      { "from": [ 0, 1, -2 ], "to": [ 0, 2, -2 ], "kind": "subway", "minimum": 4 },
+      { "from": [ 0, 2, -2 ], "to": [ 0, 2, -1 ], "kind": "subway", "minimum": 4 },
+      { "from": [ 0, 2, -1 ], "to": [ 0, 2, 0 ], "kind": "subway", "minimum": 6 },
+      { "from": [ 0, 0, -2 ], "to": [ 0, -1, -2 ], "kind": "subway", "minimum": 4 },
+      { "from": [ 0, 2, -2 ], "to": [ 0, 3, -2 ], "kind": "subway", "minimum": 4 }
+    ]
+  }
+}

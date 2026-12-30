@@ -8,7 +8,7 @@
   <body class="generated-viewer">
     <header>
       <h1>Generated Map Viewer</h1>
-      <span>Read-only inspector export</span>
+      <span>Inspector exports and world plans</span>
       <a href="./">Authored map editor</a>
     </header>
     <main>
@@ -38,12 +38,37 @@
           <button id="download" disabled>Download floor PNG</button>
         </div>
         <div id="viewport">
-          <p id="empty">Open a generated map JSON export to inspect it.</p>
+          <p id="empty">Open a generated map export or preview a world plan.</p>
           <canvas id="canvas" tabindex="0" aria-label="Generated map; arrow keys inspect nearby cells"
                   aria-describedby="keys" hidden></canvas>
         </div>
       </section>
       <aside class="right" aria-label="Generated map details">
+        <details id="world-plans">
+          <summary>World plans</summary>
+          <form id="world-form">
+            <fieldset id="world-options" disabled>
+              <label>Layout <select id="world-template"></select></label>
+              <small id="world-purpose"></small>
+              <label>Draft ID <input id="world-id" required pattern="[a-z][a-z0-9_]{2,43}"></label>
+              <div id="world-parameters"></div>
+              <label>World seed <input id="world-seed" required type="number" min="1" max="2147483647" value="12345"></label>
+              <label>Rotation <select id="world-rotation">
+                <option value="0">0°</option><option value="90">90°</option>
+                <option value="180">180°</option><option value="270">270°</option>
+              </select></label>
+              <button type="submit">Preview as Map A</button>
+            </fieldset>
+            <small>Uses the local Docker inspector. Forced previews leave game data unchanged.
+              Natural placement and external connections need separate checks.</small>
+            <p id="world-status" role="status"></p>
+            <div id="world-downloads" hidden>
+              <button type="button" id="world-plan">Save plan</button>
+              <button type="button" id="world-native">Save special</button>
+              <button type="button" id="world-map">Save capture</button>
+            </div>
+          </form>
+        </details>
         <details id="comparison-panel" open hidden>
           <summary>Comparison</summary>
           <div id="comparison-status" role="status"></div>

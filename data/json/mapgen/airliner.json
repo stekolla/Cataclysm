@@ -452,7 +452,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "personal_effects", "clothing_stock" ],
-      "activities": [ "transit" ],
+      "activities": [ "transit", "aviation" ],
       "placement": "normal",
       "storage_roles": [ "personal_storage", "crate" ],
       "reward_tier": "common"

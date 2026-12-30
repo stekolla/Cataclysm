@@ -77,6 +77,21 @@ def test_tile_connections_use_terrain_flags_and_explicit_groups(checkout):
         assert tile["connect_groups"] == tile["connects_to"] == expected
 
 
+def test_tile_sprite_fallback_skips_abstract_definitions(checkout):
+    root, *_ = checkout
+    put(root, "data/json/fixtures.json", [
+        {"type": "furniture", "abstract": "base", "looks_like": "f_desk"},
+        {"type": "furniture", "abstract": "intermediate", "copy-from": "base"},
+        {"type": "furniture", "id": "f_station", "copy-from": "intermediate"},
+        {"type": "furniture", "id": "f_variant", "copy-from": "f_station"},
+        {"type": "furniture", "id": "f_custom", "copy-from": "base", "looks_like": "f_station"},
+    ])
+    repo = Repository(root)
+    assert repo.tile("f_station")["parent"] == "f_desk"
+    assert repo.tile("f_variant")["parent"] == "f_station"
+    assert repo.tile("f_custom")["parent"] == "f_station"
+
+
 def test_roundtrip_keeps_raw_bytes_and_reuses_shared_symbols(checkout):
     root, assets, path = checkout
     repo = Repository(root)

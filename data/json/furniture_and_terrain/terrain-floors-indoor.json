@@ -349,7 +349,7 @@
     "type": "terrain",
     "id": "t_floor_waxed",
     "//design": {
-      "roles": [ "floor" ],
+      "roles": [ "floor", "bowling_lane" ],
       "contexts": [ "institutional", "developed_recreation", "recreational" ],
       "description": "A smooth hardwood surface for sports courts and recreation halls."
     },

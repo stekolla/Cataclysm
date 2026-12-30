@@ -702,7 +702,7 @@
   {
     "type": "furniture",
     "id": "f_scan_bed",
-    "//design": { "contexts": [ "institutional", "specialized" ] },
+    "//design": { "contexts": [ "institutional", "specialized" ], "roles": [ "imaging_bed" ] },
     "name": "scanner bed",
     "description": "This is a narrow, uncomfortable bed for putting someone into an imaging machine or other small hole.",
     "symbol": "I",

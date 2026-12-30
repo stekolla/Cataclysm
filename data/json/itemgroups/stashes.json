@@ -7,7 +7,8 @@
       "activities": [ "survival_stockpiling" ],
       "placement": "restricted",
       "storage_roles": [ "crate", "cabinet" ],
-      "reward_tier": "common"
+      "reward_tier": "common",
+      "location_functions": [ "prepared_home", "survival_bunker", "storefront_refuge", "survivor_camp" ]
     },
     "items": [
       [ "water_clean", 90 ],
@@ -63,7 +64,8 @@
       "activities": [ "contraband_storage" ],
       "placement": "restricted",
       "storage_roles": [ "secure_storage", "cabinet" ],
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "stash_house" ]
     },
     "items": [
       [ "pills_sleep", 15 ],

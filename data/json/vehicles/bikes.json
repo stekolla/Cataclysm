@@ -3,7 +3,7 @@
     "id": "bicycle",
     "type": "vehicle",
     "name": "Bicycle",
-    "//design": { "description": "A pedal bike for everyday errands and commuting along city streets." },
+    "//design": { "description": "A pedal bike for everyday errands and commuting along city streets.", "roles": [ "display_bicycle" ] },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -19,7 +19,7 @@
     "id": "bicycle_dirt",
     "type": "vehicle",
     "name": "Mountain bike",
-    "//design": { "description": "An off-road bicycle for riding over rough ground and wooded trails." },
+    "//design": { "description": "An off-road bicycle for riding over rough ground and wooded trails.", "roles": [ "display_bicycle" ] },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },
@@ -31,7 +31,10 @@
     "id": "bicycle_electric",
     "type": "vehicle",
     "name": "Electric Bicycle",
-    "//design": { "description": "A pedal-assist e-bike with a small electric motor for commuting and hill climbing." },
+    "//design": {
+      "description": "A pedal-assist e-bike with a small electric motor for commuting and hill climbing.",
+      "roles": [ "display_bicycle" ]
+    },
     "blueprint": [ "o#o" ],
     "parts": [
       { "x": 0, "y": 0, "parts": [ "xlframe_vertical_2", "saddle_pedal", "horn_bicycle", "foot_pedals" ] },

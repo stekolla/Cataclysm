@@ -58,7 +58,7 @@
       "kind": "room",
       "detail": "enclosed",
       "activities": [ "bathroom" ],
-      "purpose": "Toilet and washbasin sharing a clear approach.",
+      "purpose": "Compact private bathroom with a toilet and washbasin sharing a clear approach.",
       "tags": [ "residential", "service", "compact" ],
       "host": [ "clear", "walkable_floor" ],
       "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
@@ -447,6 +447,151 @@
       ],
       "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
       "furniture": { "I": "f_filing_cabinet" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "receiving_bay",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "freight_handling", "storage" ],
+      "purpose": "Check deliveries on the side table. Wheel a hand cart between the dock and stockroom through the clear two-tile lane.",
+      "tags": [ "industrial", "commercial", "logistics" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "north", "direction": "north", "cells": [ [ 3, 0 ], [ 4, 0 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 3, 5 ], [ 4, 5 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "north", "south" ] ]
+    },
+    "object": {
+      "mapgensize": [ 8, 6 ],
+      "rows": [
+        "###++###",
+        "#C....R#",
+        "#C....R#",
+        "#T....O#",
+        "#T....O#",
+        "###++###"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "C": "f_crate_c", "R": "f_warehouse_shelf", "T": "f_table", "O": "f_crate_o" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "supply_room",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "storage" ],
+      "purpose": "General supply room for clinic kits, grocery back stock or workshop parts. Pick from shelves facing the central aisle and sort on the back counter.",
+      "tags": [ "commercial", "institutional", "industrial" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 6, 6 ],
+      "rows": [
+        "##+###",
+        "#R..C#",
+        "#R..C#",
+        "#....#",
+        "#.TT.#",
+        "######"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "R": "f_rack", "C": "f_cupboard", "T": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "private_exam",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "medical" ],
+      "purpose": "Private examination room. Turn past the tall lockers to reach the couch, with working aisles on both sides and a free corner for a wheelchair.",
+      "tags": [ "institutional", "clinical" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 7, 7 ],
+      "rows": [
+        "#+#####",
+        "#....T#",
+        "#.LL.T#",
+        "#...B.#",
+        "#...B.#",
+        "#.S...#",
+        "#######"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "L": "f_locker", "S": "f_sink", "T": "f_counter", "B": "f_bed" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "staff_changing",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "changing" ],
+      "purpose": "Staff changing room with a screened entry. Turn around the end locker to reach the bench and a clear dressing aisle opposite the lockers.",
+      "tags": [ "industrial", "institutional", "commercial" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 7, 6 ],
+      "rows": [
+        "#+#####",
+        "#....L#",
+        "#LLL.L#",
+        "#....L#",
+        "#BB..L#",
+        "#######"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "L": "f_locker", "B": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "service_bay",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "repair" ],
+      "purpose": "Bring small equipment through the double door. Leave a two-tile work zone by the bench and park a welding cart beside the parts shelf.",
+      "tags": [ "industrial", "agricultural", "workshop" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ], [ 3, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 7, 7 ],
+      "rows": [
+        "##++###",
+        "#....R#",
+        "#....R#",
+        "#....C#",
+        "#.....#",
+        "#.WWW.#",
+        "#######"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "R": "f_utility_shelf", "C": "f_cupboard", "W": "f_workbench" }
     }
   }
 ]

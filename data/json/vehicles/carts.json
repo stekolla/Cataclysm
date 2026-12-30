@@ -173,7 +173,7 @@
     "//design": {
       "description": "A rolling baggage trolley for transporting suitcases through a hotel or terminal.",
       "contexts": [ "commercial", "transportation" ],
-      "roles": [  ]
+      "roles": [ "cargo_handling", "baggage_cart" ]
     }
   },
   {
@@ -186,7 +186,7 @@
     "//design": {
       "description": "A shopping cart with a large wire basket for collecting merchandise in store aisles.",
       "contexts": [ "commercial" ],
-      "roles": [  ]
+      "roles": [ "shopping_trolley" ]
     }
   },
   {
@@ -218,7 +218,7 @@
     "//design": {
       "description": "A supermarket trolley with a push handle and basket for groceries.",
       "contexts": [ "commercial" ],
-      "roles": [  ]
+      "roles": [ "shopping_trolley" ]
     }
   },
   {
@@ -354,7 +354,7 @@
     "//design": {
       "description": "A rolling laundry hamper for collecting soiled linens and moving clothes to the washroom.",
       "contexts": [ "institutional", "commercial" ],
-      "roles": [  ]
+      "roles": [ "linen_cart" ]
     }
   },
   {

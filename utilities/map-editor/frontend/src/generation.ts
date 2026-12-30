@@ -102,6 +102,7 @@ export type LocationDraft = {
     native_capture_revision?: number | null;
     location_function?: string | null;
     difficulty?: string | null;
+    include_encounters?: boolean;
     has_layout: boolean;
     timeline?: TimelineEntry[];
     spaces?: MapSpace[];
@@ -151,7 +152,7 @@ const stageLabels: Record<string, string> = {
     functional_program: "Developing the functional program",
     construct_architecture: "Defining construction details",
     construct_furnishings: "Arranging the furnishings",
-    construct_population: "Developing stock and populations",
+    construct_population: "Stocking the location",
     construction_review: "Reviewing and correcting the location",
     construction_revision: "Planning the requested revision",
     intent: "Finding the relevant locations and editing scope",
@@ -375,6 +376,7 @@ export class GenerationPanel {
                         ? {
                             location_function: locationFunction || undefined,
                             difficulty: designSelect("difficulty").value,
+                            include_encounters: input("generation-encounters").checked,
                             content_id: input("generation-content-id").value.trim() || undefined,
                             site_constraints: {
                                 max_ground_tiles: Number.isFinite(footprint) ? footprint : undefined,
@@ -397,6 +399,7 @@ export class GenerationPanel {
                 true,
             );
             input("generation-plans").checked = examples.checked = false;
+            input("generation-encounters").checked = false;
             references.value = "";
             references.disabled = true;
         }
@@ -1196,6 +1199,7 @@ export class GenerationPanel {
             draft?.construction
                 ? [draft.location_function, draft.difficulty].filter(Boolean).map(id => displayID(id!)).join(" · ")
                 : "",
+            draft?.construction && draft.include_encounters === false ? "Location only" : "",
             space ? spaceLabel(space) : b ? `Selection · ${b[2] - b[0] + 1} × ${b[3] - b[1] + 1} cells` : "",
         ].filter(Boolean).join(" · ");
         text("generation-context", context);

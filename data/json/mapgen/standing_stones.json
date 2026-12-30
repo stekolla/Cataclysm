@@ -25,7 +25,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "beverage_stock", "fixture_contents" ],
-      "activities": [ "worship" ],
+      "activities": [ "worship", "outdoor_rite" ],
       "placement": "normal",
       "storage_roles": [ "table" ],
       "terrain_roles": [ "outdoor_ground" ]

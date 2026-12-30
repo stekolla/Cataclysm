@@ -4,7 +4,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "protective_equipment" ],
-      "activities": [ "sports" ],
+      "activities": [ "sports", "field_sports" ],
       "placement": "normal",
       "storage_roles": [ "locker", "utility_shelf", "crate" ],
       "reward_tier": "useful"

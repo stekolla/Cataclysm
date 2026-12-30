@@ -90,7 +90,7 @@
     "default": "mon_null",
     "monsters": [ { "monster": "mon_dermatik", "freq": 1000, "cost_multiplier": 1 } ],
     "//design": {
-      "uses": [ "encounter" ],
+      "uses": [ "location_population", "encounter" ],
       "activities": [  ],
       "contexts": [
         "undeveloped",
@@ -104,7 +104,8 @@
         "specialized"
       ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "dermatik_nest" ]
     }
   },
   {
@@ -199,11 +200,12 @@
     "default": "mon_spider_web",
     "monsters": [  ],
     "//design": {
-      "uses": [ "encounter" ],
+      "uses": [ "location_population", "encounter" ],
       "activities": [  ],
       "contexts": [ "cave", "forest", "dense_forest", "basement" ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "spider_pit" ]
     }
   },
   {
@@ -303,7 +305,8 @@
         "developed_recreation"
       ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "wasp_tower" ]
     }
   },
   {

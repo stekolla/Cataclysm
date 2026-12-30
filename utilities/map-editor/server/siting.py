@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from .design import MAX_FLOOR_TILES, Description, Model, Name, Position, SpatialError
+from .design import MAX_FLOOR_TILES, OMT_SIZE, Description, Model, Name, Position, SpatialError, nearby, reachable_points
 from .generation_content import DIRECTIONS
 
 Edge = Literal["north", "east", "south", "west"]
@@ -19,7 +19,7 @@ class Neighbor(Model):
     omt: Position
     edge: Edge
     outside: Name
-    connection: Literal["local_road"] | None = None
+    connection: Literal["local_road", "local_railroad", "forest_trail"] | None = None
     relationship: Literal["required", "preferred", "compatible"]
     access: Literal["pedestrian", "vehicular", "shared"] | None = None
 
@@ -70,6 +70,13 @@ def discover(repo, queries):
         specials = {}
         for name, entry in repo.definitions["overmap_special"].items():
             cells = entry.get("overmaps", [])
+            if isinstance(cells, dict) and entry.get("subtype") == "mutable":
+                if matches(name, list(cells) + entry.get("locations", [])):
+                    specials[name] = {"root": entry["root"], "pieces": list(cells)[:12],
+                                      "shared": entry.get("shared", {}), "phases": len(entry["phases"])}
+                    if len(specials) == 3:
+                        break
+                continue
             if not isinstance(cells, list):
                 continue
             locations = entry.get("locations", [])
@@ -124,7 +131,7 @@ def validate(repo, intent, constraints=None):
     for n in intent.neighbors:
         if n.omt not in owned or adjacent(n) in owned or (n.omt, n.edge) in seen:
             raise SpatialError("site", f"Specify each external face once. Check {n.omt} {n.edge}.")
-        if n.connection and not n.access:
+        if n.connection == "local_road" and not n.access:
             raise SpatialError("site", f"Plan an approach from the {n.edge} road at {n.omt}.")
         if adjacent_uses.setdefault(adjacent(n), n.outside) != n.outside:
             raise SpatialError("site", f"Use one consistent outside terrain for the same neighbor {adjacent(n)}.")
@@ -141,13 +148,80 @@ def validate(repo, intent, constraints=None):
         raise SpatialError("site", f"Plan access on the requested {constraints.frontage} frontage.")
 
 
+def check_placement(intent, rules):
+    if not rules:
+        return
+    if not intent:
+        raise SpatialError("site", "This location requires a siting plan.")
+    parcels = {p.omt: p.location for p in intent.parcels}
+    if set(parcels.values()) != set(rules["locations"]):
+        raise SpatialError("site", f"Use all and only the required parcel types {rules['locations']}.")
+    if "lake_surface" in rules["locations"] and parcels.get((0, 0)) != "lake_surface":
+        raise SpatialError("site", "A lake special needs a lake_surface origin at (0, 0).")
+    if "span" in rules and not any(
+        parcels.get((x + dx, y + dy)) == rules["locations"][1]
+        for (x, y), location in parcels.items() if location == rules["locations"][0]
+        for dx, dy in DIRECTIONS.values()
+    ):
+        raise SpatialError("site", "A span needs adjacent bank and water parcels.")
+    required = {n.connection for n in intent.neighbors if n.relationship == "required" and n.connection}
+    if required != set(rules.get("connections", ())):
+        raise SpatialError("site", f"Declare the required network connections {rules.get('connections', [])}.")
+
+
+def check_terrain(site, rules):
+    ground = {p: tile.terrain for p, tile in site.sketch.cells.items() if p[2] == 0}
+    if perimeter := rules.get("perimeter"):
+        for p, terrain in ground.items():
+            if terrain not in perimeter and any(q not in ground for q in nearby(p)):
+                raise SpatialError("site", f"Expected {perimeter} along the entire exposed perimeter.", position=p)
+    if span := rules.get("span"):
+        parcels = {p.omt: p.location for p in site.plan.siting.parcels}
+        surface = {p for p, terrain in ground.items() if terrain in span["surface"] and site.walkable(p)}
+        requirements = site.contract["function"]["definition"]["site_requirements"]
+        minimum = max((rule["minimum"] for rule in requirements if set(rule["any_of"]) == set(span["surface"])),
+                      default=1)
+
+        def touches(cells, location, terrain):
+            return any(ground.get(q) in terrain and parcels[q[0] // OMT_SIZE, q[1] // OMT_SIZE] == location
+                       for p in cells for q in nearby(p))
+
+        while surface:
+            component = reachable_points(next(iter(surface)), surface.__contains__, {})
+            surface -= component
+            if (len(component) >= minimum
+                    and {parcels[x // OMT_SIZE, y // OMT_SIZE] for x, y, _ in component} == set(rules["locations"])
+                    and touches(component, rules["locations"][0], span["banks"])
+                    and touches(component, rules["locations"][0], span["shallows"])
+                    and touches(component, rules["locations"][1], span["water"])):
+                return
+        raise SpatialError("site", "Connect the dry bank to open water with a clear span across the parcel seam.")
+
+
+def placement(site):
+    if not site.contract or not (rules := site.contract["function"]["definition"].get("placement_requirements")):
+        return None
+    intent = site.plan.siting
+    return {
+        "parcels": {(*p.omt, 0): p.location for p in intent.parcels},
+        "connections": [{"point": [*adjacent(n), 0], "connection": n.connection,
+                         "from": [*n.omt, 0], "existing": True}
+                        for n in intent.neighbors if n.connection and n.relationship == "required"],
+        "lake": "lake_surface" in rules["locations"],
+    }
+
+
 def check_access(site):
     intent = site.plan.siting
+    rules = site.contract["function"]["definition"].get("placement_requirements") if site.contract else None
+    check_placement(intent, rules)
     if not intent:
         return
     validate(site.sketch.repo, intent)
     if {p.omt for p in intent.parcels} != site.ground:
         raise SpatialError("site", "Match the site plan's owned ground OMT coordinates.")
+    if rules:
+        check_terrain(site, rules)
     for n in intent.neighbors:
         if not n.access:
             continue

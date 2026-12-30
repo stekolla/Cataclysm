@@ -6,7 +6,7 @@
       "contexts": [ "agricultural", "farmland" ],
       "minimum_difficulty": "moderate",
       "uses": [ "background", "location_population" ],
-      "activities": [ "cultivation", "animal_husbandry" ],
+      "activities": [ "cultivation", "animal_husbandry", "poultry_rearing" ],
       "placement": "normal"
     },
     "default": "mon_zombie",

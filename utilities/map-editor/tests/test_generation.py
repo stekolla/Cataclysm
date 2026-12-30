@@ -126,6 +126,146 @@ def designed_site(construction):
     return repo, plan
 
 
+def test_physical_site_policies_preserve_evidence_and_limit_population(designed_site):
+    from server.stocking import stock_plan
+
+    repo, raw = designed_site
+    source = repo.root / "data/json/design.json"
+    records = json.loads(source.read_text())
+    function = next(r for r in records if r.get("id") == "test_site")
+    function.update(required_activities=[], population_activities=[], reward_policy="none",
+                    site_requirements=[{"any_of": ["t_paving"], "minimum": 4, "contiguous": True}],
+                    population_profile={"mode": "ambient"})
+    del function["default_encounter_group"]
+    for space in raw["spaces"]:
+        space.pop("activities", None)
+    source.write_text(json.dumps(records))
+    repo.refresh()
+    plan = Plan.model_validate(raw)
+    development.check_activities(repo.design.resolve("test_site", "test_difficulty"), set(), set())
+    site, report = stock_plan(repo, plan)
+    assert not report["conflicts"] and not site.design_summary["missing"]
+    assert not site.population_objects
+    scattered = plan.model_dump(by_alias=True)
+    scattered["areas"] = [{"rect": [i, 0, i + 1, 1], "terrain": "t_paving"} for i in (3, 5, 7, 9)]
+    with pytest.raises(SpatialError, match="site requirement"):
+        Construction(repo, Plan.model_validate(scattered), final=True)
+
+    function.update(default_encounter_group="GROUP_TEST", population_profile={
+        "mode": "habitat", "near": ["t_paving"], "radius": 1, "required_monsters": ["mon_test"],
+    })
+    group = next(r for r in records if r.get("name") == "GROUP_TEST")["//design"]
+    group.update(activities=[], placement="restricted")
+    difficulty = next(r for r in records if r.get("id") == "test_difficulty")
+    source.write_text(json.dumps(records))
+    repo.refresh()
+    with pytest.raises(ValueError, match="required population"):
+        Construction(repo, plan, final=True)
+    physical = plan.model_copy(update={"include_encounters": False})
+    site, report = stock_plan(repo, physical)
+    assert not report["conflicts"] and not site.design_summary["missing"]
+    assert site.design_summary["site_coverage"][0]["complete"]
+    assert not site.population_objects and not site.design_summary["additional_population"]
+    assert "population_profile" not in site.contract["function"]["definition"]
+    assert "encounter_types" not in site.contract["difficulty"]["definition"]
+    with pytest.raises(SpatialError, match="site requirement"):
+        Construction(repo, Plan.model_validate({**scattered, "include_encounters": False}), final=True)
+    difficulty["guaranteed_hostiles"] = True
+    source.write_text(json.dumps(records))
+    repo.refresh()
+    with pytest.raises(ValueError, match="not classified"):
+        Construction(repo, plan, final=True)
+    group["location_functions"] = ["test_site"]
+    source.write_text(json.dumps(records))
+    repo.refresh()
+    habitat = Construction(repo, plan, final=True)
+    operations = habitat.population_objects
+    assert [op[2]["reserved_population"] for op in operations] == list(range(4))
+    assert operations[0][1] == "place_monster" and operations[0][2]["monster"] == "mon_test"
+    assert all(op[1] == "place_monsters" and op[2]["monster"] == "GROUP_TEST" for op in operations[1:])
+    assert all(2 <= p[0] <= 7 and p[1] < 6 and p not in habitat.sketch.reserved for p, _, _ in operations)
+    raw["population"] = {"encounters": [{"space": "front", "monster": "mon_test", "at": [4, 1]}]}
+    with pytest.raises(SpatialError, match="profile"):
+        Construction(repo, Plan.model_validate(raw), final=True)
+    with pytest.raises(SpatialError, match="Location-only"):
+        Construction(repo, Plan.model_validate({**raw, "include_encounters": False}), final=True)
+
+
+def test_span_requires_water_origin_and_one_continuous_surface():
+    rules = {"locations": ["lake_shore", "lake_surface"], "span": {
+        "surface": ["deck"], "banks": ["grass"], "shallows": ["shallow"], "water": ["deep"]}}
+    parcels = [SimpleNamespace(omt=(i, 0), location=location) for i, location in enumerate(rules["locations"])]
+    intent = SimpleNamespace(parcels=parcels, neighbors=[])
+    with pytest.raises(SpatialError, match="origin"):
+        siting.check_placement(intent, rules)
+    parcels[0].location, parcels[1].location = parcels[1].location, parcels[0].location
+    siting.check_placement(intent, rules)
+    cells = {(x, 1, 0): Tile(terrain=t)
+             for x, t in enumerate(["deep", "deck", "deck", "deck", "deck", "grass"], 21)}
+    cells[24, 0, 0] = Tile(terrain="shallow")
+    site = SimpleNamespace(plan=SimpleNamespace(siting=intent), sketch=SimpleNamespace(cells=cells),
+                           walkable=lambda p: True, contract={"function": {"definition": {
+                               "site_requirements": [{"any_of": ["deck"], "minimum": 3}]}}})
+    siting.check_terrain(site, rules)
+    site.walkable = lambda p: p != (23, 1, 0)
+    with pytest.raises(SpatialError, match="span"):
+        siting.check_terrain(site, rules)
+
+
+def test_network_rejects_interior_obstructions_despite_matching_edges():
+    from server.world_design import check_network
+
+    tiles = {(x, y, 0): {"terrain": "t_pavement", "passable": True} for x in range(72) for y in range(6)}
+    seams = [{"from": [i, 0, 0], "to": [i+1, 0, 0], "kind": "road", "minimum": 6} for i in range(2)]
+    check_network(tiles, seams)
+    for y in range(6):
+        tiles[32, y, 0]["passable"] = False
+    with pytest.raises(SpatialError, match="continuous"):
+        check_network(tiles, seams)
+    for tile in tiles.values():
+        tile.update(terrain="t_railroad_track", passable=True)
+    for seam in seams:
+        seam.update(kind="rail")
+    check_network(tiles, seams)
+    tiles[32, 1, 0].update(terrain="t_rock", passable=False)
+    with pytest.raises(SpatialError, match="tracks"):
+        check_network(tiles, seams)
+
+
+def test_mutable_edits_preserve_join_contract_and_validate_realized_water():
+    from server.world_design import WorldPlan, check_assembly, check_stream, distance_range, mutable
+
+    assert distance_range({"city_distance": [10, -1]}) == [10, 180]
+    assert distance_range({"city_distance": [-1, 16]}) == [0, 16]
+
+    source = {"root": "piece", "overmaps": {"piece": {"east": "link"}}, "joins": ["link"],
+              "shared": {"depth": [1, 3]}, "phases": [[{"overmap": "piece", "weight": 2, "scale": "depth"}]]}
+    plan = WorldPlan(kind="world-plan", template="fixture", shared={"depth": 2}, weights={"0/piece": 9})
+    output, _ = mutable(plan, source)
+    assert output["phases"][0][0]["weight"] == 9 and output["shared"]["depth"] == [2, 2]
+    assert source["phases"][0][0]["weight"] == 2 and source["shared"]["depth"] == [1, 3]
+    with pytest.raises(ValueError, match="native range"):
+        mutable(plan.model_copy(update={"shared": {"depth": 4}}), source)
+    with pytest.raises(ValueError, match="reciprocal"):
+        mutable(plan, {**source, "joins": [{"id": "link", "opposite": "unmatched"}]})
+    water = {(x, x % 2, 0): {"terrain": "t_water_sh"} for x in range(72)}
+    assert check_stream(water)["water_segments"] == 3
+    del water[27, 1, 0]
+    with pytest.raises(SpatialError, match="stream"):
+        check_stream(water)
+
+    # A physical route must reach the distinctive underground feature even on an empty roll.
+    tiles = {(0, 0, 0): {"passable": True, "terrain": "down", "vertical": ["down"]},
+             (0, 0, -1): {"passable": True, "terrain": "up", "vertical": ["up"]},
+             (1, 0, -1): {"passable": True, "terrain": "floor"},
+             (2, 0, -1): {"passable": True, "terrain": "pool"}}
+    profile = {"kind": "pit", "passage": "pool"}
+    assert check_assembly(tiles, {}, profile)["connected_underground"] == 1
+    tiles[1, 0, -1]["passable"] = False
+    with pytest.raises(SpatialError, match="No route"):
+        check_assembly(tiles, {"deferred_spawns": [{"id": "resident", "count": 1}]}, profile)
+
+
 def test_architecture_draft_can_be_revised_without_painting_space_masks(designed_site, tmp_path, capsys):
     repo, plan = designed_site
     source, native = tmp_path / "plan.json", tmp_path / "compiled.json"
@@ -150,6 +290,12 @@ def test_architecture_draft_can_be_revised_without_painting_space_masks(designed
     assert updated["terrain"] == draft["terrain"]
     assert updated["summary"]["spaces"]["isolated"]["squares"]["usable_before_furnishing"] == 16
     assert revised_native.read_bytes() == native.read_bytes()
+    assert main([*args, "--location-only"]) == 0
+    physical = json.loads(capsys.readouterr().out)
+    assert physical["plan"]["include_encounters"] is False
+    source.write_text(json.dumps(physical))
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["plan"]["include_encounters"] is False
 
 
 @pytest.mark.parametrize("legacy", [
@@ -476,6 +622,17 @@ def test_design_stock_and_encounters_share_the_omt_contract(designed_site, varia
     assert additional["location_difficulty"] == "test_difficulty"
     assert additional["reserved_population"] == reserved
     assert "population" not in additional
+
+    # Opting out changes only the encounter operations. Required stock and rewards still apply.
+    plan["include_encounters"] = False
+    del plan["population"]["encounters"]
+    physical = Construction(repo, Plan.model_validate(plan), final=True)
+    assert not physical.population_sources and not physical.additional_population
+    compiled = json.loads(next(iter(physical.compile("test_site_export").values()))[1])[-1]["object"]
+    assert compiled == {k: v for k, v in native.items() if k not in {"place_monster", "place_monsters"}}
+    plan["population"]["stock"][0]["primary_reward"] = False
+    with pytest.raises(SpatialError, match="Missing primary reward"):
+        Construction(repo, Plan.model_validate(plan), final=True)
 
 
 def test_scoped_population_revision_uses_the_actual_change(population):
@@ -1488,6 +1645,17 @@ def test_model_coordinate_schemas_use_homogeneous_array_items():
     assert schema["properties"]["stairs"]["items"]["items"]["maxItems"] == 3
 
 
+def test_location_only_keeps_stock_in_whole_plan_and_edit_tools():
+    for model in (development.ArchitecturalRevision, development.Furnishings, development.ConstructionPopulation,
+                  development.PopulationEdit, development.FurnishingEdit):
+        schema = model.model_json_schema()
+        scoped = decision.construction_schema("submit_design", schema, {}, include_encounters=False)
+        assert "encounters" not in json.dumps(scoped)
+        assert "Encounter" not in scoped.get("$defs", {})
+        assert "terrain_stock" in json.dumps(scoped)
+        assert "encounters" in json.dumps(schema)
+
+
 def planning_repo(root, *, authored=False):
     floors = {planner.FLOOR, planner.PAVEMENT, "t_grass"}
     furniture = {asset for recipe in planner.FIXTURES.values() for asset in recipe}
@@ -1884,6 +2052,7 @@ def test_first_sketch_sets_the_budget_without_resetting_usage(designed_site, mon
         patch.setattr(engine, "launch", lambda draft: draft)
         draft = engine.start(Start(location_function="test_site", difficulty="test_difficulty", provider_consent=True,
                                    site_constraints={"max_ground_tiles": maximum}, limits=start))
+    assert draft.include_encounters is False
     assert draft.limits.seconds == (1200 if maximum == 4 else 900)
     draft.stage = development.DECISIONS
     development.apply(repo, draft, workspace.Shortlist(ideas=architectural_proposal()["ideas"], shortlist=[4, 1, 2],
@@ -3418,6 +3587,69 @@ def test_construction_development_resumes_and_validates_scoped_revisions(designe
     asyncio.run(check())
 
 
+def test_function_inference_searches_beyond_prompt_and_handles_offline(tmp_path, monkeypatch):
+    functions = [{"type": "location_function", "id": f"site_{i:02}", "placement_context": "commercial",
+                  "purpose": "Distribute supplies."} for i in range(30)]
+    functions.append({"type": "location_function", "id": "yard", "placement_context": "industrial",
+                      "purpose": "Consolidate incoming shipments."})
+    repo = fixture_repo(tmp_path, functions)
+    draft = Draft(id="choose", stage=development.INFER, construction_workflow=True, provider_consent=True,
+                  brief="A yard for incoming shipments")
+    context = development.context(repo, draft)[1]
+    assert [f["id"] for f in context["available_functions"]] == ["yard"]
+    assert len(development.find_functions(repo, "supplies")) == 8
+    find = designer.construction_tools(repo, development.INFER, context, set())["find_functions"][2]
+    assert find(designer.FunctionQuery(query="site_29"))[0]["id"] == "site_29"
+    assert not find(designer.FunctionQuery(query="shipments", context="commercial"))
+
+    def unavailable(*args):
+        raise arrangements.DiscoveryError("Offline")
+
+    monkeypatch.setattr(repo.discovery, "rank", unavailable)
+    assert development.context(repo, draft)[1]["available_functions"] == context["available_functions"]
+    assert not development.find_functions(repo, "A zeppelin")
+    with pytest.raises(SpatialError, match="Unclear"):
+        development.apply(repo, draft, development.FunctionChoice(explanation="Unclear use."))
+    assert draft.location_function is None
+
+
+def test_area_suggestions_share_one_activity_reservation(tmp_path, monkeypatch):
+    from server import drawing_workspace as w
+
+    def unit(name, activity, detail):
+        return {
+            "type": "mapgen", "nested_mapgen_id": name, "method": "json",
+            "reuse": {"kind": "room" if detail else "furnishings", "activities": [activity],
+                      "host": ["clear", "walkable_floor"], "access": [["use"]],
+                      "ports": [{"id": "use", "direction": "north", "cells": [[1, 0]], "clearance": 1}],
+                      **({"detail": "reach_in", "tags": ["other"]} if detail else {})},
+            "object": {"mapgensize": [3, 3], "furniture": {"D": "f_desk"},
+                       **({"rows": ["#+#", "#D#", "###"], "terrain": {"#": "t_wall", "+": "t_door_c"}}
+                          if detail else {"rows": ["...", ".D.", "..."]})},
+        }
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0},
+        {"type": "terrain", "id": "t_door_c", "name": "door", "move_cost": 0, "open": "t_floor"},
+        *(unit(f"desk{i}", "study", False) for i in range(4)),
+        *(unit(f"room{i}", "study", True) for i in range(3)),
+        unit("counter", "intake", False), unit("booth", "intake", True),
+    ])
+    library = repo.arrangements
+    program = w.SpatialProgram(areas=[{"name": "Entry", "intent": "Check in", "activities": ["intake"]}])
+
+    def suggest(hits, details=True):
+        monkeypatch.setattr(library, "_rank_area", lambda _: hits)
+        return library.guidance("study", {"intake"}, set(), include_details=details, program=program)["by_area"]["Entry"]
+
+    assert suggest(["counter"]) == ["counter"]
+    assert suggest(["booth"]) == ["booth"]
+    assert suggest(["desk0", "desk1", "desk2", "room0", "room1", "counter", "booth"]) == [
+        "desk0", "desk1", "counter", "room0", "room1",
+    ]
+    assert suggest(["booth", "desk0", "counter"], False) == ["desk0", "counter"]
+
+
 def test_station_library_only_freezes_verified_furniture(tmp_path):
     nest = {
         "type": "mapgen", "nested_mapgen_id": "pair", "method": "json",
@@ -3802,6 +4034,18 @@ def test_furnishing_palette_includes_all_matching_options_and_keeps_other_settin
     assert choices.physical_assets(["test_service"], optional=True)["test_service"]["surface"] == ids[2:6]
     assert other.physical_assets(["test_service"], optional=True)["test_service"]["surface"] == ids[:4]
     assert {tile["id"] for tile in repo.tiles("steel", "furniture")} >= set(ids[2:])
+
+
+def test_specialized_enclosures_are_discoverable_only_for_matching_activities(tmp_path):
+    metadata = {"roles": ["containment_barrier"], "activities": ["inspection"]}
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_partition", "move_cost": 0, "//design": metadata},
+        {"type": "terrain", "id": "t_partition_open", "move_cost": 2, "//design": metadata},
+    ])
+    assert "t_partition" not in design_evidence.building_materials(repo)
+    palette = design_evidence.building_materials(repo, {"activities": [{"id": "inspection"}]})
+    assert palette["t_partition"].startswith("perimeter |")
+    assert "t_partition_open" not in palette
 
 
 def test_material_samples_preserve_fixture_context_and_source_priority(construction):
@@ -5831,6 +6075,58 @@ def test_stock_search_reserves_the_only_reward_without_granting_it(designed_site
     assert stock.item_group == report["reward_option"]["item_group"] == "incompatible_stock"
     assert not stock.primary_reward
     assert len(site.design_summary["missing"]) == 1
+
+
+def test_required_restricted_stock_is_discoverable_without_automatic_placement(designed_site):
+    from server.stocking import stock_plan
+
+    repo, plan = designed_site
+    repo.design.add({}, {"type": "location_role", "id": "sealed_goods", "purpose": "Confidential supplies."})
+    service = repo.design.require("location_activity", "test_service")["definition"]
+    service["required_stock_roles"] = [{"scope": "location", "any_of": ["sealed_goods"]}]
+    restricted = repo.design.metadata("item_group", "restricted_stock")
+    restricted["roles"] = ["sealed_goods"]
+    restricted.pop("reward_tier")
+    plan["arrangements"] = [{"name": "bench", "space": "inside", "anchors": [[5, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    site, report = stock_plan(repo, Plan.model_validate(plan))
+    assert "requires explicit restricted stock" in report["conflicts"][0]
+    assert not site.plan.population.stock
+    choices = design_evidence.Choices.for_site(site)
+    assert choices.stock_fixtures(["test_service"])["test_service"]["sealed_goods"] == ["f_desk"]
+    options = choices.stock(site)["inside"]["groups_by_asset"]["f_test_bench"]
+    assert options["restricted_groups_by_activity"] == {"test_service": {"sealed_goods": ["restricted_stock"]}}
+    assert "restricted_primary_reward" not in options
+    restricted["location_functions"] = ["other_site"]
+    unauthorized = design_evidence.Choices.for_site(site).stock(site)
+    assert "restricted_groups_by_activity" not in unauthorized["inside"]["groups_by_asset"]["f_test_bench"]
+
+
+def test_primary_reward_sources_apply_to_resolution_suggestions_and_placement(designed_site):
+    from server.stocking import stock_plan
+
+    repo, plan = designed_site
+    function = repo.design.require("location_function", "test_site")["definition"]
+    function["primary_reward_activities"] = ["unrelated"]
+    with pytest.raises(ValueError, match="primary reward activities"):
+        repo.design.resolve("test_site", "test_difficulty")
+    function["primary_reward_activities"] = ["test_support"]
+    assert not repo.design.has_primary_reward("test_site", ["test_service"], "industrial", "useful")
+    with pytest.raises(ValueError, match="Unsupported difficulty"):
+        repo.design.resolve("test_site", "test_difficulty")
+    repo.design.add({}, {"type": "TOOL", "id": "test_tool", "//design": {
+        "activities": ["test_support"], "reward_tier": "useful",
+    }})
+    plan["arrangements"] = [{"name": "bench", "space": "inside", "anchors": [[5, 8]],
+                             "parts": [{"asset": "f_test_bench", "at": [0, 0]}]}]
+    site, report = stock_plan(repo, Plan.model_validate(plan))
+    assert report["reward_option"]["item"] == "test_tool"
+    choices = design_evidence.Choices.for_site(site)
+    assert set(choices.primary_rewards(choices.activities, [])) == {"test_support"}
+    plan["population"] = {"stock": [{"furnishing": "bench", "asset": "f_test_bench", "item_group": "test_stock",
+                                     "primary_reward": True}]}
+    with pytest.raises(SpatialError, match="Primary reward test_stock"):
+        Construction(repo, Plan.model_validate(plan))
 
 
 def test_initial_population_offers_optional_stock_and_retains_explicit_empty(designed_site):

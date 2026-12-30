@@ -452,7 +452,7 @@
     "id": "fresh_produce",
     "//design": {
       "roles": [ "food_stock" ],
-      "activities": [ "food_retail", "food_storage", "kitchen" ],
+      "activities": [ "food_retail", "food_storage", "kitchen", "food_irradiation" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "refrigerated_display", "utility_shelf" ],
       "reward_tier": "common"
@@ -533,7 +533,7 @@
     "id": "candy_chocolate",
     "//design": {
       "roles": [ "food_stock" ],
-      "activities": [ "food_retail", "food_storage" ],
+      "activities": [ "food_retail", "food_storage", "confectionery_retail" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "cabinet" ],
       "reward_tier": "common"
@@ -917,7 +917,7 @@
     "id": "MRE",
     "//design": {
       "roles": [ "food_stock" ],
-      "activities": [ "camping", "emergency_sheltering" ],
+      "activities": [ "camping", "emergency_sheltering", "survival_stockpiling" ],
       "placement": "normal",
       "storage_roles": [ "locker", "crate", "utility_shelf" ],
       "reward_tier": "common"
@@ -1102,7 +1102,7 @@
     "id": "barbecue",
     "//design": {
       "roles": [ "food_stock", "beverage_stock" ],
-      "activities": [ "camping", "food_service" ],
+      "activities": [ "camping", "food_service", "park_leisure" ],
       "placement": "normal",
       "storage_roles": [ "table", "work_surface" ],
       "reward_tier": "common"

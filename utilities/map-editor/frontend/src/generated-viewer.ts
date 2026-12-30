@@ -26,6 +26,7 @@ import {
     type Screenshot,
 } from "./generated-render";
 import { pickTileset, type RawTileset, Renderer, TileDefinitions } from "./renderer";
+import { worldPlans } from "./world-plans";
 
 const definitions = new TileDefinitions();
 let renderer = new Renderer(undefined, definitions);
@@ -358,7 +359,7 @@ function refresh(resetFloor: boolean) {
     syncControls();
 }
 
-async function openFile(file: File | Promise<File>, side: "a" | "b") {
+async function openFile(file: File | Promise<File>, side: "a" | "b", worldPreview = false) {
     const request = ++fileRequest[side];
     text("notice", "Reading export…");
     try {
@@ -374,7 +375,11 @@ async function openFile(file: File | Promise<File>, side: "a" | "b") {
             mapB = next;
             view = "difference";
         }
-        refresh(side === "a");
+        if (worldPreview) {
+            view = "a";
+            z = [...next.floors].sort(([, a], [, b]) => b.tiles.size - a.tiles.size)[0][0];
+        }
+        refresh(side === "a" && !worldPreview);
         const count = next.floors.size;
         text(
             "notice",
@@ -384,6 +389,8 @@ async function openFile(file: File | Promise<File>, side: "a" | "b") {
         if (request === fileRequest[side]) text("notice", errMessage(error));
     }
 }
+
+worldPlans(file => openFile(file, "a", true));
 
 async function changeTileset(id: string) {
     const request = ++assetRequest;

@@ -142,7 +142,7 @@
     "id": "wheels",
     "//design": {
       "roles": [ "component_stock" ],
-      "activities": [ "vehicle_service", "vehicle_retail" ],
+      "activities": [ "vehicle_service", "vehicle_retail", "car_sales" ],
       "placement": "normal",
       "storage_roles": [ "warehouse_shelf", "display_rack" ],
       "terrain_roles": [ "outdoor_ground" ],

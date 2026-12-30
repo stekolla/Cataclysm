@@ -197,7 +197,10 @@
     "id": "car",
     "type": "vehicle",
     "name": "Car",
-    "//design": { "description": "A typical passenger automobile for commuting, errands and family trips." },
+    "//design": {
+      "description": "A typical passenger automobile for commuting, errands and family trips.",
+      "roles": [ "parked_vehicle", "display_car" ]
+    },
     "blueprint": [
       [ "o-++-o" ],
       [ "+=##'|" ],
@@ -399,7 +402,10 @@
     "id": "car_mini",
     "type": "vehicle",
     "name": "City Car",
-    "//design": { "description": "A compact city runabout sized for crowded streets and small parking spaces." },
+    "//design": {
+      "description": "A compact city runabout sized for crowded streets and small parking spaces.",
+      "roles": [ "parked_vehicle", "display_car" ]
+    },
     "blueprint": [
       [ "o+-o" ],
       [ "+#'|" ],
@@ -468,7 +474,10 @@
     "id": "car_hatch",
     "type": "vehicle",
     "name": "Hatchback",
-    "//design": { "description": "A compact passenger car with a lift-up rear hatch for loading luggage." },
+    "//design": {
+      "description": "A compact passenger car with a lift-up rear hatch for loading luggage.",
+      "roles": [ "parked_vehicle", "display_car" ]
+    },
     "blueprint": [
       [ "o++-o" ],
       [ "+##'|" ],
@@ -546,7 +555,7 @@
     "id": "car_sports",
     "type": "vehicle",
     "name": "Sports Car",
-    "//design": { "description": "A low, fast performance coupe for recreational driving on paved roads." },
+    "//design": { "description": "A low, fast performance coupe for recreational driving on paved roads.", "roles": [ "display_car" ] },
     "blueprint": [
       [ "o-+-o" ],
       [ "+=#'|" ],
@@ -756,7 +765,7 @@
     "id": "car_racing_electric",
     "type": "vehicle",
     "name": "Electric Racing Car",
-    "//design": { "description": "An electric competition car built for high speeds on a race track." },
+    "//design": { "description": "An electric competition car built for high speeds on a race track.", "roles": [ "racing_vehicle" ] },
     "blueprint": [
       [ "o-+-o" ],
       [ "+=#'|" ],
@@ -811,7 +820,10 @@
     "id": "electric_car",
     "type": "vehicle",
     "name": "Electric Car",
-    "//design": { "description": "A battery-powered passenger car that recharges at an electric charging station." },
+    "//design": {
+      "description": "A battery-powered passenger car that recharges at an electric charging station.",
+      "roles": [ "parked_vehicle", "display_car" ]
+    },
     "blueprint": [
       [ "##++-o" ],
       [ "+=##'|" ],
@@ -1495,7 +1507,7 @@
     "id": "formula1_car",
     "type": "vehicle",
     "name": "Formula One Car",
-    "//design": { "description": "A single-seat open-wheel race car for a Grand Prix circuit." },
+    "//design": { "description": "A single-seat open-wheel race car for a Grand Prix circuit.", "roles": [ "racing_vehicle" ] },
     "flags": [ "VEHICLE_UNLOCKED", "VEHICLE_NO_LOCKS" ],
     "blueprint": [  ],
     "parts": [

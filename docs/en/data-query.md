@@ -212,6 +212,7 @@ Use the `design` subcommands from the repository root. Results are JSON (or
 ```sh
 python3 scripts/data_query.py design functions
 python3 scripts/data_query.py design resolve grocery --difficulty low
+python3 scripts/data_query.py design resolve wasp_tower --difficulty moderate --location-only
 python3 scripts/data_query.py design activities
 python3 scripts/data_query.py design roles
 python3 scripts/data_query.py design difficulties
@@ -249,6 +250,8 @@ no existing function describes the site. Compose it from existing activities; on
 activity if an existing one cannot express the requirement. Use the regional population
 context and, for settlement sites, reference the existing catalog role. The function is not a
 placement entry. Do not specify layouts here or duplicate settlement placement rules.
+Check the [location coverage inventory](location-design-coverage.md) for related uses
+and existing limits before introducing a new function.
 
 `design activities` shows effective physical and stock contracts. `requirements` lists
 physical roles that must all be present; each `alternative_requirements` entry lists roles
@@ -332,9 +335,32 @@ rewards. `--tier` excludes incidental and untiered groups. A tier describes inte
 reward, not every possible roll or a difficulty cap on other loot. Exact items may declare
 `reward_tier` where appropriate. Check inherited classifications on variants as well.
 
+The [landscape](../../data/json/location_landscapes.json) and
+[habitat](../../data/json/location_habitats.json) functions can describe sites without
+room activities. Their `site_requirements` set minimum counts of terrain or furniture,
+with optional floor, maximum and contiguity constraints. The editor checks the built
+site. A vacant site requires undeveloped ground throughout. An ambient population
+profile adds no encounters. Habitat profiles bind eligible population to features
+through `near` and `radius`. They can require exact inhabitants alongside a restricted
+group. This association does not make a group eligible elsewhere. Placement rules
+can also require particular parcel types, perimeter terrain, a span or a connection.
+
+Use `design resolve --location-only` to inspect the requirements used by a new editor
+design. It keeps physical evidence, placement, stock, reward tiers and the habitat
+features that need an accessible approach (`site_landmarks`). It omits encounter
+groups, creature requirements and spawn budgets. For example, a moderate wasp tower
+still needs brood cells above the tower base. Omit `--location-only` to check the
+additional encounter rules as well. `design validate` continues to check the full catalog.
+
 With `--difficulty`, `design resolve` rejects unsupported combinations before generation.
-At least one exact item or eligible group must match the required tier and a required or
-optional activity. Groups also need a compatible target whose native flags allow stock.
+The default `reward_policy` is `required`. An `optional` reward must qualify when supplied.
+A policy of `none` excludes authored loot. For a required reward,
+at least one exact item or eligible group must match the required tier and an eligible
+activity. By default any required or optional activity can supply the primary reward.
+To limit it to particular operations, set `primary_reward_activities` on the function to
+a nonempty list of distinct activities declared by that function. For example, an optional
+staff kitchen at a fire station can still have ordinary supplies without qualifying the
+station for a specialist cooking reward. Groups also need a compatible target whose native flags allow stock.
 That target can come from any setting.
 Restricted groups count only for authorized functions and still require explicit selection.
 Construction checks the activities and stock surfaces actually present in the plan.

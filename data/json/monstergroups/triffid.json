@@ -37,7 +37,8 @@
       "activities": [  ],
       "contexts": [ "specialized" ],
       "minimum_difficulty": "high",
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "triffid_sprout" ]
     }
   },
   {

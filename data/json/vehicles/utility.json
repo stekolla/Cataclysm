@@ -233,7 +233,7 @@
     "//design": {
       "description": "A powered lift truck for moving pallet loads between warehouse racks and loading docks.",
       "contexts": [ "industrial", "commercial" ],
-      "roles": [  ]
+      "roles": [ "cargo_handling" ]
     }
   },
   {

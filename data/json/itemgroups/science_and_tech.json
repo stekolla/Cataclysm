@@ -460,7 +460,7 @@
     "id": "surgery",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "surgery" ],
+      "activities": [ "surgery", "bionics_research" ],
       "placement": "normal",
       "storage_roles": [ "surgical_support", "cabinet", "work_surface" ],
       "reward_tier": "useful"
@@ -579,7 +579,8 @@
       "activities": [ "advanced_materials_research" ],
       "placement": "restricted",
       "storage_roles": [ "warehouse_shelf", "lab_bench" ],
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "materials_laboratory" ]
     },
     "subtype": "distribution",
     "entries": [

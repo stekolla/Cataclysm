@@ -34,7 +34,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "food_stock", "merchandise" ],
-      "activities": [ "food_retail" ],
+      "activities": [ "food_retail", "confectionery_retail" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "display_case" ],
       "reward_tier": "common"

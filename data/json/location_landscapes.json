@@ -1,0 +1,242 @@
+[
+  {
+    "type": "location_function",
+    "id": "vacant_residential_lot",
+    "purpose": "An undeveloped house lot. Leave a broad patch of grass or bare earth facing the street, with scrub or young trees at the margins.",
+    "placement_context": "undeveloped",
+    "settlement_role": "residential",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "vacant": true,
+    "site_requirements": [
+      {
+        "any_of": [
+          "t_grass",
+          "t_grass_long",
+          "t_grass_tall",
+          "t_grass_dead",
+          "t_dirt",
+          "t_underbrush",
+          "t_shrub",
+          "t_tree_young",
+          "t_tree",
+          "t_tree_pine",
+          "t_tree_maple",
+          "t_tree_willow",
+          "t_sidewalk",
+          "t_pavement"
+        ],
+        "minimum": 256,
+        "z": 0
+      },
+      {
+        "any_of": [ "t_grass", "t_grass_long", "t_grass_tall", "t_grass_dead", "t_dirt" ],
+        "minimum": 192,
+        "contiguous": true,
+        "z": 0
+      }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "vacant_commercial_lot",
+    "purpose": "An empty commercial parcel awaiting a tenant. Keep the street entrance clear and the old concrete or asphalt pad exposed.",
+    "placement_context": "undeveloped",
+    "settlement_role": "commercial",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "vacant": true,
+    "site_requirements": [
+      {
+        "any_of": [ "t_concrete", "t_pavement", "t_sidewalk", "t_dirt", "t_grass", "t_grass_long", "t_grass_dead", "t_underbrush" ],
+        "minimum": 256,
+        "z": 0
+      },
+      { "any_of": [ "t_concrete", "t_pavement" ], "minimum": 96, "contiguous": true, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "woodland_basin",
+    "purpose": "An undeveloped woodland pool. Shape an irregular freshwater pond with a shallow bank and a wooded fringe that opens onto the water.",
+    "placement_context": "wetland",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_water_dp", "t_water_sh" ], "minimum": 64, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_dp" ], "minimum": 12, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_sh" ], "minimum": 20, "z": 0 },
+      {
+        "any_of": [ "t_tree", "t_tree_young", "t_tree_willow", "t_tree_pine", "t_tree_maple" ],
+        "minimum": 12,
+        "z": 0
+      },
+      { "any_of": [ "t_grass", "t_dirt", "t_underbrush", "t_shrub" ], "minimum": 36, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "bog",
+    "purpose": "An undisturbed bog. Break up the swamp with brackish shallows, deeper pools and hummocks of grass or moss. Leave a way between the willows.",
+    "placement_context": "wetland",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_swater_sh", "t_swater_dp" ], "minimum": 72, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_swater_sh" ], "minimum": 48, "z": 0 },
+      { "any_of": [ "t_swater_dp" ], "minimum": 8, "z": 0 },
+      { "any_of": [ "t_grass", "t_grass_long", "t_moss", "t_underbrush" ], "minimum": 40, "z": 0 },
+      { "any_of": [ "t_tree_willow", "t_tree_young", "t_shrub" ], "minimum": 8, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "impact_crater",
+    "purpose": "An impact crater with scorched ground. Hollow out a broad depression, scatter broken stone inside it and leave ash at the rim.",
+    "placement_context": "undeveloped",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_pit_shallow", "t_pit" ], "minimum": 64, "contiguous": true, "z": 0 },
+      { "any_of": [ "f_rubble_rock" ], "minimum": 12, "z": 0 },
+      { "any_of": [ "f_ash" ], "minimum": 6, "z": 0 },
+      { "any_of": [ "t_dirt", "t_grass_dead", "t_rock_floor_no_roof" ], "minimum": 20, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "natural_spring",
+    "purpose": "A natural spring rising in open ground. Set a small pool among exposed rocks and boulders with a shallow lip reachable from dry grass.",
+    "placement_context": "wetland",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_water_dp", "t_swater_dp" ], "minimum": 4, "maximum": 48, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_sh", "t_swater_sh" ], "minimum": 10, "z": 0 },
+      {
+        "any_of": [ "f_boulder_small", "f_boulder_medium", "f_boulder_large", "f_rubble_rock" ],
+        "minimum": 4,
+        "z": 0
+      },
+      { "any_of": [ "t_grass", "t_dirt", "t_rock_floor_no_roof" ], "minimum": 96, "contiguous": true, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "shallow_ore_vein",
+    "purpose": "A natural ore seam below a field. Mark the buried vein with an outcrop of bare stone and scattered boulders. Keep the surrounding rock intact.",
+    "placement_context": "undeveloped",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_grass", "t_grass_long", "t_dirt" ], "minimum": 96, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_rock_floor_no_roof" ], "minimum": 5, "z": 0 },
+      { "any_of": [ "f_boulder_small", "f_boulder_medium", "f_boulder_large" ], "minimum": 6, "z": 0 },
+      { "any_of": [ "t_rock" ], "minimum": 256, "contiguous": true, "z": -1 },
+      {
+        "any_of": [
+          "t_rock_ore_iron",
+          "t_rock_ore_banded_iron",
+          "t_rock_ore_copper",
+          "t_rock_ore_tetrahedrite",
+          "t_rock_ore_chalcopyrite",
+          "t_rock_ore_lead",
+          "t_rock_ore_galena",
+          "t_rock_ore_galenau",
+          "t_rock_ore_tin",
+          "t_rock_ore_coppin",
+          "t_rock_ore_bronzium",
+          "t_rock_ore_silver",
+          "t_rock_ore_gold",
+          "t_rock_ore_electrumite"
+        ],
+        "minimum": 6,
+        "contiguous": true,
+        "z": -1
+      }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" }
+  },
+  {
+    "type": "location_function",
+    "id": "roadside_billboard",
+    "purpose": "A roadside billboard. Face a long advertising panel toward traffic on raised columns, with a ladder to the narrow maintenance walkway.",
+    "placement_context": "commercial",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_column" ], "minimum": 2, "z": 0 },
+      { "any_of": [ "t_ladder_up" ], "minimum": 1, "z": 0 },
+      { "any_of": [ "t_ladder_down" ], "minimum": 1, "z": 1 },
+      { "any_of": [ "t_wall_w" ], "minimum": 6, "contiguous": true, "z": 1 },
+      { "any_of": [ "t_bridge" ], "minimum": 6, "contiguous": true, "z": 1 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" },
+    "placement_requirements": { "locations": [ "land" ], "connections": [ "local_road" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "lake_island",
+    "purpose": "An undeveloped lake island. Surround a patch of dry ground with shallow water and a continuous belt of deep lake water.",
+    "placement_context": "undeveloped",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_grass", "t_dirt", "t_sand", "t_underbrush" ], "minimum": 48, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_sh" ], "minimum": 24, "z": 0 },
+      { "any_of": [ "t_water_dp" ], "minimum": 96, "contiguous": true, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" },
+    "placement_requirements": { "locations": [ "lake_surface" ], "perimeter": [ "t_water_dp" ] }
+  },
+  {
+    "type": "location_function",
+    "id": "lake_shore_dock",
+    "purpose": "A short empty landing extending into a lake. Run a continuous wooden dock from the dry shoreline across the shallows to deep water.",
+    "placement_context": "water",
+    "required_activities": [  ],
+    "optional_activities": [  ],
+    "population_activities": [  ],
+    "site_requirements": [
+      { "any_of": [ "t_dock" ], "minimum": 8, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_dp" ], "minimum": 64, "contiguous": true, "z": 0 },
+      { "any_of": [ "t_water_sh" ], "minimum": 12, "z": 0 },
+      { "any_of": [ "t_grass", "t_dirt", "t_sand" ], "minimum": 24, "contiguous": true, "z": 0 }
+    ],
+    "reward_policy": "none",
+    "population_profile": { "mode": "ambient" },
+    "placement_requirements": {
+      "locations": [ "lake_shore", "lake_surface" ],
+      "span": {
+        "surface": [ "t_dock" ],
+        "banks": [ "t_grass", "t_dirt", "t_sand" ],
+        "water": [ "t_water_dp" ],
+        "shallows": [ "t_water_sh" ]
+      }
+    }
+  }
+]

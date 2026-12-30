@@ -502,7 +502,7 @@
     "items": [ [ "powered_earmuffs", 10 ], [ "ear_plugs", 50 ] ],
     "//design": {
       "roles": [ "protective_equipment" ],
-      "activities": [ "machining", "weapon_maintenance" ],
+      "activities": [ "machining", "weapon_maintenance", "target_practice" ],
       "storage_roles": [ "locker", "cabinet" ],
       "placement": "normal",
       "reward_tier": "useful"
@@ -1070,7 +1070,7 @@
     ],
     "//design": {
       "roles": [ "clothing_stock" ],
-      "activities": [ "sports", "changing" ],
+      "activities": [ "sports", "changing", "martial_arts" ],
       "storage_roles": [ "locker", "wardrobe" ],
       "placement": "normal",
       "reward_tier": "common"
@@ -2551,7 +2551,7 @@
     ],
     "//design": {
       "roles": [ "clothing_stock", "protective_equipment" ],
-      "activities": [ "sports", "sporting_retail" ],
+      "activities": [ "sports", "sporting_retail", "swimming" ],
       "storage_roles": [ "locker", "clothing_display" ],
       "placement": "normal",
       "reward_tier": "useful"
@@ -2563,7 +2563,7 @@
     "items": [ [ "bikini_top", 50 ], [ "dive_bag", 5 ], [ "flotation_vest", 10 ], [ "scuba_tank", 2 ] ],
     "//design": {
       "roles": [ "clothing_stock", "protective_equipment" ],
-      "activities": [ "sports", "sporting_retail" ],
+      "activities": [ "sports", "sporting_retail", "swimming" ],
       "storage_roles": [ "locker", "clothing_display" ],
       "placement": "normal",
       "reward_tier": "useful"

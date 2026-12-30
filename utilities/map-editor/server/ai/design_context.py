@@ -4,7 +4,7 @@ from .. import development as dev, direct_drawing, drawing_workspace
 from ..reference_policy import ReferencePolicy
 
 
-COMMON = {"brief", "revision", "site_constraints", "issue", "recovery", "rejected_proposal"}
+COMMON = {"brief", "revision", "site_constraints", "site_contract", "issue", "recovery", "rejected_proposal"}
 STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
 DRAWING = INTENT | {"spatial_program", "site_scale", "use", "architecture", "drawing_feedback",
@@ -18,7 +18,7 @@ FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_
 # Every stage gets just the facts used to make that decision. In particular, the earlier
 # style comparisons and the unselected designs cannot follow the winner into detailing.
 STAGES = {
-    dev.INFER: {"available_functions"},
+    dev.INFER: {"available_functions", "world_plans"},
     dev.PROPERTY: {"use", "site_scale", "space_needs"},
     dev.CONTRAST: {"use", "site_scale", "property_program"},
     dev.GRAMMAR: {"use", "style_study", "site_scale"},

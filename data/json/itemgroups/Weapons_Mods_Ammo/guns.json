@@ -60,7 +60,8 @@
       "activities": [ "bedroom", "weapon_retail" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "normal",
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling", "prepared_home", "hunting_lodge", "gun_store", "hunting_store" ]
     }
   },
   {
@@ -523,7 +524,8 @@
       "activities": [ "bedroom", "weapon_retail" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "normal",
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling", "prepared_home", "hunting_lodge", "gun_store", "hunting_store" ]
     }
   },
   {
@@ -920,7 +922,8 @@
       "activities": [ "bedroom", "weapon_retail" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "normal",
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling", "prepared_home", "hunting_lodge", "gun_store", "hunting_store" ]
     }
   },
   {
@@ -1198,7 +1201,8 @@
       "activities": [ "bedroom", "weapon_retail" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "normal",
-      "reward_tier": "useful"
+      "reward_tier": "useful",
+      "location_functions": [ "dwelling", "prepared_home", "hunting_lodge", "gun_store", "hunting_store" ]
     }
   },
   {
@@ -1252,7 +1256,8 @@
       "roles": [ "weapon_stock" ],
       "activities": [ "armory_storage" ],
       "storage_roles": [ "secure_storage" ],
-      "placement": "restricted"
+      "placement": "restricted",
+      "location_functions": [ "military_base", "military_armory", "military_outpost", "military_bunker" ]
     }
   },
   {

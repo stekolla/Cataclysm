@@ -4,7 +4,7 @@
     "id": "default_vending_machine",
     "//design": {
       "roles": [ "vending_stock", "beverage_stock" ],
-      "activities": [ "beverage_service" ],
+      "activities": [ "beverage_service", "vending" ],
       "placement": "normal",
       "storage_roles": [ "vending_machine" ],
       "reward_tier": "common"
@@ -18,7 +18,7 @@
     "id": "vending_food",
     "//design": {
       "roles": [ "vending_stock", "food_stock" ],
-      "activities": [ "food_retail", "food_service" ],
+      "activities": [ "food_retail", "food_service", "vending" ],
       "placement": "normal",
       "storage_roles": [ "vending_machine" ],
       "reward_tier": "common"
@@ -35,7 +35,7 @@
     "id": "vending_drink",
     "//design": {
       "roles": [ "vending_stock", "beverage_stock" ],
-      "activities": [ "beverage_service" ],
+      "activities": [ "beverage_service", "vending" ],
       "placement": "normal",
       "storage_roles": [ "vending_machine" ],
       "reward_tier": "common"
@@ -330,7 +330,7 @@
     "id": "vending_useful",
     "//design": {
       "roles": [ "vending_stock", "equipment_stock" ],
-      "activities": [ "retail" ],
+      "activities": [ "retail", "transit", "vending" ],
       "placement": "normal",
       "storage_roles": [ "vending_machine" ],
       "reward_tier": "useful"

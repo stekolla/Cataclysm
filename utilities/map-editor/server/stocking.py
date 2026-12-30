@@ -64,7 +64,7 @@ def candidates(site, choices):
                         defaults.extend(g for g in ids if g in groups and g not in defaults)
         rewards = sorted((g for g in groups if choices.primary(g, activities)),
                          key=lambda g: defaults.index(g) if g in defaults else len(defaults))
-        rewards.extend(g for g, meta in choices.tiered_groups.items() if meta["placement"] == "restricted"
+        rewards.extend(g for g in choices.restricted if choices.primary(g, activities)
                        and choices.index.compatible(asset, g, activities, kind=kind,
                                                     function=site.plan.location_function, allow_restricted=True))
         display = any("merchandise" in choices.groups[g]["roles"] for g in defaults)
@@ -81,7 +81,7 @@ def exact_rewards(site, choices, allowed):
     for ident in sorted(choices.index.public["item"]):
         meta = choices.index.metadata("item", ident)
         if meta.get("reward_tier") == choices.difficulty["primary_reward_tier"]:
-            for activity in meta.get("activities", ()):
+            for activity in choices.reward_sources.intersection(meta.get("activities", ())):
                 by_activity[activity].append(ident)
     nested = set().union(*(site.installations[s.model_dump_json()] for s in site.plan.nested))
     options = {}
@@ -192,7 +192,10 @@ def allocate(site, choices, targets, fixed_reward, exact, limit=3000):
         defined = any(act in meta["activities"] and set(rule["any_of"]).intersection(meta["roles"])
                       for g, meta in choices.groups.items()
                       if choices.index.stock_eligible(g, [act], function=site.plan.location_function))
-        reason = ("missing definition" if not defined else "search exhausted" if exhausted and i in attainable
+        explicit = any(act in meta["activities"] and set(rule["any_of"]).intersection(meta["roles"])
+                       for meta in choices.restricted.values())
+        reason = ("requires explicit restricted stock" if not defined and explicit else
+                  "missing definition" if not defined else "search exhausted" if exhausted and i in attainable
                   else "competing targets" if options[i] else "no available target")
         conflicts.append(f"{space or 'location'} / {act} / {' or '.join(rule['any_of'])}: {reason}")
     if exhausted and not conflicts:
@@ -239,6 +242,11 @@ def fill(targets, selected, reserved, placements, claims):
 def propose(site, choices, targets, free, cells, exact, claims):
     """Preserve an authored reward or identify one legal option alongside the mandatory rolls."""
     tier = site.design_summary["primary_reward_tier"]
+    if choices.function.get("reward_policy", "required") != "required":
+        selected, conflicts = allocate(site, choices, free, None, {})
+        if choices.function["reward_policy"] == "optional":
+            fill(free, selected, claims.keys(), site.stock_placements, claims)
+        return selected, set(selected), conflicts, set(), None
     reward = next((r for r in site.design_summary["rewards"] if r["primary"]), None)
     if not reward:
         for row in site.design_summary["rewards"]:
@@ -248,8 +256,9 @@ def propose(site, choices, targets, free, cells, exact, claims):
             if row["kind"] == "item_group":
                 if point not in targets or row["id"] not in targets[point].rewards:
                     continue
-            elif not set(choices.index.metadata("item", row["id"]).get("activities", ())).intersection(
-                site.design_summary["activity_coverage"].get(row["space"], ())
+            elif not choices.reward_sources.intersection(
+                choices.index.metadata("item", row["id"]).get("activities", ()),
+                site.design_summary["activity_coverage"].get(row["space"], ()),
             ):
                 continue
             reward = row

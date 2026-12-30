@@ -82,6 +82,33 @@ const pixels = (page: Page, options: Screenshot) =>
         return { size: [image.width, image.height], left: color(1, 2), right: color(12, 2) };
     }, options);
 
+test("previews an edited world plan and invalidates prior downloads after changes", async ({ page }) => {
+    await serve(page);
+    const plan = { kind: "world-plan", template: "fixture" };
+    await page.route(
+        "**/api/world",
+        route =>
+            route.fulfill({ json: [{ plan, purpose: "Fixture network", connections: ["road"], extend: ["road"] }] }),
+    );
+    await page.route(
+        "**/api/world/preview",
+        route =>
+            route.fulfill({
+                json: { capture: raw, special: { id: "draft_fixture" }, sample: { segments: 2, aligned_seams: 1 } },
+            }),
+    );
+    await page.getByText("World plans", { exact: true }).click();
+    await page.getByLabel("Extra tiles per road approach").fill("3");
+    await page.getByLabel("Require existing road").check();
+    const request = page.waitForRequest("**/api/world/preview");
+    await page.getByText("Preview as Map A").click();
+    expect((await request).postDataJSON().plan).toEqual({ ...plan, extend: { road: 3 }, require_existing: ["road"] });
+    await expect(page.locator("#notice")).toContainText("draft_fixture.json");
+    await expect(page.getByText("Save special")).toBeVisible();
+    await page.getByLabel("World seed").fill("18");
+    await expect(page.getByText("Save special")).toBeHidden();
+});
+
 test("loads the export locally, composes atlas layers and captures cropped independent overlays", async ({ page }) => {
     const requests = await serve(page);
     await upload(page, raw);

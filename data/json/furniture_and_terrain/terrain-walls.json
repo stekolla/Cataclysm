@@ -1368,7 +1368,7 @@
     "//design": {
       "roles": [ "containment_barrier" ],
       "activities": [ "specimen_containment" ],
-      "contexts": [ "protected", "specialized" ]
+      "contexts": [ "protected", "specialized", "institutional" ]
     },
     "name": "reinforced glass",
     "description": "A thicker pane of glass with thin metal wires embedded throughout, strengthening the structural properties.  It's a lot stronger than drywall, but it's not made to support a roof and is weaker than concrete.",
@@ -1444,7 +1444,11 @@
   {
     "type": "terrain",
     "id": "t_bars",
-    "//design": { "roles": [ "containment_barrier" ], "activities": [ "detention" ], "contexts": [ "protected", "specialized" ] },
+    "//design": {
+      "roles": [ "containment_barrier" ],
+      "activities": [ "detention" ],
+      "contexts": [ "protected", "specialized", "institutional" ]
+    },
     "name": "metal bars",
     "description": "Thick, heavy bars from the floor to the ceiling, interlaced wall to wall.  Not made to support roofs, but great for blocking paths.",
     "examine_action": "bars",

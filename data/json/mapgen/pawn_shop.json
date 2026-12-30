@@ -552,7 +552,7 @@
     "type": "item_group",
     "//design": {
       "roles": [ "equipment_stock", "merchandise" ],
-      "activities": [ "electronics_retail" ],
+      "activities": [ "electronics_retail", "pawn_retail" ],
       "placement": "normal",
       "storage_roles": [ "display_rack", "display_case" ],
       "reward_tier": "useful"

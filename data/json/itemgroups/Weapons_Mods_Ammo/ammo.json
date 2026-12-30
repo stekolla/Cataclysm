@@ -568,7 +568,8 @@
       "activities": [ "armory_storage", "security" ],
       "storage_roles": [ "secure_storage", "locker" ],
       "placement": "restricted",
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "military_base", "military_armory", "military_outpost", "military_bunker" ]
     }
   },
   {

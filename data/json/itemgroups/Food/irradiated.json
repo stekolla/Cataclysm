@@ -7,7 +7,8 @@
       "activities": [ "food_irradiation" ],
       "placement": "restricted",
       "storage_roles": [ "work_surface", "crate", "warehouse_shelf" ],
-      "reward_tier": "common"
+      "reward_tier": "common",
+      "location_functions": [ "food_irradiator" ]
     },
     "//": "Products valid for irradiation process.",
     "items": [

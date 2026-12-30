@@ -7,7 +7,7 @@
       "placement": "restricted",
       "storage_roles": [ "refrigerator" ],
       "reward_tier": "common",
-      "location_functions": [ "dwelling" ]
+      "location_functions": [ "dwelling", "prepared_home", "survival_bunker", "storefront_refuge", "survivor_camp" ]
     },
     "type": "item_group",
     "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",

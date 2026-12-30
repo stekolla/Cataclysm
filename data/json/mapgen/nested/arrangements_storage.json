@@ -121,8 +121,11 @@
       "purpose": "Receiving bay between dock and stockroom doors. Align both openings with the clear center column between crate stacks.",
       "tags": [ "logistics", "loading", "outdoor" ],
       "host": [ "clear", "walkable_floor" ],
-      "ports": [ { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 } ],
-      "access": [ [ "approach" ] ]
+      "ports": [
+        { "id": "dock", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 },
+        { "id": "approach", "direction": "south", "cells": [ [ 2, 2 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "dock", "approach" ] ]
     },
     "method": "json",
     "object": {

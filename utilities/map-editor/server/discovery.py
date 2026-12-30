@@ -84,6 +84,9 @@ def _row(kind, ident, parts, flags=()):
 
 def documents(repo):
     index = repo.design
+    for ident in sorted(index.public["location_function"]):
+        function = index.require("location_function", ident)["definition"]
+        yield _row("location_function", ident, [function["purpose"]])
     for kind in ("terrain", "furniture", "item", "item_group", "monstergroup"):
         for ident in sorted(index.public[kind]):
             data = index.resolved(kind, ident)

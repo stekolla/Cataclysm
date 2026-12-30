@@ -54,7 +54,7 @@
   {
     "type": "furniture",
     "id": "f_brazier",
-    "//design": { "contexts": [ "recreational", "developed_recreation" ] },
+    "//design": { "contexts": [ "recreational", "developed_recreation" ], "roles": [ "brazier" ] },
     "name": "brazier",
     "description": "A raised metal dish in which to safely burn things.",
     "symbol": "#",

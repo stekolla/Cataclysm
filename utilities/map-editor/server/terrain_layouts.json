@@ -1,0 +1,160 @@
+{
+  "Kraken Lair": {
+    "purpose": "A kraken lair among floating wreckage in deep lake water.",
+    "kind": "habitat",
+    "inhabitants": [ "mon_kraken_boss" ],
+    "evidence": [
+      { "terrain": [ "t_water_dp" ], "minimum": 500, "z": 0 },
+      { "furniture": [ "f_wreckage", "f_rubble_landfill" ], "minimum": 40, "z": 0 }
+    ],
+    "limitation": "The lair occupies the lake surface. The native layout has no submerged chamber."
+  },
+  "Migoship": {
+    "purpose": "An airborne alien ship with a Mi-Go crew, resin decks, holding cages and machinery.",
+    "kind": "stair",
+    "inhabitants": [ "mon_mi_go", "mon_mi_go_guard", "mon_mi_go_scout", "mon_mi_go_slaver", "mon_mi_go_surgeon", "mon_mi_go_myrmidon" ],
+    "evidence": [
+      { "terrain": [ "t_platform_resin" ], "minimum": 150, "z": 8 },
+      { "terrain": [ "t_wall_resin_cage" ], "minimum": 40, "z": 8 },
+      { "terrain": [ "t_slope_up" ], "minimum": 2, "z": 8 },
+      { "terrain": [ "t_slope_down" ], "minimum": 2, "z": 9 },
+      { "furniture": [ "f_alien_zapper" ], "minimum": 10, "z": 9 },
+      { "furniture": [ "f_alien_pod", "f_alien_pod_organ", "f_alien_pod_resin" ], "minimum": 40, "z": 9 },
+      { "terrain": [ "t_slope_up" ], "minimum": 1, "z": 9 },
+      { "terrain": [ "t_slope_down" ], "minimum": 1, "z": 10 },
+      { "terrain": [ "t_resin_roof" ], "minimum": 500, "z": 10 }
+    ],
+    "limitation": "The ship occupies levels 8 through 10 above ground. Inspect the boarding route and links between decks. Its layout supplies no flight controls."
+  },
+  "Wyrms mine": {
+    "purpose": "A mine shaft leading past an underground loading station to dark wyrm tunnels and a pedestal with a petrified eye.",
+    "kind": "stair",
+    "evidence": [
+      { "terrain": [ "t_conveyor" ], "minimum": 4, "z": 0 },
+      { "terrain": [ "t_ladder_down" ], "minimum": 1, "z": -1 },
+      { "terrain": [ "t_ladder_up" ], "minimum": 1, "z": -2 },
+      { "terrain": [ "t_railroad_track_small" ], "minimum": 8, "z": -2 },
+      { "terrain": [ "t_orifice" ], "minimum": 5, "z": -2 },
+      { "terrain": [ "t_slope_down" ], "minimum": 1, "z": -2 },
+      { "terrain": [ "t_slope_up" ], "minimum": 1, "z": -3 },
+      { "terrain": [ "t_orifice" ], "minimum": 2, "z": -3 },
+      { "terrain": [ "t_pedestal_wyrm" ], "item": "petrified_eye", "minimum": 1, "z": -3 }
+    ],
+    "limitation": "Inspect the full descent past the loading station to the pedestal and the route back to the surface."
+  },
+  "sunken_lab": {
+    "purpose": "A submerged research laboratory with a lakebed bulkhead and stairs into an underground airlock.",
+    "kind": "airlock",
+    "evidence": [
+      { "terrain": [ "t_water_cube" ], "minimum": 200, "z": -4 },
+      { "terrain": [ "t_bulkhead_roof" ], "minimum": 32, "z": -4 },
+      { "terrain": [ "t_wall_bulkhead" ], "minimum": 16, "z": -5 },
+      { "terrain": [ "t_door_metal_bulkhead_c" ], "minimum": 4, "z": -5 },
+      { "terrain": [ "t_stairs_down" ], "minimum": 2, "z": -5 },
+      { "terrain": [ "t_stairs_up" ], "minimum": 2, "z": -6 },
+      { "terrain": [ "t_door_metal_lab_c" ], "minimum": 4, "z": -6 }
+    ],
+    "limitation": "Inspect the route from the bulkhead to the laboratory. The entrance can generate without all four nested basement sections."
+  },
+  "aircraft_carrier": {
+    "purpose": "A military aircraft carrier on a lake with a marked flight deck, aircraft lifts, crew berths and machinery below deck.",
+    "kind": "stair",
+    "evidence": [
+      { "terrain": [ "t_water_cube" ], "minimum": 1000, "z": -1 },
+      { "terrain": [ "t_machinery_heavy" ], "minimum": 100, "z": -1 },
+      { "furniture": [ "f_triple_bunkbed" ], "minimum": 50, "z": 0 },
+      { "terrain": [ "t_elevator_no_roof" ], "minimum": 100, "z": 1 },
+      { "terrain": [ "t_deck_coating_no_roof" ], "minimum": 4000, "z": 2 },
+      {
+        "terrain": [ "t_deck_coating_no_roof_w", "t_deck_coating_no_roof_y", "t_deck_coating_no_roof_r" ],
+        "minimum": 200,
+        "z": 2
+      },
+      { "terrain": [ "t_reinforced_glass" ], "minimum": 8, "z": 3 }
+    ],
+    "limitation": "Preserve the unique placement and electric grid. Inspect boarding access, lift connections and routes between decks."
+  },
+  "cargoship": {
+    "purpose": "A river freight vessel with a cargo hold, crew quarters and stairs up to an exposed deck.",
+    "kind": "stair",
+    "evidence": [
+      { "terrain": [ "t_water_moving_dp" ], "minimum": 100, "z": 0 },
+      { "terrain": [ "t_wall_metal" ], "minimum": 80, "z": 0 },
+      { "furniture": [ "f_crate_c" ], "minimum": 4, "z": 0 },
+      { "furniture": [ "f_triple_bunkbed" ], "minimum": 4, "z": 0 },
+      { "terrain": [ "t_stairs_up" ], "minimum": 2, "z": 0 },
+      { "terrain": [ "t_stairs_down" ], "minimum": 2, "z": 1 },
+      { "terrain": [ "t_deck_coating_no_roof" ], "minimum": 100, "z": 1 }
+    ],
+    "limitation": "Check boarding from the river and access to the cargo behind locked doors. Hold contents vary."
+  },
+  "airliner_crashed": {
+    "purpose": "A crashed passenger jet with a split fuselage, scattered wreckage and a sloping route into a buried compartment.",
+    "kind": "stair",
+    "evidence": [
+      { "furniture": [ "f_seat_airplane" ], "minimum": 50, "z": 0 },
+      { "furniture": [ "f_wreckage" ], "minimum": 100, "z": 0 },
+      { "terrain": [ "t_scrap_wall_halfway" ], "minimum": 50, "z": 0 },
+      { "terrain": [ "t_metal_flat_roof" ], "minimum": 100, "z": 1 },
+      { "terrain": [ "t_slope_down" ], "minimum": 2, "z": 0 },
+      { "terrain": [ "t_slope_up" ], "minimum": 2, "z": -1 },
+      { "terrain": [ "t_wall_metal" ], "minimum": 16, "z": -1 }
+    ],
+    "limitation": "Check traversal around the broken fuselage and escape through the slopes. The surviving roof is not a walkable passenger deck."
+  },
+  "Shipwreck": {
+    "purpose": "A wrecked river vessel in the shallows with broken machinery and a partially flooded lower hull.",
+    "kind": "stair",
+    "evidence": [
+      { "terrain": [ "t_water_sh" ], "minimum": 50, "z": 0 },
+      { "furniture": [ "f_wreckage" ], "minimum": 16, "z": 0 },
+      { "terrain": [ "t_stairs_down" ], "minimum": 1, "z": 0 },
+      { "terrain": [ "t_stairs_up" ], "minimum": 1, "z": -1 },
+      { "terrain": [ "t_wall_metal" ], "minimum": 40, "z": -1 },
+      { "terrain": [ "t_water_sh" ], "minimum": 20, "z": -1 },
+      { "terrain": [ "t_generator_broken" ], "minimum": 1, "z": -1 }
+    ],
+    "limitation": "River placement alone cannot guarantee a shoreline. Confirm an adjacent bank and a route into the lower hull before promising a shore wreck."
+  },
+  "sunken_cargo_ship": {
+    "purpose": "A submerged cargo vessel on the lakebed with flooded holds, underwater stairs and an intact section of roof.",
+    "kind": "diving",
+    "evidence": [
+      { "terrain": [ "t_bulkhead_roof" ], "minimum": 250, "z": -3 },
+      { "terrain": [ "t_water_cube" ], "minimum": 250, "z": -4 },
+      { "terrain": [ "t_wall_bulkhead_underwater" ], "minimum": 100, "z": -4 },
+      { "terrain": [ "t_stairs_down_underwater" ], "minimum": 1, "z": -4 },
+      { "terrain": [ "t_stairs_up_underwater" ], "minimum": 1, "z": -5 },
+      { "terrain": [ "t_bulkhead_floor_underwater", "t_bulkhead_floor_underwater_no_roof" ], "minimum": 200, "z": -5 },
+      { "furniture": [ "f_crate_c" ], "minimum": 20, "z": -5 }
+    ],
+    "limitation": "Keep the fixed eastward orientation. Check the native grid alignment warnings, submerged stair alignment and a viable dive and return route."
+  },
+  "sunken_ship_wood": {
+    "purpose": "A sunken wooden ship on the lakebed with surviving timbers, railings and underwater salvage.",
+    "kind": "diving",
+    "evidence": [
+      { "terrain": [ "t_lake_bed" ], "minimum": 400, "z": -5 },
+      { "terrain": [ "t_floor_wood_underwater" ], "minimum": 50, "z": -5 },
+      {
+        "terrain": [ "t_wall_wood_underwater", "t_fortification_wood_underwater", "t_railing_underwater" ],
+        "minimum": 20,
+        "z": -5
+      },
+      { "furniture": [ "f_flagpole_wood" ], "minimum": 1, "z": -5 }
+    ],
+    "limitation": "This single-level wreck needs a safe dive and return route. Loose beams are a chance-based salvage roll."
+  },
+  "ws_giant_sinkhole": {
+    "purpose": "A giant wilderness sinkhole with an open drop into a rocky basin and pools of shallow and deep water.",
+    "kind": "drop",
+    "evidence": [
+      { "terrain": [ "t_open_air" ], "minimum": 150, "z": 0 },
+      { "terrain": [ "t_grass", "t_dirt" ], "minimum": 100, "z": 0 },
+      { "terrain": [ "t_rock" ], "minimum": 100, "z": -1 },
+      { "terrain": [ "t_dirt" ], "minimum": 100, "z": -1 },
+      { "terrain": [ "t_water_sh", "t_water_dp" ], "minimum": 50, "z": -1 }
+    ],
+    "limitation": "Check the actual fall, landing and escape options in play. The drop has no paired stairs."
+  }
+}

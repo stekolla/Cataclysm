@@ -378,7 +378,10 @@
   {
     "type": "furniture",
     "id": "f_gunsafe_c",
-    "//design": { "roles": [ "secure_storage" ], "contexts": [ "residential", "commercial", "mixed_use", "protected" ] },
+    "//design": {
+      "roles": [ "secure_storage" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "protected", "institutional" ]
+    },
     "name": "closed gun safe",
     "description": "A large and heavy container with thick metal walls and a rotary combination lock, this is designed to securely store firearms, weapon mods, and ammunition.",
     "symbol": "X",
@@ -409,7 +412,7 @@
     "id": "f_gunsafe_ml",
     "//design": {
       "roles": [ "secure_storage" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "protected", "institutional" ],
       "description": "A locked firearm storage cabinet for keeping rifles and other guns secured in a home, sporting goods store or armory."
     },
     "name": "gun safe",
@@ -568,7 +571,7 @@
   {
     "type": "furniture",
     "id": "f_mailbox",
-    "//design": { "roles": [ "mail_storage" ], "contexts": [ "residential", "mixed_use", "agricultural" ] },
+    "//design": { "roles": [ "mail_storage" ], "contexts": [ "residential", "mixed_use", "agricultural", "institutional" ] },
     "name": "mailbox",
     "symbol": "P",
     "description": "A metal box attached to the top of a wooden post.  Mail delivery hasn't come for awhile.  Doesn't look like it's coming again anytime soon.",
@@ -779,7 +782,7 @@
     "id": "f_safe_l",
     "//design": {
       "roles": [ "secure_storage" ],
-      "contexts": [ "residential", "commercial", "mixed_use", "protected" ],
+      "contexts": [ "residential", "commercial", "mixed_use", "protected", "institutional" ],
       "description": "A locked strongbox for valuables, cash or confidential papers, such as a business might keep in the manager's office."
     },
     "name": "safe",
@@ -1165,7 +1168,7 @@
   {
     "type": "furniture",
     "id": "f_standing_tank",
-    "//design": { "roles": [ "liquid_storage" ], "contexts": [ "industrial", "agricultural" ] },
+    "//design": { "roles": [ "liquid_storage", "industrial_tank" ], "contexts": [ "industrial", "agricultural" ] },
     "name": "standing tank",
     "description": "A large freestanding metal tank, useful for holding liquids.",
     "symbol": "O",

@@ -2,7 +2,7 @@
   {
     "type": "terrain",
     "id": "t_tree_walnut",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "walnut tree",
     "description": "A massive tree belonging to the 'Juglans' genus.  If you look closely you can see some unharvested walnuts.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -127,7 +127,7 @@
   {
     "type": "terrain",
     "id": "t_tree_chestnut",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "chestnut tree",
     "description": "A massive tree belonging to the 'Castanea' genus.  If you look closely you can see some unharvested chestnuts.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -260,7 +260,7 @@
   {
     "type": "terrain",
     "id": "t_tree_hazelnut",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "hazelnut tree",
     "description": "A stubby tree belonging to the 'Corylus' genus.  If you look closely you can see some unharvested hazelnuts.  You could cut it down with the right tools.",
     "symbol": "7",
@@ -413,7 +413,7 @@
   {
     "type": "terrain",
     "id": "t_tree_elm",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": { "contexts": [ "residential", "agricultural", "forest" ], "roles": [ "timber_tree" ] },
     "name": "elm tree",
     "looks_like": "t_tree_cottonwood",
     "description": "A large tree belonging to the 'Ulmus' genus, commonly found throughout New England region.  You could cut it down with the right tools.",
@@ -459,7 +459,7 @@
   {
     "type": "terrain",
     "id": "t_tree_young",
-    "//design": { "contexts": [ "open_country" ] },
+    "//design": { "contexts": [ "open_country", "recreational", "developed_recreation" ], "roles": [ "ornamental_planting" ] },
     "name": "young tree",
     "looks_like": "t_tree",
     "description": "A relatively young sapling of an indeterminate species.  It could take decades before reaching maturity, so there's no use waiting around.",
@@ -480,7 +480,7 @@
   {
     "type": "terrain",
     "id": "t_tree_apple",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "fruit_tree" ] },
     "name": "apple tree",
     "looks_like": "t_tree",
     "description": "This tree is a member of the 'Malus' genus, producing fruit commonly known as apples.  If you examined the branches more closely, you could probably find a few mature ones in autumn.",
@@ -545,7 +545,7 @@
   {
     "type": "terrain",
     "id": "t_tree_pear",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "fruit_tree" ] },
     "name": "pear tree",
     "looks_like": "t_tree_apple",
     "description": "This is 'Pyrus communis', or the common pear tree, which produces viable pears in the fall.  If you examined the branches more closely, you could probably find a few mature ones.  You could also cut it down with the right tools.",
@@ -676,7 +676,7 @@
   {
     "type": "terrain",
     "id": "t_tree_cherry",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "fruit_tree" ] },
     "name": "cherry tree",
     "looks_like": "t_tree_apple",
     "description": "One of the several species of 'Prunus' trees found in New England, it bears cherries in the summer.  If you examined the foliage more closely, you could probably find some viable clusters.  You could also cut it down with the right tools.",
@@ -806,7 +806,7 @@
   {
     "type": "terrain",
     "id": "t_tree_peach",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "fruit_tree" ] },
     "name": "peach tree",
     "looks_like": "t_tree_apple",
     "description": "One of the several species of 'Prunus' trees found in New England, it bears peaches in the summer.  If you examined the branches more closely, you could probably find some mature peaches.  You could also cut it down with the right tools.",
@@ -871,7 +871,7 @@
   {
     "type": "terrain",
     "id": "t_tree_apricot",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "fruit_tree" ] },
     "name": "apricot tree",
     "looks_like": "t_tree_peach",
     "description": "A transplanted species of 'Prunus armeniaca', rarely found in New England.  It produces apricots in the summer.  If you examined the spurs more closely, you could probably find some mature apricots.  You could also cut it down with the right tools.",
@@ -936,7 +936,7 @@
   {
     "type": "terrain",
     "id": "t_tree_plum",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": { "contexts": [ "residential", "agricultural", "forest" ], "roles": [ "fruit_tree" ] },
     "name": "plum tree",
     "looks_like": "t_tree_apple",
     "description": "One of the several species of 'Prunus' trees found in New England, it produces plums in the summer.  If you examined the spurs more closely, you could probably find some ripe plums.  You could also cut it down with the right tools.",
@@ -1133,7 +1133,7 @@
   {
     "type": "terrain",
     "id": "t_tree_pine",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": { "contexts": [ "residential", "agricultural", "forest" ], "roles": [ "timber_tree" ] },
     "name": "pine tree",
     "looks_like": "t_tree",
     "description": "A towering coniferous tree that belongs to the 'Pinus' genus, with the New England species varying from 'P. strobus', 'P. resinosa' and 'P. rigida'.  If you examined the tree more closely, you might find usable sticky whorls and unharvested pinecones.  Also, you could cut it down with the right tools.",
@@ -1205,7 +1205,7 @@
   {
     "type": "terrain",
     "id": "t_tree_birch",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": { "contexts": [ "residential", "agricultural", "forest" ], "roles": [ "timber_tree" ] },
     "name": "birch tree",
     "looks_like": "t_tree",
     "description": "A tall deciduous tree of the 'Betula' genus, with the characteristic peeling bark.  Species like 'B. alleghaniensis', 'B. papyrifera', and 'B. populifolia' are the most common in the New England region.  You could tear off some strips of bark if you examined the tree more closely.  You could cut it down with the right tools.",
@@ -1263,7 +1263,7 @@
   {
     "type": "terrain",
     "id": "t_tree_willow",
-    "//design": { "contexts": [ "wetland" ] },
+    "//design": { "contexts": [ "wetland", "recreational", "developed_recreation" ], "roles": [ "ornamental_planting" ] },
     "name": "willow tree",
     "looks_like": "t_tree",
     "description": "A tall, wide deciduous tree of the 'Salix' genus, with long thin leafy branches that hang down like curtains.  You could tear off some bark.  You could cut it down with the right tools.",
@@ -1321,7 +1321,7 @@
   {
     "type": "terrain",
     "id": "t_tree_maple",
-    "//design": { "contexts": [ "residential", "agricultural", "forest" ] },
+    "//design": { "contexts": [ "residential", "agricultural", "forest" ], "roles": [ "timber_tree", "sap_tree" ] },
     "name": "maple tree",
     "looks_like": "t_tree",
     "description": "A large deciduous tree of the 'Acer' genus.  The leaves are distinctively shaped with five prongs.  It could be tapped in order to extract maple syrup.  You could cut it down with the right tools.",
@@ -1697,8 +1697,9 @@
     "type": "terrain",
     "id": "t_shrub",
     "//design": {
-      "contexts": [ "residential", "agricultural", "forest" ],
-      "description": "A small green bush for low landscaping along a path, scattered scrub in a clearing or the edge of a woodland."
+      "contexts": [ "residential", "agricultural", "forest", "recreational", "developed_recreation" ],
+      "description": "A small green bush for low landscaping along a path, scattered scrub in a clearing or the edge of a woodland.",
+      "roles": [ "ornamental_planting" ]
     },
     "name": "shrub",
     "description": "A small shrub.",
@@ -1767,7 +1768,7 @@
   {
     "type": "terrain",
     "id": "t_shrub_blueberry",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "blueberry bush",
     "looks_like": "t_shrub",
     "description": "A small bush of sweet blueberries.",
@@ -1822,7 +1823,7 @@
   {
     "type": "terrain",
     "id": "t_shrub_strawberry",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "strawberry bush",
     "looks_like": "t_shrub",
     "description": "A small bush of juicy strawberries.",
@@ -1877,7 +1878,7 @@
   {
     "type": "terrain",
     "id": "t_shrub_blackberry",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "blackberry bush",
     "description": "A small bush of delicious blackberries.  Watch out for its thorns!",
     "symbol": "#",
@@ -1987,7 +1988,7 @@
   {
     "type": "terrain",
     "id": "t_shrub_raspberry",
-    "//design": { "contexts": [ "agricultural", "forest", "farmland" ] },
+    "//design": { "contexts": [ "agricultural", "forest", "farmland" ], "roles": [ "wild_food" ] },
     "name": "raspberry bush",
     "description": "A small bush of delicious raspberries.  Watch out for its thorns!",
     "symbol": "#",
@@ -2369,7 +2370,7 @@
   {
     "type": "terrain",
     "id": "t_grass_white",
-    "//design": { "roles": [ "outdoor_ground" ], "contexts": [ "recreational" ] },
+    "//design": { "roles": [ "outdoor_ground", "field_marking" ], "contexts": [ "recreational", "developed_recreation" ] },
     "name": "white grass",
     "looks_like": "t_grass",
     "description": "A section of Kentucky bluegrass covered in white latex-based paint, with neat lines designed for recreational sports.",
@@ -2431,7 +2432,8 @@
     "id": "t_grass_golf",
     "//design": {
       "contexts": [ "institutional", "developed_recreation", "recreational" ],
-      "description": "Closely trimmed turf for a golf course putting green, with a smooth short surface around the target cup."
+      "description": "Closely trimmed turf for a golf course putting green, with a smooth short surface around the target cup.",
+      "roles": [ "putting_green" ]
     },
     "name": "golf green",
     "description": "Grass mowed very short and neat.",
@@ -2448,7 +2450,8 @@
     "id": "t_golf_hole",
     "//design": {
       "contexts": [ "institutional", "developed_recreation", "recreational" ],
-      "description": "The recessed target cup on a putting green where golfers aim to sink the ball at the end of a hole."
+      "description": "The recessed target cup on a putting green where golfers aim to sink the ball at the end of a hole.",
+      "roles": [ "putting_cup" ]
     },
     "name": "golf hole",
     "looks_like": "t_grass_golf",

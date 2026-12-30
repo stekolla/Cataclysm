@@ -19,9 +19,15 @@ design the rooms, roofs, and frontage; the placement rule does not draw them.
 3. Set [land use](#classify-terrain-by-function) and choose [standalone placement](#place-a-standalone-special)
    or [settlement catalog placement](#add-a-building-to-the-settlement-catalog).
    Review the draft's placement defaults rather than treating them as design decisions.
-4. Audit [designed access](#declare-designed-access-openings). The export can emit frontage
-   spans, but not road connections, site anchors, catalog entries, or weighted alternatives.
-   Add those as needed and [verify the registered result](#verify-placement-and-connections).
+4. Audit [designed access](#declare-designed-access-openings). A frontage span alone does
+   not request a road. Check the exported member locations and required connections for
+   sites with placement requirements. Add site anchors, catalog entries and weighted
+   alternatives as needed and [verify the registered result](#verify-placement-and-connections).
+
+For networks, terrain-dependent variants and mutable sites, the editor can export a
+[world plan](../../utilities/map-editor/README.md#world-plans) as an isolated special
+using existing native map generators. Verify the world placement separately from the
+connections inside the footprint. Avoid registering a second copy of a unique site.
 
 ### Replace an existing layout
 
@@ -196,7 +202,7 @@ flags to prefer eligible rural frontage during normal generation:
 - `RURAL_ROADSIDE` favors exterior arterial frontage, especially near a junction.
 - `RURAL_INDUSTRIAL` favors rural frontage without clustering with homes or roadside shops.
 
-Specials named in the [agricultural catalog](../../src/overmap/overmap.cpp#L7363) use the
+Specials named in the [agricultural catalog](../../src/overmap/overmap.cpp#L7384) use the
 [agricultural pass](settlement-generation.md#agricultural-tracts) instead of the independent
 roll. Neither agricultural `land_use` nor a rural frontage flag adds a special to that catalog.
 

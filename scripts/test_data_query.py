@@ -305,9 +305,16 @@ class DataQueryTests(unittest.TestCase):
             {"type": "furniture", "id": "empty", "copy-from": "base", "delete": {"flags": ["PLACE_ITEM"]}},
         ])
         self.assertIn("primary reward", self.invoke(*resolve, "--path", ".", code=1).stderr)
+        self.assertIn("primary reward", self.invoke(*resolve, "--location-only", "--path", ".", code=1).stderr)
         self.write("loot.json", {"type": "TOOL", "id": "tool",
                                  "//design": {"activities": ["sorting"], "reward_tier": "useful"}})
-        self.query(*resolve)
+        [physical], _ = self.query(*resolve, "--location-only")
+        [complete], _ = self.query(*resolve)
+        self.assertEqual(physical["activities"], complete["activities"])
+        self.assertEqual(physical["placement_context"], complete["placement_context"])
+        self.assertNotIn("default_encounter_group", physical["function"]["definition"])
+        self.assertNotIn("additional_population", physical["difficulty"]["definition"])
+        self.assertEqual(complete["function"]["definition"]["default_encounter_group"], "workers")
 
     def test_design_monsters_filters_uses_activities_and_function_associations(self):
         requirement = {"surface": {"minimum": 1, "working_access": 1}}

@@ -182,7 +182,7 @@
     "id": "camping",
     "//design": {
       "roles": [ "equipment_stock", "work_supplies" ],
-      "activities": [ "camping", "sporting_retail" ],
+      "activities": [ "camping", "sporting_retail", "rv_camping" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "display_rack", "crate" ],
       "reward_tier": "useful"

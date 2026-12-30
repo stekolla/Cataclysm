@@ -168,7 +168,7 @@
     "type": "furniture",
     "id": "f_arcade_machine",
     "//design": {
-      "roles": [ "entertainment_equipment" ],
+      "roles": [ "entertainment_equipment", "arcade_game" ],
       "contexts": [ "commercial", "developed_recreation" ],
       "description": "An unpowered video game cabinet of the kind found in amusement halls, bowling alleys and the waiting areas of pizza restaurants."
     },
@@ -205,7 +205,7 @@
   {
     "type": "furniture",
     "id": "f_pinball_machine",
-    "//design": { "roles": [ "game_equipment" ], "contexts": [ "commercial", "developed_recreation" ] },
+    "//design": { "roles": [ "game_equipment", "arcade_game" ], "contexts": [ "commercial", "developed_recreation" ] },
     "name": "pinball machine",
     "description": "Most underrated game of the 20th century.  Press buttons so the ball doesn't go in the hole.  It doesn't seem to be working without electricity.  Could be disassembled for various electronic parts.",
     "symbol": "7",
@@ -450,7 +450,7 @@
     "type": "furniture",
     "id": "f_roulette_table",
     "//design": {
-      "roles": [ "game_equipment" ],
+      "roles": [ "game_equipment", "gaming_table" ],
       "contexts": [ "commercial", "developed_recreation" ],
       "description": "A worn casino gaming table where players place bets on numbers and colors while a ball spins around a wheel."
     },

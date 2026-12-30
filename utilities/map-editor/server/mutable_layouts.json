@@ -1,0 +1,26 @@
+{
+  "Anthill": {
+    "purpose": "An underground ant colony with branching galleries, a surface entrance and chambers.",
+    "kind": "colony",
+    "passage": "t_dirt_underground"
+  },
+  "Acid Anthill": {
+    "purpose": "A branching acid ant colony under a field, with a surface entrance and chambers.",
+    "kind": "colony",
+    "passage": "t_dirt_underground"
+  },
+  "Lab with Anthill": {
+    "purpose": "A laboratory with a basement that opens into an underground ant colony.",
+    "kind": "colony",
+    "passage": "t_dirt_underground"
+  },
+  "Slime Pit": {
+    "purpose": "A slime pit with blob inhabitants and passages descending into deeper pools.",
+    "kind": "pit",
+    "passage": "t_slime"
+  },
+  "stream_mutable": {
+    "purpose": "A winding stream with continuous water through bends and both ends.",
+    "kind": "stream"
+  }
+}

@@ -1,0 +1,352 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "animal_exam",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "animal_care" ],
+      "purpose": "Examine a pet from either side of the table. Set the carrier below the supply shelf and keep the entry aisle free.",
+      "tags": [ "institutional", "clinical" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 1, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "CS..R",
+        ".....",
+        "..T..",
+        "....."
+      ],
+      "furniture": { "C": "f_cupboard", "S": "f_sink", "T": "f_table", "R": "f_utility_shelf" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "specimen_processing",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "biological_research", "sample_storage" ],
+      "purpose": "Transfer chilled samples from the freezer to a lab bench beside the centrifuge. Store glassware across the aisle.",
+      "tags": [ "institutional", "specialized", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "west" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "FBBP",
+        "....",
+        "..CC"
+      ],
+      "furniture": { "F": "f_sample_freezer", "B": "f_lab_bench", "P": "f_centrifuge", "C": "f_cupboard" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "assay_bench",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "chemical_research", "advanced_materials_research" ],
+      "purpose": "Prepare samples between the sink and chromatography instrument. Keep reagents in the end cabinet and the bench face clear.",
+      "tags": [ "institutional", "specialized", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 2, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 2 ],
+      "rows": [
+        "CSBBH",
+        "....."
+      ],
+      "furniture": { "C": "f_cupboard", "S": "f_sink", "B": "f_lab_bench", "H": "f_HPLC" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "scanner_suite",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "medical_imaging" ],
+      "purpose": "Align a patient bed with a CT scanner. Transfer from either side and keep the foot clear for a wheelchair.",
+      "tags": [ "institutional", "clinical" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ],
+      "capacity": { "patients": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "..M.D",
+        "..B..",
+        ".....",
+        "....."
+      ],
+      "furniture": { "M": "f_CTscan", "B": "f_scan_bed", "D": "f_desk" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "turnout_aisle",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "firefighting", "changing" ],
+      "purpose": "Pull rescue supplies from the cabinet and change at the bench facing turnout lockers. Run the clear aisle from quarters to the engine bay.",
+      "tags": [ "institutional", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "LLLC",
+        "....",
+        "..BB"
+      ],
+      "furniture": { "L": "f_locker", "C": "f_cupboard", "B": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "evidence_intake",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "evidence_storage", "records" ],
+      "purpose": "Log deposits at a desk between a filing cabinet and an evidence safe. Keep this station behind staff access.",
+      "tags": [ "institutional", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 0, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "FDS",
+        ".H.",
+        "..."
+      ],
+      "furniture": { "F": "f_filing_cabinet", "D": "f_desk", "S": "f_safe_l", "H": "f_chair" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "arms_issue",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "armory_storage", "weapon_maintenance" ],
+      "purpose": "Keep firearms and ammunition in separate safes across the aisle from a reloading station and tool bench. Place inside a secured room.",
+      "tags": [ "institutional", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "east", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "GSL.",
+        "....",
+        "....",
+        "WWR."
+      ],
+      "furniture": { "G": "f_gunsafe_ml", "S": "f_gunsafe_c", "L": "f_locker", "W": "f_workbench", "R": "f_reloading_station" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "mail_sorting",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "postal_service", "freight_handling" ],
+      "purpose": "Sort letters into boxes beside the worktable. Stage parcels on the end shelf and leave staff a side entry behind the public counter.",
+      "tags": [ "institutional" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "south" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "MMTTR",
+        ".....",
+        "CCC..",
+        "....."
+      ],
+      "furniture": { "M": "f_mailbox", "T": "f_table", "R": "f_utility_shelf", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "activity_table",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "child_care" ],
+      "purpose": "Seat four children at a shared activity table beside art supplies and a toy box. Allow space for a supervisor at the open end.",
+      "tags": [ "institutional" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 2, 4 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ],
+      "capacity": { "seats": 4 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "C...X",
+        ".....",
+        ".HTH.",
+        ".HTH.",
+        "....."
+      ],
+      "furniture": { "C": "f_cupboard", "X": "f_cardboard_box", "H": "f_chair", "T": "f_table" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "chapel_pews",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "worship" ],
+      "purpose": "Repeat paired rows of pews on either side of a central processional aisle. Keep the cross aisle clear for side access.",
+      "tags": [ "institutional", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "north", "south" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "BB.BB",
+        ".....",
+        "BB.BB",
+        "....."
+      ],
+      "furniture": { "B": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "gallery_island",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "exhibition" ],
+      "purpose": "Walk around two glass display cases and a central statue. Keep one tile of viewing space clear on every side.",
+      "tags": [ "institutional", "island" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 4, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        ".....",
+        ".VSV.",
+        "....."
+      ],
+      "furniture": { "V": "f_displaycase", "S": "f_statue" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "game_cabinets",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "arcade_play" ],
+      "purpose": "Alternate video games and pinball machines along a wall. Leave a passing lane behind the players.",
+      "tags": [ "developed_recreation", "commercial", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 2 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 2, 2 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "APA",
+        "...",
+        "..."
+      ],
+      "furniture": { "A": "f_arcade_machine", "P": "f_pinball_machine" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "sideline_gear",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "field_sports" ],
+      "purpose": "Face a team bench toward the field and store sports gear in a locker and crate at the back of the dugout.",
+      "tags": [ "recreational", "developed_recreation" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "south", "direction": "south", "cells": [ [ 0, 3 ] ], "clearance": 1 } ],
+      "access": [ [ "south" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "LX..",
+        "....",
+        ".BBB",
+        "...."
+      ],
+      "furniture": { "L": "f_locker", "X": "f_crate_o", "B": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "park_rest",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "park_leisure" ],
+      "purpose": "Set benches at right angles beside a public path. Keep the bin on the outer end where maintenance staff can approach.",
+      "tags": [ "recreational", "developed_recreation", "outdoor" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "south", "direction": "south", "cells": [ [ 1, 2 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "south", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        ".BBT",
+        "B...",
+        "B..."
+      ],
+      "furniture": { "B": "f_bench", "T": "f_trashcan" }
+    }
+  }
+]

@@ -317,7 +317,7 @@
   {
     "type": "furniture",
     "id": "f_wind_turbine_rotor",
-    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "institutional", "roof" ] },
+    "//design": { "roles": [ "power_generator", "wind_rotor" ], "contexts": [ "industrial", "institutional", "roof" ] },
     "name": "wind turbine rotor assembly",
     "description": "A large, bladed turbine meant for generating power from wind.  Spinning idly in the breeze, it could be connected to and provide power to a base built nearby.  The turbine could be salvaged for local power generation elsewhere instead, but it would provide far less power than a fully-operational dedicated turbine.",
     "symbol": "$",

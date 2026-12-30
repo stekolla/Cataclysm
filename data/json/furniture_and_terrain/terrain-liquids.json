@@ -2,7 +2,7 @@
   {
     "type": "terrain",
     "id": "t_water_sh",
-    "//design": { "contexts": [ "water" ] },
+    "//design": { "contexts": [ "water" ], "roles": [ "shore_water" ] },
     "name": "shallow water",
     "description": "The water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
     "symbol": "~",
@@ -31,7 +31,7 @@
   {
     "type": "terrain",
     "id": "t_water_dp",
-    "//design": { "contexts": [ "water" ] },
+    "//design": { "contexts": [ "water" ], "roles": [ "shore_water" ] },
     "name": "deep water",
     "description": "You're having trouble seeing the bottom through the deep water here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is.",
     "symbol": "~",
@@ -91,7 +91,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_sh",
-    "//design": { "contexts": [ "water" ] },
+    "//design": { "contexts": [ "water" ], "roles": [ "shore_water" ] },
     "name": "flowing shallow water",
     "description": "The streaming water isn't too deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "looks_like": "t_water_sh",
@@ -121,7 +121,7 @@
   {
     "type": "terrain",
     "id": "t_water_moving_dp",
-    "//design": { "contexts": [ "water" ] },
+    "//design": { "contexts": [ "water" ], "roles": [ "shore_water" ] },
     "name": "flowing deep water",
     "description": "The streaming water looks deep here.  With a watertight container, you could gather fresh water from here.  Not safe to drink as is, although probably safer than stagnant water.",
     "looks_like": "t_water_dp",
@@ -259,8 +259,8 @@
     "type": "terrain",
     "id": "t_sewage",
     "//design": {
-      "activities": [ "waste_collection", "water_treatment" ],
-      "roles": [ "environmental_hazard" ],
+      "activities": [ "waste_collection", "water_treatment", "sewer_service" ],
+      "roles": [ "environmental_hazard", "sewage_system" ],
       "contexts": [ "sewer" ]
     },
     "name": "sewage",

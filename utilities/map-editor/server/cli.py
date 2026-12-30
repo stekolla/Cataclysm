@@ -56,6 +56,8 @@ def _parser():
         return sub
 
     command("setup-search", "download the required local search model")
+    world = command("world", "discover native network and mutable world plans")
+    world.add_argument("--search", default="", help="filter by site name or purpose")
     serve = command("serve", "start the browser editor on loopback (default)")
     serve.add_argument("--port", type=int, default=argparse.SUPPRESS)
     maps = command("list", "list indexed mapgen definitions")
@@ -82,6 +84,12 @@ def _parser():
     architecture = command("architecture", "preview and compile an explicit location construction plan")
     architecture.add_argument("--id", required=True, help="unused location ID for the temporary definition")
     architecture.add_argument("--plan", type=Path, required=True, help="plan or previous architecture draft JSON")
+    encounters = architecture.add_mutually_exclusive_group()
+    encounters.add_argument("--location-only", dest="include_encounters", action="store_false",
+                            help="check and compile the physical design without additional encounters")
+    encounters.add_argument("--with-encounters", dest="include_encounters", action="store_true",
+                            help="apply the fixed plan's optional encounter rules")
+    architecture.set_defaults(include_encounters=None)
     architecture.add_argument("--draft", action="store_true", help="allow missing activities, roles, stock and rewards")
     architecture.add_argument("--auto-stock", nargs="?", const="", metavar="ROOM",
                               help="suggest stock for the whole plan or one named space")
@@ -90,6 +98,9 @@ def _parser():
     architecture.add_argument("--mapgen-output", type=Path, help="write the native definitions outside game data")
     architecture.add_argument("--preview-seed", type=int, help="include scratch engine previews of the compiled OMTs")
     architecture.add_argument("--validate-native", action="store_true", help="generate in isolated game data")
+    architecture.add_argument("--world-seed", type=int, action="append",
+                              help="world plan terrain seed, repeat for more samples")
+    architecture.add_argument("--find-natural", action="store_true", help="also check natural placement in a bounded search")
     architecture.add_argument("--generated-map", type=Path, help="write the --preview-seed or --validate-native capture")
     return parser
 
@@ -280,6 +291,31 @@ def _construction(repo, args):
 
     content_id = TypeAdapter(ContentID).validate_python(args.id)
     source = json.loads(args.plan.read_text(encoding="utf-8"))
+    if isinstance(source, dict) and source.get("kind") == "world-draft":
+        source = source["plan"]
+    if isinstance(source, dict) and source.get("kind") == "world-plan":
+        from .world_design import WorldPlan, compile_world, validate_world
+
+        if args.include_encounters:
+            raise ValueError("World plans preserve native encounters. --with-encounters applies to fixed plans.")
+        if args.baseline or args.auto_stock is not None or args.preview_seed is not None or args.draft:
+            raise ValueError("World plans use native mapgen. Use --validate-native for assembled previews.")
+        if (args.find_natural or args.world_seed) and not args.validate_native:
+            raise ValueError("Use --validate-native with --find-natural or --world-seed.")
+        seeds = args.world_seed or [12345]
+        if any(not 1 <= seed <= 2147483647 for seed in seeds):
+            raise ValueError("Use positive 31-bit world seeds.")
+        plan = WorldPlan.model_validate(source)
+        special, seams, outputs = compile_world(repo, plan, content_id)
+        result = {"kind": "world-draft", "content_id": content_id, "plan": plan.model_dump(exclude_defaults=True),
+                  "special": special, "seams": seams}
+        if args.validate_native:
+            evidence, observations, capture = validate_world(repo, content_id, special, seams, outputs, seeds,
+                                                             args.find_natural, template=plan.template)
+            result.update(evidence=evidence, samples=observations)
+        return _write_construction(args, result, outputs, capture if args.generated_map else None)
+    if args.world_seed or args.find_natural and not args.validate_native:
+        raise ValueError("--world-seed requires a world-plan. --find-natural requires --validate-native.")
     if isinstance(source, dict) and source.get("kind") == "architecture-draft":
         source = source["plan"]
     elif (isinstance(source, list) and any(isinstance(entry, dict) and entry.get("type") == "mapgen"
@@ -296,6 +332,8 @@ def _construction(repo, args):
         scope = ConstructionScope.model_validate_json(args.scope.read_text(encoding="utf-8"))
         revision = Construction(repo, Plan.model_validate(baseline["plan"])), scope
     plan = Plan.model_validate(source)
+    if args.include_encounters is not None:
+        plan.include_encounters = args.include_encounters
     if not plan.location_function or not plan.difficulty:
         raise ValueError("A construction plan needs both location_function and difficulty.")
     report = None
@@ -314,10 +352,15 @@ def _construction(repo, args):
 
         result["engine_preview"] = asyncio.run(preview_draft(repo, outputs, args.preview_seed))
     if args.validate_native:
-        result["evidence"], capture = construction.validate_native(content_id, outputs)
+        result["evidence"], capture = construction.validate_native(content_id, outputs, find_naturally=args.find_natural)
     if args.generated_map:
         if not args.validate_native:
             capture = draft_capture(result["engine_preview"])
+    return _write_construction(args, result, outputs, capture if args.generated_map else None)
+
+
+def _write_construction(args, result, outputs, capture):
+    if args.generated_map:
         path = args.generated_map.resolve()
         with path.open("x", encoding="utf-8") as file:
             json.dump(capture, file, ensure_ascii=False)
@@ -350,6 +393,9 @@ def _run(args):
 
     require_model()
     repo = Repository(args.root)
+    if args.command == "world":
+        from .world_design import catalog
+        return catalog(repo, args.search)
     if args.command in ("list", "search-tiles") and args.limit < 1:
         raise ValueError("--limit must be positive.")
     if args.command == "list":

@@ -26,4 +26,4 @@ include = ["server*"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-server = ["architectural_patterns.json"]
+server = ["architectural_patterns.json", "*_layouts.json"]

@@ -1267,7 +1267,7 @@
   {
     "type": "furniture",
     "id": "f_solar_unit",
-    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator", "solar_panel" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted solar panel",
     "description": "A mounted solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1306,7 +1306,7 @@
   {
     "type": "furniture",
     "id": "f_solar_unit_v2",
-    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator", "solar_panel" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted upgraded solar panel",
     "description": "A mounted upgraded solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1346,7 +1346,7 @@
   {
     "type": "furniture",
     "id": "f_foldable_solar_unit",
-    "//design": { "roles": [ "power_generator" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "power_generator", "solar_panel" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
     "name": "mounted foldable solar panel",
     "description": "A mounted foldable solar panel connected to the building's electric grid.",
     "symbol": "#",
@@ -1660,7 +1660,7 @@
   {
     "type": "furniture",
     "id": "f_cable_connector",
-    "//design": { "roles": [ "electrical_distribution" ], "contexts": [ "industrial", "agricultural", "specialized" ] },
+    "//design": { "roles": [ "electrical_distribution" ], "contexts": [ "industrial", "agricultural", "specialized", "institutional" ] },
     "looks_like": "f_TV_antenna",
     "name": "jumper cable connector",
     "description": "Power outlet connecting a building's electrical grid to a vehicle.  To use, attach a jumper cable to a vehicle and then to the connector.",

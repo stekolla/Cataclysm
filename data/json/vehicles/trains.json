@@ -3,7 +3,10 @@
     "id": "train_car_passenger",
     "type": "vehicle",
     "name": "Passenger Car",
-    "//design": { "description": "A railway carriage with rows of passenger seats, sliding doors and an aisle." },
+    "//design": {
+      "description": "A railway carriage with rows of passenger seats, sliding doors and an aisle.",
+      "roles": [ "passenger_transport" ]
+    },
     "color_palette": "car_standard",
     "parts": [
       { "x": -8, "y": -3, "parts": [ "frame_sw", "board_sw", "roof" ] },
@@ -310,7 +313,10 @@
     "id": "miniature_train_loco",
     "type": "vehicle",
     "name": "Miniature Train Locomotive",
-    "//design": { "description": "A scale locomotive for a rideable miniature railway at a park or fairground." },
+    "//design": {
+      "description": "A scale locomotive for a rideable miniature railway at a park or fairground.",
+      "roles": [ "ride_vehicle" ]
+    },
     "blueprint": [ "oo" ],
     "parts": [
       { "x": 1, "y": 0, "parts": [ "frame_vertical_2", "engine_steam_small", "rail_wheel_small_pair" ] },

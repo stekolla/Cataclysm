@@ -2,7 +2,7 @@
   {
     "type": "furniture",
     "id": "f_tatami",
-    "//design": { "roles": [ "ground_covering" ], "contexts": [ "residential" ] },
+    "//design": { "roles": [ "ground_covering", "training_mat" ], "contexts": [ "residential" ] },
     "name": "tatami mat",
     "description": "A tatami is a type of mat used as a flooring material in traditional Japanese-style rooms.",
     "symbol": "#",
@@ -1025,7 +1025,11 @@
   {
     "type": "furniture",
     "id": "f_boulder_medium",
-    "//design": { "roles": [ "natural_feature" ], "placement": "restricted", "contexts": [ "undeveloped", "open_country" ] },
+    "//design": {
+      "roles": [ "natural_feature", "standing_stone" ],
+      "placement": "restricted",
+      "contexts": [ "undeveloped", "open_country" ]
+    },
     "name": "medium boulder",
     "description": "Blocking your path.  It'll be a struggle to move.  It can be used as a primitive anvil.",
     "symbol": "0",
@@ -1053,7 +1057,7 @@
     "type": "furniture",
     "id": "f_boulder_large",
     "//design": {
-      "roles": [ "natural_feature" ],
+      "roles": [ "natural_feature", "standing_stone" ],
       "placement": "restricted",
       "contexts": [ "undeveloped", "open_country" ],
       "description": "A massive natural rock that occupies space on the ground and forms an obstacle along a trail or rocky hillside."

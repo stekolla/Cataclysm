@@ -1,0 +1,161 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "forklift_lane",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "freight_handling", "freight_storage" ],
+      "purpose": "Run a forklift straight between pallet racks and dispatch crates. Keep two tiles clear for the lift and one for pickers. Turn beyond the racks.",
+      "tags": [ "industrial", "logistics", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "dock", "direction": "west", "cells": [ [ 0, 1 ], [ 0, 2 ] ], "mode": "vehicle", "clearance": 4 },
+        { "id": "store", "direction": "east", "cells": [ [ 5, 1 ], [ 5, 2 ] ], "mode": "vehicle", "clearance": 4 },
+        { "id": "pick", "direction": "west", "cells": [ [ 0, 3 ] ], "clearance": 1 },
+        { "id": "pack", "direction": "east", "cells": [ [ 5, 3 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "dock", "store", "pick", "pack" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 6, 5 ],
+      "rows": [
+        "WWWWWW",
+        "......",
+        "......",
+        "......",
+        "CC..CC"
+      ],
+      "furniture": { "W": "f_warehouse_shelf", "C": "f_crate_c" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "weighbridge_desk",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "distribution_control" ],
+      "purpose": "Face the controls toward the truck scale. Log incoming loads at the adjoining desk and file signed manifests behind the operator.",
+      "tags": [ "industrial", "logistics", "wall" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "east", "direction": "east", "cells": [ [ 3, 2 ] ], "clearance": 1 } ],
+      "access": [ [ "east" ] ],
+      "capacity": { "seats": 1 }
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        ".DC.",
+        ".H..",
+        "....",
+        ".F.."
+      ],
+      "furniture": { "C": "f_control_station", "D": "f_desk", "H": "f_chair", "F": "f_filing_cabinet" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "solar_array",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "solar_generation" ],
+      "purpose": "Run exposed solar panels in pairs of rows. Leave a service aisle through to the conduit.",
+      "tags": [ "industrial", "outdoor", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 4, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 3 ],
+      "rows": [
+        "PPPPE",
+        ".....",
+        "PPPPE"
+      ],
+      "furniture": { "P": "f_solar_unit", "E": "f_electrical_conduit" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "water_filtration",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "water_treatment", "water_storage" ],
+      "purpose": "Set the purifier between two plumbed tanks. Leave room to service the fittings and keep repair supplies in the locker opposite.",
+      "tags": [ "industrial", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 } ],
+      "access": [ [ "west" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "TPT.",
+        "....",
+        "....",
+        "..LS"
+      ],
+      "furniture": { "T": "f_standing_tank_plumbed", "P": "f_water_purifier", "L": "f_locker", "S": "f_utility_shelf" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "dairy_wash",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "milking" ],
+      "purpose": "Face the milk tank and sampling table toward the milking machine in the adjoining stall. Wash pails at the sink across the cart aisle.",
+      "tags": [ "agricultural", "farm" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 3, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "KT..",
+        "....",
+        "....",
+        "..RS"
+      ],
+      "furniture": { "K": "f_standing_tank", "T": "f_table", "R": "f_utility_shelf", "S": "f_sink" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "apiary_row",
+    "reuse": {
+      "kind": "furnishings",
+      "activities": [ "beekeeping" ],
+      "purpose": "Space baited hives along a clear flight path. Approach from the rear aisle with tools from the end cabinet.",
+      "tags": [ "agricultural", "outdoor", "repeatable" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "west", "direction": "west", "cells": [ [ 0, 1 ] ], "clearance": 1 },
+        { "id": "east", "direction": "east", "cells": [ [ 4, 1 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "west", "east" ] ]
+    },
+    "method": "json",
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "C....",
+        ".....",
+        "H.H.H",
+        "....."
+      ],
+      "furniture": { "H": "f_hive_young", "C": "f_cupboard" }
+    }
+  }
+]

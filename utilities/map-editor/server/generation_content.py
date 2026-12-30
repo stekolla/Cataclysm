@@ -134,7 +134,7 @@ def native_objects(draft):
 
 
 def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture,
-                   population_context=None, settlement_role=None):
+                   population_context=None, settlement_role=None, site_placement=None):
     floor_maps, terrain_ids, special_tiles = [], {}, []
     # Nested effects are for previews and checks; native mapgen still applies the original nest.
     if nested_cells:
@@ -222,13 +222,32 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
     if population_context is not None and population_context != settlement_role:
         overmap["population_context"] = population_context
     frontage = access_openings or {}
-    ordinary = [ident for point, ident in terrain_ids.items() if point not in frontage]
+    lakes = {point: location for point, location in site_placement["parcels"].items()
+             if location in {"lake_surface", "lake_shore"}} if site_placement else {}
+    ordinary = [ident for point, ident in terrain_ids.items() if point not in frontage and point not in lakes]
     overmaps = [{**overmap, "id": ordinary}] if ordinary else []
-    overmaps.extend({**overmap, "id": [terrain_ids[p]], "access_openings": ports} for p, ports in frontage.items())
+    for point in sorted(frontage.keys() | lakes.keys()):
+        definition = {**overmap, "id": [terrain_ids[point]]}
+        if point in lakes:
+            flag = "LAKE" if lakes[point] == "lake_surface" else "LAKE_SHORE"
+            definition.update({"copy-from": "generic_recreation_water",
+                               "flags": [flag, "SONAR_DETECTABLE", "SOUND_ABSORPTION_OPEN"]})
+        if point in frontage:
+            definition["access_openings"] = frontage[point]
+        overmaps.append(definition)
     special = {
         "type": "overmap_special", "id": content_id, "overmaps": special_tiles,
         "locations": ["land"], "occurrences": [1, 2], "city_distance": [0, 12], "flags": ["CLASSIC"],
     }
+    if site_placement:
+        for member in special_tiles:
+            if location := site_placement["parcels"].get(tuple(member["point"])):
+                member["locations"] = [location]
+        if site_placement["connections"]:
+            special["connections"] = site_placement["connections"]
+        if site_placement["lake"]:
+            special["flags"].append("LAKE")
+            del special["city_distance"]
     if arch.site_roles:
         special["site_anchors"] = []
         for role, positions in sorted(arch.site_roles.items()):
@@ -253,12 +272,12 @@ def new_definition(repo, content_id, title, arch, sketch, nested_cells, objects,
 
 
 def compile_new_draft(repo, content_id, title, arch, sketch, *, nested_cells=(), objects=(), access_openings=None,
-                      native_furniture=(), population_context=None, settlement_role=None):
+                      native_furniture=(), population_context=None, settlement_role=None, placement=None):
     path = repo._path(f"data/json/mapgen/generated_{content_id}.json")
     if path.exists() or content_id in repo.definitions["overmap_special"]:
         raise ConflictError(f"Location ID already exists: {content_id}.")
     raw = new_definition(repo, content_id, title, arch, sketch, nested_cells, objects, access_openings, native_furniture,
-                         population_context, settlement_role)
+                         population_context, settlement_role, placement)
     return {path: (None, (json.dumps(raw, ensure_ascii=False, indent=2) + "\n").encode())}
 
 
@@ -440,7 +459,8 @@ def validate_draft(repo, draft, outputs, cancelled, remaining=None, *, progress=
 
     return validate_content(
         repo, draft.target.id if draft.target else draft.content_id, outputs, cancelled, verify,
-        road=draft.architecture.road, find_naturally=draft.target is None, remaining=remaining, progress=progress,
+        roads=[draft.architecture.road] if draft.architecture.road else [],
+        find_naturally=draft.target is None, remaining=remaining, progress=progress,
     )
 
 
@@ -460,14 +480,14 @@ def static_registration(root, ident, outputs, cancelled, remaining):
 
 def check_registration(checks):
     if len(checks) != 1 or checks[0]["registration"]["status"] != "registered":
-        raise SpatialError("static_content", "The draft has no unique fixed-special registration.")
+        raise SpatialError("static_content", "The draft has no unique overmap special registration.")
     errors = [entry["message"] for entry in checks[0]["findings"] if entry["severity"] == "error"]
     if errors:
         raise SpatialError("static_content", "Static validation: " + "; ".join(errors[:6]))
 
 
-def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find_naturally=True,
-                     suppress_map_extras=False, remaining=None, progress=None):
+def validate_content(repo, ident, outputs, cancelled, verify, *, roads=(), find_naturally=True,
+                     suppress_map_extras=False, remaining=None, progress=None, samples=None):
     def report(action, *, done=None):
         if progress:
             progress(action, done=done)
@@ -518,9 +538,10 @@ def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find
             evidence.append("Ambient map extras suppressed only in the temporary generation samples.")
         inspector = ["./game-inspect", "--no-build", "--draft-root", str(isolated.relative_to(root))]
         rotate_special = repo.definitions["overmap_special"].get(ident, {}).get("rotate", True)
-        samples = [(0, 11), (0, 29)]
-        if rotate_special:
-            samples.extend((rotation, 11) for rotation in (90, 180, 270))
+        if samples is None:
+            samples = [(0, 11), (0, 29)]
+            if rotate_special:
+                samples.extend((rotation, 11) for rotation in (90, 180, 270))
         report("Preparing in-game samples", done="Static registration and references passed.")
         for i, (rotation, seed) in enumerate(samples, start=1):
             if cancelled():
@@ -542,14 +563,14 @@ def validate_content(repo, ident, outputs, cancelled, verify, *, road=None, find
         report("Finishing validation", done=f"Checked {len(samples)} in-game samples.")
         if find_naturally:
             report("Checking natural placement on the overmap")
-            for seed in (11, 29):
+            for seed in dict.fromkeys(seed for _, seed in samples):
                 if cancelled():
                     raise InterruptedError("Generation cancelled.")
-                detail = ["--inspect", "--full"] if road else []
+                detail = ["--inspect", "--full"] if roads else []
                 result = run([*inspector, "find", ident, "--seed", str(seed), "--max-overmaps", "4", *detail], 150)
-                if result["found"] and (not road or native_road_present(result, road)):
-                    evidence.append(f"Natural placement found at seed {seed}." if not road
-                                    else f"Natural placement and the declared road confirmed at seed {seed}.")
+                if result["found"] and all(native_road_present(result, road) for road in roads):
+                    evidence.append(f"Natural placement found at seed {seed}." if not roads
+                                    else f"Natural placement and road frontage confirmed at seed {seed}.")
                     report("Finishing validation", done="Confirmed natural placement on the overmap.")
                     break
             else:

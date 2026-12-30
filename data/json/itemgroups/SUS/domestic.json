@@ -207,7 +207,7 @@
     "id": "SUS_coffee_cupboard",
     "//design": {
       "roles": [ "fixture_contents", "equipment_stock", "beverage_stock" ],
-      "activities": [ "kitchen", "beverage_service" ],
+      "activities": [ "kitchen", "beverage_service", "tea_service" ],
       "placement": "normal",
       "storage_roles": [ "cabinet" ],
       "reward_tier": "useful"

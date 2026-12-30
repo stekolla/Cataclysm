@@ -416,6 +416,7 @@ test("the location designer develops a catalog function without a brief", async 
                         mode: "develop",
                         location_function: "equipment_workshop",
                         difficulty: "moderate",
+                        include_encounters: false,
                         references: [],
                         reference_policy: { plans: false, furnished_examples: false },
                         site_constraints: {},
@@ -426,6 +427,7 @@ test("the location designer develops a catalog function without a brief", async 
                     json: {
                         id: "workshop_design",
                         construction: true,
+                        include_encounters: false,
                         content_id: null,
                         title: brief,
                         status: stopped ? "failed" : "running",
@@ -514,6 +516,7 @@ test("the location designer develops a catalog function without a brief", async 
     await expect(page.getByLabel("Design brief")).toBeVisible();
     await expect(page.getByRole("complementary", { name: "Map browser" })).toBeHidden();
     await page.getByLabel("Location function").selectOption("equipment_workshop");
+    await expect(page.getByLabel("Include site encounters")).not.toBeChecked();
     await expect(page.getByText("Service equipment.")).toBeVisible();
     await page.screenshot({ path: info.outputPath("construction-request.png") });
     await page.setViewportSize({ width: 520, height: 820 });
@@ -521,6 +524,7 @@ test("the location designer develops a catalog function without a brief", async 
     await page.screenshot({ path: info.outputPath("construction-request-narrow.png") });
     await page.getByRole("button", { name: "Generate", exact: true }).click();
     await expect(page.getByRole("log")).toContainText(brief);
+    await expect(page.locator("#generation-context")).toContainText("Location only");
     await expect(page.getByRole("status").filter({ hasText: "Inspecting the floor plan" })).toBeVisible();
     await page.getByText("Requirements, arrivals and property features").click();
     await expect(page.getByText("Receiving · Leave tools for repair.")).toBeVisible();

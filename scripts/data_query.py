@@ -594,7 +594,7 @@ def design_query(args, entries):
             emit(args, findings)
             return int(bool(findings))
         if args.design_command == "resolve":
-            rows = [index.resolve(args.function, args.difficulty)]
+            rows = [index.resolve(args.function, args.difficulty, include_encounters=not args.location_only)]
         elif args.design_command == "functions":
             rows = [index.resolve(ident)["function"] for ident in sorted(index.public["location_function"])]
         elif args.design_command == "activities":
@@ -806,6 +806,7 @@ def parser():
         if name == "resolve":
             query.add_argument("function")
             query.add_argument("--difficulty")
+            query.add_argument("--location-only", action="store_true", help="resolve without encounter requirements")
         if name in {"assets", "stock", "monsters"}:
             query.add_argument("--search", help="filter by asset ID, name, design description or tile term substring")
             query.add_argument("--include-unclassified", action="store_true")

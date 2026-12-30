@@ -3,7 +3,7 @@
     "id": "supplies_electronics",
     "//design": {
       "roles": [ "component_stock" ],
-      "activities": [ "electronics_repair" ],
+      "activities": [ "electronics_repair", "computing", "broadcasting", "process_control", "electrical_distribution" ],
       "placement": "normal",
       "storage_roles": [ "electronics_workstation", "utility_shelf" ],
       "reward_tier": "useful"
@@ -162,7 +162,7 @@
     "id": "supplies_plumbing",
     "//design": {
       "roles": [ "component_stock" ],
-      "activities": [ "plumbing" ],
+      "activities": [ "plumbing", "water_storage", "pumping", "sewer_service", "fluid_processing" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
       "reward_tier": "useful"
@@ -478,7 +478,7 @@
     "id": "supplies_samples_lab",
     "//design": {
       "roles": [ "sample_stock" ],
-      "activities": [ "biological_research", "sample_storage" ],
+      "activities": [ "biological_research", "sample_storage", "genetic_research" ],
       "placement": "normal",
       "storage_roles": [ "lab_bench", "sample_freezer" ],
       "reward_tier": "useful"
@@ -498,7 +498,7 @@
     "id": "supplies_farming",
     "//design": {
       "roles": [ "work_supplies" ],
-      "activities": [ "cultivation", "garden_retail" ],
+      "activities": [ "cultivation", "garden_retail", "milking", "animal_husbandry" ],
       "placement": "normal",
       "storage_roles": [ "utility_shelf", "warehouse_shelf" ],
       "reward_tier": "useful"
@@ -889,7 +889,8 @@
       "activities": [ "aviation_maintenance" ],
       "placement": "restricted",
       "storage_roles": [ "workbench", "warehouse_shelf" ],
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "aircraft_workshop" ]
     },
     "type": "item_group",
     "//": "Parts for civilian aircraft, not just helis anymore.  ID retained for compatibility.",
@@ -908,7 +909,8 @@
       "activities": [ "aviation_maintenance", "armory_storage" ],
       "placement": "restricted",
       "storage_roles": [ "workbench", "warehouse_shelf" ],
-      "reward_tier": "specialist"
+      "reward_tier": "specialist",
+      "location_functions": [ "military_airfield" ]
     },
     "type": "item_group",
     "//": "GParts for military helicopter",

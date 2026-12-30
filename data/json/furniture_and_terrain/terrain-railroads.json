@@ -26,7 +26,7 @@
   },
   {
     "id": "t_railroad_track",
-    "//design": { "contexts": [ "transportation", "subway" ] },
+    "//design": { "contexts": [ "transportation", "subway" ], "roles": [ "rail_track" ] },
     "type": "terrain",
     "name": "railroad track",
     "description": "Trains used to chug along on these.  These rail tracks stand unused in the face of the Cataclysm.",
@@ -83,7 +83,8 @@
     "id": "t_railroad_track_on_tie",
     "//design": {
       "contexts": [ "transportation", "subway" ],
-      "description": "A section of railway with a rail resting on a crosswise sleeper, part of the repeating pattern along a train line."
+      "description": "A section of railway with a rail resting on a crosswise sleeper, part of the repeating pattern along a train line.",
+      "roles": [ "rail_track" ]
     },
     "type": "terrain",
     "name": "railroad track",
@@ -207,8 +208,9 @@
   {
     "id": "t_railroad_track_small",
     "//design": {
-      "contexts": [ "transportation", "subway" ],
-      "description": "Narrow miniature rails of the kind used by small ride-on trains at an amusement park or model railway attraction."
+      "contexts": [ "transportation", "subway", "developed_recreation" ],
+      "description": "Narrow miniature rails of the kind used by small ride-on trains at an amusement park or model railway attraction.",
+      "roles": [ "ride_track" ]
     },
     "type": "terrain",
     "name": "small railroad track",
