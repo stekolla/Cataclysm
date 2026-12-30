@@ -197,7 +197,8 @@ def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), cr
                     raise SpatialError("query", "The crop must be within the selected floor's bounds.")
                 captured = x + ox * OMT_SIZE, y + oy * OMT_SIZE, x1 + ox * OMT_SIZE, y1 + oy * OMT_SIZE
                 path = output / "crop.png"
-                args += ["--floor", str(z + oz), "--crop", ",".join(map(str, captured)), "--output", str(path)]
+                # Node's parseArgs treats a separate negative value as another option.
+                args += [f"--floor={z + oz}", "--crop=" + ",".join(map(str, captured)), "--output", str(path)]
                 paths, bounds = {z: path}, {z: extent}
             with browser as url:
                 time_left = min(45, remaining()) if remaining else 45

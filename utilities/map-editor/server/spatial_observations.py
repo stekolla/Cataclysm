@@ -1,24 +1,32 @@
 """Facts about the current drawing. Markers indicate intent and never partition the floor."""
 
 from collections import Counter, defaultdict
+from functools import cached_property
 from itertools import groupby
+from typing import Annotated
 
 from pydantic import Field, StrictInt
 
 from . import design_evidence, direct_drawing, structures
 from .construction import barrier, doors
-from .design import Model, Name, OMT_SIZE, Position3, SpatialError, nearby, reachable_points
+from .design import Model, OMT_SIZE, Position3, SpatialError, nearby, reachable_points
 from .generation_content import DIRECTIONS
 
 
+# Allow a signed floor prefix on an 80-character drawing ID.
+Target = Position3 | Annotated[str, Field(min_length=1, max_length=83)]
+
+
 class Inspection(Model):
-    at: Position3 | Name | None = Field(default=None, description="A cell [x,y,z], region ID or unique zone ID.")
-    to: Position3 | Name | None = Field(default=None, description="Trace from at, or from any ground edge if at omitted.")
-    avoid: list[Position3 | Name] = Field(default_factory=list, max_length=24,
-                                         description="Temporarily block cells or regions.")
+    at: Target | None = Field(default=None, description=(
+        "Cell [x,y,z], region ID, or drawing element ID including a zone or guide. Use z:id for repeated IDs."
+    ))
+    to: Target | None = Field(default=None, description="Route to a cell, region or element. Omit at for ground edges.")
+    avoid: list[Target] = Field(default_factory=list, max_length=24,
+                                description="Temporarily block cells, regions or element footprints.")
     width: StrictInt | None = Field(default=None, ge=1, le=12,
                                     description="Also test a clear square of this side along the route.")
-    radius: StrictInt | None = Field(default=None, ge=1, le=12, description="Show a tile grid around at=[x,y,z].")
+    radius: StrictInt | None = Field(default=None, ge=1, le=12, description="Show a tile grid centered on at.")
     offset: StrictInt = Field(default=0, ge=0, description="Page through regions or wall runs.")
 
 
@@ -83,6 +91,7 @@ class Survey:
 
     def __init__(self, repo, workspace, *, drawing=None, rough=False):
         self.rough = rough
+        self.workspace = workspace
         self._read(workspace, repo, drawing or workspace.drawing)
         floor = self._surfaces(repo, set(workspace.cuts) if rough else set())
         self.regions = {f"R{i}": cells for i, cells in enumerate(_components(floor), 1)}
@@ -137,7 +146,7 @@ class Survey:
                 self.outdoor.add(p)
             if "ROAD" in flags:
                 self.road.add(p)
-            if family == "windows" or "WINDOW" in flags:
+            if family == "windows":
                 self.windows.add(p)
             elif doors(tile) or family in {"doors", "gates"}:
                 self.passages[p] = _opening_state(tile)
@@ -309,6 +318,29 @@ class Survey:
                          "continuous_ROAD_to_face": continuous})
         return rows
 
+    @cached_property
+    def _elements(self):
+        index = defaultdict(dict)
+        for name, z, op, spans in self.workspace.element_spans():
+            index[name][z] = op, spans
+        return index
+
+    def _element(self, value):
+        floors = self._elements.get(value)
+        if floors:
+            if len(floors) != 1:
+                options = ", ".join(f"{z}:{value}" for z in sorted(floors))
+                raise SpatialError("query", f"Ambiguous element {value}. Choose {options}.")
+            z = next(iter(floors))
+        else:
+            prefix, _, name = value.partition(":")
+            floors = self._elements.get(name)
+            if not floors or prefix not in {str(level) for level in floors}:
+                raise SpatialError("query", f"Unknown target {value}. Use [x,y,z], a region ID or a drawing "
+                                   "element ID, optionally prefixed with its floor (z:id).")
+            z = int(prefix)
+        return z, *floors[z]
+
     def _target(self, value):
         if isinstance(value, tuple):
             if value not in self.terrain:
@@ -316,22 +348,42 @@ class Survey:
             return {value}
         if value in self.regions:
             return self.regions[value]
-        markers = self.zones.get(value, [])
-        if len(markers) != 1:
-            raise SpatialError("query", f"Use a current region ID, unique zone ID or [x,y,z] for {value}.")
-        return self._target(markers[0])
+        z, _, spans = self._element(value)
+        # Unpainted guides may extend beyond the owned tiles.
+        left, top, right, bottom = self.lots[z]
+        points = set()
+        for span in spans:
+            a, b, r, d = span * 2 if len(span) == 2 else span
+            points.update((x, y, z) for y in range(max(b, top), min(d, bottom) + 1)
+                          for x in range(max(a, left), min(r, right) + 1) if (x, y, z) in self.terrain)
+        if not points:
+            raise SpatialError("query", f"{value} falls outside the drawing on z={z}.")
+        return points
 
     def _details(self, at, offset):
         points = self._target(at)
-        point = min(points, key=lambda p: p[::-1])
         result = {}
+        if isinstance(at, str) and at not in self.regions:
+            z, op, _ = self._element(at)
+            result["element"] = {"id": at, "op": op, "z": z, "xyxy": _bounds(points), "cells": len(points)}
         if len(points) == 1:
+            point = next(iter(points))
             result["cell"] = {"at": point, "terrain": self.terrain[point], "furniture": self.furniture.get(point),
                               "opening": self.passages.get(point), "clear": point in self.walk}
-        name = self.owner.get(point)
-        if not name:
-            result["beside"] = [(q, self.owner[q]) for q in nearby(point) if q in self.owner]
+            if point in self.stairs:
+                result["cell"]["paired_with"] = self.stairs[point]
+        # A shell may contain many rooms. Do not silently select its northwest corner.
+        regions = Counter(self.owner[p] for p in points if p in self.owner)
+        if not regions:
+            adjacent = {q for p in points for q in nearby(p) if q in self.owner}
+            result["beside"] = [(q, self.owner[q]) for q in sorted(adjacent)[offset:offset + 24]]
             return result
+        if len(regions) > 1:
+            result["region_count"] = len(regions)
+            result["regions"] = [{"id": name, "cells_in_element": regions[name]}
+                                 for name in sorted(regions)[offset:offset + 20]]
+            return result
+        name = next(iter(regions))
         cells = self.regions[name]
         runs = _runs(self.wall_faces[name])
         openings = sorted(self.openings[name].items())
@@ -403,9 +455,11 @@ class Survey:
         else:
             result = self._details(query.at, query.offset) if query.at else self.summary(offset=query.offset)
         if query.radius:
-            if not isinstance(query.at, tuple):
-                raise SpatialError("query", "Specify at=[x,y,z] for a local tile grid.")
-            x, y, z = query.at
+            if not query.at:
+                raise SpatialError("query", "Specify at for a local tile grid.")
+            points = self._target(query.at)
+            a, b, r, d = _bounds(points)
+            x, y, z = min(points, key=lambda p: ((2 * p[0] - a - r)**2 + (2 * p[1] - b - d)**2, p))
             a, b, r, d = self.lots[z]
             left, top = max(a, x - query.radius), max(b, y - query.radius)
             cells = [[{"terrain": self.terrain.get((i, j, z)), "furniture": self.furniture.get((i, j, z))}

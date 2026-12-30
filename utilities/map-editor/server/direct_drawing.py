@@ -1,6 +1,7 @@
 """Lower the designer's painted cells and annotations to ordinary Construction records."""
 
 from collections import defaultdict
+from dataclasses import dataclass
 
 from pydantic import Field, StrictInt, ValidationError
 
@@ -17,6 +18,13 @@ class Paint(Model):
     asset: Name
     cells: list[Position | tuple[StrictInt, StrictInt, StrictInt, StrictInt]] = Field(min_length=1, max_length=128)
     native: Native | None = None
+
+
+@dataclass(frozen=True)
+class PaintSource:
+    """Transient provenance for a named element or a registration repair."""
+    name: str
+    original: Paint | None = None
 
 
 class Sheet(Model):
@@ -99,6 +107,11 @@ def corrected(drawing, changes):
     return result
 
 
+def _covers(stroke, x, y):
+    return any(a <= x <= r and b <= y <= d for a, b, r, d in
+               (c * 2 if len(c) == 2 else c for c in stroke.cells))
+
+
 def paint_repairs(drawing, rejected, blockers):
     """Locate the surviving furniture strokes in a rejected registration, including prior edits."""
     changes = [Correction.model_validate(c) for c in rejected.get("corrections", [])]
@@ -109,18 +122,34 @@ def paint_repairs(drawing, rejected, blockers):
         for index, correction, stroke in reversed(list(_strokes(floors[z], changes))):
             if stroke.asset != blocker["asset"]:
                 continue
-            if any(a <= x <= r and b <= y <= d for a, b, r, d in
-                   (c * 2 if len(c) == 2 else c for c in stroke.cells)):
+            if _covers(stroke, x, y):
                 repairs.append({"at": blocker["at"], "paint_index": index, "correction_index": correction,
                                 "stroke": stroke.model_dump(exclude_none=True)})
                 break
     return repairs
 
 
-def layers(repo, floor, *, opening_indices=(), cuts=None):
+def _check_overlap(repo, point, old, new, was_opening, previous, current):
+    before, after = repo.structural_families[old], repo.structural_families[new]
+    erases_wall = before in WALL_FAMILIES and after not in WALL_FAMILIES
+    seals_opening = (was_opening or before in {"doors", "windows", "gates"}) and after in {"walls", "perimeter"}
+    if not (erases_wall or seals_opening):
+        return
+    # Registration replays the accepted paint, including intentional cuts.
+    # Check newly overlapping cells regardless of which stroke moved.
+    if all(source.original and _covers(source.original, *point[:2]) for source in (previous, current)):
+        return
+    raise SpatialError(
+        "geometry", f"{current.name} would overwrite {old} from {previous.name} with {new} at {point}. "
+        "Adjust the overlapping elements. Use opening for an intentional cut.",
+        position=point, element=current.name, overwritten_element=previous.name,
+    )
+
+
+def layers(repo, floor, *, opening_indices=(), cuts=None, sources=None):
     sketch = Sketch(repo)
     sketch.asset("terrain", floor.base)
-    terrain, furniture = {}, {}
+    terrain, furniture, owners = {}, {}, {}
     owned = set(floor.tiles)
     for index, stroke in enumerate(floor.paint):
         asset = stroke.asset
@@ -151,6 +180,12 @@ def layers(repo, floor, *, opening_indices=(), cuts=None):
                                 raise SpatialError("opening", f"Place {asset} on a wall. Found {support} at "
                                                    f"{(i, j, floor.z)}. Nearby wall cells: {nearby}. "
                                                    "Use paint to change a surface.", position=(i, j, floor.z))
+                        elif sources is not None and (i, j) in owners:
+                            previous = owners[i, j]
+                            _check_overlap(repo, (i, j, floor.z), terrain[i, j], asset,
+                                           previous in opening_indices, sources[previous], sources[index])
+                        if sources is not None:
+                            owners[i, j] = index
                         if cuts is not None:
                             if index in opening_indices:
                                 cuts.add((i, j, floor.z))
@@ -205,8 +240,8 @@ def _enclosed_cells(repo, sheet, terrain, start, name):
     return cells
 
 
-def finish_cells(repo, sheet, start, asset):
-    terrain, _ = layers(repo, sheet)
+def finish_cells(repo, sheet, start, asset, *, sources=None, opening_indices=()):
+    terrain, _ = layers(repo, sheet, sources=sources, opening_indices=opening_indices)
 
     def floor(pos):
         return repo.structural_families.get(terrain.get(pos, sheet.base)) == "floor"
@@ -229,8 +264,8 @@ def enclosed_space(repo, sheet, terrain, label):
     return Space(**label.model_dump(), **shape)
 
 
-def lower(repo, sheet, labels, groups):
-    terrain, furniture = layers(repo, sheet)
+def lower(repo, sheet, labels, groups, *, sources=None):
+    terrain, furniture = layers(repo, sheet, sources=sources)
     z = sheet.z
     owners = {}
     spaces = []
@@ -274,7 +309,7 @@ def lower(repo, sheet, labels, groups):
                 walls[pos] = closed
     for pos, asset in terrain.items():
         tile = repo.tile_catalog[asset]
-        door = doors(tile) and "WINDOW" not in tile.get("flags", ())
+        door = doors(tile) and repo.structural_families.get(asset) != "windows"
         if pos in explicit:
             if not barrier(tile):
                 raise SpatialError("opening", f"The gap at {(*pos, z)} is already open. Omit that opening from "
@@ -310,8 +345,17 @@ def plan(repo, drawing, registration):
         raise SpatialError("geometry", "Annotate each drawn floor once.")
     groups = []
     try:
-        floors = [lower(repo, sheet, labels[sheet.z], groups)
-                  for sheet in corrected(drawing, registration.corrections).floors]
+        floors = []
+        revised = corrected(drawing, registration.corrections)
+        for original, sheet in zip(drawing.floors, revised.floors, strict=True):
+            sources = None
+            if any(change.z == sheet.z for change in registration.corrections):
+                sources = [
+                    PaintSource(f"paint {index}" if change is None else f"correction {change}",
+                                original.paint[index] if index is not None else None)
+                    for index, change, _ in _strokes(original, registration.corrections)
+                ]
+            floors.append(lower(repo, sheet, labels[sheet.z], groups, sources=sources))
         return Plan(title=drawing.title, floors=floors, arrangements=groups,
                     **registration.model_dump(exclude={"floors", "corrections"}, by_alias=True))
     except ValidationError as error:

@@ -1005,13 +1005,14 @@ CONSTRUCTION_GUIDANCE = (
 DRAWING_MODELS = {drawing_workspace.Plan, drawing_workspace.Detail, drawing_workspace.Review}
 
 DRAWING_GUIDE = (
-    "Give elements short IDs unique on their floor. Later strokes win. Coordinates and spans are inclusive. "
+    "Give elements short IDs unique on their floor. Keep surfaces clear of walls and openings. "
+    "Coordinates and spans are inclusive. "
     "shell encloses t_floor in t_wall by default. Use rect [x,y,right,bottom] at least 3×3 or vertices "
     "[x,y] at successive orthogonal turns on the wall, closing automatically. wall draws one straight "
     "partition with span [x,y,right,bottom]. surface paints an asset over cells (points or rectangles). "
     "opening cuts an existing wall with cells or follows a wall ID in of (add side for a shell). "
     "Its asset defaults to t_floor for a passage. Width defaults to 1, offset counts from west or north "
-    "starting at 0, omitted centers it. stairs at [x,y] connects clear floors at z and z+1. "
+    f"starting at 0, omitted centers it. {drawing_workspace.STAIR_RULE} "
     "Optionally mark intended uses with zone, id and at [x,y]. Multiple zones can share a room. "
     "Use absolute coordinates freely. Links are optional. To keep parts aligned as you edit, a coordinate "
     'can use an earlier bound like {"of":"a","edge":"east","offset":1} with optional z. '
@@ -1901,7 +1902,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         if inspection:
             handlers["inspect_drawing"] = (
                 inspection, "Inspect an area, openings, clear wall runs or routes on the current plan. "
-                "Use at for detail, to for a route, avoid for temporary closures. No changes are saved.",
+                "Use at for detail, to for a route, avoid for temporary closures. All take cells, region IDs "
+                "or drawing element IDs (z:id if repeated). No changes are saved.",
                 context["_inspect_drawing"],
             )
     handlers = design_context.decision_tools(handlers, stage, model, rules)

@@ -165,6 +165,24 @@ def test_architecture_summary_requires_authored_construction(construction, tmp_p
     assert not result.out
 
 
+def test_cropped_floor_render_keeps_signed_arguments_together(tmp_path, monkeypatch):
+    from pathlib import Path
+    from server import cli
+
+    (tmp_path / "dist").mkdir()
+    (tmp_path / "dist/generated.html").touch()
+    monkeypatch.setattr(cli, "FRONTEND", tmp_path)
+
+    def render(args, **kwargs):
+        assert "--floor=-1" in args and "--crop=-24,1,-21,4" in args
+        Path(args[args.index("--output") + 1]).write_bytes(PNG_HEADER + bytes(16))
+
+    monkeypatch.setattr(cli.subprocess, "run", render)
+    image, = cli.render_floor_images(tmp_path, tmp_path / "capture.json", {0: (0, 0, 23, 23)},
+                                     port=8765, origin=(-1, 0, -1), crop=(0, (0, 1, 3, 4)))
+    assert image.z == 0 and image.bounds == (0, 1, 3, 4)
+
+
 def test_scoped_cli_rejects_route_deletion_before_export_or_native(designed_site, tmp_path, capsys, monkeypatch):
     repo, plan = designed_site
     baseline, candidate, scope, native, capture = (tmp_path / f"{name}.json" for name in
@@ -633,6 +651,27 @@ def test_registration_reports_original_paint_indices_after_corrections():
     repairs = direct_drawing.paint_repairs(drawing, rejected, blockers)
     assert [(r["paint_index"], r["correction_index"]) for r in repairs] == [(1, 1), (None, 2)]
     assert repairs[0]["stroke"]["cells"] == [(3, 2, 4, 2)]
+
+
+def test_registration_checks_new_overlaps_but_preserves_existing_cuts(construction):
+    from server import direct_drawing
+
+    repo, _ = construction
+    drawing = direct_drawing.Drawing(title="Test", floors=[{"z": 0, "base": "t_floor", "tiles": [[0, 0]], "paint": [
+        {"asset": "t_wall", "cells": [[2, 5, 8, 5]]},
+        {"asset": "t_locked", "cells": [[4, 5]]},
+    ]}])
+    labels = direct_drawing.Registration(
+        floors=[{"spaces": []}],
+        access=[{"id": "entry", "mode": "pedestrian", "span": [4, 4], "space": "front"}],
+        corrections=[{"index": 1, "value": {"asset": "t_floor", "cells": [[4, 5]]}}],
+    )
+    assert not direct_drawing.plan(repo, drawing, labels).floors[0].openings
+    labels.corrections.append(direct_drawing.Correction(value={"asset": "t_paving", "cells": [[5, 4, 5, 5]]}))
+    with pytest.raises(SpatialError) as collision:
+        direct_drawing.plan(repo, drawing, labels)
+    assert collision.value.issue["element"] == "correction 1"
+    assert collision.value.issue["overwritten_element"] == "paint 0"
 
 
 def test_construction_preserves_vehicular_width_not_just_path_connectivity(construction):
@@ -3377,6 +3416,7 @@ def test_drawing_references_must_be_unambiguous_and_already_defined(construction
 
 def test_polygon_shell_preserves_concavities_openings_and_group_transforms(construction):
     from server import direct_drawing, drawing_workspace as workspace
+    from server.spatial_observations import Inspection, Survey
 
     repo, _ = construction
     vertices = [(0, 0), (7, 0), (7, 3), (4, 3), (4, 6), (0, 6)]
@@ -3390,6 +3430,10 @@ def test_polygon_shell_preserves_concavities_openings_and_group_transforms(const
     ]}])
     rendered = workspace.draw(repo, plan)
     cells, _ = direct_drawing.layers(repo, rendered.drawing.floors[0])
+    survey = Survey(repo, rendered)
+    for name in ("first", "second"):
+        # Each mirrored copy has a 3 by 3 recess outside its footprint.
+        assert survey.inspect(Inspection(at=name))["element"]["cells"] == 8 * 7 - 3 * 3
     expected = [
         "########",
         "#......#",
@@ -3412,6 +3456,30 @@ def test_polygon_shell_preserves_concavities_openings_and_group_transforms(const
     shell.vertices = [(0, 0), (1, 0), (1, 4), (0, 4)]
     with pytest.raises(SpatialError, match="interior"):
         workspace.draw(repo, plan)
+
+
+@pytest.mark.parametrize("operation", ["surface", "paint"])
+def test_surfaces_cannot_erase_a_named_boundary(construction, operation):
+    from server import drawing_workspace as workspace
+
+    repo, _ = construction
+    plan = workspace.Plan(title="Drawing", levels=[{"base": "t_paving", "elements": [
+        {"op": "shell", "id": "shell", "rect": [2, 2, 8, 8]},
+        {"op": operation, "id": "walk", "asset": "t_paving", "cells": [[4, 0, 4, 2]]},
+    ]}])
+    with pytest.raises(SpatialError) as collision:
+        workspace.draw(repo, plan)
+    assert collision.value.issue["position"] == (4, 2, 0)
+    assert collision.value.issue["element"] == "walk"
+    assert collision.value.issue["overwritten_element"] == "shell"
+    plan.levels[0].elements[-1].cells = [(4, 0, 4, 1)]
+    plan.levels[0].elements.append(workspace.WallOpening(op="opening", id="door", of="shell",
+                                                        side="north", offset=2, asset="t_locked"))
+    workspace.draw(repo, plan)
+    moved = workspace.Changes(edits=[{"id": "walk", "adjust": {"move": [0, 1]}}])
+    with pytest.raises(SpatialError) as covered:
+        workspace.draw(repo, moved.revised(plan))
+    assert covered.value.issue["overwritten_element"] == "door"
 
 
 def test_wall_depth_uses_the_finished_grid_across_tile_seams(tmp_path):
@@ -3480,12 +3548,17 @@ def test_wall_exception_requires_review_and_matches_only_one_current_span(constr
 
 def test_drawing_checks_vertical_access_and_opening_support(tmp_path):
     from server import drawing_workspace as workspace
+    from server.spatial_observations import Inspection, Survey
 
     repo = fixture_repo(tmp_path, [
         {"type": "terrain", "id": "t_up", "move_cost": 2, "flags": ["GOES_UP"]},
         {"type": "terrain", "id": "t_down", "move_cost": 2, "flags": ["GOES_DOWN"]},
         {"type": "terrain", "id": "t_open_air", "move_cost": 0, "flags": ["NO_FLOOR"]},
     ])
+    sketch_schema = designer.construction_schema("submit_design", workspace.RoughSketch, {})
+    steps = sketch_schema["$defs"]["SketchSteps"]["properties"]
+    assert steps["at"]["description"] == workspace.STAIR_RULE
+    assert "up" not in steps and "down" not in steps
     plan = workspace.Plan(title="Test", principles="Check stairs.", levels=[
         {"base": "t_floor", "elements": [{"op": "stairs", "id": "steps", "at": [4, 4],
                                          "up": "t_up", "down": "t_down"}]},
@@ -3493,13 +3566,21 @@ def test_drawing_checks_vertical_access_and_opening_support(tmp_path):
             {"op": "paint", "id": "landing", "asset": "t_floor", "cells": [[4, 4, 5, 4]]},
         ]},
     ])
-    # The rough options reserve landings. Detailing adds the paired stairs.
+    # The sketch chooses a flight. Detailing chooses its terrain.
     with pytest.raises(ValueError, match="stairs"):
         workspace.RoughSketch.model_validate(plan.model_dump(exclude={"principles", "wall_exceptions"}))
     drawing = workspace.draw(repo, plan)
     feedback, _, bounds = workspace.inspect(repo, drawing)
     assert set(bounds) == {0, 1} and not feedback["errors"] and not feedback["isolated_from_site_edge"]
     assert drawing.stairs[0].upper == (4, 4, 1)
+    assert Survey(repo, drawing).inspect(Inspection(at="steps"))["cell"]["paired_with"] == (4, 4, 1)
+    duplicate = plan.model_copy(deep=True)
+    duplicate.levels[1].elements.append(workspace.Steps(op="stairs", id="return", at=(4, 4), up="t_up", down="t_down"))
+    with pytest.raises(SpatialError, match="steps") as conflict:
+        workspace.draw(repo, duplicate)
+    assert conflict.value.issue["position"] == (4, 4, 1)
+    with pytest.raises(SpatialError, match="z=1"):
+        workspace.draw(repo, plan.model_copy(update={"levels": plan.levels[:1]}))
     plan.levels[1].elements[0].cells = [(4, 4)]
     assert "landing" in workspace.inspect(repo, workspace.draw(repo, plan))[0]["errors"][0]
     plan.levels[1].elements[0].cells = [(5, 4)]
@@ -3556,6 +3637,50 @@ def test_design_intent_is_optional_in_geometry_but_used_references_must_resolve(
     assert draft.workspace.revision == 3
 
 
+@pytest.mark.parametrize("leaf", ["t_windowed_leaf", "t_windowed_leaf_open"])
+def test_glazed_door_and_operable_window_use_native_properties(tmp_path, leaf):
+    from server import direct_drawing, drawing_workspace as workspace
+    from server.spatial_observations import Inspection, Survey
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_wall", "move_cost": 0, "flags": ["WALL"]},
+        {"type": "terrain", "id": "t_windowed_leaf", "move_cost": 0, "flags": ["DOOR", "TRANSPARENT"],
+         "open": "t_windowed_leaf_open"},
+        {"type": "terrain", "id": "t_windowed_leaf_open", "move_cost": 2, "close": "t_windowed_leaf"},
+        {"type": "terrain", "id": "t_door_pane", "move_cost": 0, "flags": ["WINDOW"], "open": "t_pane_open"},
+        {"type": "terrain", "id": "t_pane_open", "move_cost": 0, "close": "t_door_pane"},
+    ])
+    plan = workspace.Plan(title="Openings", levels=[{"base": "t_floor", "elements": [
+        {"op": "shell", "id": "room", "rect": [2, 2, 9, 8]},
+        {"op": "opening", "id": "entry", "of": "room", "side": "west", "asset": leaf},
+        {"op": "opening", "id": "light", "of": "room", "side": "east", "asset": "t_door_pane"},
+        {"op": "zone", "id": "inside", "at": [4, 5]},
+    ]}])
+    drawing = workspace.draw(repo, plan)
+    survey = Survey(repo, drawing)
+    assert survey.inspect(Inspection(at="inside"))["windows"] == [(9, 5, 0)]
+    assert survey.inspect(Inspection(to="inside"))["unavoidable_crossings"] == [(2, 5, 0)]
+    assert not survey.inspect(Inspection(to="inside", avoid=["entry"]))["connected"]
+    lowered = direct_drawing.lower(repo, drawing.drawing.floors[0], direct_drawing.Labels(spaces=[]), [])
+    assert [o.terrain for o in lowered.openings] == [leaf]
+
+
+def test_inspection_disambiguates_element_ids_by_floor(construction):
+    from server import drawing_workspace as workspace
+    from server.spatial_observations import Inspection, Survey
+
+    repo, _ = construction
+    plan = workspace.Plan(title="Levels", levels=[
+        {"z": z, "base": "t_floor", "elements": [{"id": "line", "op": "guide", "rect": [2, 3, 7, 3]}]}
+        for z in (-1, 0)
+    ])
+    survey = Survey(repo, workspace.draw(repo, plan))
+    with pytest.raises(SpatialError, match="-1:line"):
+        survey.inspect(Inspection(at="line"))
+    assert survey.inspect(Inspection(at="-1:line"))["element"]["z"] == -1
+    assert survey.inspect(Inspection(at="0:line"))["element"]["cells"] == 6
+
+
 def test_spatial_inspection_distinguishes_intent_walls_and_open_floor(construction):
     from server import drawing_workspace as workspace
     from server.spatial_observations import Inspection, Survey
@@ -3575,6 +3700,9 @@ def test_spatial_inspection_distinguishes_intent_walls_and_open_floor(constructi
     east = sketch.inspect(Inspection(at="two"))
     assert west["position"] == "northwest" and east["position"] == "northeast"
     assert east["id"] == sketch.inspect(Inspection(at="three"))["id"]
+    shell = sketch.inspect(Inspection(at="outer"))
+    assert {row["id"] for row in shell["regions"]} == {west["id"], east["id"]}
+    assert not sketch.inspect(Inspection(at="one", to="two", avoid=["gap"]))["connected"]
     assert east["id"] in west["direct"] and east["id"] in west["across_wall"]
     assert west["openings"] == [{"at": (12, 6, 0), "side": "east", "kind": "sketch_gap",
                                  "other": east["id"], "clear_through": True}]
@@ -3603,6 +3731,8 @@ def test_wall_moves_preview_restore_and_clear_routes(construction):
     assert route["connected"] and left in route["unavoidable_regions"]
     assert (10, 6, 0) in route["unavoidable_crossings"]
     assert survey.inspect(Inspection(avoid=[(10, 6, 0)]))["lost_regions_if_blocked"] == [right]
+    assert survey.inspect(Inspection(avoid=["pass"]))["lost_regions_if_blocked"] == [right]
+    assert survey.inspect(Inspection(at="approach", to="pass"))["connected"]
     assert survey.approaches()[0]["outside_steps_to_edge"]["north"] == 2
     draft = Draft(id="preview", provider_consent=True, stage=development.DIRECTION,
                   construction_workflow=True, workspace=current)
@@ -3610,6 +3740,9 @@ def test_wall_moves_preview_restore_and_clear_routes(construction):
     move = workspace.Changes(edits=[{"id": "divider", "adjust": {"move": [-1, 0]}}])
     result = preview(development.DrawingInspection(at=(9, 6, 0), preview=move))
     assert result["preview"]["cell"]["terrain"] == "t_door_open"
+    by_id = preview(development.DrawingInspection(at="pass", radius=1, preview=move))["preview"]
+    assert by_id["cell"]["at"] == (9, 6, 0) and by_id["grid"]["origin"] == (8, 5, 0)
+    assert survey.inspect(Inspection(at="pass"))["cell"]["at"] == (10, 6, 0)
     assert sorted(r["delta"]["area"] for r in result["changes"]["regions"]) == [-7, 7]
     assert preview(development.DrawingInspection(at=(9, 6, 0)))["cell"]["terrain"] == "t_floor"
     moved = move.revised(plan)

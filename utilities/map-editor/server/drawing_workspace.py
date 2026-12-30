@@ -253,7 +253,9 @@ class Zone(Element):
 class Stroke(Element):
     op: Literal["surface", "paint", "opening"]
     asset: Name = "t_floor"
-    cells: list[Point | Extent] = Field(min_length=1, max_length=128)
+    cells: list[Point | Extent] = Field(min_length=1, max_length=128, description=(
+        "Inclusive points or rectangles. Use opening for an intentional cut through a wall."
+    ))
 
 
 class WallOpening(Model):
@@ -274,11 +276,17 @@ class Finish(Element):
     asset: Name
 
 
+STAIR_RULE = (
+    "Declare stairs once on the LOWER floor. This places the up stair here and the down stair at the same "
+    "[x,y] on z+1. Leave both cells clear underneath. Never paint or declare the other endpoint separately."
+)
+
+
 class Steps(Element):
     op: Literal["stairs"]
-    at: Point
-    up: Name = "t_stairs_up"
-    down: Name = "t_stairs_down"
+    at: Point = Field(description=STAIR_RULE)
+    up: Name = Field(default="t_stairs_up", description="Ascending terrain on this floor.")
+    down: Name = Field(default="t_stairs_down", description="Automatically placed descending terrain on z+1.")
 
 
 Primitive = Polygon | Block | Wall | Stroke | Steps
@@ -339,13 +347,19 @@ class MassPolygon(Polygon):
     floor: Literal["t_floor"] = "t_floor"
 
 
+class SketchSteps(Steps):
+    # The sketch chooses a location. Materials belong to detailing.
+    up: SkipJsonSchema[Literal["t_stairs_up"]] = "t_stairs_up"
+    down: SkipJsonSchema[Literal["t_stairs_down"]] = "t_stairs_down"
+
+
 class SketchGroup(Model):
     id: Name
-    elements: list[MassBlock | MassPolygon | Wall | Stroke | Steps] = Field(min_length=1, max_length=96)
+    elements: list[MassBlock | MassPolygon | Wall | Stroke | SketchSteps] = Field(min_length=1, max_length=96)
 
 
 class SketchLevel(LevelSpec):
-    elements: list[MassBlock | MassPolygon | Wall | Stroke | Steps | Transform | Guide | Zone | WallOpening] = Field(
+    elements: list[MassBlock | MassPolygon | Wall | Stroke | SketchSteps | Transform | Guide | Zone | WallOpening] = Field(
         max_length=576
     )
 
@@ -379,6 +393,8 @@ def check_sketch(repo, plan):
                 raise SpatialError("asset", "Use t_wall and t_floor until detailing.")
             if isinstance(part, Steps) and (part.up, part.down) != ("t_stairs_up", "t_stairs_down"):
                 raise SpatialError("vertical", "Use the default stair pair until detailing.")
+            if isinstance(part, (Wall, Stroke, WallOpening)) and repo.structural_families.get(part.asset) == "vertical":
+                raise SpatialError("vertical", f"{part.id} cannot paint {part.asset}. {STAIR_RULE}")
             if isinstance(part, Finish) or (isinstance(part, (Wall, Stroke, WallOpening)) and part.asset not in palette):
                 raise SpatialError("asset", f"Reserve details for later. Use the sketch palette {palette} for {part.id}.")
 
@@ -628,6 +644,7 @@ class _Mark:
     down: str | None = None
     opening: bool = False
     finish: bool = False
+    element: str = ""
 
 
 def _bounds(marks):
@@ -766,7 +783,11 @@ def _expand(elements, groups, *, z=None, placed=None):
             a, b, r, d = resolve(element.rect)
             if r - a < 2 or d - b < 2:
                 raise SpatialError("geometry", f"{element.id} needs an interior. Use wall with span for a line.")
-            marks.extend((_Mark(element.wall, [(a, b, r, d)]), _Mark(element.floor, [(a + 1, b + 1, r - 1, d - 1)])))
+            # Emit the perimeter directly. A solid rectangle followed by a fill
+            # would both hide earlier walls and look like a destructive floor stroke.
+            marks.append(_Mark(element.wall, [(a, b, r, b), (a, d, r, d),
+                                              (a, b + 1, a, d - 1), (r, b + 1, r, d - 1)]))
+            marks.append(_Mark(element.floor, [(a + 1, b + 1, r - 1, d - 1)]))
         elif isinstance(element, Wall):
             a, b, r, d = resolve(element.span)
             if a != r and b != d:
@@ -808,10 +829,19 @@ def _expand(elements, groups, *, z=None, placed=None):
             bounds = _translate(bounds, *shift)
             for mark in marks[start:]:
                 mark.cells = [_translate(cell, *shift) for cell in mark.cells]
+        for mark in marks[start:]:
+            mark.element = element.id
         placed[key] = _Placement(bounds, isinstance(element, (Guide, Zone)))
         if len(marks) > 576:
             raise SpatialError("geometry", f"Combine strokes near {element.id}.")
     return marks
+
+
+def _groups(plan):
+    groups = {group.id: _expand(group.elements, {}) for group in plan.groups}
+    if len(groups) != len(plan.groups):
+        raise SpatialError("geometry", "Give every group a unique ID.")
+    return groups
 
 
 class Additions(Model):
@@ -859,6 +889,23 @@ class Workspace(Model):
     independent: IndependentReview | None = None
     review_focus: Description | None = None
     addressed_findings: list[Description] = Field(default_factory=list)
+
+    def element_spans(self):
+        """Index placed IDs on demand, including old saved drawings. Keep group-local IDs private."""
+        groups, placed = _groups(self.plan), {}
+        sheets = {sheet.z: sheet for sheet in self.drawing.floors}
+        for level in self.plan.levels:
+            z = level.z
+            spans = defaultdict(list)
+            # Each non-stair mark emits one stroke. Read its actual spans so
+            # flood fills, concave shells and repeated groups keep their shape.
+            strokes = iter(sheets[z].paint)
+            for mark in _expand(level.elements, groups, z=z, placed=placed):
+                spans[mark.element].extend(mark.cells if mark.down else next(strokes).cells)
+            for element in level.elements:
+                if isinstance(element, (Guide, Zone)):
+                    spans[element.id].append(placed[z, element.id].bounds)
+                yield element.id, z, element.op, spans[element.id]
 
     def drawn_extent(self):
         parts = [self.plan.title]
@@ -916,64 +963,73 @@ def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=F
         raise SpatialError("geometry", "Include z=0 and give each floor a unique elevation.")
     if constraints and constraints.max_ground_tiles and len(levels[0].tiles) > constraints.max_ground_tiles:
         raise SpatialError("site", f"Limit ground to {constraints.max_ground_tiles} owned OMTs.")
-    groups = {group.id: _expand(group.elements, {}) for group in plan.groups}
-    if len(groups) != len(plan.groups):
-        raise SpatialError("geometry", "Give every group a unique ID.")
+    groups = _groups(plan)
     sketch = Sketch(repo)
-    sheets, stairs, occupied = {}, [], set()
+    sheets, stairs, occupied = {}, [], {}
     placed = {}
-    openings = defaultdict(set)
+    cuts, grounds = set(), {}
     for z, level in levels.items():
         if len(set(level.tiles)) != len(level.tiles) or any(
             not 0 <= v < MAX_FLOOR_TILES for tile in level.tiles for v in tile
         ):
             raise SpatialError("geometry", f"Invalid or repeated tile on z={z}.")
         sketch.asset("terrain", level.base)
-        strokes = []
+        strokes, sources, openings = [], [], set()
         for mark in _expand(level.elements, groups, z=z, placed=placed):
             tile = sketch.asset("terrain", mark.asset)
             if mark.down:
                 x, y = mark.cells[0]
-                if z + 1 not in levels or (x, y, z) in occupied or (x, y, z + 1) in occupied:
-                    raise SpatialError("vertical", f"Check both stair endpoints at {(x, y, z)}.")
+                lower, upper = (x, y, z), (x, y, z + 1)
+                for point in (lower, upper):
+                    if point in occupied:
+                        raise SpatialError("vertical", f"{mark.element} reuses {point} reserved by {occupied[point]}. "
+                                           f"Separate flights need distinct cells. {STAIR_RULE}", position=point)
+                if z + 1 not in levels:
+                    raise SpatialError("vertical", f"{mark.element} at {lower} needs a floor at z={z + 1}. "
+                                       f"{STAIR_RULE}", position=upper)
                 down = sketch.asset("terrain", mark.down)
                 if "GOES_UP" not in tile["flags"] or "GOES_DOWN" not in down["flags"]:
                     raise SpatialError("vertical", f"Use paired up and down stairs at {(x, y, z)}.")
-                stairs.append(Stair(lower=(x, y, z), upper=(x, y, z + 1), up=mark.asset, down=mark.down))
-                occupied.update((stairs[-1].lower, stairs[-1].upper))
+                stairs.append(Stair(lower=lower, upper=upper, up=mark.asset, down=mark.down))
+                occupied[lower] = occupied[upper] = f"{mark.element} on z={z}"
             else:
                 if repo.structural_families[mark.asset] == "vertical":
-                    raise SpatialError("vertical", f"Use a stairs element to pair {mark.asset} with another floor.")
+                    raise SpatialError("vertical", f"{mark.element} cannot paint {mark.asset}. {STAIR_RULE}")
                 if mark.finish:
                     sheet = direct_drawing.Sheet(z=z, base=level.base, tiles=level.tiles, paint=strokes)
-                    mark.cells = direct_drawing.finish_cells(repo, sheet, mark.cells[0], mark.asset)
+                    mark.cells = direct_drawing.finish_cells(repo, sheet, mark.cells[0], mark.asset,
+                                                             sources=sources, opening_indices=openings)
                 if mark.opening:
                     if any(len(c) == 4 and c[0] != c[2] and c[1] != c[3] for c in mark.cells):
                         raise SpatialError("opening", f"Use points or straight wall spans for {mark.asset}.")
-                    openings[z].add(len(strokes))
+                    openings.add(len(strokes))
+                sources.append(direct_drawing.PaintSource(mark.element))
                 strokes.append(direct_drawing.Paint(asset=mark.asset, cells=mark.cells))
         sheets[z] = direct_drawing.Sheet(z=z, base=level.base, tiles=level.tiles, paint=strokes)
+        grounds[z], _ = direct_drawing.layers(repo, sheets[z], opening_indices=openings, cuts=cuts, sources=sources)
     zones = [ZoneMark(id=e.id, z=z, at=placed[z, e.id].bounds[:2])
              for z, level in levels.items() for e in level.elements if isinstance(e, Zone)]
     if exploring and not any(sheet.paint for sheet in sheets.values()):
         raise SpatialError("design", "Draw visible geometry for inspection. Guides alone are invisible.")
     if len(stairs) > 12:
         raise SpatialError("vertical", "Use at most twelve stair pairs.")
-    cuts = set()
     for sheet in sheets.values():
-        terrain, _ = direct_drawing.layers(repo, sheet, opening_indices=openings[sheet.z], cuts=cuts)
+        terrain = grounds[sheet.z]
         for stair in stairs:
             for (x, y, z), asset in ((stair.lower, stair.up), (stair.upper, stair.down)):
                 if z != sheet.z:
                     continue
                 ground = terrain.get((x, y), sheet.base)
-                if ((x // OMT_SIZE, y // OMT_SIZE) not in sheet.tiles or ground == "t_open_air"
-                        or barrier(repo.tile_catalog[ground]) or len(sheet.paint) >= 576):
-                    raise SpatialError("vertical", f"Provide clear floor for stairs at {(x, y, z)}.")
+                if len(sheet.paint) >= 576:
+                    raise SpatialError("geometry", f"Combine strokes on z={z} to leave room for the stair endpoint.")
+                if ((x // OMT_SIZE, y // OMT_SIZE) not in sheet.tiles or direct_drawing.room_boundary(repo, ground)
+                        or barrier(repo.tile_catalog[ground])):
+                    raise SpatialError("vertical", f"Provide clear floor for stairs at {(x, y, z)}. "
+                                       f"Found {ground}. {STAIR_RULE}", position=(x, y, z))
                 sheet.paint.append(direct_drawing.Paint(asset=asset, cells=[(x, y)]))
     drawing = direct_drawing.Drawing(title=plan.title, floors=list(sheets.values()))
     return Workspace(plan=plan, drawing=drawing, stairs=stairs, revision=revision,
-                     zones=zones, cuts=sorted(cuts - occupied), resolved=_references(decision, placed))
+                     zones=zones, cuts=sorted(cuts - occupied.keys()), resolved=_references(decision, placed))
 
 
 def _thick_walls(walls):

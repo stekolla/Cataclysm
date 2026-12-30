@@ -367,7 +367,10 @@ elevation. New levels start empty and receive edits in the same submission.
 
 Each floor has owned OMTs, a base terrain and an ordered list of named
 elements. Coordinates continue across OMT seams. Both ends of a rectangle
-are inclusive. Later terrain strokes win.
+are inclusive. Later surfaces can replace earlier surfaces. If a stroke
+would erase a wall or seal an opening, the editor reports the conflicting
+element IDs and cell. Adjust the elements or use `opening` for a deliberate
+cut. Adjoining shells can still share a wall.
 
 - `shell` draws a perimeter and its floor in one operation. Use an inclusive
   `rect` at least 3×3 cells or give successive wall tile
@@ -392,7 +395,11 @@ are inclusive. Later terrain strokes win.
   It traces the enclosure as drawn so far. Doors, walls and windows
   stop the fill. Use `paint` for open zones. Both `finish` and `on_wall`
   are floor operations outside groups.
-- `stairs` places aligned endpoints on adjacent floors.
+- Declare `stairs` once on the lower floor. The editor places the up stair at
+  `[x,y]` on that floor and the down stair at the same coordinates on
+  `z+1`. Provide clear floor at both ends. A second flight needs its own
+  cells. Sketches use the default pair. Detailing can choose the two
+  materials with `up` and `down` on the same operation.
 - A group defines local elements. `transform` places, mirrors or repeats
   them. Shapes can use offsets from a corner of an earlier element.
 - `guide` defines a point, line or region with an inclusive `rect`. It
@@ -437,17 +444,22 @@ as it does when tracing an enclosed room for registration.
 Detailing, architectural review, furnishing and registration see region
 positions, areas, shared walls, direct connections, exterior exposure,
 usable space and approaches. Routes use cardinal steps through clear
-cells, ordinary operable doors and paired stairs. Locked and unverified
-openings are reported separately. Edge distances end at the owned land.
+cells, ordinary operable doors and paired stairs. Native flags and the
+corresponding open and closed tiles distinguish glazed doors from windows.
+Locked and unverified openings are reported separately. Edge distances end at the owned land.
 Continuous surfacing uses the terrain's `ROAD` flag. The editor makes no
 claim about a future street connection or vehicle maneuverability.
 
 During detailing, revision, furnishing and registration, `inspect_drawing`
-can examine a region or a point, show a local grid with `radius`, trace
-from `at` to `to`, temporarily block cells or regions with `avoid`, or
-check whether a square of a given `width` can move between them on one
-level. Positions here are `[x,y,z]`. Omitting the start of a route uses
-all ground edges. The editor reports unavoidable intermediate regions
+accepts `[x,y,z]`, region IDs and drawing element IDs in `at`, `to` and
+`avoid`. Qualify a repeated ID with its floor, such as `-1:hall`.
+Use a transform's ID to address its placed copies. A shell containing
+several rooms reports the intersecting regions. A zone targets one cell.
+
+Use `at` for detail, `radius` for a local grid, `to` to trace a route and
+`avoid` to block targets temporarily. Supply `width` to check whether a
+square of that side can move along a route on one level. Omitting the start
+of a route uses all ground edges. The editor reports unavoidable intermediate regions
 and crossings along the route. During drawing and furnishing a `preview`
 can also measure tentative edits or furniture additions without saving.
 The next revision and the furnished drawing include a summary of changes.

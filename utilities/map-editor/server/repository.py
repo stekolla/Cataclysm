@@ -22,15 +22,40 @@ from location_design import ITEM_TYPES, DesignIndex, tile_terms  # noqa: E402
 import mapgen_reuse  # noqa: E402
 
 
-def structural_family(tile):
+def _native_opening(tile, catalog):
+    """Use the leaf and its transition partner. An open door often has no DOOR flag."""
+    for state in (tile, catalog.get(tile.get("close")), catalog.get(tile.get("open"))):
+        if not state:
+            continue
+        flags = state.get("flags", ())
+        if "WINDOW" in flags:
+            return "windows"
+        if "DOOR" in flags or "LOCKED" in flags:
+            return "doors"
+    # Some leaves have no flags. A shutter that opens onto another barrier
+    # changes visibility without providing a passage.
+    if tile.get("layer") == "terrain" and (tile.get("open") or tile.get("close")):
+        opened = catalog.get(tile["open"]) if tile.get("open") else tile
+        if opened and opened.get("move_cost", 0) > 0 and "THIN_OBSTACLE" not in opened.get("flags", ()):
+            return "doors"
+    return None
+
+
+def structural_family(tile, catalog=None):
     """Index by use for discovery. Only native properties determine operability."""
     ident = tile["id"]
     flags = set(tile["flags"])
+    opening = _native_opening(tile, catalog or {})
+    if opening == "windows":
+        return opening
     if tile.get("examine_action") == "controls_gate" or "gate" in ident or ident == "t_door_metal_locked_o":
         return "gates"
-    if "WINDOW" in flags or any(term in ident for term in ("window", "curtain", "shutter", "wall_glass")):
+    if opening:
+        return opening
+    # Discovery fallback for static variants without native opening metadata.
+    if any(term in ident for term in ("window", "curtain", "shutter", "wall_glass")):
         return "windows"
-    if flags & {"DOOR", "LOCKED"} or "_door" in ident:
+    if "_door" in ident:
         return "doors"
     if any(t in ident for t in ("ladder", "stairs", "elevator", "ramp_", "manhole", "slope_", "bulkhead")):
         return "vertical"
@@ -243,7 +268,8 @@ class Repository:
                 if any(ident in self.tile_catalog for sheet in group.get("tiles-new", ())
                        for tile in sheet.get("tiles", ()) for ident in ids(tile.get("id")))
             ]
-            self.structural_families = {key: structural_family(tile) for key, tile in self.tile_catalog.items()}
+            self.structural_families = {key: structural_family(tile, self.tile_catalog)
+                                        for key, tile in self.tile_catalog.items()}
             self.map_locations = self._map_locations()
             self.palette_revision = digest(json.dumps(definitions["palette"], ensure_ascii=False).encode("utf-8"))
 
