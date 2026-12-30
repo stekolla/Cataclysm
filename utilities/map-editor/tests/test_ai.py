@@ -212,8 +212,11 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(requests[1]["reasoning"]["context"], "all_turns")
         self.assertNotIn("previous_response_id", requests[1])
         self.assertNotIn("conversation", requests[1])
-        self.assertEqual(requests[0]["input"], requests[1]["input"][:-3])
-        reasoning, call, result = requests[1]["input"][-3:]
+        initial = requests[0]["input"]
+        self.assertEqual(requests[1]["input"][:len(initial)], initial)
+        # The adapter may append a developer notice when lookup tools become unavailable.
+        reasoning, call, result = [item for item in requests[1]["input"][len(initial):]
+                                   if item.get("role") != "developer"]
         self.assertEqual(reasoning["encrypted_content"], opaque)
         self.assertEqual(call["type"], "function_call")
         self.assertEqual(call["name"], "inspect_asset")
