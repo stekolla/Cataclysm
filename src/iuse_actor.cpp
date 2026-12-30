@@ -409,7 +409,7 @@ int iuse_transform::use(player& p, item& it, bool t, const tripoint_bub_ms& pos)
         p.update_bodytemp(get_map(), get_weather());
         p.on_item_wear(it);
     }
-    p.inv_update_invlet_cache_with_item(it);
+    if (p.has_item(it)) { p.inv_update_invlet(it); }
     // Update luminosity as object is "added"
     get_map().update_lum(it, true);
     (active || countdown) ? it.activate() : it.deactivate();
@@ -6002,7 +6002,7 @@ int iuse_music_player::use(player& p, item& it, bool t, const tripoint_bub_ms& p
         p.update_bodytemp(get_map(), get_weather());
         p.on_item_wear(it);
     }
-    p.inv_update_invlet_cache_with_item(it);
+    if (p.has_item(it)) { p.inv_update_invlet(it); }
     // Update luminosity as object is "added"
     get_map().update_lum(it, true);
     it.activate();

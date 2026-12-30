@@ -51,8 +51,8 @@ void wield();
 /** Wield specified item. */
 void wield(item& loc);
 
-/** Reload specified item. */
-void reload(item& loc, bool prompt = false, bool empty = true);
+// Returns whether reloading started, including immediate storage in a holster or bandolier.
+auto reload(item& loc, bool prompt = false, bool empty = true) -> bool;
 /** Prompt to reload some item. */
 void reload_item();
 /** Reload wielded item. */

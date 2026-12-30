@@ -12,7 +12,6 @@
 #include "flag.h"
 #include "flat_set.h"
 #include "iexamine.h"
-#include "inventory_ui.h" // auto inventory blocking
 #include "locations.h"
 #include "map/map.h"
 #include "map/mapdata.h"
@@ -62,57 +61,6 @@ bool invlet_wrapper::valid(const int invlet) const {
         return false;
     }
     return find(static_cast<char>(invlet)) != std::string::npos;
-}
-
-invlet_favorites::invlet_favorites(const std::unordered_map<itype_id, std::string>& map) {
-    for (const auto& p : map) {
-        if (p.second.empty()) {
-            // The map gradually accumulates empty lists; remove those here
-            continue;
-        }
-        invlets_by_id.insert(p);
-        for (char invlet : p.second) {
-            uint8_t invlet_u = invlet;
-            if (!ids_by_invlet[invlet_u].is_empty()) {
-                debugmsg("Duplicate invlet: %s and %s both mapped to %c",
-                         ids_by_invlet[invlet_u].str(), p.first.str(), invlet);
-            }
-            ids_by_invlet[invlet_u] = p.first;
-        }
-    }
-}
-
-void invlet_favorites::set(char invlet, const itype_id& id) {
-    if (contains(invlet, id)) { return; }
-    erase(invlet);
-    uint8_t invlet_u = invlet;
-    ids_by_invlet[invlet_u] = id;
-    invlets_by_id[id].push_back(invlet);
-}
-
-void invlet_favorites::erase(char invlet) {
-    uint8_t invlet_u = invlet;
-    const itype_id& id = ids_by_invlet[invlet_u];
-    if (id.is_empty()) { return; }
-    std::string& invlets = invlets_by_id[id];
-    std::string::iterator it = std::ranges::find(invlets, invlet);
-    invlets.erase(it);
-    ids_by_invlet[invlet_u] = itype_id();
-}
-
-bool invlet_favorites::contains(char invlet, const itype_id& id) const {
-    uint8_t invlet_u = invlet;
-    return ids_by_invlet[invlet_u] == id;
-}
-
-std::string invlet_favorites::invlets_for(const itype_id& id) const {
-    auto map_iterator = invlets_by_id.find(id);
-    if (map_iterator == invlets_by_id.end()) { return {}; }
-    return map_iterator->second;
-}
-
-const std::unordered_map<itype_id, std::string>& invlet_favorites::get_invlets_by_id() const {
-    return invlets_by_id;
 }
 
 inventory::inventory() = default;
@@ -189,32 +137,6 @@ inventory& inventory::add_items(
     return *this;
 }
 
-// This function keeps the invlet cache updated when a new item is added.
-void inventory::update_invlet_cache_with_item(item& newit) {
-    // This function does two things:
-    // 1. It adds newit's invlet to the list of favorite letters for newit's item type.
-    // 2. It removes newit's invlet from the list of favorite letters for all other item types.
-
-    // no invlet item, just return.
-    // TODO: Should we instead remember that the invlet was cleared?
-    if (newit.invlet == 0) { return; }
-
-    invlet_cache.set(newit.invlet, newit.typeId());
-}
-
-char inventory::find_usable_cached_invlet(const itype_id& item_type) {
-    // Some of our preferred letters might already be used.
-    for (auto invlet : invlet_cache.invlets_for(item_type)) {
-        // Don't overwrite user assignments.
-        if (assigned_invlet.contains(invlet)) { continue; }
-        // Check if anything is using this invlet.
-        if (get_avatar().invlet_to_item(invlet) != nullptr) { continue; }
-        return invlet;
-    }
-
-    return 0;
-}
-
 void inventory::build_items_type_cache() {
     items_type_cache.clear();
     for (auto& elem : items) {
@@ -225,32 +147,16 @@ void inventory::build_items_type_cache() {
 }
 
 namespace {
-inline static bool add_item_stack_helper(
-    inventory& inv, item& newit, std::vector<item*>& elem, bool keep_invlet, bool assign_invlet,
-    item*& existing) {
-    item*& it = *elem.begin();
-    if (it->stacks_with(newit)) {
-        if (it->invlet == '\0') {
-            if (!keep_invlet) { inv.update_invlet(newit, assign_invlet); }
-            inv.update_invlet_cache_with_item(newit);
-            it->invlet = newit.invlet;
-        } else {
-            newit.invlet = it->invlet;
-        }
-        elem.push_back(&newit);
-        existing = elem.back();
-        return true;
-    } else if (keep_invlet && assign_invlet && it->invlet == newit.invlet && it->invlet != '\0') {
-        // If keep_invlet is true, we'll be forcing other items out of their current invlet.
-        inv.assign_empty_invlet(*it, get_avatar());
-    }
-    return false;
+// Non-owning inventories (including crafting views) must never modify shortcuts.
+auto stack_item(item& incoming, std::vector<item*>& stack) -> bool {
+    if (!stack.front()->stacks_with(incoming)) { return false; }
+    stack.push_back(&incoming);
+    return true;
 }
 } // namespace
 
 template <bool IsCached>
-item& inventory::add_item_internal(
-    item& newit, bool keep_invlet, bool assign_invlet, bool should_stack) {
+item& inventory::add_item_internal(item& newit, bool, bool, bool should_stack) {
     cached_weight_dirty = true;
     binned = false;
 
@@ -264,10 +170,7 @@ item& inventory::add_item_internal(
         if (should_stack) {
             // See if we can't stack this item.
             for (auto& elem : items_type_cache[type]) {
-                item* ex{};
-                if (::add_item_stack_helper(*this, newit, *elem, keep_invlet, assign_invlet, ex)) {
-                    return *ex;
-                }
+                if (stack_item(newit, *elem)) { return newit; }
             }
         }
     } else {
@@ -275,17 +178,10 @@ item& inventory::add_item_internal(
         if (should_stack) {
             // See if we can't stack this item.
             for (auto& elem : items) {
-                item* ex{};
-                if (::add_item_stack_helper(*this, newit, elem, keep_invlet, assign_invlet, ex)) {
-                    return *ex;
-                }
+                if (stack_item(newit, elem)) { return newit; }
             }
         }
     }
-
-    // Couldn't stack the item, proceed.
-    if (!keep_invlet) { update_invlet(newit, assign_invlet); }
-    update_invlet_cache_with_item(newit);
 
     items.push_back({&newit});
 
@@ -316,25 +212,19 @@ void inventory::restack(player& p) {
     binned = false;
     items_type_cached = false;
     std::vector<item*> to_restack;
-    int idx = 0;
-    for (invstack::iterator iter = items.begin(); iter != items.end(); ++iter, ++idx) {
-        std::vector<item*>& stack = *iter;
-        // Sort the inner stack itself, so the most recently used item is at front and keeps the
-        // invlet
-        std::ranges::sort(stack, [](auto* lhs, auto* rhs) { return *lhs < *rhs; });
-        item& topmost = *stack.front();
-
-        const item* invlet_item = p.invlet_to_item(topmost.invlet);
-        if (!inv_chars.valid(topmost.invlet)
-            || (invlet_item != nullptr && position_by_item(invlet_item) != idx)) {
-            assign_empty_invlet(topmost, p);
-            for (auto& stack_iter : stack) { stack_iter->invlet = topmost.invlet; }
-        }
-        // remove non-matching items, stripping off end of stack so the first item keeps the invlet.
-        while (stack.size() > 1 && !topmost.stacks_with(*stack.back())) {
-            to_restack.push_back(iter->back());
-            iter->pop_back();
-        }
+    for (auto& stack : items) {
+        // Keep the keyed instance at the front even if it changed condition.
+        std::ranges::stable_sort(stack, [](auto* lhs, auto* rhs) {
+            if (!!lhs->invlet != !!rhs->invlet) { return lhs->invlet != 0; }
+            return *lhs < *rhs;
+        });
+        auto& first = *stack.front();
+        const auto removed = std::remove_if(stack.begin() + 1, stack.end(), [&](item* member) {
+            if (first.stacks_with(*member)) { return false; }
+            to_restack.push_back(member);
+            return true;
+        });
+        stack.erase(removed, stack.end());
     }
 
     // combine matching stacks
@@ -342,6 +232,7 @@ void inventory::restack(player& p) {
     for (invstack::iterator iter = items.begin(); iter != items.end(); ++iter) {
         for (invstack::iterator other = iter; other != items.end(); ++other) {
             if (iter != other && iter->front()->stacks_with(*other->front())) {
+                if (!iter->front()->invlet && other->front()->invlet) { iter->swap(*other); }
                 if (other->front()->count_by_charges()) {
                     iter->front()->charges += other->front()->charges;
                 } else {
@@ -356,10 +247,18 @@ void inventory::restack(player& p) {
     // re-add non-matching items
     for (auto& elem : to_restack) { add_item(*elem, false); }
 
-    // Ensure that all items in the same stack have the same invlet.
-    for (std::vector<item*>& outer : items) {
-        for (item*& inner : outer) { inner->invlet = outer.front()->invlet; }
+    // Only one item owns the shortcut. Resolve existing owners before replenishing.
+    for (auto& stack : items) {
+        for (auto& member : stack) {
+            if (!member->invlet || member == stack.front()) { continue; }
+            if (!stack.front()->invlet) {
+                std::swap(member, stack.front());
+            } else {
+                member->invlet = 0;
+            }
+        }
     }
+    for (auto& stack : items) { p.inv_update_invlet(*stack.front()); }
     items.sort(stack_compare);
 
 #if defined(__ANDROID__)
@@ -593,12 +492,6 @@ item& inventory::remove_item(const int position) {
     const auto iter = std::ranges::next(std::ranges::begin(items), position);
     binned = false;
     items_type_cached = false;
-    if (iter->size() > 1) {
-        std::vector<item*>::iterator stack_member = iter->begin();
-        char invlet = (*stack_member)->invlet;
-        ++stack_member;
-        (*stack_member)->invlet = invlet;
-    }
     item& ret = *iter->front();
     iter->erase(iter->begin());
     if (iter->empty()) { items.erase(iter); }
@@ -629,10 +522,6 @@ std::vector<detached_ptr<item>> location_inventory::remove_randomly_by_volume(
         chosen_item = chosen_stack->erase(chosen_item);
 
         result.push_back(detached_ptr<item>(chosen));
-        if (chosen_item == chosen_stack->begin() && !chosen_stack->empty()) {
-            // preserve the invlet when removing the first item of a stack
-            (*chosen_item)->invlet = result.back()->invlet;
-        }
         if (chosen_stack->empty()) {
             inv.binned = false;
             inv.items_type_cached = false;
@@ -974,105 +863,6 @@ int inventory::count_item(const itype_id& item_type) const {
     return num;
 }
 
-void inventory::assign_empty_invlet(item& it, const Character& p, const bool force) {
-    const std::string auto_setting = get_option<std::string>("AUTO_INV_ASSIGN");
-    if (auto_setting == "disabled" || ((auto_setting == "favorites") && !it.is_favorite)) {
-        return;
-    }
-
-    invlets_bitset cur_inv = p.allocated_invlets();
-    itype_id target_type = it.typeId();
-    for (auto iter : assigned_invlet) {
-        if (iter.second == target_type && !cur_inv[iter.first]) {
-            it.invlet = iter.first;
-            return;
-        }
-    }
-    if (cur_inv.count() < inv_chars.size()) {
-        // XXX YUCK I don't know how else to get the keybindings
-        // FIXME: Find a better way to get bound keys
-        avatar& u = get_avatar();
-        inventory_selector selector(u);
-
-        std::vector<char> binds = selector.all_bound_keys();
-
-        for (const auto& inv_char : inv_chars) {
-            if (assigned_invlet.contains(inv_char)) {
-                // don't overwrite assigned keys
-                continue;
-            }
-            if (std::ranges::contains(binds, inv_char)) {
-                // don't auto-assign bound keys
-                continue;
-            }
-            if (!cur_inv[inv_char]) {
-                it.invlet = inv_char;
-                return;
-            }
-        }
-    }
-    if (!force) {
-        it.invlet = 0;
-        return;
-    }
-    // No free hotkey exist, re-use some of the existing ones
-    for (auto& elem : items) {
-        item& o = *elem.front();
-        if (o.invlet != 0) {
-            it.invlet = o.invlet;
-            o.invlet = 0;
-            return;
-        }
-    }
-    debugmsg("could not find a hotkey for %s", it.tname());
-}
-
-void inventory::reassign_item(item& it, char invlet, bool remove_old) {
-    if (it.invlet == invlet) { // no change needed
-        return;
-    }
-    if (remove_old && it.invlet) { invlet_cache.erase(it.invlet); }
-
-    // Remove invlet from other items beforehand, since restack may assign it to other items in the
-    // same stack.
-    auto fn = [=](item* ii) {
-        if (ii->invlet == invlet) { ii->invlet = 0; }
-        return VisitResponse::SKIP;
-    };
-    visit_items(fn);
-
-    it.invlet = invlet;
-    update_invlet_cache_with_item(it);
-}
-
-void inventory::update_invlet(item& newit, bool assign_invlet) {
-    // Avoid letters that have been manually assigned to other things.
-    if (newit.invlet && assigned_invlet.contains(newit.invlet)
-        && assigned_invlet[newit.invlet] != newit.typeId()) {
-        newit.invlet = '\0';
-    }
-
-    // Remove letters that are not in the favorites cache
-    if (newit.invlet) {
-        if (!invlet_cache.contains(newit.invlet, newit.typeId())) { newit.invlet = '\0'; }
-    }
-
-    // Remove letters that have been assigned to other items in the inventory
-    if (newit.invlet) {
-        char tmp_invlet = newit.invlet;
-        newit.invlet = '\0';
-        if (get_avatar().invlet_to_item(tmp_invlet) == nullptr) { newit.invlet = tmp_invlet; }
-    }
-
-    if (assign_invlet) {
-        // Assign a cached letter to the item
-        if (!newit.invlet) { newit.invlet = find_usable_cached_invlet(newit.typeId()); }
-
-        // Give the item an invlet if it has none
-        if (!newit.invlet) { assign_empty_invlet(newit, get_avatar()); }
-    }
-}
-
 void inventory::set_stack_favorite(const int position, const bool favorite) {
     for (auto& e : *std::next(items.begin(), position)) { e->set_favorite(favorite); }
 }
@@ -1127,6 +917,7 @@ location_inventory& location_inventory::operator=(location_inventory&& source) n
             it->set_location(&*loc);
         }
     }
+    assigned_invlet = std::move(source.assigned_invlet);
     inv = std::move(source.inv);
     return *this;
 }
@@ -1171,7 +962,23 @@ item& location_inventory::add_item_internal(
             // NOLINTNEXTLINE(bugprone-use-after-move)
             if (it->stacks_with(*newit)) {
                 // NOLINTNEXTLINE(bugprone-use-after-move)
-                if (it->merge_charges(std::move(newit))) { return *it; }
+                const char incoming = newit->invlet;
+                if (it->merge_charges(std::move(newit))) {
+                    if (!it->invlet) { it->invlet = incoming; }
+                    return *it;
+                }
+                if (it->invlet) {
+                    newit->invlet = 0;
+                } else if (incoming) {
+                    elem.push_back(as_p);
+                    std::swap(elem.front(), elem.back());
+                    newit.release();
+                    as_p->set_location(&*loc);
+                    inv.unsort();
+                    inv.cached_weight_dirty = true;
+                    return *as_p;
+                }
+                break;
             }
         }
     }
@@ -1261,18 +1068,6 @@ void location_inventory::dump(std::vector<item*>& dest) { return inv.dump(dest);
 
 std::vector<item*> location_inventory::active_items() { return inv.active_items(); }
 
-void location_inventory::assign_empty_invlet(item& it, const Character& p, bool force) {
-    return inv.assign_empty_invlet(it, p, force);
-}
-
-void location_inventory::reassign_item(item& it, char invlet, bool remove_old) {
-    return inv.reassign_item(it, invlet, remove_old);
-}
-
-void location_inventory::update_invlet(item& it, bool assign_invlet) {
-    return inv.update_invlet(it, assign_invlet);
-}
-
 void location_inventory::set_stack_favorite(int position, bool favorite) {
     return inv.set_stack_favorite(position, favorite);
 }
@@ -1280,10 +1075,6 @@ void location_inventory::set_stack_favorite(int position, bool favorite) {
 invlets_bitset location_inventory::allocated_invlets() const { return inv.allocated_invlets(); }
 
 const itype_bin& location_inventory::get_binned_items() const { return inv.get_binned_items(); }
-
-void location_inventory::update_invlet_cache_with_item(item& newit) {
-    return inv.update_invlet_cache_with_item(newit);
-}
 
 enchantment location_inventory::get_active_enchantment_cache(const Character& owner) const {
     return inv.get_active_enchantment_cache(owner);

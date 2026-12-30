@@ -1391,36 +1391,36 @@ static bool can_reload_item_or_mods(const avatar& you, const item& itm) {
 }
 
 
-void avatar_action::reload(item& loc, bool prompt, bool empty) {
+auto avatar_action::reload(item& loc, bool prompt, bool empty) -> bool {
     avatar& u = get_avatar();
     item* it = &loc;
 
     // bows etc. do not need to reload. select favorite ammo for them instead
     if (it->has_flag(flag_RELOAD_AND_SHOOT)) {
         ranged::prompt_select_default_ammo_for(u, *it);
-        return;
+        return false;
     }
 
     if (!can_reload_item_or_mods(u, *it)) {
         if ((it->is_ammo_container() || it->is_magazine()) && it->ammo_remaining() > 0
             && it->ammo_remaining() == it->ammo_capacity()) {
             add_msg(m_info, _("The %s is already fully loaded!"), it->tname());
-            return;
+            return false;
         }
         if (it->is_ammo_belt()) {
             const auto& linkage = it->type->magazine->linkage;
             if (linkage && !u.has_charges(*linkage, 1)) {
                 add_msg(m_info, _("You need at least one %s to reload the %s!"),
                         item::nname(*linkage, 1), it->tname());
-                return;
+                return false;
             }
         }
         if (it->is_container() && it->is_container_full()) {
             add_msg(m_info, _("The %s is already full!"), it->tname());
-            return;
+            return false;
         }
         add_msg(m_info, _("You can't reload a %s!"), it->tname());
-        return;
+        return false;
     }
 
     bool use_loc = true;
@@ -1438,10 +1438,10 @@ void avatar_action::reload(item& loc, bool prompt, bool empty) {
 
             if (!loc) {
                 u.add_msg_if_player(_("Never mind."));
-                return;
+                return false;
             }
             ptr->store(u, *it, loc->detach());
-            return;
+            return true;
         }
     }
 
@@ -1449,13 +1449,12 @@ void avatar_action::reload(item& loc, bool prompt, bool empty) {
     if (it->is_bandolier()) {
         auto ptr = dynamic_cast<const bandolier_actor*>(
             it->type->get_use("bandolier")->get_actor_ptr());
-        ptr->reload(u, *it);
-        return;
+        return ptr->reload(u, *it);
     }
 
     item_reload_option opt = favorite_ammo_or_select(u, *it, empty, prompt);
 
-    if (opt.ammo == nullptr) { return; }
+    if (opt.ammo == nullptr) { return false; }
 
     if (opt) {
         int moves = opt.moves();
@@ -1471,7 +1470,9 @@ void avatar_action::reload(item& loc, bool prompt, bool empty) {
             u.activity->targets.emplace_back(opt.target);
         }
         u.activity->targets.emplace_back(opt.ammo);
+        return true;
     }
+    return false;
 }
 
 void avatar_action::reload_item() {

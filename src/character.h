@@ -1293,8 +1293,6 @@ public:
 
     const_invslice inv_const_slice() const;
 
-    void inv_assign_empty_invlet(item& it, bool force = false);
-
     size_t inv_size() const;
 
     void inv_restack();
@@ -1308,13 +1306,11 @@ public:
 
     std::map<char, itype_id>& inv_assigned_invlet();
 
-    void inv_reassign_item(item& it, char invlet, bool remove_old = true);
+    void inv_reassign_item(item& it, char invlet);
 
     void inv_update_invlet(item& it);
 
     int inv_position_by_item(item* it) const;
-
-    void inv_update_invlet_cache_with_item(item& it);
 
     int inv_invlet_to_position(char invlet) const;
 

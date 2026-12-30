@@ -1869,15 +1869,6 @@ void options_manager::add_options_interface() {
          {"edge", translate_marker("To edge")}},
         "centered");
 
-    add("AUTO_INV_ASSIGN", interface, translate_marker("Auto inventory letters"),
-        translate_marker(
-            "Enabled: automatically assign letters to any carried items that lack them.  Disabled: do not auto-assign letters.  "
-            "Favorites: only auto-assign letters to favorited items."),
-        {{"disabled", translate_marker("Disabled")},
-         {"enabled", translate_marker("Enabled")},
-         {"favorites", translate_marker("Favorites")}},
-        "favorites");
-
     add("ITEM_HEALTH_BAR", interface, translate_marker("Show item health bars"),
         // NOLINTNEXTLINE(cata-text-style): one space after "etc."
         translate_marker(

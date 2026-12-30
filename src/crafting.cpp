@@ -755,7 +755,7 @@ static void set_item_map_or_vehicle(
 }
 
 static void set_item_inventory(Character& who, detached_ptr<item>&& newit) {
-    who.inv_assign_empty_invlet(*newit);
+    who.inv_update_invlet(*newit);
     // We might not have space for the item
     if (who.can_pick_volume(*newit)
         && who.can_pick_weight(*newit, !get_option<bool>("DANGEROUS_PICKUPS"))) {

@@ -767,6 +767,7 @@ detached_ptr<item> item::split(int qty) {
     detached_ptr<item> res = item::spawn(*this);
     res->charges = qty;
     charges -= qty;
+    if (charges > 0) { res->invlet = 0; }
     if (split_from_preserving_container) { res->mark_rot_checked_now(); }
     return res;
 }
@@ -780,6 +781,7 @@ detached_ptr<item> item::unsafe_split(int qty) {
     detached_ptr<item> res = item::spawn(*this);
     res->charges = qty;
     charges -= qty;
+    if (charges > 0) { res->invlet = 0; }
     return res;
 }
 
@@ -830,7 +832,9 @@ bool item::attempt_split(
             changed |= det->charges != starting_charges;
             // Copy any changed properties from the new item, except the charges
             int old_charges = charges;
+            const char original_letter = invlet;
             *this = *det;
+            if (old_charges > 0) { invlet = original_letter; }
             charges = old_charges;
             merge_charges(std::move(det), true);
         }

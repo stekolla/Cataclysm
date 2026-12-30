@@ -62,27 +62,6 @@ const extern invlet_wrapper inv_chars;
 
 class location_inventory;
 
-// For each item id, store a set of "favorite" inventory letters.
-// This class maintains a bidirectional mapping between invlet letters and item ids.
-// Each invlet has at most one id and each id has any number of invlets.
-class invlet_favorites {
-public:
-    invlet_favorites() = default;
-    invlet_favorites(const std::unordered_map<itype_id, std::string>&);
-
-    void set(char invlet, const itype_id&);
-    void erase(char invlet);
-    bool contains(char invlet, const itype_id&) const;
-    std::string invlets_for(const itype_id&) const;
-
-    // For serialization only
-    const std::unordered_map<itype_id, std::string>& get_invlets_by_id() const;
-
-private:
-    std::unordered_map<itype_id, std::string> invlets_by_id;
-    std::array<itype_id, 256> ids_by_invlet;
-};
-
 class inventory: public temp_visitable<inventory> {
 private:
     template <bool IsCached>
@@ -93,8 +72,6 @@ public:
     const std::vector<item*>& const_stack(int i) const;
     size_t size() const;
     bool locked = false;
-
-    std::map<char, itype_id> assigned_invlet;
 
     inventory();
     inventory(inventory&&) = default;
@@ -213,16 +190,6 @@ public:
     // returns all items that need processing
     std::vector<item*> active_items();
 
-    // Assigns an invlet if any remain.  If none do, will assign ` if force is
-    // true, empty (invlet = 0) otherwise.
-    void assign_empty_invlet(item& it, const Character& p, bool force = false);
-    // Assigns the item with the given invlet, and updates the favorite invlet cache. Does not check
-    // for uniqueness
-    void reassign_item(item& it, char invlet, bool remove_old = true);
-    // Removes invalid invlets, and assigns new ones if assign_invlet is true. Does not update the
-    // invlet cache.
-    void update_invlet(item& it, bool assign_invlet = true);
-
     void set_stack_favorite(int position, bool favorite);
 
     invlets_bitset allocated_invlets() const;
@@ -233,7 +200,6 @@ public:
      */
     const itype_bin& get_binned_items() const;
 
-    void update_invlet_cache_with_item(item& newit);
     // gets a singular enchantment that is an amalgamation of all items that have active
     // enchantments
     enchantment get_active_enchantment_cache(const Character& owner) const;
@@ -250,9 +216,6 @@ private:
     friend visitable<inventory>;
     friend temp_visitable<inventory>;
     friend location_visitable<location_inventory>;
-    invlet_favorites invlet_cache;
-    char find_usable_cached_invlet(const itype_id& item_type);
-
     std::list<std::vector<item*>> items;
     std::map<itype_id, std::list<std::vector<item*>*>> items_type_cache;
     std::map<quality_id, std::map<int, int>> quality_cache;
@@ -389,21 +352,9 @@ public:
     // returns all items that need processing
     std::vector<item*> active_items();
 
-    void json_load_invcache(JsonIn& jsin);
     void json_load_items(JsonIn& jsin);
 
-    void json_save_invcache(JsonOut& json) const;
     void json_save_items(JsonOut& json) const;
-
-    // Assigns an invlet if any remain.  If none do, will assign ` if force is
-    // true, empty (invlet = 0) otherwise.
-    void assign_empty_invlet(item& it, const Character& p, bool force = false);
-    // Assigns the item with the given invlet, and updates the favorite invlet cache. Does not check
-    // for uniqueness
-    void reassign_item(item& it, char invlet, bool remove_old = true);
-    // Removes invalid invlets, and assigns new ones if assign_invlet is true. Does not update the
-    // invlet cache.
-    void update_invlet(item& it, bool assign_invlet = true);
 
     void set_stack_favorite(int position, bool favorite);
 
@@ -415,7 +366,6 @@ public:
      */
     const itype_bin& get_binned_items() const;
 
-    void update_invlet_cache_with_item(item& newit);
 
     // gets a singular enchantment that is an amalgamation of all items that have active
     // enchantments

@@ -7464,7 +7464,6 @@ int iuse::radiocar(player* p, item* it, bool, const tripoint_bub_ms&) {
         } else { // Disarm the car
             p->moves -= to_moves<int>(2_seconds);
 
-            p->inv_assign_empty_invlet(*bomb_it, true); // force getting an invlet.
             p->i_add(it->remove_item(*bomb_it));
 
             p->add_msg_if_player(_("You disarmed your RC car."));

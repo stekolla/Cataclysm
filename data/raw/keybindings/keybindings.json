@@ -1,6 +1,60 @@
 [
   {
     "type": "keybinding",
+    "id": "ACTIVATE",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "a" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "DROP",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "d" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "RELOAD",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "r" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "SORT",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "s" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "REASSIGN",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "=" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "LOOKUP_HOTKEY",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "'" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_UP",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_DOWN",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "unload_all",
+    "category": "INVENTORY",
+    "bindings": [ { "input_method": "keyboard", "key": "U" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "TEXT_SCROLL_UP",
     "category": "MISSIONS",
     "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]

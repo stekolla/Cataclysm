@@ -30,6 +30,7 @@
 #include "string_input_popup.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/inventory_browser.h"
 #include "ui/menu_style.h"
 #include "ui_manager.h"
 #include "units_utility.h"
@@ -1169,6 +1170,16 @@ void inventory_selector::remove_item(item* location) {
     }
 }
 
+
+auto inventory_browser::carried_entries(Character& who) -> std::vector<inventory_entry> {
+    std::vector<inventory_entry> entries;
+    for (const auto* stack : who.inv_const_slice()) {
+        for (const auto& group : restack_items(stack->begin(), stack->end())) {
+            entries.emplace_back(std::vector<item*>(group.begin(), group.end()));
+        }
+    }
+    return entries;
+}
 
 void inventory_selector::add_character_items(Character& character) {
     character.visit_items([this, &character](item* it) {

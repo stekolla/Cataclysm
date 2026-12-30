@@ -2365,8 +2365,7 @@ detached_ptr<item> Character::wear_item(
 
     to_wear.on_wear(*this);
 
-    inv.update_invlet(to_wear);
-    inv.update_invlet_cache_with_item(to_wear);
+    inv_update_invlet(to_wear);
 
     recalc_sight_limits();
     reset_encumbrance();
@@ -2383,8 +2382,7 @@ void Character::add_worn(detached_ptr<item>&& wear) {
     location_vector<item>::iterator pos = position_to_wear_new_item(to_wear);
     worn.insert(pos, std::move(wear));
     to_wear.on_wear(*this);
-    inv.update_invlet(to_wear);
-    inv.update_invlet_cache_with_item(to_wear);
+    inv_update_invlet(to_wear);
     recalc_sight_limits();
     reset_encumbrance();
 }
@@ -2461,18 +2459,8 @@ item& Character::i_add(detached_ptr<item>&& it, bool should_stack) {
         inv.unsort();
     }
 
-    // if there's a desired invlet for this item type, try to use it
-    bool keep_invlet = false;
-    const invlets_bitset cur_inv = allocated_invlets();
-    for (auto iter : inv.assigned_invlet) {
-        if (iter.second == item_type_id && !cur_inv[iter.first]) {
-            it->invlet = iter.first;
-            keep_invlet = true;
-            break;
-        }
-    }
-
-    item& item_in_inv = inv.add_item(std::move(it), keep_invlet, true, should_stack);
+    inv_update_invlet(*it);
+    item& item_in_inv = inv.add_item(std::move(it), true, true, should_stack);
     item_in_inv.on_pickup(*this);
 
     clear_npc_ai_info_cache(npc_ai_info::reloadables);
@@ -2498,6 +2486,7 @@ item* Character::invlet_to_item(const int linvlet) {
     if (linvlet > std::numeric_limits<char>::max() || linvlet < std::numeric_limits<char>::min()) {
         return nullptr;
     }
+    if (!linvlet) { return nullptr; }
     const char invlet = static_cast<char>(linvlet);
     item* invlet_item = nullptr;
     visit_items([&invlet, &invlet_item](item* it) {
@@ -2554,12 +2543,14 @@ size_t Character::inv_size() const { return inv.size(); }
 
 void Character::inv_restack() { inv.restack(*dynamic_cast<player*>(this)); }
 
-void Character::inv_assign_empty_invlet(item& it, bool force) {
-    inv.assign_empty_invlet(it, *this, force);
-}
-
-void Character::inv_reassign_item(item& it, char invlet, bool remove_old) {
-    inv.reassign_item(it, invlet, remove_old);
+void Character::inv_reassign_item(item& it, char key) {
+    if (key == it.invlet || (key && !inv_chars.valid(key))) { return; }
+    if (it.invlet) { inv.assigned_invlet.erase(it.invlet); }
+    if (key) {
+        if (auto* previous = invlet_to_item(key)) { previous->invlet = 0; }
+        inv.assigned_invlet[key] = it.typeId();
+    }
+    it.invlet = key;
 }
 
 int Character::inv_invlet_to_position(char invlet) const { return inv.invlet_to_position(invlet); }
@@ -2572,10 +2563,20 @@ void Character::dump_inv(std::vector<item*>& to) { inv.dump(to); }
 
 int Character::inv_position_by_item(item* it) const { return inv.position_by_item(it); }
 
-void Character::inv_update_invlet(item& it) { inv.update_invlet(it); }
-
-void Character::inv_update_invlet_cache_with_item(item& it) {
-    inv.update_invlet_cache_with_item(it);
+void Character::inv_update_invlet(item& it) {
+    const auto& reserved = inv.assigned_invlet;
+    const auto existing = reserved.find(it.invlet);
+    if (existing != reserved.end() && existing->second == it.typeId()) {
+        const auto* owner = invlet_to_item(it.invlet);
+        if (!owner || owner == &it) { return; }
+    }
+    it.invlet = 0;
+    for (const auto& [key, type] : reserved) {
+        if (type == it.typeId() && !invlet_to_item(key)) {
+            it.invlet = key;
+            return;
+        }
+    }
 }
 
 std::map<char, itype_id>& Character::inv_assigned_invlet() { return inv.assigned_invlet; }
@@ -2622,7 +2623,6 @@ detached_ptr<item> Character::i_add_or_drop(detached_ptr<item>&& it) {
         || !can_pick_volume(*it)) {
         return get_map().add_item_or_charges(bub_pos(), std::move(it));
     } else {
-        inv.assign_empty_invlet(*it, *this);
         i_add(std::move(it));
         return detached_ptr<item>();
     }
@@ -3253,7 +3253,6 @@ bool Character::wear_possessed(
         was_weapon = true;
     } else {
         det = inv.remove_item(&to_wear);
-        inv.restack(*this->as_player());
         was_weapon = false;
     }
 
@@ -3266,7 +3265,8 @@ bool Character::wear_possessed(
         }
         return false;
     }
-
+    // Replenish reservations only after the worn owner is visible again.
+    if (!was_weapon) { inv.restack(*this->as_player()); }
     return true;
 }
 

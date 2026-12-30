@@ -1228,8 +1228,7 @@ detached_ptr<item> npc::wield(detached_ptr<item>&& target) {
     obj.on_wield(*this, mv);
 
 
-    inv.update_invlet(obj);
-    inv.update_invlet_cache_with_item(obj);
+    inv_update_invlet(obj);
     return detached_ptr<item>();
 }
 

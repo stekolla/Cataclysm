@@ -105,28 +105,6 @@ private:
 
 namespace {
 
-class common_inventory_selector: public inventory_pick_selector {
-public:
-    explicit common_inventory_selector(player& p): inventory_pick_selector(p) {
-        ctxt.register_action(
-            "unload_all", to_translation("Unload every carried item that can be unloaded"));
-    }
-
-    auto clear_shortcuts() -> void { unload_all_selected = false; }
-
-    [[nodiscard]] auto selected_unload_all() const -> bool { return unload_all_selected; }
-
-protected:
-    auto handle_action(const std::string& action) -> bool override {
-        if (action != "unload_all") { return false; }
-        unload_all_selected = true;
-        return true;
-    }
-
-private:
-    bool unload_all_selected = false;
-};
-
 std::string good_bad_none(int value) {
     if (value > 0) {
         return string_format("<good>+%d</good>", value);
@@ -229,45 +207,6 @@ static item* inv_internal(
         return location;
 
     } while (true);
-}
-
-void game_menus::inv::common(avatar& you) {
-    common_inventory_selector inv_s(you);
-
-    inv_s.set_title(_("Inventory"));
-    inv_s.set_hint(string_format(
-        _("Item hotkeys assigned: <color_light_gray>%d</color>/<color_light_gray>%d</color>"),
-        you.allocated_invlets().count(), inv_chars.size()));
-
-    bool started_action = false;
-    do {
-        you.inv_restack();
-        inv_s.clear_items();
-        inv_s.add_character_items(you);
-
-        inv_s.clear_shortcuts();
-        auto* location = inv_s.execute();
-
-        if (inv_s.selected_unload_all()) {
-            avatar_action::unload_all(you);
-            started_action = true;
-            continue;
-        }
-
-        if (location == nullptr) {
-            if (inv_s.keep_open) {
-                inv_s.keep_open = false;
-                continue;
-            } else {
-                break;
-            }
-        }
-
-        const auto func_pos_x = []() { return 0; };
-        const auto func_width = []() { return 50; };
-        started_action = examine_item_menu::
-            run(*location, func_pos_x, func_width, examine_item_menu::menu_pos_t::right);
-    } while (!started_action);
 }
 
 item* game_menus::inv::titled_filter_menu(
@@ -1744,45 +1683,27 @@ void game_menus::inv::compare(const item& l, const item& r) {
 }
 
 void game_menus::inv::reassign_letter(Character& who, item& it, int invlet) {
-    bool remove_old = true;
-    if (invlet) {
-        item* prev = who.invlet_to_item(invlet);
-        if (prev != nullptr) {
-            remove_old = it.typeId() != prev->typeId();
-            who.inv_reassign_item(*prev, it.invlet, remove_old);
-        }
-    }
-
-    if (!invlet || inv_chars.valid(invlet)) {
-        auto& invlets = who.inv_assigned_invlet();
-        const auto iter = invlets.find(it.invlet);
-        bool found = iter != invlets.end();
-        if (found) { invlets.erase(iter); }
-        if (invlet && (!found || it.invlet != invlet)) { invlets[invlet] = it.typeId(); }
-        who.inv_reassign_item(it, invlet, remove_old);
-    }
+    if (!invlet || inv_chars.valid(invlet)) { who.inv_reassign_item(it, invlet); }
 }
 
 void game_menus::inv::prompt_reassign_letter(Character& who, item& it) {
     while (true) {
-        const int invlet = popup_getkey(_(
-            "Enter new letter.  Press SPACE to clear a manually assigned letter, ESCAPE to cancel."));
-
-        if (invlet == KEY_ESCAPE) {
-            break;
-        } else if (invlet == ' ') {
+        const int key = popup_getkey(_("Choose a hotkey. Space clears it. Esc cancels."));
+        if (key == KEY_ESCAPE || key == it.invlet) { return; }
+        if (key == ' ') {
             reassign_letter(who, it, 0);
-            const std::string auto_setting = get_option<std::string>("AUTO_INV_ASSIGN");
-            if (auto_setting == "enabled" || (auto_setting == "favorites" && it.is_favorite)) {
-                popup_getkey(_(
-                    "Note: The Auto Inventory Letters setting might still reassign a letter to this item.\n"
-                    "If this is undesired, you may wish to change the setting in Options."));
-            }
-            break;
-        } else if (inv_chars.valid(invlet)) {
-            reassign_letter(who, it, invlet);
-            break;
+            return;
         }
+        if (!inv_chars.valid(key)) { continue; }
+        const auto& reserved = who.inv_assigned_invlet();
+        const auto previous = reserved.find(key);
+        if (previous != reserved.end()
+            && !query_yn(_("Reassign %c from %s to %s?"), key, item::nname(previous->second),
+                         it.tname())) {
+            return;
+        }
+        reassign_letter(who, it, key);
+        return;
     }
 }
 

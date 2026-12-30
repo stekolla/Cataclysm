@@ -6,6 +6,7 @@
 #include "avatar_functions.h"
 #include "clothing_link.h"
 #include "crafting.h"
+#include "flag.h"
 #include "game_inventory.h"
 #include "input.h"
 #include "item.h"
@@ -21,6 +22,7 @@
 
 #include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 // #include "handle_action.cpp"
 #include "options.h"
@@ -34,8 +36,65 @@ struct action_entry {
 
 namespace examine_item_menu {
 
-bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<int()>& func_width,
-         menu_pos_t menu_pos) {
+auto dispatch(item& itm, const std::string& action) -> bool {
+    auto& you = get_avatar();
+    if (!you.has_item(itm)) { return false; }
+    if (action == "WIELD") {
+        avatar_action::wield(itm);
+    } else if (action == "WEAR") {
+        return you.wear_possessed(itm);
+    } else if (action == "RELOAD") {
+        return avatar_action::reload(itm);
+    } else if (action == "ACTIVATE") {
+        avatar_action::use_item(you, &itm);
+    } else if (action == "DROP") {
+        you.drop(itm, you.bub_pos());
+    } else if (action == "TOGGLE_FAVORITE") {
+        const int position = you.get_item_position(&itm);
+        if (position >= 0) {
+            you.inv_set_stack_favorite(position, !itm.is_favorite);
+        } else {
+            itm.set_favorite(!itm.is_favorite);
+        }
+        return false;
+    } else if (action == "REASSIGN") {
+        game_menus::inv::prompt_reassign_letter(you, itm);
+        return false;
+    }
+    return true;
+}
+
+// The menu lists operations supported by this kind of item. Temporary restrictions
+// affect hint colors only. Gameplay handlers still check the current state.
+auto applicable(const avatar& you, const item& it, std::string_view action) -> bool {
+    if (action == "READ") { return it.is_book(); }
+    if (action == "EAT") { return you.can_consume(it); }
+    if (action == "ACTIVATE") {
+        return it.has_use() || it.is_book() || it.is_food() || it.is_food_container()
+            || it.is_medication() || it.has_flag(flag_SPLINT)
+            || (!it.is_container_empty()
+                && (it.get_contained().is_medication()
+                    || it.get_contained().type->can_use("PETFOOD")));
+    }
+    if (action == "WEAR") { return it.is_armor() && !you.is_worn(it); }
+    if (action == "TAKE_OFF") { return you.is_worn(it); }
+    if (action == "CHANGE_SIDE") { return you.is_worn(it) && it.is_sided(); }
+    if (action == "RELOAD" || action == "PART_RELOAD") {
+        if (it.has_flag(flag_RELOAD_AND_SHOOT)) { return action == "RELOAD"; }
+        return it.is_reloadable() || std::ranges::any_of(it.gunmods(), [&](const item* mod) {
+                   return applicable(you, *mod, action);
+               });
+    }
+    if (action == "UNLOAD") { return item_funcs::can_be_unloaded(it); }
+    if (action == "MEND") { return !it.faults.empty() || !it.faults_potential().empty(); }
+    if (action == "SALVAGE") { return it.is_salvageable(); }
+    if (action == "DISASSEMBLE") { return !!recipe_dictionary::get_uncraft(it.typeId()); }
+    return true;
+}
+
+static bool show_actions(
+    ui_adaptor* browser, item& loc, const std::function<int()>& func_pos_x,
+    const std::function<int()>& func_width, menu_pos_t menu_pos) {
     avatar& you = get_avatar();
     item& itm = loc;
 
@@ -56,15 +115,6 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
 
     int info_area_scroll_pos = 0;
     constexpr int info_area_scroll_step = 3;
-    temperature_flag temperature = rot::temp::for_location(get_map(), itm);
-    std::vector<iteminfo> item_info_vals = itm.info(temperature);
-    std::vector<iteminfo> dummy_compare;
-    item_info_data
-        data(itm.tname(), itm.type_name(), item_info_vals, dummy_compare, info_area_scroll_pos);
-
-    // The following line stops the game from crashing. Why..?
-    data.without_getch = true;
-
     const bool has_pickup_rule = get_auto_pickup().has_rule(&itm);
     const bool is_wielded = you.is_wielding(itm);
     const bool cant_unwield_if_weapon = is_wielded && !you.can_unwield(itm).success();
@@ -91,6 +141,7 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
     const auto add_entry =
         [&](const char* act, hint_rating hint, std::function<bool()>&& on_select,
             int number = INT_MIN) {
+            if (browser && !applicable(you, itm, act)) { return; }
             action_entry ae;
             ae.action = act;
             ae.on_select = std::move(on_select);
@@ -127,7 +178,7 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
         };
 
     add_entry("ACTIVATE", rate_action_use(you, itm), [&]() {
-        avatar_action::use_item(you, &itm);
+        dispatch(itm, "ACTIVATE");
         return true;
     });
 
@@ -142,18 +193,18 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
     });
 
     add_entry("WEAR", rate_action_wear(you, itm), [&]() {
-        you.wear_possessed(itm);
+        dispatch(itm, "WEAR");
         return true;
     });
 
     if (!is_wielded) {
         add_entry("WIELD", rate_wield_item, [&]() {
-            avatar_action::wield(itm);
+            dispatch(itm, "WIELD");
             return true;
         });
     } else {
         add_entry("UNWIELD", rate_unwield_item, [&]() {
-            avatar_action::wield(itm);
+            dispatch(itm, "WIELD");
             return true;
         });
     }
@@ -174,7 +225,7 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
     });
 
     add_entry("DROP", rate_drop_item, [&]() {
-        you.drop(itm, you.bub_pos());
+        dispatch(itm, "DROP");
         return true;
     });
 
@@ -184,13 +235,11 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
     });
 
     add_entry("RELOAD", rate_action_reload(you, itm), [&]() {
-        avatar_action::reload(itm);
-        return true;
+        return dispatch(itm, "RELOAD") || !browser;
     });
 
     add_entry("PART_RELOAD", rate_action_reload(you, itm), [&]() {
-        avatar_action::reload(itm, true);
-        return true;
+        return avatar_action::reload(itm, true) || !browser;
     });
 
     add_entry("MEND", rate_action_mend(you, itm), [&]() {
@@ -218,17 +267,11 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
             itm.kill_count());
     }
 
-    if (!itm.is_favorite) {
-        add_entry("FAVORITE_ADD", hint_rating::good, [&]() {
-            itm.is_favorite = true;
-            return false;
-        });
-    } else {
-        add_entry("FAVORITE_REMOVE", hint_rating::good, [&]() {
-            itm.is_favorite = false;
-            return false;
-        });
-    }
+    add_entry(itm.is_favorite ? "FAVORITE_REMOVE" : "FAVORITE_ADD", hint_rating::good, [&]() {
+        if (browser) { return dispatch(itm, "TOGGLE_FAVORITE"); }
+        itm.set_favorite(!itm.is_favorite);
+        return false;
+    });
 
     const auto can_drop_with_clothing = std::ranges::any_of(you.worn, [&](const auto* worn) {
         return can_link_to_clothing(you, itm, *worn);
@@ -292,7 +335,7 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
     }
 
     add_entry("REASSIGN", hint_rating::good, [&]() {
-        game_menus::inv::prompt_reassign_letter(you, itm);
+        dispatch(itm, "REASSIGN");
         return false;
     });
 
@@ -309,6 +352,22 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
             return false;
         });
     }
+
+    if (browser) {
+        action_list.text = itm.display_name();
+        action_list.query();
+        if (action_list.ret <= 0 || !you.has_item(itm)) { return false; }
+        browser->reset();
+        return actions.at(action_list.ret - 1).on_select();
+    }
+
+    temperature_flag temperature = rot::temp::for_location(get_map(), itm);
+    std::vector<iteminfo> item_info_vals = itm.info(temperature);
+    std::vector<iteminfo> dummy_compare;
+    item_info_data
+        data(itm.tname(), itm.type_name(), item_info_vals, dummy_compare, info_area_scroll_pos);
+
+    data.without_getch = true;
 
     int selected_action = 0;
     int num_actions = static_cast<int>(actions.size());
@@ -372,6 +431,15 @@ bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<
         }
     }
     return ret_val;
+}
+
+bool run(item& loc, const std::function<int()>& func_pos_x, const std::function<int()>& func_width,
+         menu_pos_t menu_pos) {
+    return show_actions(nullptr, loc, func_pos_x, func_width, menu_pos);
+}
+
+auto choose_action(item& target, ui_adaptor& browser) -> bool {
+    return show_actions(&browser, target, {}, {}, menu_pos_t::right);
 }
 
 hint_rating rate_action_use(const avatar& you, const item& it) {

@@ -1,7 +1,9 @@
 #include "avatar.h"
 #include "catch/catch.hpp"
+#include "input.h"
 #include "inventory_ui.h"
 #include "item.h"
+#include "ui/inventory_browser.h"
 
 TEST_CASE(
     "inventory selector restores consume selection by item type",
@@ -212,4 +214,25 @@ TEST_CASE(
 
     // The column is now ordered by name deterministically.
     CHECK(entries.front()->any_item()->tname(1) < entries.back()->any_item()->tname(1));
+}
+
+TEST_CASE(
+    "Inventory browser reserves commands before letter lookup", "[data][inventory][ui][invlet]") {
+    auto context = inventory_browser::make_context();
+    const auto action = [&](char key) {
+        return context.input_to_action(input_event(key, input_event_t::keyboard));
+    };
+    CHECK(action('w') == "WIELD");
+    CHECK(action('W') == "WEAR");
+    CHECK(action('r') == "RELOAD");
+    CHECK(action('a') == "ACTIVATE");
+    CHECK(action('d') == "DROP");
+    CHECK(action('*') == "TOGGLE_FAVORITE");
+    CHECK(action('=') == "REASSIGN");
+    CHECK(action('\'') == "LOOKUP_HOTKEY");
+    CHECK(action('[') == "TEXT_SCROLL_UP");
+    CHECK(action(']') == "TEXT_SCROLL_DOWN");
+    CHECK(inventory_browser::shortcut(context, 'w') == "'w");
+    CHECK(inventory_browser::shortcut(context, 'z') == "z");
+    CHECK(inventory_browser::shortcut(context, 0).empty());
 }

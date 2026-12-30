@@ -1085,8 +1085,6 @@ void avatar::store(JsonOut& json) const {
     }
     json.end_array();
 
-    json.member("invcache");
-    inv.json_save_invcache(json);
 
     json.member("preferred_aiming_mode", preferred_aiming_mode);
 
@@ -1248,13 +1246,9 @@ void avatar::load(const JsonObject& data) {
 
     data.read("show_map_memory", show_map_memory);
 
+    inv.assigned_invlet.clear();
     for (JsonArray pair : data.get_array("assigned_invlet")) {
         inv.assigned_invlet[static_cast<char>(pair.get_int(0))] = itype_id(pair.get_string(1));
-    }
-
-    if (data.has_member("invcache")) {
-        JsonIn* jip = data.get_raw("invcache");
-        inv.json_load_invcache(*jip);
     }
 
     data.read("preferred_aiming_mode", preferred_aiming_mode);
@@ -1797,43 +1791,6 @@ void npc::store(JsonOut& json) const {
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 ///// inventory.h
-/*
- * Save invlet cache
- */
-void location_inventory::json_save_invcache(JsonOut& json) const {
-    json.start_array();
-    for (const auto& elem : inv.invlet_cache.get_invlets_by_id()) {
-        json.start_object();
-        json.member(elem.first.str());
-        json.start_array();
-        for (const auto& _sym : elem.second) { json.write(static_cast<int>(_sym)); }
-        json.end_array();
-        json.end_object();
-    }
-    json.end_array();
-}
-
-/*
- * Invlet cache: player specific, thus not wrapped in inventory::json_load/save
- */
-void location_inventory::json_load_invcache(JsonIn& jsin) {
-    try {
-        std::unordered_map<itype_id, std::string> map;
-        for (JsonObject jo : jsin.get_array()) {
-            jo.allow_omitted_members();
-            for (const JsonMember member : jo) {
-                std::string invlets;
-                for (const int i : member.get_array()) { invlets.push_back(i); }
-                map[itype_id(member.name())] = invlets;
-            }
-        }
-        inv.invlet_cache = {map};
-    } catch (const JsonError& jsonerr) { debugmsg("bad invcache json:\n%s", jsonerr.c_str()); }
-}
-
-/*
- * save all items. Just this->items, invlet cache saved separately
- */
 void location_inventory::json_save_items(JsonOut& json) const {
     json.start_array();
     for (const auto& elem : inv.items) {

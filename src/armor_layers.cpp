@@ -902,7 +902,8 @@ void show_armor_layers_ui(Character& who) {
                     item& w = **witer;
                     if (invlet == w.invlet) {
                         ++witer;
-                    } else if (who.invlet_to_item(invlet) != nullptr) {
+                    } else if (who.inv_assigned_invlet().contains(invlet)
+                               || who.invlet_to_item(invlet) != nullptr) {
                         ++iiter;
                     } else {
                         who.inv_reassign_item(w, invlet);

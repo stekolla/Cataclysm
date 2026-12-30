@@ -658,7 +658,6 @@ void location_visitable<location_inventory>::remove_items_with(
     for (auto stack = inv->inv.items.begin();
          stack != inv->inv.items.end() && last != VisitResponse::ABORT;) {
         std::vector<item*>& istack = *stack;
-        const auto original_invlet = istack.front()->invlet;
 
         for (auto istack_iter = istack.begin();
              istack_iter != istack.end() && last != VisitResponse::ABORT;) {
@@ -671,9 +670,6 @@ void location_visitable<location_inventory>::remove_items_with(
             // NOLINTNEXTLINE(bugprone-use-after-move)
             if (!t) {
                 istack_iter = istack.erase(istack_iter);
-                if (istack_iter == istack.begin() && istack_iter != istack.end()) {
-                    (*istack_iter)->invlet = original_invlet;
-                }
             } else if (last == VisitResponse::NEXT) {
                 t->contents.remove_items_with([&filter, &last](detached_ptr<item>&& e) {
                     last = filter(std::move(e));

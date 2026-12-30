@@ -1,11 +1,18 @@
 #pragma once
 
 #include <functional>
+#include <string>
+#include <string_view>
 
 class avatar;
 class item;
+class ui_adaptor;
 
 namespace examine_item_menu {
+
+auto applicable(const avatar& you, const item& it, std::string_view action) -> bool;
+auto choose_action(item& target, ui_adaptor& browser) -> bool;
+auto dispatch(item& target, const std::string& action) -> bool;
 
 enum class menu_pos_t { left, right };
 
