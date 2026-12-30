@@ -3102,7 +3102,7 @@ void activity_handlers::travel_do_turn(player_activity* act, player* p) {
 }
 
 void activity_handlers::armor_layers_do_turn(player_activity*, player* p) {
-    p->cancel_activity();
+    // The browser consumes the return position before cancelling the activity.
     show_armor_layers_ui(*p);
 }
 

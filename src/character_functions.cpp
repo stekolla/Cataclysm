@@ -603,6 +603,22 @@ void store_in_container(
     who.reset_encumbrance();
 }
 
+auto wield_contents_cost(const Character& who, const item& target, bool penalties, int base_cost)
+    -> int {
+    /**
+     * @EFFECT_PISTOL decreases time taken to draw pistols from holsters
+     * @EFFECT_SMG decreases time taken to draw smgs from holsters
+     * @EFFECT_RIFLE decreases time taken to draw rifles from holsters
+     * @EFFECT_SHOTGUN decreases time taken to draw shotguns from holsters
+     * @EFFECT_LAUNCHER decreases time taken to draw launchers from holsters
+     * @EFFECT_STABBING decreases time taken to draw stabbing weapons from sheathes
+     * @EFFECT_CUTTING decreases time taken to draw cutting weapons from scabbards
+     * @EFFECT_BASHING decreases time taken to draw bashing weapons from holsters
+     */
+    int lvl = who.get_skill_level(target.is_gun() ? target.gun_skill() : target.melee_skill());
+    return who.item_handling_cost(target, penalties, base_cost) / ((lvl + 10.0f) / 10.0f);
+}
+
 bool try_wield_contents(
     Character& who, item& container, item* internal_item, bool penalties, int base_cost) {
     // if index not specified and container has multiple items then ask the player to choose one
@@ -632,8 +648,6 @@ bool try_wield_contents(
         return false;
     }
 
-    int mv = 0;
-
     if (who.is_armed()) {
         if (!who.as_player()->unwield()) { return false; }
         who.inv_unsort();
@@ -643,20 +657,7 @@ bool try_wield_contents(
     who.inv_update_invlet(*internal_item);
     who.last_item = internal_item->typeId();
 
-    /**
-     * @EFFECT_PISTOL decreases time taken to draw pistols from holsters
-     * @EFFECT_SMG decreases time taken to draw smgs from holsters
-     * @EFFECT_RIFLE decreases time taken to draw rifles from holsters
-     * @EFFECT_SHOTGUN decreases time taken to draw shotguns from holsters
-     * @EFFECT_LAUNCHER decreases time taken to draw launchers from holsters
-     * @EFFECT_STABBING decreases time taken to draw stabbing weapons from sheathes
-     * @EFFECT_CUTTING decreases time taken to draw cutting weapons from scabbards
-     * @EFFECT_BASHING decreases time taken to draw bashing weapons from holsters
-     */
-    int lvl = who.get_skill_level(
-        internal_item->is_gun() ? internal_item->gun_skill() : internal_item->melee_skill());
-    mv += who.item_handling_cost(*internal_item, penalties, base_cost) / ((lvl + 10.0f) / 10.0f);
-
+    const int mv = wield_contents_cost(who, *internal_item, penalties, base_cost);
     who.moves -= mv;
 
     internal_item->on_wield(*who.as_player(), mv);

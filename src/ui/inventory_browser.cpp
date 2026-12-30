@@ -21,6 +21,7 @@
 #include "ui.h"
 #include "ui/action_hints.h"
 #include "ui/catalogue_tree.h"
+#include "ui/inventory_frame.h"
 #include "ui/menu_style.h"
 #include "ui_manager.h"
 #include "units_utility.h"
@@ -66,6 +67,123 @@ auto shortcut(input_context& context, char key) -> std::string {
     if (!context.get_available_single_char_hotkeys(letter).empty()) { return letter; }
     return context.get_desc("LOOKUP_HOTKEY", 1) + letter;
 }
+
+auto item_id(const item* it) -> std::string {
+    // Only used within this open browser. Names and type IDs are not unique.
+    return std::to_string(reinterpret_cast<std::uintptr_t>(it));
+}
+
+auto lookup_key(input_context& context, const std::string& action) -> int {
+    const int key =
+        action == "LOOKUP_HOTKEY"
+            ? popup_getkey(_("Focus which hotkey?"))
+            : context.get_raw_input().get_first_input();
+    return inv_chars.valid(key) ? key : 0;
+}
+
+auto browser_frame::resize_frame(ui_adaptor& ui, int footer, bool tabs) -> void {
+    const int width = std::min(TERMX, 2 * FULL_SCREEN_WIDTH);
+    const point origin((TERMX - width) / 2, 0);
+
+    const int list_share = tabs && width < 100 ? 63 : 65;
+    layout = menu_style::calculate_menu_layout(
+        {.width = width,
+         .height = TERMY,
+         .top = tabs ? 0 : 1,
+         .primary_tabs = tabs,
+         .summary_rows = 1,
+         .pane_headings = true,
+         .footer_rows = footer,
+         .panes = {{list_share, 26}, {100 - list_share, 18}}});
+    frame = catacurses::newwin(TERMY, width, origin);
+    if (layout) {
+        page = layout->panes[0].content.height;
+        const auto& area = layout->panes[1].interior;
+        info = catacurses::newwin(area.height, area.width, origin + menu_style::origin(area));
+    }
+    ui.position_from_window(frame);
+}
+
+auto browser_frame::capacity(const Character& you, const std::string& suffix) const -> void {
+    if (layout->tabs.height) {
+        const auto& area = layout->summary;
+        const bool wide = area.width >= 105;
+        const auto gauge =
+            [&](int x, const std::string& label, double used, double max,
+                const std::string& units) {
+                const auto color = used > max ? c_yellow : c_light_green;
+                mvwprintz(frame, point(x, area.y), c_light_gray, label);
+                x += utf8_width(label) + 1;
+                if (wide) {
+                    const int filled =
+                        max > 0 ? std::clamp(static_cast<int>(10 * used / max), 0, 10) : 0;
+                    for (int i = 0; i < 10; ++i) {
+                        mvwprintz(frame, point(x++, area.y), i < filled ? color : c_dark_gray, "━");
+                    }
+                    ++x;
+                }
+                trim_and_print(frame, point(x, area.y), 19, color,
+                               string_format("%.2f/%.1f %s", used, max, units));
+            };
+        gauge(area.x, _("Weight"), convert_weight(you.weight_carried()),
+              convert_weight(you.weight_capacity()), weight_units());
+        gauge(area.x + (wide ? 40 : 26), _("Volume"),
+              convert_volume(to_milliliter(you.volume_carried())),
+              convert_volume(to_milliliter(you.volume_capacity())), volume_units_abbr());
+        const int remaining = area.width - (wide ? 80 : 52);
+        if (remaining > 0) {
+            const int size = std::min(remaining, utf8_width(remove_color_tags(suffix)));
+            trim_and_print(
+                frame, point(area.x + area.width - size, area.y), size, c_light_gray, suffix);
+        }
+        return;
+    }
+    const auto summary = string_format(
+        _("Weight %.1f/%.1f %s   Volume %s/%s %s   Filter %s"),
+        convert_weight(you.weight_carried()), convert_weight(you.weight_capacity()), weight_units(),
+        format_volume(you.volume_carried()), format_volume(you.volume_capacity()),
+        volume_units_abbr(), suffix);
+    trim_and_print(
+        frame, menu_style::origin(layout->summary), layout->summary.width, c_light_gray, summary);
+}
+
+auto browser_frame::inspect(item& target, const std::string& lead) -> void {
+    auto* it = &target;
+    if (inspected != it) {
+        scroll = 0;
+        details.reset();
+        inspected = it;
+    }
+    if (!details) {
+        details.emplace(
+            lead.empty() ? it->tname() : it->tname() + "\n" + lead,
+            lead.empty() ? it->type_name() : std::string{},
+            it->info(rot::temp::for_location(get_map(), *it)), std::vector<iteminfo>{}, scroll);
+        details->without_getch = true;
+        details->without_border = true;
+        details->scrollbar_left = false;
+        details->use_full_win = true;
+    }
+    draw_item_info(info, *details);
+}
+
+auto browser_frame::examine(const item& it) const -> void {
+    auto data = item_info_data(it.tname(), it.type_name(), details->get_item_display(), {});
+    data.handle_scrolling = true;
+    draw_item_info([] { return catacurses::newwin(TERMY, TERMX, point_zero); }, data);
+}
+
+auto browser_frame::scroll_details(const std::string& action) -> bool {
+    if (action == "TEXT_SCROLL_UP") {
+        --scroll;
+        return true;
+    }
+    if (action == "TEXT_SCROLL_DOWN") {
+        ++scroll;
+        return true;
+    }
+    return false;
+}
 } // namespace inventory_browser
 
 namespace {
@@ -86,12 +204,8 @@ struct search_origin {
     int offset = 0;
 };
 
-auto item_id(const item* it) -> std::string {
-    // Only used within this open browser. Names and type IDs are not unique.
-    return std::to_string(reinterpret_cast<std::uintptr_t>(it));
-}
-
-class browser {
+using inventory_browser::item_id;
+class browser: private inventory_browser::browser_frame {
     avatar& you;
     input_context context = inventory_browser::make_context();
     const std::array<std::string, 4> orders{_("Category"), _("Name"), _("Heaviest"), _("Largest")};
@@ -104,14 +218,6 @@ class browser {
     std::vector<stack_row> rows;
     std::map<std::string, totals> groups;
     int offset = 0;
-    int scroll = 0;
-    int page = 1;
-    item* inspected = nullptr;
-    std::optional<item_info_data> details;
-    catacurses::window frame;
-    catacurses::window info;
-    std::optional<menu_style::menu_layout> layout;
-
     auto selected() const -> item* {
         const auto* node = tree.focused();
         return node && !node->group ? rows[node->entry].entry.any_item() : nullptr;
@@ -229,9 +335,8 @@ class browser {
         }
     }
 
-    auto lookup(int key) -> void {
-        if (!inv_chars.valid(key)) { return; }
-        if (auto* target = you.invlet_to_item(key)) {
+    auto reveal_hotkey(item* target) -> void {
+        if (target) {
             if (!filter.empty() && !std::ranges::any_of(rows, [&](const auto& row) {
                     return std::ranges::contains(row.entry.locations, target);
                 })) {
@@ -293,23 +398,10 @@ class browser {
     }
 
     auto resize(ui_adaptor& ui) -> void {
-        const int width = std::min(TERMX, 2 * FULL_SCREEN_WIDTH);
-        const point origin((TERMX - width) / 2, 0);
-        const int footer = hints(menu_style::menu_text_width(width), true).size();
-        layout = menu_style::calculate_menu_layout(
-            {.width = width,
-             .height = TERMY,
-             .summary_rows = 1,
-             .pane_headings = true,
-             .footer_rows = footer,
-             .panes = {{65, 26}, {35, 18}}});
-        frame = catacurses::newwin(TERMY, width, origin);
-        if (layout) {
-            page = layout->panes[0].content.height;
-            const auto& area = layout->panes[1].interior;
-            info = catacurses::newwin(area.height, area.width, origin + menu_style::origin(area));
-        }
-        ui.position_from_window(frame);
+        resize_frame(
+            ui,
+            hints(menu_style::menu_text_width(std::min(TERMX, 2 * FULL_SCREEN_WIDTH)), true).size(),
+            false);
     }
 
     auto draw_rows(ui_adaptor& ui) -> void {
@@ -390,26 +482,17 @@ class browser {
         if (!layout) { return menu_style::draw_unavailable(frame); }
         werase(frame);
         menu_style::draw_menu(frame, *layout, _("Inventory"));
-        const auto summary = string_format(
-            _("Weight %.1f/%.1f %s   Volume %s/%s %s   Filter %s"),
-            convert_weight(you.weight_carried()), convert_weight(you.weight_capacity()),
-            weight_units(), format_volume(you.volume_carried()),
-            format_volume(you.volume_capacity()), volume_units_abbr(),
-            filter.empty() ? _("off") : filter);
-        trim_and_print(frame, menu_style::origin(layout->summary), layout->summary.width,
-                       c_light_gray, summary);
+        capacity(you, filter.empty() ? _("off") : filter);
         draw_rows(ui);
         menu_style::draw_heading(frame, layout->panes[1], _("Details"));
         draw_action_hints(frame, menu_style::origin(layout->footer), hints(layout->footer.width),
                           layout->footer.height);
         wnoutrefresh(frame);
         auto* it = selected();
-        if (it != inspected) {
-            inspected = it;
-            scroll = 0;
-            details.reset();
-        }
         if (!it) {
+            inspected = nullptr;
+            details.reset();
+            scroll = 0;
             werase(info);
             if (tree.focused()) {
                 trim_and_print(info, point(1, 0), getmaxx(info) - 2, c_white, tree.focused()->label);
@@ -417,16 +500,7 @@ class browser {
             wnoutrefresh(info);
             return;
         }
-        if (!details) {
-            details.emplace(
-                it->tname(), it->type_name(), it->info(rot::temp::for_location(get_map(), *it)),
-                std::vector<iteminfo>{}, scroll);
-            details->without_getch = true;
-            details->without_border = true;
-            details->scrollbar_left = false;
-            details->use_full_win = true;
-        }
-        draw_item_info(info, *details);
+        inspect(*it);
     }
 
     auto browse(ui_adaptor& ui) -> std::string {
@@ -443,12 +517,8 @@ class browser {
                 continue;
             }
             if (!layout) { continue; }
-            if (action == "ANY_INPUT") {
-                lookup(context.get_raw_input().get_first_input());
-                continue;
-            }
-            if (action == "LOOKUP_HOTKEY") {
-                lookup(popup_getkey(_("Focus which hotkey?")));
+            if (action == "ANY_INPUT" || action == "LOOKUP_HOTKEY") {
+                reveal_hotkey(you.invlet_to_item(inventory_browser::lookup_key(context, action)));
                 continue;
             }
             if (action == "INVENTORY_FILTER") {
@@ -459,14 +529,7 @@ class browser {
                 choose_order();
                 continue;
             }
-            if (action == "TEXT_SCROLL_UP") {
-                --scroll;
-                continue;
-            }
-            if (action == "TEXT_SCROLL_DOWN") {
-                ++scroll;
-                continue;
-            }
+            if (scroll_details(action)) { continue; }
             const auto toggle = [&](const catalogue::tree::node& node) {
                 if (!filter.empty()) { return; }
                 if (!collapsed.erase(node.id)) { collapsed.insert(node.id); }
@@ -505,11 +568,7 @@ public:
                 avatar_action::unload_all(you);
             } else if (it && you.has_item(*it)) {
                 if (action == "EXAMINE") {
-                    auto data = item_info_data(
-                        it->tname(), it->type_name(), details->get_item_display(), {});
-                    data.handle_scrolling = true;
-                    draw_item_info(
-                        [] { return catacurses::newwin(TERMY, TERMX, point_zero); }, data);
+                    examine(*it);
                     continue;
                 }
                 if (action == "CONFIRM") {

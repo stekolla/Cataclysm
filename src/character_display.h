@@ -1,6 +1,9 @@
 #pragma once
 
 #include "character_stat.h"
+#include "type_id.h"
+
+#include <string>
 
 class Character;
 class item;
@@ -12,6 +15,9 @@ class window;
 } // namespace catacurses
 
 namespace character_display {
+auto get_encumbrance_description(const Character& who, const bodypart_str_id& bp, bool combine)
+    -> std::string;
+
 
 /**
  * Formats and prints encumbrance info to specified window

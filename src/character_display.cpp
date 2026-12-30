@@ -259,7 +259,7 @@ static int get_encumbrance(const Character& who, body_part bp, bool combine) {
     return who.encumb(convert_bp(bp)) * ((combine && combines_with_other) ? 2 : 1);
 }
 
-static std::string get_encumbrance_description(
+std::string character_display::get_encumbrance_description(
     const Character& who, const bodypart_str_id& bp, bool combine) {
     std::string s;
 
@@ -563,7 +563,7 @@ static void draw_encumbrance_info(
         bp = bps[line].first;
         combined_here = bps[line].second;
     }
-    const std::string s = get_encumbrance_description(you, bp, combined_here);
+    const std::string s = character_display::get_encumbrance_description(you, bp, combined_here);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray, s);
     wnoutrefresh(w_info);

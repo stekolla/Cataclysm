@@ -1,8 +1,10 @@
 #include "../src/map/map.h"
 #include "avatar.h"
 #include "catch/catch.hpp"
+#include "character_functions.h"
 #include "coordinates.h"
 #include "item.h"
+#include "iuse_actor.h"
 #include "map_helpers.h"
 #include "player.h"
 #include "player_helpers.h"
@@ -100,4 +102,26 @@ TEST_CASE("Wield time test", "[integration][wield]") {
 TEST_CASE("Wield time make cases", "[integration][.]") {
     clear_all_state();
     do_test(true);
+}
+
+TEST_CASE("drawing a selected magazine from worn gear", "[data][wield]") {
+    avatar wearer;
+    auto gear = item::spawn("chestpouch");
+    auto& holder = *gear;
+    holder.put_in(item::spawn("stanag30"));
+    holder.put_in(item::spawn("stanag30"));
+    wearer.worn.push_back(std::move(gear));
+    wearer.reset_encumbrance();
+    const auto contents = holder.contents.all_items_top();
+    REQUIRE(contents.size() == 2);
+    holster_actor actor;
+    actor.draw_cost = 42;
+    const auto cost =
+        character_funcs::wield_contents_cost(wearer, *contents[1], false, actor.draw_cost);
+    const int before = wearer.moves;
+    REQUIRE(actor.draw(wearer, holder, *contents[1]));
+    CHECK(wearer.is_wielding(*contents[1]));
+    CHECK(holder.contents.all_items_top() == std::vector<item*>{contents[0]});
+    CHECK(before - wearer.moves == cost);
+    CHECK_FALSE(actor.draw(wearer, holder, *contents[1]));
 }

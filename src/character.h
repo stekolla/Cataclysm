@@ -530,6 +530,8 @@ public:
     units::mass get_weight() const override;
     /** Get encumbrance for all body parts. */
     char_encumbrance_data get_encumbrance() const;
+    // Evaluate a permutation of the current worn items without updating caches.
+    auto preview_encumbrance(const std::vector<item*>& order) const -> char_encumbrance_data;
     /** Get encumbrance for all body parts as if `new_item` was also worn. */
     char_encumbrance_data get_encumbrance(const item& new_item) const;
     /** Get encumbrance penalty per layer & body part */
@@ -929,10 +931,7 @@ protected:
      * put by default */
     location_vector<item>::iterator position_to_wear_new_item(const item& new_item);
 
-    /** Applies encumbrance from items only
-     * If new_item is not null, then calculate under the asumption that it
-     * is added to existing work items. */
-    void item_encumb(char_encumbrance_data& vals, const item& new_item) const;
+    auto finish_encumbrance(char_encumbrance_data enc) const -> char_encumbrance_data;
 
 public:
     // recalculates enchantment cache by iterating through all held, worn, and wielded items

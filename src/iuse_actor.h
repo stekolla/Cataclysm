@@ -869,6 +869,8 @@ public:
     /** Store an object in the holster */
     detached_ptr<item> store(player& p, item& holster, detached_ptr<item>&& obj) const;
 
+    auto draw(player& who, item& holder, item& target) const -> bool;
+
     holster_actor(const std::string& type = "holster"): iuse_actor(type) {}
 
     ~holster_actor() override = default;

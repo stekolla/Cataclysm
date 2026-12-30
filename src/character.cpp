@@ -3980,13 +3980,7 @@ char_encumbrance_data Character::calc_encumbrance() const {
     return calc_encumbrance(null_item_reference());
 }
 
-char_encumbrance_data Character::calc_encumbrance(const item& new_item) const {
-
-    char_encumbrance_data enc;
-    // Make sure we have all body parts here, so that we can use ::at
-    for (const bodypart_id& bp : get_all_body_parts()) { enc.elems[bp.id()]; }
-
-    item_encumb(enc, new_item);
+auto Character::finish_encumbrance(char_encumbrance_data enc) const -> char_encumbrance_data {
     mut_cbm_encumb(enc);
 
     // Get swimming skill level
@@ -4275,34 +4269,24 @@ location_vector<item>::iterator Character::position_to_wear_new_item(const item&
  * This is currently handled by each of these articles of clothing
  * being on a different layer and/or body part, therefore accumulating no encumbrance.
  */
-void Character::item_encumb(char_encumbrance_data& vals, const item& new_item) const {
-
-    // reset all layer data
-    vals = char_encumbrance_data();
-
-    // Figure out where new_item would be worn
-    location_vector<item>::const_iterator new_item_position = worn.end();
-    if (!new_item.is_null()) {
-        // const_cast required to work around g++-4.8 library bug
-        // see the commit that added this comment to understand why
-        new_item_position = const_cast<Character*>(this)->position_to_wear_new_item(new_item);
-    }
-
+template <class Range>
+static auto item_encumb(
+    const Character& who, const Range& order, typename Range::const_iterator insert_at,
+    const item* extra) -> char_encumbrance_data {
+    char_encumbrance_data vals;
     // Track highest layer observed so far so we can penalize out-of-order
     // items
     std::map<bodypart_str_id, layer_level> highest_layer_so_far;
-    const auto& all_bps = get_all_body_parts();
+    const auto& all_bps = who.get_all_body_parts();
 
     for (const bodypart_id& bp : all_bps) { highest_layer_so_far[bp.id()] = PERSONAL_LAYER; }
 
-    for (auto w_it = worn.begin(); w_it != worn.end(); ++w_it) {
-        if (w_it == new_item_position) { layer_item(vals, new_item, highest_layer_so_far, *this); }
-        layer_item(vals, **w_it, highest_layer_so_far, *this);
+    for (auto w_it = order.begin(); w_it != order.end(); ++w_it) {
+        if (extra && w_it == insert_at) { layer_item(vals, *extra, highest_layer_so_far, who); }
+        layer_item(vals, **w_it, highest_layer_so_far, who);
     }
 
-    if (worn.end() == new_item_position && !new_item.is_null()) {
-        layer_item(vals, new_item, highest_layer_so_far, *this);
-    }
+    if (extra && insert_at == order.end()) { layer_item(vals, *extra, highest_layer_so_far, who); }
 
     // make sure values are sane
     for (const bodypart_id& bp : all_bps) {
@@ -4313,7 +4297,21 @@ void Character::item_encumb(char_encumbrance_data& vals, const item& new_item) c
         // Add armor and layering penalties for the final values
         elem.encumbrance += elem.armor_encumbrance + elem.layer_penalty;
     }
-    // @todo Debugmsg if there are bps not on our body list
+    return vals;
+}
+
+char_encumbrance_data Character::calc_encumbrance(const item& new_item) const {
+    auto position = worn.end();
+    if (!new_item.is_null()) {
+        position = const_cast<Character*>(this)->position_to_wear_new_item(new_item);
+    }
+    return finish_encumbrance(
+        item_encumb(*this, worn, position, new_item.is_null() ? nullptr : &new_item));
+}
+
+auto Character::preview_encumbrance(const std::vector<item*>& order) const
+    -> char_encumbrance_data {
+    return finish_encumbrance(item_encumb(*this, order, order.end(), nullptr));
 }
 
 int Character::encumb(const bodypart_str_id& bp) const {

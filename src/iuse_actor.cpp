@@ -2766,6 +2766,16 @@ detached_ptr<item> holster_actor::store(player& p, item& holster, detached_ptr<i
     return detached_ptr<item>();
 }
 
+auto holster_actor::draw(player& who, item& holder, item& target) const -> bool {
+    if (who.is_wielding(holder)
+        || !std::ranges::contains(holder.contents.all_items_top(), &target)) {
+        return false;
+    }
+    const bool worn = who.is_worn(holder);
+    return character_funcs::try_wield_contents(
+        who, holder, &target, !worn, worn ? draw_cost : INVENTORY_HANDLING_PENALTY);
+}
+
 int holster_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
     if (p.is_wielding(it)) {
         p.add_msg_if_player(_("You need to unwield your %s before using it."), it.tname());
@@ -2786,40 +2796,16 @@ int holster_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const 
         top_contents.begin(), top_contents.end(), std::back_inserter(opts),
         [](const item* elem) { return string_format(_("Draw %s"), elem->display_name()); });
 
-    item* internal_item = nullptr;
     if (opts.size() > 1) {
-        int ret = uilist(string_format(_("Use %s"), it.tname()), opts);
-        if (ret < 0) {
-            pos = -2;
-        } else {
-            pos += ret;
-            if (opts.size() != it.contents.num_item_stacks()) { ret--; }
-            auto iter = std::next(top_contents.begin(), ret);
-            internal_item = *iter;
+        const int choice = uilist(string_format(_("Use %s"), it.tname()), opts);
+        if (choice < 0) {
+            p.add_msg_if_player(_("Never mind."));
+            return 0;
         }
-    } else if (!it.contents.empty()) {
-        internal_item = &it.contents.front();
+        pos += choice;
     }
-
-    if (pos < -1) {
-        p.add_msg_if_player(_("Never mind."));
-        return 0;
-    }
-
     if (pos >= 0) {
-        // Worn holsters ignore penalty effects (e.g. GRABBED) when determining number of moves to
-        // consume
-        bool penalties;
-        int cost;
-        if (p.is_worn(it)) {
-            penalties = false;
-            cost = draw_cost;
-        } else {
-            penalties = true;
-            cost = INVENTORY_HANDLING_PENALTY;
-        }
-        character_funcs::try_wield_contents(p, it, internal_item, penalties, cost);
-
+        draw(p, it, *top_contents.at(pos));
     } else {
         item* loc = game_menus::inv::holster(p, it);
 

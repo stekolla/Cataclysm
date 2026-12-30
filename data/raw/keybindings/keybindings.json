@@ -1075,17 +1075,84 @@
   },
   {
     "type": "keybinding",
-    "id": "USAGE_HELP",
+    "id": "ACTIVATE",
     "category": "SORT_ARMOR",
-    "name": "Display Usage Help",
-    "bindings": [ { "input_method": "keyboard", "key": "=" }, { "input_method": "keyboard", "key": "F1" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "a" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "RELOAD",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "r" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "REASSIGN",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "=" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "LOOKUP_HOTKEY",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "'" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_UP",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "[" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "TEXT_SCROLL_DOWN",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "]" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "-" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "SORT_ARMOR",
+    "bindings": [ { "input_method": "keyboard", "key": "~" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "EXAMINE",
+    "category": "SORT_ARMOR",
+    "name": "Examine item",
+    "bindings": [ { "input_method": "keyboard", "key": "e" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "WIELD",
+    "category": "SORT_ARMOR",
+    "name": "Wield selected item",
+    "bindings": [ { "input_method": "keyboard", "key": "w" } ]
   },
   {
     "type": "keybinding",
     "id": "MOVE_ARMOR",
     "category": "SORT_ARMOR",
     "name": "Select armor for moving",
-    "bindings": [ { "input_method": "keyboard", "key": "s" }, { "input_method": "keyboard", "key": "RETURN" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "s" } ]
   },
   {
     "type": "keybinding",
@@ -1117,13 +1184,6 @@
   },
   {
     "type": "keybinding",
-    "id": "ASSIGN_INVLETS",
-    "category": "SORT_ARMOR",
-    "name": "Assign invlets to armor",
-    "bindings": [ { "input_method": "keyboard", "key": "r" } ]
-  },
-  {
-    "type": "keybinding",
     "id": "SORT_ARMOR",
     "category": "SORT_ARMOR",
     "name": "Sort armor into natural layer order",
@@ -1134,21 +1194,14 @@
     "id": "EQUIP_ARMOR",
     "category": "SORT_ARMOR",
     "name": "Equip armor from inventory",
-    "bindings": [ { "input_method": "keyboard", "key": "e" } ]
-  },
-  {
-    "type": "keybinding",
-    "id": "EQUIP_ARMOR_HERE",
-    "category": "SORT_ARMOR",
-    "name": "Equip armor from inventory at this position",
-    "bindings": [ { "input_method": "keyboard", "key": "E" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "W" } ]
   },
   {
     "type": "keybinding",
     "id": "REMOVE_ARMOR",
     "category": "SORT_ARMOR",
     "name": "Unequip selected armor",
-    "bindings": [ { "input_method": "keyboard", "key": "u" } ]
+    "bindings": [ { "input_method": "keyboard", "key": "T" } ]
   },
   {
     "type": "keybinding",

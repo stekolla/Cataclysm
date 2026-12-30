@@ -1,6 +1,7 @@
 #include "avatar.h"
 #include "bodypart.h"
 #include "catch/catch.hpp"
+#include "character_encumbrance.h"
 #include "item.h"
 #include "npc.h"
 #include "type_id.h"
@@ -37,6 +38,24 @@ TEST_CASE("clothing layers add encumbrance penalties", "[data][encumbrance]") {
     }
     wearer.reset_encumbrance();
     CHECK(wearer.encumb(body_part_torso) == expected);
+    const auto original = wearer.get_encumbrance();
+    std::vector<item*> order(wearer.worn.begin(), wearer.worn.end());
+    const auto first = order.front();
+    std::ranges::reverse(order);
+    const auto preview = wearer.preview_encumbrance(order);
+    CHECK(*wearer.worn.begin() == first);
+    CHECK(wearer.get_encumbrance().elems == original.elems);
+    std::ranges::copy(order, wearer.worn.begin());
+    wearer.reset_encumbrance();
+    CHECK(wearer.get_encumbrance().elems == preview.elems);
+    std::ranges::stable_sort(order, {}, &item::get_layer);
+    const auto sorted = wearer.preview_encumbrance(order);
+    std::ranges::copy(order, wearer.worn.begin());
+    wearer.reset_encumbrance();
+    CHECK(wearer.get_encumbrance().elems == sorted.elems);
+    if (order.front()->get_layer() == order.back()->get_layer()) {
+        CHECK(sorted.elems.at(body_part_torso).layer_penalty > 0);
+    }
 }
 
 TEST_CASE("clothing size is relative to the wearer", "[data][encumbrance]") {

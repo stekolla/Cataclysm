@@ -20,6 +20,9 @@ struct damage_unit;
 template <typename T> class detached_ptr;
 
 namespace character_funcs {
+auto wield_contents_cost(const Character& who, const item& target, bool penalties, int base_cost)
+    -> int;
+
 
 /** Estimate effect duration based on relevant skill */
 time_duration estimate_effect_dur(
