@@ -56,31 +56,39 @@
         },
         "developed_recreation": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 4 ] }, "proximity": true },
         "cemetery": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true },
-        "road": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true, "neighborhood_group": true },
-        "parking": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 2 ] }, "proximity": true, "neighborhood_group": true },
-        "undeveloped": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] }, "proximity": true },
+        "road": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 60 },
+          "proximity": true,
+          "neighborhood_group": true
+        },
+        "parking": {
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 60 },
+          "proximity": true,
+          "neighborhood_group": true
+        },
+        "undeveloped": { "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 }, "proximity": true },
         "open_country": {
-          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 },
           "proximity": true,
           "wildlife": { "group": "GROUP_OMT_OPEN_COUNTRY", "population": [ 1, 2 ], "chance": 15 }
         },
         "farmland": {
-          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 },
           "proximity": true,
           "wildlife": { "group": "GROUP_OMT_OPEN_COUNTRY", "population": [ 1, 2 ], "chance": 15 }
         },
         "forest": {
-          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 },
           "proximity": true,
           "wildlife": { "group": "GROUP_FOREST", "population": [ 1, 2 ], "chance": 20 }
         },
         "dense_forest": {
-          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 },
           "proximity": true,
           "wildlife": { "group": "GROUP_FOREST", "population": [ 1, 3 ], "chance": 30 }
         },
         "wetland": {
-          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ] },
+          "background": { "group": "GROUP_VANILLA", "population": [ 0, 0 ], "chance": 15 },
           "proximity": true,
           "wildlife": { "group": "GROUP_SWAMP", "population": [ 1, 2 ], "chance": 30 }
         },

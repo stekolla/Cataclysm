@@ -1136,11 +1136,12 @@ bool game::start_game() {
 
     m.spawn_monsters(!spawn_near); // Static monsters
 
-    // Make sure that no monsters are near the player
-    // This can happen in lab starts
+    // Clear the immediate starting area even through walls, and unobstructed approaches farther
+    // out.
     if (!spawn_near) {
+        constexpr int safe_start_radius = 20;
         for (monster& critter : all_monsters()) {
-            if (rl_dist(critter.bub_pos(), u.bub_pos()) <= 5
+            if (rl_dist(critter.bub_pos(), u.bub_pos()) <= safe_start_radius
                 || m.clear_path(critter.bub_pos(), u.bub_pos(), 40, 1, 100)) {
                 remove_zombie(critter);
             }
