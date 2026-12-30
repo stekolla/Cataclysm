@@ -8,7 +8,7 @@ from pydantic import Field, StrictInt, model_validator
 
 from . import (
     architecture_study, arrangements, building_details, design_evidence, direct_drawing, drawing_workspace,
-    furniture_examples, parking, precedents, reference_policy, settings, siting, structures,
+    furniture_examples, parking, precedents, reference_policy, settings, siting, spatial_observations, structures,
 )
 from .construction import (
     Area, Boundary, Construction, ConstructionScope, Edge, NamedRoute, Plan, Planar, PlanGeometry, ScopeRegion, Space,
@@ -28,7 +28,6 @@ GRAMMAR = "architectural_grammar"
 DECISIONS = "architectural_decision"
 OPTIONS = "draw_alternatives"
 COMPARE = "compare_alternatives"
-SKETCH = "architectural_sketch"
 BRIEF = "architectural_brief"
 DETAIL = "architectural_detail"
 INDEPENDENT = "independent_architecture_review"
@@ -46,10 +45,10 @@ PRESENT = "finish_construction"
 MAX_REVIEW_CORRECTIONS = 2
 MAX_BACKTRACKS = 3
 BRIEFING = (PROPERTY, CONTRAST, GRAMMAR, DECISIONS, OPTIONS, COMPARE, BRIEF)
-DRAWING_STAGES = (SKETCH, DETAIL, DIRECTION, DRESS)
+DRAWING_STAGES = (DETAIL, DIRECTION, DRESS)
 REVISING_DRAWING = "Revising the drawing"
-STAGES = (RESOLVE, PROPERTY, CONTRAST, GRAMMAR, DECISIONS, OPTIONS, COMPARE, SKETCH, BRIEF, DETAIL, INDEPENDENT, DIRECTION, DRESS,
-          ARCHITECTURE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
+STAGES = (RESOLVE, PROPERTY, CONTRAST, GRAMMAR, DECISIONS, OPTIONS, COMPARE, BRIEF, DETAIL, INDEPENDENT,
+          DIRECTION, DRESS, ARCHITECTURE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
 LEGACY_STAGES = (RESOLVE, DIRECTION, PROGRAM, ARCHITECTURE, CRITIQUE, FURNISH, POPULATE, SCENE, "compile", REVIEW)
 ACTIONS = {
     RESOLVE: "Resolving the location contract",
@@ -60,9 +59,8 @@ ACTIONS = {
     DECISIONS: "Exploring architectural alternatives",
     OPTIONS: "Drawing three competing sketches",
     COMPARE: "Comparing the rendered sketches",
-    SKETCH: "Sketching and reconsidering the design",
     BRIEF: "Checking site placement",
-    DETAIL: "Developing the sketch into a floor plan",
+    DETAIL: "Developing the selected floor plan",
     INDEPENDENT: "Reviewing the design against its intent",
     DIRECTION: "Inspecting the floor plan",
     DRESS: "Furnishing the accepted drawing",
@@ -147,6 +145,14 @@ class DrawSite(SiteBrief):
 
 class FurnishDrawing(Model):
     floors: list[drawing_workspace.Additions] = Field(min_length=1, max_length=5)
+
+
+class DrawingInspection(spatial_observations.Inspection):
+    preview: drawing_workspace.Changes | None = None
+
+
+class FurnishingInspection(spatial_observations.Inspection):
+    preview: FurnishDrawing | None = None
 
 
 class FurnishSite(SiteBrief, FurnishDrawing):
@@ -1055,7 +1061,6 @@ MODELS = {
     DECISIONS: drawing_workspace.Shortlist,
     OPTIONS: drawing_workspace.RoughSketch,
     COMPARE: drawing_workspace.SketchComparison,
-    SKETCH: drawing_workspace.Plan,
     BRIEF: drawing_workspace.ArchitecturalBrief,
     DETAIL: drawing_workspace.Detail,
     INDEPENDENT: drawing_workspace.IndependentReview,
@@ -1482,10 +1487,6 @@ def _legacy_design_model(draft):
 
 
 def submission_model(draft):
-    if draft.stage == BRIEF and draft.sketch_revision is not None:
-        return SiteIntent
-    if draft.stage == SKETCH and draft.workspace:
-        return drawing_workspace.SketchReview
     if draft.stage == ARCHITECTURE and draft.drawing and not draft.construction_plan:
         return direct_drawing.Registration
     if draft.stage == DIRECTION and draft.workspace:
@@ -1831,10 +1832,42 @@ def review_context(repo, draft):
     return Sketch(repo), data
 
 
-def _drawing_context(repo, workspace):
+def _drawing_context(repo, draft):
+    workspace = draft.workspace
     feedback, floors, bounds = drawing_workspace.inspect(repo, workspace)
+    survey = spatial_observations.Survey(repo, workspace, rough=draft.stage == DETAIL)
+    feedback["spatial"] = survey.summary()
+    if draft.stage == DIRECTION and workspace.previous_plan:
+        prior = drawing_workspace.draw(repo, workspace.previous_plan)
+        previous = spatial_observations.Survey(repo, prior, rough=workspace.revision - 1 == draft.sketch_revision)
+        feedback["since_last_revision"] = survey.changes_since(previous)
+        old = {(floor.z, e.id): e for floor in prior.plan.levels for e in floor.elements}
+        new = {(floor.z, e.id): e for floor in workspace.plan.levels for e in floor.elements}
+        feedback["since_last_revision"]["restorable_z_id"] = [
+            key for key in sorted(old.keys() | new.keys()) if old.get(key) != new.get(key)
+            and key[0] in survey.lots
+        ][:96]
+
+    def inspect_drawing(query):
+        if query.preview is None:
+            return survey.inspect(query)
+        errors = []
+        if isinstance(query.preview, FurnishDrawing):
+            furnished = workspace.furnish(repo, query.preview.floors)
+            proposed = spatial_observations.Survey(repo, workspace, drawing=furnished)
+        else:
+            plan = query.preview.revised(workspace.plan, workspace.previous_plan)
+            candidate = drawing_workspace.draw(repo, plan, draft.site_constraints)
+            proposed = spatial_observations.Survey(repo, candidate)
+            errors = drawing_workspace.inspect(repo, candidate)[0]["errors"]
+        result = {"preview": proposed.inspect(query), "changes": proposed.changes_since(survey)}
+        if errors:
+            result["drawing_errors"] = errors[:6]
+        return result
+
     return {"architecture": workspace.plan.model_dump(exclude_defaults=True),
-            "revision_number": workspace.revision, "drawing_feedback": feedback, "_drawing_render": (floors, bounds)}
+            "revision_number": workspace.revision, "drawing_feedback": feedback, "_drawing_render": (floors, bounds),
+            "_inspect_drawing": inspect_drawing}
 
 
 SITE_SCALE = {
@@ -1867,6 +1900,7 @@ def _review_context(repo, draft):
     workspace = draft.workspace
     feedback, floors, bounds = drawing_workspace.inspect(repo, workspace)
     feedback.pop("grids")
+    feedback["spatial"] = spatial_observations.Survey(repo, workspace).summary()
     data = {
         "construction_workflow": True, "references": [], "_drawing_render": (floors, bounds),
         "brief": draft.brief, "site_scale": SITE_SCALE, "drawing_feedback": feedback,
@@ -1948,7 +1982,7 @@ def _context(repo, draft, rules):
     selection = draft.architectural_choice
     choice = {}
     if draft.architectural_decision:
-        choice["architectural_decision"] = draft.architectural_decision.model_dump()
+        choice["architectural_decision"] = draft.architectural_decision.model_dump(exclude_none=True)
     elif selection:
         choice["prior_intent"] = selection.chosen.model_dump(exclude_none=True)
     if draft.stage in BRIEFING:
@@ -1973,7 +2007,7 @@ def _context(repo, draft, rules):
         if draft.stage == OPTIONS:
             study = draft.exploration
             letter = study.pending()
-            context_data.update(option=letter, architectural_decision=study.decision(letter).model_dump(),
+            context_data.update(option=letter, architectural_decision=study.decision(letter).model_dump(exclude_none=True),
                                 palette=drawing_workspace.sketch_palette(repo))
             if study.ground_tiles():
                 context_data["owned_ground_tiles"] = study.ground_tiles()
@@ -1991,11 +2025,10 @@ def _context(repo, draft, rules):
                 context_data["proposals"][label] = {
                     "title": plan.title, "intent": study.decision(label).decision,
                     "case_for": study.defenses.get(label), "levels": [level.z for level in plan.levels],
+                    "spatial": spatial_observations.Survey(repo, drawing, rough=True).summary(compact=True),
                 }
         if draft.stage == BRIEF:
             context_data.update(choice, world=siting.knowledge(repo))
-            if draft.workspace:
-                context_data["owned_ground_tiles"] = next(f.tiles for f in draft.workspace.drawing.floors if f.z == 0)
         if issue:
             context_data.update(issue=issue, rejected_proposal=data.get("rejected_proposal"))
         return Sketch(repo), context_data
@@ -2012,21 +2045,18 @@ def _context(repo, draft, rules):
             data["architectural_grammar"] = selection.grammar.model_dump()
     if draft.stage in DRAWING_STAGES and draft.workspace:
         workspace = draft.workspace
-        data.update(_drawing_context(repo, workspace))
+        data.update(_drawing_context(repo, draft))
         data["site_scale"] = SITE_SCALE
         if draft.stage in {DETAIL, DRESS}:
             data["space_needs"] = _space_needs(data["contract"])
         if draft.sketch_revision is not None:
             data["sketch_revision"] = draft.sketch_revision
-        if draft.stage in {SKETCH, DETAIL} and draft.exploration and not draft.reconsidered:
-            selected = draft.exploration.comparison.selected
-            if case := draft.exploration.defenses.get(selected):
-                data["case_for"] = case
-        if draft.stage == SKETCH:
+        if draft.stage == DETAIL:
             data["world"] = siting.knowledge(repo)
-            data["remaining_sketch_edits"] = drawing_workspace.MAX_SKETCH_REVISIONS + 1 - workspace.revision
-            if draft.exploration:
+            if draft.exploration and not draft.reconsidered:
                 comparison = draft.exploration.comparison
+                if case := draft.exploration.defenses.get(comparison.selected):
+                    data["case_for"] = case
                 data["selection_reason"] = comparison.reason
                 data["selected_sketch"] = next(r.model_dump() for r in comparison.readings
                                                if r.option == comparison.selected)
@@ -2037,7 +2067,7 @@ def _context(repo, draft, rules):
                 data["review_focus"] = workspace.review_focus
             if workspace.addressed_findings:
                 data["addressed_findings"] = workspace.addressed_findings
-            # Only responses about this drawing. The first detail follows the committed sketch.
+            # The first revision of the selected sketch is its detailed plan.
             count = workspace.revision - draft.sketch_revision - 1
             if count > 0:
                 data["prior_responses"] = [item.text for item in draft.timeline
@@ -2056,6 +2086,12 @@ def _context(repo, draft, rules):
             if draft.workspace.plan.principles:
                 data["architectural_intent"] = draft.workspace.plan.principles
             data["drawn_stairs"] = [s.model_dump(exclude_none=True) for s in draft.workspace.stairs]
+            furnished = spatial_observations.Survey(repo, draft.workspace, drawing=draft.drawing)
+            data["spatial"] = furnished.summary()
+            data["spatial"]["since_furnishing"] = furnished.changes_since(
+                spatial_observations.Survey(repo, draft.workspace)
+            )
+            data["_inspect_drawing"] = furnished.inspect
         data["surroundings"] = siting.surroundings(draft.direction.siting)
         return Sketch(repo), {k: v.model_dump(mode="json") if isinstance(v, Model) and not k.startswith("_")
                               else v for k, v in data.items()}
@@ -2158,6 +2194,7 @@ def _context(repo, draft, rules):
         data["building_materials"] = design_evidence.building_materials(repo, data["contract"])
     if stage == REVIEW:
         data["lot_evidence"] = design_evidence.lot_evidence(site)
+        data["registered_connections"] = spatial_observations.registered_links(site)
     if stage in {POPULATE, REVIEW}:
         data["spatial_evidence"] = design_evidence.spatial_evidence(site)
     if stage in {SCENE, REVIEW}:
@@ -2587,25 +2624,11 @@ def _compare_sketches(repo, draft, proposal):
                                                  decision=selection.chosen, exploring=True)
         draft.architectural_choice = selection
         study.comparison = proposal
-        draft.stage = SKETCH
+        draft.sketch_revision = draft.workspace.revision
+        draft.stage = DETAIL
         label = f"Selected sketch {proposal.selected} · {selection.chosen.title}"
     draft.timeline.append(entry("activity", proposal.reason, context=label,
                                 details_label="Compare the three sketches", details=details))
-
-
-def _sketch_brief(repo, draft, workspace, decision, intent, assessment):
-    """Use the geometry and intent the architect committed, including any reconsideration."""
-    siting.orient(intent, draft.site_constraints)
-    siting.validate(repo, intent, draft.site_constraints)
-    direct_drawing.validate(repo, workspace.drawing, intent)
-    use = draft.property_program.users_and_use if draft.property_program else draft.brief[:600]
-    return drawing_workspace.ArchitecturalBrief(
-        history_and_identity=use or workspace.plan.title,
-        siting=intent, design=drawing_workspace.SiteDesign(
-            identity=assessment, form=workspace.drawn_extent(),
-            organization=decision.decision if decision else workspace.plan.title,
-        ),
-    )
 
 
 def _record_brief(draft, brief):
@@ -2616,58 +2639,70 @@ def _record_brief(draft, brief):
     if decision := draft.architectural_decision:
         if decision.decision != design.organization:
             details.append(decision.decision)
-        details.extend(f"{part.derived_from} → {part.id} — {part.effect}" for part in decision.consequences)
+        details.extend(part.effect for part in decision.consequences)
     draft.timeline.append(entry("activity", design.identity, context="Architectural brief",
                                 details_label="Use, site and form", details=details))
-    draft.stage = DETAIL if draft.sketch_revision is not None else DIRECTION
 
 
-def _apply_sketch(repo, draft, proposal):
+def _develop_selection(repo, draft, proposal):
+    """Apply a detail or review edit to the selected drawing, including any change of direction."""
     previous = draft.workspace
-    decision = draft.architectural_decision
-    if previous is None:
-        draft.workspace = drawing_workspace.draw(repo, proposal, draft.site_constraints,
-                                                 decision=decision, exploring=True)
-        draft.timeline.append(entry("activity", proposal.title, context="First architectural sketch"))
-        return
-    if not isinstance(proposal, drawing_workspace.SketchReview):
-        raise SpatialError("design", "Inspect the current sketch and edit it by ID.")
-    commit = proposal.decision == "commit"
-    if not commit and previous.revision > drawing_workspace.MAX_SKETCH_REVISIONS:
-        raise SpatialError("design", "Commit the inspected sketch. Reconsider the decision to fit it if necessary.")
-    current = proposal.reconsider or decision
-    # A commitment binds the decision to the exact plan just seen. It never draws a replacement.
-    revision = previous.revision
-    if commit and current == decision:
-        if previous.unresolved:
-            raise SpatialError("design", previous.unresolved)
-        workspace = previous
+    first = draft.stage == DETAIL
+    if first and (not isinstance(proposal, drawing_workspace.Detail) or previous is None
+                  or previous.revision != draft.sketch_revision):
+        raise SpatialError("design", "Develop the selected drawing with element edits.")
+    original = draft.architectural_decision
+    if proposal.reconsider and not original:
+        raise SpatialError("design", "This saved drawing has no architectural decision to replace.")
+    decision = proposal.reconsider or original
+    plan = proposal.revised(previous.plan, previous.previous_plan)
+    workspace = drawing_workspace.draw(repo, plan, draft.site_constraints, previous.revision + 1, decision=decision)
+    if workspace.drawing == previous.drawing and (
+        decision != original or workspace.plan.wall_exceptions == previous.plan.wall_exceptions
+    ):
+        raise SpatialError("design", "Develop the inspected plan with visible changes or accept it in review.")
+
+    intent = proposal.siting if first else draft.direction.siting
+    if first:
+        siting.orient(intent, draft.site_constraints)
+        siting.validate(repo, intent, draft.site_constraints)
+        ground = next(f for f in previous.drawing.floors if f.z == 0)
+        if {p.omt for p in intent.parcels} != set(ground.tiles):
+            raise SpatialError("site", "Keep the selected sketch's ground parcels.")
+    direct_drawing.validate(repo, workspace.drawing, intent)
+
+    workspace.previous_plan = previous.plan
+    # Publish the decision and the drawing together once placement and geometry are valid.
+    if decision != original:
+        draft.reconsidered = decision
+        draft.timeline.append(entry("activity", decision.decision, context=f"Reconsidered · {decision.title}",
+                                    details_label="Earlier decision", details=[original.decision]))
+    if first or decision != original:
+        use = draft.property_program.users_and_use if draft.property_program else draft.brief[:600]
+        _record_brief(draft, drawing_workspace.ArchitecturalBrief(
+            history_and_identity=use or workspace.plan.title, siting=intent,
+            design=drawing_workspace.SiteDesign(
+                identity=proposal.assessment, form=workspace.drawn_extent(),
+                organization=decision.decision if decision else workspace.plan.title,
+            ),
+        ))
     else:
-        plan = previous.plan if commit else proposal.revised(previous.plan)
-        if not commit:
-            if plan == previous.plan:
-                raise SpatialError("design", "Change the sketch or commit the inspected version.")
-            revision += 1
-        if draft.exploration:
-            drawing_workspace.check_sketch(repo, plan)
-        workspace = drawing_workspace.draw(repo, plan, draft.site_constraints, revision, decision=current,
-                                           exploring=not commit and revision <= drawing_workspace.MAX_SKETCH_REVISIONS)
-    brief = (_sketch_brief(repo, draft, workspace, current, proposal.siting, proposal.assessment)
-             if commit and proposal.siting else None)
-    if current != decision:
-        draft.reconsidered = current
-        draft.timeline.append(entry("activity", current.decision, context=f"Reconsidered · {current.title}",
-                                    details_label="Earlier decision", details=[decision.decision]))
+        draft.direction.design.form = workspace.drawn_extent()
+
     draft.workspace = workspace
-    label = "Committed sketch" if commit else "Revised sketch"
-    draft.timeline.append(entry("activity", proposal.assessment, context=f"{label} · Revision {revision}"))
-    if commit:
-        draft.sketch_revision = revision
-        if brief:
-            _record_brief(draft, brief)
-        else:
-            draft.workspace.sketch_note = proposal.assessment
-            draft.stage = BRIEF
+    draft.stage = INDEPENDENT if first else DIRECTION
+    if first:
+        return
+    workspace.review_focus = previous.review_focus
+    workspace.addressed_findings = list(previous.addressed_findings)
+    if previous.independent and previous.independent.critique:
+        workspace.addressed_findings.append(previous.independent.critique)
+    response = proposal.response_to_review or proposal.assessment
+    draft.timeline.append(entry("activity", response, context=REVISING_DRAWING))
+    if (proposal.review_request and not workspace.review_focus and workspace.drawing != previous.drawing
+            and proposal.review_request.casefold() not in {s.casefold() for s in workspace.addressed_findings}):
+        workspace.review_focus = proposal.review_request
+        draft.stage = INDEPENDENT
 
 
 def apply(repo, draft, proposal):
@@ -2725,19 +2760,15 @@ def apply(repo, draft, proposal):
         return
     if stage == COMPARE:
         return _compare_sketches(repo, draft, proposal)
-    if stage == SKETCH:
-        return _apply_sketch(repo, draft, proposal)
     if stage == BRIEF:
-        if draft.sketch_revision is not None:
-            # Saved sketches and commits without siting need only the missing placement details.
-            intent = proposal if isinstance(proposal, SiteIntent) else proposal.siting
-            assessment = draft.workspace.sketch_note or draft.workspace.plan.title
-            proposal = _sketch_brief(repo, draft, draft.workspace, draft.architectural_decision, intent, assessment)
-        else:
-            siting.orient(proposal.siting, draft.site_constraints)
-            siting.validate(repo, proposal.siting, draft.site_constraints)
+        # Standalone briefs belong to saved workflows that predate sketch selection.
+        siting.orient(proposal.siting, draft.site_constraints)
+        siting.validate(repo, proposal.siting, draft.site_constraints)
         _record_brief(draft, proposal)
+        draft.stage = DIRECTION
         return
+    if stage == DETAIL:
+        return _develop_selection(repo, draft, proposal)
     if stage == INDEPENDENT:
         draft.workspace.independent = proposal
         draft.timeline.append(entry(
@@ -2747,27 +2778,19 @@ def apply(repo, draft, proposal):
         ))
         draft.stage = DIRECTION
         return
-    if stage == DETAIL or (stage == DIRECTION and (
+    if stage == DIRECTION and (
         draft.sketch_revision is not None or isinstance(proposal, (drawing_workspace.Plan, drawing_workspace.Review))
-    )):
+    ):
         previous = draft.workspace
-        response = None
-        review_request = None
         selection = draft.architectural_choice
         decision = draft.architectural_decision
-        if draft.sketch_revision is not None:
-            if stage == DETAIL:
-                if not isinstance(proposal, drawing_workspace.Detail) or previous.revision != draft.sketch_revision:
-                    raise SpatialError("design", "Develop the committed drawing with element edits.")
-                proposal = proposal.revised(previous.plan)
-            elif not isinstance(proposal, drawing_workspace.Review):
-                raise SpatialError("design", "Inspect the current drawing and revise it by ID or accept it.")
-            else:
-                response = proposal.response_to_review or proposal.assessment
-                review_request = proposal.review_request
+        if draft.sketch_revision is not None and not isinstance(proposal, drawing_workspace.Review):
+            raise SpatialError("design", "Inspect the current drawing and revise it by ID or accept it.")
         if isinstance(proposal, drawing_workspace.Review):
             if previous is None:
                 raise SpatialError("geometry", "Draw the architecture before reviewing it.")
+            if proposal.reconsider and (draft.sketch_revision is None or proposal.decision != "revise"):
+                raise SpatialError("design", "Reconsider the decision while editing a selected sketch.")
             if proposal.decision == "accept":
                 legacy_style = isinstance(selection, drawing_workspace.LegacySelection) and selection.grammar is not None
                 require_style = draft.sketch_revision is None and (
@@ -2776,7 +2799,8 @@ def apply(repo, draft, proposal):
                 )
                 previous.accept(repo, proposal, decision=decision, require_character=require_style)
                 if previous.independent:
-                    draft.timeline.append(entry("activity", response or proposal.assessment, context="Architect’s response"))
+                    draft.timeline.append(entry("activity", proposal.response_to_review or proposal.assessment,
+                                                context="Architect’s response"))
                 if exceptions := previous.plan.wall_exceptions:
                     draft.timeline.append(entry(
                         "activity", "The drawing retains walls thicker than one tile.",
@@ -2790,8 +2814,8 @@ def apply(repo, draft, proposal):
                         details=[character.different_style, f"Level {character.z} · {', '.join(character.elements)}"],
                     ))
                 if effect := proposal.influence:
-                    locations = [f"{name} · Level {part.z} · {list(part.bounds)}"
-                                 for name, part in previous.resolved.items()]
+                    locations = [f"{e.id} · Level {level.z}" for level in previous.plan.levels
+                                 for e in level.elements if e.id in effect.elements]
                     draft.timeline.append(entry(
                         "activity", effect.observed, context="The decision in the drawing",
                         details_label="What would need redesign without this decision?",
@@ -2799,26 +2823,15 @@ def apply(repo, draft, proposal):
                     ))
                 draft.stage = DRESS
                 return
-            proposal = proposal.revised(previous.plan)
+            if draft.sketch_revision is not None:
+                return _develop_selection(repo, draft, proposal)
+            proposal = proposal.revised(previous.plan, previous.previous_plan)
         workspace = drawing_workspace.draw(repo, proposal, draft.site_constraints,
                                            previous.revision + 1 if previous else 1, decision=decision)
         if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
             direct_drawing.validate(repo, workspace.drawing, draft.direction.siting)
-        if draft.sketch_revision is not None:
-            if workspace.drawing == previous.drawing and workspace.plan.wall_exceptions == previous.plan.wall_exceptions:
-                raise SpatialError("design", "Develop the inspected plan with visible changes or accept it in review.")
-            workspace.review_focus = previous.review_focus
-            workspace.addressed_findings = list(previous.addressed_findings)
-            if previous.independent and previous.independent.critique:
-                workspace.addressed_findings.append(previous.independent.critique)
-            if response:
-                draft.timeline.append(entry("activity", response, context=REVISING_DRAWING))
-            # All edits get a fresh render. Only the initial detail automatically calls a peer.
-            draft.stage = INDEPENDENT if stage == DETAIL else DIRECTION
-            if (review_request and not workspace.review_focus and workspace.drawing != previous.drawing
-                    and review_request.casefold() not in {s.casefold() for s in workspace.addressed_findings}):
-                workspace.review_focus = review_request
-                draft.stage = INDEPENDENT
+        if previous:
+            workspace.previous_plan = previous.plan
         draft.workspace = workspace
         return
     if stage == DRESS:

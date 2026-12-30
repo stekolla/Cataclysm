@@ -277,7 +277,7 @@ class Draft(Start):
         stages = development.STAGES if self.construction_workflow else STAGES
         if self.construction_workflow:
             optional = {development.SCENE, development.FURNISH, development.DRESS, *development.BRIEFING,
-                        development.SKETCH, development.DETAIL, development.INDEPENDENT}
+                        development.DETAIL, development.INDEPENDENT}
             if self.functional_program or self.studio or self.stage in {development.PROGRAM, development.CRITIQUE}:
                 stages = development.LEGACY_STAGES
             stages = tuple(stage for stage in stages
@@ -1334,14 +1334,22 @@ class Generation:
 
     def resume(self, ident, request):
         draft = self.check(ident, request.version)
-        # Migrate only drafts paused before selecting an idea. Existing choices remain intact.
-        if draft.stage == "architectural_premise":
-            draft.stage = development.DECISIONS if draft.grammar else development.GRAMMAR
-            draft.decision = None
         if scope_issue := next((issue for issue in draft.issues if issue["code"] == "population_scope"), None):
             raise SpatialError("population_scope", scope_issue["message"])
         if draft.construction_workflow and any(issue["code"] == "budget" for issue in draft.issues):
             self.reset_budget(draft)
+        # Retain the exact drawing on drafts paused in the old sketch loop or awaiting placement.
+        if draft.stage == "architectural_sketch" or (draft.stage == development.BRIEF and draft.workspace):
+            if draft.workspace:
+                draft.sketch_revision = draft.workspace.revision
+                draft.stage = development.DETAIL
+            else:
+                draft.stage = development.DECISIONS if draft.grammar else development.GRAMMAR
+            draft.decision = None
+            draft.issues = []
+        elif draft.stage == "architectural_premise":
+            draft.stage = development.DECISIONS if draft.grammar else development.GRAMMAR
+            draft.decision = None
         if draft.stage == "fit_existing" and draft.room_choices:
             raise SpatialError("scope", "Choose an area for each room with alternatives before fitting furnishings.")
         if request.accept_fixtures:

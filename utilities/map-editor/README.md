@@ -250,9 +250,9 @@ same provider. Keep sensitive information out of the brief.
 The designer first decides what belongs on the whole property. It
 contrasts the requested style with two alternatives, then
 proposes five ways to organize the property within the requested style.
-It draws three of them and compares the rendered plans. The selected sketch
-becomes the working drawing for the architectural brief. An independent reviewer reads the
-detailed, unfurnished floors before the designer accepts the architecture.
+It draws three of them and compares the rendered plans. The designer develops
+the selected sketch directly into the detailed floor plan. An independent reviewer
+reads the unfurnished floors before the designer accepts the architecture.
 Each decision gets its own context and tools. Sketching uses a small neutral palette.
 Detailing and architectural revisions get an unranked palette of building materials
 from terrain roles, construction properties and the property's setting. Both palettes
@@ -331,9 +331,8 @@ calls and sketch comparison get the program and grammar without the
 contrasting examples.
 
 For each of five alternatives, the designer makes one defining architectural
-decision, names its spatial anchor and describes two to five consequences.
-Each consequence names the anchor or an earlier consequence that determines
-its geometry. The timeline shows all five ideas and marks the three the
+decision. It can describe intended spatial effects and name elements when
+that helps. The timeline shows all five ideas and marks the three the
 designer expects to produce the most distinct viable plans.
 
 Each drawing call gets one decision and the shared grammar. It sketches
@@ -342,24 +341,27 @@ masses, approaches, circulation and spatial divisions at game scale in the
 The editor checks for identical geometry under translation, reflection and
 rotation. Each architect can explain the spatial tradeoff and any planned
 connections between levels in `case_for`. The comparison checks the three
-proposals against their rendered floors and the grammar. It selects one or
-requests one redraw if two organizations look too similar.
+proposals against their rendered floors, measured spatial relationships
+and the grammar. It selects one or requests one redraw if two organizations
+look too similar.
 
-The designer checks the selected sketch against the program and can commit
-immediately or make up to three revisions, seeing the result each time.
+The selected sketch becomes the working drawing. The next call gets its
+rendered floors, the comparison's reading and rationale, space requirements
+and the full building material palette. The designer edits the existing
+elements, supplies siting for the same ground parcels and briefly assesses
+the developed plan. The editor builds the architectural brief from that
+submission, the program, the current decision and the resulting geometry.
+
+During detailing or a subsequent architectural revision, the designer can
+use `reconsider` to replace the decision alongside the edits that realize it.
+The editor checks the geometry and siting before updating the brief.
+The timeline preserves the original choice and any changes of direction.
+Acceptance keeps the exact inspected drawing.
+
 Street access and exterior ground stay at `z=0`. Each owned overmap tile
-provides 24×24 cells. The rough sketch can reserve landings. The designer
-can now add paired stairs at the same coordinates on successive whole
-levels to check vertical circulation. The designer can reconsider
-the decision and its dependencies during an edit or at commitment. The
-timeline records the original choice and any change of direction.
-
-Committing keeps the exact inspected geometry. The architect supplies a
-short assessment and siting matching the owned ground parcels. The editor
-assembles the brief from those, the program, the current decision and its
-resolved geometry. If siting is missing, only placement needs a separate
-decision. Detailing edits the same elements. The editor offers no whole-plan
-replacement after selection. An optional `floors` list declares
+provides 24×24 cells. Sketching and detailing can connect landings with
+paired stairs at the same coordinates on successive whole levels. The editor
+offers no whole-plan replacement after selection. An optional `floors` list declares
 the desired levels, tiles and bases. Existing elements stay with their
 elevation. New levels start empty and receive edits in the same submission.
 
@@ -367,18 +369,25 @@ Each floor has owned OMTs, a base terrain and an ordered list of named
 elements. Coordinates continue across OMT seams. Both ends of a rectangle
 are inclusive. Later terrain strokes win.
 
-- `polygon` draws a shell in one operation. Give successive wall tile
+- `shell` draws a perimeter and its floor in one operation. Use an inclusive
+  `rect` at least 3×3 cells or give successive wall tile
   coordinates in `vertices`, turning horizontally or vertically at each
   corner. The last edge closes automatically. The editor places the wall
   on the perimeter and fills the enclosed floor, leaving recesses untouched.
-  The outline must be simple and enclose at least one interior tile.
-- `block` draws a rectangular shell. `paint` places points, lines and
-  rectangles. `opening` replaces a span with a door, window or passage.
-- `on_wall` links an opening to the bounds of an earlier element on
-  this floor. Give its ID in `of`, the `side` and the opening `asset`.
-  The default is one centered tile. Set `width` to extend the opening
+  The default materials are `t_wall` and `t_floor`. Existing `block` and
+  `polygon` elements work the same way.
+- `wall` draws a single straight line using `span: [x,y,right,bottom]`.
+- `surface` paints an `asset` over points, lines or rectangles in `cells`.
+  The earlier `paint` operation remains available.
+- `opening` cuts a passage, door or window into existing wall tiles.
+  Use `cells` for absolute placement. To move with a wall, give its
+  ID in `of`. Include the `side` when targeting a shell. This also works
+  with the earlier `on_wall` operation. A linked opening defaults to one
+  centered `t_floor` tile. Set `width` to extend the opening
   and `offset` to count from the west or north end, starting at zero.
   Every cell in the span needs backing.
+- `zone` marks an intended use with an `id` at one point in `at`. It paints
+  nothing. Several zones can share a region and any region can stay unnamed.
 - `finish` takes a floor `asset` and one interior floor cell in `at`.
   It traces the enclosure as drawn so far. Doors, walls and windows
   stop the fill. Use `paint` for open zones. Both `finish` and `on_wall`
@@ -389,7 +398,7 @@ are inclusive. Later terrain strokes win.
 - `guide` defines a point, line or region with an inclusive `rect`. It
   provides an anchor without painting any tiles.
 
-Each coordinate in an element's `vertices`, `rect`, `cells` or `at` can
+Each coordinate in an element's `vertices`, `rect`, `span`, `cells` or `at` can
 be a number or a reference to an earlier element's bounds. For example,
 `{"of":"a","edge":"east","offset":1}` is one tile east of `a`. Use
 `west`, `center_x` and `east` for x, or `north`, `center_y` and `south`
@@ -405,18 +414,45 @@ puts the bounds on consecutive tiles. Positive gaps leave that many
 clear tiles. Alignment can be `start`, `center` or `end`. An optional
 `offset` shifts the shape along the side, positive east or south.
 
-An edit can use `adjust` on an existing element in place of a replacement.
-`edges` gives the changes to a block or guide in west, north, east and
-south order. Positive values expand outward and negative values shrink.
-`wall` and `floor` change shell materials. Links remain in place.
+All geometric links are optional. Absolute coordinates work throughout.
+The editor resolves any references actually used in the drawing on each
+revision. The architect judges how the result expresses the decision.
 
-The anchor and consequences each have a unique top-level element ID
-across floors. Only the anchor can be a guide among these elements.
-Every consequence must reference its declared source directly through
-an edge, `attach`, `on_wall` or `relative_to`. The editor resolves the geometry
-again on each revision. It reports unfinished links while exploring
-and requires complete links by the final sketch edit, at commitment and
-throughout detailing.
+An edit can use `adjust` on an existing element in place of a replacement.
+`{"id":"partition","adjust":{"move":[-1,0]}}` moves a partition one tile
+west along with any openings that reference it. `adjust.offset` slides an
+opening along its wall. `adjust.edges` changes the bounds of a rectangular
+shell, wall or guide in west, north, east and south order. Positive values
+expand outward and negative values shrink. `wall` and `floor` change shell
+materials. `{"id":"partition","restore":true}` restores that one element
+from the preceding revision on the same floor.
+
+The [spatial observations](server/spatial_observations.py) come from the
+combined terrain and furniture. Sketch comparison gets a short survey for
+each option. A zone records intent separately from the measured region
+containing it. Explicit rough passages count as provisional thresholds.
+In the detailed plan a bare floor gap joins the continuous space, just
+as it does when tracing an enclosed room for registration.
+
+Detailing, architectural review, furnishing and registration see region
+positions, areas, shared walls, direct connections, exterior exposure,
+usable space and approaches. Routes use cardinal steps through clear
+cells, ordinary operable doors and paired stairs. Locked and unverified
+openings are reported separately. Edge distances end at the owned land.
+Continuous surfacing uses the terrain's `ROAD` flag. The editor makes no
+claim about a future street connection or vehicle maneuverability.
+
+During detailing, revision, furnishing and registration, `inspect_drawing`
+can examine a region or a point, show a local grid with `radius`, trace
+from `at` to `to`, temporarily block cells or regions with `avoid`, or
+check whether a square of a given `width` can move between them on one
+level. Positions here are `[x,y,z]`. Omitting the start of a route uses
+all ground edges. The editor reports unavoidable intermediate regions
+and crossings along the route. During drawing and furnishing a `preview`
+can also measure tentative edits or furniture additions without saving.
+The next revision and the furnished drawing include a summary of changes.
+The first impression remains visual. Final review uses connections between
+the actual registered spaces.
 
 Ordinary walls occupy one tile of depth. Adjoining buildings share the
 same wall cells. Insulation, linings and finishes are implicit. The editor

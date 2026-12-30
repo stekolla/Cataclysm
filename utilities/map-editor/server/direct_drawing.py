@@ -117,7 +117,7 @@ def paint_repairs(drawing, rejected, blockers):
     return repairs
 
 
-def layers(repo, floor, *, opening_indices=()):
+def layers(repo, floor, *, opening_indices=(), cuts=None):
     sketch = Sketch(repo)
     sketch.asset("terrain", floor.base)
     terrain, furniture = {}, {}
@@ -151,6 +151,11 @@ def layers(repo, floor, *, opening_indices=()):
                                 raise SpatialError("opening", f"Place {asset} on a wall. Found {support} at "
                                                    f"{(i, j, floor.z)}. Nearby wall cells: {nearby}. "
                                                    "Use paint to change a surface.", position=(i, j, floor.z))
+                        if cuts is not None:
+                            if index in opening_indices:
+                                cuts.add((i, j, floor.z))
+                            else:
+                                cuts.discard((i, j, floor.z))
                         terrain[i, j] = asset
     return terrain, furniture
 
@@ -172,6 +177,12 @@ def rectangles(cells):
         yield x, y, right, bottom
 
 
+def room_boundary(repo, asset):
+    tile = repo.tile_catalog[asset]
+    return (repo.structural_families.get(asset) in WALL_FAMILIES or doors(tile)
+            or asset == "t_open_air" or "NO_FLOOR" in tile["flags"])
+
+
 def _enclosed_cells(repo, sheet, terrain, start, name):
     """Trace across terrain changes and furniture, stopping at walls, windows and thresholds."""
     tiles = set(sheet.tiles)
@@ -184,9 +195,7 @@ def _enclosed_cells(repo, sheet, terrain, start, name):
         if (x // OMT_SIZE, y // OMT_SIZE) not in tiles:
             raise SpatialError("geometry", f"{name} reaches the site edge. Close the boundary or specify explicit bounds.")
         asset = terrain.get(pos, sheet.base)
-        tile = repo.tile_catalog[asset]
-        if (repo.structural_families.get(asset) in WALL_FAMILIES or doors(tile)
-                or asset == "t_open_air" or "NO_FLOOR" in tile["flags"]):
+        if room_boundary(repo, asset):
             continue
         cells.add(pos)
         pending.extend((x + dx, y + dy) for dx, dy in DIRS)

@@ -1,13 +1,13 @@
 """Model-visible state for each construction decision. Tools keep the complete editor state."""
 
-from .. import development as dev, direct_drawing, drawing_workspace, siting
+from .. import development as dev, direct_drawing, drawing_workspace
 from ..reference_policy import ReferencePolicy
 
 
 COMMON = {"brief", "revision", "site_constraints", "issue", "recovery", "rejected_proposal"}
 STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
-SKETCH = INTENT | {"site_scale", "use", "architecture", "drawing_feedback"}
+DRAWING = INTENT | {"site_scale", "use", "architecture", "drawing_feedback", "architectural_brief", "palette"}
 CHANGE = {"revision_reason", "revision_scope", "review_findings", "revision_history", "map_focus", "experiment"}
 FITTING = CHANGE | {"develop_only", "working_spaces", "workspace", "outstanding_requirements", "contract", "fixture_palette",
                     "empty_workspace", "setting_intentions", "provisions", "program", "last_area", "spacing",
@@ -36,16 +36,13 @@ STAGES = {
 }
 
 DECISIONS = {
-    siting.SiteIntent: {"world", "site_scale", "owned_ground_tiles", "architectural_decision"},
-    drawing_workspace.SketchReview: SKETCH | {"world", "palette", "remaining_sketch_edits", "selected_sketch",
-                                              "selection_reason", "case_for", "revision_number"},
-    drawing_workspace.Detail: SKETCH | {"architectural_brief", "case_for", "space_needs", "palette"},
-    drawing_workspace.Review: SKETCH | {"architectural_brief", "independent_review", "review_focus",
-                                        "prior_responses", "addressed_findings", "revision_number", "palette"},
+    drawing_workspace.Detail: DRAWING | {"world", "selected_sketch", "selection_reason", "case_for", "space_needs"},
+    drawing_workspace.Review: DRAWING | {"independent_review", "review_focus", "prior_responses",
+                                         "addressed_findings", "revision_number"},
     dev.FurnishDrawing: INTENT | {"architectural_brief", "site_scale", "drawing_feedback", "space_needs", "fixture_palette",
                                   "architectural_character", "design_effect", "use"},
     direct_drawing.Registration: {"drawing", "drawn_stairs", "contract", "surroundings", "paint_repairs",
-                                  "architectural_intent"},
+                                  "architectural_intent", "spatial"},
     dev.ComposeArea: FITTING | {"detail_groups", "equipment", "nested"},
     dev.FurnishingFit: FITTING | {"arrangements", "equipment", "nested", "population"},
     dev.Furnishings: FITTING | {"arrangements", "equipment", "nested", "population", "circulation"},
@@ -67,7 +64,7 @@ def project(stage, model, data):
         function = data["contract"]["function"]
         data["use"] = {key: function[key] for key in ("id", "required_activities") if key in function}
     result = {key: value for key, value in data.items() if key in keys or key in COMMON}
-    if data.get("references") and stage in {dev.SKETCH, dev.DETAIL, dev.DIRECTION}:
+    if data.get("references") and stage in {dev.DETAIL, dev.DIRECTION}:
         result["references"] = data["references"]  # IDs supplied by the user, never the source plans.
     if "contract" in result:
         contract = result["contract"]
@@ -164,7 +161,7 @@ def remember_assets(repo, discovered, row):
 
 def with_discoveries(repo, stage, prompt, discovered, lookups):
     """Keep the working vocabulary when earlier descriptions leave the request."""
-    if not discovered or stage == dev.SKETCH:
+    if not discovered:
         return prompt
     kinds = discovered.keys()
     if stage in {dev.DETAIL, dev.DIRECTION}:
@@ -198,10 +195,10 @@ def decision_tools(handlers, stage, model, rules):
         allowed = {"submit_design", "patch_design", "revisit_stage", "stock_options", "find_classified_assets",
                    "inspect_asset", "find_asset", "review_construction", "describe_area"}
     elif model == dev.FurnishDrawing:
-        allowed = {"submit_design", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",
+        allowed = {"submit_design", "inspect_drawing", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",
                    "discover_settings", "furniture_examples", "find_arrangements"}
     elif model in {drawing_workspace.Detail, drawing_workspace.Review}:
-        allowed = {"submit_design", "redraw_architecture", "browse_tiles", "study_sites", "find_locations",
+        allowed = {"submit_design", "inspect_drawing", "redraw_architecture", "browse_tiles", "study_sites", "find_locations",
                    "view_reference"}
     elif model in {dev.Furnishings, dev.FurnishingFit}:
         allowed = {"submit_design", "patch_design", "revisit_stage", "fixture_options", "inspect_asset",

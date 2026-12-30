@@ -390,15 +390,22 @@ def approach_paths(site, starts, *, through_locks=False, avoid=()):
                 directional.update(dict.fromkeys(span, (span, allowed)))
             elif state in {"locked", "inside_only", "no_verified_control"}:
                 blocked.update(span)
-    distance = {p: 0 for p in starts if p not in blocked}
+    return floor_paths((p for p in starts if p not in blocked),
+                       lambda p: p not in blocked and (p in site.thresholds or site.walkable(p)),
+                       stairs, directional)
+
+
+def floor_paths(starts, passable, stairs, directional=None):
+    """Cardinal distances and predecessors, with explicit links between floors."""
+    distance = dict.fromkeys(starts, 0)
     previous = {}
     queue = deque(distance)
     while queue:
         p = queue.popleft()
         for q in (*nearby(p), *stairs.get(p, ())):
-            if q in distance or q in blocked or not (q in site.thresholds or site.walkable(q)):
+            if q in distance or not passable(q):
                 continue
-            if q in directional:
+            if directional and q in directional:
                 span, allowed = directional[q]
                 if p not in span and (p[0] - q[0], p[1] - q[1]) not in allowed:
                     continue

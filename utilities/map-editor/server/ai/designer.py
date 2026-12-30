@@ -15,7 +15,7 @@ from pydantic import Field, ValidationError
 
 from .. import (
     arrangements, design_evidence, development, direct_drawing, drawing_workspace, furniture_examples,
-    parking, planner, precedents, settings, siting, structures,
+    parking, planner, precedents, settings, siting, spatial_observations, structures,
 )
 from ..cli import FloorImage
 from ..construction import Construction, Plan, ScopeRegion, placement_cells
@@ -198,6 +198,7 @@ LOOKUP_ACTIONS = {
     "find_arrangements": ("Looking up station arrangements", "Checked authored arrangements."),
     "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
     "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
+    "inspect_drawing": ("Checking the drawing", "Measured spaces, openings and clearances."),
     "check_area": ("Checking furniture spacing", "Checked the proposed area."),
     "compare_layout": ("Testing a spatial alternative", "Compared the provisional layout."),
     "study_placement": ("Checking nearby terrain and settlement patterns", "Compared placement definitions."),
@@ -986,8 +987,30 @@ CONSTRUCTION_GUIDANCE = (
     "On a rejection, fix the failed check and retain valid work. "
     "Keep edits inside the supplied selection. Use only the provided typed tools."
 )
-DRAWING_MODELS = {drawing_workspace.Plan, drawing_workspace.SketchReview, drawing_workspace.Detail,
-                  drawing_workspace.Review}
+DRAWING_MODELS = {drawing_workspace.Plan, drawing_workspace.Detail, drawing_workspace.Review}
+
+DRAWING_GUIDE = (
+    "Give elements short IDs unique on their floor. Later strokes win. Coordinates and spans are inclusive. "
+    "shell encloses t_floor in t_wall by default. Use rect [x,y,right,bottom] at least 3×3 or vertices "
+    "[x,y] at successive orthogonal turns on the wall, closing automatically. wall draws one straight "
+    "partition with span [x,y,right,bottom]. surface paints an asset over cells (points or rectangles). "
+    "opening cuts an existing wall with cells or follows a wall ID in of (add side for a shell). "
+    "Its asset defaults to t_floor for a passage. Width defaults to 1, offset counts from west or north "
+    "starting at 0, omitted centers it. stairs at [x,y] connects clear floors at z and z+1. "
+    "Optionally mark intended uses with zone, id and at [x,y]. Multiple zones can share a room. "
+    "Use absolute coordinates freely. Links are optional. To keep parts aligned as you edit, a coordinate "
+    'can use an earlier bound like {"of":"a","edge":"east","offset":1} with optional z. '
+    "A guide gives unpainted bounds. Integer shapes may use relative_to a corner or attach to a side "
+    "(gap -1 shares a wall). Transform places a reusable group at an offset with optional mirror and repeats. "
+)
+
+SPATIAL_GUIDE = (
+    " Spatial observations describe the current drawing. Region IDs are local to each drawing. "
+    "Position uses the center of area within the ground lot across all floors. Intent markers do not divide space. "
+    "Direct means a clear threshold or stair connection. Across_wall means shared boundary. "
+    "Rough opening cuts are provisional thresholds. Finished bare gaps join the same floor region. "
+    "Judge the significance yourself."
+)
 
 CONSTRUCTION_STAGES = {
     development.PROPERTY: (
@@ -1023,15 +1046,14 @@ CONSTRUCTION_STAGES = {
         "drawing. Explain the strength and tradeoff for each. Judge style by architectural_grammar, including "
         "its freedoms. Favor a distinctive interpretation that works for the brief and property_program. "
         "Familiarity, ease of completion and guessing the decade earn no credit. Trace arrivals and movement "
-        "across levels under site_scale. Check that stairs could fit. Actual stair pairs, windows, fixtures, "
+        "across levels under site_scale. Check any stairs shown or whether they could fit. Windows, fixtures, "
         "fine partitions and roofs come later. If two are essentially the same "
         "organization after reflection, rotation or minor partition shifts, and can_replace is true, use replace "
         "to redraw the weaker one and explain why they overlap, without designing the replacement. Otherwise "
         "set selected to the strongest option. State the decisive visual evidence and tradeoff in reason."
     ),
-    development.SKETCH: "Explore the design on the actual site.",
-    development.BRIEF: "Place the committed sketch on its site.",
-    development.DETAIL: "Develop the committed sketch in place.",
+    development.BRIEF: "Describe the property and its placement.",
+    development.DETAIL: "Develop the selected sketch in place.",
     development.INDEPENDENT: (
         "Independently assess how the rendered building realizes the brief, architectural_grammar and "
         "defining decision. Respect the freedoms in the grammar. Test the stated intent against physical "
@@ -1428,7 +1450,7 @@ def review_prompt(prompt):
         "brief", "revision", "difficulty", "issue", "experiment", "impact", "first_impression",
         "surroundings", "frontage_observed", "structural_review", "lot_evidence", "direction",
         "reward_paths", "current_primary_rewards", "verify_after_changes", "outstanding_architecture",
-        "provisions", "floor_bounds", "revision_scope", "planned_activities_absent",
+        "provisions", "floor_bounds", "revision_scope", "planned_activities_absent", "registered_connections",
     }}
     if contract := prompt.get("contract"):
         result["function"] = contract["function"].get("purpose")
@@ -1586,6 +1608,13 @@ def construction_schema(name, model, handlers, *, examples=True):
     if name == "check_area":
         return proposal
     schema = model.model_json_schema()
+    if name == "inspect_drawing" and "preview" in schema["properties"]:
+        # Validate previews with the submission models without paying for a second copy of the drawing tools.
+        schema.pop("$defs", None)
+        schema["properties"]["preview"] = {**proposal, "description": (
+            "Provisional floors as in submit_design." if model == development.FurnishingInspection else
+            "Provisional edits, groups, floors or wall_exceptions as in submit_design."
+        )}
     if name == "preview_area":
         schema.pop("$defs", None)
         schema["properties"]["proposal"] = proposal
@@ -1847,6 +1876,19 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         handlers = {k: v for k, v in handlers.items() if k in {
             "patch_registration", "patch_shell", "browse_tiles", "inspect_asset", "find_classified_assets",
         }}
+    if "_inspect_drawing" in context and not local_repair:
+        inspection = {
+            drawing_workspace.Detail: development.DrawingInspection,
+            drawing_workspace.Review: development.DrawingInspection,
+            development.FurnishDrawing: development.FurnishingInspection,
+            direct_drawing.Registration: spatial_observations.Inspection,
+        }.get(model)
+        if inspection:
+            handlers["inspect_drawing"] = (
+                inspection, "Inspect an area, openings, clear wall runs or routes on the current plan. "
+                "Use at for detail, to for a route, avoid for temporary closures. No changes are saved.",
+                context["_inspect_drawing"],
+            )
     handlers = design_context.decision_tools(handlers, stage, model, rules)
     if construction:
         tools = [{"type": "function", "name": name, "description": description, "strict": False,
@@ -2225,12 +2267,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "Each alternative must embody the style, fit "
             "the request, period, use and site, and be strong enough to build. Any one may be selected. "
             "For each, propose ONE specific spatial decision that would be visible in an empty plan. "
-            "Give its controlling feature, axis or space a short drawing ID in anchor. Trace two to five "
-            "consequences for substantial parts of the design. Name each with a unique drawing ID. In "
-            "derived_from name the anchor or an earlier consequence whose geometry directly determines "
-            "this part. Say what depends on what and why, in one short sentence per effect. Use relationships "
-            "that can be drawn by positioning, aligning, attaching or sizing one part from another. Leave "
-            "coordinates to the drawing. Consider removing the decision. If most of the plan could stay "
+            "Describe how it would shape the rest of the plan. Leave coordinates and any geometric links "
+            "to the drawing. Consider removing the decision. If most of the plan could stay "
             "intact, choose a stronger one. Replace alternatives that would yield much the same plan after "
             "rotation, reflection or renaming. Avoid invented stories, occupants or cost restrictions. "
             "Before shortlisting, identify the largest spatial assumption shared across your ideas. If the "
@@ -2248,28 +2286,13 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "masses, divisions, arrivals, circulation and significant outdoor spaces. Reserve plausible space "
             "for all of property_program including built_ins. Draw the major additions and their approaches. "
             "In case_for briefly defend this actual sketch. Point out what it achieves and any important "
-            "tradeoff. Explain intended connections across levels, reserving aligned stair landings if needed. "
-            "Leave individual room fit, doors, windows, stairs, roof, furnishings and "
-            "finishes for detailing. No descriptive symbols. Use only palette terrain. "
-            "North up, x east, y south. OMTs are 24x24 each, coordinates start at [0,0] in the northwest. "
-            "Use owned_ground_tiles if supplied. Respect frontage, otherwise approach from north. "
-            "Choose the footprint and levels yourself. Ground base t_grass, upper base t_open_air where available. "
-            "Draw a block with inclusive rect [left,top,right,bottom] or polygon with successive orthogonal "
-            "vertices [x,y] on wall tiles, auto-closing. Both enclose t_floor in t_wall. Use paint for terrain "
-            "points or inclusive spans. Cut rough passages with t_floor using paint or on_wall (of an earlier "
-            "shell, side, optional width and offset from west or north, centered by default). Later paint wins. "
-            "A guide is an invisible rect. Draw visible parts. Local groups can be placed via transform at an "
-            "offset with optional mirror and repetition using count and step. "
-            "Name the anchor and each consequence exactly once across levels at top level. Only the anchor can "
-            "be a guide. Derive each consequence directly from its derived_from element. Each coordinate in a "
-            'point or rect can be an integer or an earlier bound such as {"of":"a","edge":"east","offset":1}. '
-            "Use west, center_x, east for x and north, center_y, south for y. Centers round down. Add z to refer "
-            "to an earlier floor. For integer local coordinates use relative_to an earlier corner (default nw), "
-            "or attach with to, side of target, align (start, center or end), gap (-1 shares a wall, 0 adjacent, "
-            "positive leaves space) and offset along the side. Never double shared walls. Submit one sketch."
+            "tradeoff. Show connections across levels with stairs or reserve aligned landings. "
+            "Leave individual room fit, door and window materials, roof, furnishings and finishes for detailing. "
+            "Use neutral palette terrain and default stair pairs only. North up, x east, y south. OMTs are "
+            "24x24 each, origin NW. Use owned_ground_tiles if supplied. Respect frontage, otherwise approach "
+            "from north. Choose the footprint and levels yourself. Ground base t_grass, upper base t_open_air "
+            "where available. " + DRAWING_GUIDE + "Use opening for rough passages. Submit one sketch."
         )
-    elif model == siting.SiteIntent:
-        instructions = "Supply just the placement for this committed drawing." + SITING_GUIDANCE
     elif model == drawing_workspace.ArchitecturalBrief:
         instructions = (
             "You are the original architect. Write a concise brief for one specific property. Follow the "
@@ -2284,10 +2307,8 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         )
         if context.get("architectural_decision"):
             instructions += (
-                " Develop architectural_decision into a buildable plan. Start with its anchor. Work through "
-                "the named dependencies to determine the siting, proportions, footprint, movement and "
-                "organization of the rest. Explain the spatial consequences concisely. Make the remaining "
-                "choices yourself within the style. Do not add a new organizing idea or backstory."
+                " Develop architectural_decision into a buildable plan. Explain how it affects siting, "
+                "proportions, footprint, movement and organization. Make the remaining choices within the style."
             )
         elif context.get("prior_intent"):
             instructions += " Continue the saved prior_intent within the requested style."
@@ -2320,27 +2341,9 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             "Use terrain IDs from palette or discovered_assets. Batch missing materials in browse_tiles. "
             "If a finish is unavailable, choose a suitable known ID and proceed. "
             "North up, x east, y south, each owned OMT 24x24, origin NW, tiles default [[0,0]]. Face the approach "
-            "north unless constrained. Public streets and neighbors stay off site. Each floor has ordered elements "
-            "with short unique IDs. Later strokes win. Compose shells with polygon or block. Both place "
-            "perimeter walls and fill the interior floor. For polygon give vertices [x,y] on wall tiles, in "
-            "order at each turn, joined horizontally or vertically, including the automatic closing edge. "
-            "For block give rect [x,y,right,bottom]. Bounds are inclusive. Paint points or rectangles for "
-            "any terrain. Opening replaces a straight wall span with a door, window or passage. Frame doors between "
-            "straight wall cells with clear faces. For a linked opening use on_wall with of (earlier shell or wall "
-            "ID), side, asset, optional width and offset from its west or north end (corner is 0, omit to center). "
-            "Stairs go from z to z+1 at the same point on clear floors. "
-            "Derive geometry from earlier elements. Use integers for independent coordinates. In any vertex, "
-            "rect, cell or at, each x or y can instead reference a bound of an earlier element, such as "
-            '{"of":"a","edge":"east","offset":1}. Use west, center_x, east for x and north, center_y, '
-            "south for y. Centers round down. Offset defaults to zero. Add z to reference an earlier floor "
-            "in submission order. Mix sources to span between elements. A guide defines an unpainted rect, "
-            "line or point. For a whole local shape with integer coordinates, use either relative_to for "
-            "offsets from a corner (default nw) or attach to mate its bounds with another element on this "
-            "floor. Attach specifies to, side of target, align (start, center, end), gap (-1 shares the "
-            "boundary, 0 adjacent, positive leaves clear tiles) and offset along the side (positive east "
-            "or south). Use gap -1 for a shared wall. Optional groups contain local elements. Transform adds its at offset "
-            "to their coordinates, mirroring x or y about the group bounds before translation. Count copies use "
-            "step offsets. Changes to source elements propagate to dependents. "
+            "north unless constrained. Public streets and neighbors stay off site. " + DRAWING_GUIDE +
+            "Earlier polygon and block elements are shells, paint is a surface, on_wall is a linked opening. "
+            "Frame doors between straight wall cells with clear faces. "
             "Leave rain gutters to registration. Paint the supporting roof and walls without gutter tiles. "
             "Only declare wall_exceptions where physical depth is essential to the structure's function. "
             "Give each span's z, exact inclusive rect and a concrete reason a single tile cannot serve. "
@@ -2354,69 +2357,42 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             )
         if context.get("architectural_decision"):
             instructions += (
-                " Work outward from the architectural_decision. By sketch commitment, use the exact anchor "
-                "and consequence IDs once each as top-level elements across all floors. The anchor may be "
-                "a guide. Each consequence must physically draw part of the design and use its derived_from "
-                "element directly in an edge coordinate, attach, on_wall or relative_to. Keep further dependent "
-                "parts linked as well. If the anchor moved, the relationships should hold without tracing "
-                "over the drawing. Preserve these links once the sketch is committed."
+                " Decide how the architectural_decision should influence the physical plan. "
+                "Use the drawing to judge whether it works."
             )
+            if context.get("sketch_revision") is not None:
+                instructions += (
+                    " If the plan reveals a stronger organization within the style, include reconsider with "
+                    "the new decision in the same submission as the edits that realize it."
+                )
         elif context.get("prior_intent"):
             instructions += " Continue the saved prior_intent within the requested style."
         if issubclass(model, drawing_workspace.Changes):
             instructions += (
-                " Edit architecture by ID. To resize a block or guide use adjust.edges [west,north,east,south], "
-                "outward positive, inward negative, zero unchanged. Existing links persist. Alternatively give "
-                "a complete replacement in value. Omitting both adjust and value deletes the element. "
+                " Edit architecture by ID. Use adjust.move [dx,dy] to translate an element, adjust.offset to "
+                "slide a linked opening, adjust.edges [west,north,east,south] to resize rectangles or lines "
+                "(positive expands). Linked elements follow. Use value to replace or restore:true to undo "
+                "one element from the last revision. An edit with just id and optional z deletes. "
                 "New IDs append unless after is given. Set z for upper or lower "
                 "floors. Only send floors when changing the set of levels, bases or tiles. It lists all levels "
                 "and keeps existing elements by z. Use edits to populate new levels. Keep unchanged work."
             )
-        if stage != development.SKETCH:
+        instructions += (
+            " Use adjust.floor or adjust.wall to change a shell's material. To refinish one enclosed room "
+            "use finish with a floor asset and at set to a single interior floor cell, after walls and doors. "
+            "The fill stops at walls, windows and doors. Use explicit paint for an open zone. "
+            "Use finish and on_wall at floor level outside groups."
+        )
+        if model == drawing_workspace.Detail:
             instructions += (
-                " Use adjust.floor or adjust.wall to change a shell's material. To refinish one enclosed room "
-                "use finish with a floor asset and at set to a single interior floor cell, after walls and doors. "
-                "The fill stops at walls, windows and doors. Use explicit paint for an open zone. "
-                "Use finish and on_wall at floor level outside groups."
-            )
-        if stage == development.SKETCH:
-            instructions += (
-                " This is a working sketch at real tile scale. The selected decision is provisional. "
-                "Explore the major masses, spatial divisions, approaches and circulation with real surfaces "
-                "and shells. Paint enough to see the relationships. Guides are invisible. Reserve room for "
-                "the intended use. Leave fine partitions, exact openings, fixtures and finish to later. "
-                "The built elements here become the actual building. Do not use disposable diagram symbols."
-            )
-            if context.get("selected_sketch"):
-                instructions += (
-                    " This is the selected sketch from the comparison. Use the reading and selection_reason "
-                    "to refine it. Keep the neutral palette and rough passages until commitment. To test "
-                    "vertical circulation you may now add paired stairs using verified IDs. Disconnected "
-                    "upper or lower floors are expected if you reserve stair positions for detailing. "
-                    "Missing fine detail is intentional."
-                )
-            if model == drawing_workspace.SketchReview:
-                instructions += (
-                    " Study the rendered sketch. What did drawing reveal about proportions, hierarchy, "
-                    "circulation, open space or fit to the style? Compare the result with what you intended. "
-                    "Use revise to test a specific improvement by moving, reshaping or reorganizing elements. "
-                    "You will see the result before deciding again. If a better idea emerged, use reconsider "
-                    "to replace the entire architectural decision, including dependencies, as you edit or "
-                    "commit. You are free to abandon the first idea while honoring the request and style. "
-                    "Decide when the major relationships work. Commit the inspected sketch without edits. "
-                    "Unfinished room access is expected here. Resolve before_commit links by commitment. "
-                    "The last available edit must leave valid links. With zero remaining_sketch_edits, commit. "
-                    "On commit, include siting and a short assessment of the result. The editor builds the brief."
-                    + SITING_GUIDANCE
-                )
-        elif model == drawing_workspace.Detail:
-            instructions += (
-                " Finish the actual committed architecture with edits. Keep its controlling geometry and build "
-                "out the full unfurnished site. Resolve room divisions, entrances, openings, vertical access, "
-                "surfaces, grounds and approaches. Check furniture clearance, real access, door framing, errors "
-                "and unintended isolation. Resolve neutral sketch materials and temporary gaps. Replace the stroke "
-                "that cut a passage when installing a door so the opening has supporting wall beneath it. "
-                "Use one shared wall. The reviewer will check the result against your intent."
+                " The selected sketch is already your working drawing. Inspect the render and the comparison's "
+                "reading and selection_reason. Develop it directly with edits. Keep what works and reshape what "
+                "doesn't. Complete the unfurnished property with real materials, entrances, room divisions, "
+                "openings, stairs, grounds and approaches. Check furniture clearance, door framing, access "
+                "and unintended isolation. Replace temporary passages with properly framed openings by editing "
+                "the stroke that cut the gap. Use one shared wall. Keep the same ground parcels. "
+                "Include siting and a short assessment of the developed architecture for the brief."
+                + SITING_GUIDANCE
             )
         elif model == drawing_workspace.Review:
             instructions += (
@@ -2432,7 +2408,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
             )
             if context.get("sketch_revision") is not None:
                 instructions += (
-                    " Check how the physical relationships in drawing_feedback.resolved realize the decision "
+                    " Check how the physical relationships in drawing_feedback.spatial realize the decision "
                     "and the grammar. Use your own judgment on any independent_review. Keep a sound solution "
                     "when you disagree. You may refine it further for a specific benefit. Check prior_responses "
                     "and addressed_findings to avoid repeating resolved work. Your next inspection sees the "
@@ -2448,7 +2424,7 @@ async def decide(client, repo, stage, model, context, sketch, budget):
                 if context.get("architectural_brief") or context.get("architectural_grammar"):
                     instructions += " On acceptance cite painted element IDs and the style's effect in character."
             if context.get("architectural_decision"):
-                instructions += " If supplying influence, cite exactly the consequence IDs in elements."
+                instructions += " If supplying influence, cite the visible elements that demonstrate it."
             else:
                 instructions += " Omit influence for this earlier drawing."
     elif model in {development.FurnishDrawing, development.FurnishSite}:
@@ -2528,10 +2504,24 @@ async def decide(client, repo, stage, model, context, sketch, budget):
         )
     if model == development.SpatialChoice:
         lookup_limit = 2
+    if stage in {development.COMPARE, development.INDEPENDENT} or "_inspect_drawing" in context:
+        instructions += SPATIAL_GUIDE
+        if stage != development.COMPARE:
+            instructions += (
+                " Clear rectangles exclude furniture, stairs, sole landings and door faces. Wall runs give length, "
+                "side and inclusive coordinates. Spatial routes use empty cardinal cells and operable doors. "
+                "The separate isolated_from_site_edge check assumes doors open. "
+                "Site edges describe owned land only. ROAD denotes the terrain flag, not vehicle suitability."
+            )
+    if "inspect_drawing" in handlers and model != direct_drawing.Registration:
+        instructions += (
+            " Use inspect_drawing when uncertain. Its optional preview measures a proposed change "
+            "against the current drawing. Each preview is independent. Submit your chosen changes explicitly."
+        )
     if context.get("property_program") and model in DRAWING_MODELS:
         instructions += (
-            " Check the whole property_program against the available space and approaches before committing "
-            "or accepting. Include the fixed needs you chose in built_ins. If a chosen addition "
+            " Check the whole property_program against the available space and approaches. "
+            "Include the fixed needs you chose in built_ins. If a chosen addition "
             "proves impractical, adapt it to the site and explain the tradeoff in your assessment."
         )
     if context.get("space_needs") and (model in DRAWING_MODELS or stage == development.DRESS):

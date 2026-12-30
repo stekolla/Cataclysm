@@ -10,7 +10,7 @@ from pydantic.json_schema import SkipJsonSchema
 from . import direct_drawing, engine_preview
 from .construction import Stair, barrier, doors
 from .design import (
-    MAX_FLOOR_TILES, OMT_SIZE, Description, Model, Name, Position, Sketch, SpatialError, nearby, polygon,
+    MAX_FLOOR_TILES, OMT_SIZE, Description, Model, Name, Position, Position3, Sketch, SpatialError, nearby, polygon,
     reachable_points,
 )
 from .design_evidence import tile_grid
@@ -21,7 +21,6 @@ Rect = tuple[StrictInt, StrictInt, StrictInt, StrictInt]
 CHOICE_COUNT = 5
 OPTIONS = ("A", "B", "C")
 Option = Literal["A", "B", "C"]
-MAX_SKETCH_REVISIONS = 3
 
 
 class PropertyFeature(Model):
@@ -68,25 +67,16 @@ class ArchitecturalGrammar(Model):
 
 
 class Consequence(Model):
-    id: Name = Field(description="Unique drawing ID for the affected part of the property.")
-    derived_from: Name = Field(description="ID of the anchor or an earlier consequence that determines its geometry.")
-    effect: Description = Field(description="What must follow spatially from that part, and why?")
+    effect: Description = Field(description="An intended spatial effect of the decision.")
+    id: Name | None = Field(default=None, description="Optional drawing reference.")
+    derived_from: SkipJsonSchema[Name | None] = None  # Older decisions described dependencies in advance.
 
 
 class ArchitecturalDecision(Model):
     title: Name
     decision: Description = Field(description="One defining choice about how to organize this place within the style.")
-    anchor: Name = Field(description="Drawing ID for the physical feature or spatial guide that embodies the choice.")
-    consequences: list[Consequence] = Field(min_length=2, max_length=5)
-
-    @model_validator(mode="after")
-    def connected(self):
-        defined = {self.anchor}
-        for part in self.consequences:
-            if part.id in defined or part.derived_from not in defined:
-                raise ValueError(f"Give {part.id} a unique ID and derive it from one of {sorted(defined)}.")
-            defined.add(part.id)
-        return self
+    anchor: Name | None = Field(default=None, description="Optional drawing reference.")
+    consequences: list[Consequence] = Field(default_factory=list, max_length=5)
 
 
 class ArchitecturalDecisions(Model):
@@ -191,8 +181,8 @@ class StyleEffect(DrawingEvidence):
 
 
 class DecisionEffect(Model):
-    elements: list[Name] = Field(min_length=2, max_length=5, description="The consequence IDs across all floors.")
-    observed: Description = Field(description="How do the dependent parts work together in this drawing?")
+    elements: list[Name] = Field(min_length=1, max_length=12, description="Visible drawing elements on any floor.")
+    observed: Description = Field(description="How do these parts work together in this drawing?")
     without_decision: Description = Field(description="What would have to be redesigned if the decision went away?")
 
 
@@ -234,37 +224,48 @@ class Guide(Element):
 
 
 class Polygon(Element):
-    op: Literal["polygon"]
+    op: Literal["shell", "polygon"]
     vertices: list[Point] = Field(min_length=4, max_length=24, description=(
         "Wall tile coordinates at successive turns of one orthogonal perimeter. The last edge closes automatically."
     ))
-    wall: Name
-    floor: Name
+    wall: Name = "t_wall"
+    floor: Name = "t_floor"
 
 
 class Block(Element):
-    op: Literal["block"]
+    op: Literal["shell", "block"]
     rect: Extent
-    wall: Name
-    floor: Name
+    wall: Name = "t_wall"
+    floor: Name = "t_floor"
+
+
+class Wall(Element):
+    op: Literal["wall"]
+    span: Extent = Field(description="One straight inclusive line [x,y,right,bottom].")
+    asset: Name = "t_wall"
+
+
+class Zone(Element):
+    op: Literal["zone"]
+    at: Point = Field(description="Mark the intended use here with the element ID. Paints nothing.")
 
 
 class Stroke(Element):
-    op: Literal["paint", "opening"]
-    asset: Name
+    op: Literal["surface", "paint", "opening"]
+    asset: Name = "t_floor"
     cells: list[Point | Extent] = Field(min_length=1, max_length=128)
 
 
 class WallOpening(Model):
     id: Name
-    op: Literal["on_wall"]
+    op: Literal["opening", "on_wall"]
     of: Name = Field(description="Earlier shell or wall on this floor.")
-    side: Literal["west", "east", "north", "south"]
+    side: Literal["west", "east", "north", "south"] | None = Field(default=None, description="Omit on a line.")
     offset: StrictInt | None = Field(default=None, ge=0, description=(
         "Start in cells from the west or north end including the corner. Omit to center."
     ))
     width: StrictInt = Field(default=1, ge=1, le=OMT_SIZE * MAX_FLOOR_TILES)
-    asset: Name
+    asset: Name = "t_floor"
 
 
 class Finish(Element):
@@ -276,11 +277,11 @@ class Finish(Element):
 class Steps(Element):
     op: Literal["stairs"]
     at: Point
-    up: Name
-    down: Name
+    up: Name = "t_stairs_up"
+    down: Name = "t_stairs_down"
 
 
-Primitive = Polygon | Block | Stroke | Steps
+Primitive = Polygon | Block | Wall | Stroke | Steps
 
 
 class Group(Model):
@@ -297,7 +298,7 @@ class Transform(Element):
     step: Position = (0, 0)
 
 
-Operation = Primitive | Transform | Guide | WallOpening | Finish
+Operation = Primitive | Transform | Guide | Zone | WallOpening | Finish
 
 
 class LevelSpec(Model):
@@ -340,11 +341,13 @@ class MassPolygon(Polygon):
 
 class SketchGroup(Model):
     id: Name
-    elements: list[MassBlock | MassPolygon | Stroke] = Field(min_length=1, max_length=96)
+    elements: list[MassBlock | MassPolygon | Wall | Stroke | Steps] = Field(min_length=1, max_length=96)
 
 
 class SketchLevel(LevelSpec):
-    elements: list[MassBlock | MassPolygon | Stroke | Transform | Guide | WallOpening] = Field(max_length=576)
+    elements: list[MassBlock | MassPolygon | Wall | Stroke | Steps | Transform | Guide | Zone | WallOpening] = Field(
+        max_length=576
+    )
 
 
 class RoughSketch(Model):
@@ -374,9 +377,9 @@ def check_sketch(repo, plan):
         for part in source.elements:
             if isinstance(part, (Polygon, Block)) and (part.wall, part.floor) != ("t_wall", "t_floor"):
                 raise SpatialError("asset", "Use t_wall and t_floor until detailing.")
-            # RoughSketch omits stairs. Once selected, the architect may test a real
-            # connection between stories. draw() validates both ends of each pair.
-            if isinstance(part, Finish) or (isinstance(part, (Stroke, WallOpening)) and part.asset not in palette):
+            if isinstance(part, Steps) and (part.up, part.down) != ("t_stairs_up", "t_stairs_down"):
+                raise SpatialError("vertical", "Use the default stair pair until detailing.")
+            if isinstance(part, Finish) or (isinstance(part, (Wall, Stroke, WallOpening)) and part.asset not in palette):
                 raise SpatialError("asset", f"Reserve details for later. Use the sketch palette {palette} for {part.id}.")
 
 
@@ -443,46 +446,98 @@ def add_alternative(repo, study, proposal, constraints):
         study.sketches.append(plan)
 
 
+def _shift(coords, deltas):
+    return tuple(value + delta if isinstance(value, int) else value.model_copy(update={"offset": value.offset + delta})
+                 for value, delta in zip(coords, deltas, strict=True))
+
+
+def _move(element, move):
+    if isinstance(element, WallOpening):
+        raise SpatialError("opening", f"Use adjust.offset to slide {element.id} along its wall.")
+    if attach := element.attach:
+        dx, dy = move
+        gap = attach.gap + {"east": dx, "west": -dx, "south": dy, "north": -dy}[attach.side]
+        if gap < -1:
+            raise SpatialError("geometry", f"Moving {element.id} would overlap its attachment. Replace to detach.")
+        attach.gap = gap
+        attach.offset += dy if attach.side in {"east", "west"} else dx
+    elif isinstance(element, (Block, Guide)):
+        element.rect = _shift(element.rect, move * 2)
+    elif isinstance(element, Polygon):
+        element.vertices = [_shift(point, move) for point in element.vertices]
+    elif isinstance(element, Wall):
+        element.span = _shift(element.span, move * 2)
+    elif isinstance(element, Stroke):
+        element.cells = [_shift(cell, move * (len(cell) // 2)) for cell in element.cells]
+    else:
+        element.at = _shift(element.at, move)
+
+
 class Adjustment(Model):
+    move: Position = Field(default=(0, 0), description="Translate by [dx,dy]. Attached elements follow.")
     edges: Rect = Field(default=(0, 0, 0, 0), description=(
         "Changes to west, north, east and south bounds. Positive expands outward. Preserve existing links."
     ))
+    offset: StrictInt | None = Field(default=None, ge=0, description="New start of an opening along its wall.")
     floor: Name | None = None
     wall: Name | None = None
 
     def apply(self, element):
-        if not isinstance(element, (Block, Polygon, Guide)):
-            raise SpatialError("geometry", f"Adjust the source shell or guide of {element.id}.")
+        if any(self.move):
+            _move(element, self.move)
+        if self.offset is not None:
+            if not isinstance(element, WallOpening):
+                raise SpatialError("opening", f"Only an opening attached to a wall has an offset ({element.id}).")
+            element.offset = self.offset
         if any(self.edges):
-            if isinstance(element, Polygon):
-                raise SpatialError("geometry", f"Edit vertices to reshape {element.id}.")
-            coords = list(element.rect)
-            for i, delta in enumerate(self.edges):
-                if not delta:
-                    continue
-                delta *= -1 if i < 2 else 1
-                if isinstance(coords[i], int):
-                    coords[i] += delta
-                else:
-                    coords[i] = coords[i].model_copy(update={"offset": coords[i].offset + delta})
-            element.rect = tuple(coords)
-        if isinstance(element, Guide) and (self.floor or self.wall):
-            raise SpatialError("geometry", "A guide has no materials.")
-        if self.floor:
-            element.floor = self.floor
-        if self.wall:
-            element.wall = self.wall
+            if not isinstance(element, (Block, Guide, Wall)):
+                raise SpatialError("geometry", f"Use edges on a rectangle or line. Replace {element.id} to reshape it.")
+            west, north, east, south = self.edges
+            field = "span" if isinstance(element, Wall) else "rect"
+            setattr(element, field, _shift(getattr(element, field), (-west, -north, east, south)))
+        if self.floor or self.wall:
+            if isinstance(element, Wall) and not self.floor:
+                element.asset = self.wall
+            elif isinstance(element, (Block, Polygon)):
+                element.floor = self.floor or element.floor
+                element.wall = self.wall or element.wall
+            else:
+                raise SpatialError("geometry", f"Adjust materials on shells or walls ({element.id}).")
 
 
 class Edit(Model):
     z: StrictInt = 0
     id: Name
-    value: Operation | None = Field(default=None, description="Replace or insert. Omit both value and adjust to delete.")
+    value: Operation | None = Field(default=None, description="Replace or insert. Empty edit with just z and id deletes.")
     after: Name | None = Field(default=None, description="Insert a new element after this ID instead of at the end.")
-    adjust: Adjustment | None = Field(default=None, description="Change an existing shell or guide in place.")
+    adjust: Adjustment | None = Field(default=None, description="Change an existing element in place.")
+    restore: bool = Field(default=False, description="Undo this element's change in the last submitted revision.")
+
+
+def _restore(elements, edit, previous):
+    if previous is None or edit.value or edit.adjust or edit.after:
+        raise SpatialError("geometry", f"Use restore alone with an available previous revision for {edit.id}.")
+    old = next((level.elements for level in previous.levels if level.z == edit.z), [])
+    original = next((i for i, item in enumerate(old) if item.id == edit.id), None)
+    if original is None and not any(item.id == edit.id for item in elements):
+        raise SpatialError("geometry", f"Unknown element {edit.id} on z={edit.z}.")
+    if original is None:
+        elements[:] = [item for item in elements if item.id != edit.id]
+        return
+    # Keep an existing element's place. For a deletion, follow its nearest surviving predecessor.
+    positions = {item.id: i for i, item in enumerate(elements)}
+    restored = old[original].model_copy(deep=True)
+    if edit.id in positions:
+        elements[positions[edit.id]] = restored
+    else:
+        index = next((positions[item.id] + 1 for item in reversed(old[:original]) if item.id in positions), 0)
+        elements.insert(index, restored)
 
 
 class Changes(Model):
+    reconsider: ArchitecturalDecision | None = Field(default=None, description=(
+        "If the drawing suggests a stronger organization, supply the new decision with the edits."
+    ))
     edits: list[Edit] = Field(default_factory=list, max_length=96)
     groups: list[Group] | None = Field(default=None, description="Optional replacement list of reusable groups.")
     wall_exceptions: WallExceptions | None = Field(default=None, description="Replace all exceptions on revision.")
@@ -493,8 +548,10 @@ class Changes(Model):
     def changed(self):
         return bool(self.edits) or any(x is not None for x in (self.groups, self.wall_exceptions, self.floors))
 
-    def revised(self, plan):
+    def revised(self, plan, previous=None):
         result = plan.model_copy(deep=True)
+        if self.reconsider:
+            result.title = self.reconsider.title
         if self.groups is not None:
             result.groups = self.groups
         if self.wall_exceptions is not None:
@@ -508,15 +565,17 @@ class Changes(Model):
                 raise SpatialError("geometry", f"Check the elevation and ID of {edit.id} on z={edit.z}.")
             elements = levels[edit.z].elements
             by_id = {element.id: i for i, element in enumerate(elements)}
-            if edit.adjust:
+            if edit.restore:
+                _restore(elements, edit, previous)
+            elif edit.adjust:
                 if edit.id not in by_id or edit.after is not None or edit.value is not None:
                     raise SpatialError("geometry", f"Use adjust alone on an existing element for {edit.id}.")
                 edit.adjust.apply(elements[by_id[edit.id]])
             elif edit.id in by_id and edit.after is None:
                 index = by_id[edit.id]
-                elements[index:index + 1] = [edit.value] if edit.value else []
+                elements[index:index + 1] = [edit.value.model_copy(deep=True)] if edit.value else []
             elif edit.value and edit.id not in by_id and (edit.after is None or edit.after in by_id):
-                elements.insert(by_id[edit.after] + 1 if edit.after else len(elements), edit.value)
+                elements.insert(by_id[edit.after] + 1 if edit.after else len(elements), edit.value.model_copy(deep=True))
             else:
                 raise SpatialError("geometry", f"Check the edit target or insertion point for {edit.id}.")
             if len(elements) > 576:
@@ -524,25 +583,10 @@ class Changes(Model):
         return result
 
 
-class SketchReview(Changes):
-    decision: Literal["revise", "commit"]
-    siting: SiteIntent | None = Field(default=None, description="On commitment, locate the inspected ground parcels.")
-    assessment: Description = Field(description="What did you discover in the rendered sketch? What follows from it?")
-    reconsider: ArchitecturalDecision | None = Field(default=None, description=(
-        "Replace the provisional decision and its dependencies if the drawing suggests a stronger direction."
-    ))
-
-    @model_validator(mode="after")
-    def inspected(self):
-        if self.siting and self.decision != "commit":
-            raise ValueError("Provide siting only on commitment.")
-        if (self.decision == "revise") != self.changed():
-            raise ValueError("Revise with drawing edits or commit the exact sketch you inspected.")
-        return self
-
-
 class Detail(Changes):
-    edits: list[Edit] = Field(min_length=1, max_length=96, description="Develop the committed sketch in place.")
+    edits: list[Edit] = Field(min_length=1, max_length=96, description="Develop the selected sketch in place.")
+    siting: SiteIntent
+    assessment: Description = Field(description="Briefly describe how the developed plan expresses the style.")
 
 
 class IndependentReview(Model):
@@ -568,6 +612,8 @@ class Review(Changes):
 
     @model_validator(mode="after")
     def separate_acceptance(self):
+        if self.reconsider and self.decision != "revise":
+            raise ValueError("Reconsider the decision with drawing edits before accepting the result.")
         if self.review_request and self.decision != "revise":
             raise ValueError("Only request another review of a changed drawing.")
         if (self.decision == "revise") != self.changed():
@@ -635,11 +681,10 @@ def _attachment_offset(attach, target, local):
 @dataclass
 class _Placement:
     bounds: Rect
-    sources: set[str]
     guide: bool
 
 
-def _coordinates(element, z, placed, sources):
+def _coordinates(element, z, placed):
     """Resolve only earlier placements. Group definitions have their own local namespace."""
     def source(name, floor=None):
         if z is None and floor is not None:
@@ -648,7 +693,6 @@ def _coordinates(element, z, placed, sources):
         if key not in placed:
             scope = "in this group" if z is None else f"on level {key[0]}"
             raise SpatialError("geometry", f"Define {name} {scope} before {element.id}.")
-        sources.add(name)
         return placed[key].bounds
 
     origin = (0, 0)
@@ -685,16 +729,21 @@ def _on_wall(element, placed, z):
     if target is None or target.guide:
         raise SpatialError("opening", f"Define the wall or shell {element.of} before {element.id}.")
     a, b, r, d = target.bounds
-    horizontal = element.side in {"north", "south"}
+    side = element.side
+    if side is None:
+        if b != d and a != r:
+            raise SpatialError("opening", f"Specify a side of {element.of} for {element.id}.")
+        side = "north" if b == d else "west"
+    horizontal = side in {"north", "south"}
     span = (r - a if horizontal else d - b) + 1
     start = element.offset if element.offset is not None else (span - element.width) // 2
     end = start + element.width - 1
     if start < 0 or end >= span:
-        raise SpatialError("opening", f"{element.of} has only {span} cells on the {element.side} side.")
+        raise SpatialError("opening", f"{element.of} has only {span} cells on the {side} side.")
     if horizontal:
-        y = b if element.side == "north" else d
+        y = b if side == "north" else d
         return a + start, y, a + end, y
-    x = a if element.side == "west" else r
+    x = a if side == "west" else r
     return x, b + start, x, b + end
 
 
@@ -706,20 +755,23 @@ def _expand(elements, groups, *, z=None, placed=None):
         key = (z, element.id)
         if key in placed:
             raise SpatialError("geometry", f"Duplicate element ID {element.id}.")
-        sources = set()
         if isinstance(element, WallOpening):
-            sources.add(element.of)
             target = None
         else:
-            resolve, target = _coordinates(element, z, placed, sources)
+            resolve, target = _coordinates(element, z, placed)
         start = len(marks)
         if isinstance(element, Polygon):
             marks.extend(_polygon_marks(element, [resolve(vertex) for vertex in element.vertices]))
         elif isinstance(element, Block):
             a, b, r, d = resolve(element.rect)
             if r - a < 2 or d - b < 2:
-                raise SpatialError("geometry", f"{element.id} needs at least one interior cell.")
+                raise SpatialError("geometry", f"{element.id} needs an interior. Use wall with span for a line.")
             marks.extend((_Mark(element.wall, [(a, b, r, d)]), _Mark(element.floor, [(a + 1, b + 1, r - 1, d - 1)])))
+        elif isinstance(element, Wall):
+            a, b, r, d = resolve(element.span)
+            if a != r and b != d:
+                raise SpatialError("geometry", f"Draw {element.id} as one horizontal or vertical wall.")
+            marks.append(_Mark(element.asset, [(a, b, r, d)]))
         elif isinstance(element, Steps):
             marks.append(_Mark(element.up, [resolve(element.at)], down=element.down))
         elif isinstance(element, WallOpening):
@@ -745,14 +797,18 @@ def _expand(elements, groups, *, z=None, placed=None):
                 for mark in source:
                     cells = [_translate(c, left, top, fx, fy) for c in mark.cells]
                     marks.append(_Mark(mark.asset, cells, mark.down, mark.opening))
-        guide = isinstance(element, Guide)
-        bounds = resolve(element.rect) if guide else _bounds(marks[start:])
+        if isinstance(element, Guide):
+            bounds = resolve(element.rect)
+        elif isinstance(element, Zone):
+            bounds = resolve(element.at) * 2
+        else:
+            bounds = _bounds(marks[start:])
         if target is not None:
             shift = _attachment_offset(element.attach, target, bounds)
             bounds = _translate(bounds, *shift)
             for mark in marks[start:]:
                 mark.cells = [_translate(cell, *shift) for cell in mark.cells]
-        placed[key] = _Placement(bounds, sources, guide)
+        placed[key] = _Placement(bounds, isinstance(element, (Guide, Zone)))
         if len(marks) > 576:
             raise SpatialError("geometry", f"Combine strokes near {element.id}.")
     return marks
@@ -768,42 +824,38 @@ class ResolvedPart(Model):
     bounds: Rect
 
 
-def _derive(decision, placed):
-    """Bind the chosen design to actual drawing operations, including after edits and redraws."""
+def _references(decision, placed):
+    """Optional annotations have no bearing on whether the geometry is valid."""
     if not decision:
         return {}
-    origins = {part.id: part.derived_from for part in decision.consequences}
-    result = {}
-    errors = []
-    for name in [decision.anchor, *origins]:
-        matches = [key for key in placed if key[1] == name]
-        if len(matches) != 1:
-            errors.append(f"Use {name} exactly once as a top-level element across the floors.")
-            continue
-        key = matches[0]
-        item = placed[key]
-        if parent := origins.get(name):
-            if item.guide:
-                errors.append(f"Draw {name} as a physical element. Only the anchor can be a guide.")
-            if parent not in item.sources:
-                errors.append(f"Derive {name} directly from {parent} using an edge reference, attach, on_wall or relative_to.")
-        result[name] = ResolvedPart(z=key[0], bounds=item.bounds)
-    if errors:
-        raise SpatialError("design", " ".join(errors))
-    return result
+    names = {decision.anchor, *(part.id for part in decision.consequences)}
+    by_name = defaultdict(list)
+    for (z, name), item in placed.items():
+        if name in names:
+            by_name[name].append(ResolvedPart(z=z, bounds=item.bounds))
+    return {name: parts[0] for name, parts in by_name.items() if len(parts) == 1}
+
+
+class ZoneMark(Model):
+    id: Name
+    z: StrictInt
+    at: Position
 
 
 class Workspace(Model):
     plan: Plan
+    previous_plan: Plan | None = None
+    zones: list[ZoneMark] = Field(default_factory=list)
+    cuts: list[Position3] = Field(default_factory=list)
     drawing: direct_drawing.Drawing
     stairs: list[Stair] = Field(max_length=12)
     revision: int
-    sketch_note: Description | None = None
+    sketch_note: Description | None = None  # Earlier drafts recorded a separate sketch assessment.
     assessment: Description | None = None
     character: StyleEffect | DrawingEvidence | None = None
     influence: DecisionEffect | LegacyInfluence | None = None
     resolved: dict[Name, ResolvedPart] = Field(default_factory=dict)
-    unresolved: str | None = None
+    unresolved: SkipJsonSchema[str | None] = None  # Read older drafts. Intent no longer gates drawing.
     independent: IndependentReview | None = None
     review_focus: Description | None = None
     addressed_findings: list[Description] = Field(default_factory=list)
@@ -823,16 +875,13 @@ class Workspace(Model):
             raise SpatialError("design", "Cite the grammar in the plan. What would a different style change here?")
         if effect := review.character:
             ids = {e.id for level in self.plan.levels if level.z == effect.z for e in level.elements
-                   if not isinstance(e, Guide)}
+                   if not isinstance(e, (Guide, Zone))}
             if missing := set(effect.elements) - ids:
                 raise SpatialError("design", f"Unknown drawing elements on z={effect.z}: {sorted(missing)}.")
         if decision and review.influence:
-            expected = {part.id for part in decision.consequences}
-            cited = review.influence.elements
-            if set(cited) != expected or len(cited) != len(expected):
-                raise SpatialError("design", "Cite each consequence of the defining decision once. "
-                                   f"Expected {sorted(expected)}, received {cited}. "
-                                   "What would need redesign without this decision?")
+            ids = {e.id for level in self.plan.levels for e in level.elements if not isinstance(e, (Guide, Zone))}
+            if missing := set(review.influence.elements) - ids:
+                raise SpatialError("design", f"Unknown drawing elements: {sorted(missing)}.")
         elif not decision and review.influence:
             raise SpatialError("design", "This saved drawing has no defining decision. Omit influence.")
         self.assessment = review.assessment
@@ -904,19 +953,15 @@ def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=F
                     openings[z].add(len(strokes))
                 strokes.append(direct_drawing.Paint(asset=mark.asset, cells=mark.cells))
         sheets[z] = direct_drawing.Sheet(z=z, base=level.base, tiles=level.tiles, paint=strokes)
-    unresolved = None
-    try:
-        resolved = _derive(decision, placed)
-    except SpatialError as error:
-        if not exploring:
-            raise
-        resolved, unresolved = {}, str(error)
+    zones = [ZoneMark(id=e.id, z=z, at=placed[z, e.id].bounds[:2])
+             for z, level in levels.items() for e in level.elements if isinstance(e, Zone)]
     if exploring and not any(sheet.paint for sheet in sheets.values()):
         raise SpatialError("design", "Draw visible geometry for inspection. Guides alone are invisible.")
     if len(stairs) > 12:
         raise SpatialError("vertical", "Use at most twelve stair pairs.")
+    cuts = set()
     for sheet in sheets.values():
-        terrain, _ = direct_drawing.layers(repo, sheet, opening_indices=openings[sheet.z])
+        terrain, _ = direct_drawing.layers(repo, sheet, opening_indices=openings[sheet.z], cuts=cuts)
         for stair in stairs:
             for (x, y, z), asset in ((stair.lower, stair.up), (stair.upper, stair.down)):
                 if z != sheet.z:
@@ -928,7 +973,7 @@ def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=F
                 sheet.paint.append(direct_drawing.Paint(asset=asset, cells=[(x, y)]))
     drawing = direct_drawing.Drawing(title=plan.title, floors=list(sheets.values()))
     return Workspace(plan=plan, drawing=drawing, stairs=stairs, revision=revision,
-                     resolved=resolved, unresolved=unresolved)
+                     zones=zones, cuts=sorted(cuts - occupied), resolved=_references(decision, placed))
 
 
 def _thick_walls(walls):
@@ -1015,6 +1060,4 @@ def inspect(repo, workspace):
     feedback = {"errors": errors, "isolated_from_site_edge": isolated, "grids": grids}
     if workspace.resolved:
         feedback["resolved"] = {name: part.model_dump() for name, part in workspace.resolved.items()}
-    if workspace.unresolved:
-        feedback["before_commit"] = workspace.unresolved
     return feedback, engine_preview.draft_floors(samples), bounds
