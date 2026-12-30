@@ -271,7 +271,6 @@ static const itype_id itype_mininuke_act("mininuke_act");
 static const itype_id itype_mp3("mp3");
 static const itype_id itype_mp3_on("mp3_on");
 static const itype_id itype_multi_cooker("multi_cooker");
-static const itype_id itype_multi_cooker_filled("multi_cooker_filled");
 static const itype_id itype_nicotine_liquid("nicotine_liquid");
 static const itype_id itype_noise_emitter("noise_emitter");
 static const itype_id itype_noise_emitter_on("noise_emitter_on");

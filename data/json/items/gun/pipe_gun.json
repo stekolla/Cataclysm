@@ -73,7 +73,6 @@
     "copy-from": "rifle_home_made",
     "type": "GUN",
     "name": { "str": "modular pipe rifle" },
-    "looks_like": "rifle_223",
     "description": "A home-made rifle.  It is simply a pipe attached to a stock, with a hammer to strike the single round it holds. A pipe gun caliber conversion kit can be installed to change its caliber.",
     "weight": "1500 g",
     "volume": "1250 ml",

@@ -897,7 +897,6 @@
     "copy-from": "grenade",
     "type": "TOOL",
     "name": { "str": "improvised grenade" },
-    "looks_like": "makeshift_grenade",
     "description": "An improvised explosive device cobbled together from parts.  Use this item to light the fuse.  You will then have some amount of time before it explodes; throwing it would be a good idea.",
     "weight": "400 g",
     "price": "750 cent",

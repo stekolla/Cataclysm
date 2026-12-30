@@ -659,5 +659,40 @@
         "prob": 75
       }
     ]
+  },
+  {
+    "id": "SUS_silverware",
+    "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "drawer_storage" ],
+      "reward_tier": "common"
+    },
+    "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
+    "//2": "This group is for a silverware drawer.",
+    "subtype": "collection",
+    "entries": [ { "item": "knife_steak", "prob": 85 }, { "item": "fork", "prob": 10 } ]
+  },
+  {
+    "id": "SUS_utensils",
+    "type": "item_group",
+    "//design": {
+      "roles": [ "household_goods", "fixture_contents" ],
+      "activities": [ "kitchen", "dining" ],
+      "placement": "normal",
+      "storage_roles": [ "cabinet", "drawer_storage" ],
+      "reward_tier": "common"
+    },
+    "//": "SUS item groups are collections that contain a reasonable realistic distribution of items that might spawn in a given storage furniture.",
+    "//2": "This group is for a utensils drawer.",
+    "subtype": "collection",
+    "entries": [
+      { "item": "tongs", "prob": 95 },
+      { "item": "tongs", "prob": 50 },
+      { "item": "spatula", "prob": 5 },
+      { "item": "rolling_pin", "prob": 5 }
+    ]
   }
 ]

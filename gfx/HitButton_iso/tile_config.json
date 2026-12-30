@@ -3891,11 +3891,11 @@
           "fg": 1289
         },
         {
-          "id": ["gauntlets_bone", "gauntlets_chitin" ],
+          "id": ["gauntlets_chitin" ],
           "fg": 1290
         },
         {
-          "id": ["overlay_worn_gauntlets_bone", "overlay_worn_gauntlets_chitin" ],
+          "id": ["overlay_worn_gauntlets_chitin" ],
           "fg": 1291
         },
         {
@@ -4027,11 +4027,11 @@
           "fg": 1323
         },
         {
-          "id": ["sleeveless_trenchcoat_survivor", "dragonskin", "modularvestceramic", "lsurvivor_armor", "modularvesthard", "kevlar", "modularvest", "modularvestkevlar", "dump_pouch", "modularveststeel", "modularvestsuper" ],
+          "id": ["sleeveless_trenchcoat_survivor", "dragonskin", "ballistic_vest_esapi", "lsurvivor_armor", "kevlar", "ballistic_vest_light", "dump_pouch" ],
           "fg": 1324
         },
         {
-          "id": ["overlay_worn_sleeveless_trenchcoat_survivor", "overlay_worn_dragonskin", "overlay_worn_modularvestceramic", "overlay_worn_lsurvivor_armor", "overlay_worn_modularvesthard", "overlay_worn_kevlar", "overlay_worn_modularvest", "overlay_worn_modularvestkevlar", "overlay_worn_dump_pouch", "overlay_worn_modularveststeel", "overlay_worn_modularvestsuper" ],
+          "id": ["overlay_worn_sleeveless_trenchcoat_survivor", "overlay_worn_dragonskin", "overlay_worn_ballistic_vest_esapi", "overlay_worn_lsurvivor_armor", "overlay_worn_kevlar", "overlay_worn_ballistic_vest_light", "overlay_worn_dump_pouch" ],
           "fg": 1325
         },
         {
@@ -4155,11 +4155,11 @@
           "fg": 1355
         },
         {
-          "id": ["armor_bone" ],
+          "id": ["cuirass_bone" ],
           "fg": 1356
         },
         {
-          "id": ["overlay_worn_armor_bone" ],
+          "id": ["overlay_worn_cuirass_bone" ],
           "fg": 1357
         },
         {
@@ -4783,11 +4783,11 @@
           "fg": 1513
         },
         {
-          "id": ["power_armor_light" ],
+          "id": ["power_armor_plating_3" ],
           "fg": 1514
         },
         {
-          "id": ["overlay_worn_power_armor_light" ],
+          "id": ["overlay_worn_power_armor_plating_3" ],
           "fg": 1515
         },
         {
@@ -4799,11 +4799,11 @@
           "fg": 1517
         },
         {
-          "id": ["power_armor_basic" ],
+          "id": ["power_armor_exo_1" ],
           "fg": 1518
         },
         {
-          "id": ["overlay_worn_power_armor_basic" ],
+          "id": ["overlay_worn_power_armor_exo_1" ],
           "fg": 1519
         },
         {
@@ -4815,11 +4815,11 @@
           "fg": 1521
         },
         {
-          "id": ["power_armor_heavy" ],
+          "id": ["power_armor_plating_1" ],
           "fg": 1522
         },
         {
-          "id": ["overlay_worn_power_armor_heavy" ],
+          "id": ["overlay_worn_power_armor_plating_1" ],
           "fg": 1523
         },
         {
@@ -4927,7 +4927,7 @@
           "fg": 1548
         },
         {
-          "id": ["wearable_rx12", "rx11_stimpack", "rx12_injector", "vaccine_shot", "flu_shot", "adrenaline_injector", "syringe", "vacutainer" ],
+          "id": ["wearable_rx12", "rx11_stimpack", "rx12_injector", "vaccine_shot", "adrenaline_injector", "syringe", "vacutainer" ],
           "fg": 1549
         },
         {
@@ -4989,7 +4989,7 @@
           "fg": 1563
         },
         {
-          "id": ["phonebook", "poetry_book", "tall_tales", "fairy_tales", "plays_book", "essay_book", "philosophy_book", "story_book", "commune_prospectus", "guidebook", "mag_porn", "mag_news", "news_regional", "mag_gaming", "mag_comic", "novel_romance", "novel_spy", "novel_thriller", "novel_crime", "novel_crime2", "novel_scifi", "novel_drama", "novel_coa", "novel_coa2", "novel_buddy", "novel_road", "novel_adventure", "novel_experimental", "child_book", "novel_war", "novel_war2", "novel_western", "novel_samurai", "novel_swash", "novel_sports", "novel_fantasy", "novel_mystery", "novel_horror", "novel_erotic", "novel_tragedy", "novel_pulp", "novel_satire" ],
+          "id": ["phonebook", "poetry_book", "tall_tales", "fairy_tales", "plays_book", "essay_book", "philosophy_book", "story_book", "commune_prospectus", "guidebook", "mag_porn", "mag_news", "news_regional", "mag_gaming", "mag_comic", "novel_romance", "novel_spy", "novel_thriller", "novel_crime", "novel_scifi", "novel_drama", "novel_coa", "novel_buddy", "novel_road", "novel_adventure", "novel_experimental", "child_book", "novel_war", "novel_western", "novel_samurai", "novel_swash", "novel_sports", "novel_fantasy", "novel_mystery", "novel_horror", "novel_erotic", "novel_tragedy", "novel_pulp", "novel_satire" ],
           "//": "other noskill books (e.g. morale boosters)",
           "fg": 1564
         },
@@ -5019,11 +5019,11 @@
           "fg": 1569
         },
         {
-          "id": ["selfbow", "shortbow", "compbow", "compositebow", "recurbow", "reflexbow", "longbow", "reflexrecurvebow" ],
+          "id": ["selfbow", "shortbow", "compbow", "compositebow", "longbow" ],
           "fg": 1570
         },
         {
-          "id": ["overlay_wielded_selfbow", "overlay_wielded_shortbow", "overlay_wielded_compbow", "overlay_wielded_compositebow", "overlay_wielded_recurbow", "overlay_wielded_reflexbow", "overlay_wielded_longbow", "overlay_wielded_reflexrecurvebow" ],
+          "id": ["overlay_wielded_selfbow", "overlay_wielded_shortbow", "overlay_wielded_compbow", "overlay_wielded_compositebow", "overlay_wielded_longbow" ],
           "fg": 1571
         },
         {
@@ -5084,11 +5084,11 @@
           "fg": 1585
         },
         {
-          "id": ["rm228", "ruger_lcr_22", "sig_mosquito", "sw_22", "moss_brownie", "l_bak_223", "walther_ppk", "sig_p230", "colt_navy", "ruger_lcr_38", "sw_619", "taurus_38", "cop_38", "2_shot_special", "sig_40", "glock_22", "sw_610", "surv_six_shooter", "ruger_redhawk", "sw629", "deagle_44", "lemat_revolver", "colt_army", "usp_45", "surv_hand_cannon", "m1911", "l_sp_45", "l_mp_45", "l_enforcer_45", "testgun", "TANK", "raging_bull", "sw_500", "fn57", "needlepistol", "tokarev", "rm99_pistol", "rm103a_pistol", "glock_19", "usp_9mm", "l_sp_9mm", "l_mp_9mm", "l_lookout_9mm", "m9", "makarov", "pistol_flintlock", "minispeargun", "cerberus_laser", "coilgun", "ashot", "flaregun", "v29", "v29_cheap", "rugerlcp" ],
+          "id": ["rm228", "ruger_lcr_22", "sig_mosquito", "sw_22", "moss_brownie", "l_bak_223", "walther_ppk", "sig_p230", "colt_navy", "ruger_lcr_38", "sw_619", "taurus_38", "cop_38", "2_shot_special", "sig_40", "glock_22", "sw_610", "handmade_revolver", "ruger_redhawk", "sw629", "deagle_44", "lemat_revolver", "colt_army", "usp_45", "m1911", "l_sp_45", "l_mp_45", "l_enforcer_45", "testgun", "raging_bull", "sw_500", "fn57", "needlepistol", "tokarev", "rm99_pistol", "rm103a_pistol", "glock_19", "usp_9mm", "l_sp_9mm", "l_mp_9mm", "l_lookout_9mm", "m9", "makarov", "pistol_flintlock", "minispeargun", "cerberus_laser", "coilgun", "ashot", "flaregun", "v29", "rugerlcp" ],
           "fg": 1586
         },
         {
-          "id": ["overlay_wielded_rm228", "overlay_wielded_ruger_lcr_22", "overlay_wielded_sig_mosquito", "overlay_wielded_sw_22", "overlay_wielded_moss_brownie", "overlay_wielded_l_bak_223", "overlay_wielded_walther_ppk", "overlay_wielded_sig_p230", "overlay_wielded_colt_navy", "overlay_wielded_ruger_lcr_38", "overlay_wielded_sw_619", "overlay_wielded_taurus_38", "overlay_wielded_cop_38", "overlay_wielded_2_shot_special", "overlay_wielded_sig_40", "overlay_wielded_glock_22", "overlay_wielded_sw_610", "overlay_wielded_surv_six_shooter", "overlay_wielded_ruger_redhawk", "overlay_wielded_sw629", "overlay_wielded_deagle_44", "overlay_wielded_lemat_revolver", "overlay_wielded_colt_army", "overlay_wielded_usp_45", "overlay_wielded_surv_hand_cannon", "overlay_wielded_m1911", "overlay_wielded_l_sp_45", "overlay_wielded_l_mp_45", "overlay_wielded_l_enforcer_45", "overlay_wielded_testgun", "overlay_wielded_raging_bull", "overlay_wielded_sw_500", "overlay_wielded_fn57", "overlay_wielded_needlepistol", "overlay_wielded_tokarev", "overlay_wielded_rm99_pistol", "overlay_wielded_rm103a_pistol", "overlay_wielded_glock_19", "overlay_wielded_usp_9mm", "overlay_wielded_l_sp_9mm", "overlay_wielded_l_mp_9mm", "overlay_wielded_l_lookout_9mm", "overlay_wielded_m9", "overlay_wielded_makarov", "overlay_wielded_pistol_flintlock", "overlay_wielded_minispeargun", "overlay_wielded_cerberus_laser", "overlay_wielded_coilgun", "overlay_wielded_ashot", "overlay_wielded_flaregun", "overlay_wielded_v29", "overlay_wielded_v29_cheap", "overlay_wielded_rugerlcp" ],
+          "id": ["overlay_wielded_rm228", "overlay_wielded_ruger_lcr_22", "overlay_wielded_sig_mosquito", "overlay_wielded_sw_22", "overlay_wielded_moss_brownie", "overlay_wielded_l_bak_223", "overlay_wielded_walther_ppk", "overlay_wielded_sig_p230", "overlay_wielded_colt_navy", "overlay_wielded_ruger_lcr_38", "overlay_wielded_sw_619", "overlay_wielded_taurus_38", "overlay_wielded_cop_38", "overlay_wielded_2_shot_special", "overlay_wielded_sig_40", "overlay_wielded_glock_22", "overlay_wielded_sw_610", "overlay_wielded_handmade_revolver", "overlay_wielded_ruger_redhawk", "overlay_wielded_sw629", "overlay_wielded_deagle_44", "overlay_wielded_lemat_revolver", "overlay_wielded_colt_army", "overlay_wielded_usp_45", "overlay_wielded_m1911", "overlay_wielded_l_sp_45", "overlay_wielded_l_mp_45", "overlay_wielded_l_enforcer_45", "overlay_wielded_testgun", "overlay_wielded_raging_bull", "overlay_wielded_sw_500", "overlay_wielded_fn57", "overlay_wielded_needlepistol", "overlay_wielded_tokarev", "overlay_wielded_rm99_pistol", "overlay_wielded_rm103a_pistol", "overlay_wielded_glock_19", "overlay_wielded_usp_9mm", "overlay_wielded_l_sp_9mm", "overlay_wielded_l_mp_9mm", "overlay_wielded_l_lookout_9mm", "overlay_wielded_m9", "overlay_wielded_makarov", "overlay_wielded_pistol_flintlock", "overlay_wielded_minispeargun", "overlay_wielded_cerberus_laser", "overlay_wielded_coilgun", "overlay_wielded_ashot", "overlay_wielded_flaregun", "overlay_wielded_v29", "overlay_wielded_rugerlcp" ],
           "fg": 1587
         },
         {
@@ -5100,11 +5100,11 @@
           "fg": 1589
         },
         {
-          "id": ["hk_g80", "rifle_22", "marlin_9a", "ruger_1022", "ruger_mini", "surv_carbine_223", "hk_g36", "l_base_223", "l_car_223", "acr", "ar15", "m4a1", "l_mbr_223", "scar_l", "h&k416a5", "l_dsr_223", "m27iar", "l_lmg_223", "steyr_aug", "m249", "m2010", "win70", "weatherby_5", "browning_blr", "remington_700", "survivor_special_700", "m1918", "m1903", "garand", "combination_gun", "m1a", "rifle_308", "savage_111f", "hk_g3", "fn_fal", "scar_h", "m14ebr", "m240", "m60", "m134", "l_long_45", "m107a1", "m2browning", "m2browning_sawn", "ak74", "an94", "trex_gun", "ak47", "sks", "arx160", "mosin91_30", "mosin44", "mosin91_30_ebr", "mosin44_ebr", "rm51_assault_rifle", "rm88_battle_rifle", "rm614_lmg", "rm11b_sniper_rifle", "rm298", "rifle_9mm", "cx4", "rifle_flintlock", "carbine_flintlock", "bbgun", "helsing", "speargun", "doublespeargun", "airspeargun", "ftk93", "rebar_rifle", "heavy_rail_rifle", "nailrifle", "tihar", "plasma_rifle", "nx17", "laser_rifle", "unbio_blaster_gun", "laser_cannon" ],
+          "id": ["hk_g80", "pipe_rifle", "marlin_9a", "ruger_1022", "ruger_mini", "hk_g36", "l_base_223", "l_car_223", "acr", "ar15", "m4a1", "l_mbr_223", "scar_l", "h&k416a5", "l_dsr_223", "m27iar", "l_lmg_223", "steyr_aug", "m249", "m2010", "win70", "weatherby_5", "browning_blr", "remington_700", "m1918", "m1903", "garand", "combination_gun", "m1a", "handmade_carbine", "savage_111f", "hk_g3", "fn_fal", "scar_h", "m14ebr", "m240", "m60", "m134", "l_long_45", "m107a1", "m2browning", "m2browning_sawn", "ak74", "an94", "trex_gun", "ak47", "sks", "arx160", "mosin91_30", "mosin44", "mosin91_30_ebr", "mosin44_ebr", "rm51_assault_rifle", "rm88_battle_rifle", "rm614_lmg", "rm11b_sniper_rifle", "rm298", "cx4", "rifle_flintlock", "carbine_flintlock", "bbgun", "helsing", "speargun", "doublespeargun", "airspeargun", "ftk93", "rebar_rifle", "heavy_rail_rifle", "nailrifle", "tihar", "plasma_rifle", "nx17", "laser_rifle", "unbio_blaster_gun", "laser_cannon" ],
           "fg": 1590
         },
         {
-          "id": ["overlay_wielded_hk_g80", "overlay_wielded_rifle_22", "overlay_wielded_marlin_9a", "overlay_wielded_ruger_1022", "overlay_wielded_ruger_mini", "overlay_wielded_surv_carbine_223", "overlay_wielded_hk_g36", "overlay_wielded_l_base_223", "overlay_wielded_l_car_223", "overlay_wielded_acr", "overlay_wielded_ar15", "overlay_wielded_m4a1", "overlay_wielded_l_mbr_223", "overlay_wielded_scar_l", "overlay_wielded_h&k416a5", "overlay_wielded_l_dsr_223", "overlay_wielded_m27iar", "overlay_wielded_l_lmg_223", "overlay_wielded_steyr_aug", "overlay_wielded_m249", "overlay_wielded_m2010", "overlay_wielded_win70", "overlay_wielded_weatherby_5", "overlay_wielded_browning_blr", "overlay_wielded_remington_700", "overlay_wielded_survivor_special_700", "overlay_wielded_m1918", "overlay_wielded_m1903", "overlay_wielded_garand", "overlay_wielded_combination_gun", "overlay_wielded_m1a", "overlay_wielded_rifle_308", "overlay_wielded_savage_111f", "overlay_wielded_hk_g3", "overlay_wielded_fn_fal", "overlay_wielded_scar_h", "overlay_wielded_m14ebr", "overlay_wielded_m240", "overlay_wielded_m60", "overlay_wielded_m134", "overlay_wielded_l_long_45", "overlay_wielded_m107a1", "overlay_wielded_m2browning", "overlay_wielded_m2browning_sawn", "overlay_wielded_ak74", "overlay_wielded_an94", "overlay_wielded_trex_gun", "overlay_wielded_ak47", "overlay_wielded_sks", "overlay_wielded_arx160", "overlay_wielded_mosin91_30", "overlay_wielded_mosin44", "overlay_wielded_mosin91_30_ebr", "overlay_wielded_mosin44_ebr", "overlay_wielded_rm51_assault_rifle", "overlay_wielded_rm88_battle_rifle", "overlay_wielded_rm614_lmg", "overlay_wielded_rm11b_sniper_rifle", "overlay_wielded_rm298", "overlay_wielded_rifle_9mm", "overlay_wielded_cx4", "overlay_wielded_rifle_flintlock", "overlay_wielded_carbine_flintlock", "overlay_wielded_bbgun", "overlay_wielded_helsing", "overlay_wielded_speargun", "overlay_wielded_doublespeargun", "overlay_wielded_airspeargun", "overlay_wielded_ftk93", "overlay_wielded_rebar_rifle", "overlay_wielded_heavy_rail_rifle", "overlay_wielded_nailrifle", "overlay_wielded_tihar", "overlay_wielded_plasma_rifle", "overlay_wielded_nx17", "overlay_wielded_laser_rifle", "overlay_wielded_unbio_blaster_gun", "overlay_wielded_laser_cannon" ],
+          "id": ["overlay_wielded_hk_g80", "overlay_wielded_pipe_rifle", "overlay_wielded_marlin_9a", "overlay_wielded_ruger_1022", "overlay_wielded_ruger_mini", "overlay_wielded_hk_g36", "overlay_wielded_l_base_223", "overlay_wielded_l_car_223", "overlay_wielded_acr", "overlay_wielded_ar15", "overlay_wielded_m4a1", "overlay_wielded_l_mbr_223", "overlay_wielded_scar_l", "overlay_wielded_h&k416a5", "overlay_wielded_l_dsr_223", "overlay_wielded_m27iar", "overlay_wielded_l_lmg_223", "overlay_wielded_steyr_aug", "overlay_wielded_m249", "overlay_wielded_m2010", "overlay_wielded_win70", "overlay_wielded_weatherby_5", "overlay_wielded_browning_blr", "overlay_wielded_remington_700", "overlay_wielded_m1918", "overlay_wielded_m1903", "overlay_wielded_garand", "overlay_wielded_combination_gun", "overlay_wielded_m1a", "overlay_wielded_handmade_carbine", "overlay_wielded_savage_111f", "overlay_wielded_hk_g3", "overlay_wielded_fn_fal", "overlay_wielded_scar_h", "overlay_wielded_m14ebr", "overlay_wielded_m240", "overlay_wielded_m60", "overlay_wielded_m134", "overlay_wielded_l_long_45", "overlay_wielded_m107a1", "overlay_wielded_m2browning", "overlay_wielded_m2browning_sawn", "overlay_wielded_ak74", "overlay_wielded_an94", "overlay_wielded_trex_gun", "overlay_wielded_ak47", "overlay_wielded_sks", "overlay_wielded_arx160", "overlay_wielded_mosin91_30", "overlay_wielded_mosin44", "overlay_wielded_mosin91_30_ebr", "overlay_wielded_mosin44_ebr", "overlay_wielded_rm51_assault_rifle", "overlay_wielded_rm88_battle_rifle", "overlay_wielded_rm614_lmg", "overlay_wielded_rm11b_sniper_rifle", "overlay_wielded_rm298", "overlay_wielded_cx4", "overlay_wielded_rifle_flintlock", "overlay_wielded_carbine_flintlock", "overlay_wielded_bbgun", "overlay_wielded_helsing", "overlay_wielded_speargun", "overlay_wielded_doublespeargun", "overlay_wielded_airspeargun", "overlay_wielded_ftk93", "overlay_wielded_rebar_rifle", "overlay_wielded_heavy_rail_rifle", "overlay_wielded_nailrifle", "overlay_wielded_tihar", "overlay_wielded_plasma_rifle", "overlay_wielded_nx17", "overlay_wielded_laser_rifle", "overlay_wielded_unbio_blaster_gun", "overlay_wielded_laser_cannon" ],
           "fg": 1591
         },
         {
@@ -5132,11 +5132,11 @@
           "fg": 1597
         },
         {
-          "id": ["cutlass_fake", "katana_fake", "broadsword_fake", "knife_rm42", "sword_forged", "fencing_epee", "fencing_sabre", "wakizashi_fake", "kris_fake", "machete", "firemachete_off", "cutlass", "tanto", "kris", "wakizashi", "katana", "broadsword", "broadfire_off", "makeshift_machete", "knife_steak", "knife_butcher", "survivor_machete", "knife_hunting", "makeshift_knife", "knife_combat", "kukri", "knife_rambo", "diveknife", "knife_trench", "firekatana_off", "shishkebab_off", "throwing_knife" ],
+          "id": ["cutlass_fake", "katana_fake", "broadsword_fake", "knife_rm42", "sword_forged", "fencing_epee", "fencing_sabre", "wakizashi_fake", "kris_fake", "machete", "cutlass", "tanto", "kris", "wakizashi", "katana", "broadsword", "broadfire_off", "makeshift_machete", "knife_steak", "knife_butcher", "survivor_machete", "knife_hunting", "makeshift_knife", "knife_combat", "kukri", "knife_rambo", "diveknife", "knife_trench", "firekatana_off", "shishkebab_off", "throwing_knife" ],
           "fg": 1598
         },
         {
-          "id": ["overlay_wielded_cutlass_fake", "overlay_wielded_katana_fake", "overlay_wielded_broadsword_fake", "overlay_wielded_knife_rm42", "overlay_wielded_sword_forged", "overlay_wielded_fencing_epee", "overlay_wielded_fencing_sabre", "overlay_wielded_wakizashi_fake", "overlay_wielded_kris_fake", "overlay_wielded_machete", "overlay_wielded_firemachete_off", "overlay_wielded_cutlass", "overlay_wielded_tanto", "overlay_wielded_kris", "overlay_wielded_wakizashi", "overlay_wielded_katana", "overlay_wielded_broadsword", "overlay_wielded_broadfire_off", "overlay_wielded_makeshift_machete", "overlay_wielded_knife_steak", "overlay_wielded_knife_butcher", "overlay_wielded_survivor_machete", "overlay_wielded_knife_hunting", "overlay_wielded_makeshift_knife", "overlay_wielded_knife_combat", "overlay_wielded_kukri", "overlay_wielded_knife_rambo", "overlay_wielded_diveknife", "overlay_wielded_knife_trench", "overlay_wielded_firekatana_off", "overlay_wielded_shishkebab_off", "overlay_wielded_throwing_knife" ],
+          "id": ["overlay_wielded_cutlass_fake", "overlay_wielded_katana_fake", "overlay_wielded_broadsword_fake", "overlay_wielded_knife_rm42", "overlay_wielded_sword_forged", "overlay_wielded_fencing_epee", "overlay_wielded_fencing_sabre", "overlay_wielded_wakizashi_fake", "overlay_wielded_kris_fake", "overlay_wielded_machete", "overlay_wielded_cutlass", "overlay_wielded_tanto", "overlay_wielded_kris", "overlay_wielded_wakizashi", "overlay_wielded_katana", "overlay_wielded_broadsword", "overlay_wielded_broadfire_off", "overlay_wielded_makeshift_machete", "overlay_wielded_knife_steak", "overlay_wielded_knife_butcher", "overlay_wielded_survivor_machete", "overlay_wielded_knife_hunting", "overlay_wielded_makeshift_knife", "overlay_wielded_knife_combat", "overlay_wielded_kukri", "overlay_wielded_knife_rambo", "overlay_wielded_diveknife", "overlay_wielded_knife_trench", "overlay_wielded_firekatana_off", "overlay_wielded_shishkebab_off", "overlay_wielded_throwing_knife" ],
           "fg": 1599
         },
         {
@@ -5148,11 +5148,11 @@
           "fg": 1601
         },
         {
-          "id": ["firemachete_on", "firekatana_on", "broadfire_on", "shishkebab_on" ],
+          "id": ["firekatana_on", "broadfire_on", "shishkebab_on" ],
           "fg": 1602
         },
         {
-          "id": ["overlay_wielded_firemachete_on", "overlay_wielded_firekatana_on", "overlay_wielded_broadfire_on", "overlay_wielded_shishkebab_on" ],
+          "id": ["overlay_wielded_firekatana_on", "overlay_wielded_broadfire_on", "overlay_wielded_shishkebab_on" ],
           "fg": 1603
         },
         {
@@ -5588,28 +5588,8 @@
           "fg": 1711
         },
         {
-          "id": ["poppy_flower" ],
-          "fg": 1712
-        },
-        {
           "id": ["poppy_bud" ],
           "fg": 1713
-        },
-        {
-          "id": ["bluebell_flower" ],
-          "fg": 1714
-        },
-        {
-          "id": ["bluebell_bud" ],
-          "fg": 1715
-        },
-        {
-          "id": ["dahlia_flower" ],
-          "fg": 1716
-        },
-        {
-          "id": ["dahlia_bud" ],
-          "fg": 1717
         },
         {
           "id": ["tanbark" ],
@@ -5964,10 +5944,6 @@
           "fg": 1805
         },
         {
-          "id": ["tanning_hide" ],
-          "fg": 1806
-        },
-        {
           "id": ["pheromone" ],
           "fg": 1807
         },
@@ -5976,7 +5952,7 @@
           "fg": 1808
         },
         {
-          "id": ["tanned_pelt", "tanned_hide" ],
+          "id": ["tanned_pelt" ],
           "fg": 1809
         },
         {
@@ -6004,10 +5980,6 @@
           "fg": 1815
         },
         {
-          "id": ["glass_plate" ],
-          "fg": 1816
-        },
-        {
           "id": ["glass_bowl" ],
           "fg": 1817
         },
@@ -6022,10 +5994,6 @@
         {
           "id": ["acidbomb", "acidbomb_act" ],
           "fg": 1820
-        },
-        {
-          "id": ["matchbomb", "matchbomb_act" ],
-          "fg": 1821
         },
         {
           "id": ["crackpipe" ],
@@ -6239,7 +6207,7 @@
           "fg": 1881
         },
         {
-          "id": ["oxygen", "hydrogen", "plasma" ],
+          "id": ["hydrogen", "plasma" ],
           "fg": 1882
         },
         {
@@ -6263,7 +6231,7 @@
           "fg": 1887
         },
         {
-          "id": ["nyquil", "blueberries_cooked", "jam_blueberries" ],
+          "id": ["nyquil", "jam_blueberries" ],
           "fg": 1888
         },
         {
@@ -6275,7 +6243,7 @@
           "fg": 1890
         },
         {
-          "id": ["water", "water_clean", "water_mineral", "salt_water", "vodka", "brew_vodka", "gin", "rum", "brew_rum", "triple_sec", "disinfectant", "saline", "sweet_water", "chem_sulphuric_acid", "chem_acetone", "chem_nitric_acid", "chem_hydrogen_peroxide_conc", "chem_acetic_acid", "chem_ethanol" ],
+          "id": ["water", "water_clean", "water_mineral", "salt_water", "vodka", "brew_vodka", "gin", "rum", "brew_rum", "triple_sec", "disinfectant", "saline", "sweet_water", "chem_sulphuric_acid", "chem_nitric_acid", "chem_hydrogen_peroxide_conc", "chem_acetic_acid", "chem_ethanol" ],
           "fg": 1891
         },
         {
@@ -6307,11 +6275,11 @@
           "fg": 1898
         },
         {
-          "id": ["V8", "soup_veggy", "soup_meat", "curry_veggy", "curry_meat", "soup_woods", "soup_human", "soup_tomato", "wine_cabernet", "wine_noir", "bum_wine", "brew_bum_wine", "iv_mutagen_beast", "iv_mutagen_ursine", "iv_mutagen_feline", "iv_mutagen_lupine", "iv_mutagen_chimera", "kompot", "blood", "sauce_red", "ketchup", "taint_tornado", "strawberries_cooked", "jam_strawberries", "fruit_cooked", "jam_fruit", "drink_kalimotxo" ],
+          "id": ["V8", "soup_veggy", "soup_meat", "curry_veggy", "curry_meat", "soup_woods", "soup_human", "soup_tomato", "wine_cabernet", "wine_noir", "bum_wine", "brew_bum_wine", "iv_mutagen_beast", "iv_mutagen_ursine", "iv_mutagen_feline", "iv_mutagen_lupine", "iv_mutagen_chimera", "kompot", "blood", "sauce_red", "ketchup", "taint_tornado", "jam_strawberries", "fruit_cooked", "jam_fruit", "drink_kalimotxo" ],
           "fg": 1899
         },
         {
-          "id": ["milk", "con_milk", "wine_riesling", "wine_chardonnay", "bleach", "ammonia", "can_coconut", "chem_hydrogen_peroxide", "mayonnaise", "milk_curdled", "brew_milk_curdled", "vinegar", "soup_cullenskink", "horseradish", "eggnog", "eggnog_spiked" ],
+          "id": ["milk", "con_milk", "wine_riesling", "wine_chardonnay", "bleach", "ammonia", "can_coconut", "chem_hydrogen_peroxide", "mayonnaise", "vinegar", "soup_cullenskink", "horseradish", "eggnog", "eggnog_spiked" ],
           "fg": 1900
         },
         {
@@ -6352,7 +6320,7 @@
           "fg": 1908
         },
         {
-          "id": ["fish_bait_veggy", "veggy", "veggy_wild", "dandelion_cooked", "veggy_tainted", "veggy_cooked", "veggy_wild_cooked", "veggy_aspic", "broccoli", "irradiated_broccoli", "seasoning_italian", "wild_herbs", "mre_veggy", "mre_chicken", "tea_raw", "veggy_canned", "veggy_salted", "spaghetti_pesto", "weed", "seed_weed", "sauerkraut", "chaw", "dry_veggy", "veggy_salad", "dried_salad", "insta_salad", "dry_veggy_tainted", "seed_thyme", "seed_canola", "seed_dogbane", "seed_bee_balm", "seed_mugwort", "seed_buckwheat", "seed_wild_herbs", "seed_veggy_wild", "seed_raw_dandelion", "seed_rhubarb", "seed_mushroom", "seed_mushroom_morel", "seed_mushroom_magic", "seed_mushroom_poison", "seed_pumpkin" ],
+          "id": ["fish_bait_veggy", "veggy", "veggy_wild", "dandelion_cooked", "veggy_tainted", "veggy_cooked", "veggy_wild_cooked", "veggy_aspic", "broccoli", "irradiated_broccoli", "seasoning_italian", "wild_herbs", "mre_veggy", "mre_chicken", "tea_raw", "veggy_canned", "veggy_salted", "spaghetti_pesto", "weed", "seed_weed", "sauerkraut", "chaw", "dry_veggy", "veggy_salad", "dried_salad", "insta_salad", "dry_veggy_tainted", "seed_thyme", "seed_canola", "seed_dogbane", "seed_bee_balm", "seed_mugwort", "seed_buckwheat", "seed_wild_herbs", "seed_veggy_wild", "seed_raw_dandelion", "seed_rhubarb", "seed_pumpkin" ],
           "//": "powder green",
           "fg": 1909
         },
@@ -6620,7 +6588,7 @@
           "fg": 1982
         },
         {
-          "id": ["sandwich_pb", "sandwich_pbj", "sandwich_pbh", "manwich", "blt", "sandwich_cheese_grilled", "sandwich_cheese", "sandwich_jam", "sandwich_sauce", "sandwich_t", "sandwich_human", "fish_sandwich" ],
+          "id": ["sandwich_pb", "sandwich_pbj", "sandwich_pbh", "manwich", "sandwich_cheese_grilled", "sandwich_cheese", "sandwich_jam", "sandwich_sauce", "sandwich_t", "sandwich_human", "fish_sandwich" ],
           "fg": 1983
         },
         {
@@ -6848,11 +6816,11 @@
           "fg": 2039
         },
         {
-          "id": ["tool_anfo_charge", "tool_black_powder_bomb", "tool_black_powder_charge", "tool_rdx_sand_bomb", "tool_rdx_charge", "fertilizer_bomb" ],
+          "id": ["tool_anfo_charge", "tool_black_powder_bomb", "tool_black_powder_charge", "tool_rdx_charge", "fertilizer_bomb" ],
           "fg": 2040
         },
         {
-          "id": ["tool_anfo_charge_act", "tool_black_powder_bomb_act", "tool_black_powder_charge_act", "tool_rdx_sand_bomb_act", "tool_rdx_charge_act", "fertilizer_bomb_act" ],
+          "id": ["tool_anfo_charge_act", "tool_black_powder_charge_act", "tool_rdx_charge_act", "fertilizer_bomb_act" ],
           "fg": 2041
         },
         {
@@ -7100,7 +7068,7 @@
           "fg": 2102
         },
         {
-          "id": ["heatpack", "heatpack_used" ],
+          "id": ["heatpack" ],
           "fg": 2103
         },
         {
@@ -7280,7 +7248,7 @@
           "fg": 2147
         },
         {
-          "id": ["battery_atomic", "double_plutonium_core" ],
+          "id": ["battery_atomic" ],
           "fg": 2148
         },
         {
@@ -7376,7 +7344,7 @@
           "fg": 2173
         },
         {
-          "id": ["knife_butter", "fork", "spoon", "spork", "foon", "scalpel" ],
+          "id": ["fork", "spatula", "scalpel" ],
           "fg": 2174
         },
         {
@@ -7500,10 +7468,6 @@
           "fg": 2204
         },
         {
-          "id": ["welder_crude" ],
-          "fg": 2205
-        },
-        {
           "id": ["brazier", "f_brazier" ],
           "fg": 2206
         },
@@ -7580,7 +7544,7 @@
           "fg": 2224
         },
         {
-          "id": ["l_car_223_kit", "l_mbr_223_kit", "l_dsr_223_kit", "l_lmg_223_kit", "retool_45", "shoulder_strap", "suppressor", "shot_suppressor", "crafted_suppressor", "grip", "barrel_big", "barrel_small", "barrel_rifled", "clip", "clip2", "spare_mag", "brass_catcher", "stabilizer", "blowback", "autofire", "retool_9mm", "retool_22", "retool_57", "retool_46", "retool_308", "retool_223", "conversion_battle", "conversion_sniper", "m203", "m320_mod", "aux_flamer", "pipe_launcher40mm", "bayonet", "sword_bayonet", "pistol_bayonet", "lemat_revolver_shotgun", "u_shotgun", "masterkey", "rm121aux", "combination_gun_shotgun", "combination_gun_shotgun_pipe", "ksg_aux_shotgun", "gun_crossbow", "laser_sight", "bow_sight", "bow_stabilizer", "arrowrest", "rail_laser_sight", "improve_sights", "red_dot_sight", "holo_sight", "rifle_scope", "pistol_scope", "barrel_ported", "muzzle_brake", "pistol_grip", "adjustable_stock", "folding_stock", "light_grip", "recoil_stock", "pistol_stock", "waterproof_gunmod", "tuned_mechanism", "match_trigger", "bipod", "diamond_bayonet", "diamond_sword_bayonet", "diamond_pistol_bayonet", "upstest", "mn_classic_kit" ],
+          "id": ["l_car_223_kit", "l_mbr_223_kit", "l_dsr_223_kit", "l_lmg_223_kit", "retool_pipe_45", "shoulder_strap", "suppressor", "shot_suppressor", "crafted_suppressor", "grip", "barrel_small", "clip", "clip2", "spare_mag", "brass_catcher", "stabilizer", "autofire", "retool_pipe_9mm", "retool_pipe_22", "retool_57", "retool_46", "retool_mcx_762", "retool_223", "conversion_battle", "conversion_sniper", "m203", "m320_mod", "aux_flamer", "pipe_launcher40mm", "bayonet", "sword_bayonet", "pistol_bayonet", "lemat_revolver_shotgun", "u_shotgun", "masterkey", "rm121aux", "combination_gun_shotgun", "combination_gun_shotgun_pipe", "ksg_aux_shotgun", "gun_crossbow", "laser_sight", "bow_sight", "bow_stabilizer", "arrowrest", "rail_laser_sight", "improve_sights", "red_dot_sight", "holo_sight", "rifle_scope", "pistol_scope", "barrel_ported", "muzzle_brake", "pistol_grip", "adjustable_stock", "folding_stock", "light_grip", "recoil_stock", "pistol_stock", "waterproof_gunmod", "tuned_mechanism", "match_trigger", "bipod", "diamond_bayonet", "diamond_sword_bayonet", "diamond_pistol_bayonet", "upstest", "mn_classic_kit" ],
           "fg": 2225
         },
         {
@@ -7638,10 +7602,6 @@
         {
           "id": ["rock_quern" ],
           "fg": 2239
-        },
-        {
-          "id": ["rock_pot" ],
-          "fg": 2240
         },
         {
           "id": ["candle" ],
@@ -8310,7 +8270,7 @@
           "fg": 2416
         },
         {
-          "id": ["mon_turret", "mon_exploder", "bot_turret" ],
+          "id": ["mon_turret", "mon_exploder", "bot_turret_light" ],
           "fg": 2417
         },
         {
@@ -8322,7 +8282,7 @@
           "fg": 2419
         },
         {
-          "id": ["mon_turret_rifle", "bot_rifleturret" ],
+          "id": ["mon_turret_rifle", "bot_turret_medium" ],
           "fg": 2420
         },
         {

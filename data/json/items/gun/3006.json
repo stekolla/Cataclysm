@@ -172,7 +172,6 @@
     "copy-from": "rifle_manual",
     "type": "GUN",
     "name": { "str": "handmade carbine" },
-    "looks_like": "rifle_308",
     "description": "A modular handmade lever-action carbine chambered in .30-06 with a 5-round internal magazine.  A marked improvement over the crude single-shot pipe rifle, its simple design allows for field conversion to .223 or .308, and various magazine adapters can be fitted.",
     "weight": "2125 g",
     "volume": "1750 ml",

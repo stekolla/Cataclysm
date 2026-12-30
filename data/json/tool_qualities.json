@@ -336,16 +336,6 @@
   },
   {
     "type": "tool_quality",
-    "id": "EXTRACT",
-    "name": { "str": "extraction", "ctxt": "tool quality name" }
-  },
-  {
-    "type": "tool_quality",
-    "id": "FILTER",
-    "name": { "str": "filtration", "ctxt": "tool quality name" }
-  },
-  {
-    "type": "tool_quality",
     "id": "SANDING",
     "name": { "str": "sanding", "ctxt": "tool quality name" }
   },

@@ -1262,9 +1262,15 @@
   {
     "id": "bowling_balls",
     "type": "item_group",
-    "//design": { "roles": [  ], "activities": [  ], "placement": "internal" },
-    "subtype": "distribution",
-    "entries": [  ]
+    "//design": {
+      "roles": [ "equipment_stock" ],
+      "activities": [ "sports" ],
+      "placement": "normal",
+      "storage_roles": [ "display_rack", "locker" ],
+      "terrain_roles": [ "floor" ]
+    },
+    "subtype": "collection",
+    "entries": [ { "item": "bowling_ball", "prob": 25 } ]
   },
   {
     "type": "item_group",

@@ -48,7 +48,6 @@ static const itype_id itype_press_workbench("press_workbench");
 static const itype_id itype_sewing_kit("sewing_kit");
 static const itype_id itype_UPS("UPS");
 static const itype_id itype_welder("welder");
-static const itype_id itype_welder_crude("welder_crude");
 
 static const trait_id trait_DEBUG_HS("DEBUG_HS");
 
@@ -894,8 +893,8 @@ requirement_data requirement_data::disassembly_requirements() const {
             const itype_id& type = tool.type;
 
             // If crafting required a welder or forge then disassembly requires metal sawing
-            if (type == itype_welder || type == itype_welder_crude || type == itype_oxy_torch
-                || type == itype_forge || type == itype_char_forge) {
+            if (type == itype_welder || type == itype_oxy_torch || type == itype_forge
+                || type == itype_char_forge) {
                 new_qualities.emplace_back(quality_id("SAW_M_FINE"), 1, 1);
                 replaced = true;
                 break;

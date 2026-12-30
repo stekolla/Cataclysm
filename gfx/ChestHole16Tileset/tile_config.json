@@ -1157,12 +1157,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_double_plutonium_core",
-          "fg": 159,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_p_carpet",
           "fg": 160,
           "bg": 632,
@@ -1731,7 +1725,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_armor_bone",
+          "id": "overlay_wielded_cuirass_bone",
           "fg": 3679,
           "bg": 632,
           "rotates": false
@@ -3601,43 +3595,19 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_modularvest",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_hsurvivor_suit",
           "fg": 3689,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "overlay_wielded_modularvestceramic",
+          "id": "overlay_wielded_ballistic_vest_esapi",
           "fg": 423,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "overlay_wielded_modularvesthard",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_modularvestkevlar",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_modularveststeel",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_modularvestsuper",
+          "id": "overlay_wielded_ballistic_vest_light",
           "fg": 423,
           "bg": 632,
           "rotates": false
@@ -3841,7 +3811,7 @@
           "fg": 475
         },
         {
-          "id": ["overlay_wielded_gauntlets_bone", "overlay_wielded_armguard_bone"],
+          "id": ["overlay_wielded_armguard_bone"],
           "fg": 3198,
           "rotates": false
         },
@@ -4157,7 +4127,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_power_armor_basic",
+          "id": "overlay_wielded_power_armor_exo_1",
           "fg": 3716,
           "bg": 632,
           "rotates": false
@@ -4169,7 +4139,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_power_armor_heavy",
+          "id": "overlay_wielded_power_armor_plating_1",
           "fg": 3713,
           "bg": 632,
           "rotates": false
@@ -4193,7 +4163,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_power_armor_light",
+          "id": "overlay_wielded_power_armor_plating_3",
           "fg": 3719,
           "bg": 632,
           "rotates": false
@@ -4827,30 +4797,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_seed_mushroom",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_seed_mushroom_magic",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_seed_mushroom_morel",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_seed_mushroom_poison",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_seed_oats",
           "fg": 955,
           "bg": 632,
@@ -5363,20 +5309,8 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_barrel_big",
-          "fg": 1590,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_barrel_ported",
           "fg": 1591,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_barrel_rifled",
-          "fg": 1592,
           "bg": 632,
           "rotates": false
         },
@@ -6182,12 +6116,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_chem_acetone",
-          "fg": 751,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_chem_sulphuric_acid",
           "fg": 751,
           "bg": 632,
@@ -6218,32 +6146,14 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_blowback",
-          "fg": 1596,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_blowgun",
           "fg": 1434,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "overlay_wielded_blt",
-          "fg": 753,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_blueberries",
           "fg": 754,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_blueberries_cooked",
-          "fg": 755,
           "bg": 632,
           "rotates": false
         },
@@ -7310,12 +7220,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_milk_curdled",
-          "fg": 808,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_contacts",
           "fg": 807,
           "bg": 632,
@@ -7790,18 +7694,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_firemachete_off",
-          "fg": 2369,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_firemachete_on",
-          "fg": 2370,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_fish_bowl",
           "fg": 1230,
           "bg": 632,
@@ -7986,12 +7878,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_foon",
-          "fg": 1233,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_foot_crank",
           "fg": 1235,
           "bg": 632,
@@ -8156,12 +8042,6 @@
         {
           "id": "overlay_wielded_glass_bowl",
           "fg": 1241,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_glass_plate",
-          "fg": 1242,
           "bg": 632,
           "rotates": false
         },
@@ -8362,11 +8242,6 @@
           "fg": 2404,
           "bg": 632,
           "rotates": false
-        },
-        {
-          "id": "overlay_wielded_heatpack_used",
-          "fg": 2405,
-          "bg": 632
         },
         {
           "id": "overlay_wielded_helsing",
@@ -8978,12 +8853,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_knife_butter",
-          "fg": 1268,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_knife_combat",
           "fg": 2418,
           "bg": 632,
@@ -9391,18 +9260,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_matchbomb",
-          "fg": 2438,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_matchbomb_act",
-          "fg": 2439,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_fertilizer_bomb",
           "fg": 2438,
           "bg": 632,
@@ -9572,12 +9429,6 @@
         },
         {
           "id": ["milk", "eggnog", "eggnog_spiked"],
-          "fg": 808,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_brew_milk_curdled",
           "fg": 808,
           "bg": 632,
           "rotates": false
@@ -9946,7 +9797,7 @@
           "rotates": false
         },
         {
-          "id": ["overlay_wielded_nailgun", "overlay_wielded_v29", "overlay_wielded_v29_cheap"],
+          "id": ["overlay_wielded_nailgun", "overlay_wielded_v29"],
           "fg": 3652,
           "bg": 632,
           "rotates": false
@@ -10218,13 +10069,13 @@
           "rotates": false
         },
         {
-          "id": ["pipe_shotgun", "rifle_3006"],
+          "id": ["pipe_shotgun"],
           "fg": 1527,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "overlay_wielded_rifle_308",
+          "id": "overlay_wielded_handmade_carbine",
           "fg": 1527,
           "bg": 632,
           "rotates": false
@@ -10605,26 +10456,8 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_recurbow",
-          "fg": 1534,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_ref_lighter",
           "fg": 2847,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_reflexbow",
-          "fg": 1535,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_reflexrecurvebow",
-          "fg": 1536,
           "bg": 632,
           "rotates": false
         },
@@ -10659,12 +10492,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_reinforced_glass_pane",
-          "fg": 1361,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_reinforced_solar_panel",
           "fg": 1362,
           "bg": 632,
@@ -10683,7 +10510,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_retool_22",
+          "id": "overlay_wielded_retool_pipe_22",
           "fg": 1608,
           "bg": 632,
           "rotates": false
@@ -10694,12 +10521,12 @@
           "bg": 632
         },
         {
-          "id": "overlay_wielded_retool_308",
+          "id": "overlay_wielded_retool_mcx_762",
           "fg": 1608,
           "bg": 632
         },
         {
-          "id": "overlay_wielded_retool_45",
+          "id": "overlay_wielded_retool_pipe_45",
           "fg": 1609,
           "bg": 632,
           "rotates": false
@@ -10717,7 +10544,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_retool_9mm",
+          "id": "overlay_wielded_retool_pipe_9mm",
           "fg": 1612,
           "bg": 632,
           "rotates": false
@@ -10740,14 +10567,8 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_rifle_22",
+          "id": "overlay_wielded_pipe_rifle",
           "fg": 1541,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_rifle_9mm",
-          "fg": 1542,
           "bg": 632,
           "rotates": false
         },
@@ -10814,12 +10635,6 @@
         {
           "id": "overlay_wielded_rock",
           "fg": 1363,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_rock_pot",
-          "fg": 1364,
           "bg": 632,
           "rotates": false
         },
@@ -11374,14 +11189,8 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_spoon",
+          "id": "overlay_wielded_spatula",
           "fg": 1389,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_spork",
-          "fg": 1390,
           "bg": 632,
           "rotates": false
         },
@@ -11502,12 +11311,6 @@
         {
           "id": "overlay_wielded_strawberries",
           "fg": 975,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_strawberries_cooked",
-          "fg": 880,
           "bg": 632,
           "rotates": false
         },
@@ -11645,12 +11448,6 @@
         },
         {
           "id": "overlay_wielded_morphine",
-          "fg": 1404,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_flu_shot",
           "fg": 1404,
           "bg": 632,
           "rotates": false
@@ -13063,20 +12860,8 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_tanning_hide",
-          "fg": 3442,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_tanning_pelt",
           "fg": 3442,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_tanned_hide",
-          "fg": 3443,
           "bg": 632,
           "rotates": false
         },
@@ -13332,12 +13117,6 @@
           "id": "overlay_wielded_egg_reptile",
           "fg": 3472,
           "bg": 632
-        },
-        {
-          "id": "overlay_wielded_surv_hand_cannon",
-          "fg": 3474,
-          "bg": 632,
-          "rotates": false
         },
         {
           "id": "overlay_wielded_armor_nomad",
@@ -13820,12 +13599,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_tool_black_powder_bomb_act",
-          "fg": 3531,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_tool_black_powder_charge",
           "fg": 3530,
           "bg": 632,
@@ -13845,18 +13618,6 @@
         },
         {
           "id": "overlay_wielded_tool_rdx_charge_act",
-          "fg": 3531,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_tool_rdx_sand_bomb",
-          "fg": 3530,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_tool_rdx_sand_bomb_act",
           "fg": 3531,
           "bg": 632,
           "rotates": false
@@ -14156,12 +13917,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_welder_crude",
-          "fg": 2556,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_wheat",
           "fg": 995,
           "bg": 632,
@@ -14432,12 +14187,6 @@
         },
         {
           "id": "overlay_wielded_oxygen_tank",
-          "fg": 2484,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_oxygen",
           "fg": 2484,
           "bg": 632,
           "rotates": false
@@ -16946,7 +16695,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_surv_six_shooter",
+          "id": "overlay_wielded_handmade_revolver",
           "fg": 1432,
           "rotates": false
         },
@@ -17157,11 +16906,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_surv_carbine_223",
-          "fg": 1541,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_carbine_flintlock",
           "fg": 1541,
           "rotates": false
@@ -17169,11 +16913,6 @@
         {
           "id": "overlay_wielded_rifle_flintlock",
           "fg": 1541,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_survivor_special_700",
-          "fg": 1537,
           "rotates": false
         },
         {
@@ -17993,12 +17732,12 @@
           "rotates": false
         },
         {
-          "id": "overlay_male_worn_armor_bone",
+          "id": "overlay_male_worn_cuirass_bone",
           "fg": 3676,
           "rotates": false
         },
         {
-          "id": "overlay_female_worn_armor_bone",
+          "id": "overlay_female_worn_cuirass_bone",
           "fg": 3673,
           "rotates": false
         },
@@ -19600,12 +19339,6 @@
           "rotates": false
         },
         {
-          "id": "double_plutonium_core",
-          "fg": 159,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "p_carpet",
           "fg": 160,
           "bg": 632,
@@ -20174,7 +19907,7 @@
           "rotates": false
         },
         {
-          "id": "armor_bone",
+          "id": "cuirass_bone",
           "fg": 3679,
           "bg": 632,
           "rotates": false
@@ -22464,43 +22197,19 @@
           "rotates": false
         },
         {
-          "id": "modularvest",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "hsurvivor_suit",
           "fg": 3689,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "modularvestceramic",
+          "id": "ballistic_vest_esapi",
           "fg": 423,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "modularvesthard",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "modularvestkevlar",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "modularveststeel",
-          "fg": 423,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "modularvestsuper",
+          "id": "ballistic_vest_light",
           "fg": 423,
           "bg": 632,
           "rotates": false
@@ -22671,12 +22380,12 @@
           "rotates": false
         },
         {
-          "id": "overlay_male_worn_armor_bone",
+          "id": "overlay_male_worn_cuirass_bone",
           "fg": 3676,
           "rotates": false
         },
         {
-          "id": "overlay_female_worn_armor_bone",
+          "id": "overlay_female_worn_cuirass_bone",
           "fg": 3673,
           "rotates": false
         },
@@ -24185,17 +23894,17 @@
           "fg": 466
         },
         {
-          "id": "overlay_worn_power_armor_light",
+          "id": "overlay_worn_power_armor_plating_3",
           "fg": 3719,
           "rotates": false
         },
         {
-          "id": "overlay_worn_power_armor_heavy",
+          "id": "overlay_worn_power_armor_plating_1",
           "fg": 3713,
           "rotates": false
         },
         {
-          "id": "overlay_worn_power_armor_basic",
+          "id": "overlay_worn_power_armor_exo_1",
           "fg": 3716,
           "rotates": false
         },
@@ -24467,17 +24176,17 @@
           "rotates": false
         },
         {
-          "id": ["overlay_male_worn_gauntlets_bone", "overlay_male_worn_armguard_bone"],
+          "id": ["overlay_male_worn_armguard_bone"],
           "fg": 3677,
           "rotates": false
         },
         {
-          "id": ["overlay_female_worn_gauntlets_bone", "overlay_female_worn_armguard_bone"],
+          "id": ["overlay_female_worn_armguard_bone"],
           "fg": 3674,
           "rotates": false
         },
         {
-          "id": ["gauntlets_bone", "armguard_bone"],
+          "id": ["armguard_bone"],
           "fg": 3198,
           "rotates": false
         },
@@ -25068,7 +24777,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_worn_modularvestkevlar",
+          "id": "overlay_worn_ballistic_vest_light",
           "fg": 513,
           "rotates": false
         },
@@ -25631,27 +25340,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_worn_modularvest",
-          "fg": 546,
-          "rotates": false
-        },
-        {
-          "id": "overlay_worn_modularvestceramic",
-          "fg": 546,
-          "rotates": false
-        },
-        {
-          "id": "overlay_worn_modularvesthard",
-          "fg": 546,
-          "rotates": false
-        },
-        {
-          "id": "overlay_worn_modularveststeel",
-          "fg": 546,
-          "rotates": false
-        },
-        {
-          "id": "overlay_worn_modularvestsuper",
+          "id": "overlay_worn_ballistic_vest_esapi",
           "fg": 546,
           "rotates": false
         },
@@ -25798,7 +25487,7 @@
           "rotates": false
         },
         {
-          "id": "power_armor_basic",
+          "id": "power_armor_exo_1",
           "fg": 3716,
           "bg": 632,
           "rotates": false
@@ -25810,7 +25499,7 @@
           "rotates": false
         },
         {
-          "id": "power_armor_heavy",
+          "id": "power_armor_plating_1",
           "fg": 3713,
           "bg": 632,
           "rotates": false
@@ -25834,7 +25523,7 @@
           "rotates": false
         },
         {
-          "id": "power_armor_light",
+          "id": "power_armor_plating_3",
           "fg": 3719,
           "bg": 632,
           "rotates": false
@@ -26513,30 +26202,6 @@
           "rotates": false
         },
         {
-          "id": "seed_mushroom",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "seed_mushroom_magic",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "seed_mushroom_morel",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "seed_mushroom_poison",
-          "fg": 955,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "seed_oats",
           "fg": 955,
           "bg": 632,
@@ -27021,20 +26686,8 @@
           "rotates": false
         },
         {
-          "id": "barrel_big",
-          "fg": 1590,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "barrel_ported",
           "fg": 1591,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "barrel_rifled",
-          "fg": 1592,
           "bg": 632,
           "rotates": false
         },
@@ -27846,12 +27499,6 @@
           "rotates": false
         },
         {
-          "id": "chem_acetone",
-          "fg": 751,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "chem_sulphuric_acid",
           "fg": 751,
           "bg": 632,
@@ -27882,32 +27529,14 @@
           "rotates": false
         },
         {
-          "id": "blowback",
-          "fg": 1596,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "blowgun",
           "fg": 1434,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "blt",
-          "fg": 753,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "blueberries",
           "fg": 754,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "blueberries_cooked",
-          "fg": 755,
           "bg": 632,
           "rotates": false
         },
@@ -28529,12 +28158,6 @@
         {
           "id": "paint_brush",
           "fg": 3224,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "TANK",
-          "fg": 3225,
           "bg": 632,
           "rotates": false
         },
@@ -29208,12 +28831,6 @@
           "rotates": false
         },
         {
-          "id": "milk_curdled",
-          "fg": 808,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "contacts",
           "fg": 807,
           "bg": 632,
@@ -29688,18 +29305,6 @@
           "rotates": false
         },
         {
-          "id": "firemachete_off",
-          "fg": 2369,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "firemachete_on",
-          "fg": 2370,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "fish_bowl",
           "fg": 1230,
           "bg": 632,
@@ -29884,12 +29489,6 @@
           "rotates": false
         },
         {
-          "id": "foon",
-          "fg": 1233,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "foot_crank",
           "fg": 1235,
           "bg": 632,
@@ -30054,12 +29653,6 @@
         {
           "id": "glass_bowl",
           "fg": 1241,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "glass_plate",
-          "fg": 1242,
           "bg": 632,
           "rotates": false
         },
@@ -30260,11 +29853,6 @@
           "fg": 2404,
           "bg": 632,
           "rotates": false
-        },
-        {
-          "id": "heatpack_used",
-          "fg": 2405,
-          "bg": 632
         },
         {
           "id": "helsing",
@@ -30882,12 +30470,6 @@
           "rotates": false
         },
         {
-          "id": "knife_butter",
-          "fg": 1268,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "knife_combat",
           "fg": 2418,
           "bg": 632,
@@ -31295,18 +30877,6 @@
           "rotates": false
         },
         {
-          "id": "matchbomb",
-          "fg": 2438,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "matchbomb_act",
-          "fg": 2439,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "fertilizer_bomb",
           "fg": 2438,
           "bg": 632,
@@ -31482,12 +31052,6 @@
         },
         {
           "id": ["milk", "eggnog", "eggnog_spiked"],
-          "fg": 808,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "brew_milk_curdled",
           "fg": 808,
           "bg": 632,
           "rotates": false
@@ -32128,13 +31692,13 @@
           "rotates": false
         },
         {
-          "id": ["pipe_shotgun", "rifle_3006"],
+          "id": ["pipe_shotgun"],
           "fg": 1527,
           "bg": 632,
           "rotates": false
         },
         {
-          "id": "rifle_308",
+          "id": "handmade_carbine",
           "fg": 1527,
           "bg": 632,
           "rotates": false
@@ -32521,26 +32085,8 @@
           "rotates": false
         },
         {
-          "id": "recurbow",
-          "fg": 1534,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "ref_lighter",
           "fg": 2847,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "reflexbow",
-          "fg": 1535,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "reflexrecurvebow",
-          "fg": 1536,
           "bg": 632,
           "rotates": false
         },
@@ -32575,12 +32121,6 @@
           "rotates": false
         },
         {
-          "id": "reinforced_glass_pane",
-          "fg": 1361,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "reinforced_solar_panel",
           "fg": 1362,
           "bg": 632,
@@ -32599,7 +32139,7 @@
           "rotates": false
         },
         {
-          "id": "retool_22",
+          "id": "retool_pipe_22",
           "fg": 1608,
           "bg": 632,
           "rotates": false
@@ -32610,12 +32150,12 @@
           "bg": 632
         },
         {
-          "id": "retool_308",
+          "id": "retool_mcx_762",
           "fg": 1608,
           "bg": 632
         },
         {
-          "id": "retool_45",
+          "id": "retool_pipe_45",
           "fg": 1609,
           "bg": 632,
           "rotates": false
@@ -32633,7 +32173,7 @@
           "rotates": false
         },
         {
-          "id": "retool_9mm",
+          "id": "retool_pipe_9mm",
           "fg": 1612,
           "bg": 632,
           "rotates": false
@@ -32656,14 +32196,8 @@
           "rotates": false
         },
         {
-          "id": "rifle_22",
+          "id": "pipe_rifle",
           "fg": 1541,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "rifle_9mm",
-          "fg": 1542,
           "bg": 632,
           "rotates": false
         },
@@ -32730,12 +32264,6 @@
         {
           "id": "rock",
           "fg": 1363,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "rock_pot",
-          "fg": 1364,
           "bg": 632,
           "rotates": false
         },
@@ -33290,14 +32818,8 @@
           "rotates": false
         },
         {
-          "id": "spoon",
+          "id": "spatula",
           "fg": 1389,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "spork",
-          "fg": 1390,
           "bg": 632,
           "rotates": false
         },
@@ -33418,12 +32940,6 @@
         {
           "id": "strawberries",
           "fg": 975,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "strawberries_cooked",
-          "fg": 880,
           "bg": 632,
           "rotates": false
         },
@@ -33561,12 +33077,6 @@
         },
         {
           "id": "morphine",
-          "fg": 1404,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "flu_shot",
           "fg": 1404,
           "bg": 632,
           "rotates": false
@@ -33926,12 +33436,6 @@
         {
           "id": "v29",
           "fg": 1585,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "v29_cheap",
-          "fg": 1586,
           "bg": 632,
           "rotates": false
         },
@@ -35638,20 +35142,8 @@
           "rotates": false
         },
         {
-          "id": "tanning_hide",
-          "fg": 3442,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "tanning_pelt",
           "fg": 3442,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "tanned_hide",
-          "fg": 3443,
           "bg": 632,
           "rotates": false
         },
@@ -35997,12 +35489,6 @@
           "id": "egg_reptile",
           "fg": 3472,
           "bg": 632
-        },
-        {
-          "id": "surv_hand_cannon",
-          "fg": 3474,
-          "bg": 632,
-          "rotates": false
         },
         {
           "id": "armor_nomad",
@@ -36485,12 +35971,6 @@
           "rotates": false
         },
         {
-          "id": "tool_black_powder_bomb_act",
-          "fg": 3531,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "tool_black_powder_charge",
           "fg": 3530,
           "bg": 632,
@@ -36510,18 +35990,6 @@
         },
         {
           "id": "tool_rdx_charge_act",
-          "fg": 3531,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "tool_rdx_sand_bomb",
-          "fg": 3530,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "tool_rdx_sand_bomb_act",
           "fg": 3531,
           "bg": 632,
           "rotates": false
@@ -36821,12 +36289,6 @@
           "rotates": false
         },
         {
-          "id": "welder_crude",
-          "fg": 2556,
-          "bg": 632,
-          "rotates": false
-        },
-        {
           "id": "wheat",
           "fg": 995,
           "bg": 632,
@@ -37097,12 +36559,6 @@
         },
         {
           "id": "oxygen_tank",
-          "fg": 2484,
-          "bg": 632,
-          "rotates": false
-        },
-        {
-          "id": "oxygen",
           "fg": 2484,
           "bg": 632,
           "rotates": false
@@ -38468,13 +37924,13 @@
           "rotates": false
         },
         {
-          "id": [ "novel_coa", "novel_coa2" ],
+          "id": [ "novel_coa" ],
           "fg": 693,
           "bg": 635,
           "rotates": false
         },
         {
-          "id": [ "novel_crime", "novel_crime2" ],
+          "id": [ "novel_crime" ],
           "fg": 712,
           "bg": 635,
           "rotates": false
@@ -38582,7 +38038,7 @@
           "rotates": false
         },
         {
-          "id": [ "novel_war", "novel_war2" ],
+          "id": [ "novel_war" ],
           "fg": 713,
           "bg": 635,
           "rotates": false
@@ -45510,19 +44966,7 @@
           "fg": 1050
         },
         {
-          "id": "bluebell_bud",
-          "fg": 3226
-        },
-        {
-          "id": "bluebell_flower",
-          "fg": 3226
-        },
-        {
           "id": "poppy_bud",
-          "fg": 1050
-        },
-        {
-          "id": "poppy_flower",
           "fg": 1050
         },
         {
@@ -45585,14 +45029,6 @@
         },
         {
           "id": "f_dahlia",
-          "fg": 1071
-        },
-        {
-          "id": "dahlia_bud",
-          "fg": 1071
-        },
-        {
-          "id": "dahlia_flower",
           "fg": 1071
         },
         {
@@ -46590,11 +46026,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_knife_butter",
-          "fg": 1323,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_knife_swissarmy",
           "fg": 1323,
           "rotates": false
@@ -47253,7 +46684,7 @@
           "rotates": false
         },
         {
-          "id": "surv_six_shooter",
+          "id": "handmade_revolver",
           "fg": 1432,
           "rotates": false
         },
@@ -47571,11 +47002,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_surv_carbine_223",
-          "fg": 1503,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_ashot",
           "fg": 1504,
           "rotates": false
@@ -47612,11 +47038,6 @@
         },
         {
           "id": ["overlay_wielded_rm99_pistol", "overlay_wielded_makarov", "overlay_wielded_walther_ppk", "overlay_wielded_glock"],
-          "fg": 1504,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_surv_hand_cannon",
           "fg": 1504,
           "rotates": false
         },
@@ -47666,17 +47087,12 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_rifle_22",
+          "id": "overlay_wielded_pipe_rifle",
           "fg": 1505,
           "rotates": false
         },
         {
-          "id": "overlay_wielded_rifle_308",
-          "fg": 1505,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_rifle_9mm",
+          "id": "overlay_wielded_handmade_carbine",
           "fg": 1505,
           "rotates": false
         },
@@ -47846,11 +47262,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_reflexbow",
-          "fg": 1510,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_selfbow",
           "fg": 1510,
           "rotates": false
@@ -47956,7 +47367,7 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_surv_six_shooter",
+          "id": "overlay_wielded_handmade_revolver",
           "fg": 1513,
           "rotates": false
         },
@@ -48136,16 +47547,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_reflexrecurvebow",
-          "fg": 1517,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_recurbow",
-          "fg": 1517,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_launcher_simple",
           "fg": 1518,
           "rotates": false
@@ -48279,11 +47680,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_survivor_special_700",
-          "fg": 1521,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_trex_gun",
           "fg": 1521,
           "rotates": false
@@ -48374,11 +47770,6 @@
           "rotates": false
         },
         {
-          "id": "surv_carbine_223",
-          "fg": 1541,
-          "rotates": false
-        },
-        {
           "id": "carbine_flintlock",
           "fg": 1541,
           "rotates": false
@@ -48386,11 +47777,6 @@
         {
           "id": "rifle_flintlock",
           "fg": 1541,
-          "rotates": false
-        },
-        {
-          "id": "survivor_special_700",
-          "fg": 1537,
           "rotates": false
         },
         {
@@ -48659,11 +48045,11 @@
           "rotates": false
         },
         {
-          "id": "bot_turret",
+          "id": "bot_turret_light",
           "fg": 1770
         },
         {
-          "id": "bot_rifleturret",
+          "id": "bot_turret_medium",
           "fg": 1770
         },
         {
@@ -49860,11 +49246,6 @@
           "rotates": false
         },
         {
-          "id": "overlay_wielded_matchbomb",
-          "fg": 2467,
-          "rotates": false
-        },
-        {
           "id": "overlay_wielded_c4",
           "fg": 2467,
           "rotates": false
@@ -49891,11 +49272,6 @@
         },
         {
           "id": "overlay_wielded_fertilizer_bomb_act",
-          "fg": 2467,
-          "rotates": false
-        },
-        {
-          "id": "overlay_wielded_matchbomb_act",
           "fg": 2467,
           "rotates": false
         },
@@ -54591,7 +53967,7 @@
       "bg": 632,
       "rotates": false
     },
-    { "id": ["blazemod_turret", "vp_TDI", "vp_TDInc", "vp_abolter", "vp_abolternc", "vp_acangun", "vp_acangunnc", "vp_acr", "vp_acrnc", "vp_agattler1", "vp_agattler1nc", "vp_ak47", "vp_ak74", "vp_alasgun", "vp_alasgunp", "vp_alasgunx", "vp_american_180", "vp_american_180nc", "vp_an94", "vp_anailer", "vp_anailernc", "vp_aneedler", "vp_aneedlernc", "vp_ar15", "vp_ar15nc", "vp_arailturret", "vp_ascorpion", "vp_ascorpionnc", "vp_ashardgun", "vp_ashardgunnc", "vp_ateslagun", "vp_atiharturret", "vp_atiharturretnc", "vp_bigun", "vp_bigun", "vp_blunderbuss", "vp_blunderbussnc", "vp_browning_blr", "vp_calico", "vp_caliconc", "vp_carbine_flintlock", "vp_carbine_flintlocknc", "vp_coilgun", "vp_coilgunnc", "vp_cx4", "vp_cx4nc", "vp_fn_fal", "vp_fn_falnc", "vp_fn_p90", "vp_h&k416a5", "vp_h&k416a5nc", "vp_heavy_rail_rifle", "vp_hk_g3", "vp_hk_g36", "vp_hk_g36nc", "vp_hk_g3nc", "vp_hk_g80", "vp_hk_mp5", "vp_hk_mp5nc", "vp_hk_mp7", "vp_hk_ump45", "vp_hk_ump45nc", "vp_ksg", "vp_ksgnc", "vp_l_base_223", "vp_l_base_223nc", "vp_l_car_223", "vp_l_car_223nc", "vp_l_def_12", "vp_l_def_12nc", "vp_l_dsr_223", "vp_l_dsr_223nc", "vp_l_lmg_223", "vp_l_lmg_223nc", "vp_l_long_45", "vp_l_long_45nc", "vp_l_mbr_223", "vp_l_mbr_223nc", "vp_launcher_simple", "vp_m1014", "vp_m1014nc", "vp_m107a1", "vp_m107a1", "vp_m14ebr", "vp_m14ebrnc", "vp_m1a", "vp_m1anc", "vp_m2010", "vp_m27iar", "vp_m27iarnc", "vp_m2browning_sawn", "vp_m2browning_sawn", "vp_m320", "vp_m4a1", "vp_m4a1nc", "vp_m60", "vp_m60nc", "vp_m79", "vp_mac_10", "vp_mac_10nc", "vp_marlin_9a", "vp_marlin_9anc", "vp_mgl", "vp_mossberg_500", "vp_mossberg_500nc", "vp_nailrifle", "vp_nailriflenc", "vp_needlegun", "vp_pipe_double_shotgun", "vp_pipe_double_shotgunnc", "vp_pipe_shotgun", "vp_pipe_shotgunnc", "vp_rebar_rifle", "vp_remington_700", "vp_remington_870", "vp_remington_870nc", "vp_repeatingcrossbow", "vp_repeatingcrossbownc", "vp_revolver_shotgun", "vp_revolver_shotgunnc", "vp_rifle_22", "vp_rifle_22nc", "vp_rifle_308", "vp_rifle_308nc", "vp_rifle_9mm", "vp_rifle_9mmnc", "vp_rifle_flintlock", "vp_rifle_flintlocknc", "vp_rm11b_sniper_rifle", "vp_rm2000_smg", "vp_rm360_carbine", "vp_rm360_carbinenc", "vp_rm51_assault_rifle", "vp_rm614_lmg", "vp_rm802", "vp_rm88_battle_rifle", "vp_rslauncher", "vp_rslauncher", "vp_ruger_1022", "vp_ruger_1022nc", "vp_ruger_mini", "vp_ruger_mininc", "vp_saiga_12", "vp_saiga_12nc", "vp_savage_111f", "vp_savage_111fnc", "vp_scar_h", "vp_scar_hnc", "vp_scar_l", "vp_scar_lnc", "vp_shotgun_d", "vp_shotgun_dnc", "vp_shotgun_s", "vp_shotgun_snc", "vp_sks", "vp_slauncher", "vp_slauncher", "vp_steyr_aug", "vp_steyr_augnc", "vp_surv_carbine_223", "vp_surv_carbine_223nc", "vp_survivor_special_700", "vp_tec9", "vp_tec9nc", "vp_uzi", "vp_uzinc", "vp_v29", "vp_v29_cheap"], "fg": 4584, "rotates": true },
+    { "id": ["blazemod_turret", "vp_TDI", "vp_TDInc", "vp_abolter", "vp_abolternc", "vp_acangun", "vp_acangunnc", "vp_acr", "vp_acrnc", "vp_agattler1", "vp_agattler1nc", "vp_ak47", "vp_ak74", "vp_alasgun", "vp_alasgunp", "vp_alasgunx", "vp_american_180", "vp_american_180nc", "vp_an94", "vp_anailer", "vp_anailernc", "vp_aneedler", "vp_aneedlernc", "vp_ar15", "vp_ar15nc", "vp_arailturret", "vp_ascorpion", "vp_ascorpionnc", "vp_ashardgun", "vp_ashardgunnc", "vp_ateslagun", "vp_atiharturret", "vp_atiharturretnc", "vp_bigun", "vp_bigun", "vp_blunderbuss", "vp_blunderbussnc", "vp_browning_blr", "vp_calico", "vp_caliconc", "vp_carbine_flintlock", "vp_carbine_flintlocknc", "vp_coilgun", "vp_coilgunnc", "vp_cx4", "vp_cx4nc", "vp_fn_fal", "vp_fn_falnc", "vp_fn_p90", "vp_h&k416a5", "vp_h&k416a5nc", "vp_heavy_rail_rifle", "vp_hk_g3", "vp_hk_g36", "vp_hk_g36nc", "vp_hk_g3nc", "vp_hk_g80", "vp_hk_mp5", "vp_hk_mp5nc", "vp_hk_mp7", "vp_hk_ump45", "vp_hk_ump45nc", "vp_ksg", "vp_ksgnc", "vp_l_base_223", "vp_l_base_223nc", "vp_l_car_223", "vp_l_car_223nc", "vp_l_def_12", "vp_l_def_12nc", "vp_l_dsr_223", "vp_l_dsr_223nc", "vp_l_lmg_223", "vp_l_lmg_223nc", "vp_l_long_45", "vp_l_long_45nc", "vp_l_mbr_223", "vp_l_mbr_223nc", "vp_launcher_simple", "vp_m1014", "vp_m1014nc", "vp_m107a1", "vp_m107a1", "vp_m14ebr", "vp_m14ebrnc", "vp_m1a", "vp_m1anc", "vp_m2010", "vp_m27iar", "vp_m27iarnc", "vp_m2browning_sawn", "vp_m2browning_sawn", "vp_m320", "vp_m4a1", "vp_m4a1nc", "vp_m60", "vp_m60nc", "vp_m79", "vp_mac_10", "vp_mac_10nc", "vp_marlin_9a", "vp_marlin_9anc", "vp_mgl", "vp_mossberg_500", "vp_mossberg_500nc", "vp_nailrifle", "vp_nailriflenc", "vp_needlegun", "vp_pipe_double_shotgun", "vp_pipe_double_shotgunnc", "vp_pipe_shotgun", "vp_pipe_shotgunnc", "vp_rebar_rifle", "vp_remington_700", "vp_remington_870", "vp_remington_870nc", "vp_repeatingcrossbow", "vp_repeatingcrossbownc", "vp_revolver_shotgun", "vp_revolver_shotgunnc", "vp_pipe_rifle", "vp_rifle_22nc", "vp_handmade_carbine", "vp_rifle_308nc", "vp_rifle_9mmnc", "vp_rifle_flintlock", "vp_rifle_flintlocknc", "vp_rm11b_sniper_rifle", "vp_rm2000_smg", "vp_rm360_carbine", "vp_rm360_carbinenc", "vp_rm51_assault_rifle", "vp_rm614_lmg", "vp_rm802", "vp_rm88_battle_rifle", "vp_rslauncher", "vp_rslauncher", "vp_ruger_1022", "vp_ruger_1022nc", "vp_ruger_mini", "vp_ruger_mininc", "vp_saiga_12", "vp_saiga_12nc", "vp_savage_111f", "vp_savage_111fnc", "vp_scar_h", "vp_scar_hnc", "vp_scar_l", "vp_scar_lnc", "vp_shotgun_d", "vp_shotgun_dnc", "vp_shotgun_s", "vp_shotgun_snc", "vp_sks", "vp_slauncher", "vp_slauncher", "vp_steyr_aug", "vp_steyr_augnc", "vp_surv_carbine_223nc", "vp_tec9", "vp_tec9nc", "vp_uzi", "vp_uzinc", "vp_v29"], "fg": 4584, "rotates": true },
     
     {
       "id": [ "manual_shinigami", "relicscythes_book", "basicscythes_book" ],

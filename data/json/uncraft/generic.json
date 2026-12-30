@@ -2089,13 +2089,6 @@
     "flags": [ "BLIND_NO_EFFECT" ]
   },
   {
-    "result": "foon",
-    "type": "uncraft",
-    "time": "1 m 30 s",
-    "qualities": [ { "id": "HAMMER", "level": 1 } ],
-    "components": [ [ [ "scrap", 1 ] ] ]
-  },
-  {
     "result": "football",
     "type": "uncraft",
     "time": "1 m",
@@ -2123,12 +2116,6 @@
   },
   {
     "result": "glass_bowl",
-    "type": "uncraft",
-    "time": "30 s",
-    "components": [ [ [ "glass_shard", 1 ] ] ]
-  },
-  {
-    "result": "glass_plate",
     "type": "uncraft",
     "time": "30 s",
     "components": [ [ [ "glass_shard", 1 ] ] ]
@@ -3441,20 +3428,6 @@
     "components": [ [ [ "plastic_chunk", 2 ] ], [ [ "canister_empty", 1 ] ] ]
   },
   {
-    "result": "spoon",
-    "type": "uncraft",
-    "time": "1 m 30 s",
-    "qualities": [ { "id": "HAMMER", "level": 1 } ],
-    "components": [ [ [ "scrap", 1 ] ] ]
-  },
-  {
-    "result": "spork",
-    "type": "uncraft",
-    "time": "1 m 30 s",
-    "qualities": [ { "id": "HAMMER", "level": 1 } ],
-    "components": [ [ [ "scrap", 1 ] ] ]
-  },
-  {
     "result": "spring",
     "type": "uncraft",
     "time": "1 m 30 s",
@@ -4538,59 +4511,11 @@
     "components": [ [ [ "plastic_chunk", 1 ] ], [ [ "thread", 25 ] ] ]
   },
   {
-    "result": "stopcock",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 1 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
     "result": "bottle_folding",
     "type": "uncraft",
     "skill_used": "fabrication",
     "time": "6 s",
     "components": [ [ [ "plastic_scrap", 2 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "plastic_straw",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 3 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "plastic_knife",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 5 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "plastic_spoon",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 5 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "plastic_spoon_kids",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 5 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "plastic_fork",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 5 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {
@@ -4767,14 +4692,6 @@
     "skill_used": "fabrication",
     "time": "6 s",
     "components": [ [ [ "plastic_scrap", 1 ] ] ],
-    "flags": [ "BLIND_EASY" ]
-  },
-  {
-    "result": "heatpack_used",
-    "type": "uncraft",
-    "skill_used": "fabrication",
-    "time": "6 s",
-    "components": [ [ [ "plastic_scrap", 5 ] ] ],
     "flags": [ "BLIND_EASY" ]
   },
   {

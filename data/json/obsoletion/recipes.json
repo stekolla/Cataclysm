@@ -1,31 +1,6 @@
 [
   {
     "type": "recipe",
-    "result": "rifle_308",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "surv_carbine_223",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "surv_six_shooter",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "surv_hand_cannon",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "t\u00d6ttchen",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "cooked_burrito",
     "obsolete": true
   },
@@ -63,16 +38,6 @@
     "type": "recipe",
     "result": "milk",
     "id_suffix": "from_powder",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "seed_mushroom",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "seed_mushroom_morel",
     "obsolete": true
   },
   {
@@ -168,11 +133,6 @@
   },
   {
     "type": "recipe",
-    "result": "armor_bone",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "arrow_field_point",
     "obsolete": true
   },
@@ -259,11 +219,6 @@
   {
     "type": "recipe",
     "result": "blowgun",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "blueberries_cooked",
     "obsolete": true
   },
   {
@@ -439,11 +394,6 @@
   {
     "type": "recipe",
     "result": "gasoline",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "gauntlets_bone",
     "obsolete": true
   },
   {
@@ -744,11 +694,6 @@
   {
     "type": "recipe",
     "result": "ponchoknitting",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "power_armor_basic",
     "obsolete": true
   },
   {
@@ -1178,21 +1123,6 @@
   },
   {
     "type": "recipe",
-    "result": "smg_9mm",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "smg_40",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "smg_45",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "smg_22",
     "obsolete": true
   },
@@ -1218,16 +1148,6 @@
   },
   {
     "type": "recipe",
-    "result": "washcloth",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "afs_rolling_pin",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "afs_fried_donut_holes",
     "obsolete": true
   },
@@ -1243,17 +1163,7 @@
   },
   {
     "type": "recipe",
-    "result": "matchbomb",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "tool_black_powder_bomb",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "tool_rdx_sand_bomb",
     "obsolete": true
   },
   {
@@ -1314,37 +1224,12 @@
   },
   {
     "type": "recipe",
-    "result": "firemachete_off",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "compcrossbow",
     "obsolete": true
   },
   {
     "type": "recipe",
     "result": "compbow",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "recurbow",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "reflexrecurvebow",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "q_solarpack",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "q_solarpack_on",
     "obsolete": true
   },
   {
@@ -1359,31 +1244,6 @@
     "obsolete": true
   },
   {
-    "result": "modularvestkevlar",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "modularvest",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "bot_rifleturret",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "bot_crows_m240",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "bot_antimateriel",
-    "obsolete": true
-  },
-  {
     "result": "broken_turret_rifleuncraft",
     "type": "recipe",
     "obsolete": true
@@ -1395,11 +1255,6 @@
   },
   {
     "result": "broken_turret_bmguncraft",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "bot_turret",
     "type": "recipe",
     "obsolete": true
   },
@@ -1420,38 +1275,13 @@
   },
   {
     "type": "recipe",
-    "result": "hand_axe",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "makeshift_axe",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "loom_frame",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "shed_stick",
     "obsolete": true
   },
   {
     "type": "recipe",
     "result": "rag",
     "id_suffix": "from_sheet",
-    "obsolete": true
-  },
-  {
-    "result": "sieve_primitive",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "sieve_steel",
-    "type": "recipe",
     "obsolete": true
   },
   {
@@ -1476,38 +1306,7 @@
   },
   {
     "type": "recipe",
-    "result": "tanned_hide",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "tanned_hide",
-    "id_suffix": "from_pieces",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "tanning_hide",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "brew_milk_curdled",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "raw_butter",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "milk_cream_rising",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "milk_cream",
     "obsolete": true
   },
   {
@@ -1638,11 +1437,6 @@
   {
     "type": "recipe",
     "result": "noodles_fast",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "sharp_toothbrush",
     "obsolete": true
   },
   {
@@ -1784,131 +1578,8 @@
   },
   {
     "type": "recipe",
-    "result": "grip_mount",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "stock_mount",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "underbarrel_mount",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rail_mount",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "sights_mount_pistol",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "sights_mount_launcher",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "sights_mount",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "welder_crude",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
     "result": "deluxe_eggs",
     "id_suffix": "from_powder",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "soup_lobster",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_roll",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_canned",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_canned",
-    "id_suffix": "jarred",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_cooked",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_smoked",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_salted",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_salted",
-    "id_suffix": "vacuum_packed",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_pickled",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "lobster_pickled",
-    "id_suffix": "jarred",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rehydrated_lobster",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "fish_bagel",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "blt",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "sandwich_cucumber",
-    "obsolete": true
-  },
-  {
-    "result": "makeshift_grenade",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "barrel_big",
     "obsolete": true
   },
   {
@@ -1960,11 +1631,6 @@
     "type": "recipe",
     "result": "cranberry_juice",
     "id_suffix": "jarred_3l",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rosin",
     "obsolete": true
   },
   {
@@ -2212,52 +1878,6 @@
   },
   {
     "type": "recipe",
-    "result": "washing_machine",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "dishwasher",
-    "obsolete": true
-  },
-  {
-    "result": "washing_machine",
-    "type": "uncraft",
-    "skill_used": "electronics",
-    "time": "1 h",
-    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
-    "components": [
-      [ [ "cable", 8 ] ],
-      [ [ "hose", 1 ] ],
-      [ [ "cu_pipe", 3 ] ],
-      [ [ "motor_small", 1 ] ],
-      [ [ "e_scrap", 4 ] ],
-      [ [ "element", 4 ] ],
-      [ [ "power_supply", 4 ] ],
-      [ [ "processor", 1 ] ],
-      [ [ "RAM", 1 ] ]
-    ]
-  },
-  {
-    "result": "dishwasher",
-    "type": "uncraft",
-    "skill_used": "electronics",
-    "time": "1 h",
-    "qualities": [ { "id": "SCREW", "level": 1 }, { "id": "WRENCH", "level": 1 } ],
-    "components": [
-      [ [ "cable", 8 ] ],
-      [ [ "hose", 1 ] ],
-      [ [ "cu_pipe", 3 ] ],
-      [ [ "motor_tiny", 1 ] ],
-      [ [ "e_scrap", 4 ] ],
-      [ [ "element", 4 ] ],
-      [ [ "power_supply", 4 ] ],
-      [ [ "processor", 1 ] ],
-      [ [ "RAM", 1 ] ]
-    ]
-  },
-  {
-    "type": "recipe",
     "result": "40x46mm_buckshot_m118",
     "obsolete": true
   },
@@ -2284,71 +1904,6 @@
   {
     "type": "recipe",
     "result": "40x46mm_makeshift_he_m199",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_22",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_38",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_40",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_44",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_45",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_9mm",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_223",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "rifle_3006",
-    "obsolete": true
-  },
-  {
-    "type": "recipe",
-    "result": "xlkevlar",
-    "obsolete": true
-  },
-  {
-    "result": "modularvestceramic",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "modularvesthard",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "modularveststeel",
-    "type": "recipe",
-    "obsolete": true
-  },
-  {
-    "result": "modularvestsuper",
-    "type": "recipe",
     "obsolete": true
   },
   {

@@ -139,7 +139,6 @@
     "material": "steel",
     "symbol": ":",
     "color": "green",
-    "looks_like": "retool_308",
     "location": "bore",
     "mod_targets": [ "sig_mcx" ],
     "install_time": "5 m",

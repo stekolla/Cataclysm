@@ -491,21 +491,5 @@
         "prob": 40
       }
     ]
-  },
-  {
-    "type": "item_group",
-    "//design": { "roles": [ "salvage", "component_stock" ], "activities": [  ], "placement": "non_location" },
-    "id": "tankbot",
-    "subtype": "distribution",
-    "entries": [
-      { "item": "tazer", "prob": 3 },
-      { "item": "flamethrower", "prob": 1, "charges-min": 0, "charges-max": 3000 },
-      { "item": "556", "prob": 8 },
-      { "item": "alloy_plate", "prob": 10 },
-      { "item": "kevlar_plate", "prob": 10 },
-      { "item": "ceramic_armor", "prob": 10 },
-      { "item": "hard_plate", "prob": 30 },
-      { "item": "robot_controls", "prob": 5 }
-    ]
   }
 ]

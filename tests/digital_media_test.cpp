@@ -162,13 +162,12 @@ TEST_CASE(
 
 TEST_CASE("digital_storage_accepts_files_only", "[integration][digital_media][item]") {
     const auto media_id = GENERATE(
-        "usb_drive", "genome_drive", "sd_memory_card", "eink_tablet_pc", "eink_tablet_pc_music",
-        "laptop", "laptop_screen_lit", "laptop_music", "control_laptop",
-        "control_laptop_screen_lit", "control_laptop_music", "wrist_comp_budget",
-        "wrist_comp_budget_flashlight", "wrist_comp_budget_music", "wrist_comp_control",
-        "wrist_comp_control_flashlight", "wrist_comp_control_music", "smart_phone",
-        "smart_phone_music", "smart_phone_flashlight", "afs_atomic_smartphone",
-        "afs_atomic_smartphone_music", "afs_atomic_smartphone_flashlight");
+        "usb_drive", "genome_drive", "sd_memory_card", "eink_tablet_pc", "laptop",
+        "laptop_screen_lit", "laptop_music", "control_laptop", "control_laptop_screen_lit",
+        "control_laptop_music", "wrist_comp_budget", "wrist_comp_budget_flashlight",
+        "wrist_comp_budget_music", "wrist_comp_control", "wrist_comp_control_flashlight",
+        "wrist_comp_control_music", "smart_phone", "smart_phone_music", "smart_phone_flashlight",
+        "afs_atomic_smartphone", "afs_atomic_smartphone_music", "afs_atomic_smartphone_flashlight");
     const auto media = item::spawn(media_id);
     const auto file = item::spawn("test_digital_instruction");
     const auto rock = item::spawn("test_rock");

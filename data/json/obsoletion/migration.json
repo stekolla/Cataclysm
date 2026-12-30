@@ -29,30 +29,6 @@
     "flags": [ "MC_ENCRYPTED", "MC_SCIENCE_STUFF" ]
   },
   {
-    "id": "rifle_308",
-    "type": "MIGRATION",
-    "replace": "handmade_carbine",
-    "contents": [ "retool_hc_308" ]
-  },
-  {
-    "id": "surv_carbine_223",
-    "type": "MIGRATION",
-    "replace": "handmade_carbine",
-    "contents": [ "retool_hc_223" ]
-  },
-  {
-    "id": "surv_six_shooter",
-    "type": "MIGRATION",
-    "replace": "handmade_revolver",
-    "contents": [ "retool_hmr_40" ]
-  },
-  {
-    "id": "surv_hand_cannon",
-    "type": "MIGRATION",
-    "replace": "handmade_revolver",
-    "contents": [ "retool_hmr_45" ]
-  },
-  {
     "id": "arrow_fire_hardened",
     "type": "MIGRATION",
     "replace": "arrow_fire_hardened_fletched"
@@ -179,16 +155,6 @@
     "replace": "mushroom"
   },
   {
-    "id": "seed_mushroom_poison",
-    "type": "MIGRATION",
-    "replace": "seed_mushroom"
-  },
-  {
-    "id": "seed_mushroom_magic",
-    "type": "MIGRATION",
-    "replace": "seed_mushroom"
-  },
-  {
     "id": "lasagne_cooked",
     "type": "MIGRATION",
     "replace": "spaghetti_cooked"
@@ -268,11 +234,6 @@
     "id": "skinny_tie",
     "type": "MIGRATION",
     "replace": "tie_skinny"
-  },
-  {
-    "id": "afs_rolling_pin",
-    "type": "MIGRATION",
-    "replace": "rolling_pin"
   },
   {
     "id": "afs_welding_mask",
@@ -456,16 +417,6 @@
     "replace": "40x46mm_casing"
   },
   {
-    "id": "q_solarpack",
-    "type": "MIGRATION",
-    "replace": "solarpack"
-  },
-  {
-    "id": "q_solarpack_on",
-    "type": "MIGRATION",
-    "replace": "solarpack_on"
-  },
-  {
     "id": "bio_solar",
     "type": "MIGRATION",
     "replace": "potato"
@@ -489,31 +440,6 @@
     "id": "akmbigmag",
     "type": "MIGRATION",
     "replace": "akmag40"
-  },
-  {
-    "id": "reflexrecurvebow",
-    "type": "MIGRATION",
-    "replace": "compositebow"
-  },
-  {
-    "id": "hybridbow",
-    "type": "MIGRATION",
-    "replace": "compositebow"
-  },
-  {
-    "id": "reflexbow",
-    "type": "MIGRATION",
-    "replace": "compositebow"
-  },
-  {
-    "id": "recurbow",
-    "type": "MIGRATION",
-    "replace": "compositebow"
-  },
-  {
-    "id": "ballistic_vest_empty",
-    "type": "MIGRATION",
-    "replace": "modularvest"
   },
   {
     "id": "esapi_plate",
@@ -556,11 +482,6 @@
     ],
     "type": "MIGRATION",
     "replace": "gunpowder"
-  },
-  {
-    "id": [ "tanning_hide", "tanned_hide" ],
-    "type": "MIGRATION",
-    "replace": "leather"
   },
   {
     "id": [ "tanning_pelt", "tanned_pelt", "fur", "FlatCoin", "signed_chit", "icon" ],
@@ -762,12 +683,6 @@
     "flags": [ "resized_large" ]
   },
   {
-    "id": "welder_crude",
-    "type": "MIGRATION",
-    "replace": "welder",
-    "flags": [ "resized_large" ]
-  },
-  {
     "id": "survivor_belt",
     "type": "MIGRATION",
     "replace": "survivor_belt_notools",
@@ -787,11 +702,6 @@
     "id": "smartphone_music",
     "type": "MIGRATION",
     "replace": "smart_phone_music"
-  },
-  {
-    "id": "multi_cooker_filled",
-    "type": "MIGRATION",
-    "replace": "multi_cooker"
   },
   {
     "id": "40x53mm_m169_casing",
@@ -829,96 +739,6 @@
     "replace": "40x46mm_makeshift_he"
   },
   {
-    "id": "rifle_22",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_22" ]
-  },
-  {
-    "id": "rifle_38",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_38" ]
-  },
-  {
-    "id": "rifle_40",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_40" ]
-  },
-  {
-    "id": "rifle_44",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_44" ]
-  },
-  {
-    "id": "rifle_45",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_45" ]
-  },
-  {
-    "id": "rifle_9mm",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_9mm" ]
-  },
-  {
-    "id": "rifle_223",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_223" ]
-  },
-  {
-    "id": "rifle_3006",
-    "type": "MIGRATION",
-    "replace": "pipe_rifle",
-    "contents": [ "retool_pipe_3006" ]
-  },
-  {
-    "id": "smg_9mm",
-    "type": "MIGRATION",
-    "replace": "smg_luty"
-  },
-  {
-    "id": "smg_40",
-    "type": "MIGRATION",
-    "replace": "smg_luty",
-    "contents": [ "retool_luty_40" ]
-  },
-  {
-    "id": "smg_45",
-    "type": "MIGRATION",
-    "replace": "smg_luty",
-    "contents": [ "retool_luty_45" ]
-  },
-  {
-    "id": "modularvest",
-    "type": "MIGRATION",
-    "replace": "ballistic_vest_esapi"
-  },
-  {
-    "id": "modularvestceramic",
-    "type": "MIGRATION",
-    "replace": "ceramic_ballistic_plate"
-  },
-  {
-    "id": "modularvesthard",
-    "type": "MIGRATION",
-    "replace": "hard_ballistic_plate"
-  },
-  {
-    "id": "modularveststeel",
-    "type": "MIGRATION",
-    "replace": "steel_ballistic_plate"
-  },
-  {
-    "id": "modularvestsuper",
-    "type": "MIGRATION",
-    "replace": "super_ballistic_plate"
-  },
-  {
     "id": "oldguard_armor_ceramic",
     "type": "MIGRATION",
     "replace": "oldguard_armor"
@@ -942,11 +762,6 @@
     "id": "dragonskinempty",
     "type": "MIGRATION",
     "replace": "dragonskin"
-  },
-  {
-    "id": "ballistic_vest_empty",
-    "type": "MIGRATION",
-    "replace": "ballistic_vest_esapi"
   },
   {
     "id": "esapi_plate",

@@ -71,8 +71,8 @@
       "placement": "normal",
       "storage_roles": [ "game_equipment" ]
     },
-    "subtype": "distribution",
-    "entries": [ { "item": "pool_cue", "prob": 4 } ]
+    "subtype": "collection",
+    "entries": [ { "item": "pool_cue" }, { "item": "pool_ball", "prob": 15 } ]
   },
   {
     "id": "barrels",

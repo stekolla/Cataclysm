@@ -424,7 +424,6 @@
   {
     "id": "cuirass_bone",
     "copy-from": "armor_lamellar",
-    "looks_like": "armor_bone",
     "type": "ARMOR",
     "name": { "str": "bone cuirass", "str_pl": "bone cuirasses" },
     "description": "A cuirass made from large pieces of carved bone, laced together like lamellar armor.  Tough but stiff, and a bit brittle.",

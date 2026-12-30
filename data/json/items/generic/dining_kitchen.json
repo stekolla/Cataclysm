@@ -1,9 +1,9 @@
 [
   {
-    "id": "base_silverware",
-    "name": { "str": "generic silverware" },
+    "id": "fork",
+    "name": { "str": "fork" },
     "type": "GENERIC",
-    "description": "generic item template",
+    "description": "A fork, if you stab something with it, you eat it right away.  Wait… nevermind.",
     "symbol": ";",
     "color": "light_gray",
     "price": "1 USD",
@@ -13,39 +13,28 @@
     "material": "steel",
     "bashing": 2,
     "cutting": 1,
-    "to_hit": -1
+    "to_hit": -1,
+    "category": "other",
+    "flags": [ "STAB", "SHEATH_KNIFE" ],
+    "//design": { "activities": [ "dining", "kitchen" ] }
   },
   {
-    "id": "base_utensil",
-    "name": { "str": "generic utensil" },
+    "id": "spatula",
+    "name": { "str": "spatula" },
     "type": "GENERIC",
-    "description": "generic item template",
-    "symbol": ";",
-    "color": "light_gray",
-    "price": "2 USD",
-    "price_postapoc": "0 cent",
-    "weight": "158 g",
-    "volume": "75 ml",
-    "material": "steel",
-    "bashing": 3,
-    "cutting": 2,
-    "to_hit": -1
-  },
-  {
-    "id": "base_plastic_silverware",
-    "name": { "str": "generic silverware" },
-    "type": "GENERIC",
-    "description": "generic item template",
+    "description": "A rubber scraper for making sure you get every last scrap of cookie dough.",
     "symbol": ";",
     "color": "light_gray",
     "price": "10 cent",
     "price_postapoc": "0 cent",
-    "weight": "28 g",
-    "volume": "25 ml",
-    "material": "plastic",
+    "weight": "84 g",
+    "volume": "50 ml",
+    "material": "rubber",
     "bashing": 1,
     "cutting": 1,
-    "to_hit": -2
+    "to_hit": -2,
+    "category": "other",
+    "//design": { "activities": [ "kitchen" ] }
   },
   {
     "id": "base_ceramic_dish",
@@ -524,5 +513,22 @@
     "bashing": 5,
     "container_data": { "contains": "1500 ml", "watertight": true },
     "delete": { "qualities": [ [ "COOK", 3 ] ] }
+  },
+  {
+    "type": "GENERIC",
+    "category": "other",
+    "id": "rolling_pin",
+    "name": { "str": "rolling pin" },
+    "description": "A stout piece of hardwood, turned and sanded smooth, with rounded handles at the ends.  This timeless kitchen tool also doubles as a very effective club.",
+    "weight": "725 g",
+    "color": "brown",
+    "symbol": "/",
+    "material": [ "wood" ],
+    "techniques": [ "WBLOCK_1", "RAPID" ],
+    "flags": [ "DURABLE_MELEE" ],
+    "volume": "600 ml",
+    "bashing": 7,
+    "price": "7 USD",
+    "//design": { "activities": [ "kitchen" ] }
   }
 ]

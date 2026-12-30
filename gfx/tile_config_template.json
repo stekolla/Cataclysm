@@ -4502,28 +4502,7 @@
             "multitile":false
         },
         {
-            "id": "recurbow",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "reflexbow",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "longbow",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "reflexrecurvebow",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -5798,7 +5777,7 @@
             "multitile":false
         },
         {
-            "id": "power_armor_basic",
+            "id": "power_armor_exo_1",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -5812,7 +5791,7 @@
             "multitile":false
         },
         {
-            "id": "power_armor_light",
+            "id": "power_armor_plating_3",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -5826,7 +5805,7 @@
             "multitile":false
         },
         {
-            "id": "power_armor_heavy",
+            "id": "power_armor_plating_1",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -7781,20 +7760,6 @@
             "multitile":false
         },
         {
-            "id": "strawberries_cooked",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "blueberries_cooked",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "jam_strawberries",
             "fg":-1,
             "bg":-1,
@@ -8218,13 +8183,6 @@
             "multitile":false
         },
         {
-            "id": "knife_butter",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "chitin_piece",
             "fg":-1,
             "bg":-1,
@@ -8456,13 +8414,6 @@
             "multitile":false
         },
         {
-            "id": "glass_plate",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "glass_bowl",
             "fg":-1,
             "bg":-1,
@@ -8491,20 +8442,6 @@
             "multitile":false
         },
         {
-            "id": "spork",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "foon",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "rag_bloody",
             "fg":-1,
             "bg":-1,
@@ -8520,13 +8457,6 @@
         },
         {
             "id": "clockworks",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "rock_pot",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -8883,13 +8813,6 @@
             "multitile":false
         },
         {
-            "id": "poppy_flower",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "poppy_bud",
             "fg":-1,
             "bg":-1,
@@ -8968,7 +8891,7 @@
         },
 
         {
-            "id": "retool_45",
+            "id": "retool_pipe_45",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -8989,21 +8912,7 @@
             "multitile":false
         },
         {
-            "id": "barrel_big",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "barrel_small",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "barrel_rifled",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -9045,13 +8954,6 @@
             "multitile":false
         },
         {
-            "id": "blowback",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "autofire",
             "fg":-1,
             "bg":-1,
@@ -9059,14 +8961,14 @@
             "multitile":false
         },
         {
-            "id": "retool_9mm",
+            "id": "retool_pipe_9mm",
             "fg":-1,
             "bg":-1,
             "rotates":false,
             "multitile":false
         },
         {
-            "id": "retool_22",
+            "id": "retool_pipe_22",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -9087,7 +8989,7 @@
             "multitile":false
         },
         {
-            "id": "retool_308",
+            "id": "retool_mcx_762",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -9263,14 +9165,7 @@
             "multitile":false
         },
         {
-            "id": "rifle_22",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "rifle_9mm",
+            "id": "pipe_rifle",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -9754,13 +9649,6 @@
         },
         {
             "id": "pipe_shotgunsawn",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "v29_cheap",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -10461,7 +10349,7 @@
             "multitile":false
         },
         {
-            "id": "bot_turret",
+            "id": "bot_turret_light",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -10616,20 +10504,6 @@
         },
         {
             "id": "machete",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "firemachete_off",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "firemachete_on",
             "fg":-1,
             "bg":-1,
             "rotates":false,
@@ -11021,13 +10895,6 @@
             "multitile":false
         },
         {
-            "id": "heatpack_used",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
             "id": "LAW_Packed",
             "fg":-1,
             "bg":-1,
@@ -11134,13 +11001,6 @@
         },
         {
             "id": "folding_bicycle",
-            "fg":-1,
-            "bg":-1,
-            "rotates":false,
-            "multitile":false
-        },
-        {
-            "id": "welder_crude",
             "fg":-1,
             "bg":-1,
             "rotates":false,

@@ -40,7 +40,7 @@
       [ "towel", 40 ],
       [ "gloves_fingerless", 20 ],
       [ "mask_hockey", 25 ],
-      [ "hockey_stick", 35 ],
+      { "collection": [ { "item": "hockey_stick" }, { "item": "puck", "prob": 15 } ], "prob": 35 },
       [ "headgear", 35 ],
       [ "jersey", 30 ],
       [ "golf_club", 35 ],
@@ -398,6 +398,49 @@
       [ "dnd_handbook", 5 ],
       [ "portable_game", 5 ],
       [ "game_watch", 5 ]
+    ]
+  },
+  {
+    "type": "item_group",
+    "//design": {
+      "roles": [ "equipment_stock", "protective_equipment", "personal_effects" ],
+      "activities": [ "sports", "storage" ],
+      "placement": "restricted",
+      "location_functions": [ "dwelling" ],
+      "storage_roles": [ "locker", "utility_shelf", "crate", "secure_storage" ]
+    },
+    "id": "college_sports",
+    "items": [
+      [ "bat", 80 ],
+      [ "bat_metal", 80 ],
+      [ "boxing_gloves", 20 ],
+      [ "football_armor", 20 ],
+      [ "helmet_football", 20 ],
+      [ "jersey", 100 ],
+      [ "armguard_soft", 50 ],
+      [ "chestguard_hard", 20 ],
+      [ "armguard_hard", 20 ],
+      [ "legguard_hard", 50 ],
+      [ "leotard", 5 ],
+      [ "unitard", 5 ],
+      [ "hat_ball", 100 ],
+      [ "helmet_ball", 80 ],
+      [ "radio", 20 ],
+      [ "whistle", 20 ],
+      [ "elbow_pads", 80 ],
+      [ "knee_pads", 80 ],
+      [ "roller_blades", 40 ],
+      [ "rollerskates", 10 ],
+      [ "aspirin", 80 ],
+      [ "inhaler", 30 ],
+      { "group": "beer", "prob": 180 },
+      [ "sports_drink", 80 ],
+      [ "energy_drink", 30 ],
+      [ "cig", 20 ],
+      [ "weed", 10 ],
+      [ "joint", 10 ],
+      [ "smart_phone", 30 ],
+      [ "wrist_comp_budget", 20 ]
     ]
   }
 ]

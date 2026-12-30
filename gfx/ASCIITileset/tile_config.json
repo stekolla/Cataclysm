@@ -15,7 +15,6 @@
         { "id": [ "cursor", "highlight", "line_target", "line_trail" ], "fg": 5 },
         { "id": "highlight_item", "fg": 6, "rotates": false },
         { "id": "animation_line", "bg": 7 },
-        { "id": "ruined_chunks", "fg": 8 },
         { "id": [ "t_shrub_blackberry" ], "fg": 67, "bg": 2603 },
         { "id": [ "t_shrub_blackberry_harvested" ], "fg": 68, "bg": 2603 },
         { "id": [ "t_shrub_strawberry", "t_shrub_raspberry", "t_shrub_ruse" ], "fg": 69, "bg": 2603 },

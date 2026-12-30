@@ -1949,7 +1949,7 @@
         },
         { "id": "abdul_necro", "fg": 866, "rotates": false },
         {
-          "id": [ "mag_cutting", "mag_melee", "manual_melee", "mag_stabbing", "news_regional", "novel_crime2", "novel_war2" ],
+          "id": [ "mag_cutting", "mag_melee", "manual_melee", "mag_stabbing", "news_regional" ],
           "fg": 867,
           "rotates": false
         },
@@ -2190,7 +2190,6 @@
             "welding_book",
             "recipe_medicalmut",
             "holybook_upanishads",
-            "novel_coa2",
             "mag_barter"
           ],
           "fg": 881,
@@ -2227,7 +2226,6 @@
             "protein_drink",
             "hflesh_drink",
             "spider_steak_soup",
-            "oxygen",
             "oxygen_tank",
             "oxygen_cylinder"
           ],
@@ -2309,11 +2307,7 @@
           "fg": 889,
           "rotates": false
         },
-        {
-          "id": [ "milk", "soup_cullenskink", "brew_milk_curdled", "milk_curdled", "eggnog", "eggnog_spiked" ],
-          "fg": 890,
-          "rotates": false
-        },
+        { "id": [ "milk", "soup_cullenskink", "eggnog", "eggnog_spiked" ], "fg": 890, "rotates": false },
         {
           "id": [
             "mutagen",
@@ -2461,7 +2455,6 @@
             "chem_DMSO",
             "chem_chloroform",
             "chem_phenol",
-            "chem_glycerol",
             "chem_hydrogen_peroxide",
             "ether",
             "vodka",
@@ -2482,7 +2475,6 @@
             "chem_ethanol",
             "denat_alcohol",
             "chem_acetic_acid",
-            "chem_acetone",
             "chem_hydrogen_peroxide_conc",
             "chem_nitric_acid",
             "chem_sulphuric_acid",
@@ -2528,19 +2520,12 @@
         { "id": [ "irradiated_cabbage", "cabbage" ], "fg": 923, "rotates": false },
         { "id": [ "lettuce", "irradiated_lettuce" ], "fg": 924, "rotates": false },
         { "id": [ "coal_lump", "coal" ], "fg": 925, "rotates": false },
-        {
-          "id": [ "dandelion_fried", "sunflower", "spurge_flower", "black_eyed_susan_flower", "raw_dandelion" ],
-          "fg": 926,
-          "rotates": false
-        },
-        { "id": [ "bee_balm", "lily_flower", "lotus_flower" ], "fg": 927, "rotates": false },
-        { "id": [ "poppy_flower", "tulip_flower" ], "fg": 928, "rotates": false },
-        { "id": "bluebell_flower", "fg": 929, "rotates": false },
-        { "id": "dahlia_flower", "fg": 930, "rotates": false },
+        { "id": [ "dandelion_fried", "sunflower", "raw_dandelion" ], "fg": 926, "rotates": false },
+        { "id": [ "bee_balm" ], "fg": 927, "rotates": false },
         { "id": [ "small_charcoal", "small_coal" ], "fg": 931, "rotates": false },
         { "id": "steel_chunk", "fg": 932, "rotates": false },
         { "id": "plant_sac", "fg": 933, "rotates": false },
-        { "id": [ "seed_mushroom_morel", "fungal_seeds", "seed_mushroom" ], "fg": 934, "rotates": false },
+        { "id": [ "fungal_seeds" ], "fg": 934, "rotates": false },
         {
           "id": [ "blueberries", "irradiated_blueberries", "blackberries", "irradiated_blackberries" ],
           "fg": 935,
@@ -2630,7 +2615,6 @@
           "fg": 943,
           "rotates": false
         },
-        { "id": "ruined_chunks", "fg": 944, "rotates": false },
         { "id": [ "plums", "irradiated_plums" ], "fg": 945, "rotates": false },
         { "id": "seed_blueberries", "fg": 946, "rotates": false },
         {
@@ -2657,13 +2641,8 @@
         { "id": "meal_chitin_piece", "fg": 950, "rotates": false },
         { "id": [ "mustard", "honey_bottled", "marloss_gel" ], "fg": 951, "rotates": false },
         { "id": [ "sauce_pesto", "seasoning_italian", "tea_raw", "fertilizer" ], "fg": 952, "rotates": false },
-        {
-          "id": [ "sauce_red", "ketchup", "strawberries_cooked", "fruit_cooked", "jam_fruit" ],
-          "fg": 953,
-          "rotates": false
-        },
+        { "id": [ "sauce_red", "ketchup", "fruit_cooked", "jam_fruit" ], "fg": 953, "rotates": false },
         { "id": "slime_scrap", "fg": 954, "rotates": false },
-        { "id": "blueberries_cooked", "fg": 955, "rotates": false },
         { "id": "fd_blood", "fg": 956, "rotates": false },
         { "id": "fd_blood_veggy", "fg": 957, "rotates": false },
         { "id": [ "fd_blood_invertebrate", "fd_gibs_invertebrate" ], "fg": 958, "rotates": false },
@@ -2899,8 +2878,6 @@
         { "id": "tanned_pelt", "fg": 1014, "rotates": false },
         { "id": [ "raw_hleather", "raw_tainted_leather", "raw_leather" ], "fg": 1015, "rotates": false },
         { "id": "cured_hide", "fg": 1016, "rotates": false },
-        { "id": "tanned_hide", "fg": 1017, "rotates": false },
-        { "id": "tanning_hide", "fg": 1018, "rotates": false },
         { "id": "tanning_pelt", "fg": 1019, "rotates": false },
         { "id": [ "fresh_fries", "fries", "cheese_fries", "fresh_fries_big" ], "fg": 1020, "rotates": false },
         { "id": "powder_candy", "fg": 1021, "rotates": false },
@@ -3002,8 +2979,8 @@
           "fg": 1078,
           "rotates": false
         },
-        { "id": [ "sandwich_cucumber", "sandwich_veggy" ], "fg": 1079, "rotates": false },
-        { "id": [ "sandwich_pbj", "blt", "sandwich_jam" ], "fg": 1080, "rotates": false },
+        { "id": [ "sandwich_veggy" ], "fg": 1079, "rotates": false },
+        { "id": [ "sandwich_pbj", "sandwich_jam" ], "fg": 1080, "rotates": false },
         {
           "id": [
             "sandwich_t",
@@ -3138,7 +3115,6 @@
         {
           "id": [
             "solarpack",
-            "q_solarpack",
             "mbag",
             "survivor_rucksack",
             "survivor_duffel_bag",
@@ -3215,7 +3191,7 @@
         { "id": [ "leather_cat_tail", "fur_cat_tail", "string_6", "string_36" ], "fg": 1188, "rotates": false },
         { "id": [ "wire", "wire_barbed", "chain" ], "fg": 1189, "rotates": false },
         { "id": "spaghetti_cooked", "fg": 1190, "rotates": false },
-        { "id": [ "flu_shot", "vaccine_shot" ], "fg": 1191, "rotates": false },
+        { "id": [ "vaccine_shot" ], "fg": 1191, "rotates": false },
         { "id": "copper_knife", "fg": 1192, "rotates": false },
         {
           "id": [
@@ -3979,11 +3955,7 @@
           "fg": 1338,
           "rotates": false
         },
-        {
-          "id": [ "tommygun", "ppsh", "smg_22", "smg_38", "smg_40", "smg_45", "smg_9mm", "american_180" ],
-          "fg": 1339,
-          "rotates": false
-        },
+        { "id": [ "tommygun", "ppsh", "smg_22", "smg_38", "smg_luty", "american_180" ], "fg": 1339, "rotates": false },
         {
           "id": [
             "sig552",
@@ -4011,15 +3983,11 @@
             "carbine_flintlock_double",
             "rifle_flintlock",
             "carbine_flintlock",
-            "rifle_308",
-            "surv_carbine_223",
+            "handmade_carbine",
             "garand",
             "m1903",
-            "rifle_22",
             "marlin_9a",
             "ruger_1022",
-            "survivor_special_700",
-            "rifle_3006",
             "browning_blr",
             "remington_700",
             "sks",
@@ -4035,11 +4003,7 @@
             "henry_big_boy",
             "colt_lightning",
             "levergun_44",
-            "rifle_223",
-            "rifle_38",
-            "rifle_40",
-            "rifle_44",
-            "rifle_45",
+            "pipe_rifle",
             "bbgun"
           ],
           "fg": 1342,
@@ -4048,7 +4012,6 @@
         { "id": "nailrifle", "fg": 1343, "rotates": false },
         {
           "id": [
-            "rifle_9mm",
             "m2010",
             "m14ebr",
             "rm11b_sniper_rifle",
@@ -4148,8 +4111,7 @@
             "l_mp_45",
             "l_bak_223",
             "l_lookout_9mm",
-            "surv_hand_cannon",
-            "surv_six_shooter",
+            "handmade_revolver",
             "sw629",
             "colt_navy",
             "rm99_pistol",
@@ -4173,7 +4135,7 @@
           "rotates": false
         },
         { "id": "nailgun", "fg": 1359, "rotates": false },
-        { "id": [ "v29", "v29_cheap" ], "fg": 1360, "rotates": false },
+        { "id": [ "v29" ], "fg": 1360, "rotates": false },
         { "id": [ "rx12_injector", "rx11_stimpack" ], "fg": 1361, "rotates": false },
         { "id": "wearable_rx12", "fg": 1362, "rotates": false },
         { "id": "flaregun", "fg": 1363, "rotates": false },
@@ -4204,11 +4166,7 @@
         { "id": "mininuke_launcher", "fg": 1370, "rotates": false },
         { "id": "RPG", "fg": 1371, "rotates": false },
         { "id": "m79", "fg": 1372, "rotates": false },
-        {
-          "id": [ "shortbow", "recurbow", "reflexbow", "longbow", "hybridbow", "reflexrecurvebow", "selfbow" ],
-          "fg": 1373,
-          "rotates": false
-        },
+        { "id": [ "shortbow", "longbow", "selfbow" ], "fg": 1373, "rotates": false },
         { "id": [ "ithaca_doom", "ithaca_doom_dual", "410_lever" ], "fg": 1374, "rotates": false },
         { "id": [ "pipe__gun_44", "pipe_shotgunsawn" ], "fg": 1375, "rotates": false },
         { "id": "shotgun_sawn", "fg": 1376, "rotates": false },
@@ -4231,25 +4189,22 @@
         { "id": "TDI", "fg": 1381, "rotates": false },
         {
           "id": [
-            "retool_45",
+            "retool_pipe_45",
             "suppressor",
             "grip",
             "lwfeed",
-            "barrel_big",
             "barrel_small",
-            "barrel_rifled",
             "clip",
             "clip2",
             "spare_mag",
             "brass_catcher",
             "stabilizer",
-            "blowback",
             "autofire",
-            "retool_9mm",
-            "retool_22",
+            "retool_pipe_9mm",
+            "retool_pipe_22",
             "retool_57",
             "retool_46",
-            "retool_308",
+            "retool_mcx_762",
             "retool_223",
             "conversion_battle",
             "conversion_sniper",
@@ -4277,7 +4232,6 @@
             "recoil_stock",
             "waterproof_gunmod",
             "wire_stock",
-            "stock_mount",
             "tuned_mechanism",
             "match_trigger",
             "bipod",
@@ -4466,8 +4420,8 @@
         { "id": "firecracker_pack_act", "fg": 1486, "rotates": false },
         { "id": "firekatana_off", "fg": 1487, "rotates": false },
         { "id": "firekatana_on", "fg": 1488, "rotates": false },
-        { "id": [ "shishkebab_off", "firemachete_off" ], "fg": 1489, "rotates": false },
-        { "id": [ "shishkebab_on", "firemachete_on" ], "fg": 1490, "rotates": false },
+        { "id": [ "shishkebab_off" ], "fg": 1489, "rotates": false },
+        { "id": [ "shishkebab_on" ], "fg": 1490, "rotates": false },
         { "id": "fire_ax", "fg": 1491, "rotates": false },
         { "id": [ "fire_drill_large", "fire_drill" ], "fg": 1492, "rotates": false },
         { "id": "fishing_rod_professional", "fg": 1493, "rotates": false },
@@ -4546,7 +4500,6 @@
         { "id": "handflare_lit", "fg": 1526, "rotates": false },
         { "id": "hand_drill", "fg": 1527, "rotates": false },
         { "id": "hand_pump", "fg": 1528, "rotates": false },
-        { "id": "heatpack_used", "fg": 1529, "rotates": false },
         {
           "id": "vp_vehicle_scoop",
           "fg": 1529,
@@ -4610,10 +4563,7 @@
         { "id": [ "survivor_machete", "machete" ], "fg": 1556, "rotates": false },
         { "id": [ "pan", "waffleiron" ], "fg": 1557, "rotates": false },
         { "id": "magnifying_glass", "fg": 1558, "rotates": false },
-        { "id": "makeshift_axe", "fg": 1559, "rotates": false },
         { "id": "makeshift_machete", "fg": 1560, "rotates": false },
-        { "id": "matchbomb", "fg": 1561, "rotates": false },
-        { "id": "matchbomb_act", "fg": 1562, "rotates": false },
         { "id": "matches", "fg": 1563, "rotates": true },
         { "id": "mininuke_act", "fg": 1564, "rotates": false },
         { "id": "mold_plastic", "fg": 1565, "rotates": false },
@@ -4663,8 +4613,8 @@
         { "id": "pet_carrier", "fg": 1582, "rotates": false },
         { "id": "pheromone", "fg": 1583, "rotates": false },
         { "id": [ "iceaxe", "pickaxe" ], "fg": 1584, "rotates": false },
-        { "id": [ "tool_rdx_sand_bomb", "pipebomb" ], "fg": 1585, "rotates": false },
-        { "id": [ "tool_rdx_sand_bomb_act", "pipebomb_act" ], "fg": 1586, "rotates": false },
+        { "id": [ "pipebomb" ], "fg": 1585, "rotates": false },
+        { "id": [ "pipebomb_act" ], "fg": 1586, "rotates": false },
         { "id": "pipe_glass", "fg": 1587, "rotates": false },
         { "id": "pipe_tobacco", "fg": 1588, "rotates": false },
         { "id": "plastic_chunk", "fg": 1589, "rotates": false },
@@ -4672,7 +4622,7 @@
         { "id": "portable_game", "fg": 1591, "rotates": false },
         { "id": "portal", "fg": 1592, "rotates": false },
         { "id": "press", "fg": 1593, "rotates": false },
-        { "id": [ "primitive_adze", "hand_axe", "primitive_axe" ], "fg": 1594, "rotates": false },
+        { "id": [ "primitive_adze", "primitive_axe" ], "fg": 1594, "rotates": false },
         { "id": [ "makeshift_hammer", "primitive_hammer" ], "fg": 1595, "rotates": false },
         { "id": [ "makeshift_shovel", "primitive_shovel" ], "fg": 1596, "rotates": false },
         { "id": "puller", "fg": 1597, "rotates": false },
@@ -4723,7 +4673,7 @@
         { "id": [ "tool_rdx_charge", "tool_anfo_charge" ], "fg": 1638, "rotates": false },
         { "id": [ "tool_rdx_charge_act", "tool_anfo_charge_act" ], "fg": 1639, "rotates": false },
         { "id": [ "gasbomb_makeshift", "tool_black_powder_bomb" ], "fg": 1640, "rotates": false },
-        { "id": [ "gasbomb_makeshift_act", "tool_black_powder_bomb_act" ], "fg": 1641, "rotates": false },
+        { "id": [ "gasbomb_makeshift_act" ], "fg": 1641, "rotates": false },
         { "id": "torch", "fg": 1642, "rotates": false },
         { "id": "torch_lit", "fg": 1643, "rotates": false },
         { "id": "triffid_sap_grenade_act", "fg": 1644, "rotates": false },
@@ -4749,7 +4699,6 @@
         { "id": "vortex_stone", "fg": 1651, "rotates": false },
         { "id": "washboard", "fg": 1652, "rotates": false },
         { "id": [ "oxy_torch", "welder" ], "fg": 1653, "rotates": false },
-        { "id": "welder_crude", "fg": 1654, "rotates": false },
         { "id": "whistle_multitool", "fg": 1655, "rotates": false },
         {
           "id": [ "badge_deputy", "badge_marshal", "badge_detective", "badge_cybercop", "badge_swat" ],
@@ -4775,7 +4724,7 @@
           "additional_tiles": [ { "id": "broken", "fg": 1183 } ]
         },
         { "id": "minireactor", "fg": 1662, "rotates": false },
-        { "id": [ "double_plutonium_core", "it_battery_mount", "battery_compartment" ], "fg": 1663, "rotates": false },
+        { "id": [ "it_battery_mount", "battery_compartment" ], "fg": 1663, "rotates": false },
         {
           "id": [
             "rm13_armor_on",
@@ -4794,7 +4743,7 @@
           "fg": 1664,
           "rotates": false
         },
-        { "id": "armor_bone", "fg": 1665, "rotates": false },
+        { "id": "cuirass_bone", "fg": 1665, "rotates": false },
         { "id": "armor_chitin", "fg": 1666, "rotates": false },
         { "id": [ "armor_larmor", "armor_blarmor", "touring_suit", "armor_lamellar" ], "fg": 1667, "rotates": false },
         { "id": "bookplate", "fg": 1668, "rotates": false },
@@ -4892,7 +4841,7 @@
           "fg": 1713,
           "rotates": false
         },
-        { "id": [ "q_solarpack_on", "solarpack_on" ], "fg": 1714, "rotates": false },
+        { "id": [ "solarpack_on" ], "fg": 1714, "rotates": false },
         { "id": "copper_bracelet", "fg": 1715, "rotates": false },
         { "id": "gold_bracelet", "fg": 1716, "rotates": false },
         { "id": [ "silver_bracelet", "rad_monitor" ], "fg": 1717, "rotates": false },
@@ -4957,7 +4906,7 @@
           "rotates": false
         },
         { "id": [ "fire_gauntlets", "gloves_survivor", "gloves_xlsurvivor" ], "fg": 1742, "rotates": false },
-        { "id": [ "gauntlets_bone", "beekeeping_gloves" ], "fg": 1743, "rotates": false },
+        { "id": [ "beekeeping_gloves" ], "fg": 1743, "rotates": false },
         { "id": [ "gloves_leather", "gauntlets_larmor", "gloves_work" ], "fg": 1744, "rotates": false },
         {
           "id": [ "gloves_liner", "gloves_wraps", "winter_gloves_army", "long_glove_white", "gloves_golf" ],
@@ -5123,11 +5072,7 @@
         { "id": [ "crown_golden_survivor", "crown_golden" ], "fg": 1833, "rotates": false },
         { "id": [ "lsurvivor_armor", "dragonskin" ], "fg": 1834, "rotates": false },
         { "id": [ "kevlar", "makeshift_kevlar" ], "fg": 1835, "rotates": false },
-        {
-          "id": [ "modularvest", "modularvestsuper", "modularveststeel", "modularvestceramic", "modularvestkevlar", "modularvesthard" ],
-          "fg": 1836,
-          "rotates": false
-        },
+        { "id": [ "ballistic_vest_esapi", "ballistic_vest_light" ], "fg": 1836, "rotates": false },
         { "id": [ "sundress", "sleeveless_tunic", "tunic", "gown", "dress" ], "fg": 1837, "rotates": false },
         { "id": [ "striped_shirt", "dress_shirt" ], "fg": 1838, "rotates": false },
         { "id": "long_undertop", "fg": 1839, "rotates": false },
@@ -5301,13 +5246,13 @@
         { "id": "shorts_cargo", "fg": 1962, "rotates": false },
         { "id": [ "shorts_denim", "b_shorts" ], "fg": 1963, "rotates": false },
         { "id": "postman_shorts", "fg": 1964, "rotates": false },
-        { "id": [ "depowered_armor", "power_armor_basic" ], "fg": 1965, "rotates": false },
+        { "id": [ "depowered_armor", "power_armor_exo_1" ], "fg": 1965, "rotates": false },
         { "id": "power_armor_frame", "fg": 1966, "rotates": false },
-        { "id": "power_armor_heavy", "fg": 1967, "rotates": false },
+        { "id": "power_armor_plating_1", "fg": 1967, "rotates": false },
         { "id": [ "depowered_helmet", "power_armor_helmet_basic" ], "fg": 1968, "rotates": false },
         { "id": "power_armor_helmet_heavy", "fg": 1969, "rotates": false },
         { "id": "power_armor_helmet_light", "fg": 1970, "rotates": false },
-        { "id": "power_armor_light", "fg": 1971, "rotates": false },
+        { "id": "power_armor_plating_3", "fg": 1971, "rotates": false },
         { "id": [ "quiver_birchbark", "sheath", "bootsheath", "quiver" ], "fg": 1972, "rotates": false },
         {
           "id": [ "quiver_large_birchbark", "scabbard", "bscabbard", "baldric", "quiver_large" ],
@@ -5361,7 +5306,6 @@
         { "id": "exploding_arrow_warhead", "fg": 2004, "rotates": false },
         { "id": [ "5x50_hull", "410_hull", "shot_hull" ], "fg": 2005 },
         { "id": "1st_aid", "fg": 2006, "rotates": false },
-        { "id": "golf_tee", "fg": 2007, "rotates": false },
         { "id": "plastic_pot_flower", "fg": 2008, "rotates": false },
         { "id": "clay_pot_flower", "fg": 2009, "rotates": false },
         { "id": "2x4", "fg": 2010, "rotates": false },
@@ -5381,8 +5325,7 @@
         { "id": "bat", "fg": 2021, "rotates": false },
         { "id": "battletorch_done", "fg": 2022, "rotates": false },
         { "id": "biollante_bud", "fg": 2023, "rotates": false },
-        { "id": "bluebell_bud", "fg": 2024, "rotates": false },
-        { "id": [ "dahlia_bud", "poppy_bud" ], "fg": 2025, "rotates": false },
+        { "id": [ "poppy_bud" ], "fg": 2025, "rotates": false },
         { "id": [ "knuckle_katar", "knuckle_nail", "bagh_nakha", "bio_claws_weapon" ], "fg": 2026, "rotates": false },
         { "id": [ "wasp_glue", "wasp_glue_super", "bone_glue" ], "fg": 2027, "rotates": false },
         { "id": "superglue", "fg": 2028, "rotates": false },
@@ -5402,7 +5345,6 @@
           "additional_tiles": [ { "id": "broken", "fg": 155 } ]
         },
         { "id": "cargo_lock", "fg": 2037, "rotates": false },
-        { "id": "glass_plate", "fg": 2038, "rotates": false },
         { "id": "tin_plate", "fg": 2039, "rotates": false },
         { "id": "ceramic_plate", "fg": 2040, "rotates": false },
         { "id": [ "material_shrd_limestone", "ceramic_shard" ], "fg": 2041, "rotates": false },
@@ -5430,7 +5372,7 @@
         { "id": [ "xlframe", "foldframe" ], "fg": 2063, "rotates": false },
         { "id": "folding_basket", "fg": 2064, "rotates": false },
         { "id": "football", "fg": 2065, "rotates": false },
-        { "id": [ "spork", "foon", "fork" ], "fg": 2066, "rotates": false },
+        { "id": [ "fork" ], "fg": 2066, "rotates": false },
         { "id": "glass_macuahuitl", "fg": 2067, "rotates": false },
         { "id": "glass_shard", "fg": 2068, "rotates": false },
         { "id": [ "reinforced_glass_sheet" ], "fg": 2069, "rotates": false },
@@ -5447,7 +5389,6 @@
         { "id": "ji", "fg": 2080, "rotates": false },
         { "id": "joint_lit", "fg": 2081, "rotates": false },
         { "id": "joint_roach", "fg": 2082, "rotates": false },
-        { "id": "knife_butter", "fg": 2083, "rotates": false },
         { "id": "lajatang", "fg": 2084, "rotates": false },
         { "id": "lawnmower", "fg": 2085, "rotates": false },
         { "id": "light_bulb", "fg": 2086, "rotates": false },
@@ -5482,7 +5423,7 @@
         { "id": [ "spear_forked", "pitchfork" ], "fg": 2107, "rotates": false },
         { "id": [ "clay_watercont", "survivor_mess_kit", "crucible_clay", "clay_pot" ], "fg": 2108, "rotates": false },
         {
-          "id": [ "charcoal_cooker", "rock_pot", "pot_makeshift", "pot_canning", "pressure_cooker", "f_standing_tank" ],
+          "id": [ "charcoal_cooker", "pot_makeshift", "pot_canning", "pressure_cooker", "f_standing_tank" ],
           "fg": 2109,
           "rotates": false
         },
@@ -5512,7 +5453,7 @@
         { "id": "spike", "fg": 2129, "rotates": false },
         { "id": "spiked_plate", "fg": 2130, "rotates": false },
         { "id": "splinter", "fg": 2131, "rotates": false },
-        { "id": "spoon", "fg": 2132, "rotates": false },
+        { "id": "spatula", "fg": 2132, "rotates": false },
         { "id": "spring", "fg": 2133, "rotates": false },
         {
           "id": "vp_muffler",
@@ -7108,9 +7049,9 @@
         { "id": "broken_eyebot", "fg": 2479, "rotates": false },
         { "id": "mon_hazmatbot", "fg": 2480, "rotates": false },
         { "id": "mon_turret", "fg": 2481, "rotates": false },
-        { "id": "bot_turret", "fg": 2482, "rotates": false },
+        { "id": "bot_turret_light", "fg": 2482, "rotates": false },
         { "id": [ "mon_turret_rifle", "mon_crows_m240" ], "fg": 2483, "rotates": false },
-        { "id": [ "bot_rifleturret", "bot_crows_m240" ], "fg": 2484, "rotates": false },
+        { "id": [ "bot_turret_medium", "bot_turret_longrange" ], "fg": 2484, "rotates": false },
         { "id": "mon_turret_shockcannon", "fg": 2485, "rotates": false },
         { "id": "bot_turret_shockcannon", "fg": 2486, "rotates": false },
         { "id": "mon_laserturret", "fg": 2487, "rotates": false },
@@ -7134,7 +7075,7 @@
         { "id": "bot_robot_drone", "fg": 2505, "rotates": false },
         { "id": "broken_robot_drone", "fg": 2506, "rotates": false },
         { "id": "mon_secubot", "fg": 2507, "rotates": false },
-        { "id": "bot_antimateriel", "fg": 2508, "rotates": false },
+        { "id": "bot_turret_antimateriel", "fg": 2508, "rotates": false },
         { "id": "mon_skitterbot", "fg": 2509, "rotates": false },
         { "id": "bot_skitterbot", "fg": 2510, "rotates": false },
         { "id": "broken_skitterbot", "fg": 2511, "rotates": false },
@@ -7921,7 +7862,7 @@
         },
         { "id": "beaker", "fg": 3085, "rotates": false },
         { "id": "gelbox", "fg": 3086, "rotates": false },
-        { "id": [ "survival_kit", "survival_kit_box", "cuvettes" ], "fg": 3087, "rotates": false },
+        { "id": [ "survival_kit", "survival_kit_box" ], "fg": 3087, "rotates": false },
         { "id": [ "microscope", "microscope_dissecting" ], "fg": 3088, "rotates": false },
         { "id": "f_rack_wood", "fg": 3089, "rotates": false },
         { "id": "mon_zombie_gasbag_crawler", "fg": 3090, "rotates": false },

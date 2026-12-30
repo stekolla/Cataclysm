@@ -245,7 +245,6 @@
         "o": [ "f_dumpster", "f_recycle_bin" ]
       },
       "place_items": [ { "item": "SUS_appliances_cupboard", "x": [ 9, 11 ], "y": 14, "chance": 80 } ],
-      "item": { "T": { "item": "toilet_paper", "chance": 15 } },
       "items": {
         "8": { "item": "trash", "chance": 33 },
         "6": { "item": "dining", "chance": 40 },

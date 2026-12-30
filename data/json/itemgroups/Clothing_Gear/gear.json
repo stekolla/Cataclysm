@@ -258,7 +258,7 @@
     "entries": [
       { "distribution": [ { "item": "c_fishspear", "prob": 50 }, { "item": "m_fishspear", "prob": 50 } ], "prob": 65 },
       {
-        "distribution": [ { "item": "fitness_band", "prob": 50 }, { "item": "diving_watch", "prob": 50 } ],
+        "distribution": [ { "item": "wristwatch", "prob": 50 }, { "item": "diving_watch", "prob": 50 } ],
         "prob": 100
       },
       { "group": "swimmer_head", "prob": 100 },

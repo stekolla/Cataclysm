@@ -674,5 +674,23 @@
         "clothing_mods": [ "carbon_fiber_padded" ]
       }
     ]
+  },
+  {
+    "id": "burette",
+    "type": "GENERIC",
+    "category": "tools",
+    "name": { "str": "burette" },
+    "description": "A tall glass column with a stopcock at the end.",
+    "weight": "300 g",
+    "volume": "1000 ml",
+    "price": "10 USD",
+    "price_postapoc": "1 USD",
+    "to_hit": -4,
+    "bashing": 2,
+    "material": [ "glass", "plastic" ],
+    "looks_like": "glass_tube_small",
+    "symbol": "|",
+    "color": "light_blue",
+    "//design": { "activities": [ "chemical_research" ] }
   }
 ]
