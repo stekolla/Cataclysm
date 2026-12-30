@@ -838,6 +838,7 @@
   {
     "type": "location_activity",
     "id": "bedroom",
+    "//design": { "typical_area": { "residential": { "single bedroom": [ 9, 16 ], "double bedroom": [ 16, 25 ] } } },
     "purpose": "Sleep and keep personal belongings.",
     "requirements": { "bed": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "bunk", "personal_storage", "table", "seat", "desk" ],
@@ -848,6 +849,7 @@
   {
     "type": "location_activity",
     "id": "lounging",
+    "//design": { "typical_area": { "residential": { "living room": [ 20, 40 ] } } },
     "purpose": "Relax, read, and spend time in a sitting area.",
     "requirements": { "lounge_seat": { "minimum": 1, "working_access": 1 } },
     "suitable_roles": [ "low_table", "table", "entertainment_equipment", "fireplace", "media_storage", "bookcase", "decoration" ],
@@ -858,6 +860,7 @@
   {
     "type": "location_activity",
     "id": "dining",
+    "//design": { "typical_area": { "residential": { "dining room": [ 12, 25 ] } } },
     "purpose": "Eat meals seated at a shared surface.",
     "requirements": { "table": { "minimum": 1, "working_access": 1 }, "seat": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],
@@ -867,6 +870,7 @@
   {
     "type": "location_activity",
     "id": "kitchen",
+    "//design": { "typical_area": { "residential": { "kitchen": [ 12, 25 ] } } },
     "purpose": "Store, prepare, and cook food.",
     "requirements": {
       "cooking_appliance": { "minimum": 1, "working_access": 1 },
@@ -940,6 +944,7 @@
   {
     "type": "location_activity",
     "id": "bathroom",
+    "//design": { "typical_area": { "residential": { "half-bath": [ 4, 6 ], "full bathroom": [ 6, 12 ] } } },
     "purpose": "Provide a toilet and handwashing.",
     "requirements": { "toilet": { "minimum": 1, "working_access": 1 }, "washbasin": { "minimum": 1, "working_access": 1 } },
     "alternative_requirements": [  ],

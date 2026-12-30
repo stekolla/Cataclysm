@@ -1,0 +1,452 @@
+[
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "reach_in_closet",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "reach_in",
+      "activities": [ "storage" ],
+      "purpose": "One wardrobe reached through the open door.",
+      "tags": [ "residential", "closet" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "#+#",
+        "#W#",
+        "###"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c" },
+      "furniture": { "W": "f_wardrobe" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "walk_in_closet",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "storage", "changing" ],
+      "purpose": "Storage on both sides of a clear dressing aisle.",
+      "tags": [ "residential", "closet" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "##+##",
+        "#W.R#",
+        "#L.D#",
+        "#####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "W": "f_wardrobe", "L": "f_clothing_rail", "R": "f_rack_wood", "D": "f_dresser" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "compact_half_bath",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "bathroom" ],
+      "purpose": "Toilet and washbasin sharing a clear approach.",
+      "tags": [ "residential", "service", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "#+##",
+        "#..#",
+        "#TS#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "T": "f_toilet", "S": "f_sink" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "compact_shower_bath",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "A shower, basin and toilet with one free aisle.",
+      "tags": [ "residential", "compact" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 5 ],
+      "rows": [
+        "#+##",
+        "#.S#",
+        "#.T#",
+        "#.Q#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "T": "f_toilet", "S": "f_sink", "Q": "f_shower" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "family_bath",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "Bathtub opposite vanity and toilet.",
+      "tags": [ "residential", "family" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "##+##",
+        "#S.T#",
+        "#C.B#",
+        "#..B#",
+        "#####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "T": "f_toilet", "S": "f_sink", "B": "f_bathtub", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "shared_bath",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "bathroom", "bathing" ],
+      "purpose": "Two doors to the same bathroom with a clear central aisle.",
+      "tags": [ "residential", "shared" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 2, 4 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "north", "south" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "##+##",
+        "#C.T#",
+        "#S.B#",
+        "#R.B#",
+        "##+##"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "R": "f_rack_wood", "T": "f_toilet", "S": "f_sink", "B": "f_bathtub", "C": "f_counter" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "laundry_recess",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "laundry" ],
+      "purpose": "Washer and dryer along one service wall.",
+      "tags": [ "residential", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "#+##",
+        "#..#",
+        "#ad#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "a": "f_washer", "d": "f_dryer" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "mechanical_closet",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "heating" ],
+      "purpose": "Furnace and water heater with shared service space.",
+      "tags": [ "residential", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 4 ],
+      "rows": [
+        "#+##",
+        "#.H#",
+        "#.F#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "F": "f_home_furnace", "H": "f_water_heater" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "mudroom",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "changing", "storage" ],
+      "purpose": "Pass between coat storage and a bench.",
+      "tags": [ "residential", "entry" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 2, 3 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "north", "south" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "##+##",
+        "#K.b#",
+        "#R.b#",
+        "##+##"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "R": "f_rack_wood", "K": "f_rack_coat", "b": "f_bench" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "enclosed_stair",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "stairwell",
+      "activities": [ "transit" ],
+      "purpose": "Straight enclosed landing with paired stairs on adjacent floors.",
+      "tags": [ "universal", "vertical" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "#+#",
+        "#.#",
+        "#<#",
+        "###"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", "<": "t_stairs_up", ".": "t_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "toilet_stall",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "bathroom" ],
+      "purpose": "Single stall facing a shared wash area. Supply sinks separately.",
+      "tags": [ "commercial", "institutional", "industrial", "public", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 3, 4 ],
+      "rows": [
+        "#+#",
+        "#.#",
+        "#T#",
+        "###"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "T": "f_toilet" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "shower_stall",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "reach_in",
+      "activities": [ "bathing" ],
+      "purpose": "One shower accessed directly through a glass door.",
+      "tags": [ "institutional", "industrial", "public", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 3, 3 ],
+      "rows": [
+        "#g#",
+        "#Q#",
+        "###"
+      ],
+      "terrain": { "#": "t_wall", "g": "t_door_glass_c" },
+      "furniture": { "Q": "f_shower" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "fitting_room",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "changing" ],
+      "purpose": "One standing tile beside a full-length mirror.",
+      "tags": [ "retail", "commercial" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "#+##",
+        "#.M#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "M": "f_bigmirror" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "glass_vestibule",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "transit" ],
+      "purpose": "Two sets of aligned glass doors.",
+      "tags": [ "public", "commercial", "institutional", "entry" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [
+        { "id": "north", "direction": "north", "cells": [ [ 1, 0 ], [ 2, 0 ] ], "clearance": 1 },
+        { "id": "south", "direction": "south", "cells": [ [ 1, 2 ], [ 2, 2 ] ], "clearance": 1 }
+      ],
+      "access": [ [ "north", "south" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 3 ],
+      "rows": [
+        "#gg#",
+        "#..#",
+        "#gg#"
+      ],
+      "terrain": { "#": "t_wall", "g": "t_door_glass_c", ".": "t_floor" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "janitor_closet",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "janitorial" ],
+      "purpose": "A sink and shelves beside a working aisle.",
+      "tags": [ "commercial", "institutional", "industrial", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 1, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 4, 5 ],
+      "rows": [
+        "#+##",
+        "#.S#",
+        "#.U#",
+        "#.U#",
+        "####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "S": "f_sink", "U": "f_utility_shelf" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "locker_nook",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "changing" ],
+      "purpose": "A short changing bench between banks of lockers.",
+      "tags": [ "institutional", "industrial", "service" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 4 ],
+      "rows": [
+        "##+##",
+        "#X.X#",
+        "#XbX#",
+        "#####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "b": "f_bench", "X": "f_locker" }
+    }
+  },
+  {
+    "type": "mapgen",
+    "nested_mapgen_id": "filing_room",
+    "method": "json",
+    "reuse": {
+      "kind": "room",
+      "detail": "enclosed",
+      "activities": [ "records" ],
+      "purpose": "Facing file banks with a central retrieval aisle.",
+      "tags": [ "commercial", "institutional", "office" ],
+      "host": [ "clear", "walkable_floor" ],
+      "ports": [ { "id": "north", "direction": "north", "cells": [ [ 2, 0 ] ], "clearance": 1 } ],
+      "access": [ [ "north" ] ]
+    },
+    "object": {
+      "mapgensize": [ 5, 5 ],
+      "rows": [
+        "##+##",
+        "#I.I#",
+        "#I.I#",
+        "#I.I#",
+        "#####"
+      ],
+      "terrain": { "#": "t_wall", "+": "t_door_c", ".": "t_floor" },
+      "furniture": { "I": "f_filing_cabinet" }
+    }
+  }
+]

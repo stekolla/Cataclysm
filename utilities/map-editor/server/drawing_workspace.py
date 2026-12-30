@@ -8,6 +8,7 @@ from pydantic import AliasChoices, Field, StrictInt, ValidationError, model_vali
 from pydantic.json_schema import SkipJsonSchema
 
 from . import direct_drawing, engine_preview
+from .arrangements import Placement
 from .construction import Stair, barrier, doors
 from .design import (
     MAX_FLOOR_TILES, OMT_SIZE, Description, Model, Name, Position, Position3, Sketch, SpatialError, nearby, polygon,
@@ -15,6 +16,7 @@ from .design import (
 )
 from .design_evidence import tile_grid
 from .generation_content import DIRECTIONS
+from .repository import mapgen_reuse
 from .siting import SiteIntent
 
 Rect = tuple[StrictInt, StrictInt, StrictInt, StrictInt]
@@ -237,6 +239,7 @@ class Block(Element):
     rect: Extent
     wall: Name = "t_wall"
     floor: Name = "t_floor"
+    share_walls: SkipJsonSchema[bool] = False
 
 
 class Wall(Element):
@@ -306,7 +309,36 @@ class Transform(Element):
     step: Position = (0, 0)
 
 
-Operation = Primitive | Transform | Guide | Zone | WallOpening | Finish
+class StandardDetail(Model):
+    """Expand a catalog enclosure into editable walls, openings, stairs and fixture reservations."""
+    op: Literal["detail"]
+    id: Name = Field(max_length=55)
+    layout: Name
+    at: Position = Field(description="NW outer corner after rotation. Align perimeter cells with existing walls.")
+    entrance: Literal["north", "east", "south", "west"] = "north"
+    mirror: bool = False
+    repeat: StrictInt = Field(default=1, ge=1, le=24, description="Along the aisle, sharing one side wall.")
+    wall: Name = "t_wall"
+    floor: Name = "t_floor"
+    door: Name | None = None
+
+
+class ReservedFixture(Element):
+    """An editable furniture reservation. Installed when furnishing the accepted drawing."""
+    op: Literal["fixture"]
+    at: Point
+    asset: Name
+    reach_in: bool = Field(default=False, description="Only for a single occupied cell behind a door.")
+
+
+class ReservedArrangement(Placement):
+    """Keep a stamp in the architecture as a movable guide and individual fixture reservations."""
+    op: Literal["arrangement"]
+    id: Name = Field(max_length=55)
+
+
+Operation = (Primitive | Transform | Guide | Zone | WallOpening | Finish
+             | StandardDetail | ReservedFixture | ReservedArrangement)
 
 
 class LevelSpec(Model):
@@ -395,7 +427,9 @@ def check_sketch(repo, plan):
                 raise SpatialError("vertical", "Use the default stair pair until detailing.")
             if isinstance(part, (Wall, Stroke, WallOpening)) and repo.structural_families.get(part.asset) == "vertical":
                 raise SpatialError("vertical", f"{part.id} cannot paint {part.asset}. {STAIR_RULE}")
-            if isinstance(part, Finish) or (isinstance(part, (Wall, Stroke, WallOpening)) and part.asset not in palette):
+            if isinstance(part, (Finish, StandardDetail, ReservedFixture, ReservedArrangement)) or (
+                isinstance(part, (Wall, Stroke, WallOpening)) and part.asset not in palette
+            ):
                 raise SpatialError("asset", f"Reserve details for later. Use the sketch palette {palette} for {part.id}.")
 
 
@@ -645,6 +679,7 @@ class _Mark:
     opening: bool = False
     finish: bool = False
     element: str = ""
+    share_walls: bool = False
 
 
 def _bounds(marks):
@@ -786,7 +821,8 @@ def _expand(elements, groups, *, z=None, placed=None):
             # Emit the perimeter directly. A solid rectangle followed by a fill
             # would both hide earlier walls and look like a destructive floor stroke.
             marks.append(_Mark(element.wall, [(a, b, r, b), (a, d, r, d),
-                                              (a, b + 1, a, d - 1), (r, b + 1, r, d - 1)]))
+                                              (a, b + 1, a, d - 1), (r, b + 1, r, d - 1)],
+                               share_walls=element.share_walls))
             marks.append(_Mark(element.floor, [(a + 1, b + 1, r - 1, d - 1)]))
         elif isinstance(element, Wall):
             a, b, r, d = resolve(element.span)
@@ -820,7 +856,7 @@ def _expand(elements, groups, *, z=None, placed=None):
                     marks.append(_Mark(mark.asset, cells, mark.down, mark.opening))
         if isinstance(element, Guide):
             bounds = resolve(element.rect)
-        elif isinstance(element, Zone):
+        elif isinstance(element, (Zone, ReservedFixture)):
             bounds = resolve(element.at) * 2
         else:
             bounds = _bounds(marks[start:])
@@ -831,7 +867,7 @@ def _expand(elements, groups, *, z=None, placed=None):
                 mark.cells = [_translate(cell, *shift) for cell in mark.cells]
         for mark in marks[start:]:
             mark.element = element.id
-        placed[key] = _Placement(bounds, isinstance(element, (Guide, Zone)))
+        placed[key] = _Placement(bounds, isinstance(element, (Guide, Zone, ReservedFixture)))
         if len(marks) > 576:
             raise SpatialError("geometry", f"Combine strokes near {element.id}.")
     return marks
@@ -844,9 +880,104 @@ def _groups(plan):
     return groups
 
 
+def _detail_parts(repo, detail):
+    size, cells = repo.arrangements.detail(detail.layout)
+    contract = repo.arrangements.layouts[detail.layout].placement
+    sides = ("north", "east", "south", "west")
+    turn = sides.index(detail.entrance)
+    w, h = size[::-1] if turn % 2 else size
+
+    def local(point):
+        x, y = point
+        return mapgen_reuse.rotate_cell((size[0] - 1 - x if detail.mirror else x, y), turn, size)
+
+    for index in range(detail.repeat):
+        name = detail.id if not index else f"{detail.id}.{index + 1}"
+        x = detail.at[0] + (0 if turn % 2 else index * (w - 1))
+        y = detail.at[1] + (index * (h - 1) if turn % 2 else 0)
+        shell = [Block(id=name, op="block", rect=(x, y, x + w - 1, y + h - 1),
+                       wall=detail.wall, floor=detail.floor, share_walls=True)]
+        for i, port in enumerate(contract.ports, 1):
+            direction = sides.index(port.direction)
+            side = sides[(turn + (-direction if detail.mirror else direction)) % 4]
+            axis = int(side in {"east", "west"})
+            shell.append(WallOpening(id=f"{name}.door{i}", op="on_wall", of=name, side=side,
+                                     offset=min(local(p)[axis] for p in port.cells), width=len(port.cells),
+                                     asset=detail.door or cells[port.cells[0]][0]))
+        yield 0, shell
+        if contract.detail == "stairwell":
+            yield 1, [part.model_copy(deep=True) for part in shell]
+        fixtures = []
+        for point, (terrain, furniture) in cells.items():
+            if terrain == "t_stairs_up":
+                fixtures.append(Steps(id=f"{name}.stairs", op="stairs", relative_to=name, at=local(point)))
+            if furniture:
+                fixtures.append(ReservedFixture(id=f"{name}.fixture{len(fixtures) + 1}", op="fixture",
+                                                relative_to=name, at=local(point), asset=furniture,
+                                                reach_in=contract.detail == "reach_in"))
+        yield 0, fixtures
+
+
+def _expand_components(repo, plan, allow_components):
+    if not any(isinstance(e, (StandardDetail, ReservedArrangement)) for level in plan.levels for e in level.elements):
+        return plan
+    if not allow_components:
+        raise SpatialError("design", "Standard details and arrangements are disabled for this request.")
+    added, upper = defaultdict(list), defaultdict(list)
+    for level in plan.levels:
+        for element in level.elements:
+            if isinstance(element, ReservedArrangement):
+                x, y = element.at
+                added[level.z].append(Guide(id=element.id, op="guide", rect=element.at * 2))
+                for i, ((u, v), asset) in enumerate(element.fixtures(repo), 1):
+                    if len(added[level.z]) >= 576:
+                        raise SpatialError("geometry", f"Reduce repetitions of {element.id}.")
+                    added[level.z].append(ReservedFixture(
+                        id=f"{element.id}.fixture{i}", op="fixture", relative_to=element.id, at=(u - x, v - y), asset=asset,
+                    ))
+            elif isinstance(element, StandardDetail):
+                for dz, parts in _detail_parts(repo, element):
+                    (upper if dz else added)[level.z + dz].extend(parts)
+            else:
+                added[level.z].append(element)
+    if missing := upper.keys() - {level.z for level in plan.levels}:
+        raise SpatialError("vertical", f"Include the upper floor for the stair enclosure at z={min(missing)}.")
+    levels = []
+    for level in plan.levels:
+        elements = added[level.z] + upper[level.z]
+        if len(elements) > 576:
+            raise SpatialError("geometry", f"Reduce detail repetitions on z={level.z}.")
+        levels.append(level.model_copy(update={"elements": elements}))
+    return plan.model_copy(update={"levels": levels})
+
+
 class Additions(Model):
     z: StrictInt = Field(ge=-4, le=4)
-    paint: list[direct_drawing.Paint] = Field(max_length=576)
+    paint: list[direct_drawing.Paint] = Field(default_factory=list, max_length=576)
+    arrangements: list[Placement] = Field(default_factory=list, max_length=96, exclude_if=lambda v: not v)
+    omit: list[Position] = Field(default_factory=list, max_length=576,
+                                 exclude_if=lambda v: not v,
+                                 description="Absolute reserved or stamped furniture cells to remove before paint.")
+
+    def expand(self, repo, reservations, *, allow_components):
+        if self.arrangements and not allow_components:
+            raise SpatialError("design", "Furniture arrangements are disabled for this request.")
+        fixtures = {r.at: r.asset for r in reservations if r.z == self.z}
+        for placement in self.arrangements:
+            for point, asset in placement.fixtures(repo):
+                if point in fixtures:
+                    raise SpatialError("geometry", f"Overlapping furniture at {(*point, self.z)}.")
+                fixtures[point] = asset
+        if missing := set(self.omit) - fixtures.keys():
+            raise SpatialError("geometry", f"No fixture to omit at {min(missing)} on z={self.z}.")
+        for point in self.omit:
+            fixtures.pop(point, None)
+        by_asset = defaultdict(list)
+        for point, asset in fixtures.items():
+            by_asset[asset].append(point)
+        strokes = [direct_drawing.Paint(asset=asset, cells=cells[i:i + 128])
+                   for asset, cells in by_asset.items() for i in range(0, len(cells), 128)]
+        return strokes + self.paint, fixtures
 
 
 class ResolvedPart(Model):
@@ -872,10 +1003,16 @@ class ZoneMark(Model):
     at: Position
 
 
+class Reservation(ZoneMark):
+    asset: Name
+    reach_in: bool = False
+
+
 class Workspace(Model):
     plan: Plan
     previous_plan: Plan | None = None
     zones: list[ZoneMark] = Field(default_factory=list)
+    reservations: list[Reservation] = Field(default_factory=list)
     cuts: list[Position3] = Field(default_factory=list)
     drawing: direct_drawing.Drawing
     stairs: list[Stair] = Field(max_length=12)
@@ -903,7 +1040,7 @@ class Workspace(Model):
             for mark in _expand(level.elements, groups, z=z, placed=placed):
                 spans[mark.element].extend(mark.cells if mark.down else next(strokes).cells)
             for element in level.elements:
-                if isinstance(element, (Guide, Zone)):
+                if isinstance(element, (Guide, Zone, ReservedFixture)):
                     spans[element.id].append(placed[z, element.id].bounds)
                 yield element.id, z, element.op, spans[element.id]
 
@@ -935,17 +1072,22 @@ class Workspace(Model):
         self.character = review.character
         self.influence = review.influence
 
-    def furnish(self, repo, additions):
-        overlays = {part.z: part.paint for part in additions}
+    def furnish(self, repo, additions, *, allow_components=True):
+        overlays = {part.z: part for part in additions}
         if len(overlays) != len(additions) or overlays.keys() != {sheet.z for sheet in self.drawing.floors}:
             raise SpatialError("geometry", "Supply additions for each accepted floor exactly once.")
         result = self.drawing.model_copy(deep=True)
         for sheet in result.floors:
-            extra = overlays[sheet.z]
+            part = overlays[sheet.z]
+            extra, projected = part.expand(repo, self.reservations, allow_components=allow_components)
             if len(sheet.paint) + len(extra) > 576:
                 raise SpatialError("geometry", f"Combine strokes on floor {sheet.z}.")
             terrain, _ = direct_drawing.layers(repo, sheet)
             surfaces, fixtures = direct_drawing.layers(repo, sheet.model_copy(update={"paint": extra}))
+            for point in projected:
+                if fixtures[point] >= len(extra) - len(part.paint) or point in surfaces:
+                    raise SpatialError("geometry", f"Use omit before replacing the fixture at {(*point, sheet.z)}.")
+            sheet.reach_ins = [r.at for r in self.reservations if r.z == sheet.z and r.reach_in and r.at in fixtures]
             for point in surfaces.keys() | fixtures.keys():
                 asset = terrain.get(point, sheet.base)
                 if asset == "t_open_air" or repo.structural_families[asset] not in {"floor", "outside", "roof"}:
@@ -956,8 +1098,9 @@ class Workspace(Model):
         return result
 
 
-def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=False):
+def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=False, allow_components=True):
     """Resolve relationships in drawing order, then connect stories after all floor strokes."""
+    plan = _expand_components(repo, plan, allow_components and not exploring)
     levels = {level.z: level for level in plan.levels}
     if 0 not in levels or len(levels) != len(plan.levels):
         raise SpatialError("geometry", "Include z=0 and give each floor a unique elevation.")
@@ -1004,7 +1147,7 @@ def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=F
                         raise SpatialError("opening", f"Use points or straight wall spans for {mark.asset}.")
                     openings.add(len(strokes))
                 sources.append(direct_drawing.PaintSource(mark.element))
-                strokes.append(direct_drawing.Paint(asset=mark.asset, cells=mark.cells))
+                strokes.append(direct_drawing.Paint(asset=mark.asset, cells=mark.cells, share_walls=mark.share_walls))
         sheets[z] = direct_drawing.Sheet(z=z, base=level.base, tiles=level.tiles, paint=strokes)
         grounds[z], _ = direct_drawing.layers(repo, sheets[z], opening_indices=openings, cuts=cuts, sources=sources)
     zones = [ZoneMark(id=e.id, z=z, at=placed[z, e.id].bounds[:2])
@@ -1028,8 +1171,17 @@ def draw(repo, plan, constraints=None, revision=1, *, decision=None, exploring=F
                                        f"Found {ground}. {STAIR_RULE}", position=(x, y, z))
                 sheet.paint.append(direct_drawing.Paint(asset=asset, cells=[(x, y)]))
     drawing = direct_drawing.Drawing(title=plan.title, floors=list(sheets.values()))
-    return Workspace(plan=plan, drawing=drawing, stairs=stairs, revision=revision,
-                     zones=zones, cuts=sorted(cuts - occupied.keys()), resolved=_references(decision, placed))
+    reservations = [Reservation(id=e.id, z=z, at=placed[z, e.id].bounds[:2], asset=e.asset, reach_in=e.reach_in)
+                    for z, level in levels.items() for e in level.elements if isinstance(e, ReservedFixture)]
+    for fixture in reservations:
+        sketch.asset("furniture", fixture.asset)
+    if len({(*r.at, r.z) for r in reservations}) != len(reservations):
+        raise SpatialError("geometry", "Move overlapping fixture reservations apart.")
+    workspace = Workspace(plan=plan, drawing=drawing, stairs=stairs, revision=revision, reservations=reservations,
+                          zones=zones, cuts=sorted(cuts - occupied.keys()), resolved=_references(decision, placed))
+    if reservations:
+        workspace.furnish(repo, [Additions(z=z) for z in levels])
+    return workspace
 
 
 def _thick_walls(walls):
@@ -1070,6 +1222,27 @@ def floor_preview(repo, sheet):
     return engine_preview.draft_floors(_samples(sheet, *direct_drawing.layers(repo, sheet)))[sheet.z]
 
 
+class ComponentView(Model):
+    layout: Name
+
+
+def component_preview(repo, layout, render):
+    """Use the same verified cells as placement, without a source map or a generated example."""
+    if layout in repo.arrangements.details:
+        (width, height), cells = repo.arrangements.detail(layout)
+        paint = [direct_drawing.Paint(asset=asset, cells=[point])
+                 for point, layers in cells.items() for asset in layers if asset]
+    else:
+        rows = repo.arrangements.drawing(layout)["rows"]
+        width, height = len(rows[0]), len(rows)
+        paint = [direct_drawing.Paint(asset=asset, cells=[point])
+                 for point, asset in Placement(layout=layout, at=(0, 0)).fixtures(repo)]
+    sheet = direct_drawing.Sheet(z=0, base="t_floor", tiles=[(0, 0)], paint=paint)
+    image = render(0, floor_preview(repo, sheet), (0, 0, width - 1, height - 1))
+    image.source = f"Component {layout}"
+    return image
+
+
 def floor_bounds(sheet):
     xs, ys = zip(*sheet.tiles)
     return (min(xs) * OMT_SIZE, min(ys) * OMT_SIZE,
@@ -1084,16 +1257,19 @@ def inspect(repo, workspace):
     for stair in workspace.stairs:
         vertical[stair.lower].append(stair.upper)
         vertical[stair.upper].append(stair.lower)
-    for sheet in workspace.drawing.floors:
+    display = workspace.drawing
+    if workspace.reservations:
+        display = workspace.furnish(repo, [Additions(z=s.z) for s in display.floors])
+    for sheet, visible in zip(workspace.drawing.floors, display.floors, strict=True):
         z = sheet.z
-        terrain, furniture = direct_drawing.layers(repo, sheet)
+        terrain, furniture = direct_drawing.layers(repo, visible)
         walls = set()
         try:
             direct_drawing.lower(repo, sheet, direct_drawing.Labels(z=z, spaces=[]), [])
         except (SpatialError, ValidationError) as error:
             errors.append(f"z={z} {str(error)[:500]}")
         bounds[z] = floor_bounds(sheet)
-        for sample in _samples(sheet, terrain, furniture):
+        for sample in _samples(visible, terrain, furniture):
             samples.append(sample)
             a, b, _ = sample["omt"]
             rows = sample["cells"]
@@ -1133,6 +1309,8 @@ def inspect(repo, workspace):
         isolated.append({"at": start, "cells": len(area)})
         remaining.difference_update(area)
     feedback = {"errors": errors, "isolated_from_site_edge": isolated, "grids": grids}
+    if workspace.reservations:
+        feedback["reserved_fixtures"] = [r.model_dump(exclude_defaults=True) for r in workspace.reservations]
     if workspace.resolved:
         feedback["resolved"] = {name: part.model_dump() for name, part in workspace.resolved.items()}
     return feedback, engine_preview.draft_floors(samples), bounds

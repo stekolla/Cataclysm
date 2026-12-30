@@ -757,13 +757,27 @@ def _construction_tools(repo, stage, context, selected):
             tools["view_reference"] = (ReferenceFloor, "See a selected or discovered fixed site.", render_reference)
         if context.get("architectural_brief"):
             tools.pop("study_placement")
+        if "_inspect_drawing" in context:
+            stamps_only = stage == development.DRESS
+            available = "furniture stamps" if stamps_only else "furniture stamps or architectural details"
+            tools["find_arrangements"] = (
+                arrangements.Search, f"Find editable {available} by words, activity, footprint, "
+                "minimum capacity or ID. Sizes are given before clockwise rotation.",
+                lambda q: repo.arrangements.search(q, components_only=True, stamps_only=stamps_only),
+            )
+            if "_render_reference" in context:
+                tools["view_component"] = (
+                    drawing_workspace.ComponentView, "Render one component in game tiles, north up.",
+                    lambda q: drawing_workspace.component_preview(repo, q.layout, context["_render_reference"]),
+                )
         if "palette" in context:
             if context.get("architectural_drawing"):
                 tools["browse_tiles"] = (Palette, "Look up missing building materials by short search terms.", palette)
                 return tools
             tools["browse_tiles"] = (Palette, "Find terrain or furniture by name, material or use.", palette)
-            tools["find_arrangements"] = (arrangements.Search, "Find verified native layouts and furniture stamps.",
-                                          repo.arrangements.search)
+            if "find_arrangements" not in tools:
+                tools["find_arrangements"] = (arrangements.Search, "Find verified native layouts and furniture stamps.",
+                                              repo.arrangements.search)
             tools["furniture_examples"] = (FurnitureExamples, "Inspect actual fixture footprints and groupings.",
                                            lambda q: furniture_examples.examples(repo, q.queries, q.assets))
         if "discover_settings" in discovery:
@@ -2245,7 +2259,7 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             instructions += (
                 " The selected sketch is already your working drawing. Inspect the render and the comparison's "
                 "reading and selection_reason. Develop it directly with edits. Keep what works and reshape what "
-                "doesn't. Complete the unfurnished property with real materials, entrances, room divisions, "
+                "doesn't. Complete the property with real materials, entrances, room divisions, "
                 "openings, stairs, grounds and approaches. Check furniture clearance, door framing, access "
                 "and unintended isolation. Replace temporary passages with properly framed openings by editing "
                 "the stroke that cut the gap. Use one shared wall. Keep the same ground parcels. "
@@ -2294,7 +2308,7 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             "thresholds, both faces of each door, stairs, landings and routes clear. Preserve the fixed features "
             "you chose in property_program. Allow reachable fixtures for stock. Supply additions only, one entry per "
             "floor. Use furniture or service and security fixtures. Use actual IDs. Plant glyphs require native "
-            "kind plant and seed. Ordinary single beds take two cells, double 2x2. Cells are absolute [x,y] "
+            "kind plant and seed. Cells are absolute [x,y] "
             "or inclusive [x,y,right,bottom], x east y south, OMTs 24x24. Reserve native equipment footprints."
         )
         if model == development.FurnishSite:
@@ -2310,7 +2324,9 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             "only name, approach and activities or supports. The editor traces its walls from the approach. "
             "For exterior areas, open zones sharing a room, or complex shapes, supply a half-open rect "
             "[left,top,right_exclusive,bottom_exclusive] or polygon vertices. Paint endpoints are INCLUSIVE. "
-            "An approach is an empty, reachable absolute cell inside its mask. Keep door faces clear and reachable "
+            "An approach is an empty, reachable absolute cell inside its mask. Occupied one-cell reach_ins are "
+            "named automatically or can be labeled at their fixture. Access is from the doorway only. "
+            "Keep other door faces clear and reachable "
             "within their rooms. Exclude walls and doors from masks. Ordinary painted doors are inferred, never "
             "repeat them. At least one side needs a named space. A painted walkable gap already joins the "
             "spaces. Leave it open and omit it from openings. Explicit openings cut through existing solid "
@@ -2362,6 +2378,11 @@ def _stage_guidance(stage, model, context, handlers, semantic):
         )
     if stage in {development.COMPARE, development.INDEPENDENT} or "_inspect_drawing" in context:
         instructions += SPATIAL_GUIDE
+        if context.get("drawing_feedback", {}).get("reserved_fixtures"):
+            instructions += (
+                " Reserved fixtures are shown in place. A reach_in_from door gives access to an occupied "
+                "one-cell recess. Only the adjoining room needs a clear approach to that door."
+            )
         if stage != development.COMPARE:
             instructions += (
                 " Clear rectangles exclude furniture, stairs, sole landings and door faces. Wall runs give length, "
@@ -2374,6 +2395,33 @@ def _stage_guidance(stage, model, context, handlers, semantic):
             " Use inspect_drawing when uncertain. Its optional preview measures a proposed change "
             "against the current drawing. Each preview is independent. Submit your chosen changes explicitly."
         )
+    if model in {drawing_workspace.Detail, drawing_workspace.Review}:
+        instructions += (
+            " You can test furniture with inspect_drawing.fit on the current drawing or a preview. "
+            "Check the remaining clear floor, working faces and routes. Fit is temporary. Use op fixture to "
+            "reserve a specific furnishing that should carry forward."
+        )
+        if "find_arrangements" in handlers:
+            instructions += (
+                " Use op arrangement to carry a furniture stamp forward as editable fixtures. "
+                "For routine enclosures only, optional op detail takes a layout from find_arrangements, "
+                "at the outer NW corner, entrance side, optional mirror and repeat along an aisle. Align outer "
+                "walls with existing walls. It expands into individually editable blocks, doors, fixtures "
+                "and paired stairs where applicable. Include the upper floor for stairwells."
+            )
+    if model in {development.FurnishDrawing, drawing_workspace.Detail, drawing_workspace.Review}:
+        if "find_arrangements" in handlers:
+            instructions += (
+                " Optional furniture stamps go in a floor's arrangements. Use a stamp layout ID, NW at, "
+                "mirror before clockwise turn in degrees and optional repeat with absolute [dx,dy] stride. "
+                "Draw original groups freely. Adapt individual cells with omit and paint."
+            )
+            if "view_component" in handlers:
+                instructions += " Batch view_component and a placement preview together when both are useful."
+        if context.get("drawing_feedback", {}).get("reserved_fixtures"):
+            instructions += (
+                " Reserved fixtures install automatically. Use omit before replacing them with furniture paint."
+            )
     if context.get("property_program") and model in DRAWING_MODELS:
         instructions += (
             " Check the whole property_program against the available space and approaches. "
@@ -2405,8 +2453,10 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
             "architectural_grammar", "architectural_brief",
             "architectural_decision", "site_scale", "drawn_stairs", "drawing_feedback", "review_focus",
         ) if k in context}
+        reserved = intent.get("drawing_feedback", {}).get("reserved_fixtures")
+        label = "Floor with reserved fixtures" if reserved else "Unfurnished floor"
         context = {**intent, "construction_workflow": True, "references": [], "_floor_images": [
-            FloorImage(img.z, img.bounds, "Unfurnished floor", img.png) for img in context["_floor_images"]
+            FloorImage(img.z, img.bounds, label, img.png) for img in context["_floor_images"]
         ]}
     construction = context.get("construction_workflow", False)
     selected = {item["id"] if isinstance(item, dict) else item for item in context.get("references", [])}
@@ -2579,7 +2629,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
     options = dict(
         repo=repo, stage=stage, model=model, construction=construction, budget=budget, checkpoint=decision,
         instructions=instructions, prompt=prompt, images=images, lookups=lookups, discovered=discovered,
-        lookup_limit=lookup_limit, handlers=handlers, examples=rules.furnished_examples, resolve=resolve,
+        lookup_limit=lookup_limit, handlers=handlers, examples=rules.use_components, resolve=resolve,
     )
     if model is development.FurnishDrawing and "_furnish" in context and "inspect_drawing" in handlers:
         return await run_decision(Furnisher(**options, check=context["_furnish"], render=context.get("_render_reference")))

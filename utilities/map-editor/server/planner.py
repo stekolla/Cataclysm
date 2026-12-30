@@ -113,7 +113,7 @@ def layouts(repo):
 def template_catalog(repo):
     result = {}
     for layout in layouts(repo):
-        if layout.placement is not None:
+        if layout.placement is not None and not layout.placement.detail:
             for activity in layout.activities:
                 result.setdefault(activity, []).append(layout.placement)
     return result

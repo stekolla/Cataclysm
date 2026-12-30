@@ -107,6 +107,13 @@ class Survey:
 
     def _read(self, workspace, repo, drawing):
         self.terrain, self.furniture, self.lots = {}, {}, {}
+        self.reach_ins = {(*at, sheet.z) for sheet in drawing.floors for at in sheet.reach_ins}
+        if drawing is workspace.drawing:
+            for fixture in workspace.reservations:
+                point = (*fixture.at, fixture.z)
+                self.furniture[point] = fixture.asset
+                if fixture.reach_in:
+                    self.reach_ins.add(point)
         self.zones = defaultdict(list)
         for marker in workspace.zones:
             self.zones[marker.id].append((*marker.at, marker.z))
@@ -176,6 +183,14 @@ class Survey:
         self.links, self.shared, self.exposure = defaultdict(set), defaultdict(set), defaultdict(set)
         self.openings, self.wall_faces = defaultdict(dict), defaultdict(list)
         self.faces, self.landings, only_landings = set(), set(), set()
+        self.recesses = {}
+        for point in self.reach_ins & self.furniture.keys():
+            sides = set(nearby(point))
+            doors_here = sides & self.passages.keys()
+            if len(doors_here) == 1 and len(sides & self.frame) == 3:
+                door = next(iter(doors_here))
+                if self.passages[door] == "door":
+                    self.recesses[door] = point
         walls = []
         self.labels = defaultdict(list)
         for name, markers in self.zones.items():
@@ -201,7 +216,8 @@ class Survey:
                 if wall in self.passages:
                     self.faces.add(p)
                     clear = all(q in self.walk for q in (p, wall, beyond))
-                    self.openings[name][wall] = (side, self.passages[wall], target, clear)
+                    kind = "reach_in" if wall in self.recesses else self.passages[wall]
+                    self.openings[name][wall] = (side, kind, target, clear)
                     if target and target != name and clear:
                         self.links[name].add(target)
                 else:
@@ -216,6 +232,15 @@ class Survey:
             if p in self.bare:
                 self.wall_faces[self.owner[p]].append(_face(side, wall))
 
+    def fixture_clearance(self):
+        """Report physical conflicts without selecting or scoring a candidate."""
+        blocked = (self.faces & self.furniture.keys()) - set(self.recesses.values())
+        stranded = [p for p in self.stairs if not any(
+            q in self.walk and q not in self.stairs and self.owner.get(q) == self.owner.get(p) for q in nearby(p)
+        )]
+        return {"occupied_door_faces": sorted(blocked)[:24], "stairs_without_landing": sorted(stranded),
+                "invalid_reach_ins": sorted(self.reach_ins - set(self.recesses.values()))[:24]}
+
     def _region(self, name, *, compact=False):
         cells = self.regions[name]
         z = next(iter(cells))[2]
@@ -225,6 +250,8 @@ class Survey:
             row["touches_clear_edge"] = True
         if cells <= self.outdoor:
             row["outside_ground"] = True
+        if cells & self.reach_ins:
+            row["reach_in_from"] = [door for door, at in self.recesses.items() if at in cells]
         if labels := self.labels.get(name):
             row["intent"] = [(label, p, _position([p], self.lots[0])) for label, p in labels[:12]]
         if self.links[name]:

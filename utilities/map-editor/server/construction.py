@@ -118,6 +118,8 @@ class Space(Footprint):
     approach: Position
     activities: list[Name] = Field(default_factory=list)
     supports: list[Name] = Field(default_factory=list)
+    reach_in: bool = Field(default=False, exclude_if=lambda v: not v,
+                           description="One occupied cell accessed from a single interior doorway.")
 
     @model_validator(mode="after")
     def validate_activities(self):
@@ -410,6 +412,7 @@ class Construction:
         self.controls = structures.install(self, fixed)
         self.approaches = {}
         self.space_at = {}
+        self.recesses = {}
         for z, space in ((z, s) for z, level in levels for s in level.spaces):
             mask = points(space.outline(), z)
             approach = (*space.approach, z)
@@ -419,8 +422,20 @@ class Construction:
                 point = min(overlap)
                 raise SpatialError("geometry", f"Space {space.name} overlaps {self.space_at[point]} at {point[:2]}.")
             self.space_at.update(dict.fromkeys(mask, space.name))
+            if space.reach_in:
+                sides = set(nearby(approach))
+                entries = sides & self.thresholds
+                if len(mask) != 1 or len(entries) != 1 or not sides <= self.boundaries.keys():
+                    raise SpatialError("access", f"Enclose {space.name} with three walls and one door around one cell.")
+                door = next(iter(entries))
+                if door in self.recesses:
+                    raise SpatialError("access", f"Keep the outside of the reach-in door at {door} clear.")
+                self.recesses[door] = approach
+                approach = door
             self.approaches[space.name] = approach
 
+        if self.recesses.keys() & self.space_at.keys():
+            raise SpatialError("access", "Exclude reach-in doorways from adjacent room masks.")
         self.sketch.reserved.update(self.thresholds | fixed | set(self.approaches.values()))
         self.stair_spaces = {}
         self.stair_landings = {}
@@ -821,6 +836,11 @@ class Construction:
     def check_access_and_openings(self):
         self.approach_cells = {}
         for name, approach in self.approaches.items():
+            if approach in self.recesses:
+                if not self.sketch.cells[self.recesses[approach]].furniture:
+                    raise SpatialError("access", f"Place one fixture inside {name} or remove reach_in.")
+                self.approach_cells[name] = {approach}
+                continue
             if not self.walkable(approach):
                 raise SpatialError("access", f"Approach for {name} is obstructed at {approach[:2]}.")
             mask = self.sketch.regions[name]
@@ -872,8 +892,8 @@ class Construction:
                 if len(domain) != len(route.spaces) or not domain <= self.approaches.keys():
                     raise SpatialError("access", f"Route {route.name} needs distinct, known spaces.")
                 start = route.start(self.approaches)
-                origin_space = self.space_at.get(start)
-                if origin_space not in domain or not self.walkable(start):
+                origin_space = self.space_at.get(self.recesses.get(start, start))
+                if origin_space not in domain or (start not in self.recesses and not self.walkable(start)):
                     raise SpatialError("access", f"Route {route.name} origin {start} is in {origin_space!r} and must "
                                        "be on clear floor inside a space listed on the route. Omit origin to use the "
                                        "first space's approach.", position=start)
@@ -990,7 +1010,17 @@ class Construction:
                                    f"The {opening.axis} faces are {a[:2]} in {names[0]!r} and {b[:2]} in {names[1]!r}.",
                                    position=(x, y, z), space=names[0], other_space=names[1], opening=opening.id)
             sides = names
+            recess = self.recesses.get((x, y, z))
+            if recess:
+                tile = self.sketch.asset("terrain", opening.terrain)
+                if (recess not in (a, b) or None in names or len(self.openings[opening.id]) != 1
+                        or opening.gate or not doors(tile) or "LOCKED" in tile["flags"]
+                        or not self.sketch.passable((x, y, z))):
+                    raise SpatialError("access", f"Provide a single ordinary interior door at {(x, y, z)}.")
             for name, point in zip(names, (a, b)):
+                if point == recess:
+                    faces[name].append((x, y, z))
+                    continue
                 if point in self.sketch.cells and not self.walkable(point):
                     raise self._opening_error(opening, name, point,
                                               f"Opening {opening.id} has an obstructed approach at {point[:2]}.")
@@ -998,7 +1028,7 @@ class Construction:
                     raise self._opening_error(opening, name, point,
                                               f"Opening {opening.id} cannot reach the approach for {name}.")
                 faces[name].append(point)
-            if None not in names:
+            if None not in names and not recess:
                 self.crossings[a].append(b)
                 self.crossings[b].append(a)
         self.faces[opening.id] = faces
@@ -1010,8 +1040,13 @@ class Construction:
         return self.reachable_from(self.approaches[start], spaces)
 
     def reachable_from(self, start, spaces):
+        def accessible(p):
+            if p in self.recesses:
+                return self.space_at[self.recesses[p]] in spaces
+            return self.space_at.get(p) in spaces and self.walkable(p)
+
         return self.sketch.reachable(
-            start, lambda p: self.space_at.get(p) in spaces and self.walkable(p),
+            start, accessible,
             extra_links=self.crossings,
         )
 

@@ -1,10 +1,10 @@
 """Discover nested layouts and borrow deterministic furniture geometry for construction."""
 
 import re
-from typing import Literal
 from functools import cached_property
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, PositiveInt
 
 from .design import DIRS, Model, Name, Position, SpatialError
 from .repository import mapgen_reuse
@@ -20,7 +20,39 @@ class NativeLayout(Model):
 class Search(Model):
     query: str = Field(default="", max_length=100)
     activity: Name | None = None
+    kind: Literal["stamp", "detail"] | None = None
+    capacity: dict[Name, PositiveInt] = Field(default_factory=dict, max_length=8)
+    fits: tuple[PositiveInt, PositiveInt] | None = Field(
+        default=None, description="Maximum [width,height] in tiles, allowing rotation. Includes walls for details.",
+    )
     offset: int = Field(default=0, ge=0)
+
+
+def transformed(rows, at, turn, mirror, repeat, stride):
+    """Mirror locally before clockwise rotation. The anchor stays at the transformed NW corner."""
+    if mirror:
+        rows = [row[::-1] for row in rows]
+    for _ in range(turn // 90):
+        rows = list(zip(*reversed(rows)))
+    for i in range(repeat):
+        for y, row in enumerate(rows):
+            for x, symbol in enumerate(row):
+                if symbol not in ". ":
+                    yield (at[0] + x + i * stride[0], at[1] + y + i * stride[1]), symbol
+
+
+class Placement(Model):
+    layout: Name
+    at: Position
+    turn: Literal[0, 90, 180, 270] = 0
+    mirror: bool = False
+    repeat: int = Field(default=1, ge=1, le=24)
+    stride: Position = (0, 0)
+
+    def fixtures(self, repo):
+        stamp = repo.arrangements.drawing(self.layout)
+        for point, symbol in transformed(stamp["rows"], self.at, self.turn, self.mirror, self.repeat, self.stride):
+            yield point, stamp["legend"][symbol]
 
 
 class Library:
@@ -50,7 +82,7 @@ class Library:
     def stamp(self, layout):
         """Only copy fixed, unpopulated furniture. Never silently flatten a random or layered nest."""
         contract = layout.placement
-        if layout.kind != "furnishings" or not contract:
+        if layout.kind not in {"furnishings", "room"} or not contract or contract.detail:
             return None
         if layout.id not in self._stamps:
             self._stamps[layout.id] = self._resolve(contract)
@@ -84,7 +116,26 @@ class Library:
                                "and choose a stamp or draw original rows.")
         return stamp
 
-    def search(self, request):
+    @cached_property
+    def details(self):
+        result = {}
+        for layout in self.layouts.values():
+            contract = layout.placement
+            if not contract or not contract.detail:
+                continue
+            try:
+                size, rotations = self.index.verified(contract)
+            except mapgen_reuse.ContractError:
+                continue
+            result[layout.id] = (size, rotations[0][0][0])
+        return result
+
+    def detail(self, ident):
+        if ident not in self.details:
+            raise SpatialError("design", f"Unknown or unsupported architectural detail {ident}.")
+        return self.details[ident]
+
+    def search(self, request, *, components_only=False, stamps_only=False):
         query = request.query.strip().lower()
         terms = set(re.findall(r"[a-z0-9]+", query)) - {"f"}
         matches = []
@@ -92,7 +143,23 @@ class Library:
             if request.activity and request.activity not in layout.activities:
                 continue
             info = self.stamp(layout)
+            detail = self.details.get(layout.id)
+            if ((request.kind == "stamp" or stamps_only) and not info or request.kind == "detail" and not detail
+                    or components_only and not (info or detail)):
+                continue
+            if request.fits:
+                width, height = request.fits
+                if not (info or detail) or not any(
+                    (w <= width and h <= height) or (h <= width and w <= height) for w, h in layout.footprints
+                ):
+                    continue
+            if request.capacity and (not layout.placement or any(
+                layout.placement.capacity.get(unit, 0) < n for unit, n in request.capacity.items()
+            )):
+                continue
             words = [layout.id, layout.purpose, *layout.activities, *layout.tags]
+            if detail:
+                words.extend(f for t, f in detail[1].values() if f)
             if info:
                 words.extend(info["legend"].values())
             if layout.placement:
@@ -111,9 +178,16 @@ class Library:
                 row.update(purpose=layout.purpose, tags=layout.tags)
             if layout.placement and layout.placement.capacity:
                 row["capacity"] = layout.placement.capacity
+            if detail := self.details.get(layout.id):
+                (w, h), cells = detail
+                row["detail"] = dict(interior=[w - 2, h - 2], access=layout.placement.detail,
+                                     doors=[p for port in layout.placement.ports for p in port.cells],
+                                     fixtures=[[x, y, f] for (x, y), (_, f) in cells.items() if f])
+                results.append(row)
+                continue
             if stamp := self.stamp(layout):
                 row["stamp"] = stamp
-            if native := self.native(layout):
+            if not components_only and (native := self.native(layout)):
                 size, rotations = native
                 row["nested"] = {"size": size, "turns": list(rotations), "host": layout.placement.host,
                                  "stock": any(e for variants in rotations.values() for _, e in variants)}
@@ -219,7 +293,7 @@ def fits(info, suggestions, rooms):
     result = {}
     for options in suggestions.values():
         for ident, (diagram, legend) in options.items():
-            backed = {c for c, asset in legend.items() if rooms.prefers_wall(asset)}
+            backed = {c for c, asset in legend.items() if rooms and rooms.prefers_wall(asset)}
             candidates = sorted(placements(rows, info["legend"], diagram, backed),
                                 key=lambda pair: pair[0], reverse=True)
             if not candidates:

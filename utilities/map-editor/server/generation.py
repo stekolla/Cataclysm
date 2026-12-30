@@ -773,6 +773,8 @@ async def _render_plan(repo, floors, bounds, budget, port, label):
 async def render_drawing(repo, context, budget, port=None):
     label = (f"Unfurnished drawing revision {context['revision_number']}"
              if "revision_number" in context else "Unfurnished floor")
+    if context.get("drawing_feedback", {}).get("reserved_fixtures"):
+        label = "Floor with reserved fixtures"
     context["_floor_images"] = await _render_plan(repo, *context.pop("_drawing_render"), budget, port, label)
 
 
@@ -2160,7 +2162,7 @@ class Generation:
                                 run.update("Rendering all three architectural alternatives")
                                 await render_alternatives(self.repo, context, budget, self.render_port)
                             if "_drawing_render" in context:
-                                run.update("Rendering the unfurnished architecture")
+                                run.update("Rendering the architecture")
                                 await render_drawing(self.repo, context, budget, self.render_port)
                             if stage == development.CRITIQUE:
                                 run.update("Rendering architectural studies")

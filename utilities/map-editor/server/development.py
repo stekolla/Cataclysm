@@ -149,6 +149,7 @@ class FurnishDrawing(Model):
 
 class DrawingInspection(spatial_observations.Inspection):
     preview: drawing_workspace.Changes | None = None
+    fit: FurnishDrawing | None = None
 
 
 class FurnishingInspection(spatial_observations.Inspection):
@@ -277,15 +278,7 @@ class Station(Model):
             raise SpatialError("design", f"Expand {self.layout} before reading its cells.")
         width = max(map(len, self.rows))
         rows = [row.ljust(width, ".") for row in self.rows]
-        if self.mirror:
-            rows = [row[::-1] for row in rows]
-        for _ in range(self.turn // 90):
-            rows = list(zip(*reversed(rows)))
-        for i in range(self.repeat):
-            for y, row in enumerate(rows):
-                for x, symbol in enumerate(row):
-                    if symbol not in ". ":
-                        yield (self.at[0] + x + i * self.stride[0], self.at[1] + y + i * self.stride[1]), symbol
+        yield from arrangements.transformed(rows, self.at, self.turn, self.mirror, self.repeat, self.stride)
 
 
 class Drawing(Model):
@@ -891,21 +884,32 @@ class DecisionState(Model):
     failures: list[str] = Field(default_factory=list)
 
     def restrict_references(self, policy):
-        self.room_example = self.companion_example = None
+        if not policy.full_plans:
+            self.room_example = self.companion_example = None
         removed = set()
         for name, proposal in self.furnishing_trials.items():
-            if not isinstance(proposal, ComposeArea):
+            if isinstance(proposal, FurnishDrawing):
+                if not policy.use_components and any(part.arrangements for part in proposal.floors):
+                    removed.add(name)
                 continue
             stamps = any(station.layout for plan in proposal.add for station in plan.stations)
-            if proposal.borrow or not policy.furnished_examples and (proposal.nested or stamps):
+            if (proposal.borrow and not policy.full_plans) or (not policy.use_components and (proposal.nested or stamps)):
                 removed.add(name)
         for name in removed:
             del self.furnishing_trials[name]
-        self.lookups = [
-            row for row in self.lookups if policy.allows(row["tool"]) and (
-                row["tool"] != "check_area" or (row.get("arguments") or {}).get("save_as") not in removed
-            )
-        ]
+
+        def keep(row):
+            if not policy.allows(row["tool"]):
+                return False
+            args = row.get("arguments") or {}
+            if args.get("save_as") in removed or args.get("trial") in removed:
+                return False
+            if not policy.use_components and row["tool"] in {"check_area", "inspect_drawing", "preview_area"}:
+                # Unsaved trials can include a complete component proposal.
+                return not any(key in args for key in ("preview", "fit", "proposal", "add", "nested"))
+            return True
+
+        self.lookups = [row for row in self.lookups if keep(row)]
 
 
 class ReviewFinding(Model):
@@ -1574,7 +1578,7 @@ def compose_area(repo, draft, proposal):
     focus = set(draft.pending_areas[0])
     policy = reference_policy.for_draft(draft)
     example = draft.decision.room_example if draft.decision and policy.full_plans else None
-    if proposal.nested and not policy.furnished_examples:
+    if proposal.nested and not policy.use_components:
         raise SpatialError("design", "Use original station rows or paint for this request.")
     additions = [*proposal.add, *(b.station(example) for b in proposal.borrow)]
     added = {d.space for d in [*additions, *proposal.equipment, *proposal.nested]}
@@ -1607,7 +1611,7 @@ def compose_area(repo, draft, proposal):
         if unknown := proposal.shifts.keys() - {a.name for a in plan.arrangements if a.space in kept}:
             raise SpatialError("design", f"Shift only retained groups in the active area: {sorted(unknown)}.")
         plan = develop_scene(plan, Scene(shifts=proposal.shifts))
-    expanded = [d.expanded(repo, allow_layouts=policy.furnished_examples) for d in additions]
+    expanded = [d.expanded(repo, allow_layouts=policy.use_components) for d in additions]
     for source in [*proposal.drawings, *expanded]:
         z, level, space = locations[source.space]
         mask = points(space.outline(), z)
@@ -1757,7 +1761,7 @@ def edit_submission(repo, draft, edit):
             if drawing.space not in origins:
                 raise SpatialError("design", f"Unknown space {drawing.space} for overlay.")
             if isinstance(drawing, StationPlan):
-                drawing = drawing.expanded(repo, allow_layouts=reference_policy.for_draft(draft).furnished_examples)
+                drawing = drawing.expanded(repo, allow_layouts=reference_policy.for_draft(draft).use_components)
             for pattern in drawing.patterns():
                 # Overlays only add. A repeated glyph must never silently replace a stocked group.
                 pattern.name = f"Layer {len(kept)} {pattern.name[:64]}"
@@ -1871,7 +1875,8 @@ def review_context(repo, draft):
 def _furnished_drawing(repo, draft, proposal):
     if not draft.workspace or not draft.workspace.assessment:
         raise SpatialError("geometry", "Review the drawing before adding furnishings.")
-    drawing = draft.workspace.furnish(repo, proposal.floors)
+    drawing = draft.workspace.furnish(repo, proposal.floors,
+                                      allow_components=reference_policy.for_draft(draft).use_components)
     if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
         direct_drawing.validate(repo, drawing, draft.direction.siting)
     return drawing
@@ -1879,9 +1884,12 @@ def _furnished_drawing(repo, draft, proposal):
 
 def _drawing_context(repo, draft):
     workspace = draft.workspace
+    allow_components = reference_policy.for_draft(draft).use_components
     feedback, floors, bounds = drawing_workspace.inspect(repo, workspace)
     survey = spatial_observations.Survey(repo, workspace, rough=draft.stage == DETAIL)
     feedback["spatial"] = survey.summary()
+    if workspace.reservations:
+        feedback["fit"] = survey.fixture_clearance()
     if draft.stage == DIRECTION and workspace.previous_plan:
         prior = drawing_workspace.draw(repo, workspace.previous_plan)
         previous = spatial_observations.Survey(repo, prior, rough=workspace.revision - 1 == draft.sketch_revision)
@@ -1894,18 +1902,30 @@ def _drawing_context(repo, draft):
         ][:96]
 
     def inspect_drawing(query):
-        if query.preview is None:
+        fit = getattr(query, "fit", None)
+        if query.preview is None and not fit:
             return survey.inspect(query)
         errors = []
+        candidate = workspace
         if isinstance(query.preview, FurnishDrawing):
-            furnished = furnish(query.preview) if draft.stage == DRESS else workspace.furnish(repo, query.preview.floors)
-            proposed = spatial_observations.Survey(repo, workspace, drawing=furnished)
-        else:
+            fit = query.preview
+        elif query.preview:
             plan = query.preview.revised(workspace.plan, workspace.previous_plan)
-            candidate = drawing_workspace.draw(repo, plan, draft.site_constraints)
-            proposed = spatial_observations.Survey(repo, candidate)
+            candidate = drawing_workspace.draw(repo, plan, draft.site_constraints, allow_components=allow_components)
             errors = drawing_workspace.inspect(repo, candidate)[0]["errors"]
+        furnished = None
+        if fit:
+            if draft.stage == DRESS:
+                furnished = furnish(fit)
+            else:
+                supplied = {part.z for part in fit.floors}
+                rest = [drawing_workspace.Additions(z=s.z) for s in candidate.drawing.floors if s.z not in supplied]
+                furnished = candidate.furnish(repo, fit.floors + rest, allow_components=allow_components)
+        proposed = spatial_observations.Survey(repo, candidate, drawing=furnished,
+                                               rough=draft.stage == DETAIL and query.preview is None)
         result = {"preview": proposed.inspect(query), "changes": proposed.changes_since(survey)}
+        if fit or candidate.reservations:
+            result["fit"] = proposed.fixture_clearance()
         if errors:
             result["drawing_errors"] = errors[:6]
         return result
@@ -1926,6 +1946,33 @@ SITE_SCALE = {
     "grade": "Street, exterior ground and site access are at z=0 throughout. No slopes or half-levels.",
     "vertical_access": "Use whole floors. Reserve clear landings and paired stairs at the same x,y on adjacent levels.",
 }
+
+
+def _scale(repo, contract, rules, stage):
+    """Net interior area is a planning aid. Only the actual drawing determines fit."""
+    if stage not in {PROPERTY, OPTIONS, DETAIL, DIRECTION, DRESS}:
+        return SITE_SCALE
+    scale = SITE_SCALE.copy()
+    context = contract["function"]["placement_context"]
+    if rules.scale_guidance:
+        scale.update(
+            tile="Roughly one metre (3 ft) square. Compress real spaces for play.",
+            sizing="Count interior tiles including fixtures, excluding walls. Start with occupants, equipment, "
+                   "working faces and circulation. Share clear space where practical. Check usable widths, "
+                   "doorways and furniture fit even when area looks sufficient.",
+            fixtures="A single bed typically uses 1x2, a double 2x2. One stair tile per floor plus clear landing "
+                     "space is enough. More elaborate stairs are optional.",
+        )
+        ranges = {label: bounds for activity in contract["activities"]
+                  for label, bounds in activity.get("//design", {}).get("typical_area", {}).get(context, {}).items()}
+        if ranges:
+            scale["typical_interior_tiles_optional"] = ranges
+    if rules.use_components and stage in {DETAIL, DIRECTION}:
+        scale["optional_details_outer_wh"] = {
+            key: size for key, (size, _) in repo.arrangements.details.items()
+            if {context, "universal"}.intersection(repo.arrangements.layouts[key].tags)
+        }
+    return scale
 
 
 def _space_needs(contract):
@@ -2030,6 +2077,10 @@ def _context(repo, draft, rules):
             "difficulty": contract["difficulty"]["definition"],
             "placement_context": contract["placement_context"]["definition"],
         }
+        if draft.stage in BRIEFING or draft.stage in DRAWING_STAGES:
+            data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage)
+        data["contract"]["activities"] = [{k: v for k, v in activity.items() if k != "//design"}
+                                          for activity in data["contract"]["activities"]]
     selection = draft.architectural_choice
     choice = {}
     if draft.architectural_decision:
@@ -2042,7 +2093,7 @@ def _context(repo, draft, rules):
         context_data = {
             "construction_workflow": True, "references": [], "brief": draft.brief, "revision": draft.revision,
             "site_constraints": draft.site_constraints.model_dump(exclude_none=True) if draft.site_constraints else None,
-            "site_scale": SITE_SCALE,
+            "site_scale": data["site_scale"],
             "use": {k: function[k] for k in ("id", "purpose", "required_activities") if k in function},
         }
         if draft.stage == PROPERTY:
@@ -2097,7 +2148,7 @@ def _context(repo, draft, rules):
     if draft.stage in DRAWING_STAGES and draft.workspace:
         workspace = draft.workspace
         data.update(_drawing_context(repo, draft))
-        data["site_scale"] = SITE_SCALE
+        data.setdefault("site_scale", SITE_SCALE)
         if draft.stage in {DETAIL, DRESS}:
             data["space_needs"] = _space_needs(data["contract"])
         if draft.sketch_revision is not None:
@@ -2326,7 +2377,7 @@ def _context(repo, draft, rules):
                 performing, " ".join(terms), setting=choices.function.get("placement_context", ""),
                 installed=fixtures, inventories=furniture_examples.inventories(repo, draft.location_function),
                 contract=choices.activities,
-            )
+            ) if rules.use_components else {}
             if suggestions:
                 data["station_library"] = suggestions
             rooms = furniture_examples.room_samples(repo, draft.location_function)
@@ -2369,13 +2420,14 @@ def _context(repo, draft, rules):
                         data["empty_workspace"] = True
                         data["_site"] = visible
                 data["_check_area"] = lambda proposal: check_area(repo, draft, proposal, rooms)
-                if rules.furnished_examples:
+                if rules.use_components:
                     def station_options(name):
                         space = next(s for _, level in site.plan.levels() for s in level.spaces if s.name == name)
                         installed = {part.asset for a in site.plan.arrangements if a.space == name for part in a.parts}
                         suggestions = repo.arrangements.suggestions(
                             space.activities, draft.brief, setting=choices.function.get("placement_context", ""),
-                            installed=installed, inventories=furniture_examples.inventories(repo, draft.location_function),
+                            installed=installed, inventories=(furniture_examples.inventories(repo, draft.location_function)
+                                                             if rules.furnished_examples else None),
                             contract=choices.activities,
                         )
                         return {"station_library": suggestions,
@@ -2596,7 +2648,7 @@ def _apply_legacy_design(repo, draft, proposal):
         if isinstance(proposal, DesignProgram):
             proposal = Program.model_validate(proposal.model_dump())
         if proposal.study:
-            allow = reference_policy.for_draft(draft).furnished_examples
+            allow = reference_policy.for_draft(draft).use_components
             drawings = [d.expanded(repo, allow_layouts=allow) if isinstance(d, StationPlan) else d
                         for d in proposal.study.drawings]
             study = proposal.study.model_copy(update={"drawings": drawings})
@@ -2707,8 +2759,9 @@ def _develop_selection(repo, draft, proposal):
         raise SpatialError("design", "This saved drawing has no architectural decision to replace.")
     decision = proposal.reconsider or original
     plan = proposal.revised(previous.plan, previous.previous_plan)
-    workspace = drawing_workspace.draw(repo, plan, draft.site_constraints, previous.revision + 1, decision=decision)
-    if workspace.drawing == previous.drawing and (
+    workspace = drawing_workspace.draw(repo, plan, draft.site_constraints, previous.revision + 1, decision=decision,
+                                       allow_components=reference_policy.for_draft(draft).use_components)
+    if workspace.drawing == previous.drawing and workspace.reservations == previous.reservations and (
         decision != original or workspace.plan.wall_exceptions == previous.plan.wall_exceptions
     ):
         raise SpatialError("design", "Develop the inspected plan with visible changes or accept it in review.")
@@ -2878,7 +2931,8 @@ def apply(repo, draft, proposal):
                 return _develop_selection(repo, draft, proposal)
             proposal = proposal.revised(previous.plan, previous.previous_plan)
         workspace = drawing_workspace.draw(repo, proposal, draft.site_constraints,
-                                           previous.revision + 1 if previous else 1, decision=decision)
+                                           previous.revision + 1 if previous else 1, decision=decision,
+                                           allow_components=reference_policy.for_draft(draft).use_components)
         if isinstance(draft.direction, drawing_workspace.ArchitecturalBrief):
             direct_drawing.validate(repo, workspace.drawing, draft.direction.siting)
         if previous:
@@ -2935,7 +2989,7 @@ def apply(repo, draft, proposal):
     program = draft.functional_program
     if stage == ARCHITECTURE:
         if isinstance(proposal, direct_drawing.Registration):
-            if proposal.nested and not reference_policy.for_draft(draft).furnished_examples:
+            if proposal.nested and not reference_policy.for_draft(draft).use_components:
                 raise SpatialError("design", "This request excludes furnished layouts. Use the drawn fixtures.")
             if draft.workspace and draft.workspace.stairs and not proposal.stairs:
                 proposal = proposal.model_copy(update={"stairs": draft.workspace.stairs})

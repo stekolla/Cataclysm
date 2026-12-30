@@ -315,7 +315,7 @@ For discovery, add a short `purpose` describing the grouping and its orientation
 and a list of distinct search IDs in `tags`. See the
 [sleeping arrangements](../../data/json/mapgen/nested/arrangements_sleep.json).
 These fields alone grant no placement permission. The editor can borrow the furniture
-as a station when a verified `furnishings` contract supports all four rotations and
+as a station when a verified `furnishings` or `room` contract supports all four rotations and
 resolves to a single fixed drawing with no terrain or other effects. It copies the
 geometry into the plan. Use native nested placement to retain variant selection,
 terrain or spawns.
@@ -326,6 +326,23 @@ With only `kind` and `activities`, a catalog entry is a reference, not an automa
 candidate. To opt in to automatic placement, add all of `host`, `ports`, and `access` to that
 same `reuse` block. A furnishings placement contract must preserve terrain; a room placement
 can depend on the host providing walls or floors.
+
+For a small, standard enclosure, see the
+[architectural details](../../data/json/mapgen/nested/architectural_details.json).
+Set `kind` to `room` and `detail` to `enclosed`, `reach_in` or `stairwell`.
+Use one fixed layout, four rotations, a one-cell wall perimeter, ordinary
+floor, and one set of required walk ports starting with a north entrance.
+Keep the interior face of each door clear. A reach-in has one door and one
+occupied interior cell. A stairwell has one ascending tile and a landing.
+The editor expands these into editable geometry on placement and pairs the
+stair with the floor above. Leave loot, spawns and randomized effects out.
+
+For rooms whose layout should vary, an activity can supply optional area
+guidance in `//design`. For example,
+`{"typical_area":{"residential":{"double bedroom":[16,25]}}}` gives a
+range of interior tile counts for that setting. See the
+[activity definitions](../../data/json/location_design.json). Use the
+fixture and approach requirements to check actual fit.
 
 - `host` lists hard requirements.
   `clear`, `walkable_floor`, and `solid_floor` refer to the footprint. Automatic

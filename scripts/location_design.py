@@ -93,6 +93,20 @@ class DesignIndex:
     def activity(self, ident):
         row = self.require("location_activity", ident)
         data = row["definition"]
+        meta = data.get(META, {})
+        if not isinstance(meta, dict):
+            raise ValueError(f"Expected design metadata for {ident!r}.")
+        areas = meta.get("typical_area", {})
+        if not isinstance(areas, dict):
+            raise ValueError(f"Expected typical_area by placement context for {ident!r}.")
+        for context, examples in areas.items():
+            self.context(context)
+            if not isinstance(examples, dict) or not all(
+                name.strip() and isinstance(bounds, list) and len(bounds) == 2
+                and all(type(n) is int for n in bounds) and 0 < bounds[0] <= bounds[1]
+                for name, bounds in examples.items()
+            ):
+                raise ValueError(f"Invalid typical interior areas for {ident!r} in {context!r}.")
         if "furniture_activity" in data:
             parent_id = data["furniture_activity"]
             if not isinstance(parent_id, str) or parent_id == ident:

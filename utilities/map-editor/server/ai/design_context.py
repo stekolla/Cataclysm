@@ -92,8 +92,8 @@ def project(stage, model, data):
 
 PLAN_FIELDS = {"pattern_index", "precedents", "precedent_key", "structural_examples", "authored_details",
                "material_evidence", "_building_samples", "room_references", "_room_example", "example"}
-EXAMPLE_FIELDS = {"furniture_examples", "station_library", "authored_groups", "studied_group",
-                  "usually_wall_backed", "_fit_options"}
+EXAMPLE_FIELDS = {"furniture_examples", "authored_groups", "studied_group", "usually_wall_backed"}
+COMPONENT_FIELDS = {"station_library", "_fit_options"}
 
 
 def policy(context):
@@ -105,10 +105,16 @@ def policy(context):
 
 
 def restricted(context, rules):
-    if rules.full_plans:
+    if rules.full_plans and rules.use_components:
         return context
-    hidden = PLAN_FIELDS if rules.furnished_examples else PLAN_FIELDS | EXAMPLE_FIELDS
+    hidden = set() if rules.full_plans else PLAN_FIELDS.copy()
+    if not rules.furnished_examples:
+        hidden.update(EXAMPLE_FIELDS)
+    if not rules.use_components:
+        hidden.update(COMPONENT_FIELDS)
     result = {key: value for key, value in context.items() if key not in hidden}
+    if rules.full_plans:
+        return result
     result["references"] = []
     if result.get("direction"):
         result["direction"] = {k: v for k, v in result["direction"].items() if k != "reference_lessons"}
@@ -196,10 +202,10 @@ def decision_tools(handlers, stage, model, rules):
                    "inspect_asset", "find_asset", "review_construction", "describe_area"}
     elif model == dev.FurnishDrawing:
         allowed = {"submit_design", "inspect_drawing", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",
-                   "discover_settings", "furniture_examples", "find_arrangements"}
+                   "discover_settings", "furniture_examples", "find_arrangements", "view_component"}
     elif model in {drawing_workspace.Detail, drawing_workspace.Review}:
         allowed = {"submit_design", "inspect_drawing", "redraw_architecture", "browse_tiles", "study_sites", "find_locations",
-                   "view_reference"}
+                   "view_reference", "find_arrangements", "view_component"}
     elif model in {dev.Furnishings, dev.FurnishingFit}:
         allowed = {"submit_design", "patch_design", "revisit_stage", "fixture_options", "inspect_asset",
                    "find_classified_assets", "discover_settings", "browse_tiles", "compare_tiles", "review_construction",

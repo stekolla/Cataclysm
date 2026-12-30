@@ -52,6 +52,7 @@ LOOKUP_ACTIONS = {
     "find_asset": ("Searching for matching game assets", "Looked up game assets."),
     "inspect_asset": ("Checking game asset properties", "Checked game asset properties."),
     "find_arrangements": ("Looking up station arrangements", "Checked authored arrangements."),
+    "view_component": ("Rendering a component", "Inspected the component."),
     "find_layouts": ("Looking up authored layouts", "Found catalog matches."),
     "describe_area": ("Reading the selected map area", "Inspected terrain, furniture, and access in the draft."),
     "inspect_drawing": ("Checking the drawing", "Measured spaces, openings and clearances."),
@@ -111,7 +112,9 @@ def construction_schema(name, schema, handlers, *, examples=True):
                 "description": "The same arguments as submit_design."}
     if name == "check_area":
         return {**proposal, "properties": {"save_as": schema["properties"]["save_as"]}}
-    if (name not in {"inspect_drawing", "preview_area"} and "Station" not in schema.get("$defs", {})
+    if (name not in {"inspect_drawing", "preview_area"}
+            and "Station" not in schema.get("$defs", {})
+            and (examples or not {"StandardDetail", "Additions"} & schema.get("$defs", {}).keys())
             and not {"borrow", "nested"} & schema["properties"].keys()):
         return schema
     schema = deepcopy(schema)
@@ -122,6 +125,13 @@ def construction_schema(name, schema, handlers, *, examples=True):
             "Provisional floors as in submit_design." if "save_as" in schema["properties"] else
             "Provisional edits, groups, floors or wall_exceptions as in submit_design."
         )}
+        if "fit" in schema["properties"]:
+            shape = "Temporary {floors:[{z,paint:[{asset,cells}],omit:[[x,y]]"
+            if examples:
+                shape += ",arrangements:[{layout,at,turn,mirror,repeat,stride}]"
+            schema["properties"]["fit"] = {**proposal, "description": (
+                shape + "}]}. All but z optional. Use absolute coordinates after any preview edits."
+            )}
     if name == "preview_area":
         schema.pop("$defs", None)
         schema["properties"]["proposal"] = proposal
@@ -134,6 +144,20 @@ def construction_schema(name, schema, handlers, *, examples=True):
         schema.get("$defs", {}).pop("NativeLayout", None)
     if "Station" in schema.get("$defs", {}) and "find_arrangements" not in handlers:
         schema["$defs"]["Station"]["properties"].pop("layout", None)
+    if not examples:
+        definitions = schema.get("$defs", {})
+        if "Additions" in definitions:
+            definitions["Additions"]["properties"].pop("arrangements", None)
+            definitions.pop("Placement", None)
+        if definitions.pop("StandardDetail", None):
+            definitions.pop("ReservedArrangement", None)
+            for key, field in (("Edit", "value"), ("Level", "elements")):
+                if key in definitions:
+                    prop = definitions[key]["properties"][field]
+                    union = prop.get("items", prop)["anyOf"]
+                    union[:] = [e for e in union if e.get("$ref") not in {
+                        "#/$defs/StandardDetail", "#/$defs/ReservedArrangement",
+                    }]
     return schema
 
 

@@ -252,7 +252,7 @@ contrasts the requested style with two alternatives, then
 proposes five ways to organize the property within the requested style.
 It draws three of them and compares the rendered plans. The designer develops
 the selected sketch directly into the detailed floor plan. An independent reviewer
-reads the unfurnished floors before the designer accepts the architecture.
+reads the detailed floors and any reserved fixtures before the designer accepts the architecture.
 Each decision gets its own context and tools. Sketching uses a small neutral palette.
 Detailing and architectural revisions get an unranked palette of building materials
 from terrain roles, construction properties and the property's setting. Both palettes
@@ -282,9 +282,13 @@ in the brief or site notes. The editor also recognizes exclusions such as “no 
 and “no furnished examples” in revisions. API clients can set
 `"reference_policy": {"plans": false, "furnished_examples": false}` on
 `POST /api/generation`. Either exclusion disables sources that mix complete plans and
-furnishings. Excluding furnished examples also disables fixture examples and library
-arrangements. The restriction follows the draft through retries and resumes, including
-saved lookups. The designer can still inspect game assets, its own plans and previews.
+furnishings. Excluding furnished examples also disables library components by default.
+For components alone, set `"plans": false, "furnished_examples": false, "components": true`
+inside `reference_policy`. Explicit exclusions in the request still apply.
+Use `"components": false` or “no standard components” to disable reusable arrangements
+and enclosures. Use `"scale_guidance": false` or “no scale guidance” to omit sizing advice.
+The restrictions follow the draft through retries and resumes, including saved lookups.
+The designer can still inspect game assets, its own plans and previews.
 
 Ordinary locations can appear many times in one world. Judge whether their purpose, scale
 and character remain clear with loose items hidden. Let the setting, construction, grouped
@@ -325,6 +329,15 @@ separately from what can be furnished later. Both lists are optional.
 The editor supplies the site scale, activity requirements and stock needs
 before sketching. Optional activities only carry those needs if selected.
 Specify exclusions or limits in the request.
+
+One cell represents roughly a metre square. The designer budgets **interior
+area** in tiles, including fixtures and excluding walls. Occupancy, furniture,
+working space and circulation determine how much space is useful. A room can
+share a clear aisle between several uses. A single stair tile on each level
+needs space to land. Where activity data supplies typical areas for the setting,
+the designer gets those ranges as guidance. A 16-tile bedroom could be irregular.
+Its shape and usable widths still need to suit the bed and other furnishings.
+There is no area score or minimum room size.
 
 The designer contrasts two other architectural traditions on the same
 program and site. The grammar describes spatial qualities that make the
@@ -469,6 +482,30 @@ The next revision and the furnished drawing include a summary of changes.
 The first impression remains visual. Final review uses connections between
 the actual registered spaces.
 
+After sketch selection the architect can search with `find_arrangements`
+and render an individual result with `view_component`. Use `kind` to request
+furniture stamps or architectural details. Filter by activity, minimum
+capacity or `fits` with a maximum width and height in either orientation.
+The catalog comes from
+[verified nested layouts](../../docs/en/add-a-building-layout.md#declare-a-reuse-contract).
+No component is mandatory.
+
+- A detail such as
+  `{"op":"detail","id":"wc","layout":"compact_half_bath","at":[8,4],"entrance":"west"}`
+  uses the northwest **outer** corner after rotation. Its 4×4 footprint contains
+  2×2 usable tiles. Align existing walls on the same cells to keep their materials.
+  Optional `wall`, `floor` and `door` select finishes. Use `mirror` before rotation
+  and `repeat` to place a row with shared walls. A stairwell requires the next level.
+- The detail expands immediately into ordinary named blocks, doors, linked
+  fixture reservations and any stair pair. Move the block to move its contents,
+  or edit the individual elements. Use `op: fixture` for a single reservation
+  and `op: arrangement` to reserve a stamp with a movable guide.
+- To test fit without committing, add `fit` to `inspect_drawing`, optionally
+  alongside provisional edits in `preview`. For example,
+  `{"fit":{"floors":[{"z":0,"arrangements":[{"layout":"dining_banquette","at":[6,8]}]}]}}`
+  measures the occupied space, clear floor, door faces and landings. The architect
+  can also use original furniture paint in a fit check.
+
 Ordinary walls occupy one tile of depth. Adjoining buildings share the
 same wall cells. Insulation, linings and finishes are implicit. The editor
 checks each floor after combining the strokes. A solid wall run covering
@@ -499,7 +536,13 @@ evidence, the editor checks the cited elements and records the evidence.
 The furnishing decision adds to the accepted drawing using the same brief.
 An addition such as
 `{"asset":"f_table","cells":[[4,6,5,6],[9,8]]}` paints three cells.
-The draft keeps the unfurnished drawing alongside the combined result.
+Each floor can combine `paint` with `arrangements`. Place a stamp at the
+northwest corner of its transformed footprint. Mirror before a clockwise
+`turn` in degrees and repeat with `repeat` and a `stride` of `[dx,dy]`.
+Reserved fixtures appear automatically. Use `omit` with absolute coordinates
+to remove individual reserved or stamped cells before applying replacement
+paint. The draft keeps the architecture alongside the combined result.
+Subsequent changes to the library leave the accepted drawing intact.
 
 The furnishing agent can save up to four alternatives during a decision.
 It can name a preview with `save_as` in `inspect_drawing`, then use `trial`
@@ -520,6 +563,10 @@ details such as controlled openings, parking rows, drainage, equipment and
 verified nested layouts. The editor carries forward drawn stairs and derives
 surfaces, boundaries, ordinary doors and editable furniture arrangements
 from the drawing and validates the resulting [construction plan](#explicit-construction).
+An occupied one-cell reach-in can be named at the fixture or left for the
+editor to label. The approach is its single operable interior door. The
+opposite room must have a clear, connected approach. Ordinary doorways
+still require clear floor on both sides.
 An annotation can correct a mechanical conflict by replacing or deleting a
 numbered stroke or appending a new one. A rejected annotation can be patched
 without redrawing the property. Indices refer to the original records before

@@ -3127,6 +3127,136 @@ def test_station_library_only_freezes_verified_furniture(tmp_path):
     }
     assert len(list(frozen.patterns())) == 2
 
+    from server import direct_drawing, drawing_workspace
+
+    assert library.search(arrangements.Search(kind="stamp", capacity={"seats": 2}))["total"] == 0
+    assert library.search(arrangements.Search(capacity={"seats": 1}), components_only=True)["total"] == 1
+    assert library.search(arrangements.Search(fits=(1, 2)))["total"] == 0
+    workspace = drawing_workspace.draw(repo, drawing_workspace.Plan(
+        title="Study", levels=[{"base": "t_floor", "elements": []}],
+    ))
+    trial = development.FurnishDrawing(floors=[{
+        "z": 0, "arrangements": [{"layout": "pair", "at": [2, 3], "turn": 90, "mirror": True,
+                                   "repeat": 2, "stride": [3, 0]}],
+        "omit": [[3, 4]], "paint": [{"asset": "f_chair", "cells": [[3, 4]]}],
+    }])
+    sheet = workspace.furnish(repo, trial.floors).floors[0]
+    assert {p: sheet.paint[i].asset for p, i in direct_drawing.layers(repo, sheet)[1].items()} == {
+        (2, 3): "f_chair", (3, 3): "f_desk", (3, 4): "f_chair",
+        (5, 3): "f_chair", (6, 3): "f_desk", (6, 4): "f_desk",
+    }
+    assert not workspace.drawing.floors[0].paint
+    assert "pair" not in sheet.model_dump_json()
+    architecture = drawing_workspace.Plan(title="Corner", levels=[{"base": "t_floor", "elements": [
+        {"op": "arrangement", "id": "work", **trial.floors[0].arrangements[0].model_dump()},
+    ]}])
+    reserved = drawing_workspace.draw(repo, architecture)
+    assert "pair" not in reserved.plan.model_dump_json()
+    changed = drawing_workspace.Changes(edits=[{"id": "work", "adjust": {"move": [1, 0]}}])
+    moved = drawing_workspace.draw(repo, changed.revised(reserved.plan))
+    assert [r.at for r in moved.reservations] == [(r.at[0] + 1, r.at[1]) for r in reserved.reservations]
+    with pytest.raises(SpatialError, match="disabled"):
+        workspace.furnish(repo, trial.floors, allow_components=False)
+    trial.floors[0].omit = []
+    with pytest.raises(SpatialError, match="omit"):
+        workspace.furnish(repo, trial.floors)
+
+
+def test_detail_editing_fit_and_threshold_access(tmp_path):
+    from server import direct_drawing, drawing_workspace as w
+
+    repo = fixture_repo(tmp_path, [
+        {"type": "terrain", "id": "t_wall", "name": "wall", "move_cost": 0, "flags": ["WALL"]},
+        {"type": "terrain", "id": "t_door_c", "name": "door", "move_cost": 0, "open": "t_floor", "flags": ["DOOR"]},
+        {"type": "mapgen", "nested_mapgen_id": "unit", "method": "json",
+         "reuse": {"kind": "room", "activities": ["office"], "host": ["clear", "walkable_floor"],
+                   "detail": "reach_in", "access": [["use"]],
+                   "ports": [{"id": "use", "direction": "north", "cells": [[1, 0]], "clearance": 1}]},
+         "object": {"mapgensize": [3, 3], "rows": ["#D#", "#F#", "###"],
+                    "terrain": {"#": "t_wall", "D": "t_door_c"}, "furniture": {"F": "f_desk"}}},
+    ])
+    plan = w.Plan(title="Test", levels=[{"base": "t_floor", "elements": [
+        {"id": "unit", "op": "detail", "layout": "unit", "at": [3, 3], "entrance": "east", "repeat": 2},
+    ]}])
+    with pytest.raises(SpatialError, match="disabled"):
+        w.draw(repo, plan, allow_components=False)
+    workspace = w.draw(repo, plan)
+    assert [r.at for r in workspace.reservations] == [(4, 4), (4, 6)]
+    assert all(part.op != "detail" for part in workspace.plan.levels[0].elements)
+    assert not direct_drawing.layers(repo, workspace.drawing.floors[0])[1]
+    draft = Draft(id="test", stage=development.DIRECTION, workspace=workspace, provider_consent=True)
+    context = development._drawing_context(repo, draft)
+    inspect = context["_inspect_drawing"]
+
+    def render(z, layer, bounds):
+        assert bounds == (0, 0, 2, 2)
+        cells = layer["docs"][0]["cells"]
+        assert cells[0][1]["terrain"] == "t_door_c" and cells[1][1]["furniture"] == "f_desk"
+        return FloorImage(z, bounds, "constructed", b"")
+
+    context.update(_render_reference=render, _reference_policy=ReferencePolicy(plans=False))
+    tools = designer.construction_tools(repo, draft.stage, context, set())
+    assert "view_reference" not in tools
+    assert tools["find_arrangements"][2](arrangements.Search(kind="detail"))["total"] == 1
+    assert tools["view_component"][2](w.ComponentView(layout="unit")).source == "Component unit"
+    assert not designer.construction_tools(repo, development.DRESS, context, set())["find_arrangements"][2](
+        arrangements.Search(),
+    )["matches"]
+    check = inspect(development.DrawingInspection(
+        preview={"edits": [{"id": "unit", "adjust": {"move": [0, -1]}}]},
+        fit={"floors": [{"z": 0, "paint": [{"asset": "f_chair", "cells": [[6, 3]]}]}]},
+    ))
+    assert check["fit"]["occupied_door_faces"] == [(6, 3, 0)]
+    assert not check["fit"]["invalid_reach_ins"]
+    assert draft.workspace == workspace and workspace.reservations[0].at == (4, 4)
+    furnished = workspace.furnish(repo, [w.Additions(z=0)])
+    sheet = furnished.floors[0]
+    labels = direct_drawing.Labels(spaces=[{"name": "aisle", "rect": [6, 2, 8, 9], "approach": [6, 2]}])
+    groups = []
+    level = direct_drawing.lower(repo, sheet, labels, groups)
+    site = Construction(repo, Plan(title="Test", floors=[level], arrangements=groups))
+    assert set(site.recesses) == {(5, 4, 0), (5, 6, 0)}
+    assert site.recesses.keys() <= site.reachable("aisle", set(site.approaches))
+    assert not set(site.recesses.values()) & site.reachable("aisle", set(site.approaches))
+    blocked = workspace.furnish(repo, [w.Additions(z=0, paint=[{"asset": "f_chair", "cells": [[6, 4]]}])])
+    groups = []
+    level = direct_drawing.lower(repo, blocked.floors[0], labels, groups)
+    with pytest.raises(SpatialError, match="obstructed approach"):
+        Construction(repo, Plan(title="Test", floors=[level], arrangements=groups))
+
+
+def test_scale_and_component_permissions_are_independent(designed_site):
+    from server import drawing_workspace as w
+
+    repo, _ = designed_site
+    contract = {"function": {"placement_context": "industrial"}, "activities": [
+        {"//design": {"typical_area": {"industrial": {"sample": [7, 11]}, "other": {"unused": [1, 2]}}}},
+    ]}
+    library = ReferencePolicy(plans=False, furnished_examples=False, components=True)
+    assert library.allows("find_arrangements") and library.allows("view_component")
+    assert not library.allows("study_sites") and not library.allows("furniture_examples")
+    assert library.restrict("No reference plans").use_components
+    assert not library.restrict("No furnished examples").use_components
+    assert not library.restrict("No standard details").use_components
+    rules = ReferencePolicy().restrict("No components")
+    scale = development._scale(repo, contract, rules, development.DETAIL)
+    assert scale["typical_interior_tiles_optional"] == {"sample": [7, 11]}
+    assert "optional_details_outer_wh" not in scale
+    assert development._scale(repo, contract, rules.restrict("No scale guidance"), development.DETAIL) == development.SITE_SCALE
+    for model in (w.Detail, w.Review, development.DrawingInspection, development.FurnishDrawing):
+        tool = "inspect_drawing" if model is development.DrawingInspection else "submit_design"
+        schema = decision.construction_schema(tool, model.model_json_schema(), {}, examples=False)
+        assert not any(name in str(schema) for name in ("StandardDetail", "ReservedArrangement", "arrangements"))
+        assert "prefixItems" not in json.dumps(decision.DesignSchema(schema, strict=False).walk())
+    state = development.DecisionState(stage=development.DRESS, furnishing_trials={
+        "catalog": development.FurnishDrawing(floors=[{"z": 0, "arrangements": [{"layout": "pair", "at": [2, 1]}]}]),
+        "original": development.FurnishDrawing(floors=[{"z": 0, "paint": [{"asset": "f_desk", "cells": [[2, 1]]}]}]),
+    }, lookups=[{"tool": "inspect_drawing", "arguments": {"save_as": name}, "result": {}}
+                for name in ("catalog", "original")])
+    state.restrict_references(rules)
+    assert list(state.furnishing_trials) == ["original"]
+    assert [row["arguments"]["save_as"] for row in state.lookups] == ["original"]
+
 
 def test_library_fit_hints_preserve_clearance_and_workspace_markers():
     options = {"office": {"pair": ["DD./.C.", {"D": "f_desk", "C": "f_chair"}]}}

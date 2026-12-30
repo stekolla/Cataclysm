@@ -14,7 +14,7 @@ KINDS = set(get_args(ReuseKind))
 LAYOUT_FIELDS = {"kind", "activities"}
 DISCOVERY_FIELDS = {"purpose", "tags"}
 PLACEMENT_REQUIRED = {"host", "ports", "access"}
-PLACEMENT_OPTIONAL = {"capacity", "rotations", "preferred_host"}
+PLACEMENT_OPTIONAL = {"capacity", "rotations", "preferred_host", "detail"}
 APPROACH_ROLES = {"public_access", "staff_access"}
 HOST = {"clear", "walkable_floor", "solid_floor", "interior", "roof_deck", "power", "water", "drainage"}
 POPULATION = {
@@ -96,6 +96,7 @@ class Contract:
     capacity: dict[str, int]
     rotations: tuple[int, ...]
     preferred_host: tuple[str, ...]
+    detail: str | None = None
 
     def alternatives(self):
         ports = {port.id: port for port in self.ports}
@@ -259,8 +260,15 @@ def parse_placement(id_, kind, activities, raw):
     require({name for group in access for name in group} == names, "Every port must be used in access.")
     require(all({p.id for p in ports if p.direction in ("up", "down")} <= set(group) for group in access),
             "Vertical endpoints must be paired in every alternative.")
+    detail = raw.get("detail")
+    if "detail" in raw:
+        require(kind == "room" and detail in ("enclosed", "reach_in", "stairwell"),
+                "A standard detail must be an enclosed, reach_in or stairwell room.")
+        require(set(rotations) == {0, 1, 2, 3} and all(p.mode == "walk" and not p.role for p in ports)
+                and len(access) == 1 and ports[0].direction == "north",
+                "Details need four rotations, a north entrance first, and one set of required walk ports.")
     return Contract(id_, kind, tuple(activities), tuple(host), tuple(ports), tuple(map(tuple, access)),
-                    capacity, tuple(rotations), tuple(preferred_host))
+                    capacity, tuple(rotations), tuple(preferred_host), detail)
 
 
 def definitions(entries):
@@ -496,6 +504,40 @@ def verify(contract, size, variants, tiles, turns):
             require(not goals, f"Variant {index} disconnects required ports: {', '.join(p.id for p in group)}.")
 
 
+def verify_detail(contract, size, variants):
+    """Only losslessly expandable single enclosures can become editable drawing operations."""
+    require(len(variants) == 1 and not variants[0][1], "Details must have fixed geometry without side effects.")
+    cells = variants[0][0]
+    width, height = size
+    require(min(size) >= 3, "Include the perimeter walls in the detail.")
+    doors = {p for port in contract.ports for p in port.cells}
+    require(len(doors) == sum(len(port.cells) for port in contract.ports), "Detail doorways must be distinct.")
+    for port in contract.ports:
+        require(len({cells[p][0] for p in port.cells}) == 1, "Use one material per detail doorway.")
+    stairs = fixtures = 0
+    for (x, y), (terrain, furniture) in cells.items():
+        edge = x in (0, width - 1) or y in (0, height - 1)
+        if (x, y) in doors:
+            require(not furniture and terrain in ("t_door_c", "t_door_glass_c") and
+                    not (x in (0, width - 1) and y in (0, height - 1)), "Frame each port with a door.")
+        elif edge:
+            require(terrain == "t_wall" and not furniture, "Details require a single wall perimeter.")
+        else:
+            require(terrain in (None, "t_floor", "t_stairs_up"), "Use ordinary floor inside a detail.")
+            stairs += terrain == "t_stairs_up"
+            fixtures += bool(furniture)
+            require(not (terrain == "t_stairs_up" and furniture), "Keep the stair endpoint clear.")
+    require(stairs == int(contract.detail == "stairwell"), "A stairwell needs exactly one up stair.")
+    if contract.detail == "stairwell":
+        require(not fixtures and width * height > 9, "Keep room for a clear landing on both floors.")
+    if contract.detail == "reach_in":
+        require(size == (3, 3) and len(doors) == fixtures == 1, "A reach-in needs one door and one fixture.")
+    else:
+        for port in contract.ports:
+            dx, dy = DIRECTIONS[port.direction]
+            require(all(not cells[x - dx, y - dy][1] for x, y in port.cells), "Keep the inside door face clear.")
+
+
 class Index:
     def __init__(self, entries):
         self.families, self.palettes, self.tiles, self.regional = definitions(entries)
@@ -518,6 +560,8 @@ class Index:
             if any(name in self.regional for cells, _ in variants for pair in cells.values() for name in pair):
                 raise Unverified(f"{contract.id} writes weighted terrain or furniture placeholders.")
             verify(contract, size, variants, self.tiles, turns)
+            if contract.detail and turns == 0:
+                verify_detail(contract, size, variants)
             by_rotation[turns] = variants
         return size, by_rotation
 
@@ -526,6 +570,7 @@ def describe_layout(layout):
     return {"id": layout.id, "kind": layout.kind, "activities": layout.activities, "sources": layout.sources,
             **({"purpose": layout.purpose} if layout.purpose else {}),
             **({"tags": layout.tags} if layout.tags else {}),
+            **({"detail": layout.placement.detail} if layout.placement and layout.placement.detail else {}),
             "authored_footprints": layout.footprints,
             "status": "reference_only" if layout.placement is None else "contract_declared"}
 

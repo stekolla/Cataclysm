@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from pydantic import Field, StrictInt, ValidationError
+from pydantic.json_schema import SkipJsonSchema
 
 from . import arrangements, study_geometry
 from .construction import Access, GutterRun, Level, NamedRoute, Opening, Plan, Route, Space, Stair, barrier, doors
@@ -18,6 +19,7 @@ class Paint(Model):
     asset: Name
     cells: list[Position | tuple[StrictInt, StrictInt, StrictInt, StrictInt]] = Field(min_length=1, max_length=128)
     native: Native | None = None
+    share_walls: SkipJsonSchema[bool] = Field(default=False, exclude_if=lambda v: not v)
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,7 @@ class Sheet(Model):
     tiles: list[Position] = Field(min_length=1, max_length=25)
     base: Name
     paint: list[Paint] = Field(max_length=576)
+    reach_ins: list[Position] = Field(default_factory=list, max_length=576, exclude_if=lambda v: not v)
 
 
 class Drawing(Model):
@@ -172,6 +175,9 @@ def layers(repo, floor, *, opening_indices=(), cuts=None, sources=None):
                     if layer == "furniture":
                         furniture[i, j] = index
                     else:
+                        if (stroke.share_walls and repo.structural_families[asset] == "walls"
+                                and repo.structural_families.get(terrain.get((i, j))) == "walls"):
+                            continue
                         if index in opening_indices:
                             support = terrain.get((i, j), floor.base)
                             if repo.structural_families[support] not in WALL_FAMILIES:
@@ -271,6 +277,8 @@ def lower(repo, sheet, labels, groups, *, sources=None):
     spaces = []
     for label in labels.spaces:
         space = enclosed_space(repo, sheet, terrain, label) if isinstance(label, RoomLabel) else label
+        if space.approach in sheet.reach_ins and space.approach in furniture:
+            space = space.model_copy(update={"reach_in": True})
         spaces.append(space)
         for x, y, _ in points(space.outline(), z):
             if (x, y) in owners:
@@ -278,6 +286,11 @@ def lower(repo, sheet, labels, groups, *, sources=None):
                                    "Specify a rect or polygon for each zone sharing an open room.",
                                    position=(x, y, z), space=space.name, other_space=owners[x, y])
             owners[x, y] = space.name
+    for x, y in sheet.reach_ins:
+        if (x, y) in furniture and (x, y) not in owners:
+            name = f"Recess {x} {y} z{z}"
+            spaces.append(Space(name=name, approach=(x, y), rect=(x, y, x + 1, y + 1), reach_in=True))
+            owners[x, y] = name
     by_stroke = defaultdict(list)
     for pos, index in furniture.items():
         if pos not in owners:
