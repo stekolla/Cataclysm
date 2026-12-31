@@ -569,10 +569,10 @@ wrapper and `--target cataclysm-test-assets` when those inputs change.
 
 ## Stage a static web release
 
-The browser CI job stages the release player, smoke-tests it with the configured HTTP headers,
-and uploads `web-release` on non-PR runs. The artifact contains `config.json` and `static/` for
-Vercel's [Build Output API](https://vercel.com/docs/build-output-api). Its files belong in
-`.vercel/output` of an existing Vercel project. CI does not deploy or provision anything.
+The browser CI job stages and smoke-tests the player with the configured HTTP headers. Neither a
+PR nor a merge into `main` publishes a release or deploys to Vercel. Staging produces `config.json`
+and `static/` under `.vercel/output` for Vercel's
+[Build Output API](https://vercel.com/docs/build-output-api).
 
 To stage an existing local release build into a new directory and run the same browser checks:
 
@@ -590,6 +590,28 @@ The browser decodes these files via `Content-Encoding: br`. Wasm defaults to CDN
 check the headers and encoded size on a preview before relying on it. If the CDN sends raw
 Wasm, rerun staging in a new directory with `--precompress-wasm` and verify Brotli and
 `application/wasm` on the preview. The local smoke test does not verify Vercel's CDN behavior.
+
+### Publish a production release
+
+1. Protect `main` with PR reviews and required CI checks. Create a GitHub Actions environment named
+   `production`, allow only the `main` branch, and configure required reviewers if another maintainer
+   should approve deployments.
+2. In that environment, set the secret `VERCEL_TOKEN` and variables `VERCEL_ORG_ID` and
+   `VERCEL_PROJECT_ID` for the existing Vercel project. Use a project-scoped token. Disconnect
+   Vercel's Git integration if it was previously publishing automatically; the repository's
+   `vercel.json` also disables automatic Git deployments.
+3. In GitHub Actions, run **Release web build** from `main` with an unused tag such as `v0.1.0`.
+   The workflow checks out the selected commit, builds and tests it, and archives the Vercel
+   output with precompressed Wasm. There is no scheduled release.
+4. After the `production` gate passes, the workflow tags that commit, creates a draft GitHub
+   Release with the tested archive, deploys that same archive to Vercel, and publishes the draft
+   only after Vercel succeeds. Check the live payload headers after the first deployment; local
+   smoke tests do not verify Vercel's edge responses.
+
+If publishing stops after the tag or draft is created, inspect the Vercel deployment and the
+draft before retrying. If Vercel already serves the tested build, publish the matching draft.
+Otherwise resolve the failure and remove only the unpublished draft and its tag before reusing
+the version. The workflow never overwrites an existing tag.
 
 ## Check development artifact freshness
 

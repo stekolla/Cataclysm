@@ -1,0 +1,120 @@
+name: Release web build
+run-name: Release web build ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag (vMAJOR.MINOR.PATCH)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify release package
+    runs-on: ubuntu-24.04
+    env:
+      CATA_DOCKER_IMAGE: cataclysm-build-env:ci
+      CATA_DOCKER_STORAGE: bind
+      RELEASE_TAG: ${{ inputs.version }}
+    steps:
+      - name: Validate release request
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Release must be dispatched from main."
+            exit 1
+          fi
+          if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Version must be a release tag in vMAJOR.MINOR.PATCH format."
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/build-env
+      - name: Build release player and Wasm tests
+        run: bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-ci
+      - name: Run Wasm tests
+        run: >-
+          bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
+          out/build/wasm-ci/web/cata_test-tiles.html --test-only
+      - name: Stage static release
+        run: >-
+          bash build-scripts/run-docker.sh node build-scripts/stage-web-release.mjs
+          out/build/wasm-ci/web out/web-release --precompress-wasm
+      - name: Smoke-test staged release
+        run: >-
+          bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
+          out/build/wasm-ci/web/cata_test-tiles.html --staged-release out/web-release
+      - name: Archive the tested package
+        run: tar -czf "$RUNNER_TEMP/cataclysm-web-${RELEASE_TAG}.tar.gz" -C out/web-release .vercel/output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: ${{ runner.temp }}/cataclysm-web-${{ inputs.version }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Deploy production and publish GitHub Release
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: ${{ runner.temp }}/release-package
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check Vercel configuration
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          : "${VERCEL_TOKEN:?Set the production environment secret VERCEL_TOKEN}"
+          : "${VERCEL_ORG_ID:?Set the production environment variable VERCEL_ORG_ID}"
+          : "${VERCEL_PROJECT_ID:?Set the production environment variable VERCEL_PROJECT_ID}"
+      - name: Install Vercel CLI
+        run: npm install --global --no-audit --no-fund vercel@69.12.0
+      - name: Extract the tested package
+        run: |
+          mkdir "$RUNNER_TEMP/vercel-deploy"
+          tar -xzf "$RUNNER_TEMP/release-package/cataclysm-web-${RELEASE_TAG}.tar.gz" \
+            -C "$RUNNER_TEMP/vercel-deploy"
+      - name: Create tag and draft GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/release-package/cataclysm-web-${RELEASE_TAG}.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes
+      - name: Deploy the tested package to Vercel production
+        working-directory: ${{ runner.temp }}/vercel-deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: vercel deploy --prebuilt --prod --yes
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
