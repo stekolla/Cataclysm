@@ -135,8 +135,15 @@ without a site anchor, use `position`, a north-facing local map-square coordinat
 in the selected overmap tile. Target selection skips sites without a working console at
 the resolved position. The binding uses the
 tile's rotation and dimension and preserves the console's security, options, and failures.
-The added `mission_signal` option is shown only while its named objective is active. The
-mission fails if no usable site is found; it never builds a replacement console.
+The added `mission_signal` option is shown only while its named objective is active.
+The mission never builds a replacement console.
+
+An NPC offer resolves `start.assign_mission_target` before acceptance when the goal is
+`MGOAL_GO_TO`, the start includes a map update, or the target registers a location,
+related locations or a console. If no usable site is found, the offer stays available
+and start effects do not run. Assignments without a giver have no offer to retry and
+fail instead. Other markers are optional. For example, a player can still visit any
+matching terrain for `MGOAL_GO_TO_TYPE` even if the giver cannot suggest a location.
 
 Use `location` inside `update_mapgen` to update a registered mission location in its
 own dimension. It is an alternative to `om_terrain`, not a fallback search. Without either
@@ -144,7 +151,7 @@ field, the update uses the current mission destination. These options work for b
 updates and named `mapgen_update_id` definitions.
 
 Set `"require_success": true` on each `update_mapgen` entry that the mission depends
-on. At mission start a missing destination or rejected update fails the mission before
+on. Once assigned, a missing update destination or rejected start update fails the mission before
 stage zero. At stage start, stage completion or objective completion it takes the
 stage failure path. The phase stops at the first required failure. Phases with required
 updates apply dialogue effects and the Lua callback only after the updates succeed.

@@ -164,8 +164,6 @@ void set_reveal_any(const JsonArray& ja, std::vector<std::function<void(mission*
 mission_target_params parse_mission_om_target(const JsonObject& jo);
 std::optional<tripoint_abs_omt> assign_mission_target(const mission_target_params& params);
 tripoint_abs_omt get_om_terrain_pos(const mission_target_params& params);
-void set_assign_om_target(
-    const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs);
 } // namespace mission_util
 
 struct mission_goal_condition_context {
@@ -290,6 +288,8 @@ public:
     mission_type_id follow_up = mission_type_id::NULL_ID();
 
     std::function<bool(const tripoint_abs_omt&)> place = mission_place::always;
+    // Resolve the destination before an NPC offer becomes an assigned mission.
+    std::function<bool(mission*)> prepare_target;
     std::function<void(mission*)> start = mission_start::standard;
     std::function<void(mission*)> end = mission_end::standard;
     std::function<void(mission*)> fail = mission_fail::standard;

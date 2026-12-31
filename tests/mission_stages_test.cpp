@@ -7,6 +7,7 @@
 #include "debug.h"
 #include "dialogue.h"
 #include "dialogue_test_helpers.h"
+#include "dimension_info.h"
 #include "faction.h"
 #include "game.h"
 #include "item.h"
@@ -14,6 +15,7 @@
 #include "kill_tracker.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
+#include "map/mapbuffer_registry.h"
 #include "map/submap.h"
 #include "map_helpers.h"
 #include "mapgen/mapgen_functions.h"
@@ -23,6 +25,7 @@
 #include "npctalk.h"
 #include "options_helpers.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/overmapbuffer_registry.h"
 #include "state_helpers.h"
 
 #include <sstream>
@@ -256,6 +259,81 @@ TEST_CASE("mission_fixture_delivery_requires_explicit_deposit", "[integration][m
         if (subject->typeId() == nails) { stored += subject->charges; }
     }
     CHECK(stored == 20);
+}
+
+// Uses the avatar's mission list, NPC offers and an isolated overmap for actual fallback placement.
+TEST_CASE("mission_target_placement_preserves_unavailable_offers", "[integration][mission]") {
+    auto saved_player = avatar();
+    auto& player = get_avatar();
+    std::swap(player, saved_player);
+    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    player.setpos(tripoint_abs_ms(480, 480, 0));
+    const auto dim = dimension_id("test_mission_floors");
+    const auto cleanup = on_out_of_scope([&] {
+        MAPBUFFER_REGISTRY.unload_dimension(dim);
+        unload_overmapbuffer_dimension(dim);
+    });
+    auto& buffer = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {OMAPX - 1, OMAPY - 1, 1};
+    buffer.set_pocket_info(pocket);
+    auto giver = npc();
+    giver.setID(dialogue_test_helpers::allocate_character_id(), true);
+    auto job = mission_type_id("MISSION_TEST_TARGET_OFFER")->create(giver.getID());
+    job.set_dimension(dim);
+    giver.add_new_mission(&job);
+    giver.chatbin.mission_selected = &job;
+    const auto surface = player.abs_omt_pos() + tripoint_rel_omt(4, 4, 0);
+    const auto basement = surface + tripoint_rel_omt(0, 0, -1);
+    const auto upstairs = surface + tripoint_rel_omt(0, 0, 1);
+    buffer.ter_set(basement, oter_str_id("empty_rock").id());
+    buffer.ter_set(upstairs, oter_str_id("open_air").id());
+
+    talk_function::assign_mission(giver);
+    REQUIRE_FALSE(job.is_assigned());
+    CHECK_FALSE(job.has_failed());
+    CHECK_FALSE(job.has_target());
+    CHECK_FALSE(job.variable_equals("started", "yes"));
+    CHECK(player.get_active_missions().empty());
+    CHECK(player.get_failed_missions().empty());
+    REQUIRE(giver.chatbin.missions.size() == 1);
+    CHECK(giver.chatbin.missions.front() == &job);
+    CHECK(giver.chatbin.missions_assigned.empty());
+
+    SECTION("a terrain type objective can start without a suggested marker") {
+        auto hint = mission_type_id("MISSION_TEST_OPTIONAL_MARKER")->create(giver.getID());
+        hint.set_dimension(dim);
+        hint.assign(player);
+        CHECK(hint.in_progress());
+        CHECK_FALSE(hint.has_target());
+    }
+    SECTION("one valid surface tile becomes available") {
+        buffer.ter_set(surface, oter_str_id("test_seeded_fallback_ground").id());
+        SECTION("retry resolves the basement before running start effects") {
+            talk_function::assign_mission(giver);
+            REQUIRE(job.in_progress());
+            CHECK(job.get_target() == basement);
+            CHECK(job.variable_equals("started", "yes"));
+            CHECK(giver.chatbin.missions.empty());
+            CHECK(giver.chatbin.missions_assigned.size() == 1);
+            CHECK(player.get_active_mission() == &job);
+        }
+        SECTION("an upper floor uses the same surface origin") {
+            mission_target_params params;
+            params.mission_pointer = &job;
+            params.overmap_terrain = "test_seeded_reservation_marker";
+            params.overmap_special = overmap_special_id("test_mission_floors");
+            params.search_range = 8;
+            params.z = 1;
+            CHECK(mission_util::assign_mission_target(params) == upstairs);
+        }
+        for (const auto& point : {surface, basement, upstairs}) {
+            CHECK(buffer.overmap_special_at(point) == overmap_special_id("test_mission_floors"));
+        }
+    }
 }
 
 // Requires the active avatar and resident map used by mission assignment and mapgen updates.

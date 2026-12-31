@@ -26,7 +26,11 @@ Choose a goal that matches what the player must do, not merely the available tex
 For `MGOAL_KILL_MONSTERS`, keep all tagged targets in the same 12-by-12 submap. The goal
 counts targets when their submap loads, not when mission mapgen places them. For location
 targets, use the correct [overmap match](place-a-location-on-the-overmap.md#match-an-overmap-terrain).
-Specify `z` when a mission can start on a different layer than its destination. For a
+Specify `z` when a mission can start on a different layer than its destination.
+For `assign_mission_target`, this is the floor to search. If the mission can place an
+`om_special`, the engine places it relative to ground level and searches again on the
+requested floor. Check that the special defines the requested terrain at that height,
+including for sites entirely underground. For a
 globally unique destination, a zero search range looks up the site's owner without a
 distance limit; it does not make on-demand placement unbounded.
 

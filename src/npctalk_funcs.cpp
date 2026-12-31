@@ -105,6 +105,7 @@ void talk_function::assign_mission(npc& p) {
         return;
     }
     miss->assign(::get_avatar());
+    if (!miss->is_assigned()) { return; }
     p.chatbin.missions_assigned.push_back(miss);
     const auto it = std::ranges::find(p.chatbin.missions, miss);
     p.chatbin.missions.erase(it);

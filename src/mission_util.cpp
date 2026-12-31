@@ -218,6 +218,9 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
         return find_params;
     };
 
+    // Special offsets are relative to z = 0, even for wholly underground sites.
+    // Only the terrain search uses the target floor.
+    const auto site_origin = tripoint_abs_omt(origin_pos.xy(), 0);
     if (params.overmap_special && params.overmap_special->is_valid()
         && params.overmap_special->obj().has_flag("GLOBALLY_UNIQUE")) {
         const auto& id = *params.overmap_special;
@@ -225,25 +228,18 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
         auto targets = omb.find_unique_special(id, origin_pos, search);
         if (targets.empty() && params.create_if_necessary && !params.must_see && !required_terminal
             && id->has_flag("ON_DEMAND_UNIQUE")
-            && omb.place_special(id, origin_pos, params.min_distance, params.search_range)) {
+            && omb.place_special(id, site_origin, params.min_distance, params.search_range)) {
             targets = omb.find_unique_special(id, origin_pos, search);
         }
         std::erase_if(targets, [&](const auto& target) { return !usable(target); });
         if (!targets.empty()) { return params.random ? random_entry(targets) : targets.front(); }
-        if (required_terminal) {
-            add_msg(m_bad, _("No working mission terminal could be found."));
-        } else if (params.search_range == 0) {
-            debugmsg("Unable to find mission terrain %s in unique site %s.", params.overmap_terrain,
-                     id.str());
-        } else {
-            debugmsg("Unable to find mission terrain %s in unique site %s within %d tiles.",
-                     params.overmap_terrain, id.str(), params.search_range);
-        }
+        if (required_terminal) { add_msg(m_bad, _("No working mission terminal could be found.")); }
         return std::nullopt;
     }
 
     omt_find_params find_params = make_find_params(true);
 
+    bool placed_special = false;
     auto get_target_position = [&]() {
         // Either find a random or closest match, based on the criteria.
         if (params.random) {
@@ -269,14 +265,16 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
             && params.create_if_necessary && !params.must_see) {
             // If this terrain is part of an overmap special...
             if (params.overmap_special) {
-                // ...then attempt to place the whole special.
-                const bool placed = omb.place_special(
-                    *params.overmap_special, origin_pos, params.min_distance, params.search_range);
-                // If we succeeded in placing the special, then try and find the particular location
-                // we're interested in.
-                if (placed) {
-                    find_params.seen = std::nullopt;
-                    target_pos = omb.find_closest(origin_pos, find_params);
+                if (!placed_special) {
+                    placed_special = omb.place_special(
+                        *params.overmap_special, site_origin, params.min_distance,
+                        params.search_range);
+                    if (placed_special) {
+                        // Verify the requested terrain and floor within the new site.
+                        auto check = make_find_params(true);
+                        check.om_special = params.overmap_special;
+                        target_pos = omb.find_closest(origin_pos, check);
+                    }
                 }
             } else if (params.replaceable_overmap_terrain) {
                 // This terrain wasn't part of an overmap special, but we do have a replacement
@@ -314,12 +312,7 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     // If we got here and this is still invalid, it means that we couldn't find it nor create it
     // on any overmap (new or existing) within the allowed search range.
     if (target_pos == overmap::invalid_tripoint) {
-        if (required_terminal) {
-            add_msg(m_bad, _("No working mission terminal could be found."));
-        } else {
-            debugmsg("Unable to find and assign mission target %s within %d tiles.",
-                     params.overmap_terrain, find_params.search_range.second);
-        }
+        if (required_terminal) { add_msg(m_bad, _("No working mission terminal could be found.")); }
         return std::nullopt;
     }
     return target_pos;
@@ -342,37 +335,31 @@ static tripoint_abs_omt get_mission_om_origin(const mission_target_params& param
     return origin_pos;
 }
 
-static auto assign_mission_target_impl(
+static auto resolve_mission_target(
     const mission_target_params& params, const terminal_lookup& required_terminal = {})
     -> std::optional<tripoint_abs_omt> {
-    // use the player or NPC's current position, adjust for the z value if any
-    tripoint_abs_omt origin_pos = get_mission_om_origin(params);
+    auto target =
+        find_or_create_om_terrain(get_mission_om_origin(params), params, required_terminal);
+    if (target && params.offset) { *target += *params.offset; }
+    return target;
+}
 
-    std::optional<tripoint_abs_omt> target_pos =
-        find_or_create_om_terrain(origin_pos, params, required_terminal);
-
-    if (target_pos) {
-        if (params.offset) { *target_pos += *params.offset; }
-
-        // If we specified a reveal radius, then go ahead and reveal around our found position.
-        if (params.reveal_radius) {
-            get_omb_for_params(params).reveal(*target_pos, *params.reveal_radius);
-        }
-
-        if (params.register_as.empty()) {
-            params.mission_pointer->set_target(*target_pos);
-        } else {
-            params.mission_pointer->register_location(
-                params.register_as, {*target_pos, get_omb_for_params(params).get_dimension_id()});
-        }
+static void record_mission_target(const mission_target_params& params, tripoint_abs_omt target) {
+    auto& omb = get_omb_for_params(params);
+    if (params.reveal_radius) { omb.reveal(target, *params.reveal_radius); }
+    if (params.register_as.empty()) {
+        params.mission_pointer->set_target(target);
+    } else {
+        params.mission_pointer
+            ->register_location(params.register_as, {target, omb.get_dimension_id()});
     }
-
-    return target_pos;
 }
 
 std::optional<tripoint_abs_omt> mission_util::assign_mission_target(
     const mission_target_params& params) {
-    return assign_mission_target_impl(params);
+    const auto target = resolve_mission_target(params);
+    if (target) { record_mission_target(params, *target); }
+    return target;
 }
 
 tripoint_abs_omt mission_util::get_om_terrain_pos(const mission_target_params& params) {
@@ -485,9 +472,8 @@ void mission_util::set_reveal_any(
     funcs.emplace_back(mission_func);
 }
 
-void mission_util::set_assign_om_target(
-    const JsonObject& jo, std::vector<std::function<void(mission* miss)>>& funcs) {
-    mission_target_params p = parse_mission_om_target(jo);
+static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(mission*)> {
+    mission_target_params p = mission_util::parse_mission_om_target(jo);
     if (jo.has_member("register_as")) {
         p.register_as = jo.get_string("register_as");
         if (p.register_as.empty()) {
@@ -557,19 +543,21 @@ void mission_util::set_assign_om_target(
                 {std::move(id), entry.get_string("om_terrain"), tripoint_rel_omt(offset), {}});
         }
     }
-    const auto mission_func = [p, related, terminal](mission* miss) {
+    return [p, related, terminal](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
         const auto anchor =
-            assign_mission_target_impl(mtp, terminal ? terminal->locate : terminal_lookup{});
-        if (related.empty() && !terminal) {
-            // A required update must never fall back to the previous stage's destination.
-            if (!anchor && p.register_as.empty()) { miss->set_target(overmap::invalid_tripoint); }
-            return;
-        }
+            resolve_mission_target(mtp, terminal ? terminal->locate : terminal_lookup{});
         if (!anchor) {
-            miss->fail();
-            return;
+            DebugLog(DL::Warn, DC::Map)
+                << "Mission " << miss->get_type().id.str() << " could not resolve "
+                << p.overmap_terrain << " at z = " << get_mission_om_origin(mtp).z() << " (range "
+                << p.search_range << ")";
+            return false;
+        }
+        if (related.empty() && !terminal) {
+            record_mission_target(mtp, *anchor);
+            return true;
         }
         auto& omb = get_omb_for_params(mtp);
         const auto rotation = oter_get_rotation_dir(omb.ter(*anchor));
@@ -584,8 +572,7 @@ void mission_util::set_assign_om_target(
                 if (!landmark) {
                     debugmsg("Mission %s: could not resolve site anchor %s for %s",
                              miss->get_type().id.str(), entry.site_anchor, entry.id);
-                    miss->fail();
-                    return;
+                    return false;
                 }
                 locations.emplace_back(entry.id, site->tile_at(*landmark));
                 continue;
@@ -596,8 +583,7 @@ void mission_util::set_assign_om_target(
                 || oter_get_rotation_dir(terrain) != rotation) {
                 debugmsg("Mission %s: expected %s at related location %s",
                          miss->get_type().id.str(), entry.terrain, entry.id);
-                miss->fail();
-                return;
+                return false;
             }
             locations.emplace_back(entry.id, position);
         }
@@ -608,15 +594,15 @@ void mission_util::set_assign_om_target(
             if (!console || !console->bind_mission_signal(*miss, terminal->target, option)) {
                 add_msg(m_bad,
                         _("No working mission terminal could be linked at the selected site."));
-                miss->fail();
-                return;
+                return false;
             }
         }
+        record_mission_target(mtp, *anchor);
         for (const auto& [id, position] : locations) {
             miss->register_location(id, {position, omb.get_dimension_id()});
         }
+        return true;
     };
-    funcs.emplace_back(mission_func);
 }
 
 struct map_update_policy {
@@ -701,9 +687,6 @@ static bool load_funcs(
         });
     } else if (jo.has_member("reveal_om_ter")) {
         mission_util::set_reveal_any(jo.get_array("reveal_om_ter"), funcs);
-    } else if (jo.has_member("assign_mission_target")) {
-        JsonObject mission_target = jo.get_object("assign_mission_target");
-        mission_util::set_assign_om_target(mission_target, funcs);
     }
 
     if (jo.has_member("register_mission_giver")) {
@@ -730,6 +713,26 @@ auto mission_type::parse_funcs(
     const JsonObject& jo, std::function<void(mission*)>& phase_func, bool collect_rewards,
     bool allow_required_map_update) -> bool {
     std::vector<std::function<void(mission * miss)>> funcs;
+    if (jo.has_member("assign_mission_target")) {
+        const auto target = jo.get_object("assign_mission_target");
+        auto assign = parse_target_assignment(target);
+        // A marker for a type of terrain or an item can be just a hint. Only gate
+        // acceptance when the mission needs this particular site.
+        const bool binding =
+            target.has_member("register_as") || target.has_member("related_locations")
+            || target.has_member("bind_mission_terminal");
+        if (&phase_func == &start
+            && (goal == MGOAL_GO_TO || binding || jo.has_member("update_mapgen"))) {
+            prepare_target = std::move(assign);
+        } else {
+            funcs.emplace_back([assign = std::move(assign), binding](mission* miss) {
+                if (assign(miss)) { return; }
+                // A later update must never reuse a previous stage's destination.
+                miss->set_target(overmap::invalid_tripoint);
+                if (binding) { miss->request_stage_failure(); }
+            });
+        }
+    }
     auto policy = map_update_policy{.allowed = allow_required_map_update};
     if (!load_funcs(jo, funcs, named_targets, policy)) { return false; }
 
