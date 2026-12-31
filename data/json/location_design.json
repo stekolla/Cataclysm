@@ -4981,13 +4981,36 @@
   {
     "type": "location_function",
     "id": "military_research",
-    "purpose": "Build and test defense prototypes at a military technology development center with secure assembly and electronics workshops.",
-    "required_activities": [ "security", "mechanical_assembly", "electronics_repair" ],
-    "optional_activities": [ "fabrication", "weapon_maintenance", "office", "experimental_physics", "medical", "computing" ],
+    "purpose": "Build and test defense prototypes at a secure campus with fabrication shops, freight operations and underground engineering and clinical research.",
+    "required_activities": [
+      "security",
+      "mechanical_assembly",
+      "electronics_repair",
+      "fabrication",
+      "freight_handling",
+      "vehicle_service",
+      "bionics_research",
+      "surgery",
+      "reception",
+      "office"
+    ],
+    "optional_activities": [
+      "armory_storage",
+      "bathroom",
+      "changing",
+      "computing",
+      "dining",
+      "experimental_physics",
+      "freight_storage",
+      "medical",
+      "records",
+      "vehicle_parking",
+      "weapon_maintenance"
+    ],
     "population_activities": [ "security", "mechanical_assembly" ],
     "placement_context": "institutional",
     "default_encounter_group": "GROUP_VANILLA_NO_DOG_CHILD",
-    "primary_reward_activities": [ "security", "mechanical_assembly", "electronics_repair" ]
+    "primary_reward_activities": [ "security", "mechanical_assembly", "electronics_repair", "armory_storage" ]
   },
   {
     "type": "location_function",

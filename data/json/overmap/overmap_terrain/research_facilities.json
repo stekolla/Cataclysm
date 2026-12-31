@@ -291,123 +291,9 @@
   {
     "type": "overmap_terrain",
     "id": [
-      "military_technology_development_center_ground_11",
-      "military_technology_development_center_ground_12",
-      "military_technology_development_center_ground_13",
-      "military_technology_development_center_ground_14",
-      "military_technology_development_center_ground_15",
-      "military_technology_development_center_ground_21",
-      "military_technology_development_center_ground_25",
-      "military_technology_development_center_ground_31",
-      "military_technology_development_center_ground_35",
-      "military_technology_development_center_ground_41",
-      "military_technology_development_center_ground_44",
-      "military_technology_development_center_ground_45"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center",
-    "looks_like": "warehouse",
-    "sym": "D",
-    "color": "green",
-    "access_openings": [  ]
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "military_technology_development_center_ground_22",
-      "military_technology_development_center_ground_23",
-      "military_technology_development_center_ground_24",
-      "military_technology_development_center_ground_32",
-      "military_technology_development_center_ground_33",
-      "military_technology_development_center_ground_34"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center",
-    "looks_like": "warehouse",
-    "sym": "D",
-    "color": "green"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": "military_technology_development_center_ground_42",
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center",
-    "looks_like": "warehouse",
-    "sym": "D",
-    "color": "green",
-    "access_openings": [ { "side": "south", "range": [ 22, 23 ], "mode": "pedestrian" } ]
-  },
-  {
-    "type": "overmap_terrain",
-    "id": "military_technology_development_center_ground_43",
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center",
-    "looks_like": "warehouse",
-    "sym": "D",
-    "color": "green",
-    "access_openings": [
-      { "side": "south", "range": [ 0, 0 ], "mode": "pedestrian" },
-      { "side": "south", "range": [ 7, 17 ], "mode": "vehicular" }
-    ]
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "military_technology_development_center_roof_11",
-      "military_technology_development_center_roof_12",
-      "military_technology_development_center_roof_13",
-      "military_technology_development_center_roof_14",
-      "military_technology_development_center_roof_21",
-      "military_technology_development_center_roof_22",
-      "military_technology_development_center_roof_23",
-      "military_technology_development_center_roof_24",
-      "military_technology_development_center_roof_25",
-      "military_technology_development_center_roof_31_upper",
-      "military_technology_development_center_roof_32_upper",
-      "military_technology_development_center_roof_33",
-      "military_technology_development_center_roof_41_upper",
-      "military_technology_development_center_roof_42_upper",
-      "military_technology_development_center_roof_43",
-      "military_technology_development_center_roof_44",
-      "military_technology_development_center_roof_45"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center roof",
-    "looks_like": "warehouse_roof",
-    "sym": "D",
-    "color": "green",
-    "population_context": "roof"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "military_technology_development_center_upper_31",
-      "military_technology_development_center_upper_32",
-      "military_technology_development_center_upper_41",
-      "military_technology_development_center_upper_42"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "military technology development center upper floor",
-    "looks_like": "warehouse",
-    "sym": "D",
-    "color": "green"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "military_technology_development_center_basement_23",
-      "military_technology_development_center_basement_24",
-      "military_technology_development_center_basement_31",
       "military_technology_development_center_basement_32",
       "military_technology_development_center_basement_33",
       "military_technology_development_center_basement_34",
-      "military_technology_development_center_basement_41",
       "military_technology_development_center_basement_42",
       "military_technology_development_center_basement_43"
     ],
@@ -418,6 +304,103 @@
     "sym": "D",
     "color": "green",
     "population_context": "basement"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_ground_13",
+      "military_technology_development_center_ground_22",
+      "military_technology_development_center_ground_23",
+      "military_technology_development_center_ground_24",
+      "military_technology_development_center_ground_33",
+      "military_technology_development_center_ground_34",
+      "military_technology_development_center_ground_42",
+      "military_technology_development_center_ground_43"
+    ],
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "military technology development center",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_ground_11",
+      "military_technology_development_center_ground_12",
+      "military_technology_development_center_ground_14",
+      "military_technology_development_center_ground_15",
+      "military_technology_development_center_ground_21",
+      "military_technology_development_center_ground_25",
+      "military_technology_development_center_ground_31",
+      "military_technology_development_center_ground_32",
+      "military_technology_development_center_ground_35",
+      "military_technology_development_center_ground_41",
+      "military_technology_development_center_ground_44",
+      "military_technology_development_center_ground_45",
+      "military_technology_development_center_ground_0_4",
+      "military_technology_development_center_ground_3_4",
+      "military_technology_development_center_ground_4_4"
+    ],
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "military technology development center",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green",
+    "population_context": "specialized"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "military_technology_development_center_ground_1_4",
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "military technology development center",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green",
+    "access_openings": [ { "side": "south", "range": [ 15, 20 ], "mode": "vehicular" } ],
+    "population_context": "specialized"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "military_technology_development_center_ground_2_4",
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "military technology development center",
+    "looks_like": "warehouse",
+    "sym": "D",
+    "color": "green",
+    "access_openings": [ { "side": "south", "range": [ 4, 6 ], "mode": "pedestrian" } ],
+    "population_context": "specialized"
+  },
+  {
+    "type": "overmap_terrain",
+    "id": [
+      "military_technology_development_center_roof_11",
+      "military_technology_development_center_roof_12",
+      "military_technology_development_center_roof_13",
+      "military_technology_development_center_roof_21",
+      "military_technology_development_center_roof_22",
+      "military_technology_development_center_roof_23",
+      "military_technology_development_center_roof_24",
+      "military_technology_development_center_upper_32",
+      "military_technology_development_center_roof_33",
+      "military_technology_development_center_z1_3_2",
+      "military_technology_development_center_upper_42",
+      "military_technology_development_center_roof_43",
+      "military_technology_development_center_roof_44",
+      "military_technology_development_center_z1_1_4",
+      "military_technology_development_center_z1_2_4"
+    ],
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "military technology development center roof",
+    "looks_like": "warehouse_roof",
+    "sym": "D",
+    "color": "green",
+    "population_context": "roof"
   },
   {
     "type": "overmap_terrain",
