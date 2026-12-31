@@ -43,23 +43,6 @@ catacurses::window catacurses::newwin(int nlines, int ncols, point begin) {
     return window(std::make_shared<grid_storage>(begin, point(ncols, nlines)));
 }
 
-inline int newline(cata_cursesport::WINDOW* win) {
-    if (win->cursor.y < win->height - 1) {
-        win->cursor.y++;
-        win->cursor.x = 0;
-        return 1;
-    }
-    return 0;
-}
-
-// move the cursor a single cell, jumps to the next line if the
-// end of a line has been reached, also sets the touched flag.
-inline void addedchar(cata_cursesport::WINDOW* win) {
-    win->cursor.x++;
-    win->line[win->cursor.y].touched = true;
-    if (win->cursor.x >= win->width) { newline(win); }
-}
-
 // Borders the window with fancy lines!
 void catacurses::wborder(
     const window& win_, chtype ls, chtype rs, chtype ts, chtype bs, chtype tl, chtype tr, chtype bl,
@@ -136,118 +119,6 @@ void catacurses::wredrawln(const window& /*win*/, int /*beg_line*/, int /*num_li
      */
 }
 
-// Get a sequence of Unicode code points, store them in target
-// return the display width of the extracted string.
-inline int fill(const char*& fmt, int& len, std::string& target) {
-    const char* const start = fmt;
-    int dlen = 0;             // display width
-    const char* tmpptr = fmt; // pointer for UTF8_getch, which increments it
-    int tmplen = len;
-    while (tmplen > 0) {
-        const uint32_t ch = UTF8_getch(&tmpptr, &tmplen);
-        // UNKNOWN_UNICODE is most likely a (vertical/horizontal) line or similar
-        const int cw = ch == UNKNOWN_UNICODE ? 1 : mk_wcwidth(ch);
-        if (cw > 0 && dlen > 0) {
-            // Stop at the *second* non-zero-width character
-            break;
-        } else if (cw == -1 && start == fmt) {
-            // First char is a control character: they only disturb the screen,
-            // so replace it with a single space (e.g. instead of a '\t').
-            // Newlines at the begin of a sequence are handled in printstring
-            target.assign(" ", 1);
-            len = tmplen;
-            fmt = tmpptr;
-            return 1; // the space
-        } else if (cw == -1) {
-            // Control character but behind some other characters, finish the sequence.
-            // The character will either by handled by printstring (if it's a newline),
-            // or by the next call to this function (replaced with a space).
-            break;
-        }
-        fmt = tmpptr;
-        dlen += cw;
-    }
-    target.assign(start, fmt - start);
-    len -= target.length();
-    return dlen;
-}
-
-// The current cell of the window, pointed to by the cursor. The next character
-// written to that window should go in this cell.
-// Returns nullptr if the cursor is invalid (outside the window).
-inline cata_cursesport::cursecell* cur_cell(cata_cursesport::WINDOW* win) {
-    if (win->cursor.y >= win->height || win->cursor.x >= win->width) { return nullptr; }
-    return &win->line[win->cursor.y].chars[win->cursor.x];
-}
-
-// The core printing function, prints characters to the array, and sets colors
-inline void printstring(cata_cursesport::WINDOW* win, const std::string& text) {
-    using cata_cursesport::cursecell;
-    win->draw = true;
-    int len = text.length();
-    if (len == 0) { return; }
-    const char* fmt = text.c_str();
-    // avoid having an invalid cursorx, so that cur_cell will only return nullptr
-    // when the bottom of the window has been reached.
-    if (win->cursor.x >= win->width) {
-        if (newline(win) == 0) { return; }
-    }
-    if (win->cursor.y >= win->height || win->cursor.x >= win->width) { return; }
-    if (win->cursor.x > 0 && win->line[win->cursor.y].chars[win->cursor.x].ch.empty()) {
-        // start inside a wide character, erase it for good
-        win->line[win->cursor.y].chars[win->cursor.x - 1].ch.assign(" ");
-    }
-    while (len > 0) {
-        if (*fmt == '\n') {
-            if (newline(win) == 0) { return; }
-            fmt++;
-            len--;
-            continue;
-        }
-        cursecell* curcell = cur_cell(win);
-        if (curcell == nullptr) { return; }
-        const int dlen = fill(fmt, len, curcell->ch);
-        if (dlen >= 1) {
-            curcell->FG = win->FG;
-            curcell->BG = win->BG;
-            addedchar(win);
-        }
-        if (dlen == 1) {
-            // a wide character was converted to a narrow character leaving a null in the
-            // following cell ~> clear it
-            cursecell* seccell = cur_cell(win);
-            if (seccell && seccell->ch.empty()) { seccell->ch.assign(' ', 1); }
-        } else if (dlen == 2) {
-            // the second cell, per definition must be empty
-            cursecell* seccell = cur_cell(win);
-            if (seccell == nullptr) {
-                // the previous cell was valid, this one is outside of the window
-                // --> the previous was the last cell of the last line
-                // --> there should not be a two-cell width character in the last cell
-                curcell->ch.assign(' ', 1);
-                return;
-            }
-            seccell->FG = win->FG;
-            seccell->BG = win->BG;
-            seccell->ch.erase();
-            addedchar(win);
-            // Have just written a wide-character into the last cell, it would not
-            // display correctly if it was the last *cell* of a line
-            if (win->cursor.x == 1) {
-                // So make that last cell a space, move the width
-                // character in the first cell of the line
-                seccell->ch = curcell->ch;
-                curcell->ch.assign(1, ' ');
-                // and make the second cell on the new line empty.
-                addedchar(win);
-                cursecell* thicell = cur_cell(win);
-                if (thicell != nullptr) { thicell->ch.erase(); }
-            }
-        }
-        if (win->cursor.y >= win->height) { return; }
-    }
-}
-
 // Prints a formatted string to a window at the current cursor, base function
 void catacurses::wprintw(const window& win, const std::string& text) {
     if (!win) {
@@ -255,13 +126,15 @@ void catacurses::wprintw(const window& win, const std::string& text) {
         return;
     }
 
-    return printstring(win.get<cata_cursesport::WINDOW>(), text);
+    auto* grid = win.get<grid_storage>();
+    grid->print(grid->cursor, text);
 }
 
 // Prints a formatted string to a window, moves the cursor
 void catacurses::mvwprintw(const window& win, point p, const std::string& text) {
     if (!wmove_internal(win, p)) { return; }
-    return printstring(win.get<cata_cursesport::WINDOW>(), text);
+    auto* grid = win.get<grid_storage>();
+    grid->print(grid->cursor, text);
 }
 
 // Resizes the underlying terminal after a Window's console resize(maybe?) Not used in TILES
@@ -374,9 +247,7 @@ void catacurses::wattroff(const window& win_, int) {
     win->BG = black;                      // reset to black
 }
 
-void catacurses::waddch(const window& win, const chtype ch) {
-    return printstring(win.get<cata_cursesport::WINDOW>(), string_from_int(ch));
-}
+void catacurses::waddch(const window& win, const chtype ch) { wprintw(win, string_from_int(ch)); }
 
 static constexpr int A_BLINK = 0x00000800; /* Added characters are blinking. */
 static constexpr int A_BOLD = 0x00002000;  /* Added characters are bold. */

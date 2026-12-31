@@ -43,6 +43,7 @@ struct grid_storage {
           line(height) {
         for (auto& row : line) { row.chars.resize(width); }
     }
+    void print(point at, const std::string& text);
     void clear() {
         for (auto& row : line) {
             row.chars.assign(width, text_cell{});
