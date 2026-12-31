@@ -3152,7 +3152,7 @@ bool target_ui::handle_cursor_movement(const std::string& action, bool& skip_red
     } else if (const std::optional<tripoint_rel_ms> delta = ctxt.get_direction(action)) {
         // Shift view/cursor with directional keys
         shift_view_or_cursor(*delta);
-    } else if (action == "SELECT" && (mouse_pos = ctxt.get_coordinates(g->w_terrain))) {
+    } else if (action == "SELECT" && (mouse_pos = ctxt.get_coordinates())) {
         // Set pos by clicking with mouse
         mouse_pos->z() = you->bub_pos().z() + you->view_offset.z();
         set_cursor_pos(*mouse_pos);

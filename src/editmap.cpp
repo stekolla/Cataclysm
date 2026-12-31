@@ -245,7 +245,7 @@ shared_ptr_fast<ui_adaptor> editmap::create_or_get_ui_adaptor() {
         ui = current_ui = make_shared_fast<ui_adaptor>();
         current_ui->on_screen_resize([this](ui_adaptor& ui) {
             w_info = catacurses::newwin(infoHeight, width, point(offsetX, TERMY - infoHeight));
-            tmax = point(getmaxx(g->w_terrain), getmaxy(g->w_terrain));
+            tmax = point(TERRAIN_WINDOW_WIDTH, TERRAIN_WINDOW_HEIGHT);
             ui.position_from_window(w_info);
         });
         current_ui->mark_resize();

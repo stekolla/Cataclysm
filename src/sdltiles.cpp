@@ -1526,7 +1526,7 @@ static bool draw_window(Font_Ptr& font, const catacurses::window& w) {
     return draw_window(font, w, point(win->pos.x * ::fontwidth, win->pos.y * ::fontheight));
 }
 
-void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
+static void prepare_draw() {
     if (clear_display_buffer_before_redraw) {
         clear_display_buffer_before_redraw = false;
         SetRenderTarget(renderer, display_buffer);
@@ -1538,108 +1538,123 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
             renderer.get(), WindowWidth / scaling_factor, WindowHeight / scaling_factor,
             SDL_LOGICAL_PRESENTATION_STRETCH);
     }
+}
+
+static auto local_viewport() -> map_viewport {
+    return {
+        point(g->terrain_origin->x * fontwidth, g->terrain_origin->y * fontheight),
+        point(TERRAIN_WINDOW_TERM_WIDTH * fontwidth, TERRAIN_WINDOW_TERM_HEIGHT * fontheight),
+        point(tilecontext->get_tile_width(), tilecontext->get_tile_height()),
+        point(POSX, POSY),
+        get_scaling_factor(),
+        tilecontext->tile_iso};
+}
+
+void draw_local_map() {
+    if (!tilecontext || !g->terrain_origin) { return; }
+    prepare_draw();
+    const auto view = local_viewport();
+    // color blocks overlay; drawn on top of tiles and on top of overlay strings (if any).
+    color_block_overlay_container color_blocks;
+
+    // The map font draws text overlays above the tiles.
+    std::multimap<point, formatted_text> overlay_strings;
+
+    tilecontext
+        ->draw(view.origin, g->ter_view_p, view.size.x, view.size.y, overlay_strings, color_blocks);
+
+    // color blocks overlay
+    if (!color_blocks.second.empty()) {
+        SDL_BlendMode blend_mode;
+        GetRenderDrawBlendMode(renderer, blend_mode);         // save the current blend mode
+        SetRenderDrawBlendMode(renderer, color_blocks.first); // set the new blend mode
+        for (const auto& e : color_blocks.second) {
+            geometry->rect(renderer, e.first, tilecontext->get_tile_width(),
+                           tilecontext->get_tile_height(), e.second);
+        }
+        SetRenderDrawBlendMode(renderer, blend_mode); // set the old blend mode
+    }
+
+    // overlay strings
+    point prev_coord;
+    int x_offset = 0;
+    int alignment_offset = 0;
+    for (const auto& iter : overlay_strings) {
+        const point coord = iter.first;
+        const formatted_text ft = iter.second;
+        const utf8_wrapper text(ft.text);
+
+        // Strings at equal coords are displayed sequentially.
+        if (coord != prev_coord) { x_offset = 0; }
+
+        // Calculate length of all strings in sequence to align them.
+        if (x_offset == 0) {
+            int full_text_length = 0;
+            const auto range = overlay_strings.equal_range(coord);
+            for (auto ri = range.first; ri != range.second; ++ri) {
+                utf8_wrapper rt(ri->second.text);
+                full_text_length += rt.display_width();
+            }
+
+            alignment_offset = 0;
+            if (ft.alignment == text_alignment::center) {
+                alignment_offset = full_text_length / 2;
+            } else if (ft.alignment == text_alignment::right) {
+                alignment_offset = full_text_length - 1;
+            }
+        }
+
+        int width = 0;
+        for (size_t i = 0; i < text.size(); ++i) {
+            const int x0 = view.origin.x;
+            const int y0 = view.origin.y;
+            const int x = x0 + (x_offset - alignment_offset + width) * map_font->width + coord.x;
+            const int y = y0 + coord.y;
+
+            // Clip to window bounds.
+            if (x < x0 || x > x0 + (TERRAIN_WINDOW_TERM_WIDTH - 1) * font->width || y < y0
+                || y > y0 + (TERRAIN_WINDOW_TERM_HEIGHT - 1) * font->height) {
+                continue;
+            }
+
+            const uint32_t ch = text.at(i);
+            const auto glyph = utf32_to_utf8(ch);
+            const bool outlined_white =
+                ft.color == catacurses::white || ft.color == catacurses::white + 8;
+
+            if (outlined_white) {
+                static constexpr std::array<point, 4> outline_offsets = {
+                    point_east,
+                    point_north,
+                    point_west,
+                    point_south,
+                };
+                for (const point& offset : outline_offsets) {
+                    map_font->OutputChar(
+                        renderer, geometry, glyph, point(x + offset.x, y + offset.y),
+                        catacurses::black);
+                }
+            }
+
+            map_font->OutputChar(renderer, geometry, glyph, point(x, y), ft.color);
+            width += mk_wcwidth(ch);
+        }
+
+        prev_coord = coord;
+        x_offset = width;
+    }
+
+    cata_tiles::invalidate_preview_cells(
+        *g->terrain_origin, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
+
+    needupdate = true;
+}
+
+void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
+    prepare_draw();
     WINDOW* const win = w.get<WINDOW>();
     bool update = false;
-    if (g && w == g->w_terrain) {
-        if (!tilecontext) { return; }
-        // color blocks overlay; drawn on top of tiles and on top of overlay strings (if any).
-        color_block_overlay_container color_blocks;
-
-        // The map font draws text overlays above the tiles.
-        std::multimap<point, formatted_text> overlay_strings;
-
-        tilecontext->draw(
-            point(win->pos.x * fontwidth, win->pos.y * fontheight), g->ter_view_p,
-            TERRAIN_WINDOW_TERM_WIDTH * font->width, TERRAIN_WINDOW_TERM_HEIGHT * font->height,
-            overlay_strings, color_blocks);
-
-        // color blocks overlay
-        if (!color_blocks.second.empty()) {
-            SDL_BlendMode blend_mode;
-            GetRenderDrawBlendMode(renderer, blend_mode);         // save the current blend mode
-            SetRenderDrawBlendMode(renderer, color_blocks.first); // set the new blend mode
-            for (const auto& e : color_blocks.second) {
-                geometry->rect(renderer, e.first, tilecontext->get_tile_width(),
-                               tilecontext->get_tile_height(), e.second);
-            }
-            SetRenderDrawBlendMode(renderer, blend_mode); // set the old blend mode
-        }
-
-        // overlay strings
-        point prev_coord;
-        int x_offset = 0;
-        int alignment_offset = 0;
-        for (const auto& iter : overlay_strings) {
-            const point coord = iter.first;
-            const formatted_text ft = iter.second;
-            const utf8_wrapper text(ft.text);
-
-            // Strings at equal coords are displayed sequentially.
-            if (coord != prev_coord) { x_offset = 0; }
-
-            // Calculate length of all strings in sequence to align them.
-            if (x_offset == 0) {
-                int full_text_length = 0;
-                const auto range = overlay_strings.equal_range(coord);
-                for (auto ri = range.first; ri != range.second; ++ri) {
-                    utf8_wrapper rt(ri->second.text);
-                    full_text_length += rt.display_width();
-                }
-
-                alignment_offset = 0;
-                if (ft.alignment == text_alignment::center) {
-                    alignment_offset = full_text_length / 2;
-                } else if (ft.alignment == text_alignment::right) {
-                    alignment_offset = full_text_length - 1;
-                }
-            }
-
-            int width = 0;
-            for (size_t i = 0; i < text.size(); ++i) {
-                const int x0 = win->pos.x * fontwidth;
-                const int y0 = win->pos.y * fontheight;
-                const int x =
-                    x0 + (x_offset - alignment_offset + width) * map_font->width + coord.x;
-                const int y = y0 + coord.y;
-
-                // Clip to window bounds.
-                if (x < x0 || x > x0 + (TERRAIN_WINDOW_TERM_WIDTH - 1) * font->width || y < y0
-                    || y > y0 + (TERRAIN_WINDOW_TERM_HEIGHT - 1) * font->height) {
-                    continue;
-                }
-
-                const uint32_t ch = text.at(i);
-                const auto glyph = utf32_to_utf8(ch);
-                const bool outlined_white =
-                    ft.color == catacurses::white || ft.color == catacurses::white + 8;
-
-                if (outlined_white) {
-                    static constexpr std::array<point, 4> outline_offsets = {
-                        point_east,
-                        point_north,
-                        point_west,
-                        point_south,
-                    };
-                    for (const point& offset : outline_offsets) {
-                        map_font->OutputChar(
-                            renderer, geometry, glyph, point(x + offset.x, y + offset.y),
-                            catacurses::black);
-                    }
-                }
-
-                map_font->OutputChar(renderer, geometry, glyph, point(x, y), ft.color);
-                width += mk_wcwidth(ch);
-            }
-
-            prev_coord = coord;
-            x_offset = width;
-        }
-
-        cata_tiles::invalidate_preview_cells(
-            win->pos, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
-
-        update = true;
-    } else if (g && w == g->w_overmap) {
+    if (g && w == g->w_overmap) {
         if (!overmap_tilecontext) { return; }
         overmap_tilecontext->draw_om(win->pos, overmap_ui::redraw_info);
         cata_tiles::invalidate_preview_cells(
@@ -3882,11 +3897,7 @@ void rescale_tileset(float size) { tilecontext->set_draw_scale(size); }
 static window_dimensions get_window_dimensions(
     const catacurses::window& win, point pos, point size) {
     window_dimensions dim;
-    if (tilecontext && g && win == g->w_terrain) {
-        // tiles might have different dimensions than standard font
-        dim.scaled_font_size.x = tilecontext->get_tile_width();
-        dim.scaled_font_size.y = tilecontext->get_tile_height();
-    } else if (overmap_tilecontext && g && win == g->w_overmap) {
+    if (overmap_tilecontext && g && win == g->w_overmap) {
         dim.scaled_font_size.x = overmap_tilecontext->get_tile_width();
         dim.scaled_font_size.y = overmap_tilecontext->get_tile_height();
     } else {
@@ -3954,11 +3965,20 @@ void clear_sdl_display_buffer_before_redraw() {
     reinitialize_framebuffer(true);
 }
 
+std::optional<tripoint_bub_ms> input_context::get_coordinates() {
+    if (!coordinate_input_received || !tilecontext || !g || !g->terrain_origin) {
+        return std::nullopt;
+    }
+    const auto offset = local_viewport().offset_at(coordinate);
+    if (!offset) { return std::nullopt; }
+    return tripoint_bub_ms(g->ter_view_p.xy() + *offset, get_avatar().abs_pos().z());
+}
+
 std::optional<tripoint_bub_ms> input_context::get_coordinates(
     const catacurses::window& capture_win_) {
     if (!coordinate_input_received) { return std::nullopt; }
 
-    const catacurses::window& capture_win = capture_win_ ? capture_win_ : g->w_terrain;
+    const catacurses::window& capture_win = capture_win_;
     const window_dimensions dim = get_window_dimensions(capture_win);
 
     const int scale = get_scaling_factor();

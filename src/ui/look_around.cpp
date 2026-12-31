@@ -872,8 +872,7 @@ auto game::look_around_state::show(
             if (edge_scrolling) {
                 center += action == "MOUSE_MOVE" ? edge_scroll * 2 : edge_scroll;
             } else if (action == "MOUSE_MOVE") {
-                const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates(
-                    session.w_terrain);
+                const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates();
                 if (mouse_pos) {
                     lx = mouse_pos->x();
                     ly = mouse_pos->y();

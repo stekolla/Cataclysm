@@ -21,6 +21,7 @@ extern std::shared_ptr<cata_tiles> tilecontext;
 extern std::shared_ptr<cata_tiles> overmap_tilecontext;
 extern std::array<SDL_Color, color_loader<SDL_Color>::COLOR_NAMES_COUNT> windowsPalette;
 
+void draw_local_map();
 void rescale_tileset(float size);
 bool save_screenshot(const std::string& file_path);
 void toggle_fullscreen_window();

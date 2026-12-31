@@ -987,7 +987,7 @@ public:
     int monstairz = 0;
 
     tripoint_bub_ms ter_view_p;
-    catacurses::window w_terrain;
+    std::optional<point> terrain_origin; // Terminal cells, set by the main UI layout.
     catacurses::window w_overmap;
     catacurses::window w_omlegend;
     catacurses::window w_minimap;
@@ -1051,7 +1051,6 @@ private:
 
     shared_ptr_fast<player> u_shared_ptr;
 
-    catacurses::window w_terrain_ptr;
     catacurses::window w_minimap_ptr;
 
     friend auto show_nearby_browser(game& session) -> void;

@@ -298,8 +298,8 @@ static void generate_weather_anim_frame(const weather_type_id& wtype, weather_pr
     const weather_animation_t& anim = wtype->animation;
     point offset(
         u.view_offset.xy().raw()
-        + point(-getmaxx(g->w_terrain) / 2 + u.bub_pos().x(),
-                -getmaxy(g->w_terrain) / 2 + u.bub_pos().y()));
+        + point(-TERRAIN_WINDOW_WIDTH / 2 + u.bub_pos().x(),
+                -TERRAIN_WINDOW_HEIGHT / 2 + u.bub_pos().y()));
 
     if (game_ui::isometric_map()) {
         iStart.x = 0;
@@ -1923,7 +1923,7 @@ bool game::handle_action() {
                 return false;
             }
 
-            const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates(w_terrain);
+            const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates();
             if (!mouse_pos) { return false; }
             mouse_target = mouse_pos;
 

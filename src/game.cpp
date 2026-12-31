@@ -1736,8 +1736,8 @@ void game::calc_driving_offset(vehicle* veh) {
     // The maximal offset will leave at least this many tiles
     // between the PC and the edge of the main window.
     static const int border_range = 2;
-    point max_offset((getmaxx(w_terrain) + 1) / 2 - border_range - 1,
-                     (getmaxy(w_terrain) + 1) / 2 - border_range - 1);
+    point max_offset((TERRAIN_WINDOW_WIDTH + 1) / 2 - border_range - 1,
+                     (TERRAIN_WINDOW_HEIGHT + 1) / 2 - border_range - 1);
 
     // velocity at or below this results in no offset at all
     static const float min_offset_vel = 1 * vehicles::cmps_per_tile;
@@ -1782,7 +1782,7 @@ void game::calc_driving_offset(vehicle* veh) {
     // [ -@------# ] offset=3
     // can see sights square in every direction, total visible area is
     // (2*sight+1)x(2*sight+1), but the window is only
-    // getmaxx(w_terrain) x getmaxy(w_terrain)
+    // TERRAIN_WINDOW_WIDTH x TERRAIN_WINDOW_HEIGHT
     // The area outside of the window is maxoff (sight-getmax/2).
     // If that value is <= 0, the whole visible area fits the window.
     // don't apply the view offset at all.
@@ -1790,8 +1790,8 @@ void game::calc_driving_offset(vehicle* veh) {
     // above leads to invisible area in front of the car.
     // It will display (getmax/2+offset) squares in one direction and
     // (getmax/2-offset) in the opposite direction (centered on the PC).
-    const point
-        maxoff((sight * 2 + 1 - getmaxx(w_terrain)) / 2, (sight * 2 + 1 - getmaxy(w_terrain)) / 2);
+    const point maxoff(
+        (sight * 2 + 1 - TERRAIN_WINDOW_WIDTH) / 2, (sight * 2 + 1 - TERRAIN_WINDOW_HEIGHT) / 2);
     if (maxoff.x <= 0) {
         offset.x = 0;
     } else if (offset.x > 0 && offset.x > maxoff.x) {
@@ -3185,7 +3185,7 @@ bool game::handle_mouseview(input_context& ctxt, std::string& action) {
         }
         if (action == "MOUSE_MOVE") {
             ZoneScopedN("handle_mouseview_mouse_move");
-            const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates(w_terrain);
+            const std::optional<tripoint_bub_ms> mouse_pos = ctxt.get_coordinates();
             if (mouse_pos && (!liveview_pos || *mouse_pos != *liveview_pos)) {
                 liveview_pos = mouse_pos;
                 liveview.show(*liveview_pos);
@@ -3814,8 +3814,7 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             POSX = TERRAIN_WINDOW_WIDTH / 2;
             POSY = TERRAIN_WINDOW_HEIGHT / 2;
 
-            w_terrain = w_terrain_ptr = catacurses::
-                newwin(TERRAIN_WINDOW_HEIGHT, TERRAIN_WINDOW_WIDTH, point(sidebar_left, 0));
+            terrain_origin = point(sidebar_left, 0);
 
             constexpr int MINIMAP_HEIGHT = 7;
             constexpr int MINIMAP_WIDTH = MINIMAP_HEIGHT;
@@ -3871,7 +3870,7 @@ auto game_ui::add_terrain_draw_callback(const std::function<void()>& cb)
     return callback;
 }
 
-void game::draw(ui_adaptor& ui) {
+void game::draw(ui_adaptor&) {
     if (test_mode) { return; }
     ZoneScopedN("game_draw");
     const auto player_visibility_was_dirty = !player_visibility_cache_current();
@@ -3897,7 +3896,6 @@ void game::draw(ui_adaptor& ui) {
 #endif
     }
 
-    werase(w_terrain);
     {
         ZoneScopedN("game_draw_terrain");
         draw_ter();
@@ -3919,18 +3917,10 @@ void game::draw(ui_adaptor& ui) {
             }
         }
     }
-    {
-        ZoneScopedN("game_draw_wrefresh");
-        wnoutrefresh(w_terrain);
-    }
-
+#if defined(TILES)
+    draw_local_map();
+#endif
     draw_panels(true);
-
-    // Ensure that the cursor lands on the character when everything is drawn.
-    // This allows screen readers to describe the area around the player, making it
-    // much easier to play with them
-    // (e.g. for blind players)
-    ui.set_cursor(w_terrain, -u.view_offset.xy().raw() + point(POSX, POSY));
 }
 
 void game::draw_panels(bool force_draw) {
@@ -4002,8 +3992,8 @@ void game::draw_pixel_minimap(const catacurses::window& w) { w_pixel_minimap = w
 bool game::is_in_viewport(const tripoint_bub_ms& p, int margin) const {
     const tripoint_rel_ms diff(u.bub_pos() + u.view_offset - p);
 
-    return (std::abs(diff.x()) <= getmaxx(w_terrain) / 2 - margin)
-        && (std::abs(diff.y()) <= getmaxy(w_terrain) / 2 - margin);
+    return (std::abs(diff.x()) <= TERRAIN_WINDOW_WIDTH / 2 - margin)
+        && (std::abs(diff.y()) <= TERRAIN_WINDOW_HEIGHT / 2 - margin);
 }
 
 auto game::visibility_cache_z() -> int {
@@ -4036,8 +4026,6 @@ void game::draw_ter() {
     if (!destination_preview.empty() && u.view_offset.z() == 0) {
         draw_target_line(destination_preview.back(), destination_preview, true);
     }
-    // Place the cursor over the player as is expected by screen readers.
-    wmove(w_terrain, -center.xy().raw() + ::get_avatar().bub_pos().xy().raw() + point(POSX, POSY));
 }
 
 std::optional<tripoint_rel_ms> game::get_veh_dir_indicator_location(bool next) {

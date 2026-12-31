@@ -297,7 +297,7 @@ void Character::mutation_effect(const trait_id& mut) {
             m_bad, _("Your %s is pushed off!"), _("<npcname>'s %s is pushed off!"), armor->tname());
         // It could cause segmentation fault if mutation change will trigger clothes removal on
         // character creation with preview clothes toggled on. So checking if game started.
-        if (g->w_terrain) {
+        if (g->terrain_origin) {
 
             // get dependant worn items only checks for powerarmor helmets or powerarmor mods
             // so this just removes those if powerarmor is also removed

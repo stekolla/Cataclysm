@@ -1369,6 +1369,8 @@ void input_manager::wait_for_any_key() {
 // Also specify that we don't have a gamepad plugged in.
 bool gamepad_available() { return false; }
 
+std::optional<tripoint_bub_ms> input_context::get_coordinates() { return std::nullopt; }
+
 std::optional<tripoint_bub_ms> input_context::get_coordinates(
     const catacurses::window& capture_win) {
     if (!coordinate_input_received) { return std::nullopt; }
@@ -1378,7 +1380,7 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
     if (!win_bounds.contains(coordinate)) { return std::nullopt; }
 
     point_bub_ms view_offset;
-    if (capture_win == g->w_terrain) { view_offset = g->ter_view_p.xy(); }
+
 
     const point_bub_ms p = view_offset - (view_size / 2 - coordinate);
     return tripoint_bub_ms(p, ::get_avatar().abs_pos().z());
