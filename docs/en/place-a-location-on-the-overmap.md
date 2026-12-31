@@ -196,9 +196,16 @@ must face the street, use placement rotation rather than choosing a side during 
 as `s_lot_frontage` does.
 
 Adjoining road mapgen uses declared openings to keep the roadside clear and connect designed
-approaches. Declarations do not require or build a road or choose a site orientation. Use
-special `connections` for overmap infrastructure and `site_anchors` for named positions inside
-the site.
+approaches. By default, openings are optional. On a city property, use `"required": true`
+for a vehicle opening that needs access, or `"alternative": "entrance"` on each of several
+vehicle openings that can serve the same purpose. The site must have access at every
+required opening and at least one opening per named group. Group names are local to the
+property. Only `vehicular` and `shared` openings may use these fields.
+
+The city planner checks for a linked street and a paved landing that fits the full range.
+A turn can serve an opening if it has space for the whole approach. Check each rotation and
+any terrain variants that can change access. Use special `connections` for overmap
+infrastructure outside city placement and `site_anchors` for named positions inside the site.
 
 ## Choose weighted layouts
 

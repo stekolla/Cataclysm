@@ -1,5 +1,6 @@
 #include "road_network.h"
 
+#include "greedy_path_impl.h"
 #include "line.h"
 #include "omdata.h"
 #include "overmap.h"
@@ -7,6 +8,7 @@
 #include "overmap_generation_plan.h"
 #include "overmap_location.h"
 #include "overmap_special.h"
+#include "road_path.h"
 #include "rural_road_routes.h"
 #include "simple_pathfinding.h"
 #include "utils/scoped_rng.h"
@@ -94,6 +96,45 @@ template <typename Visit> void flood(const overmap& om, tripoint_om_omt start, c
 }
 
 } // namespace
+
+auto find_road_path(
+    tripoint_abs_omt source, tripoint_abs_omt destination,
+    const std::function<oter_id(tripoint_abs_omt)>& terrain) -> std::vector<tripoint_abs_omt> {
+    // Treat a bridge or dam as a pair of vertical links with a deck between
+    // them. Searching surface terrain alone stops at the first bridgehead.
+    const auto& connection = *road;
+    std::unordered_map<tripoint_abs_omt, tripoint_abs_omt> parent;
+    std::vector<tripoint_abs_omt> pending{source};
+    parent.emplace(source, source);
+    for (size_t i = 0; i < pending.size(); ++i) {
+        const auto p = pending[i];
+        if (p == destination) {
+            std::vector<tripoint_abs_omt> path{p};
+            while (path.back() != source) { path.push_back(parent.at(path.back())); }
+            return path;
+        }
+        const auto id = terrain(p);
+        for (const auto dir : om_direction::all) {
+            if (!points_toward(connection, id, dir)) { continue; }
+            const auto next = p + om_direction::displace(dir);
+            if (!parent.contains(next)
+                && points_toward(connection, terrain(next), om_direction::opposite(dir))) {
+                parent.emplace(next, p);
+                pending.push_back(next);
+            }
+        }
+        if (ground(id) || ramp(id)) {
+            const auto next = p + (ground(id) ? tripoint_above : tripoint_below);
+            if (!parent.contains(next)
+                && (ground(id) ? links_vertical(id, terrain(next))
+                               : links_vertical(terrain(next), id))) {
+                parent.emplace(next, p);
+                pending.push_back(next);
+            }
+        }
+    }
+    return {};
+}
 
 auto canonical_edge(tripoint_om_omt a, tripoint_om_omt b) -> edge {
     return a < b ? edge{a, b} : edge{b, a};
@@ -1006,8 +1047,8 @@ auto overmap::place_regional_roads(
             // hardware.
             pf::search_work work{route_horizon * survey_interval};
             ++metrics.routing_attempts;
-            auto path =
-                pf::greedy_path((a - min).raw(), (b - min).raw(), (max - min).raw(), scorer, &work);
+            auto path = pf::detail::greedy_path<
+                point>((a - min).raw(), (b - min).raw(), (max - min).raw(), scorer, &work);
             metrics.expansions += work.expanded;
             if (!path.nodes.empty() && path.nodes.size() <= route_horizon + 1) {
                 for (const auto& node : path.nodes) {

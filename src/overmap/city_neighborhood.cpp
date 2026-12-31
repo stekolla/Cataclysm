@@ -301,9 +301,24 @@ void settings::finalize() {
             entry.surface.push_back(part.p);
             const auto& terrain = special.get_terrain_at(part.p);
             if (!terrain.is_valid()) { continue; }
+            if (const auto openings = property_access::openings_for(*terrain)) {
+                for (const auto& opening : *openings) {
+                    if (opening.required || !opening.alternative.empty()) {
+                        entry.vehicle_frontage.emplace_back(part.p, opening);
+                    }
+                }
+            }
             const auto use = terrain->get_type_id()->land_use;
             if (use != oter_land_use::none) { roles.insert(use); }
         }
+        std::erase_if(entry.vehicle_frontage, [&](const auto& requirement) {
+            const auto& [part, opening] = requirement;
+            if (!std::ranges::contains(entry.surface, part + om_direction::displace(opening.side))) {
+                return false;
+            }
+            debugmsg("Vehicle frontage on building '%s' faces an internal seam", entry.id);
+            return true;
+        });
         if (entry.role == oter_land_use::none && roles.size() == 1) { entry.role = *roles.begin(); }
         if (entry.surface.empty() || entry.role == oter_land_use::none) {
             debugmsg("Settlement building '%s' needs a surface footprint and an unambiguous role",

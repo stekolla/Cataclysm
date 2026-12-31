@@ -111,6 +111,7 @@
     "value": 0,
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "ranch_camp",
         "om_terrain": "tacoma_hoist_works",
         "om_special": "Barton Hoist Works",
         "min_distance": 8,

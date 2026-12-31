@@ -401,23 +401,17 @@ void mission_start::reveal_refugee_center(mission* miss) {
         return;
     }
 
-    omt_find_params find_params{};
-    find_params.types.emplace_back("road", ot_match_type::type);
-    find_params.search_range = {0, 3};
-    find_params.search_layers = {0, 0};
-
-    const tripoint_abs_omt source_road =
-        get_overmapbuffer(miss->get_dimension())
-            .find_closest(get_player_character().abs_omt_pos(), find_params);
-    const tripoint_abs_omt dest_road =
-        get_overmapbuffer(miss->get_dimension()).find_closest(*target_pos, find_params);
+    auto& omb = get_overmapbuffer(miss->get_dimension());
+    const tripoint_abs_omt source_road = omb.find_road_for_reveal(
+        get_player_character().abs_omt_pos());
+    const tripoint_abs_omt dest_road = omb.find_road_for_reveal(*target_pos);
 
     omt_route_params params;
     params.radius = 1;
     params.road_only = true;
     params.popup = make_shared_fast<throbber_popup>(_("Please wait…"));
 
-    if (get_overmapbuffer(miss->get_dimension()).reveal_route(source_road, dest_road, params)) {
+    if (omb.reveal_route(source_road, dest_road, params)) {
         add_msg(_("You mark the refugee center and the road that leads to it…"));
     } else {
         add_msg(_("You mark the refugee center, but you have no idea how to get there by road…"));

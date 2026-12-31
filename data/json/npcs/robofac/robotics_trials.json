@@ -10,6 +10,7 @@
     "targets": { "rescue_site": "location", "technician": "npc", "extraction": "location" },
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "hub_01",
         "om_terrain": "public_works_NE",
         "z": 0,
         "reveal_radius": 1,
@@ -96,7 +97,7 @@
     "value": 500,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "small_office", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "small_office", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "place_item": [
           { "item": "hub_recon_recorder", "x": 12, "y": 18, "guaranteed": true },
@@ -141,6 +142,7 @@
     },
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "hub_01",
         "om_terrain": "automated_logistics_depot_SE",
         "z": 0,
         "search_range": 360,
@@ -196,7 +198,13 @@
     "value": 900,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "sewage_treatment_1_0_0", "om_special": "Sewage Treatment Plant", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "sewage_treatment_1_0_0",
+        "om_special": "Sewage Treatment Plant",
+        "z": 0,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [
           { "item": "hub_regen_core", "x": 18, "y": 14, "guaranteed": true },

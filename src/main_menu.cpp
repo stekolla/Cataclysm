@@ -26,6 +26,9 @@
 #include "options.h"
 #include "output.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/overmapbuffer_registry.h"
+#include "overmap/planning_timer.h"
+#include "overmap/regional_plan.h"
 #include "path_info.h"
 #include "platform/browser_storage.h"
 #include "pldata.h"
@@ -118,11 +121,23 @@ bool start_new_character(WORLDINFO& world, const std::function<bool()>& initiali
     });
 
     world_generator->set_active_world(&world);
+#ifdef CATA_BROWSER_GAMEPLAY
+    regional_plan::phase_timer::begin();
+#endif
+    regional_plan::phase_timer timer;
     g->setup();
+    timer.mark("setup");
+    regional_plan::prepare(get_primary_overmapbuffer());
+    timer.mark("planning");
     if (!get_avatar().create() || !initialize_game()) { return false; }
+    timer.mark("start");
     if (!world.save() || !g->save(false)) {
         throw std::runtime_error(_("Could not create the starting save. No new game was started."));
     }
+    timer.mark("save");
+#ifdef CATA_BROWSER_GAMEPLAY
+    timer.report();
+#endif
     cleanup.cancel();
     return true;
 }

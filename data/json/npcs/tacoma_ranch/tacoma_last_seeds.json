@@ -142,6 +142,7 @@
     "value": 0,
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "ranch_camp",
         "om_terrain": "keene_smallholding",
         "om_special": "Keene Smallholding",
         "reveal_radius": 1,

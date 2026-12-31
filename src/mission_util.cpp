@@ -15,12 +15,14 @@
 #include "mapgen/mapgen_functions.h"
 #include "messages.h"
 #include "mission.h"
+#include "mission_plan.h"
 #include "npc.h"
 #include "overmap/om_direction.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/regional_plan.h"
 #include "overmap/site_location.h"
 #include "point.h"
 #include "popup.h"
@@ -79,13 +81,8 @@ static void reveal_target(mission* miss, const std::vector<std::string>& omter_i
 
 bool mission_util::reveal_road(
     const tripoint_abs_omt& source, const tripoint_abs_omt& dest, overmapbuffer& omb) {
-    omt_find_params find_params{};
-    find_params.types.emplace_back("road", ot_match_type::type);
-    find_params.search_range = {0, 3};
-    find_params.search_layers = {0, 0};
-
-    const tripoint_abs_omt source_road = omb.find_closest(source, find_params);
-    const tripoint_abs_omt dest_road = omb.find_closest(dest, find_params);
+    const tripoint_abs_omt source_road = omb.find_road_for_reveal(source);
+    const tripoint_abs_omt dest_road = omb.find_road_for_reveal(dest);
 
     omt_route_params route_params;
     route_params.popup = make_shared_fast<throbber_popup>(_("Please wait…"));
@@ -190,8 +187,13 @@ using terminal_lookup = std::function<computer*(overmapbuffer&, const tripoint_a
 
 static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     const tripoint_abs_omt& origin_pos, const mission_target_params& params,
-    const terminal_lookup& required_terminal = {}) {
+    const terminal_lookup& required_terminal = {},
+    int ordinary_range = mission_plan::ordinary_search_range) {
     auto& omb = get_omb_for_params(params);
+    const bool unique =
+        params.overmap_special && params.overmap_special->is_valid()
+        && params.overmap_special->obj().has_flag("GLOBALLY_UNIQUE");
+    const int search_range = params.search_range.value_or(unique ? 0 : ordinary_range);
     const auto usable = [&](const tripoint_abs_omt& pos) {
         return !required_terminal
             || required_terminal(omb, pos + params.offset.value_or(tripoint_rel_omt{}));
@@ -201,7 +203,8 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     auto make_find_params = [&](bool existing_only) {
         omt_find_params find_params;
         find_params.types.emplace_back(params.overmap_terrain, params.overmap_terrain_match_type);
-        find_params.search_range = {params.min_distance, params.search_range};
+        find_params.search_range = {params.min_distance, search_range};
+        find_params.om_special = params.overmap_special;
         find_params.existing_only = existing_only;
         find_params.seen =
             params.must_see ? std::make_optional(true)
@@ -221,14 +224,38 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     // Special offsets are relative to z = 0, even for wholly underground sites.
     // Only the terrain search uses the target floor.
     const auto site_origin = tripoint_abs_omt(origin_pos.xy(), 0);
-    if (params.overmap_special && params.overmap_special->is_valid()
-        && params.overmap_special->obj().has_flag("GLOBALLY_UNIQUE")) {
+    if (params.mission_pointer && omb.get_dimension_id().is_empty()) {
+        const auto planned =
+            mission_plan::quest_target(params.mission_pointer->mission_id(), origin_pos);
+        if (planned) {
+            const int distance = square_dist(planned->xy(), origin_pos.xy());
+            const auto expected_special = [&] {
+                if (!params.overmap_special) { return true; }
+                if (const auto existing = omb.get_existing_om_global(*planned)) {
+                    return existing.om
+                        ->check_overmap_special_type(*params.overmap_special, existing.local);
+                }
+                return regional_plan::special_at(*planned) == params.overmap_special;
+            };
+            if (planned->z() == origin_pos.z() && distance >= params.min_distance
+                && (search_range == 0 || distance <= search_range) && expected_special()
+                && is_ot_match(params.overmap_terrain, omb.ter_for_display(*planned),
+                               params.overmap_terrain_match_type)
+                && (!params.must_see || omb.seen(*planned))
+                && (!params.cant_see || !omb.seen(*planned)) && usable(*planned)) {
+                return planned;
+            }
+        }
+    }
+
+    if (unique) {
         const auto& id = *params.overmap_special;
         const auto search = make_find_params(params.must_see);
         auto targets = omb.find_unique_special(id, origin_pos, search);
         if (targets.empty() && params.create_if_necessary && !params.must_see && !required_terminal
             && id->has_flag("ON_DEMAND_UNIQUE")
-            && omb.place_special(id, site_origin, params.min_distance, params.search_range)) {
+            && omb.place_special(id, site_origin, params.min_distance,
+                                 search_range > 0 ? search_range : ordinary_range)) {
             targets = omb.find_unique_special(id, origin_pos, search);
         }
         std::erase_if(targets, [&](const auto& target) { return !usable(target); });
@@ -267,8 +294,7 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
             if (params.overmap_special) {
                 if (!placed_special) {
                     placed_special = omb.place_special(
-                        *params.overmap_special, site_origin, params.min_distance,
-                        params.search_range);
+                        *params.overmap_special, site_origin, params.min_distance, search_range);
                     if (placed_special) {
                         // Verify the requested terrain and floor within the new site.
                         auto check = make_find_params(true);
@@ -301,7 +327,7 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     // First try to get the position where we only allow existing overmaps.
     get_target_position();
 
-    if (target_pos == overmap::invalid_tripoint) {
+    if (target_pos == overmap::invalid_tripoint && !params.must_see) {
         // If it's invalid, then that means we couldn't find it or create it (if allowed) on
         // our current overmap. We'll now go ahead and try again but allow it to create new
         // overmaps.
@@ -318,10 +344,17 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
     return target_pos;
 }
 
-static tripoint_abs_omt get_mission_om_origin(const mission_target_params& params) {
-    // use the player or NPC's current position, adjust for the z value if any
-    tripoint_abs_omt origin_pos = get_player_character().abs_omt_pos();
-    if (!params.origin_u) {
+static auto get_mission_om_origin(const mission_target_params& params, bool require_origin = true)
+    -> std::optional<tripoint_abs_omt> {
+    const auto& avatar = get_player_character();
+    auto origin_pos = avatar.abs_omt_pos();
+    const auto& dimension = get_omb_for_params(params).get_dimension_id();
+    if (params.mission_pointer && params.plan_from_special && dimension.is_empty()
+        && regional_plan::ready()) {
+        const auto anchor = regional_plan::origin(*params.plan_from_special);
+        if (!anchor) { return std::nullopt; }
+        origin_pos = *anchor;
+    } else if (!params.origin_u) {
         npc* guy = nullptr;
 
         if (params.guy) {
@@ -329,7 +362,13 @@ static tripoint_abs_omt get_mission_om_origin(const mission_target_params& param
         } else if (params.mission_pointer) {
             guy = ::find_npc(params.mission_pointer->get_npc_id());
         }
-        if (guy) { origin_pos = guy->abs_omt_pos(); }
+        if (guy && guy->get_dimension() == dimension) {
+            origin_pos = guy->abs_omt_pos();
+        } else if (require_origin) {
+            return std::nullopt;
+        }
+    } else if (require_origin && avatar.get_dimension() != dimension) {
+        return std::nullopt;
     }
     if (params.z) { origin_pos.z() = *params.z; }
     return origin_pos;
@@ -338,8 +377,9 @@ static tripoint_abs_omt get_mission_om_origin(const mission_target_params& param
 static auto resolve_mission_target(
     const mission_target_params& params, const terminal_lookup& required_terminal = {})
     -> std::optional<tripoint_abs_omt> {
-    auto target =
-        find_or_create_om_terrain(get_mission_om_origin(params), params, required_terminal);
+    const auto origin = get_mission_om_origin(params);
+    if (!origin) { return std::nullopt; }
+    auto target = find_or_create_om_terrain(*origin, params, required_terminal);
     if (target && params.offset) { *target += *params.offset; }
     return target;
 }
@@ -364,11 +404,16 @@ std::optional<tripoint_abs_omt> mission_util::assign_mission_target(
 
 tripoint_abs_omt mission_util::get_om_terrain_pos(const mission_target_params& params) {
     // use the player or NPC's current position, adjust for the z value if any
-    tripoint_abs_omt origin_pos = get_mission_om_origin(params);
+    auto origin = get_mission_om_origin(params, false);
+    if (!origin) { return overmap::invalid_tripoint; }
+    const auto origin_pos = *origin;
 
     tripoint_abs_omt target_pos = origin_pos;
     if (!params.overmap_terrain.empty()) {
-        std::optional<tripoint_abs_omt> temp_pos = find_or_create_om_terrain(origin_pos, params);
+        // Existing dialogue map updates are outside mission assignment policy.
+        auto lookup = params;
+        if (!lookup.search_range) { lookup.search_range = OMAPX * 14; }
+        auto temp_pos = find_or_create_om_terrain(origin_pos, lookup);
         if (temp_pos) { target_pos = *temp_pos; }
     }
 
@@ -436,6 +481,13 @@ mission_target_params mission_util::parse_mission_om_target(const JsonObject& jo
     if (jo.has_member("om_special")) {
         p.overmap_special = overmap_special_id(jo.get_string("om_special"));
     }
+    if (jo.has_member("plan_from_special")) {
+        p.plan_from_special = overmap_special_id(jo.get_string("plan_from_special"));
+        if (p.plan_from_special->is_empty() || !p.origin_u) {
+            jo.throw_error(
+                "Plan from a named special or the current NPC position", "plan_from_special");
+        }
+    }
     if (jo.has_member("reveal_radius")) {
         p.reveal_radius = std::max(1, jo.get_int("reveal_radius"));
     }
@@ -472,7 +524,8 @@ void mission_util::set_reveal_any(
     funcs.emplace_back(mission_func);
 }
 
-static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(mission*)> {
+static auto parse_target_assignment(const JsonObject& jo, mission_target_requirement* requirement)
+    -> std::function<bool(mission*)> {
     mission_target_params p = mission_util::parse_mission_om_target(jo);
     if (jo.has_member("register_as")) {
         p.register_as = jo.get_string("register_as");
@@ -493,6 +546,7 @@ static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(
         binding.read("name", name, true);
         if (binding.has_member("site_anchor")) {
             auto id = binding.get_string("site_anchor");
+            if (requirement) { requirement->terminal_anchor = id; }
             if (id.empty() || binding.has_member("position")) {
                 binding.throw_error(
                     "Specify a nonempty site_anchor instead of position", "site_anchor");
@@ -519,13 +573,7 @@ static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(
             };
         }
     }
-    struct related_location {
-        std::string id;
-        std::string terrain;
-        tripoint_rel_omt offset;
-        std::string site_anchor;
-    };
-    std::vector<related_location> related;
+    std::vector<mission_target_landmark> related;
     for (const JsonObject& entry : jo.get_array("related_locations")) {
         auto id = entry.get_string("register_as");
         if (id.empty()) { entry.throw_error("Named target ID cannot be empty", "register_as"); }
@@ -543,6 +591,11 @@ static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(
                 {std::move(id), entry.get_string("om_terrain"), tripoint_rel_omt(offset), {}});
         }
     }
+    if (requirement) {
+        requirement->target = p;
+        requirement->landmarks = related;
+        requirement->requires_terminal = terminal.has_value();
+    }
     return [p, related, terminal](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
@@ -551,19 +604,30 @@ static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(
         if (!anchor) {
             DebugLog(DL::Warn, DC::Map)
                 << "Mission " << miss->get_type().id.str() << " could not resolve "
-                << p.overmap_terrain << " at z = " << get_mission_om_origin(mtp).z() << " (range "
-                << p.search_range << ")";
+                << p.overmap_terrain << " at origin "
+                << get_mission_om_origin(mtp).value_or(overmap::invalid_tripoint).to_string();
             return false;
         }
-        if (related.empty() && !terminal) {
+        const auto reveal_target_and_route = [&] {
             record_mission_target(mtp, *anchor);
+            auto& buffer = get_omb_for_params(mtp);
+            if (mtp.reveal_radius.value_or(0) > 0 && buffer.get_dimension_id().is_empty()
+                && regional_plan::ready()
+                && (mtp.plan_from_special
+                    || (mtp.overmap_special && regional_plan::origin(*mtp.overmap_special)))) {
+                mission_util::reveal_road(get_player_character().abs_omt_pos(), *anchor, buffer);
+            }
+        };
+        if (related.empty() && !terminal) {
+            reveal_target_and_route();
             return true;
         }
         auto& omb = get_omb_for_params(mtp);
         const auto rotation = oter_get_rotation_dir(omb.ter(*anchor));
-        const auto use_anchors = std::ranges::any_of(related, [](const related_location& entry) {
-            return !entry.site_anchor.empty();
-        });
+        const auto use_anchors =
+            std::ranges::any_of(related, [](const mission_target_landmark& entry) {
+                return !entry.site_anchor.empty();
+            });
         const auto site = use_anchors ? overmap_site::find_fixed(omb, *anchor) : std::nullopt;
         std::vector<std::pair<std::string, tripoint_abs_omt>> locations;
         for (const auto& entry : related) {
@@ -597,7 +661,7 @@ static auto parse_target_assignment(const JsonObject& jo) -> std::function<bool(
                 return false;
             }
         }
-        record_mission_target(mtp, *anchor);
+        reveal_target_and_route();
         for (const auto& [id, position] : locations) {
             miss->register_location(id, {position, omb.get_dimension_id()});
         }
@@ -715,14 +779,21 @@ auto mission_type::parse_funcs(
     std::vector<std::function<void(mission * miss)>> funcs;
     if (jo.has_member("assign_mission_target")) {
         const auto target = jo.get_object("assign_mission_target");
-        auto assign = parse_target_assignment(target);
         // A marker for a type of terrain or an item can be just a hint. Only gate
         // acceptance when the mission needs this particular site.
         const bool binding =
             target.has_member("register_as") || target.has_member("related_locations")
             || target.has_member("bind_mission_terminal");
-        if (&phase_func == &start
-            && (goal == MGOAL_GO_TO || binding || jo.has_member("update_mapgen"))) {
+        const bool initial = &phase_func == &start;
+        const bool required =
+            initial && (goal == MGOAL_GO_TO || binding || jo.has_member("update_mapgen"));
+        const bool plan =
+            initial
+            && (required || target.has_member("plan_from_special")
+                || std::ranges::contains(origins, ORIGIN_GAME_START));
+        auto* requirement = plan ? &planned_target.emplace() : nullptr;
+        auto assign = parse_target_assignment(target, requirement);
+        if (required) {
             prepare_target = std::move(assign);
         } else {
             funcs.emplace_back([assign = std::move(assign), binding](mission* miss) {

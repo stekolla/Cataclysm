@@ -39,10 +39,13 @@
 #include "overmap_special.h"
 #include "overmap_types.h"
 #include "overmapbuffer_registry.h"
+#include "planning_job.h"
 #include "popup.h"
 #include "profile.h"
+#include "regional_plan.h"
 #include "requirements.h"
 #include "rng.h"
+#include "road_path.h"
 #include "road_profile.h"
 #include "rural_road_routes.h"
 #include "simple_pathfinding.h"
@@ -114,6 +117,8 @@ auto overmapbuffer::get(const point_abs_om& p) -> overmap& {
     }
 
     overmap* new_om;
+    auto prepared =
+        this == &get_primary_overmapbuffer() ? regional_plan::take_prepared(p) : nullptr;
     {
         write_lock<std::shared_mutex> _l(mutex);
         // Search again under write lock: another thread may have inserted while
@@ -124,12 +129,19 @@ auto overmapbuffer::get(const point_abs_om& p) -> overmap& {
         // Insert before populate so that re-entrant calls from populate()
         // (e.g. get_om_global() asking for the owning overmap's own position)
         // find the entry immediately and return rather than recursing infinitely.
-        overmaps[p] = std::make_unique<overmap>(p, dimension_id_);
+        overmaps[p] =
+            prepared ? std::move(prepared->map) : std::make_unique<overmap>(p, dimension_id_);
         new_om = overmaps[p].get();
     }
     // Note: fix_mongroups might load other overmaps, so overmaps.back() is not
     // necessarily the overmap at (x,y)
-    new_om->populate(dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()));
+    if (prepared) {
+        prepared->activate(*new_om);
+    } else {
+        new_om->populate(
+            dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()));
+    }
+    apply_deferred_reveals(*new_om);
     fix_mongroups(*new_om);
     fix_nemesis(*new_om);
     fix_npcs(*new_om);
@@ -146,9 +158,14 @@ void overmapbuffer::create_custom_overmap(const point_abs_om& p, overmap_special
     }
     new_om->populate(
         dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()), specials);
+    apply_deferred_reveals(*new_om);
 }
 
 void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
+    if (this == &get_primary_overmapbuffer() && regional_plan::ready()) {
+        for (const auto pos : locs) { get(pos); }
+        return;
+    }
     struct pending {
         point_abs_om loc;
         std::future<std::unique_ptr<overmap>> future;
@@ -218,6 +235,7 @@ void overmapbuffer::generate(const std::vector<point_abs_om>& locs) {
                     // this overmap, it already ran the fix passes; running them again
                     // can corrupt mongroup data for the already-fixed entry.
                     if (inserted) {
+                        apply_deferred_reveals(*om_ptr);
                         fix_mongroups(*om_ptr);
                         fix_nemesis(*om_ptr);
                         fix_npcs(*om_ptr);
@@ -336,12 +354,14 @@ auto overmapbuffer::save(const dimension_id& dim_id) -> void {
     }
 }
 
-void overmapbuffer::clear() {
+void overmapbuffer::clear(bool preserve_world) {
+    if (!preserve_world && this == &get_primary_overmapbuffer()) { regional_plan::reset(); }
     write_lock<std::shared_mutex> _l(mutex);
 
     overmaps.clear();
     known_non_existing.clear();
-    {
+    if (!preserve_world) {
+        deferred_reveals.clear();
         const auto lock = std::scoped_lock(unique_specials_mutex);
         placed_unique_specials.clear();
     }
@@ -735,7 +755,10 @@ auto overmapbuffer::seen(const tripoint_abs_omt& p) -> bool {
     if (const overmap_with_local_coords om_loc = get_existing_om_global(p)) {
         return om_loc.om->seen(om_loc.local);
     }
-    return false;
+    const auto pos = project_remain<coords::om>(p);
+    const auto lock = std::shared_lock(mutex);
+    const auto area = deferred_reveals.find(pos.quotient);
+    return area != deferred_reveals.end() && area->second.contains(pos.remainder_tripoint);
 }
 
 void overmapbuffer::set_seen(const tripoint_abs_omt& p, bool seen) {
@@ -759,6 +782,58 @@ auto overmapbuffer::ter_existing(const tripoint_abs_omt& p) -> const oter_id& {
     const overmap_with_local_coords om_loc = get_existing_om_global(p);
     if (!om_loc.om) { return ot_null; }
     return om_loc.om->ter(om_loc.local);
+}
+
+auto overmapbuffer::ter_for_display(const tripoint_abs_omt& p) -> oter_id {
+    if (pocket_info_ && !pocket_info_->bounds.contains(p)) { return bounds_oter_id_; }
+    if (const overmap_with_local_coords om_loc = get_existing_om_global(p)) {
+        return om_loc.om->ter(om_loc.local);
+    }
+    if (this == &get_primary_overmapbuffer()) {
+        return regional_plan::terrain(p).value_or(oter_id{});
+    }
+    return oter_id{};
+}
+
+void overmapbuffer::apply_deferred_reveals(overmap& om) {
+    auto area = decltype(deferred_reveals)::node_type{};
+    {
+        const auto lock = std::unique_lock(mutex);
+        area = deferred_reveals.extract(om.pos());
+    }
+    if (area.empty()) { return; }
+    for (const tripoint_om_omt& p : area.mapped()) {
+        if (om.seen(p)) { continue; }
+        if (is_ot_match("empty_rock", om.ter(p), ot_match_type::type)) {
+            om.spawn_ores(project_combine(om.pos(), p));
+        }
+        om.seen(p) = true;
+    }
+}
+
+void overmapbuffer::serialize_deferred_reveals(JsonOut& json) {
+    const auto lock = std::shared_lock(mutex);
+    json.start_array();
+    for (const auto& [area, positions] : deferred_reveals) {
+        for (const tripoint_om_omt& pos : positions) { json.write(project_combine(area, pos)); }
+    }
+    json.end_array();
+}
+
+void overmapbuffer::deserialize_deferred_reveals(JsonArray positions) {
+    const auto lock = std::unique_lock(mutex);
+    deferred_reveals.clear();
+    for (const JsonValue& value : positions) {
+        tripoint_abs_omt p;
+        value.read(p, true);
+        if (p.z() < -OVERMAP_DEPTH || p.z() > OVERMAP_HEIGHT) { continue; }
+        const auto pos = project_remain<coords::om>(p);
+        if (const auto existing = overmaps.find(pos.quotient); existing != overmaps.end()) {
+            existing->second->seen(pos.remainder_tripoint) = true;
+        } else {
+            deferred_reveals[pos.quotient].insert(pos.remainder_tripoint);
+        }
+    }
 }
 
 void overmapbuffer::ter_set(const tripoint_abs_omt& p, const oter_id& id) {
@@ -837,13 +912,25 @@ auto overmapbuffer::reveal(const tripoint_abs_omt& center, int radius) -> bool {
 auto overmapbuffer::reveal(
     const tripoint_abs_omt& center, int radius, const std::function<bool(const oter_id&)>& filter)
     -> bool {
-    int radius_squared = radius * radius;
+    const int radius_squared = radius * radius;
     bool result = false;
     for (int i = -radius; i <= radius; i++) {
         for (int j = -radius; j <= radius; j++) {
             const tripoint_abs_omt p = center + point(i, j);
-            if (seen(p)) { continue; }
             if (trigdist && i * i + j * j > radius_squared) { continue; }
+            if (seen(p)) { continue; }
+            if (this == &get_primary_overmapbuffer() && !get_existing_om_global(p)) {
+                if (const auto planned = regional_plan::terrain(p)) {
+                    if (!filter(*planned)) { continue; }
+                    const auto pos = project_remain<coords::om>(p);
+                    const auto lock = std::unique_lock(mutex);
+                    if (!overmaps.contains(pos.quotient)) {
+                        result |=
+                            deferred_reveals[pos.quotient].insert(pos.remainder_tripoint).second;
+                        continue;
+                    }
+                }
+            }
             if (!filter(ter(p))) { continue; }
             result = true;
             set_seen(p, true);
@@ -913,7 +1000,7 @@ static auto get_terrain_cost(
     const tripoint_abs_omt& omt_pos, const overmap_path_params& params, overmapbuffer& omb) -> int {
     if (params.only_known_by_player && !omb.seen(omt_pos)) { return -1; }
     if (params.avoid_danger && omb.is_marked_dangerous(omt_pos)) { return -1; }
-    const oter_id& oter = omb.ter_existing(omt_pos);
+    const oter_id oter = omb.ter_for_display(omt_pos);
     if (is_ot_match("road", oter, ot_match_type::type)
         || is_ot_match("bridge", oter, ot_match_type::type)
         || is_ot_match("bridge_road", oter, ot_match_type::type)
@@ -968,7 +1055,7 @@ static auto get_extra_cost(
 }
 
 static auto is_ramp(const tripoint_abs_omt& omt_pos, overmapbuffer& omb) -> bool {
-    const oter_id& oter = omb.ter_existing(omt_pos);
+    const oter_id oter = omb.ter_for_display(omt_pos);
     return is_ot_match("bridgehead_ground", oter, ot_match_type::type)
         || is_ot_match("bridgehead_ramp", oter, ot_match_type::type);
 }
@@ -993,6 +1080,27 @@ auto overmapbuffer::get_travel_path(
     return path.points;
 }
 
+auto overmapbuffer::find_road_for_reveal(const tripoint_abs_omt& center) -> tripoint_abs_omt {
+    const auto surface = tripoint_abs_omt(center.xy(), 0);
+    constexpr int radius = 3;
+    if (this == &get_primary_overmapbuffer() && regional_plan::ready()) {
+        if (!get_existing_om_global(surface)) {
+            regional_plan::prepare_reveal(project_to<coords::om>(surface.xy()));
+        }
+        for (const auto& candidate : closest_points_first(surface.xy(), 12)) {
+            const auto pos = tripoint_abs_omt(candidate, 0);
+            if (is_ot_match("road", ter_for_display(pos), ot_match_type::type)) { return pos; }
+        }
+        return overmap::invalid_tripoint;
+    }
+
+    omt_find_params params{};
+    params.types.emplace_back("road", ot_match_type::type);
+    params.search_range = {0, radius};
+    params.search_layers = {0, 0};
+    return find_closest(surface, params);
+}
+
 auto overmapbuffer::reveal_route(
     const tripoint_abs_omt& source, const tripoint_abs_omt& dest, const omt_route_params& params)
     -> bool {
@@ -1003,15 +1111,53 @@ auto overmapbuffer::reveal_route(
 
     if (source == overmap::invalid_tripoint || dest == overmap::invalid_tripoint) { return false; }
 
-    // Local source - center of the local area
-    const point_rel_omt start(O);
-    // To convert local coordinates to global ones
-    const tripoint_abs_omt base = source - start;
+    const bool use_plan = this == &get_primary_overmapbuffer() && regional_plan::ready();
+    const tripoint_abs_omt base = source - O;
+    const point_rel_omt bounds = O * 2;
+    const point_rel_omt start = (source - base).xy();
     // Local destination - relative to base
     const point_rel_omt finish = (dest - base).xy();
 
-    const auto get_ter_at = [&](const point_rel_omt& p) { return ter(base + p); };
+    auto route_overmaps = std::unordered_map<point_abs_om, overmap*>{};
+    const auto read_terrain = [&](const tripoint_abs_omt& absolute) -> oter_id {
+        if (!use_plan) { return ter(absolute); }
 
+        const auto pos = project_remain<coords::om>(absolute);
+        const auto [entry, inserted] = route_overmaps.try_emplace(pos.quotient, nullptr);
+        if (inserted) { entry->second = get_existing(pos.quotient); }
+        if (entry->second) { return entry->second->ter(pos.remainder_tripoint); }
+        return regional_plan::terrain(absolute).value_or(oter_id{});
+    };
+
+    if (use_plan && source.z() == 0 && dest.z() == 0) {
+        auto path = road_network::find_road_path(source, dest, read_terrain);
+        // Try existing roads first. Only a disconnected route needs more data.
+        const auto from = project_to<coords::om>(source.xy());
+        const auto to = project_to<coords::om>(dest.xy());
+        if (path.empty() && square_dist(from, to) <= RADIUS) {
+            bool expanded = false;
+            for (const auto& tile : line_to(source.xy(), dest.xy())) {
+                const auto area = project_to<coords::om>(tile);
+                if (!regional_plan::terrain(tripoint_abs_omt(tile, 0)) && !get_existing(area)) {
+                    regional_plan::prepare_reveal(area);
+                    expanded = true;
+                }
+            }
+            if (expanded) { path = road_network::find_road_path(source, dest, read_terrain); }
+        }
+        for (const auto& tile : path) {
+            reveal(tile, params.radius);
+            if (tile.z() != 0) { reveal(tripoint_abs_omt(tile.xy(), 0), params.radius); }
+        }
+        if (!path.empty()) { return true; }
+    }
+    if (use_plan
+        && (start.x() < 0 || start.y() < 0 || start.x() >= bounds.x() || start.y() >= bounds.y()
+            || finish.x() < 0 || finish.y() < 0 || finish.x() >= bounds.x()
+            || finish.y() >= bounds.y())) {
+        return false;
+    }
+    const auto get_ter_at = [&](const point_rel_omt& p) { return read_terrain(base + p); };
     const oter_id oter = get_ter_at(start);
     const auto connection = overmap_connections::guess_for(oter);
 
@@ -1021,6 +1167,7 @@ auto overmapbuffer::reveal_route(
         [&](pf::directed_node<point_rel_omt> cur, std::optional<pf::directed_node<point_rel_omt>>) {
             int cost = 0;
             const oter_id oter = get_ter_at(cur.pos);
+            if (use_plan && !oter) { return pf::node_score::rejected; }
             if (!connection->has(oter)) {
                 if (params.road_only) { return pf::node_score::rejected; }
                 if (is_river(oter)) {
@@ -1035,7 +1182,7 @@ auto overmapbuffer::reveal_route(
 
     // TODO: use overmapbuffer::get_travel_path() with appropriate params instead
     // TODO: tick params.popup
-    const auto path = pf::greedy_path(start, finish, O * 2, estimate);
+    const auto path = pf::greedy_path(start, finish, bounds, estimate);
 
     for (const auto& node : path.nodes) { reveal(base + node.pos, params.radius); }
     return !path.nodes.empty();
@@ -1120,50 +1267,73 @@ auto overmapbuffer::find_unique_special(
             owner = project_to<coords::om>(found->second.xy());
         }
     }
+    const bool planned =
+        this == &get_primary_overmapbuffer() && regional_plan::origin(id).has_value();
+    if (!owner && planned) { owner = project_to<coords::om>(regional_plan::origin(id)->xy()); }
     if (!owner && !params.existing_only && !id->has_flag("ON_DEMAND_UNIQUE")) {
         owner = overmap::planned_unique_area(
             dimension_id_, generation_inputs_for(dimension_id_, pocket_info_.has_value()), id);
     }
     std::vector<tripoint_abs_omt> result;
-    if (!owner) { return result; }
+
     const auto layers = params.search_layers.value_or(std::pair{origin.z(), origin.z()});
     // The owner is known, so zero needs no default radius to bound a terrain search.
     const int maximum = params.search_range.second;
     const auto beyond_range = [maximum](int distance) {
         return maximum != 0 && distance > maximum;
     };
-    const auto matches = [&](const overmap& om) {
-        for (const auto& [tile, definition] : om.overmap_special_placements) {
-            if (definition != id || tile.z() < layers.first || tile.z() > layers.second) {
-                continue;
-            }
-            const auto abs = project_combine(om.pos(), tile);
-            const int distance = square_dist(abs.xy(), origin.xy());
-            if (distance < params.search_range.first || beyond_range(distance)
-                || (params.seen && om.seen(tile) != *params.seen)
-                || (!params.types.empty()
-                    && std::ranges::none_of(
-                        params.types,
-                        [&](const auto& type) {
-                            return is_ot_match(type.first, om.ter(tile), type.second);
-                        }))) {
-                continue;
-            }
-            result.push_back(abs);
+    if (!owner) { return result; }
+    const auto consider = [&](const tripoint_abs_omt& abs, oter_id terrain, bool visible) {
+        if (abs.z() < layers.first || abs.z() > layers.second) { return; }
+        const int distance = square_dist(abs.xy(), origin.xy());
+        if (distance < params.search_range.first || beyond_range(distance)
+            || (params.seen && visible != *params.seen)
+            || (!params.types.empty()
+                && std::ranges::none_of(
+                    params.types,
+                    [&](const auto& type) {
+                        return is_ot_match(type.first, terrain, type.second);
+                    }))) {
+            return;
         }
+        result.push_back(abs);
     };
-    const int radius = id->has_flag("SPANS_OVERMAPS") ? 1 : 0;
-    for (int dy = -radius; dy <= radius; ++dy) {
-        for (int dx = -radius; dx <= radius; ++dx) {
-            const auto area = *owner + point{dx, dy};
-            const auto corner = project_to<coords::omt>(area);
-            const int dx_to_map = std::max(
-                {0, corner.x() - origin.x(), origin.x() - corner.x() - OMAPX + 1});
-            const int dy_to_map = std::max(
-                {0, corner.y() - origin.y(), origin.y() - corner.y() - OMAPY + 1});
-            if (beyond_range(std::max(dx_to_map, dy_to_map))) { continue; }
-            const auto* om = params.existing_only ? get_existing(area) : &get(area);
-            if (om) { matches(*om); }
+    if (planned) {
+        for (const auto& abs : regional_plan::tiles(id)) {
+            if (const auto existing = get_existing_om_global(abs)) {
+                const auto& placements = existing.om->overmap_special_placements;
+                const auto actual = placements.find(existing.local);
+                if (actual != placements.end() && actual->second == id) {
+                    consider(abs, existing.om->ter(existing.local),
+                             existing.om->seen(existing.local));
+                }
+            } else if (!params.existing_only || (params.seen && *params.seen && seen(abs))) {
+                if (const auto terrain = regional_plan::terrain(abs)) {
+                    consider(abs, *terrain, params.seen && seen(abs));
+                }
+            }
+        }
+    } else {
+        const auto matches = [&](const overmap& om) {
+            for (const auto& [tile, definition] : om.overmap_special_placements) {
+                if (definition == id) {
+                    consider(project_combine(om.pos(), tile), om.ter(tile), om.seen(tile));
+                }
+            }
+        };
+        const int radius = id->has_flag("SPANS_OVERMAPS") ? 1 : 0;
+        for (int dy = -radius; dy <= radius; ++dy) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                const auto area = *owner + point{dx, dy};
+                const auto corner = project_to<coords::omt>(area);
+                const int dx_to_map = std::max(
+                    {0, corner.x() - origin.x(), origin.x() - corner.x() - OMAPX + 1});
+                const int dy_to_map = std::max(
+                    {0, corner.y() - origin.y(), origin.y() - corner.y() - OMAPY + 1});
+                if (beyond_range(std::max(dx_to_map, dy_to_map))) { continue; }
+                const auto* om = params.existing_only ? get_existing(area) : &get(area);
+                if (om) { matches(*om); }
+            }
         }
     }
     std::ranges::sort(result, {}, [&](const auto& position) {
@@ -1720,7 +1890,8 @@ auto overmapbuffer::closest_known_city(const tripoint_abs_sm& center) -> city_re
 
 auto overmapbuffer::get_description_at(const tripoint_abs_sm& where) -> std::string {
     const auto omt = project_to<coords::omt>(where);
-    const auto oter = ter(omt);
+    auto oter = ter_for_display(omt);
+    if (!oter) { oter = ter(omt); }
     const nc_color ter_color = oter->get_color();
     const auto road_name = road_profile::resolve(*this, omt, *oter, false).name();
     const std::string ter_name =

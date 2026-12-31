@@ -53,11 +53,19 @@ EM_JS(void, browser_gameplay_read, (char* buffer), {
     const request = globalThis.__cataBrowserGameplay.pending;
     HEAPU8.set(request.bytes, buffer);
     request.claimed = true;
+    request.started = performance.now();
 });
 
 EM_JS(void, browser_gameplay_reply, (const char* buffer, int length, bool ok), {
     const request = globalThis.__cataBrowserGameplay.pending;
     if (request && request.claimed) {
+        // Measure inside Chromium, excluding command transport and harness polling.
+        const started = request.started;
+        const elapsed = performance.now() - started;
+        requestAnimationFrame(() => {
+            console.debug("Gameplay command: " + elapsed.toFixed(1) + " ms, next frame: " +
+                          (performance.now() - started).toFixed(1) + " ms");
+        });
         request.reply = {
             ok: Boolean(ok),
             text: new TextDecoder().decode(HEAPU8.subarray(buffer, buffer + length)),

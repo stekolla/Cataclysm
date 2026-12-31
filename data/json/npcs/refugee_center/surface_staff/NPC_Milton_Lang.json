@@ -99,7 +99,7 @@
     "has_generic_rewards": false,
     "followup": "MISSION_EVAC_SECURITY_RADIO_CHECK",
     "start": {
-      "assign_mission_target": { "om_terrain": "evac_center_9", "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "evac_center", "om_special": "evac_center", "om_terrain": "evac_center_9", "reveal_radius": 1 },
       "update_mapgen": {
         "om_terrain": "evac_center_9",
         "place_monster": [ { "group": "GROUP_REFUGEE_BOSS_ZOMBIE", "x": [ 10, 10 ], "y": [ 10, 10 ], "target": true } ],

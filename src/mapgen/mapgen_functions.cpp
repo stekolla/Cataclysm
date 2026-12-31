@@ -937,6 +937,14 @@ void connect_property_openings(
                     cell = approach::walk;
                 }
             };
+            if (profiled && (opening.required || !opening.alternative.empty())) {
+                if (const auto landing = road_profile::vehicle_landing_depth(profile, opening)) {
+                    for (int along = opening.first; along <= opening.last; ++along) {
+                        for (int depth = 0; depth < *landing; ++depth) { add(along, depth, true); }
+                    }
+                    continue;
+                }
+            }
             for (int along = opening.first; along <= opening.last; ++along) {
                 int edge = roadside;
                 bool angle_in = false;

@@ -44,6 +44,15 @@ class character_id;
 class map_extra;
 class monster;
 class npc;
+class overmap;
+class overmapbuffer;
+namespace mission_plan {
+auto reserve_missing(overmap&, unsigned int) -> bool;
+}
+namespace regional_plan {
+struct area_job;
+void prepare(overmapbuffer&);
+} // namespace regional_plan
 class overmap_connection;
 class overmap_special;
 class overmap_special_batch;
@@ -52,6 +61,12 @@ template <typename E> struct enum_traits;
 
 namespace overmap_generation {
 struct inputs;
+}
+
+namespace start_locations {
+auto reserve_missing_starts(
+    overmap& area, const tripoint_abs_omt& refugee_center,
+    std::map<start_location_id, tripoint_abs_omt>& starts) -> bool;
 }
 
 namespace regional_roads {
@@ -472,6 +487,12 @@ public:
 
 private:
     friend class overmapbuffer;
+    friend struct regional_plan::area_job;
+    friend auto mission_plan::reserve_missing(overmap&, unsigned int) -> bool;
+    friend void regional_plan::prepare(overmapbuffer&);
+    friend auto start_locations::reserve_missing_starts(
+        overmap& area, const tripoint_abs_omt& refugee_center,
+        std::map<start_location_id, tripoint_abs_omt>& starts) -> bool;
 
     std::vector<shared_ptr_fast<npc>> npcs;
 
@@ -542,11 +563,12 @@ private:
         overmap_special_id id;
         std::optional<point_abs_om> area;
     };
-    enum class generation_stage { complete, settlement_sites, unique_sites };
+    enum class generation_stage { complete, settlement_sites, unique_sites, regional_preview };
     auto default_specials(int city_size) const -> overmap_special_batch;
     void generate(
         overmap_special_batch& enabled_specials, const overmap_generation::inputs& inputs,
-        generation_stage stage = generation_stage::complete, unique_site_query* query = nullptr);
+        generation_stage stage = generation_stage::complete, unique_site_query* query = nullptr,
+        regional_plan::area_job* job = nullptr);
     static auto planned_unique_area(
         const dimension_id& dimension, const overmap_generation::inputs& inputs,
         const overmap_special_id& id) -> std::optional<point_abs_om>;

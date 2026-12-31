@@ -217,6 +217,69 @@ auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool {
     return where && in_settlement(*where.om, where.local.xy());
 }
 
+auto serves_vehicle_opening(
+    const overmap& om, tripoint_om_omt lot, const property_access::opening& opening) -> bool {
+    const auto frontage = lot + om_direction::displace(opening.side);
+    if (!overmap::inbounds(frontage) || !is_ordinary(*om.ter(frontage))
+        || om.overmap_special_at(frontage) || !in_settlement(om, frontage.xy())) {
+        return false;
+    }
+    // Urban road edges use the same widths as the mapgen road profile.
+    // Only count arms linked to the built network. The property-facing
+    // side remains a curb, even if the overmap terrain has a stub there.
+    const auto curb = om_direction::opposite(opening.side);
+    std::array<edge, 4> edges{};
+    for (const auto dir : om_direction::all) {
+        if (dir == curb) { continue; }
+        const auto next = frontage + om_direction::displace(dir);
+        const auto kind = om.road_class_at(frontage, next);
+        if (!kind || !overmap::inbounds(next)) { continue; }
+        auto& arm = edges[static_cast<int>(dir)];
+        using enum road_network::road_class;
+        arm = is_ordinary(*om.ter(next)) && !om.overmap_special_at(next)
+                ? *kind == arterial ? urban_major_road
+                : *kind == local
+                    ? urban_local_road
+                    : usual_road
+                : legacy_edge(*om.ter(next), *om.ter(frontage), om_direction::opposite(dir),
+                              setting::urban);
+        arm.kind = *kind;
+    }
+    return vehicle_landing_depth(layout(edges, 0, {}, setting::urban), opening).has_value();
+}
+
+auto vehicle_landing_depth(const layout& profile, const property_access::opening& opening)
+    -> std::optional<int> {
+    const auto curb = om_direction::opposite(opening.side);
+    const auto square_at = [curb](int along, int depth) {
+        switch (curb) {
+            case om_direction::type::north:
+                return point{along, depth};
+            case om_direction::type::east:
+                return point{extent - 1 - depth, along};
+            case om_direction::type::south:
+                return point{along, extent - 1 - depth};
+            case om_direction::type::west:
+                return point{depth, along};
+            default:
+                return point{};
+        }
+    };
+    // Require a full-width landing on one row of the road. This prevents
+    // separate narrow projections around a turn from counting as a driveway.
+    for (int depth = 0; depth <= middle; ++depth) {
+        bool full_width = true;
+        for (int along = opening.first; along <= opening.last; ++along) {
+            if (profile.at(square_at(along, depth), point{}) == surface::roadside) {
+                full_width = false;
+                break;
+            }
+        }
+        if (full_width) { return depth; }
+    }
+    return std::nullopt;
+}
+
 auto resolve(
     overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain,
     bool include_diagonal_geometry) -> layout {

@@ -152,7 +152,7 @@ color_tint_pair tint_from_data_vars(
 
 auto cata_tiles::get_overmap_color(overmapbuffer& o, const tripoint_abs_omt& p) const
     -> color_tint_pair {
-    const oter_t oter = o.ter(p).obj();
+    const oter_t& oter = o.ter_for_display(p).obj();
     return tint_from_tileset(tileset_ptr, oter);
 }
 

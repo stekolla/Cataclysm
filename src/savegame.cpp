@@ -30,6 +30,7 @@
 #include "overmap/overmap_types.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/regional_plan.h"
 #include "popup.h"
 #include "regional_settings.h"
 #include "scent_map.h"
@@ -158,6 +159,8 @@ void game::serialize(std::ostream& fout) {
     json.end_object();
 
     json.member("player", u);
+    json.member("deferred_overmap_reveals");
+    get_primary_overmapbuffer().serialize_deferred_reveals(json);
     Messages::serialize(json);
 
     json.end_object();
@@ -333,6 +336,9 @@ auto game::unserialize(std::istream& fin) -> bool {
             m.get_mapbuffer().set_pocket_info(pocket_info);
             get_overmapbuffer(current_dimension_id_).set_pocket_info(pocket_info);
         }
+
+        get_primary_overmapbuffer().deserialize_deferred_reveals(
+            data.get_array("deferred_overmap_reveals"));
 
         // Absolute player position is authoritative when present.  Saves with
         // reality_bubble_size can reconstruct the player submap from their saved
@@ -1471,6 +1477,8 @@ void game::unserialize_master(std::istream& fin) {
                 jsin.read(*faction_manager_ptr);
             } else if (name == "seed") {
                 jsin.read(seed);
+            } else if (name == "regional_plan") {
+                regional_plan::deserialize(jsin);
             } else if (name == "placed_unique_specials") {
                 jsin.start_object();
                 while (!jsin.end_object()) {
@@ -1506,6 +1514,10 @@ void game::serialize_master(std::ostream& fout) {
         json.member("active_missions");
         mission::serialize_all(json);
 
+        if (regional_plan::ready()) {
+            json.member("regional_plan");
+            regional_plan::serialize(json);
+        }
         json.member("placed_unique_specials");
         json.start_object();
         for_each_overmapbuffer([&](const dimension_id& dimension, const overmapbuffer& buffer) {

@@ -52,6 +52,32 @@ function(cata_web_package name)
     add_custom_target(${name} DEPENDS "${web_dir}/${name}.data" "${web_dir}/${name}.js")
 endfunction()
 
+function(cata_add_overmap_planning_benchmark)
+    set(web_dir "${CMAKE_BINARY_DIR}/web/overmap-planning")
+    set(page_dir "${CMAKE_SOURCE_DIR}/build-data/web/overmap-planning")
+    file(MAKE_DIRECTORY "${web_dir}")
+    set(target cataclysm-overmap-noise)
+    add_executable(${target} EXCLUDE_FROM_ALL
+        "${CMAKE_SOURCE_DIR}/src/platform/overmap_planning_benchmark.cpp"
+        "${CMAKE_SOURCE_DIR}/src/overmap/overmap_noise.cpp"
+        "${CMAKE_SOURCE_DIR}/src/math/simplexnoise.cpp")
+    target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}/src")
+    target_compile_options(${target} PRIVATE -O2)
+    target_link_options(${target} PRIVATE -O2 --no-entry -fwasm-exceptions
+        -sENVIRONMENT=web,worker -sMODULARIZE=1 -sEXPORT_ES6=1 -sFILESYSTEM=0
+        -sEXPORTED_RUNTIME_METHODS=HEAPF32)
+    set_target_properties(${target} PROPERTIES
+        OUTPUT_NAME "noise-kernel"
+        SUFFIX ".mjs"
+        RUNTIME_OUTPUT_DIRECTORY "${web_dir}")
+    add_custom_target(overmap-planning-benchmark
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${page_dir}/index.html" "${page_dir}/benchmark.mjs"
+            "${page_dir}/worker.mjs" "${page_dir}/sampler.mjs" "${web_dir}"
+        DEPENDS ${target}
+        VERBATIM)
+endfunction()
+
 function(cata_configure_web_target target)
     set(web_dir "${CMAKE_BINARY_DIR}/web")
     get_target_property(is_test_runner ${target} CATA_WASM_TEST_RUNNER)

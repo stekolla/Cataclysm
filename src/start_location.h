@@ -7,6 +7,7 @@
 #include "type_id.h"
 
 #include <cstddef>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -14,7 +15,9 @@
 
 class JsonObject;
 class map;
+class overmap;
 class player;
+class scenario;
 class map_extra;
 struct tripoint;
 
@@ -29,6 +32,7 @@ public:
     std::string name() const;
     int targets_count() const;
     std::pair<std::string, ot_match_type> random_target() const;
+    auto matches(const oter_id& terrain) const -> bool;
     const std::set<std::string>& flags() const;
 
     /**
@@ -82,6 +86,7 @@ private:
 };
 
 namespace start_locations {
+inline constexpr int start_radius = 120;
 
 void load(const JsonObject& jo, const std::string& src);
 void finalize_all();
@@ -89,5 +94,13 @@ void check_consistency();
 void reset();
 
 const std::vector<start_location>& get_all();
+auto available(const scenario& scen) -> std::vector<start_location_id>;
+auto area_unique_starts() -> std::set<overmap_special_id>;
+auto plan(const tripoint_abs_omt& refugee_center) -> std::map<start_location_id, tripoint_abs_omt>;
+void check_coverage(const std::map<start_location_id, tripoint_abs_omt>& starts);
+auto covered(const std::map<start_location_id, tripoint_abs_omt>& starts) -> bool;
+auto reserve_missing_starts(
+    overmap& area, const tripoint_abs_omt& refugee_center,
+    std::map<start_location_id, tripoint_abs_omt>& starts) -> bool;
 
 } // namespace start_locations

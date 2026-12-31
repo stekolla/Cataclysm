@@ -171,6 +171,7 @@
     "value": 0,
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "ranch_camp",
         "om_terrain": "lumbermill_0_0_ocu",
         "om_special": "Occupied Lumbermill",
         "om_terrain_match_type": "TYPE",

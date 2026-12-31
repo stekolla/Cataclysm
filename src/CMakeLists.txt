@@ -5,7 +5,8 @@ set(RESOURCE_RC ${CMAKE_SOURCE_DIR}/src/resource.rc)
 file(GLOB_RECURSE CATACLYSM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
 list(FILTER CATACLYSM_SOURCES EXCLUDE REGEX "/src/(lua|sol|third-party)/")
 
-list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP})
+list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP}
+    ${CMAKE_CURRENT_SOURCE_DIR}/platform/overmap_planning_benchmark.cpp)
 
 if (CATA_DEVELOPMENT_BUILD)
     set_property(SOURCE main_menu.cpp APPEND PROPERTY COMPILE_DEFINITIONS CATA_DEVELOPMENT_BUILD)
@@ -165,6 +166,9 @@ if (TILES)
     target_link_libraries(cataclysm-tiles PRIVATE cataclysm-tiles-common)
     if (EMSCRIPTEN)
         cata_configure_web_target(cataclysm-tiles)
+        if (CATA_DEVELOPMENT_BUILD)
+            cata_add_overmap_planning_benchmark()
+        endif ()
     endif ()
 
     # Windows specific tiles libraries

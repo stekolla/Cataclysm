@@ -9,8 +9,9 @@ For task-specific instructions, see [overmap placement](place-a-location-on-the-
 
 1. The [overmap generator](../../src/overmap/overmap.cpp) establishes natural terrain and
    selects ordinary settlement sites without consulting roads.
-2. The [regional road planner](../../src/overmap/regional_roads.cpp) uses detached previews
-   of that terrain and those sites to plan routes and reserve crossings. The generator
+2. The [regional road planner](../../src/overmap/regional_roads.cpp) samples seeded river,
+   lake and forest costs at the tiles it searches. Both search resolutions share this
+   cache. Local construction checks the resulting routes against actual terrain. The generator
    reserves globally unique sites before building the backbone, then builds local route
    segments and connects site approaches.
 3. The [settlement planner](../../src/overmap/city_development.cpp) budgets provisional
@@ -24,19 +25,44 @@ The `settlement_sites` preview uses detached natural terrain, not loaded overmap
 live unique-site ledger. It shows reservations, not a finished settlement. Each overmap
 applies only the placements or fragments it owns.
 
-`REQUIRED_UNIQUE` requires a reservation for an enabled site; it does not authorize
-replacing incompatible terrain. Only `unique_fallback_terrain` permits that, after the
-normal search fails. `ON_DEMAND_UNIQUE` sites stay out of the regional plan: missions can
-place them within the authored range and outside frozen border strips, but cannot relocate
-an existing unique.
+## Regional plan, starts and quest reveals
 
-The Refugee Center, Tacoma, Hub 01, Necropolis, Central Lab, and Bandit Camp must be at
-least 180 overmap tiles apart, measured in a straight line between their placement
-origins, even across overmap boundaries. The Refugee Center and Tacoma are exempt from
-that pairwise minimum and keep their 30–80 tile road-trip preference. Hub 01 still has
-to meet its 240-tile quest range from the Refugee Center. The wider search for unresolved
-required sites can expand from 3×3 to 5×5 overmaps, subject to authored search restrictions;
-it never relaxes the minimum and reports required sites it cannot reserve.
+Before character creation, the [regional planner](../../src/overmap/regional_plan.cpp)
+reserves the primary world's central 5×5 overmaps (−2 through +2 on each axis).
+The save records the seed, city settings, settlement centers and sizes for all 25
+areas, unique reservations, eligible starts and quest targets. The planner computes
+terrain for the central area and its four direct neighbors, all areas within the
+start radius, areas with unique sites and any additional areas needed for quests.
+Other areas initially have empty terrain runs. A shared terrain palette and per-special tile indices keep the
+expanded records compact.
+
+[Area jobs](../../src/overmap/planning_job.h) separate natural terrain, the road network,
+settlements and remaining properties. Near an edge the game prepares neighboring jobs
+between turns. A saved overmap takes precedence over a prepared job. The character save
+tracks discoveries on planned terrain until the live map takes over.
+
+The [mission planner](../../src/mission_plan.cpp) searches from a named settlement
+(`plan_from_special`) or an eligible game start. Ordinary assignments default to 360
+overmap tiles unless they specify a range. A named settlement supplies the search
+origin even when the player travels elsewhere. The route starts at the player.
+If a planned target cannot be placed, generation retries site placement with the same
+world seed. Assignments outside the reservation index still use runtime search.
+Terminal quests also check for a working console when accepted.
+
+All 14 bundled globally unique sites require placement. The Refugee Center belongs in
+overmap (0, 0). The search tries natural terrain first. An explicit `unique_fallback_terrain`
+allows the planner to prepare terrain and relax city limits on the final pass.
+`ON_DEMAND_UNIQUE` sites stay outside this process and cannot relocate an existing site.
+
+- The Refugee Center, Tacoma, Hub 01, Necropolis, Central Lab and Bandit Camp use a
+  180-tile straight-line minimum between origins. The Refugee Center and Tacoma are
+  exempt as a pair and prefer a 30–80 tile road trip. The Hub 01 delivery must stay
+  within 240 tiles of its giver at the Refugee Center.
+- Any pair involving another unique site uses a 60-tile straight-line minimum.
+- Ordinary starts must be within 120 tiles of the Refugee Center in a straight line.
+  Prefer road trips of 60–120 tiles. Starts at globally unique sites are exempt.
+  [Start selection](../../src/start_location.cpp) checks scenario coverage before the
+  player chooses a scenario. Manual and random choices use the same eligible locations.
 
 ## Road classes and physical connectivity
 

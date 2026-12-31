@@ -2,7 +2,7 @@
   {
     "type": "overmap_special",
     "id": "aircraft_carrier",
-    "unique_search_radius": 4,
+    "unique_fallback_terrain": "lake_surface",
     "overmaps": [
       { "point": [ -1, -1, 0 ], "overmap": "lake_surface" },
       { "point": [ -1, 0, 0 ], "overmap": "lake_surface" },
@@ -201,7 +201,7 @@
     ],
     "city_distance": [ -1, 1000 ],
     "locations": [ "lake_surface" ],
-    "occurrences": [ 75, 100 ],
-    "flags": [ "CLASSIC", "LAKE", "MAN_MADE", "UNIQUE", "MILITARY", "ELECTRIC_GRID", "GLOBALLY_UNIQUE" ]
+    "occurrences": [ 1, 1 ],
+    "flags": [ "CLASSIC", "LAKE", "MAN_MADE", "UNIQUE", "MILITARY", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   }
 ]

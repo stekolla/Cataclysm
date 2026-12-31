@@ -739,7 +739,7 @@ static auto dirt_track_opens_toward(const oter_t& terrain, om_direction::type si
 std::string cata_tiles::get_omt_id_rotation_and_subtile(
     const tripoint_abs_omt& omp, int& rota, int& subtile) {
     auto oter_at = [](const tripoint_abs_omt& p) {
-        const oter_id& cur_ter = ACTIVE_OVERMAP_BUFFER.ter(p);
+        const oter_id cur_ter = ACTIVE_OVERMAP_BUFFER.ter_for_display(p);
 
         if (!uistate.overmap_show_forest_trails
             && is_ot_match("forest_trail", cur_ter, ot_match_type::type)) {
@@ -764,7 +764,7 @@ std::string cata_tiles::get_omt_id_rotation_and_subtile(
                 // Private tracks can meet pavement without a link in the public road network.
                 if (road.edges[i].width() != 0
                     || dirt_track_opens_toward(
-                        *ACTIVE_OVERMAP_BUFFER.ter_existing(omp + om_direction::displace(dir)),
+                        *ACTIVE_OVERMAP_BUFFER.ter_for_display(omp + om_direction::displace(dir)),
                         om_direction::opposite(dir))) {
                     connections |= 1U << i;
                 }
@@ -927,7 +927,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             return true;
         }
 
-        const auto& terrain = ACTIVE_OVERMAP_BUFFER.ter(pos);
+        const auto terrain = ACTIVE_OVERMAP_BUFFER.ter_for_display(pos);
         if (const auto static_label = overmap_labels::get_label(terrain->get_type_id());
             static_label.has_value() && !static_label->empty()) {
             return true;
@@ -956,6 +956,9 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             }
             if (id.empty()) {
                 if (see) {
+                    if (has_debug_vision && !ACTIVE_OVERMAP_BUFFER.seen(omp)) {
+                        ACTIVE_OVERMAP_BUFFER.ter(omp);
+                    }
                     id = get_omt_id_rotation_and_subtile(omp, rotation, subtile);
                 } else {
                     id = "unknown_terrain";
@@ -1020,7 +1023,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     annotate(omp, std::to_string(grid->number), c_white);
                 }
             } else if (see && uistate.overmap_show_land_use && !viewing_weather) {
-                const auto& terrain = ACTIVE_OVERMAP_BUFFER.ter(omp).obj();
+                const auto& terrain = ACTIVE_OVERMAP_BUFFER.ter_for_display(omp).obj();
                 if (terrain.get_type_id()->land_use != oter_land_use::none) {
                     annotate(omp, terrain.get_symbol(true), terrain.get_color(true));
                 }
@@ -1272,7 +1275,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     player_label.has_value()) {
                     label_text = *player_label;
                 } else {
-                    const auto& terrain = ACTIVE_OVERMAP_BUFFER.ter(omt_pos);
+                    const auto terrain = ACTIVE_OVERMAP_BUFFER.ter_for_display(omt_pos);
                     if (const auto static_label = overmap_labels::get_label(terrain->get_type_id());
                         static_label.has_value()) {
                         label_text = _(*static_label);

@@ -10,7 +10,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "hospital_5", "om_special": "hospital", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "hospital_5", "om_special": "hospital", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "place_item": [ { "item": "hub_cbm_calibration_case", "x": 11, "y": 12, "guaranteed": true } ],
         "require_success": true
@@ -39,7 +39,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "bunker_basement", "om_special": "Military Bunker", "z": -1, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "bunker_basement",
+        "om_special": "Military Bunker",
+        "z": -1,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_cbm_military_specs", "x": 12, "y": 20, "guaranteed": true } ],
         "require_success": true
@@ -68,7 +74,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "lab_surface_brick_basementE1", "om_special": "lab_surface_big", "z": -1, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "lab_surface_brick_basementE1",
+        "om_special": "lab_surface_big",
+        "z": -1,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_cbm_experimental_archive", "x": 5, "y": 13, "guaranteed": true } ],
         "require_success": true
@@ -97,7 +109,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "lab_2x2_MUT_tier_1_NE", "om_special": "lab_mutagen_6_level", "z": -5, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "lab_2x2_MUT_tier_1_NE",
+        "om_special": "lab_mutagen_6_level",
+        "z": -5,
+        "reveal_radius": 1
+      },
       "update_mapgen": { "place_item": [ { "item": "hub_cbm_polymer_unit", "x": 2, "y": 12, "guaranteed": true } ], "require_success": true }
     },
     "end": { "effect": { "u_buy_item": "bio_hub_adaptive_matrix" } },
@@ -123,7 +141,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "lab_health_z-3_B", "om_special": "lab_mutagen_6_level", "z": -3, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "lab_health_z-3_B",
+        "om_special": "lab_mutagen_6_level",
+        "z": -3,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_cbm_neural_interface", "x": 21, "y": 11, "guaranteed": true } ],
         "require_success": true
@@ -152,7 +176,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "lab_2x2_MUT_tier_2_NE", "om_special": "lab_mutagen_6_level", "z": -6, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "lab_2x2_MUT_tier_2_NE",
+        "om_special": "lab_mutagen_6_level",
+        "z": -6,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_cbm_tissue_stabilizer", "x": 8, "y": 7, "guaranteed": true } ],
         "require_success": true
@@ -182,6 +212,7 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "hub_01",
         "om_terrain": "microlab_generic_surface_connector",
         "om_special": "4x4_microlab_surface",
         "z": -2,
@@ -216,6 +247,7 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "hub_01",
         "om_terrain": "microlab_portal_elevator_physics_glass",
         "om_special": "physics_microlab",
         "z": -6,

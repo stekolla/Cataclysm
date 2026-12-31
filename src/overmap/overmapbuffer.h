@@ -11,6 +11,7 @@
 
 #include <array>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -187,7 +188,7 @@ public:
      */
     auto save(const dimension_id& dim_id) -> void;
 
-    void clear();
+    void clear(bool preserve_world = false);
     void create_custom_overmap(const point_abs_om&, overmap_special_batch& specials);
 
     /**
@@ -215,6 +216,8 @@ public:
      * Returns ot_null if the point is not in any existing overmap.
      */
     auto ter_existing(const tripoint_abs_omt& p) -> const oter_id&;
+    /** Read materialized or planned terrain without generating an overmap. */
+    auto ter_for_display(const tripoint_abs_omt& p) -> oter_id;
     void ter_set(const tripoint_abs_omt& p, const oter_id& id);
     auto join_used_at(const std::pair<tripoint_abs_omt, cube_direction>&) -> std::string*;
     auto mapgen_args(const tripoint_abs_omt&) -> std::optional<mapgen_arguments>*;
@@ -405,6 +408,9 @@ public:
     auto reveal_route(
         const tripoint_abs_omt& source, const tripoint_abs_omt& dest,
         const omt_route_params& params) -> bool;
+    auto find_road_for_reveal(const tripoint_abs_omt& center) -> tripoint_abs_omt;
+    void serialize_deferred_reveals(JsonOut& json);
+    void deserialize_deferred_reveals(JsonArray positions);
 
     /* These functions return the overmap that contains the given
      * overmap terrain coordinate, and the local coordinates of that point
@@ -570,6 +576,9 @@ public:
 private:
     dimension_id dimension_id_;
     std::shared_mutex mutex;
+    // Revealed tiles in overmaps that have not been generated for this character.
+    std::map<point_abs_om, std::set<tripoint_om_omt>> deferred_reveals;
+    void apply_deferred_reveals(overmap& om);
     /**
      * Protects all NPC container reads and writes across every overmap in
      * this buffer.  Must always be acquired AFTER @ref mutex (if both are

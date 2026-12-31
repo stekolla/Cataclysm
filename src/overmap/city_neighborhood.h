@@ -1,6 +1,7 @@
 #pragma once
 
 #include "coordinates.h"
+#include "property_access.h"
 #include "type_id.h"
 #include "weighted_list.h"
 
@@ -39,6 +40,7 @@ struct building {
     std::set<std::string> preferences;
     std::vector<tripoint_rel_omt> surface;
     std::vector<tripoint_rel_omt> footprint;
+    std::vector<std::pair<tripoint_rel_omt, property_access::opening>> vehicle_frontage;
     overmap_special_id occurrence_from;
     bool interior = true;
     bool fringe = false;

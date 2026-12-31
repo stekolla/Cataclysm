@@ -23,6 +23,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/property_access.h"
 #include "overmap/regional_roads.h"
 #include "overmap/road_profile.h"
 #include "overmap/rural_road_routes.h"
@@ -105,6 +106,23 @@ TEST_CASE("agricultural parcels fit contiguous land and acreage", "[unit][overma
         std::erase(pocket, point_om_omt{1, 2});
         CHECK_FALSE(agriculture::choose_parcel(pocket, access, 100, true, world_seed));
     }
+}
+
+TEST_CASE("vehicle openings need a full-width road landing", "[unit][mapgen][roads]") {
+    using om_direction::type;
+    using property_access::mode;
+    const road_profile::edge lane{4, 20};
+    const road_profile::edge closed{};
+    const road_profile::layout
+        street({closed, lane, closed, lane}, 0, {}, road_profile::setting::urban);
+    const road_profile::layout
+        bend({lane, lane, closed, closed}, 0, {}, road_profile::setting::urban);
+    const property_access::opening wide{type::north, 2, 21, mode::shared, true};
+    const property_access::opening narrow{type::north, 8, 15, mode::shared, true};
+    CHECK(road_profile::vehicle_landing_depth(street, wide) == 4);
+    CHECK_FALSE(road_profile::vehicle_landing_depth(bend, wide));
+    CHECK(road_profile::vehicle_landing_depth(bend, narrow).has_value());
+    CHECK_FALSE(road_profile::vehicle_landing_depth({}, narrow));
 }
 
 TEST_CASE(

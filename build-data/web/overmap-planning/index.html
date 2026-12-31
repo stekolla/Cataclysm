@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Overmap planning benchmark · Cataclysm: Fault Lines</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 2rem auto; padding: 0 1rem; max-width: 55rem; font-family: system-ui, sans-serif; }
+        form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+        label { display: grid; gap: .25rem; }
+        input, button { font: inherit; }
+        input { inline-size: 10rem; }
+        table { border-collapse: collapse; margin-block: 1rem; }
+        th, td { padding: .5rem; border-bottom: 1px solid GrayText; text-align: start; }
+        pre { overflow: auto; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Overmap planning benchmark</h1>
+        <p>Sample forest, floodplain, and lake noise across the same 5 × 5 region with zero, one, two, and four workers. The noise module runs on the main thread for the zero-worker case.</p>
+        <form>
+            <label>World seed <input name="seed" type="number" required min="0" max="4294967295" value="12345"></label>
+            <label>Repetitions <input name="repeats" type="number" required min="1" max="20" value="5"></label>
+            <button type="submit">Run benchmark</button>
+        </form>
+        <p id="status" role="status">Ready.</p>
+        <table hidden>
+            <caption>Timings in milliseconds</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Requested workers</th>
+                    <th scope="col">Workers used</th>
+                    <th scope="col">Startup</th>
+                    <th scope="col">Median sample time</th>
+                    <th scope="col">Median main-thread timer delay</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <details hidden>
+            <summary>Raw measurements</summary>
+            <pre></pre>
+        </details>
+    </main>
+    <script type="module">
+        import { runBenchmark } from "./benchmark.mjs";
+
+        const query = new URLSearchParams(location.search);
+        const form = document.querySelector("form");
+        const status = document.querySelector("#status");
+        const table = document.querySelector("table");
+        const details = document.querySelector("details");
+        const button = form.querySelector("button");
+        for (const field of ["seed", "repeats"]) {
+            if (query.has(field)) {
+                form.elements.namedItem(field).value = query.get(field);
+            }
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            button.disabled = true;
+            table.tBodies[0].replaceChildren();
+            table.hidden = true;
+            details.hidden = true;
+            status.dataset.state = "running";
+            status.textContent = "Sampling seed on the main thread and in workers…";
+            try {
+                const result = await runBenchmark({
+                    seed: form.elements.namedItem("seed").valueAsNumber,
+                    repeats: form.elements.namedItem("repeats").valueAsNumber,
+                    failWorker: query.has("fail-worker"),
+                    onResult(measurement) {
+                        const row = table.tBodies[0].insertRow();
+                        const values = [
+                            measurement.requestedWorkers,
+                            measurement.workers,
+                            measurement.startupMs.toFixed(1),
+                            measurement.medianElapsedMs.toFixed(1),
+                            measurement.medianMainThreadDelayMs.toFixed(1),
+                        ];
+                        for (const value of values) {
+                            row.insertCell().textContent = value;
+                        }
+                        table.hidden = false;
+                    },
+                });
+                const fallbacks = result.measurements.filter(({ fallback }) => fallback).length;
+                status.textContent = fallbacks
+                    ? `All samples match byte for byte. The main thread handled ${fallbacks} worker configurations.`
+                    : "All samples match byte for byte across worker counts.";
+                details.querySelector("pre").textContent = JSON.stringify(result, null, 2);
+                details.hidden = false;
+                status.dataset.state = "complete";
+            } catch (error) {
+                status.dataset.state = "error";
+                status.textContent = String(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        if (query.has("autorun")) {
+            form.requestSubmit();
+        }
+    </script>
+</body>
+</html>

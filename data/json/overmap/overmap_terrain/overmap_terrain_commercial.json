@@ -1679,7 +1679,7 @@
     "color": "light_blue",
     "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
     "access_openings": [
-      { "side": "north", "range": [ 2, 21 ], "mode": "shared" },
+      { "side": "north", "range": [ 2, 21 ], "mode": "shared", "required": true },
       { "side": "north", "range": [ 23, 23 ], "mode": "shared" },
       { "side": "west", "range": [ 14, 23 ], "mode": "vehicular" }
     ]
@@ -1694,7 +1694,7 @@
     "color": "white",
     "extend": { "flags": [ "SOURCE_FUEL", "SOURCE_VEHICLES" ] },
     "access_openings": [
-      { "side": "north", "range": [ 0, 19 ], "mode": "shared" },
+      { "side": "north", "range": [ 0, 19 ], "mode": "shared", "required": true },
       { "side": "north", "range": [ 21, 23 ], "mode": "shared" }
     ]
   },
@@ -1702,7 +1702,7 @@
     "type": "overmap_terrain",
     "id": "garage_gas_3",
     "copy-from": "garage_gas_2",
-    "access_openings": [ { "side": "north", "range": [ 0, 8 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 0, 8 ], "mode": "shared", "required": true } ]
   },
   {
     "type": "overmap_terrain",

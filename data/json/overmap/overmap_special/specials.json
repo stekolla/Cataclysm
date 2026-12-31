@@ -237,6 +237,7 @@
   {
     "type": "overmap_special",
     "id": "LMOE Shelter Safe",
+    "unique_fallback_terrain": "forest",
     "//": "Specifically for the starting scenarios so that the player's starting LMOE doesn't have enemies.",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "lmoe_north" },
@@ -247,7 +248,7 @@
     "city_distance": [ 25, -1 ],
     "city_sizes": [ 0, 12 ],
     "occurrences": [ 1, 1 ],
-    "flags": [ "CLASSIC", "ELECTRIC_GRID", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -423,15 +424,15 @@
   {
     "type": "overmap_special",
     "id": "Cabin_Lapin",
-    "unique_search_radius": 3,
+    "unique_fallback_terrain": "forest",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "cabin_lapin_north" },
       { "point": [ 0, 0, 1 ], "overmap": "cabin_roof_lapin_north" }
     ],
     "locations": [ "forest" ],
     "city_distance": [ 25, -1 ],
-    "occurrences": [ 75, 100 ],
-    "flags": [ "CLASSIC", "WILDERNESS", "GLOBALLY_UNIQUE", "ELECTRIC_GRID" ]
+    "occurrences": [ 1, 1 ],
+    "flags": [ "CLASSIC", "WILDERNESS", "GLOBALLY_UNIQUE", "ELECTRIC_GRID", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -724,7 +725,7 @@
   {
     "type": "overmap_special",
     "id": "St_Johns_farm",
-    "unique_search_radius": 3,
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "farm_dairy_twd_1_north" },
       { "point": [ 1, 0, 0 ], "overmap": "farm_dairy_twd_2_north" },
@@ -750,8 +751,8 @@
     "locations": [ "field" ],
     "city_distance": [ 5, 40 ],
     "city_sizes": [ 1, -1 ],
-    "occurrences": [ 50, 100 ],
-    "flags": [ "GLOBALLY_UNIQUE", "FARM", "ELECTRIC_GRID" ]
+    "occurrences": [ 1, 1 ],
+    "flags": [ "GLOBALLY_UNIQUE", "FARM", "ELECTRIC_GRID", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
@@ -1413,6 +1414,7 @@
   {
     "type": "overmap_special",
     "id": "Necropolis",
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "necropolis_a_1_north" },
       { "point": [ 1, 0, 0 ], "overmap": "necropolis_a_2_north" },
@@ -1757,6 +1759,7 @@
   {
     "type": "overmap_special",
     "id": "evac_center",
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "refctr_fence_NW_north" },
       { "point": [ 1, 0, 0 ], "overmap": "refctr_fence_N_north" },
@@ -2019,6 +2022,7 @@
   {
     "type": "overmap_special",
     "id": "bandit_camp",
+    "unique_fallback_terrain": "forest",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "bandit_camp_1_north" },
       { "point": [ 1, 0, 0 ], "overmap": "bandit_camp_2_north" },
@@ -2102,6 +2106,7 @@
   {
     "type": "overmap_special",
     "id": "ranch_camp",
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "ranch_camp_1_north" },
       { "point": [ 1, 0, 0 ], "overmap": "ranch_camp_2_north" },
@@ -3115,6 +3120,7 @@
   {
     "type": "overmap_special",
     "id": "hub_01",
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 1 ], "overmap": "robofachq_roof_a0_north" },
       { "point": [ 1, 0, 1 ], "overmap": "robofachq_roof_a1_north" },
@@ -4802,7 +4808,7 @@
   {
     "type": "overmap_special",
     "id": "Isherwood Farms",
-    "unique_search_radius": 3,
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "special_field" },
       { "point": [ 1, 0, 0 ], "overmap": "special_forest" },
@@ -5726,9 +5732,9 @@
     ],
     "locations": [ "land" ],
     "city_distance": [ 15, -1 ],
-    "occurrences": [ 50, 100 ],
+    "occurrences": [ 1, 1 ],
     "connections": [ { "point": [ -1, 15, 0 ], "connection": "local_road", "from": [ 0, 15, 0 ] } ],
-    "flags": [ "CLASSIC", "FARM", "GLOBALLY_UNIQUE" ]
+    "flags": [ "CLASSIC", "FARM", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "id": "airliner_crashed",
@@ -6420,6 +6426,7 @@
   {
     "type": "overmap_special",
     "id": "Occupied Chem Lab",
+    "unique_fallback_terrain": "forest",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "chemical_lab_ocu_north" },
       { "point": [ 0, 0, 1 ], "overmap": "chemical_lab_roof_ocu_north" }
@@ -6428,24 +6435,25 @@
     "locations": [ "forest" ],
     "city_distance": [ 5, 10 ],
     "city_sizes": [ 4, -1 ],
-    "occurrences": [ 50, 100 ],
+    "occurrences": [ 1, 1 ],
     "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
     "id": "Occupied Scrap Yard",
-    "unique_search_radius": 3,
+    "unique_fallback_terrain": "field",
     "overmaps": [ { "point": [ 0, 0, 0 ], "overmap": "smallscrapyard_ocu_north" } ],
     "connections": [ { "point": [ -1, 0, 0 ], "connection": "local_road", "from": [ 0, 0, 0 ] } ],
     "locations": [ "field" ],
     "city_distance": [ 5, 40 ],
     "city_sizes": [ 1, -1 ],
-    "occurrences": [ 50, 100 ],
-    "flags": [ "CLASSIC", "ELECTRIC_GRID", "GLOBALLY_UNIQUE" ]
+    "occurrences": [ 1, 1 ],
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {
     "type": "overmap_special",
     "id": "Occupied Lumbermill",
+    "unique_fallback_terrain": "forest",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "lumbermill_0_0_ocu_north" },
       { "point": [ 1, 0, 0 ], "overmap": "lumbermill_1_0_ocu_north" },
@@ -6471,7 +6479,7 @@
     "locations": [ "forest" ],
     "city_distance": [ 5, 60 ],
     "city_sizes": [ 4, -1 ],
-    "occurrences": [ 50, 100 ],
+    "occurrences": [ 1, 1 ],
     "flags": [ "CLASSIC", "WILDERNESS", "ELECTRIC_GRID", "GLOBALLY_UNIQUE", "REQUIRED_UNIQUE" ]
   },
   {

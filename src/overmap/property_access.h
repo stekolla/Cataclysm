@@ -3,6 +3,7 @@
 #include "om_direction.h"
 
 #include <optional>
+#include <string>
 #include <vector>
 
 struct oter_t;
@@ -16,6 +17,8 @@ struct opening {
     int first;
     int last;
     mode use;
+    bool required = false;
+    std::string alternative{};
 
     auto rotated(om_direction::type rotation) const -> opening;
     auto operator==(const opening&) const -> bool = default;

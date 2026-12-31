@@ -2,6 +2,7 @@
   {
     "type": "overmap_special",
     "id": "Central Lab",
+    "unique_fallback_terrain": "field",
     "overmaps": [
       { "point": [ 0, -6, 0 ], "overmap": "central_lab_entrance" },
       { "point": [ -3, -3, 0 ], "overmap": "central_lab_perimeter_corner_west" },

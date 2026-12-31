@@ -203,8 +203,10 @@ static auto get_overmap_neighbors(const tripoint_abs_omt& current)
         std::string ter_sym = " ";
         const bool see = has_debug_vision || ACTIVE_OVERMAP_BUFFER.seen(dest);
         if (see) {
-            // Only load terrain if we can actually see it
-            oter_id cur_ter = ACTIVE_OVERMAP_BUFFER.ter(dest);
+            const oter_id cur_ter =
+                has_debug_vision
+                    ? ACTIVE_OVERMAP_BUFFER.ter(dest)
+                    : ACTIVE_OVERMAP_BUFFER.ter_for_display(dest);
             ter_color = cur_ter->get_color();
             ter_sym = cur_ter->get_symbol();
         } else {
@@ -657,7 +659,11 @@ static void draw_om_sidebar(
                 mvwprintz(wbar, point(3, line_number++), c_red, "x");
             }
         } else {
-            const oter_t& ter = ACTIVE_OVERMAP_BUFFER.ter(center).obj();
+            const oter_id terrain =
+                has_debug_vision
+                    ? ACTIVE_OVERMAP_BUFFER.ter(center)
+                    : ACTIVE_OVERMAP_BUFFER.ter_for_display(center);
+            const oter_t& ter = terrain.obj();
             const auto sm_pos = project_to<coords::sm>(center);
 
             // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -938,8 +944,12 @@ static auto search(const ui_adaptor& om_ui, tripoint_abs_omt& curs, const tripoi
 
             if (om_loc.om->seen(om_relative)
                 && match_include_exclude(om_loc.om->ter(om_relative)->get_name(), term)) {
-                locations.push_back(project_combine(om_loc.om->pos(), om_relative.xy()));
+                locations.push_back(p.xy());
             }
+        } else if (
+            ACTIVE_OVERMAP_BUFFER.seen(p)
+            && match_include_exclude(ACTIVE_OVERMAP_BUFFER.ter_for_display(p)->get_name(), term)) {
+            locations.push_back(p.xy());
         }
     }
 
@@ -1256,7 +1266,7 @@ static auto get_overmap_path_to(const tripoint_abs_omt dest, bool driving)
         }
     } else {
         params = overmap_path_params::for_player();
-        const oter_id dest_ter = ACTIVE_OVERMAP_BUFFER.ter_existing(dest);
+        const oter_id dest_ter = ACTIVE_OVERMAP_BUFFER.ter_for_display(dest);
         // already in water or going to a water tile
         if (here.has_flag("SWIMMABLE", player_character.bub_pos()) || is_river_or_lake(dest_ter)) {
             params.water_cost = 100;

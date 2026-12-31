@@ -68,6 +68,9 @@ TEST_CASE(
 TEST_CASE("property access rejects invalid boundary ranges", "[unit][overmap][property_access]") {
     const auto declaration = GENERATE(
         R"([{"side":"north","range":[22,24],"mode":"vehicular"}])",
+        R"([{"side":"north","range":[6,9],"mode":"pedestrian","required":true}])",
+        R"([{"side":"north","range":[6,9],"mode":"shared","required":true,"alternative":"drive"}])",
+        R"([{"side":"north","range":[6,9],"mode":"shared","alternative":""}])",
         R"([{"side":"north","range":[3,6],"mode":"vehicular"},{"side":"north","range":[6,8],"mode":"pedestrian"}])");
     std::istringstream input(std::string("{\"access_openings\":") + declaration + "}");
     JsonIn json(input);

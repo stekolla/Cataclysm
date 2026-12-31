@@ -130,7 +130,8 @@ static auto random_age_for_profession(const profession& prof) -> int {
 }
 
 static auto scenario_is_selectable(const scenario& scen, const bool cities_enabled) -> bool {
-    return !scen.scen_is_blacklisted() && (!scen.has_flag(flag_CITY_START) || cities_enabled);
+    return !scen.scen_is_blacklisted() && (!scen.has_flag(flag_CITY_START) || cities_enabled)
+        && !start_locations::available(scen).empty();
 }
 
 static auto first_selectable_scenario(const bool cities_enabled) -> const scenario* {
@@ -536,7 +537,7 @@ static auto scenario_details(const scenario& scen, const avatar& u, const std::s
         scen.description(u.male) + "\n\n"
         + string_format(_("Starting difficulty: %s\n"), scen.creation_difficulty());
     std::vector<std::string> locations;
-    for (const auto& id : scen.allowed_start_locations()) {
+    for (const auto& id : start_locations::available(scen)) {
         const auto name = id->name();
         if (!std::ranges::contains(locations, name)) { locations.push_back(name); }
     }
@@ -766,6 +767,8 @@ void apply_selection(avatar& u, const creation_selection& selection) {
 auto reconcile(
     avatar& u, creation_selection& current, const scenario& scen, profession_id prof, bool male,
     draft_status& draft, bool confirm_losses = true) -> bool {
+    const auto locations = start_locations::available(scen);
+    if (locations.empty()) { return false; }
     const bool scenario_changed = &scen != g->scen;
     if (!profession_compatible(scen, *prof, male)) { prof = default_profession(scen, male); }
     if (!prof) {
@@ -811,10 +814,10 @@ auto reconcile(
     g->scen = &scen;
     u.prof = prof;
     u.male = male;
-    if (scen.start_location_count() == 1 || !scen.allowed_start(u.start_location)
+    if (locations.size() == 1 || !std::ranges::contains(locations, u.start_location)
         || u.random_start_location) {
-        u.start_location = scen.start_location();
-        u.random_start_location = scen.start_location_count() > 1;
+        u.start_location = locations.front();
+        u.random_start_location = locations.size() > 1;
     }
     const auto [minimum, maximum] = profession_age_bounds(*prof);
     u.set_base_age(std::clamp(u.base_age(), minimum, maximum));
@@ -863,7 +866,7 @@ auto choose_location(avatar& u) -> bool {
     uilist menu;
     menu.text = _("Starting location");
     menu.entries.emplace_back(0, true, -1, _("Random Location"));
-    const auto& locations = g->scen->allowed_start_locations();
+    const auto locations = start_locations::available(*g->scen);
     for (const auto& id : locations) {
         const int index = static_cast<int>(menu.entries.size());
         menu.entries.emplace_back(index, true, -1, id->name());
@@ -1074,7 +1077,7 @@ auto browse_scenarios(avatar& u, creation_selection& selection, draft_status& dr
              }
              return false;
          },
-         [&](auto) { return g->scen->start_location_count() > 1; }});
+         [&](auto) { return start_locations::available(*g->scen).size() > 1; }});
     return menu.run_in_page(details_host(creation_page::scenario, draft)).action;
 }
 
@@ -1859,9 +1862,10 @@ auto edit_identity(avatar& u, creation_selection& selection, draft_status& draft
 }
 
 auto confirm_start(avatar& u, const creation_selection& selection, bool cities) -> bool {
+    const auto locations = start_locations::available(*g->scen);
     if (!scenario_is_selectable(*g->scen, cities)
-        || !profession_compatible(*g->scen, *u.prof, u.male)
-        || (!u.random_start_location && !g->scen->allowed_start(u.start_location))) {
+        || !profession_compatible(*g->scen, *u.prof, u.male) || locations.empty()
+        || (!u.random_start_location && !std::ranges::contains(locations, u.start_location))) {
         popup(_("Select a compatible scenario, starting location, and profession."));
         return false;
     }
@@ -2116,7 +2120,7 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
         u.prof = default_profession(*g->scen, u.male);
         if (!scenario_is_selectable(*g->scen, cities) || !u.prof) { return false; }
         u.name = "Browser Harness Survivor";
-        u.start_location = g->scen->start_location();
+        u.start_location = start_locations::available(*g->scen).front();
         u.random_start_location = false;
         u.set_base_age(30);
         apply_selection(u, selection);
@@ -2134,8 +2138,9 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
             ? MAP_SHARING::getUsername()
             : get_option<std::string>("DEF_CHAR_NAME");
     if (u.name.empty() && !MAP_SHARING::isSharing()) { u.pick_name(); }
-    u.start_location = g->scen->start_location();
-    u.random_start_location = g->scen->start_location_count() > 1;
+    const auto locations = start_locations::available(*g->scen);
+    u.start_location = locations.front();
+    u.random_start_location = locations.size() > 1;
     u.set_base_age(random_age_for_profession(*u.prof));
     apply_selection(u, selection);
     randomize_appearance(u, selection);

@@ -442,6 +442,7 @@
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "evac_center",
         "om_terrain": "shelter_2_vandal",
         "om_special": "Evac Shelter Vandalized 3",
         "reveal_radius": 1,

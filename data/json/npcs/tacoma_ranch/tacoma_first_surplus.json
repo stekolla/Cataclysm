@@ -98,6 +98,7 @@
     "value": 0,
     "start": {
       "assign_mission_target": {
+        "plan_from_special": "ranch_camp",
         "om_terrain": "tacoma_weigh_station",
         "om_special": "Alder Weigh Station",
         "min_distance": 5,

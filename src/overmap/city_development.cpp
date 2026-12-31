@@ -10,6 +10,7 @@
 #include "overmap_special.h"
 #include "regional_settings.h"
 #include "rng.h"
+#include "road_profile.h"
 #include "simple_pathfinding.h"
 #include "utils/scoped_rng.h"
 #include "weighted_list.h"
@@ -53,6 +54,34 @@ auto is_surface_road_access(const overmap_special_connection& connection) -> boo
     return connection.p.z() == 0 && connection.connection.str() == "local_road";
 }
 
+auto vehicle_frontage_fits(
+    const overmap& om, const citygen::building& entry, const property_pose& pose,
+    const auto& connected_street) -> bool {
+    const auto served = [&](const auto& requirement) {
+        const auto& [offset, original] = requirement;
+        const auto opening = original.rotated(pose.rotation);
+        const auto lot = pose.origin + om_direction::rotate(offset, pose.rotation);
+        return connected_street(lot.xy() + om_direction::displace(opening.side))
+            && road_profile::serves_vehicle_opening(om, lot, opening);
+    };
+    for (auto it = entry.vehicle_frontage.begin(); it != entry.vehicle_frontage.end(); ++it) {
+        const auto& opening = it->second;
+        if (opening.required) {
+            if (!served(*it)) { return false; }
+        } else if (
+            std::none_of(entry.vehicle_frontage.begin(), it,
+                         [&](const auto& earlier) {
+                             return earlier.second.alternative == opening.alternative;
+                         })
+            && std::none_of(it, entry.vehicle_frontage.end(), [&](const auto& other) {
+                   return other.second.alternative == opening.alternative && served(other);
+               })) {
+            return false;
+        }
+    }
+    return true;
+}
+
 auto try_property_pose(const citygen::building& entry, const frontage& slot, const auto& accept)
     -> bool {
     const bool rotatable = entry.special->is_rotatable();
@@ -70,6 +99,18 @@ auto try_property_pose(const citygen::building& entry, const frontage& slot, con
                             == tripoint_om_omt{slot.land, 0};
                     })
                 && accept(pose)) {
+                return true;
+            }
+            rotation = om_direction::turn_right(rotation);
+        } while (rotatable && rotation != facing);
+    }
+    for (const auto& [offset, opening] : entry.vehicle_frontage) {
+        auto rotation = facing;
+        do {
+            if (om_direction::add(opening.side, rotation) == slot.facing
+                && accept(property_pose{
+                    tripoint_om_omt{slot.land, 0} - om_direction::rotate(offset, rotation),
+                    rotation})) {
                 return true;
             }
             rotation = om_direction::turn_right(rotation);
@@ -434,7 +475,9 @@ auto overmap::plan_city(const city& town, const std::set<point_om_omt>& streets,
                              road_network::road_class::local};
                     if (try_property_pose(entry, slot, [&](const property_pose& pose) {
                             const auto& [origin, rotation] = pose;
-                            if (std::ranges::any_of(
+                            if (!vehicle_frontage_fits(
+                                    *this, entry, pose, [&](auto p) { return streets.contains(p); })
+                                || std::ranges::any_of(
                                     entry.special->connections,
                                     [&](const auto& con) {
                                         const auto at =
@@ -616,6 +659,11 @@ void overmap::reserve_city_properties(
                             const auto p =
                                 pose.origin + om_direction::rotate(offset, pose.rotation);
                             return free(p) && (p.z() != 0 || can_use(p.xy()));
+                        })) {
+                        return false;
+                    }
+                    if (!vehicle_frontage_fits(*this, *entry, pose, [&](auto p) {
+                            return roads.contains(p);
                         })) {
                         return false;
                     }
@@ -1211,7 +1259,12 @@ auto overmap::commit_city_properties(
                                       == access.nodes.end()))
                        && prepare_city_connections(
                               *entry.special, property.origin, property.rotation, town,
-                              *property.geometry, claims);
+                              *property.geometry, claims)
+                       && vehicle_frontage_fits(
+                              *this, entry, {property.origin, property.rotation}, [&](auto p) {
+                                  return streets.contains(p)
+                                      || std::ranges::contains(property.access, p);
+                              });
                });
         if (!ready) {
             for (const auto& tile : property.tiles) {
@@ -1427,7 +1480,10 @@ auto overmap::develop_city(
                            return inbounds(p, 1)
                                && (!con.existing || belongs_to_connection(con.connection, ter(p)));
                        })
-                && can_place_special(*entry.special, pose.origin, pose.rotation, false);
+                && can_place_special(*entry.special, pose.origin, pose.rotation, false)
+                && vehicle_frontage_fits(*this, entry, pose, [&](auto p) {
+                       return streets.contains(p);
+                   });
         };
     const auto try_pose =
         [&](const citygen::building& entry, const frontage& slot, const auto& allowed,

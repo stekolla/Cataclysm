@@ -135,6 +135,7 @@ struct mission_target_params {
     std::optional<tripoint_rel_omt> offset;
     std::optional<std::string> replaceable_overmap_terrain;
     std::optional<overmap_special_id> overmap_special;
+    std::optional<overmap_special_id> plan_from_special;
     std::optional<int> reveal_radius;
     int min_distance = 0;
 
@@ -142,9 +143,23 @@ struct mission_target_params {
     bool cant_see = false;
     bool random = false;
     bool create_if_necessary = true;
-    int search_range = OMAPX * 14;
+    std::optional<int> search_range;
     std::optional<int> z;
     npc* guy = nullptr;
+};
+
+struct mission_target_landmark {
+    std::string id;
+    std::string terrain;
+    tripoint_rel_omt offset;
+    std::string site_anchor;
+};
+
+struct mission_target_requirement {
+    mission_target_params target;
+    std::vector<mission_target_landmark> landmarks;
+    std::string terminal_anchor;
+    bool requires_terminal = false;
 };
 
 namespace mission_util {
@@ -290,6 +305,7 @@ public:
     std::function<bool(const tripoint_abs_omt&)> place = mission_place::always;
     // Resolve the destination before an NPC offer becomes an assigned mission.
     std::function<bool(mission*)> prepare_target;
+    std::optional<mission_target_requirement> planned_target;
     std::function<void(mission*)> start = mission_start::standard;
     std::function<void(mission*)> end = mission_end::standard;
     std::function<void(mission*)> fail = mission_fail::standard;

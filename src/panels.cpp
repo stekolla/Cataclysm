@@ -384,7 +384,7 @@ void overmap_ui::draw_overmap_chunk(
                 ter_color = c_cyan;
                 ter_sym = "c";
             } else {
-                const oter_id& cur_ter = ACTIVE_OVERMAP_BUFFER.ter(omp);
+                const oter_id cur_ter = ACTIVE_OVERMAP_BUFFER.ter_for_display(omp);
                 ter_sym = cur_ter->get_symbol();
                 if (ACTIVE_OVERMAP_BUFFER.is_explored(omp)) {
                     ter_color = c_dark_gray;

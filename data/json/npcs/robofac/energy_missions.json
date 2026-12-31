@@ -10,7 +10,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
         "place_item": [ { "item": "hub_energy_photonics_assembly", "x": 9, "y": 12, "guaranteed": true } ],
@@ -40,7 +40,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "bunker_basement", "om_special": "Military Bunker", "z": -1, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "bunker_basement",
+        "om_special": "Military Bunker",
+        "z": -1,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_energy_thermal_assembly", "x": 13, "y": 20, "guaranteed": true } ],
         "require_success": true
@@ -69,7 +75,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "lab_surface_brick_basementE1", "om_special": "lab_surface_big", "z": -1, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "lab_surface_brick_basementE1",
+        "om_special": "lab_surface_big",
+        "z": -1,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_energy_plasma_equipment", "x": 6, "y": 13, "guaranteed": true } ],
         "require_success": true
@@ -98,7 +110,13 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "microlab_sub_station", "om_special": "4x4_microlab", "z": -2, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "microlab_sub_station",
+        "om_special": "4x4_microlab",
+        "z": -2,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
         "place_item": [ { "item": "hub_energy_pulse_generator", "x": 9, "y": 11, "guaranteed": true } ],
         "require_success": true
@@ -127,7 +145,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
         "place_monster": [
@@ -161,7 +179,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "junkyard_2a", "om_special": "junkyard", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "junkyard_2a", "om_special": "junkyard", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "place_monster": [
           { "monster": "mon_zombie_tough", "x": 12, "y": 12, "target": true },
@@ -195,7 +213,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "om_terrain": "bunker", "om_special": "Military Bunker", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "bunker", "om_special": "Military Bunker", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "set": [ { "point": "terrain", "id": "t_chaingate_c", "x": 11, "y": 0 } ],
         "place_monster": [

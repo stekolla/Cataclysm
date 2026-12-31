@@ -3,10 +3,16 @@
 #include "coordinates.h"
 
 #include <array>
+#include <optional>
 #include <string>
 
 class overmapbuffer;
+class overmap;
 struct oter_t;
+
+namespace property_access {
+struct opening;
+}
 
 namespace road_network {
 enum class road_class;
@@ -71,6 +77,11 @@ private:
 };
 
 auto in_settlement(overmapbuffer& buffer, const tripoint_abs_omt& p) -> bool;
+// Check a detached settlement's proposed opening against its built carriageway.
+auto serves_vehicle_opening(
+    const overmap& om, tripoint_om_omt lot, const property_access::opening& opening) -> bool;
+auto vehicle_landing_depth(const layout& profile, const property_access::opening& opening)
+    -> std::optional<int>;
 auto resolve(
     overmapbuffer& buffer, const tripoint_abs_omt& p, const oter_t& terrain,
     bool include_diagonal_geometry = true) -> layout;

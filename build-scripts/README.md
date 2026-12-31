@@ -546,6 +546,58 @@ the [scenario scripts](../tests/browser/scenarios/), `state()`, and `set_turn(ti
 Lua snippets have their own globals and return JSON-compatible values; errors are reported
 as command failures. Avoid blocking UI calls in scripts: use `game talk` for dialogue.
 
+## Measure world creation in the browser
+
+After building the development player, run the [world benchmark](../scripts/benchmark-world-creation.py)
+from the repository root. Each sample resets the checkout's isolated browser session,
+discarding unsaved gameplay there. Keep other builds and browser commands idle during the run.
+
+```sh
+python3 scripts/benchmark-world-creation.py --first-seed 1 --count 100 > out/world-times.jsonl
+```
+
+The timer starts at the new-game command and ends on the next browser frame after the
+gameplay response. It includes creating the starting save. It excludes starting Chromium
+and reaching the title screen. Each JSON line includes the seed, timings and Wasm heap
+capacity. Subphases overlap their parent phases. For example, planning includes the
+mission pass. Special placement includes agriculture, frontage, rural offers, access roads
+and fallback placement. The `special_links` timer measures connections inside placement
+passes and overlaps those totals. Each retry records the rejected attempt, affected area count,
+elapsed milliseconds and failure reason. Discarded time is already included in planning.
+
+The summary on standard error counts completed worlds under six seconds and reports
+the median and nearest-rank 95th percentile for completed worlds. The command exits
+unsuccessfully for a failed start or fewer than 95% within the limit. For diagnosis,
+use `--log FILE` with saved console logs separated by a line containing `seed N` before
+each run.
+
+## Benchmark overmap noise in Web Workers
+
+The development benchmark samples the game's forest, floodplain, and lake noise for one
+5×5 overmap region. It links a standalone Wasm module and passes independent overmaps to
+dedicated workers. The zero-worker run uses the same module on the browser's main thread.
+Each result is compared byte for byte with the zero-worker run.
+
+From the repository root, build the benchmark in the browser preset and run it in the
+Docker image's Chromium. Keep this build separate from any Linux or Wasm build already
+running.
+
+```sh
+bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles \
+    --target overmap-planning-benchmark
+bash build-scripts/run-docker.sh node scripts/run-overmap-planning-benchmark.mjs 12345 5
+bash build-scripts/run-docker.sh node scripts/run-overmap-planning-benchmark.mjs 12345 1 --fail-worker
+```
+
+The output separates Wasm and worker startup from sampling time. It includes task transfer
+time, a main-thread timer delay, Wasm heap capacities and individual timings for each
+repeat. Dispatch alternates between reverse and forward area order. The failure run
+verifies that a browser unable to load a worker can finish on the main thread.
+
+For manual runs, serve the preset's `web/overmap-planning` directory and open its index page.
+The benchmark isolates noise sampling. It excludes settlement, road, quest, and site
+placement work and has no effect on world creation or browser saves.
+
 ## Refresh Browser Assets
 
 `./play` refreshes changed assets before serving. The external data package includes the entire

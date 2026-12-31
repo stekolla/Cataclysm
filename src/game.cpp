@@ -132,6 +132,7 @@
 #include "morale_types.h"
 #include "mtype.h"
 #include "mutation.h"
+#include "nearby_overmap_preparation.h"
 #include "npc.h"
 #include "npc_class.h"
 #include "options.h"
@@ -141,6 +142,7 @@
 #include "overmap/overmap_ui.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "overmap/regional_plan.h"
 #include "panels.h"
 #include "path_info.h"
 #include "pathfinding.h"
@@ -623,6 +625,7 @@ void game::reenter_fullscreen() {
  * Initialize more stuff after mapbuffer is loaded.
  */
 void game::setup(bool load_world_modfiles) {
+    nearby_overmap_preparation::reset();
     loading_ui ui(true);
 
     // Clear all dimension overmapbuffers before reloading the data they reference.
@@ -961,8 +964,15 @@ bool game::start_game() {
 
     u.setID(assign_npc_id()); // should be as soon as possible, but *after* load_master
 
-    const start_location& start_loc =
-        u.random_start_location ? scen->random_start_location().obj() : u.start_location.obj();
+    const auto starting_locations = start_locations::available(*scen);
+    if (starting_locations.empty()
+        || (!u.random_start_location
+            && !std::ranges::contains(starting_locations, u.start_location))) {
+        ::popup(_("No compatible start is available with this world's settings."));
+        return false;
+    }
+    if (u.random_start_location) { u.start_location = random_entry(starting_locations); }
+    const start_location& start_loc = u.start_location.obj();
     tripoint_abs_omt omtstart = overmap::invalid_tripoint;
 
     constexpr auto query_gen_failed = []() {
@@ -983,7 +993,8 @@ bool game::start_game() {
                 // New-game generation only: the player is always in the overworld at
                 // this point; no dimension travel has occurred, so primary == active.
                 MAPBUFFER.clear();
-                get_overmapbuffer(current_dimension_id_).clear();
+                get_overmapbuffer(current_dimension_id_).clear(true);
+                continue;
             } else {
                 return false;
             }
@@ -1002,7 +1013,7 @@ bool game::start_game() {
             } else if (query_gen_failed()) {
                 // Same new-game context — primary is always the active dimension here.
                 MAPBUFFER.clear();
-                get_overmapbuffer(current_dimension_id_).clear();
+                get_overmapbuffer(current_dimension_id_).clear(true);
                 omtstart = overmap::invalid_tripoint;
             } else {
                 return false;
@@ -1653,6 +1664,7 @@ bool game::cleanup_at_end() {
 }
 
 void game::discard_game_session() {
+    nearby_overmap_preparation::reset();
     // Reset any offset due to driving
     set_driving_view_offset(point_zero);
 
@@ -2264,6 +2276,11 @@ bool game::do_turn() {
     {
         ZoneScopedN("do_turn_clear_pathfinding");
         Pathfinding::clear_d_maps();
+    }
+
+    if (!asleep && uquit != QUIT_WATCH && current_dimension_id_.is_empty()
+        && regional_plan::ready()) {
+        nearby_overmap_preparation::update(u.abs_omt_pos(), regional_plan::prepare_nearby_area);
     }
 
     return false;
@@ -10566,6 +10583,7 @@ auto game::reset_dimension(const dimension_id& dim_id) -> bool {
 }
 
 auto game::set_active_dimension_id(const dimension_id& dim_id) -> void {
+    if (current_dimension_id_ != dim_id) { nearby_overmap_preparation::reset(); }
     current_dimension_id_ = dim_id;
     g_active_dimension_id = dim_id;
     rebind_critter_tracker();
@@ -10729,7 +10747,7 @@ auto game::travel_to_dimension(
     // loaded from disk on demand.  current_dimension_id_ is already the new dim
     // (set in activate_dimension_state()), so get_overmapbuffer(current_dimension_id_)
     // correctly targets the new dimension's buffer.
-    get_overmapbuffer(current_dimension_id_).clear();
+    get_overmapbuffer(current_dimension_id_).clear(true);
 
     if (!loaded_dimensions_.count(dim_id)) {
         loaded_dimensions_[dim_id] = dimension_info{
@@ -11074,7 +11092,8 @@ auto game::update_map(int& x, int& y) -> point_rel_sm {
 auto game::update_map(const tripoint_abs_ms& center) -> point_rel_sm {
     ZoneScopedN("update_map");
     const auto target_origin = reality_bubble_origin_from_player(center, g_reality_bubble_size);
-    const auto shift = (target_origin - m.get_abs_sub()).xy();
+    const auto old_origin = m.get_abs_sub();
+    const auto shift = (target_origin - old_origin).xy();
 
     if (shift == point_rel_sm::zero()) {
         // Update what parts of the world map we can see
@@ -11086,6 +11105,24 @@ auto game::update_map(const tripoint_abs_ms& center) -> point_rel_sm {
         // Not actually shifting the submaps, all the stuff below would do nothing
         return point_rel_sm::zero();
     }
+
+    // The leading edge can first load a neighboring overmap before the player crosses.
+    const auto old_center = old_origin + point_rel_sm(g_half_mapsize, g_half_mapsize);
+    const auto old_area = project_to<coords::om>(old_center);
+    const auto new_area = project_to<coords::om>(center.xy());
+    const auto bubble_extent = point_rel_sm(m.getmapsize() - 1, m.getmapsize() - 1);
+    const auto old_first = project_to<coords::om>(old_origin);
+    const auto old_last = project_to<coords::om>(old_origin + bubble_extent);
+    const auto new_first = project_to<coords::om>(target_origin.xy());
+    const auto new_last = project_to<coords::om>(target_origin.xy() + bubble_extent);
+    const bool enters_new_area =
+        new_first.x() < old_first.x() || new_first.y() < old_first.y()
+        || new_last.x() > old_last.x() || new_last.y() > old_last.y();
+    const bool crosses_boundary = old_area != new_area;
+    const auto crossing_started =
+        current_dimension_id_.is_empty() && (enters_new_area || crosses_boundary)
+            ? std::optional(std::chrono::steady_clock::now())
+            : std::nullopt;
 
     // this handles loading/unloading submaps that have scrolled on or off the viewport
     // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -11184,6 +11221,18 @@ auto game::update_map(const tripoint_abs_ms& center) -> point_rel_sm {
     // update_map() only shifts the loaded x/y window; vertical loaded-state
     // changes are handled by vertical_shift().
     debug_assert_player_map_origin("update_map");
+
+    if (crossing_started) {
+        const auto elapsed = std::chrono::steady_clock::now() - *crossing_started;
+        const auto milliseconds = std::chrono::duration<double, std::milli>(elapsed).count();
+        if (crosses_boundary) { TracyPlot("Overmap crossing (ms)", milliseconds); }
+        if (enters_new_area) { TracyPlot("Overmap boundary loading (ms)", milliseconds); }
+        if (milliseconds >= 16.0) {
+            dbg(DL::Info) << "Overmap movement took " << milliseconds << " ms, area "
+                          << old_area.to_string() << " to " << new_area.to_string()
+                          << (enters_new_area ? ", including a new overmap at the bubble edge" : "");
+        }
+    }
 
     return shift;
 }

@@ -721,7 +721,7 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared" } ],
+    "access_openings": [ { "side": "north", "range": [ 9, 15 ], "mode": "shared", "alternative": "entrance" } ],
     "population_context": "parking"
   },
   {
@@ -733,7 +733,7 @@
     "color": "dark_gray",
     "see_cost": 5,
     "extras": "build",
-    "access_openings": [ { "side": "north", "range": [ 13, 19 ], "mode": "shared" } ],
+    "access_openings": [ { "side": "north", "range": [ 13, 19 ], "mode": "shared", "alternative": "entrance" } ],
     "population_context": "parking"
   },
   {
