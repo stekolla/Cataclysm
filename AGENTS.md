@@ -33,6 +33,20 @@
 - Never clean build directories or compiler caches as a troubleshooting shortcut. Report the
   validation performed and explicitly identify deferred checks.
 
+## Execution efficiency
+
+- Prefer targeted searches and file reads over broad repository scans. Reuse earlier findings
+  unless new evidence or code changes warrant another look.
+- Filter verbose command output to relevant results, errors, and summaries.
+- Delegate independent work when it meaningfully improves execution. Avoid overlapping
+  investigations and redundant reviews.
+- Use low reasoning effort for straightforward discovery and extraction, medium for
+  implementation, and high for complex analysis.
+- Run focused checks appropriate to the change. Avoid repeating full builds or test suites
+  when narrower checks are sufficient.
+- Keep progress updates and completion summaries concise.
+- Optimize for the total cost of getting the change right, including retries and rework.
+
 ## Before editing
 
 Follow the applicable guidance, not just this index. For anything not listed, use the
