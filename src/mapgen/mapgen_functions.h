@@ -98,6 +98,9 @@ auto run_mapgen_update_func(
 auto run_mapgen_update_func(
     const std::string& update_mapgen_id, mapgendata& dat, bool cancel_on_collision = true) -> bool;
 auto run_mapgen_func(const std::string& mapgen_id, mapgendata& dat) -> bool;
+auto pick_mapgen_func(
+    const std::string& mapgen_id, const dimension_id& dimension, const tripoint_abs_omt& position)
+    -> std::shared_ptr<mapgen_function>;
 auto pick_mapgen_func(const std::string& mapgen_id) -> std::shared_ptr<mapgen_function>;
 auto mapgen_function_needs_main_thread(const std::shared_ptr<mapgen_function>& func) -> bool;
 auto mapgen_has_any_direct_lua_generator() -> bool;

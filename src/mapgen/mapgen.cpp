@@ -53,6 +53,7 @@
 #include "mapgen_constructor.h"
 #include "mapgen_functions.h"
 #include "mapgen_preview.h"
+#include "mapgen_rng.h"
 #include "mapgen_trace.h"
 #include "mapgendata.h"
 #include "mapgenformat.h"
@@ -65,6 +66,7 @@
 #include "options.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap_connection.h"
+#include "overmap/overmap_generation_plan.h"
 #include "overmap/overmapbuffer_registry.h"
 #include "player.h"
 #include "point.h"
@@ -193,6 +195,25 @@ void populate_omt(mapgendata& dat, const oter_id& terrain, const std::string& ma
 }
 } // namespace
 
+namespace mapgen_rng {
+auto seed(const dimension_id& dimension, const tripoint_abs_omt& position, domain category)
+    -> unsigned {
+    using overmap_generation::mix;
+    auto value = g->get_seed();
+    for (const auto byte : dimension.str()) {
+        value = mix(value, static_cast<unsigned char>(byte));
+    }
+    value = overmap_generation::sample(value, {position.x(), position.y()});
+    return mix(mix(value, static_cast<unsigned>(position.z())), static_cast<unsigned>(category));
+}
+
+auto placements::next(domain category) -> std::optional<scoped_rng> {
+    using overmap_generation::mix;
+    const auto index = static_cast<unsigned>(category);
+    return std::optional<scoped_rng>(std::in_place, mix(mix(base, index), counters[index]++));
+}
+} // namespace mapgen_rng
+
 auto mapgen_constructor::generate(
     const tripoint_abs_omt& omt_pos, const time_point& when, const mapgen_generate_options& options)
     -> mapgen_result {
@@ -212,38 +233,33 @@ auto mapgen_constructor::generate(
         terrain_type = omap.ter(omt_pos);
     }
 
-    auto draw_options = options;
     const auto function_key = terrain_type->get_mapgen_id();
-    if (draw_options.use_selected_mapgen) {
-        if (draw_options.worker_safe
-            && mapgen_function_needs_main_thread(draw_options.selected_mapgen)) {
-            return {
-                .status = mapgen_result_status::needs_main_thread,
-                .selected_mapgen = draw_options.selected_mapgen,
-            };
-        }
-    } else if (draw_options.worker_safe) {
-        draw_options.selected_mapgen = pick_mapgen_func(function_key);
-        if (mapgen_function_needs_main_thread(draw_options.selected_mapgen)) {
-            return {
-                .status = mapgen_result_status::needs_main_thread,
-                .selected_mapgen = draw_options.selected_mapgen,
-            };
-        }
-        draw_options.use_selected_mapgen = true;
+    const auto seed_for = [&](mapgen_rng::domain category) {
+        return mapgen_rng::seed(get_bound_dimension(), omt_pos, category);
+    };
+    const auto selected =
+        options.use_selected_mapgen
+            ? options.selected_mapgen
+            : pick_mapgen_func(function_key, get_bound_dimension(), omt_pos);
+    if (options.worker_safe && mapgen_function_needs_main_thread(selected)) {
+        return {.status = mapgen_result_status::needs_main_thread, .selected_mapgen = selected};
     }
 
+    const auto layout_seed = seed_for(mapgen_rng::domain::layout);
+    const auto layout = scoped_rng(layout_seed);
+    const auto restore = restore_on_out_of_scope(placements_);
+    placements_.emplace(layout_seed);
     if (!ensure_omt_submaps(when)) { return {}; }
 
     mapgendata dat(omt_pos, *this, when, nullptr, omap);
     {
         ZoneScopedN("generate_draw_map");
-        const auto draw_result = draw_map(dat, draw_options);
-        if (draw_result.needs_main_thread()) { return draw_result; }
+        draw_map(dat, selected.get());
     }
 
     {
         ZoneScopedN("generate_extras");
+        const auto extras_rng = scoped_rng(seed_for(mapgen_rng::domain::extras));
         const mapgen_trace::source_scope trace({.operation = "map_extra"});
         const auto& extras = get_mapgen_settings().extras;
         const auto extra_it = extras.find(terrain_type->get_extras());
@@ -260,7 +276,11 @@ auto mapgen_constructor::generate(
         }
     }
 
-    populate_omt(dat, terrain_type, function_key);
+    {
+        const auto population = scoped_rng(seed_for(mapgen_rng::domain::population));
+        populate_omt(dat, terrain_type, function_key);
+    }
+    placements_.reset();
 
     if (!commit_generated_submaps()) { return {}; }
 
@@ -269,7 +289,7 @@ auto mapgen_constructor::generate(
     // The main thread drains deferred hooks after worker mapgen completes.
     {
         ZoneScopedN("generate_postprocess_hooks");
-        if (is_pool_worker_thread() || draw_options.defer_postprocess_hooks) {
+        if (is_pool_worker_thread() || options.defer_postprocess_hooks) {
             push_deferred_mapgen_hook({get_bound_dimension(), omt_pos, when});
         } else {
             const mapgen_trace::source_scope trace({.operation = "lua_postprocess"});
@@ -1948,11 +1968,20 @@ public:
         ftype.check(oter_name, parameters);
     }
 };
+// Isolate the repeat roll as well as the contents of each placement.
+template <mapgen_rng::domain Category> class seeded_placement: public jmapgen_piece {
+public:
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+        const auto draws = dat.m.placement_rng(Category);
+        jmapgen_piece::apply_placement(dat, where);
+    }
+};
+
 /**
  * Place an NPC.
  * "class": the npc class, see @ref map::place_npc
  */
-class jmapgen_npc: public jmapgen_piece {
+class jmapgen_npc: public seeded_placement<mapgen_rng::domain::encounters> {
 public:
     mapgen_value<string_id<npc_template>> npc_class;
     bool target;
@@ -2117,7 +2146,7 @@ public:
  * Place a vending machine with content.
  * "item_group": the item group that is used to generate the content of the vending machine.
  */
-class jmapgen_vending_machine: public jmapgen_piece {
+class jmapgen_vending_machine: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     bool reinforced;
     mapgen_value<item_group_id> group_id;
@@ -2148,7 +2177,7 @@ public:
  * Place a toilet with (dirty) water in it.
  * "amount": number of water charges to place.
  */
-class jmapgen_toilet: public jmapgen_piece {
+class jmapgen_toilet: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     jmapgen_int amount;
     jmapgen_toilet(const JsonObject& jsi): amount(jsi, "amount", 0, 0) {}
@@ -2171,7 +2200,7 @@ public:
  * Place a gas pump with fuel in it.
  * "amount": number of fuel charges to place.
  */
-class jmapgen_gaspump: public jmapgen_piece {
+class jmapgen_gaspump: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     jmapgen_int amount;
     mapgen_value<itype_id> fuel;
@@ -2216,7 +2245,7 @@ public:
  * "amount": quantity of liquid placed (a value of 0 uses the default amount)
  * "chance": chance of liquid being placed, see @ref map::place_items
  */
-class jmapgen_liquid_item: public jmapgen_piece {
+class jmapgen_liquid_item: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     jmapgen_int amount;
     mapgen_value<itype_id> liquid;
@@ -2384,7 +2413,11 @@ public:
         where.repeat = repeat;
         apply_placement(dat, where);
     }
-    void apply_placement(const mapgendata&, const jmapgen_place&) const override = 0;
+    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const final {
+        const auto draws = dat.m.placement_rng(mapgen_rng::domain::loot);
+        place_loot(dat, where);
+    }
+    virtual void place_loot(const mapgendata&, const jmapgen_place&) const = 0;
 };
 
 /**
@@ -2414,7 +2447,7 @@ public:
             debugmsg("Invalid item_group_id / itype_id \"%s\" in %s", group_id.str(), context);
         }
     }
-    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+    void place_loot(const mapgendata& dat, const jmapgen_place& where) const override {
         place_group(
             dat.m, region_for(where),
             {.group = group_id,
@@ -2463,7 +2496,7 @@ public:
         }
     }
 
-    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+    void place_loot(const mapgendata& dat, const jmapgen_place& where) const override {
         const mapgen_trace::source_scope trace({.group = group.str()});
         region_for(where).visit(
             [](const auto&) { return true; },
@@ -2528,7 +2561,7 @@ struct location_population_budget {
  * "reserved_population": budget already allocated to earlier placements in this OMT.
  * "target": if true, monsters are tagged with the mission id for MGOAL_KILL_MONSTERS
  */
-class jmapgen_monster_group: public jmapgen_piece {
+class jmapgen_monster_group: public seeded_placement<mapgen_rng::domain::encounters> {
 public:
     mapgen_value<mongroup_id> id;
     jmapgen_int population;
@@ -2584,7 +2617,7 @@ public:
  * "one_or_none": place max of 1 (or pack_size) monsters, even if spawn density > 1.
  *     Defaults to true if repeat and pack_size are unset, false if one is set.
  */
-class jmapgen_monster: public jmapgen_piece {
+class jmapgen_monster: public seeded_placement<mapgen_rng::domain::encounters> {
 public:
     weighted_int_list<mapgen_value<mtype_id>> ids;
     mapgen_value<mongroup_id> m_id;
@@ -2707,7 +2740,7 @@ public:
  * "fuel": fuel status of the vehicle, see @ref vehicle::vehicle
  * "status": overall (damage) status of the vehicle, see @ref vehicle::vehicle
  */
-class jmapgen_vehicle: public jmapgen_piece {
+class jmapgen_vehicle: public seeded_placement<mapgen_rng::domain::vehicles> {
 public:
     mapgen_value<vgroup_id> type;
     jmapgen_int chance;
@@ -2852,7 +2885,7 @@ public:
         return batch;
     }
 
-    void apply_placement(const mapgendata& dat, const jmapgen_place& where) const override {
+    void place_loot(const mapgendata& dat, const jmapgen_place& where) const override {
         region_for(where).visit(
             [](const auto&) { return true; },
             [&](const auto& p, int attempts) {
@@ -2871,7 +2904,7 @@ public:
     }
 };
 /// Place an artifact.
-class jmapgen_artifact: public jmapgen_piece {
+class jmapgen_artifact: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     bool natural = false;
     std::optional<artifact_natural_property> property;
@@ -3222,7 +3255,7 @@ public:
  * "items": item group to spawn (object with usual parameters).
  * "furniture": furniture to create around it.
  */
-class jmapgen_sealed_item: public jmapgen_piece {
+class jmapgen_sealed_item: public seeded_placement<mapgen_rng::domain::loot> {
 public:
     mapgen_value<furn_id> furniture;
     jmapgen_int chance;
@@ -4861,48 +4894,17 @@ auto jmapgen_objects::has_vehicle_collision(const mapgendata& dat, const point_r
 }
 
 /////////////
-auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options& options)
-    -> mapgen_result {
+void mapgen_constructor::draw_map(mapgendata& dat, mapgen_function* selected) {
     ZoneScopedN("map_draw_map");
     const oter_id& terrain_type = dat.terrain_type();
     const std::string function_key = terrain_type->get_mapgen_id();
     bool found = true;
 
-    bool generated = false;
-    {
+    if (selected) {
         ZoneScopedN("draw_map_run_mapgen_func");
-        if (options.use_selected_mapgen) {
-            if (options.selected_mapgen) {
-                if (options.worker_safe
-                    && mapgen_function_needs_main_thread(options.selected_mapgen)) {
-                    return {
-                        .status = mapgen_result_status::needs_main_thread,
-                        .selected_mapgen = options.selected_mapgen,
-                    };
-                }
-                const mapgen_trace::source_scope trace({.id = function_key});
-                options.selected_mapgen->generate(dat);
-                generated = true;
-            }
-        } else if (options.worker_safe) {
-            const auto selected_mapgen = oter_mapgen.pick(function_key);
-            if (selected_mapgen) {
-                if (mapgen_function_needs_main_thread(selected_mapgen)) {
-                    return {
-                        .status = mapgen_result_status::needs_main_thread,
-                        .selected_mapgen = selected_mapgen,
-                    };
-                }
-                const mapgen_trace::source_scope trace({.id = function_key});
-                selected_mapgen->generate(dat);
-                generated = true;
-            }
-        } else {
-            generated = run_mapgen_func(function_key, dat);
-        }
-    }
-
-    if (!generated) {
+        const mapgen_trace::source_scope trace({.id = function_key});
+        selected->generate(dat);
+    } else {
         ZoneScopedN("draw_map_fallback");
         const mapgen_trace::source_scope trace(
             {.operation = "builtin_fallback", .id = function_key});
@@ -4931,7 +4933,6 @@ auto mapgen_constructor::draw_map(mapgendata& dat, const mapgen_generate_options
         const mapgen_trace::source_scope trace({.operation = "connections", .id = function_key});
         draw_connections(dat);
     }
-    return {.status = mapgen_result_status::generated, .selected_mapgen = nullptr};
 }
 
 const int SOUTH_EDGE = 2 * SEEY - 1;
@@ -6279,6 +6280,7 @@ auto map::place_items(
 auto mapgen_constructor::place_items(
     const item_group_id& loc, int chance, const point_omt_ms& p1, const point_omt_ms& p2,
     bool ongrass, const time_point& turn, int magazine, int ammo) -> std::vector<item*> {
+    const auto draws = placement_rng(mapgen_rng::domain::loot);
     return place_group(
         *this, loot_region{p1, p2},
         {.group = loc,
@@ -6976,6 +6978,14 @@ auto run_mapgen_func(const std::string& mapgen_id, mapgendata& dat) -> bool {
     ZoneScopedN("run_mapgen_func");
     const mapgen_trace::source_scope trace({.id = mapgen_id});
     return oter_mapgen.generate(dat, mapgen_id);
+}
+
+auto pick_mapgen_func(
+    const std::string& mapgen_id, const dimension_id& dimension, const tripoint_abs_omt& position)
+    -> std::shared_ptr<mapgen_function> {
+    const auto selection = scoped_rng(
+        mapgen_rng::seed(dimension, position, mapgen_rng::domain::selection));
+    return pick_mapgen_func(mapgen_id);
 }
 
 auto pick_mapgen_func(const std::string& mapgen_id) -> std::shared_ptr<mapgen_function> {

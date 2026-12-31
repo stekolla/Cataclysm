@@ -658,6 +658,7 @@ auto mapgen_constructor::spawn_items(
 auto mapgen_constructor::spawn_item(
     const point_omt_ms& p, const itype_id& type_id, const unsigned quantity, const int charges,
     const time_point& birthday, const int damlevel) -> void {
+    const auto draws = placement_rng(mapgen_rng::domain::loot);
     auto items = item_spawn::generate([&] {
         auto batch = item_spawn::batch{};
         batch.reserve(quantity);
@@ -834,6 +835,7 @@ auto mapgen_constructor::place_spawns(
     const mongroup_id& group, const int chance, const point_omt_ms& p1, const point_omt_ms& p2,
     const float density, const bool individual, const bool friendly, const std::string& name,
     const int mission_id) -> void {
+    const auto draws = placement_rng(mapgen_rng::domain::encounters);
     if (!group.is_valid()) {
         if (previewing()) {
             preview_warning("Invalid spawn group " + group.str());
@@ -932,6 +934,7 @@ auto mapgen_constructor::place_toilet(const point_omt_ms& p, const int charges) 
 
 auto mapgen_constructor::place_vending(
     const point_omt_ms& p, const item_group_id& type, const bool reinforced) -> void {
+    const auto draws = placement_rng(mapgen_rng::domain::loot);
     if (reinforced) {
         furn_set(p, f_vending_reinforced);
         place_items(type, 100, p, p, false, calendar::start_of_cataclysm);
@@ -1017,6 +1020,7 @@ auto mapgen_constructor::add_vehicle(
     const std::variant<vgroup_id, vproto_id>& type_, const point_omt_ms& p, const units::angle dir,
     const int veh_fuel, const int veh_status, const bool merge_wrecks, std::optional<bool> locked,
     std::optional<bool> has_keys, bool place_beyond_bounds) -> vehicle* {
+    const auto draws = placement_rng(mapgen_rng::domain::vehicles);
     const auto type = std::visit(
         [](const auto& v) -> vproto_id {
             using T = std::decay_t<decltype(v)>;

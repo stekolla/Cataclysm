@@ -3490,7 +3490,7 @@ auto overmap::get_mapgen_args_slot(const tripoint_om_omt& p) -> overmap::mapgen_
     auto it = mapgen_args_index.find(p);
     if (it == mapgen_args_index.end()) { return {}; }
     const int idx = it->second;
-    return {&mapgen_arg_storage[idx], &mapgen_args_init_flags_[idx]};
+    return {&mapgen_arg_storage[idx], &mapgen_args_init_flags_[idx], idx};
 }
 
 void overmap::sync_mapgen_args_init_flags() {

@@ -238,6 +238,7 @@ void VehicleSpawn::apply(map& m, const std::string& terrain_name, const int& z) 
 }
 
 auto VehicleSpawn::apply(mapgen_constructor& m, const std::string& terrain_name) const -> void {
+    const auto draws = m.placement_rng(mapgen_rng::domain::vehicles);
     const auto vehicle_spawn_rate = get_option<float>("VEHICLE_SPAWNRATE");
     const auto num_applications = roll_remainder(vehicle_spawn_rate);
 

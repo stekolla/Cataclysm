@@ -5,6 +5,7 @@
 #include "data_vars.h"
 #include "map/map.h"
 #include "mapgen_functions.h"
+#include "mapgen_rng.h"
 #include "point.h"
 #include "type_id.h"
 #include "units_angle.h"
@@ -46,6 +47,10 @@ public:
     // Scratch previews report skipped world effects to the caller.
     mapgen_constructor(
         mapbuffer& buffer, std::vector<std::string>& preview_warnings, unsigned seed);
+    auto placement_rng(mapgen_rng::domain category) -> std::optional<scoped_rng> {
+        if (!placements_) { return std::nullopt; }
+        return placements_->next(category);
+    }
     auto preview_seed() const -> unsigned { return preview_seed_; }
     auto previewing() const -> bool { return warnings_ != nullptr; }
     void preview_warning(std::string message) const;
@@ -207,13 +212,13 @@ public:
     auto destroy(const point_omt_ms& p) -> void;
     auto create_anomaly(
         const point_omt_ms& p, artifact_natural_property prop, bool create_rubble = true) -> void;
-    auto draw_map(mapgendata& dat, const mapgen_generate_options& options) -> mapgen_result;
     auto draw_office_tower(const mapgendata& dat) -> void;
     auto draw_temple(const mapgendata& dat) -> void;
     auto draw_mine(mapgendata& dat) -> void;
     auto draw_connections(const mapgendata& dat) -> void;
 
 private:
+    void draw_map(mapgendata& dat, mapgen_function* selected);
     auto submap_at(const point_omt_ms& p) const -> submap*;
     auto submap_at_grid(const point_omt_sm& gridp) const -> submap*;
     auto tile_at(const point_omt_ms& p) const -> std::pair<submap*, point_sm_ms>;
@@ -225,6 +230,7 @@ private:
     auto discard_generated_submaps() -> void;
 
     mapbuffer& buffer_;
+    std::optional<mapgen_rng::placements> placements_;
     unsigned preview_seed_ = 0;
     std::vector<std::string>* warnings_ = nullptr;
     tripoint_abs_omt abs_offset_ = tripoint_abs_omt::zero();

@@ -45,6 +45,7 @@ constexpr int LUA_API_VERSION = 2;
 #include "map/map.h"
 #include "mapgen/mapgen_async.h"
 #include "mapgen/mapgen_constructor.h"
+#include "mapgen/mapgen_rng.h"
 #include "messages.h"
 #include "mission.h"
 #include "mod_manager.h"
@@ -1249,6 +1250,8 @@ void run_on_game_load_hooks(lua_state& state) {
 
 void run_on_mapgen_postprocess_hooks(
     lua_state& state, mapgen_constructor& m, const tripoint_abs_omt& p, const time_point& when) {
+    const auto draws = scoped_rng(
+        mapgen_rng::seed(m.get_bound_dimension(), p, mapgen_rng::domain::postprocess));
     run_hooks(
         "on_mapgen_postprocess",
         [&](sol::table& params) {
@@ -1283,6 +1286,8 @@ void run_on_mapgen_postprocess_hooks_batch(
     params["map"] = &constructor;
 
     std::ranges::for_each(items, [&](const mapgen_hook_batch_item& item) {
+        const auto draws = scoped_rng(mapgen_rng::seed(
+            constructor.get_bound_dimension(), item.omt_pos, mapgen_rng::domain::postprocess));
         constructor.bind_omt_for_hook(item.omt_pos);
         params["prev"] = sol::lua_nil;
         params["omt"] = cata::detail::lua_coords::to_lua(item.omt_pos);

@@ -332,6 +332,7 @@ public:
         /** Atomic flag: 0 = not yet initialized, 1 = initialized.
          *  Access via std::atomic_ref<char>; never read/written directly. */
         char* init_flag = nullptr;
+        int instance = 0;
         explicit operator bool() const noexcept { return args != nullptr; }
     };
     auto get_mapgen_args_slot(const tripoint_om_omt& p) -> mapgen_args_slot;

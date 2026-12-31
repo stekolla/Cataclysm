@@ -1,6 +1,8 @@
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
+#include "dimension_info.h"
+#include "game/active_world.h"
 #include "item.h"
 #include "item_group.h"
 #include "json.h"
@@ -13,11 +15,86 @@
 #include "mapgen/mapgen_trace.h"
 #include "mapgen/mapgendata.h"
 #include "options_helpers.h"
+#include "overmap/overmap_special.h"
+#include "overmap/overmapbuffer.h"
+#include "overmap/overmapbuffer_registry.h"
 #include "trap.h"
 #include "type_id.h"
 #include "utils/scoped_rng.h"
+#include "world.h"
 
+#include <array>
 #include <sstream>
+#include <tuple>
+#include <vector>
+
+// Live generation needs the active world seed, overmap neighbors and Lua hooks.
+TEST_CASE(
+    "initial_mapgen_is_independent_of_exploration_order", "[integration][mapgen][item_spawn]") {
+    const auto dim = dimension_id("test_initial_mapgen");
+    const auto cleanup = on_out_of_scope([&] { unload_overmapbuffer_dimension(dim); });
+    auto& seed = get_active_world()->info->world_seed;
+    const auto restore = restore_on_out_of_scope(seed);
+    seed = 71432;
+    const override_option rate("ITEM_SPAWNRATE", "0.5");
+    auto& terrain = get_overmapbuffer(dim);
+    pocket_dimension_data pocket;
+    pocket.bounds.boundary_overmap_terrain = oter_str_id("pd_border");
+    pocket.bounds.min_bound = {0, 0, -1};
+    pocket.bounds.max_bound = {99, 99, 1};
+    terrain.set_pocket_info(pocket);
+    auto batch = overmap_special_batch(point_abs_om{});
+    terrain.create_custom_overmap(point_abs_om{}, batch);
+    const std::array sites{tripoint_abs_omt{20, 20, 0}, tripoint_abs_omt{21, 20, 0}};
+    for (const auto& site : sites) { terrain.ter_set(site, oter_id("open_air")); }
+
+    const auto generator = std::make_shared<mapgen_function_builtin>([](mapgendata& dat) {
+        dat.m.draw_fill_background(t_floor);
+        dat.m.furn_set({rng(0, 23), rng(0, 23)}, f_plant_seed);
+        for (int i = 0; i < 4; ++i) {
+            dat.m.place_items(item_group_id("test_spawn_collection"), 100, {0, 0}, {23, 23}, true,
+                              calendar::start_of_cataclysm);
+        }
+    });
+    struct initial_tile {
+        std::vector<point_omt_ms> furniture;
+        std::vector<std::tuple<point_omt_ms, itype_id, int, int>> loot;
+        auto operator==(const initial_tile&) const -> bool = default;
+    };
+    const auto generate = [&](bool reversed) {
+        mapbuffer buffer;
+        buffer.set_dimension_id(dim);
+        mapgen_constructor constructor(buffer);
+        std::array<initial_tile, 2> result;
+        const auto ambient = scoped_rng(reversed ? 100 : 200);
+        for (const int index : reversed ? std::array{1, 0} : std::array{0, 1}) {
+            rng_bits();
+            const auto before = rng_get_engine();
+            REQUIRE(
+                constructor
+                    .generate(sites[index], calendar::turn,
+                              {.worker_safe = reversed,
+                               .use_selected_mapgen = true,
+                               .selected_mapgen = generator})
+                    .is_generated());
+            CHECK((rng_get_engine() == before));
+            for (const auto& p : constructor.points_on_zlevel()) {
+                if (constructor.furn(p) != f_null) { result[index].furniture.push_back(p); }
+                for (const auto* it : constructor.i_at(p)) {
+                    result[index].loot.emplace_back(p, it->typeId(), it->charges, it->damage());
+                }
+            }
+            REQUIRE_FALSE(result[index].furniture.empty());
+            REQUIRE_FALSE(result[index].loot.empty());
+        }
+        return result;
+    };
+    const auto forward = generate(false);
+    CHECK(forward == generate(true));
+    CHECK(forward[0].loot != forward[1].loot);
+    seed = 71433;
+    CHECK(forward[0].loot != generate(false)[0].loot);
+}
 
 TEST_CASE("mapgen_samples_top_level_loot_once_per_target", "[data][mapgen][item_spawn]") {
     const auto [rate, count] = GENERATE(

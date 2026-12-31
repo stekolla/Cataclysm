@@ -25,6 +25,7 @@
 #include "map/map.h"
 #include "map_iterator.h"
 #include "mapgen/map_extras.h"
+#include "mapgen/mapgen_rng.h"
 #include "mapgen/mapgendata.h"
 #include "memory_fast.h"
 #include "mongroup.h"
@@ -808,6 +809,13 @@ auto overmapbuffer::get_or_init_mapgen_args(
                      terrain_type_id);
             return std::nullopt;
         }
+        // All tiles of a special share a saved slot. The first tile to load
+        // must neither choose the seed nor consume its own layout draws.
+        const auto origin = project_to<coords::omt>(om_loc.om->pos());
+        const auto seed = mapgen_rng::
+            seed(dimension_id_, tripoint_abs_omt(origin, 0), mapgen_rng::domain::special);
+        const auto draws = scoped_rng(
+            overmap_generation::mix(seed, static_cast<unsigned>(slot.instance)));
         *slot.args = (**s).get_args(md);
 #if defined(__cpp_lib_atomic_ref)
         std::atomic_ref<char>(*slot.init_flag).store(1, std::memory_order_release);
