@@ -590,7 +590,7 @@ void game::toggle_fullscreen() {
 
 void game::toggle_pixel_minimap() {
 #if defined(TILES)
-    if (pixel_minimap_option) { clear_window_area(w_pixel_minimap); }
+    clear_sdl_display_buffer_before_redraw();
     pixel_minimap_option = !pixel_minimap_option;
     mark_main_ui_adaptor_resize();
 #endif // TILES
@@ -3821,9 +3821,6 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             w_minimap = w_minimap_ptr =
                 catacurses::newwin(MINIMAP_HEIGHT, MINIMAP_WIDTH, point_zero);
 
-            // need to init in order to avoid crash. gets updated by the panel code.
-            w_pixel_minimap = catacurses::newwin(1, 1, point_zero);
-
             ui.position_from_window(catacurses::stdscr);
         });
         ui->mark_resize();
@@ -3947,11 +3944,7 @@ void game::draw_panels(bool force_draw) {
             h += spacer;
             if (panel.toggle && panel.render() && h > 0) {
                 if (panel.always_draw || draw_this_turn) {
-                    panel.draw(
-                        u,
-                        catacurses::newwin(
-                            h, panel.get_width(),
-                            point(sidebar_right ? TERMX - panel.get_width() : 0, y)));
+                    panel.draw_at(u, point(sidebar_right ? TERMX - panel.get_width() : 0, y), h);
                 }
                 if (show_panel_adm) {
                     const std::string panel_name = _(panel.get_name());
@@ -3987,7 +3980,6 @@ void game::draw_panels(bool force_draw) {
     previous_turn = current_turn;
 }
 
-void game::draw_pixel_minimap(const catacurses::window& w) { w_pixel_minimap = w; }
 
 bool game::is_in_viewport(const tripoint_bub_ms& p, int margin) const {
     const tripoint_rel_ms diff(u.bub_pos() + u.view_offset - p);

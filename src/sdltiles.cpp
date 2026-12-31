@@ -1670,28 +1670,23 @@ void draw_overmap() {
     needupdate = true;
 }
 
+void draw_pixel_minimap(point origin, point size) {
+    if (!tilecontext) { return; }
+    prepare_draw();
+    const auto area = get_window_dimensions(origin, size);
+    const auto pixels = area.window_size_pixel;
+    geometry->rect(
+        renderer, area.window_pos_pixel, pixels.x, pixels.y, color_as_sdl(catacurses::black));
+    tilecontext->draw_minimap(
+        area.window_pos_pixel, tripoint_bub_ms(get_avatar().bub_pos().xy(), g->ter_view_p.z()),
+        pixels.x, pixels.y);
+    cata_tiles::invalidate_preview_cells(origin, size);
+    needupdate = true;
+}
+
 void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
     prepare_draw();
-    WINDOW* const win = w.get<WINDOW>();
-    bool update = false;
-    if (g && w == g->w_pixel_minimap && pixel_minimap_option) {
-        // ensure the space the minimap covers is "dirtied".
-        // this is necessary when it's the only part of the sidebar being drawn
-        // TODO: Figure out how to properly make the minimap code do whatever it is this does
-        draw_window(font, w);
-
-        // Make sure the entire minimap window is black before drawing.
-        clear_window_area(w);
-        tilecontext->draw_minimap(
-            point(win->pos.x * fontwidth, win->pos.y * fontheight),
-            tripoint_bub_ms(::get_avatar().bub_pos().xy(), g->ter_view_p.z()),
-            win->width * font->width, win->height * font->height);
-        update = true;
-
-    } else {
-        update = draw_window(font, w);
-    }
-    if (update) { needupdate = true; }
+    if (draw_window(font, w)) { needupdate = true; }
 }
 
 static int alt_buffer = 0;

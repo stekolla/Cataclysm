@@ -883,10 +883,6 @@ private:
     void death_screen(); // Display our stats, "GAME OVER BOO HOO"
     void win_screen();   // Display our stats, "CONGRATULATIONS!"
     void draw_minimap(); // Draw the 5x5 minimap
-public:
-    // Draws the pixel minimap based on the player's current location
-    void draw_pixel_minimap(const catacurses::window& w);
-
 private:
     //  int autosave_timeout();  // If autosave enabled, how long we should wait for user inaction
     //  before saving.
@@ -990,8 +986,6 @@ public:
     std::optional<point> terrain_origin; // Terminal cells, set by the main UI layout.
     catacurses::window w_omlegend;
     catacurses::window w_minimap;
-    catacurses::window w_pixel_minimap;
-    // only a pointer, can refer to w_messages_short or w_messages_long
 
     // View offset based on the driving speed (if any)
     // that has been added to u.view_offset,

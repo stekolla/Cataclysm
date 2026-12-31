@@ -34,7 +34,7 @@ public:
         int ht, int wd, bool default_toggle_, std::function<bool()> render_func = default_render,
         bool force_draw = false);
 
-    std::function<void(avatar&, const catacurses::window&)> draw;
+    void draw_at(avatar& player, point origin, int rows) const;
     std::function<bool()> render;
 
     int get_height() const;
@@ -44,6 +44,7 @@ public:
     bool always_draw;
 
 private:
+    std::function<void(avatar&, const catacurses::window&)> draw;
     int height;
     int width;
     bool default_toggle;

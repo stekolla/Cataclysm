@@ -42,6 +42,7 @@
 #include "player.h"
 #include "pldata.h"
 #include "point.h"
+#include "sdltiles.h"
 #include "sounds.h"
 #include "string_formatter.h"
 #include "string_id.h"
@@ -323,6 +324,16 @@ static std::pair<nc_color, std::string> int_string(const avatar& p) {
 static std::pair<nc_color, std::string> per_string(const avatar& p) {
     const nc_color clr = color_compare_base(p.get_per_base(), p.get_per());
     return std::make_pair(clr, _("Per ") + value_trimmed(p.get_per()));
+}
+
+void window_panel::draw_at(avatar& player, point origin, int rows) const {
+#if defined(TILES)
+    if (height == -1) {
+        if (pixel_minimap_option) { draw_pixel_minimap(origin, point(width, rows)); }
+        return;
+    }
+#endif
+    draw(player, catacurses::newwin(rows, width, origin));
 }
 
 int window_panel::get_height() const {
@@ -1850,14 +1861,6 @@ static void draw_messages_classic(avatar&, const catacurses::window& w) {
     wnoutrefresh(w);
 }
 
-#if defined(TILES)
-static void draw_mminimap(avatar&, const catacurses::window& w) {
-    werase(w);
-    g->draw_pixel_minimap(w);
-    wnoutrefresh(w);
-}
-#endif
-
 static void draw_compass(avatar&, const catacurses::window& w) {
     werase(w);
     g->mon_info(w);
@@ -2233,7 +2236,7 @@ static std::vector<window_panel> initialize_default_classic_panels() {
 
     ret.emplace_back(draw_messages_classic, translate_marker("Log"), -2, 44, true);
 #if defined(TILES)
-    ret.emplace_back(draw_mminimap, translate_marker("Map"), -1, 44, true, default_render, true);
+    ret.emplace_back(nullptr, translate_marker("Map"), -1, 44, true, default_render, true);
 #endif // TILES
     ret.emplace_back(draw_ai_goal, "AI Needs", 1, 44, false);
     return ret;
@@ -2258,7 +2261,7 @@ static std::vector<window_panel> initialize_default_compact_panels() {
     ret.emplace_back(draw_compass, translate_marker("Comp.Compass"), 3, 32, false);
     ret.emplace_back(draw_simple_compass, translate_marker("Sim.Compass"), 1, 32, false);
 #if defined(TILES)
-    ret.emplace_back(draw_mminimap, translate_marker("Map"), -1, 32, true, default_render, true);
+    ret.emplace_back(nullptr, translate_marker("Map"), -1, 32, true, default_render, true);
 #endif // TILES
     ret.emplace_back(draw_ai_goal, "AI Needs", 1, 32, false);
 
@@ -2288,7 +2291,7 @@ static std::vector<window_panel> initialize_default_label_narrow_panels() {
     ret.emplace_back(draw_compass_padding, translate_marker("Comp.Compass"), 3, 32, false);
     ret.emplace_back(draw_simple_compass, translate_marker("Sim.Compass"), 1, 32, false);
 #if defined(TILES)
-    ret.emplace_back(draw_mminimap, translate_marker("Map"), -1, 32, true, default_render, true);
+    ret.emplace_back(nullptr, translate_marker("Map"), -1, 32, true, default_render, true);
 #endif // TILES
     ret.emplace_back(draw_ai_goal, "AI Needs", 1, 32, false);
 
@@ -2319,7 +2322,7 @@ static std::vector<window_panel> initialize_default_label_panels() {
     ret.emplace_back(draw_compass_padding, translate_marker("Comp.Compass"), 3, 44, false);
     ret.emplace_back(draw_simple_compass, translate_marker("Sim.Compass"), 1, 44, false);
 #if defined(TILES)
-    ret.emplace_back(draw_mminimap, translate_marker("Map"), -1, 44, true, default_render, true);
+    ret.emplace_back(nullptr, translate_marker("Map"), -1, 44, true, default_render, true);
 #endif // TILES
     ret.emplace_back(draw_ai_goal, "AI Needs", 1, 44, false);
 
