@@ -1,0 +1,189 @@
+# How the browser renders map tiles
+
+Use this guide when drawing or reviewing a replacement for the bundled tileset in
+**Cataclysm: Fault Lines**. For source files and packing, see
+[Change the bundled tileset](change-the-bundled-tileset.md). For the visual direction, see
+[Dusk](dusk-ascii-art.md).
+
+## Start with the unlit art
+
+The browser [computes sight and light on the CPU](../../src/compute/compute_backend.h).
+The [tiles build](../../CMakeLists.txt) enables the dynamic atlas by default. SDL draws the
+selected sprites, filtered and tinted as needed. A full-color sprite must work on its own at
+midday. Changing the hour does not apply a continuous sunset gradient to the map.
+
+Use value, outline and negative space to distinguish a door opening, a broken part, a loose
+item and a threat. Restrict permanent shading to the material, recesses and tight contact
+shadows. A painted pool of light would survive a power failure. A long painted shadow would
+rotate with its sprite and could point against the sun. A bright pixel emits no light by itself.
+
+## What reaches the player
+
+[Map cache construction](../../src/map/map.cpp) and the [light map](../../src/map/lightmap.cpp)
+answer three different questions before sprite selection.
+
+1. **What blocks light and sight?** `map::build_map_cache` prepares outside, floor and
+   transparency information, including vehicles. Terrain, furniture, fields and weather
+   affect transmission. Player-specific sight adjustments can change the view through a gap.
+   Transparent pixels in a PNG have no effect on these calculations.
+2. **How much light reaches a cell?** [Natural light](../../src/game.cpp) includes
+   [time, season and moonlight](../../src/calendar.cpp), weather, lightning and special
+   events. `build_sunlight_cache` descends through z-levels, accounting for floors and
+   vehicle cover. Daylight can spread through openings. Local sources include terrain,
+   furniture, fields, creatures, carried and dropped items and vehicle lights. Point lights,
+   directed beams and arcs propagate through the map. Source strength and ambient light
+   are tracked separately.
+3. **How much detail can the observer see?** `build_seen_cache` uses shadowcasting for
+   sight. Mirrors and cameras can extend it. `apparent_light_helper` combines the better
+   of ordinary sight and camera visibility with attenuation and local light. On an opaque
+   surface it samples visible, transparent neighbors on the observer's side or seen by a
+   camera. A lit room behind an opaque wall does not automatically light the near face.
+   `apparent_light_at` also considers perception, range scaling, detail range, impairment,
+   the observer's vision threshold and clairvoyance. The same cell can look different
+   from another position.
+
+## Which shadows belong in the art?
+
+| Source           | Effect                                                                                                                                                                                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shadowcasting    | Rays determine where sight or local light reaches. A door can block a beam when angled sunlight is off.                                                                                                                                                                                                                                 |
+| Angled sunlight  | The [performance option](../../data/json/options/performance.json) `FOV_3D_OCCLUSION` defaults off. When enabled during daylight, sky tests consider floors and opaque cells. Shadows fall west in the morning and east in the afternoon. Length is limited at low sun angles. Scattered and artificial light can still reach the cell. |
+| Low-light filter | The renderer calls this effect `shadow`. It reduces the value of a visible sprite and removes hue.                                                                                                                                                                                                                                      |
+| Contact shadow   | The [default art](../../gfx/MSX++UnDeadPeopleEdition/tile_config.json) shares a translucent black `bg` between the player, NPCs and many monsters. It anchors their feet. No per-sprite silhouette is projected onto neighboring cells.                                                                                                 |
+
+For a replacement, draw a reusable contact patch aligned to the feet. Leave it off clothing
+and weapon overlays so equipping several items cannot stack several shadows.
+
+## Visibility, memory and darkness
+
+[map::get_visibility](../../src/map/map.cpp) converts the cached level to a visibility
+state. [cata_tiles::draw and apply_vision_effects](../../src/cata_tiles.cpp) decide which
+layers to queue. These are the ordinary local-map cases before special senses and overrides.
+
+| Cached level    | What the observer gets                                            | What the tileset supplies                                                           |
+| --------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `LIT`, `BRIGHT` | Clear detail. Both normally use the same full-color path.         | Normal art, including any masks.                                                    |
+| `LOW`           | Clear detail with reduced values and no hue before colored light. | The same art, converted by the renderer.                                            |
+| `BRIGHT_ONLY`   | A light is perceptible without revealing the live contents.       | `lighting_lowlight_light`, or `lighting_boomered_light` with bile obscuring vision. |
+| `DARK`          | No ordinary detail.                                               | `lighting_lowlight_dark`, or `lighting_boomered_dark` with bile obscuring vision.   |
+| `BLANK`         | Hidden.                                                           | `lighting_hidden`.                                                                  |
+| `MEMORIZED`     | A separate redraw of remembered information when enabled.         | Normal art under the selected memory filter.                                        |
+
+The five `lighting_*` entries are **drawn assets**. They are distinct from pixel filters.
+The default `lighting_hidden` is opaque. The dark and light `lighting_lowlight_*` variants
+use alpha 204 and 191 respectively on a 0–255 scale. Treat these as reference values.
+Check their opacity and edges against unseen space, memory and vertical openings. Empty
+unknown space, a known room in memory and an illuminated cell beyond detail range should
+remain distinguishable.
+
+[Map memory](../../src/map_memory.cpp) stores an ID, subtile and rotation for terrain and
+a separate tile record for an overlay. It does not store a screenshot or an inventory.
+Terrain marked `NO_MEMORY` or `Z_TRANSPARENT` has special clearing rules. Furniture,
+detectable traps, displayed fields and stationary parts can occupy the overlay slot.
+A later write can replace it. Loose items, their stack marker and ordinary creatures
+do not persist in this way. Special vision can draw `infrared_creature` or another
+indicator without revealing the scene.
+
+Vehicles have an exception. When an invisible position is queued and a live vehicle is
+present, `draw_vpart` can draw its current selected part through the memory filter. It
+can also fall back to a saved part when no vehicle is present. Moving vehicles clear
+remembered overlays on visible draws. Check a parked vehicle, a moving one and its old
+position separately. Preserve stable lookup keys so existing saves can redraw memory.
+
+## From a cell to a stack of sprites
+
+The [local map renderer](../../src/cata_tiles.cpp) searches downward through openings,
+then draws from lower levels upward in screen rows. For each row it draws terrain and
+zone coloring, then furniture, graffiti and traps. The next passes draw fields and items,
+vehicle parts, then creatures. Zone marks and revival cues follow. Sound markers, combat
+animations, weather, targeting and cursor art have their own passes. Weather can also
+apply a translucent color over the viewport.
+
+- **Ground and structures.** Neighbor connections determine a subtile and rotation.
+  In `get_rotation_and_subtile`, south, east, west and north contribute bits 1, 2, 4
+  and 8. The 16 combinations use `unconnected`, `end_piece`, `edge`, `corner`,
+  `t_connection` and `center`. Test boundaries with unseen neighbors and partial
+  memory. Stage multi-cell furniture through the rules that actually select its pieces.
+  Weighted variants alone cannot coordinate the halves of a bed.
+- **Fields and loot.** `draw_field_or_item` checks the field's `display_field` and
+  `display_items` separately. Ordinary loot requires a visible cell and
+  [item access](../../src/map/item_visibility.h). Open surfaces show the uppermost
+  item. Containers require adjacency, including diagonals and the same cell. Sealed
+  containers suppress the contents. Multiple entries add `highlight_item` after a
+  successful item draw. Charges are not the stack count. Mannequins have a separate
+  clothing path. Keep collectible objects off permanent furniture art.
+- **Vehicles.** The [displayed part](../../src/vehicle/vehicle.cpp) depends on the
+  mount's installed parts, their draw priority and the viewer. The [display ID](../../src/vehicle/vehicle_display.cpp)
+  can use a proxy. A view from above can select the roof and sample exterior lighting.
+  The renderer requests `vp_<id>`, chooses `open` before `broken`, and reduces the
+  displayed direction to a four-way sprite orientation. An angled vehicle can occupy a
+  different footprint. Nonempty cargo uses `highlight_item` even for one item.
+  Keep this cue neutral. Test [vehicle interaction](../../src/vehicle/veh_interact.cpp) too.
+- **Characters.** Test `player_male`, `player_female`, `npc_male` and `npc_female`
+  with both facings. Worn and wielded items, mutations, effects and bionics use ordered
+  overlays. Lookup tries a sex-specific key then a generic key and can follow item
+  resemblance. Missing overlays can simply disappear. Check rider art, attitude and
+  `_sees_player` indicators separately. Keep gear removable from the base silhouette.
+
+## Lookup, color and depth
+
+1. **Resolve a key.** `find_tile_looks_like` tries the seasonal or ordinary key and
+   category-specific resemblance chains with a bounded search. A missing specific
+   corpse can use the generic corpse. `tile_type_search` also handles category-specific
+   defaults, eligible colored or default ASCII glyphs, category and subcategory
+   `unknown_*` art and finally `unknown`. Some paths check directly for a key and skip
+   this fallback chain. A fallback prevents a blank only when it exists and is used.
+2. **Choose the state.** The loader expands `additional_tiles` for a multi-tile key.
+   Integer arrays select orientations. Weighted entries select variations and can
+   contain orientation arrays. Idle animation uses weights as frame durations. The
+   seed depends on the category, for example a map position or vehicle mount. Variation
+   must preserve the meaning of the cell.
+3. **Compose the layers.** Background precedes foreground. Sheet dimensions, anchor
+   offsets, pixel scale and accumulated `height_3d` affect placement. The foreground
+   can raise later draws. A single foreground can be rotated or flipped. Multiple
+   images select the appropriate orientation. [Nearest-neighbor sampling](../../src/sdl/dynamic_atlas.cpp)
+   makes thin marks vulnerable at reduced zoom. Test tall art one row in front of an
+   actor. Near-camera retraction and `_transparent` lookup are display options, distinct
+   from simulated sight. The loader currently resets the tileset's `zlevel_height`
+   and retraction distance defaults. Verify actual placement in the browser.
+4. **Apply material color.** [Tint lookup](../../src/cata_tiles_color.cpp) can use flags,
+   definitions, tile or item variables, field color, vehicle paint and character tint
+   pairs. Match tint masks to each layer's variation weights and orientation counts.
+   In the default tint blend, red controls the blend amount, green affects saturation
+   and blue affects value. Other modes differ. Protect outlines, glass and highlights.
+5. **Select a visual effect.** In `draw_sprite_at` the priority is memory, ordinary
+   goggles, enhanced goggles, static lower-level coloring, underwater, low light, normal.
+   Goggles and water require an eligible draw. Ordinary monster, character and clothing
+   draws bypass those switches but can still receive low-light grayscale. The item
+   highlight requests `LIT` independently. The dynamic atlas applies material tint,
+   then the selected effect, then any enabled UV remap. The atlas caches the result.
+6. **Apply colored light and depth.** Colored lighting is enabled by default in the
+   [browser options](../../src/options.cpp). The CPU keeps the highest packed
+   intensity and color value at a cell. Overlapping colors compete for this slot.
+   Eligible normal and grayscale sprites receive a second additive draw of the same
+   texture modulated by the source color. Dark pixels gain little from this pass
+   and bright pixels can clip. Memory, independent previews,
+   overmap terrain and weather are excluded. Open air and covered vehicle parts have
+   special checks. With the default dynamic z effect, a cyan silhouette is overlaid
+   with increasing opacity for lower levels. The first level below uses alpha 48,
+   then each level adds 24 up to 192 on the local map. Static mode uses a fixed treatment.
+
+The [pixel filters](../../src/sdl_utils.cpp) use an [integer RGB average](../../src/sdl_utils.h).
+Low light keeps roughly five eighths of that average. Darkened memory keeps about one
+third of each channel. Default sepia memory maps the average through a power curve
+between two brown tones. Black is preserved. Underwater effects reduce red most.
+The dynamic atlas uses configured normal and enhanced goggle colors with different
+brightness for low and brighter light. Applying one filter to a finished scene misses
+the per-layer exceptions, opacity, lighting and visibility decisions.
+
+## Other views to check
+
+The [overmap](../../src/sdltiles.cpp) has its own tileset option, terrain type IDs,
+connections, roads, weather, notes, path and mission markers. Explored terrain can
+use the low-light filter. Transparent overmap tiles can expose levels below them.
+The [pixel minimap](../../src/pixel_minimap.cpp) derives map colors separately.
+Changing the atlas alone does not recolor it. A character preview bypasses local
+light sources. A [map editor preview](../../utilities/map-editor/frontend/src/renderer.ts)
+can check a footprint or seam, but cannot establish the player's sight or lighting.
+
+For a switch, follow the [replacement checklist](change-the-bundled-tileset.md#replace-the-bundled-art).

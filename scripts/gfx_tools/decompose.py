@@ -155,11 +155,10 @@ class TileSheetData(object):
 
     def parse_png(self, tile_entry, refs):
         all_pngnums = []
-        fg_id = tile_entry.get("fg", -10)
-        all_pngnums = self.parse_index(fg_id, all_pngnums, refs)
-
-        bg_id = tile_entry.get("bg", -10)
-        all_pngnums = self.parse_index(bg_id, all_pngnums, refs)
+        for layer in (tile_entry, *tile_entry.get("masks", [])):
+            for side in ("fg", "bg"):
+                if side in layer:
+                    self.parse_index(layer[side], all_pngnums, refs)
 
         add_tile_entrys = tile_entry.get("additional_tiles", [])
         for add_tile_entry in add_tile_entrys:
@@ -375,17 +374,15 @@ class PngRefs(object):
             new_index.append(self.pngnum_to_pngname[read_pngnums])
 
     def convert_pngnum_to_pngname(self, tile_entry):
-        new_fg = []
-        fg_id = tile_entry.get("fg", -10)
-        self.convert_index(fg_id, new_fg)
-        bg_id = tile_entry.get("bg", -10)
-        new_bg = []
-        self.convert_index(bg_id, new_bg)
+        for layer in (tile_entry, *tile_entry.get("masks", [])):
+            for side in ("fg", "bg"):
+                if side in layer:
+                    names = []
+                    self.convert_index(layer[side], names)
+                    layer[side] = names
         add_tile_entrys = tile_entry.get("additional_tiles", [])
         for add_tile_entry in add_tile_entrys:
             self.convert_pngnum_to_pngname(add_tile_entry)
-        tile_entry["fg"] = new_fg
-        tile_entry["bg"] = new_bg
 
         new_id = ""
         entity_id = tile_entry["id"]

@@ -1,0 +1,1801 @@
+{
+  "tile_info": [
+    {
+      "pixelscale": 1,
+      "width": 32,
+      "height": 32,
+      "iso": false,
+      "zlevel_height": 0,
+      "retract_dist_min": -1.0,
+      "retract_dist_max": 1.0
+    }
+  ],
+  "tiles-new": [
+    {
+      "file": "ground.png",
+      "//": "range 1 to 47",
+      "tiles": [
+        {
+          "id": "t_grass",
+          "rotates": false,
+          "fg": [
+            { "weight": 6, "sprite": 10 },
+            { "weight": 6, "sprite": 11 },
+            { "weight": 6, "sprite": 12 },
+            { "weight": 6, "sprite": 13 },
+            { "weight": 1, "sprite": 14 },
+            { "weight": 2, "sprite": 15 },
+            { "weight": 1, "sprite": 16 },
+            { "weight": 2, "sprite": 17 }
+          ]
+        },
+        {
+          "id": "t_grass_dead",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 18 },
+            { "weight": 1, "sprite": 19 },
+            { "weight": 1, "sprite": 20 },
+            { "weight": 1, "sprite": 21 }
+          ]
+        },
+        {
+          "id": "t_sidewalk",
+          "rotates": false,
+          "fg": [
+            { "weight": 6, "sprite": 35 },
+            { "weight": 6, "sprite": 36 },
+            { "weight": 6, "sprite": 37 },
+            { "weight": 6, "sprite": 38 },
+            { "weight": 1, "sprite": 39 },
+            { "weight": 1, "sprite": 40 }
+          ]
+        },
+        {
+          "id": "t_pavement",
+          "rotates": false,
+          "fg": [
+            { "weight": 4, "sprite": 28 },
+            { "weight": 4, "sprite": 29 },
+            { "weight": 1, "sprite": 30 },
+            { "weight": 1, "sprite": 31 },
+            { "weight": 4, "sprite": 32 },
+            { "weight": 4, "sprite": 33 },
+            { "weight": 4, "sprite": 34 }
+          ]
+        },
+        {
+          "id": [ "t_concrete", "t_thconc_floor" ],
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 2 }, { "weight": 1, "sprite": 3 }, { "weight": 1, "sprite": 4 } ]
+        },
+        {
+          "id": "t_floor",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 5 },
+            { "weight": 1, "sprite": 6 },
+            { "weight": 1, "sprite": 7 },
+            { "weight": 1, "sprite": 8 },
+            { "weight": 1, "sprite": 9 }
+          ]
+        },
+        {
+          "id": "t_linoleum_white",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 24 },
+            { "weight": 1, "sprite": 25 },
+            { "weight": 1, "sprite": 26 },
+            { "weight": 1, "sprite": 27 }
+          ]
+        },
+        {
+          "id": "t_linoleum_gray",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 22 }, { "weight": 1, "sprite": 23 } ]
+        },
+        { "id": "t_carpet_red", "rotates": false, "fg": 1 }
+      ]
+    },
+    {
+      "file": "landscape.png",
+      "//": "range 48 to 159",
+      "tiles": [
+        {
+          "id": [ "t_dirt", "t_dirt_underground" ],
+          "fg": [
+            { "sprite": 56, "weight": 1 },
+            { "sprite": 57, "weight": 1 },
+            { "sprite": 58, "weight": 1 },
+            { "sprite": 59, "weight": 1 },
+            { "sprite": 60, "weight": 1 },
+            { "sprite": 61, "weight": 1 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_dirtfloor", "t_dirtfloor_no_roof", "t_dirtfloor_thatchroof" ],
+          "fg": [ { "sprite": 62, "weight": 1 }, { "sprite": 63, "weight": 1 }, { "sprite": 64, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_clay", "t_clay_underground" ],
+          "fg": [ { "sprite": 48, "weight": 1 }, { "sprite": 49, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_sand", "t_sand_underground" ],
+          "fg": [ { "sprite": 117, "weight": 1 }, { "sprite": 118, "weight": 1 }, { "sprite": 119, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_mud", "t_mud_underground" ],
+          "fg": [ { "sprite": 89, "weight": 1 }, { "sprite": 90, "weight": 1 }, { "sprite": 91, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_woodchips",
+          "fg": [ { "sprite": 157, "weight": 1 }, { "sprite": 158, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_railroad_rubble",
+          "fg": [ { "sprite": 106, "weight": 1 }, { "sprite": 107, "weight": 1 }, { "sprite": 108, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_dirtmound", "t_dirtmoundfloor" ],
+          "fg": [ { "sprite": 65, "weight": 1 }, { "sprite": 66, "weight": 1 } ],
+          "rotates": false
+        },
+        { "id": [ "t_claymound", "t_claymound_underground" ], "fg": 50, "rotates": false },
+        { "id": "t_sandmound", "fg": 120, "rotates": false },
+        {
+          "id": "t_grass_long",
+          "fg": [
+            { "sprite": 72, "weight": 1 },
+            { "sprite": 73, "weight": 1 },
+            { "sprite": 74, "weight": 1 },
+            { "sprite": 75, "weight": 1 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": "t_grass_tall",
+          "fg": [
+            { "sprite": 76, "weight": 1 },
+            { "sprite": 77, "weight": 1 },
+            { "sprite": 78, "weight": 1 },
+            { "sprite": 79, "weight": 1 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_moss", "t_moss_underground" ],
+          "fg": [ { "sprite": 86, "weight": 1 }, { "sprite": 87, "weight": 1 }, { "sprite": 88, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_grass_white",
+          "fg": 80,
+          "multitile": true,
+          "rotates": false,
+          "additional_tiles": [
+            { "id": "center", "fg": 80 },
+            { "id": "corner", "fg": 81 },
+            { "id": "t_connection", "fg": 84 },
+            { "id": "edge", "fg": 82 },
+            { "id": "end_piece", "fg": 83 },
+            { "id": "unconnected", "fg": 85 }
+          ]
+        },
+        {
+          "id": "t_grass_golf",
+          "fg": [ { "sprite": 70, "weight": 1 }, { "sprite": 71, "weight": 1 } ],
+          "rotates": false
+        },
+        { "id": "t_golf_hole", "fg": 69, "rotates": false },
+        { "id": "t_fern", "fg": 67, "rotates": false },
+        { "id": "t_fern_harvested", "fg": 68, "rotates": false },
+        {
+          "id": "t_underbrush_harvested",
+          "fg": [ { "sprite": 132, "weight": 1 }, { "sprite": 133, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_rock_floor", "t_rock_floor_no_roof" ],
+          "fg": [
+            { "sprite": 113, "weight": 1 },
+            { "sprite": 114, "weight": 1 },
+            { "sprite": 115, "weight": 1 },
+            { "sprite": 116, "weight": 1 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": "t_rock",
+          "fg": [
+            { "sprite": 109, "weight": 1 },
+            { "sprite": 110, "weight": 1 },
+            { "sprite": 111, "weight": 1 },
+            { "sprite": 112, "weight": 1 }
+          ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ]
+            },
+            {
+              "id": "corner",
+              "bg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ],
+              "fg": 51
+            },
+            {
+              "id": "t_connection",
+              "bg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ],
+              "fg": 54
+            },
+            {
+              "id": "edge",
+              "bg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ],
+              "fg": 52
+            },
+            {
+              "id": "end_piece",
+              "bg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ],
+              "fg": 53
+            },
+            {
+              "id": "unconnected",
+              "bg": [
+                { "sprite": 109, "weight": 1 },
+                { "sprite": 110, "weight": 1 },
+                { "sprite": 111, "weight": 1 },
+                { "sprite": 112, "weight": 1 }
+              ],
+              "fg": 55
+            }
+          ]
+        },
+        {
+          "id": [ "t_water_sh", "t_water_sh_underground" ],
+          "fg": [
+            { "sprite": 153, "weight": 1 },
+            { "sprite": 154, "weight": 1 },
+            { "sprite": 155, "weight": 1 },
+            { "sprite": 156, "weight": 1 }
+          ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ]
+            },
+            {
+              "id": "corner",
+              "bg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ],
+              "fg": 123
+            },
+            {
+              "id": "t_connection",
+              "bg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ],
+              "fg": 126
+            },
+            {
+              "id": "edge",
+              "bg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ],
+              "fg": 124
+            },
+            {
+              "id": "end_piece",
+              "bg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ],
+              "fg": 125
+            },
+            {
+              "id": "unconnected",
+              "bg": [
+                { "sprite": 153, "weight": 1 },
+                { "sprite": 154, "weight": 1 },
+                { "sprite": 155, "weight": 1 },
+                { "sprite": 156, "weight": 1 }
+              ],
+              "fg": 127
+            }
+          ]
+        },
+        {
+          "id": [ "t_water_dp", "t_water_dp_underground" ],
+          "fg": [
+            { "sprite": 134, "weight": 1 },
+            { "sprite": 135, "weight": 1 },
+            { "sprite": 136, "weight": 1 },
+            { "sprite": 137, "weight": 1 }
+          ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ]
+            },
+            {
+              "id": "corner",
+              "bg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ],
+              "fg": 123
+            },
+            {
+              "id": "t_connection",
+              "bg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ],
+              "fg": 126
+            },
+            {
+              "id": "edge",
+              "bg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ],
+              "fg": 124
+            },
+            {
+              "id": "end_piece",
+              "bg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ],
+              "fg": 125
+            },
+            {
+              "id": "unconnected",
+              "bg": [
+                { "sprite": 134, "weight": 1 },
+                { "sprite": 135, "weight": 1 },
+                { "sprite": 136, "weight": 1 },
+                { "sprite": 137, "weight": 1 }
+              ],
+              "fg": 127
+            }
+          ]
+        },
+        {
+          "id": [ "t_water_murky", "t_water_sh_murky_underground" ],
+          "fg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ]
+            },
+            {
+              "id": "corner",
+              "bg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+              "fg": 123
+            },
+            {
+              "id": "t_connection",
+              "bg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+              "fg": 126
+            },
+            {
+              "id": "edge",
+              "bg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+              "fg": 124
+            },
+            {
+              "id": "end_piece",
+              "bg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+              "fg": 125
+            },
+            {
+              "id": "unconnected",
+              "bg": [ { "sprite": 146, "weight": 1 }, { "sprite": 147, "weight": 1 }, { "sprite": 148, "weight": 1 } ],
+              "fg": 127
+            }
+          ]
+        },
+        {
+          "id": [ "t_swater_sh", "t_swater_sh_underground" ],
+          "fg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ] },
+            { "id": "corner", "bg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ], "fg": 123 },
+            {
+              "id": "t_connection",
+              "bg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ],
+              "fg": 126
+            },
+            { "id": "edge", "bg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ], "fg": 124 },
+            { "id": "end_piece", "bg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ], "fg": 125 },
+            {
+              "id": "unconnected",
+              "bg": [ { "sprite": 130, "weight": 1 }, { "sprite": 131, "weight": 1 } ],
+              "fg": 127
+            }
+          ]
+        },
+        {
+          "id": [ "t_swater_dp", "t_swater_dp_underground" ],
+          "fg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ],
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ] },
+            { "id": "corner", "bg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ], "fg": 123 },
+            {
+              "id": "t_connection",
+              "bg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ],
+              "fg": 126
+            },
+            { "id": "edge", "bg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ], "fg": 124 },
+            { "id": "end_piece", "bg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ], "fg": 125 },
+            {
+              "id": "unconnected",
+              "bg": [ { "sprite": 128, "weight": 1 }, { "sprite": 129, "weight": 1 } ],
+              "fg": 127
+            }
+          ]
+        },
+        {
+          "id": [ "t_water_moving_sh", "t_water_moving_sh_underground" ],
+          "fg": [
+            { "sprite": 142, "weight": 18 },
+            { "sprite": 143, "weight": 18 },
+            { "sprite": 144, "weight": 18 },
+            { "sprite": 145, "weight": 18 }
+          ],
+          "rotates": false,
+          "multitile": true,
+          "animated": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "animated": true
+            },
+            {
+              "id": "corner",
+              "bg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "fg": 123,
+              "animated": true
+            },
+            {
+              "id": "t_connection",
+              "bg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "fg": 126,
+              "animated": true
+            },
+            {
+              "id": "edge",
+              "bg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "fg": 124,
+              "animated": true
+            },
+            {
+              "id": "end_piece",
+              "bg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "fg": 125,
+              "animated": true
+            },
+            {
+              "id": "unconnected",
+              "bg": [
+                { "sprite": 142, "weight": 18 },
+                { "sprite": 143, "weight": 18 },
+                { "sprite": 144, "weight": 18 },
+                { "sprite": 145, "weight": 18 }
+              ],
+              "fg": 127,
+              "animated": true
+            }
+          ]
+        },
+        {
+          "id": [ "t_water_moving_dp", "t_water_moving_dp_underground" ],
+          "fg": [
+            { "sprite": 138, "weight": 18 },
+            { "sprite": 139, "weight": 18 },
+            { "sprite": 140, "weight": 18 },
+            { "sprite": 141, "weight": 18 }
+          ],
+          "rotates": false,
+          "multitile": true,
+          "animated": true,
+          "additional_tiles": [
+            {
+              "id": "center",
+              "fg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "animated": true
+            },
+            {
+              "id": "corner",
+              "bg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "fg": 123,
+              "animated": true
+            },
+            {
+              "id": "t_connection",
+              "bg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "fg": 126,
+              "animated": true
+            },
+            {
+              "id": "edge",
+              "bg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "fg": 124,
+              "animated": true
+            },
+            {
+              "id": "end_piece",
+              "bg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "fg": 125,
+              "animated": true
+            },
+            {
+              "id": "unconnected",
+              "bg": [
+                { "sprite": 138, "weight": 18 },
+                { "sprite": 139, "weight": 18 },
+                { "sprite": 140, "weight": 18 },
+                { "sprite": 141, "weight": 18 }
+              ],
+              "fg": 127,
+              "animated": true
+            }
+          ]
+        },
+        {
+          "id": "t_sewage",
+          "fg": [ { "sprite": 121, "weight": 1 }, { "sprite": 122, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_water_pool_shallow", "t_water_pool_shallow_outdoors" ],
+          "fg": [ { "sprite": 151, "weight": 1 }, { "sprite": 152, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": [ "t_water_pool", "t_water_pool_outdoors" ],
+          "fg": [ { "sprite": 149, "weight": 1 }, { "sprite": 150, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_pavement_y",
+          "fg": [ { "sprite": 96, "weight": 1 }, { "sprite": 97, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_pavement_y_solid",
+          "fg": [ { "sprite": 98, "weight": 1 }, { "sprite": 99, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_pavement_y_solid_ew",
+          "fg": [ { "sprite": 101, "weight": 1 }, { "sprite": 102, "weight": 1 } ],
+          "rotates": false
+        },
+        { "id": "t_pavement_y_solid_ne", "fg": 103, "rotates": false },
+        { "id": "t_pavement_y_solid_es", "fg": 100, "rotates": false },
+        { "id": "t_pavement_y_solid_sw", "fg": 104, "rotates": false },
+        { "id": "t_pavement_y_solid_wn", "fg": 105, "rotates": false },
+        {
+          "id": "t_pavement_w",
+          "fg": [ { "sprite": 92, "weight": 1 }, { "sprite": 93, "weight": 1 } ],
+          "rotates": false
+        },
+        {
+          "id": "t_pavement_w_ew",
+          "fg": [ { "sprite": 94, "weight": 1 }, { "sprite": 95, "weight": 1 } ],
+          "rotates": false
+        }
+      ]
+    },
+    {
+      "file": "structures.png",
+      "//": "range 160 to 287",
+      "tiles": [
+        { "id": "t_door_frame", "fg": 260, "rotates": false, "bg": 7 },
+        {
+          "id": [ "t_door_glass_o", "t_door_glass_green_o", "t_door_glass_red_o" ],
+          "fg": 261,
+          "rotates": false,
+          "bg": 25
+        },
+        { "id": "t_door_metal_o", "fg": 263, "rotates": false, "bg": 3 },
+        { "id": "t_door_metal_c", "fg": 262, "rotates": false, "bg": 3 },
+        { "id": "t_door_b", "fg": 259, "rotates": false, "bg": 7 },
+        { "id": [ "t_window_boarded", "t_door_boarded" ], "fg": 277, "rotates": false, "bg": 7 },
+        { "id": [ "t_window_frame", "t_window_frame_domestic" ], "fg": 279, "rotates": false, "bg": 7 },
+        { "id": [ "t_window_empty", "t_window_empty_domestic" ], "fg": 278, "rotates": false, "bg": 7 },
+        { "id": "t_console", "fg": 258, "rotates": false, "bg": 3 },
+        { "id": "t_manhole", "fg": 269, "rotates": false, "bg": 32 },
+        { "id": [ "t_metal_floor", "t_metal_floor_olight" ], "fg": 270, "rotates": false },
+        { "id": "t_thconc_floor_olight", "fg": 273, "rotates": false, "bg": 3 },
+        { "id": "t_wood_stairs_up", "fg": 281, "rotates": false, "bg": 7 },
+        { "id": "t_wood_stairs_down", "fg": 280, "rotates": false, "bg": 7 },
+        { "id": "t_stairs_up", "fg": 272, "rotates": false, "bg": 3 },
+        { "id": "t_stairs_down", "fg": 271, "rotates": false, "bg": 3 },
+        { "id": "t_ladder_up", "fg": 267, "rotates": false, "bg": 3 },
+        { "id": "t_ladder_down", "fg": 266, "rotates": false, "bg": 3 },
+        { "id": "t_ladder_up_down", "fg": 268, "rotates": false, "bg": 3 },
+        { "id": [ "t_fencegate_c", "t_chaingate_c", "t_chaingate_l" ], "fg": 264, "rotates": false, "bg": 12 },
+        { "id": [ "t_fencegate_o", "t_chaingate_o" ], "fg": 265, "rotates": false, "bg": 12 },
+        { "id": "t_tree_young", "fg": 276, "rotates": false, "bg": 10 },
+        { "id": [ "t_tree_dead", "t_tree_deadpine" ], "fg": 274, "rotates": false, "bg": 10 },
+        { "id": [ "t_tree_transparent", "t_tree_pine_transparent" ], "fg": 275, "rotates": false, "bg": 10 },
+        {
+          "id": "t_brick_wall",
+          "rotates": false,
+          "fg": 161,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 176, "bg": 2 },
+            { "id": "corner", "fg": [ 164, 171, 173, 166 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 168, 172, 175, 174 ], "bg": 2 },
+            { "id": "edge", "fg": [ 170, 167 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 162, 163, 169, 165 ], "bg": 2 },
+            { "id": "unconnected", "fg": 161, "bg": 2 }
+          ],
+          "bg": 2
+        },
+        {
+          "id": [
+            "t_wall_w",
+            "t_wall_paintable",
+            "t_wall",
+            "t_wall_r",
+            "t_wall_b",
+            "t_wall_g",
+            "t_wall_y",
+            "t_wall_P",
+            "t_wall_p",
+            "t_concrete_wall",
+            "t_wall_metal"
+          ],
+          "rotates": false,
+          "fg": 234,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 249, "bg": 2 },
+            { "id": "corner", "fg": [ 237, 244, 246, 239 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 241, 245, 248, 247 ], "bg": 2 },
+            { "id": "edge", "fg": [ 243, 240 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 235, 236, 242, 238 ], "bg": 2 },
+            { "id": "unconnected", "fg": 234, "bg": 2 }
+          ],
+          "bg": 2
+        },
+        {
+          "id": "t_chainfence",
+          "rotates": false,
+          "fg": 177,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 192, "bg": 35 },
+            { "id": "corner", "fg": [ 180, 187, 189, 182 ], "bg": 35 },
+            { "id": "t_connection", "fg": [ 184, 188, 191, 190 ], "bg": 35 },
+            { "id": "edge", "fg": [ 186, 183 ], "bg": 35 },
+            { "id": "end_piece", "fg": [ 178, 179, 185, 181 ], "bg": 35 },
+            { "id": "unconnected", "fg": 177, "bg": 35 }
+          ],
+          "bg": 35
+        },
+        {
+          "id": "t_fence",
+          "rotates": false,
+          "fg": 199,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 214, "bg": 10 },
+            { "id": "corner", "fg": [ 202, 209, 211, 204 ], "bg": 10 },
+            { "id": "t_connection", "fg": [ 206, 210, 213, 212 ], "bg": 10 },
+            { "id": "edge", "fg": [ 208, 205 ], "bg": 10 },
+            { "id": "end_piece", "fg": [ 200, 201, 207, 203 ], "bg": 10 },
+            { "id": "unconnected", "fg": 199, "bg": 10 }
+          ],
+          "bg": 10
+        },
+        {
+          "id": "t_wall_glass",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 230 },
+            { "weight": 1, "sprite": 231 },
+            { "weight": 1, "sprite": 232 },
+            { "weight": 1, "sprite": 233 }
+          ],
+          "bg": 2
+        },
+        { "id": "t_door_glass_c", "rotates": false, "fg": 196, "bg": 2 },
+        { "id": "t_window_domestic", "rotates": false, "fg": 250, "bg": 7 },
+        { "id": [ "t_window_no_curtains", "t_window" ], "rotates": false, "fg": 251, "bg": 7 },
+        { "id": "t_window_open", "rotates": false, "fg": 253, "bg": 7 },
+        { "id": "t_window_no_curtains_open", "rotates": false, "fg": 252, "bg": 7 },
+        { "id": "t_curtains", "rotates": false, "fg": 194, "bg": 7 },
+        {
+          "id": [ "t_door_c", "t_door_locked", "t_door_locked_interior", "t_door_locked_alarm" ],
+          "rotates": false,
+          "fg": 195,
+          "bg": 7
+        },
+        { "id": "t_door_locked_peep", "rotates": false, "fg": 197, "bg": 7 },
+        { "id": "t_door_o", "rotates": false, "fg": 198, "bg": 7 },
+        { "id": "t_gutter_downspout", "rotates": false, "fg": 215, "bg": 35 },
+        { "id": "t_atm", "rotates": false, "fg": 160, "bg": 35 },
+        { "id": "t_console_broken", "rotates": false, "fg": 193, "bg": 35 },
+        {
+          "id": "t_underbrush",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 227 }, { "weight": 1, "sprite": 228 }, { "weight": 1, "sprite": 229 } ],
+          "bg": 10
+        },
+        {
+          "id": "t_shrub",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 217 },
+            { "weight": 1, "sprite": 218 },
+            { "weight": 1, "sprite": 219 },
+            { "weight": 1, "sprite": 220 }
+          ],
+          "bg": 10
+        },
+        { "id": "t_shrub_raspberry", "rotates": false, "fg": 224, "bg": 10 },
+        { "id": "t_shrub_blueberry", "rotates": false, "fg": 222, "bg": 10 },
+        { "id": "t_shrub_lilac", "rotates": false, "fg": 223, "bg": 10 },
+        { "id": "t_shrub_blackberry", "rotates": false, "fg": 221, "bg": 10 },
+        { "id": "t_shrub_strawberry", "rotates": false, "fg": 226, "bg": 10 },
+        { "id": "t_shrub_rose", "rotates": false, "fg": 225, "bg": 10 },
+        { "id": "t_manhole_cover", "rotates": false, "fg": 216, "bg": 29 },
+        { "id": "t_stump", "fg": 257, "rotates": false, "bg": 12 },
+        { "id": "t_shrub_hydrangea", "fg": 255, "rotates": false, "bg": 10 },
+        { "id": "t_shrub_peanut", "fg": 256, "rotates": false, "bg": 10 },
+        { "id": "t_shrub_grape", "fg": 254, "rotates": false, "bg": 10 }
+      ]
+    },
+    {
+      "file": "fixtures.png",
+      "//": "range 288 to 383",
+      "tiles": [
+        {
+          "id": "f_bed",
+          "fg": 370,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [ { "id": "corner", "fg": [ 291, 293, 294, 292 ] } ]
+        },
+        {
+          "id": "f_bathtub",
+          "fg": 369,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [ { "id": "end_piece", "fg": [ 372, 289, 373, 290 ] } ]
+        },
+        {
+          "id": "f_sofa",
+          "fg": 371,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [ { "id": "end_piece", "fg": [ 375, 335, 376, 336 ] }, { "id": "edge", "fg": [ 374, 324 ] } ]
+        },
+        { "id": "f_sign", "rotates": false, "fg": 367 },
+        { "id": "f_statue", "rotates": false, "fg": 368 },
+        {
+          "id": "f_datura",
+          "rotates": false,
+          "fg": [ { "sprite": 363, "weight": 1 }, { "sprite": 364, "weight": 1 } ]
+        },
+        {
+          "id": "f_dahlia",
+          "rotates": false,
+          "fg": [ { "sprite": 361, "weight": 1 }, { "sprite": 362, "weight": 1 } ]
+        },
+        {
+          "id": "f_mutpoppy",
+          "rotates": false,
+          "fg": [ { "sprite": 365, "weight": 1 }, { "sprite": 366, "weight": 1 } ]
+        },
+        {
+          "id": "f_bluebell",
+          "rotates": false,
+          "fg": [ { "sprite": 359, "weight": 1 }, { "sprite": 360, "weight": 1 } ]
+        },
+        {
+          "id": "f_bench",
+          "rotates": false,
+          "fg": 343,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 358 },
+            { "id": "corner", "fg": [ 346, 353, 355, 348 ] },
+            { "id": "t_connection", "fg": [ 350, 354, 357, 356 ] },
+            { "id": "edge", "fg": [ 352, 349 ] },
+            { "id": "end_piece", "fg": [ 344, 345, 351, 347 ] },
+            { "id": "unconnected", "fg": 343 }
+          ]
+        },
+        {
+          "id": "f_rack",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 317 }, { "weight": 1, "sprite": 318 }, { "weight": 1, "sprite": 319 } ]
+        },
+        { "id": "f_bookcase", "rotates": false, "fg": 295 },
+        { "id": [ "f_rack_wood", "f_utility_shelf" ], "rotates": false, "fg": 321 },
+        { "id": "f_glass_freezer", "rotates": false, "fg": 310 },
+        { "id": "f_glass_fridge", "rotates": false, "fg": 311 },
+        {
+          "id": "f_vending_reinforced",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 332 }, { "weight": 1, "sprite": 333 } ]
+        },
+        {
+          "id": "f_table",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 326 }, { "weight": 1, "sprite": 327 }, { "weight": 1, "sprite": 328 } ]
+        },
+        {
+          "id": "f_counter",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 300 }, { "weight": 1, "sprite": 301 } ]
+        },
+        { "id": "f_coffee_table", "rotates": false, "fg": 299 },
+        { "id": "f_tourist_table", "rotates": false, "fg": 330 },
+        { "id": "f_desk", "rotates": false, "fg": 304 },
+        { "id": "f_stool", "rotates": false, "fg": 325 },
+        { "id": "f_chair", "rotates": false, "fg": 298 },
+        { "id": "f_camp_chair", "rotates": false, "fg": 296 },
+        { "id": "f_armchair", "rotates": false, "fg": 288 },
+        { "id": "f_dresser", "rotates": false, "fg": 305 },
+        { "id": "f_cupboard", "rotates": false, "fg": 303 },
+        { "id": "f_oven", "rotates": false, "fg": 316 },
+        { "id": "f_fridge", "rotates": false, "fg": 309 },
+        { "id": "f_sink", "rotates": false, "fg": 323 },
+        { "id": "f_toilet", "rotates": false, "fg": 329 },
+        { "id": "f_washer", "rotates": false, "fg": 334 },
+        { "id": "f_dryer", "rotates": false, "fg": 306 },
+        { "id": "f_rack_coat", "rotates": false, "fg": 320 },
+        { "id": "f_fireplace", "rotates": false, "fg": 308 },
+        { "id": "f_crate_c", "rotates": false, "fg": 302 },
+        { "id": "f_cardboard_box", "rotates": false, "fg": 297 },
+        { "id": "f_rotary_clothesline", "rotates": false, "fg": 322 },
+        {
+          "id": "f_indoor_plant",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 312 }, { "weight": 1, "sprite": 313 }, { "weight": 1, "sprite": 314 } ]
+        },
+        { "id": "f_mailbox", "rotates": false, "fg": 315 },
+        { "id": "f_trashcan", "rotates": false, "fg": 331 },
+        { "id": "f_dumpster", "rotates": false, "fg": 307 },
+        { "id": "f_locker", "fg": 341, "rotates": false },
+        { "id": "f_safe_l", "fg": 342, "rotates": false },
+        { "id": "f_indoor_plant_y", "fg": 340, "rotates": false },
+        { "id": "f_grid_air_conditioner", "fg": 337, "rotates": false },
+        { "id": "f_grid_air_conditioner_off", "fg": 338, "rotates": false },
+        { "id": "f_grid_air_conditioner_on", "fg": 339, "rotates": false }
+      ]
+    },
+    {
+      "file": "items.png",
+      "//": "range 384 to 495",
+      "tiles": [
+        { "id": "bat", "fg": 385, "rotates": false },
+        { "id": "stick", "fg": 392, "rotates": false },
+        { "id": "pipe", "fg": 391, "rotates": false },
+        { "id": "crowbar", "fg": 387, "rotates": false },
+        { "id": "knife_combat", "fg": 390, "rotates": false },
+        { "id": "flashlight", "fg": 389, "rotates": false },
+        { "id": "fire_ax", "fg": 388, "rotates": false },
+        { "id": "backpack", "fg": 384, "rotates": false },
+        { "id": "corpse", "fg": 386, "rotates": false },
+        { "id": "bottle_plastic_small", "rotates": false, "fg": 486 },
+        { "id": "pills_sleep", "rotates": false, "fg": 464 },
+        { "id": "tailors_kit", "rotates": false, "fg": 484 },
+        { "id": [ "caff_gum", "gum" ], "rotates": false, "fg": 478 },
+        { "id": "condiment_bottle_unsealed", "rotates": false, "fg": 474 },
+        { "id": "cup_plastic_unsealed", "rotates": false, "fg": 476 },
+        { "id": "condiment_bottle_sealed", "rotates": false, "fg": 475 },
+        { "id": "cup_plastic", "rotates": false, "fg": 477 },
+        { "id": "bratwurst_sausage", "rotates": false, "fg": 470 },
+        { "id": [ "cake3", "cake2" ], "rotates": false, "fg": 471 },
+        { "id": "cherries", "rotates": false, "fg": 472 },
+        { "id": [ "chips", "chips2", "chips3" ], "rotates": false, "fg": 473 },
+        { "id": [ "candy2", "candy3" ], "rotates": false, "fg": 485 },
+        { "id": [ "glass", "tumbler_plastic" ], "rotates": false, "fg": 487 },
+        { "id": "wine_glass", "rotates": false, "fg": 488 },
+        {
+          "id": [ "mag_dodge", "mag_glam", "mag_comic", "mag_gaming", "mag_news", "mag_tv", "mag_animecon", "mag_beauty", "mag_porn" ],
+          "rotates": false,
+          "fg": 480
+        },
+        {
+          "id": [
+            "mag_unarmed",
+            "mag_bashing",
+            "mag_cutting",
+            "mag_melee",
+            "mag_stabbing",
+            "mag_throwing",
+            "mag_swimming",
+            "mag_archery",
+            "mag_pistol",
+            "mag_rifle",
+            "mag_launcher",
+            "mag_smg"
+          ],
+          "rotates": false,
+          "fg": 481
+        },
+        {
+          "id": [
+            "mag_carpentry",
+            "mag_barter",
+            "mag_computer",
+            "mag_cooking",
+            "mag_cars",
+            "mag_electronics",
+            "mag_fieldrepair",
+            "mag_mechanics",
+            "mag_survival",
+            "mag_traps"
+          ],
+          "rotates": false,
+          "fg": 479
+        },
+        {
+          "id": [ "novel_war", "novel_samurai", "novel_swash", "novel_western", "novel_sports" ],
+          "rotates": false,
+          "fg": 465
+        },
+        {
+          "id": [
+            "novel_drama",
+            "novel_buddy",
+            "novel_coa",
+            "novel_erotic",
+            "novel_experimental",
+            "novel_romance",
+            "novel_satire",
+            "novel_tragedy"
+          ],
+          "rotates": false,
+          "fg": 466
+        },
+        {
+          "id": [
+            "novel_spy",
+            "novel_spy_comefly",
+            "novel_spy_rocketsci",
+            "novel_crime",
+            "novel_crime_murdergrape",
+            "novel_fantasy",
+            "novel_horror",
+            "novel_mystery",
+            "novel_pulp",
+            "novel_scifi",
+            "novel_thriller"
+          ],
+          "rotates": false,
+          "fg": 469
+        },
+        {
+          "id": [
+            "manual_archery",
+            "manual_business",
+            "manual_bashing",
+            "manual_computers",
+            "manual_sealing",
+            "manual_cutting",
+            "manual_knives",
+            "manual_dodge",
+            "manual_dodge_kid",
+            "manual_driving",
+            "manual_electronics",
+            "manual_fabrication",
+            "manual_carpentry",
+            "manual_first_aid",
+            "manual_gun",
+            "manual_luty",
+            "manual_launcher",
+            "manual_barbaran",
+            "manual_kickboxing",
+            "manual_mechanics",
+            "manual_melee",
+            "manual_pistol",
+            "manual_rifle",
+            "manual_shotgun",
+            "manual_smg",
+            "manual_speech",
+            "manual_stabbing",
+            "manual_survival",
+            "manual_swimming",
+            "manual_tailor",
+            "manual_throw",
+            "manual_traps",
+            "manual_traps_mil",
+            "manual_brawl"
+          ],
+          "rotates": false,
+          "fg": 468
+        },
+        {
+          "id": [
+            "holybook_bible1",
+            "holybook_bible2",
+            "holybook_bible3",
+            "holybook_bible4",
+            "holybook_granth",
+            "holybook_hadith",
+            "holybook_kallisti",
+            "holybook_kojiki",
+            "holybook_mormon",
+            "holybook_pastafarian",
+            "holybook_quran",
+            "holybook_scientology",
+            "holybook_slack",
+            "holybook_sutras",
+            "holybook_talmud",
+            "holybook_tanakh",
+            "holybook_tripitaka",
+            "holybook_upanishads",
+            "holybook_vedas",
+            "holybook_satanic",
+            "holybook_havamal",
+            "holybook_taoism",
+            "holybook_confucianism",
+            "holybook_paganism",
+            "holybook_shamanism"
+          ],
+          "rotates": false,
+          "fg": 467
+        },
+        {
+          "id": [
+            "weeks_old_newspaper",
+            "months_old_newspaper",
+            "one_year_old_newspaper",
+            "years_old_newspaper",
+            "many_years_old_newspaper",
+            "newest_newspaper"
+          ],
+          "rotates": false,
+          "fg": 483
+        },
+        { "id": [ "mp3", "mp3_on" ], "rotates": false, "fg": 482 },
+        { "id": "bag_plastic", "rotates": false, "fg": 394 },
+        { "id": "bag_zipper_small", "rotates": false, "fg": 395 },
+        { "id": "box_small", "rotates": false, "fg": 404 },
+        { "id": [ "wrapper", "powder_candy" ], "rotates": false, "fg": 433 },
+        { "id": "bottle_plastic", "rotates": false, "fg": 400 },
+        { "id": "bottle_glass", "rotates": false, "fg": 399 },
+        { "id": "bottle_twoliter", "rotates": false, "fg": 401 },
+        { "id": "jug_plastic", "rotates": false, "fg": 412 },
+        { "id": [ "vitamins", "gummy_vitamins", "aspirin" ], "rotates": false, "fg": 431 },
+        { "id": [ "can_food", "can_medium" ], "rotates": false, "fg": 407 },
+        { "id": "can_drink", "rotates": false, "fg": 406 },
+        { "id": "jar_glass_sealed", "rotates": false, "fg": 411 },
+        { "id": "box_cigarette", "rotates": false, "fg": 403 },
+        { "id": "soap", "rotates": false, "fg": 429 },
+        { "id": "paper", "rotates": false, "fg": 421 },
+        { "id": "soybean_seed", "rotates": false, "fg": 430 },
+        { "id": "scissors", "rotates": false, "fg": 427 },
+        { "id": "aluminum_foil", "rotates": false, "fg": 393 },
+        { "id": "plastic_bucket", "rotates": false, "fg": 425 },
+        { "id": "pot_canning", "rotates": false, "fg": 426 },
+        { "id": "water", "rotates": false, "fg": 432 },
+        { "id": "meat", "rotates": false, "fg": 417 },
+        {
+          "id": [ "mag_fabrication", "mag_firstaid", "mag_dude", "mag_tailor", "mag_guns", "mag_shotgun" ],
+          "rotates": false,
+          "fg": 416
+        },
+        { "id": [ "novel_road", "novel_adventure", "manual_canning" ], "rotates": false, "fg": 419 },
+        { "id": "orange", "rotates": false, "fg": 420 },
+        { "id": "banana", "rotates": false, "fg": 396 },
+        { "id": "lemon", "rotates": false, "fg": 414 },
+        { "id": "pear", "rotates": false, "fg": 422 },
+        { "id": [ "grapes", "plums" ], "rotates": false, "fg": 410 },
+        { "id": "bowl_pewter", "rotates": false, "fg": 402 },
+        { "id": "knife_steak", "rotates": false, "fg": 413 },
+        { "id": "log", "rotates": false, "fg": 415 },
+        { "id": "pipe_glass", "rotates": false, "fg": 424 },
+        { "id": "smart_phone", "rotates": false, "fg": 428 },
+        { "id": "bathroom_scale", "rotates": false, "fg": 397 },
+        { "id": "clock", "rotates": false, "fg": 408 },
+        { "id": "mirror", "rotates": false, "fg": 418 },
+        { "id": [ "gloves_light", "gloves_rubber" ], "rotates": false, "fg": 409 },
+        { "id": [ "briefs", "long_undertop", "undershirt", "jacket_windbreaker" ], "rotates": false, "fg": 405 },
+        { "id": "pillow", "rotates": false, "fg": 423 },
+        { "id": "blanket", "rotates": false, "fg": 398 },
+        { "id": "jacket_evac", "fg": 453, "rotates": false },
+        { "id": "mbag", "fg": 456, "rotates": false },
+        { "id": "briefcase", "fg": 437, "rotates": false },
+        { "id": "ceramic_plate", "fg": 440, "rotates": false },
+        { "id": "bowl_plastic", "fg": 436, "rotates": false },
+        { "id": [ "steel_pan", "pan" ], "fg": 459, "rotates": false },
+        { "id": "sausage", "fg": 458, "rotates": false },
+        { "id": "tongs", "fg": 461, "rotates": false },
+        { "id": "magnifying_glass", "fg": 455, "rotates": false },
+        { "id": "crocs", "fg": 441, "rotates": false },
+        { "id": "gloves_winter", "fg": 448, "rotates": false },
+        { "id": "wool_pillow", "fg": 463, "rotates": false },
+        { "id": "hat_cotton", "fg": 450, "rotates": false },
+        { "id": "touring_suit", "fg": 462, "rotates": false },
+        { "id": "elec_hairtrimmer", "fg": 445, "rotates": false },
+        { "id": "dry_fish", "fg": 444, "rotates": false },
+        { "id": "ceramic_cup", "fg": 439, "rotates": false },
+        { "id": "straw_fedora", "fg": 460, "rotates": false },
+        { "id": "nectar_collector", "fg": 457, "rotates": false },
+        { "id": "down_pillow", "fg": 443, "rotates": false },
+        { "id": "brush", "fg": 438, "rotates": false },
+        { "id": "down_blanket", "fg": 442, "rotates": false },
+        { "id": "electric_blanket", "fg": 446, "rotates": false },
+        { "id": "electric_blanket_on", "fg": 447, "rotates": false },
+        { "id": "glowstick", "fg": 449, "rotates": false },
+        { "id": "bandages", "fg": 434, "rotates": false },
+        { "id": "bandana_head", "fg": 435, "rotates": false },
+        { "id": "helmet_bike", "fg": 452, "rotates": false },
+        { "id": "leathersandals", "fg": 454, "rotates": false },
+        { "id": "heels", "fg": 451, "rotates": false }
+      ]
+    },
+    {
+      "file": "actors.png",
+      "//": "range 496 to 559",
+      "tiles": [
+        { "id": "player_male", "fg": 510, "rotates": false, "bg": 546 },
+        { "id": "player_female", "fg": 509, "rotates": false, "bg": 546 },
+        { "id": "npc_male", "fg": 497, "rotates": false, "bg": 546 },
+        { "id": "npc_female", "fg": 496, "rotates": false, "bg": 546 },
+        { "id": "overlay_worn_backpack", "fg": 505, "rotates": false },
+        { "id": "overlay_worn_glasses_eye", "fg": 506, "rotates": false },
+        { "id": "overlay_worn_hat_ball", "fg": 507, "rotates": false },
+        { "id": "overlay_worn_jacket_windbreaker", "fg": 508, "rotates": false },
+        { "id": "overlay_wielded_bat", "fg": 498, "rotates": false },
+        { "id": "overlay_wielded_stick", "fg": 504, "rotates": false },
+        { "id": "overlay_wielded_pipe", "fg": 503, "rotates": false },
+        { "id": "overlay_wielded_crowbar", "fg": 499, "rotates": false },
+        { "id": [ "overlay_wielded_knife_combat", "overlay_wielded_knife_chef" ], "fg": 502, "rotates": false },
+        { "id": "overlay_wielded_flashlight", "fg": 501, "rotates": false },
+        { "id": [ "overlay_wielded_fire_ax", "overlay_wielded_axe" ], "fg": 500, "rotates": false },
+        { "id": "mon_zombie_tough", "fg": 557, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_child", "fg": 551, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_dog", "fg": 553, "rotates": false },
+        { "id": "mon_zombie_fat", "fg": 554, "rotates": false, "bg": 546 },
+        {
+          "id": "mon_zombie_static",
+          "fg": [
+            { "weight": 66, "sprite": 555 },
+            { "weight": 7, "sprite": 556 },
+            { "weight": 5, "sprite": 555 },
+            { "weight": 5, "sprite": 556 }
+          ],
+          "rotates": false,
+          "bg": 546,
+          "animated": true
+        },
+        { "id": "mon_zombie_crawler", "fg": 552, "rotates": false },
+        {
+          "id": "mon_zombie",
+          "rotates": false,
+          "fg": [
+            { "weight": 1, "sprite": 511 },
+            { "weight": 1, "sprite": 512 },
+            { "weight": 1, "sprite": 513 },
+            { "weight": 1, "sprite": 514 },
+            { "weight": 1, "sprite": 515 },
+            { "weight": 1, "sprite": 516 },
+            { "weight": 1, "sprite": 517 },
+            { "weight": 1, "sprite": 518 },
+            { "weight": 1, "sprite": 519 },
+            { "weight": 1, "sprite": 520 },
+            { "weight": 1, "sprite": 521 },
+            { "weight": 1, "sprite": 522 },
+            { "weight": 1, "sprite": 523 },
+            { "weight": 1, "sprite": 524 },
+            { "weight": 1, "sprite": 525 },
+            { "weight": 1, "sprite": 526 },
+            { "weight": 1, "sprite": 527 },
+            { "weight": 1, "sprite": 528 },
+            { "weight": 1, "sprite": 529 },
+            { "weight": 1, "sprite": 530 },
+            { "weight": 1, "sprite": 531 },
+            { "weight": 1, "sprite": 532 },
+            { "weight": 1, "sprite": 533 },
+            { "weight": 1, "sprite": 534 },
+            { "weight": 1, "sprite": 535 },
+            { "weight": 1, "sprite": 536 },
+            { "weight": 1, "sprite": 537 },
+            { "weight": 1, "sprite": 538 },
+            { "weight": 1, "sprite": 539 },
+            { "weight": 1, "sprite": 540 },
+            { "weight": 1, "sprite": 541 },
+            { "weight": 1, "sprite": 542 },
+            { "weight": 1, "sprite": 543 },
+            { "weight": 1, "sprite": 544 },
+            { "weight": 1, "sprite": 545 }
+          ],
+          "bg": 546
+        },
+        { "id": "overlay_worn_longshirt", "fg": 548, "rotates": false },
+        { "id": "overlay_worn_mbag", "fg": 549, "rotates": false },
+        { "id": "overlay_worn_sneakers", "fg": 550, "rotates": false },
+        { "id": "overlay_worn_jeans", "fg": 547, "rotates": false }
+      ]
+    },
+    {
+      "file": "vehicles.png",
+      "//": "range 560 to 671",
+      "tiles": [
+        {
+          "id": "vp_halfboard_sw",
+          "rotates": true,
+          "fg": 596,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 597, "masks": [ { "type": "tint", "fg": 649 } ] } ],
+          "masks": [ { "type": "tint", "fg": 648 } ]
+        },
+        {
+          "id": "vp_halfboard_vertical_left",
+          "rotates": true,
+          "fg": 600,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 601, "masks": [ { "type": "tint", "fg": 653 } ] } ],
+          "masks": [ { "type": "tint", "fg": 652 } ]
+        },
+        {
+          "id": "vp_door_rear_left",
+          "rotates": true,
+          "fg": 577,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 578, "masks": [ { "type": "tint", "fg": 632 } ] },
+            { "id": "broken", "fg": 579, "masks": [ { "type": "tint", "fg": 633 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 631 } ]
+        },
+        {
+          "id": "vp_door_front_left",
+          "rotates": true,
+          "fg": 571,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 572, "masks": [ { "type": "tint", "fg": 626 } ] },
+            { "id": "broken", "fg": 573, "masks": [ { "type": "tint", "fg": 627 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 625 } ]
+        },
+        {
+          "id": "vp_windshield_nw",
+          "rotates": true,
+          "fg": 620,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 621, "masks": [ { "type": "tint", "fg": 667 } ] } ],
+          "masks": [ { "type": "tint", "fg": 666 } ]
+        },
+        {
+          "id": "vp_halfboard_nw",
+          "rotates": true,
+          "fg": 592,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 593, "masks": [ { "type": "tint", "fg": 645 } ] } ],
+          "masks": [ { "type": "tint", "fg": 644 } ]
+        },
+        {
+          "id": "vp_door_trunk",
+          "rotates": true,
+          "fg": 583,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 584, "masks": [ { "type": "tint", "fg": 638 } ] },
+            { "id": "broken", "fg": 585, "masks": [ { "type": "tint", "fg": 639 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 637 } ]
+        },
+        {
+          "id": "vp_trunk",
+          "rotates": true,
+          "fg": 610,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 611 } ]
+        },
+        {
+          "id": "vp_seat",
+          "rotates": true,
+          "fg": 608,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 609 } ]
+        },
+        {
+          "id": "vp_reclining_seat",
+          "rotates": true,
+          "fg": 604,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 605 } ]
+        },
+        {
+          "id": "vp_windshield_horizontal_front",
+          "rotates": true,
+          "fg": 616,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 617, "masks": [ { "type": "tint", "fg": 663 } ] } ],
+          "masks": [ { "type": "tint", "fg": 662 } ]
+        },
+        {
+          "id": "vp_halfboard_horizontal_front",
+          "rotates": true,
+          "fg": 588,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 589, "masks": [ { "type": "tint", "fg": 641 } ] } ],
+          "masks": [ { "type": "tint", "fg": 640 } ]
+        },
+        {
+          "id": "vp_halfboard_se",
+          "rotates": true,
+          "fg": 594,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 595, "masks": [ { "type": "tint", "fg": 647 } ] } ],
+          "masks": [ { "type": "tint", "fg": 646 } ]
+        },
+        {
+          "id": "vp_halfboard_vertical_right",
+          "rotates": true,
+          "fg": 602,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 603, "masks": [ { "type": "tint", "fg": 655 } ] } ],
+          "masks": [ { "type": "tint", "fg": 654 } ]
+        },
+        {
+          "id": "vp_door_rear_right",
+          "rotates": true,
+          "fg": 580,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 581, "masks": [ { "type": "tint", "fg": 635 } ] },
+            { "id": "broken", "fg": 582, "masks": [ { "type": "tint", "fg": 636 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 634 } ]
+        },
+        {
+          "id": "vp_door_front_right",
+          "rotates": true,
+          "fg": 574,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 575, "masks": [ { "type": "tint", "fg": 629 } ] },
+            { "id": "broken", "fg": 576, "masks": [ { "type": "tint", "fg": 630 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 628 } ]
+        },
+        {
+          "id": "vp_windshield_ne",
+          "rotates": true,
+          "fg": 618,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 619, "masks": [ { "type": "tint", "fg": 665 } ] } ],
+          "masks": [ { "type": "tint", "fg": 664 } ]
+        },
+        {
+          "id": "vp_halfboard_ne",
+          "rotates": true,
+          "fg": 590,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 591, "masks": [ { "type": "tint", "fg": 643 } ] } ],
+          "masks": [ { "type": "tint", "fg": 642 } ]
+        },
+        {
+          "id": "vp_halfboard_vertical",
+          "rotates": true,
+          "fg": 598,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 599, "masks": [ { "type": "tint", "fg": 651 } ] } ],
+          "masks": [ { "type": "tint", "fg": 650 } ]
+        },
+        {
+          "id": "vp_door",
+          "rotates": true,
+          "fg": 568,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 569, "masks": [ { "type": "tint", "fg": 623 } ] },
+            { "id": "broken", "fg": 570, "masks": [ { "type": "tint", "fg": 624 } ] }
+          ],
+          "masks": [ { "type": "tint", "fg": 622 } ]
+        },
+        {
+          "id": "vp_windshield",
+          "rotates": true,
+          "fg": 614,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 615, "masks": [ { "type": "tint", "fg": 661 } ] } ],
+          "masks": [ { "type": "tint", "fg": 660 } ]
+        },
+        {
+          "id": "vp_cargo_space",
+          "rotates": true,
+          "fg": 564,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 565 } ]
+        },
+        {
+          "id": "vp_halfboard_horizontal",
+          "rotates": true,
+          "fg": 586,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 587, "masks": [ { "type": "tint", "fg": 641 } ] } ],
+          "masks": [ { "type": "tint", "fg": 640 } ]
+        },
+        {
+          "id": "vp_basketsm_bike_rear",
+          "rotates": true,
+          "fg": 562,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 563 } ]
+        },
+        {
+          "id": "vp_saddle_pedal",
+          "rotates": true,
+          "fg": 606,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 607, "masks": [ { "type": "tint", "fg": 657 } ] } ],
+          "masks": [ { "type": "tint", "fg": 656 } ]
+        },
+        {
+          "id": "vp_wheel_bicycle",
+          "rotates": true,
+          "fg": 612,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 613, "masks": [ { "type": "tint", "fg": 659 } ] } ],
+          "masks": [ { "type": "tint", "fg": 658 } ]
+        },
+        {
+          "id": "vp_basketlg_cart",
+          "rotates": true,
+          "fg": 560,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 561 } ]
+        },
+        {
+          "id": "vp_cart_handle",
+          "rotates": true,
+          "fg": 566,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 567 } ]
+        }
+      ]
+    },
+    {
+      "file": "signals.png",
+      "//": "range 672 to 751",
+      "tiles": [
+        {
+          "id": "lighting_hidden",
+          "fg": [
+            { "weight": 1, "sprite": 716 },
+            { "weight": 1, "sprite": 717 },
+            { "weight": 1, "sprite": 718 },
+            { "weight": 1, "sprite": 719 },
+            { "weight": 1, "sprite": 720 },
+            { "weight": 1, "sprite": 721 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": "lighting_lowlight_dark",
+          "fg": [
+            { "weight": 1, "sprite": 722 },
+            { "weight": 1, "sprite": 723 },
+            { "weight": 1, "sprite": 724 },
+            { "weight": 1, "sprite": 725 },
+            { "weight": 1, "sprite": 726 },
+            { "weight": 1, "sprite": 727 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": "lighting_lowlight_light",
+          "fg": [
+            { "weight": 1, "sprite": 728 },
+            { "weight": 1, "sprite": 729 },
+            { "weight": 1, "sprite": 730 },
+            { "weight": 1, "sprite": 731 },
+            { "weight": 1, "sprite": 732 },
+            { "weight": 1, "sprite": 733 }
+          ],
+          "rotates": false
+        },
+        {
+          "id": "lighting_boomered_dark",
+          "fg": [
+            { "weight": 12, "sprite": 704 },
+            { "weight": 12, "sprite": 705 },
+            { "weight": 12, "sprite": 706 },
+            { "weight": 12, "sprite": 707 },
+            { "weight": 12, "sprite": 708 },
+            { "weight": 12, "sprite": 709 }
+          ],
+          "rotates": false,
+          "animated": true
+        },
+        {
+          "id": "lighting_boomered_light",
+          "fg": [
+            { "weight": 12, "sprite": 710 },
+            { "weight": 12, "sprite": 711 },
+            { "weight": 12, "sprite": 712 },
+            { "weight": 12, "sprite": 713 },
+            { "weight": 12, "sprite": 714 },
+            { "weight": 12, "sprite": 715 }
+          ],
+          "rotates": false,
+          "animated": true
+        },
+        {
+          "id": "infrared_creature",
+          "fg": [
+            { "weight": 6, "sprite": 698 },
+            { "weight": 6, "sprite": 699 },
+            { "weight": 6, "sprite": 700 },
+            { "weight": 6, "sprite": 701 },
+            { "weight": 6, "sprite": 702 },
+            { "weight": 6, "sprite": 703 }
+          ],
+          "rotates": false,
+          "animated": true
+        },
+        { "id": "cursor", "fg": 683, "rotates": false },
+        { "id": "highlight", "fg": 697, "rotates": false },
+        { "id": "graffiti", "fg": 696, "rotates": false },
+        { "id": "zombie_revival_indicator", "fg": 748, "rotates": false },
+        { "id": "footstep", "fg": 693, "rotates": false },
+        { "id": "footstep_above", "fg": 694, "rotates": false },
+        { "id": "footstep_below", "fg": 695, "rotates": false },
+        { "id": "overlay_hostile_sees_player", "fg": 737, "rotates": false },
+        { "id": "overlay_neutral_sees_player", "fg": 738, "rotates": false },
+        { "id": "overlay_friendly_sees_player", "fg": 736, "rotates": false },
+        { "id": "overlay_other_sees_player", "fg": 739, "rotates": false },
+        { "id": "animation_line", "fg": 682, "rotates": false },
+        { "id": "line_target", "fg": 734, "rotates": false },
+        { "id": "line_trail", "fg": 735, "rotates": false },
+        { "id": "shot_cone_weak", "fg": 742, "rotates": true },
+        { "id": "shot_cone_medium", "fg": 740, "rotates": true },
+        { "id": "shot_cone_strong", "fg": 741, "rotates": true },
+        { "id": "animation_hit", "fg": 680, "rotates": false },
+        { "id": [ "animation_hit_vehicle", "hit_vehicle" ], "fg": 681, "rotates": false },
+        { "id": [ "animation_bullet_normal_0deg", "animation_bullet_normal" ], "fg": 677, "rotates": true },
+        { "id": "animation_bullet_normal_45deg", "fg": 678, "rotates": true },
+        { "id": "animation_bullet_flame", "fg": 676, "rotates": true },
+        { "id": "animation_bullet_shrapnel", "fg": 679, "rotates": true },
+        { "id": "weather_rain_drop", "fg": 745, "rotates": false },
+        { "id": "weather_acid_drop", "fg": 743, "rotates": false },
+        { "id": "weather_snowflake", "fg": 746, "rotates": false },
+        { "id": "weather_snowflake_season_winter", "fg": 747, "rotates": false },
+        { "id": "weather_portal_storm", "fg": 744, "rotates": false },
+        {
+          "id": "explosion_weak",
+          "fg": 690,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "edge", "fg": 692 }, { "id": "corner", "fg": 691 } ]
+        },
+        {
+          "id": "explosion_medium",
+          "fg": 687,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "edge", "fg": 689 }, { "id": "corner", "fg": 688 } ]
+        },
+        {
+          "id": "explosion",
+          "fg": 684,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "edge", "fg": 686 }, { "id": "corner", "fg": 685 } ]
+        },
+        { "id": "highlight_item", "rotates": false, "fg": 675 },
+        {
+          "id": "fd_blood",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 672 }, { "weight": 1, "sprite": 673 }, { "weight": 1, "sprite": 674 } ]
+        }
+      ]
+    },
+    {
+      "file": "fallbacks.png",
+      "//": "range 752 to 767",
+      "tiles": [
+        { "id": "unknown", "fg": 752, "rotates": false },
+        { "id": [ "unknown_terrain", "unknown_overmap_terrain" ], "fg": 764, "rotates": false },
+        { "id": "unknown_monster", "fg": 763, "rotates": false },
+        { "id": "unknown_furniture", "fg": 754, "rotates": false },
+        { "id": "unknown_field", "fg": 753, "rotates": false },
+        { "id": "unknown_trap", "fg": 765, "rotates": false },
+        { "id": "unknown_vehicle_part", "fg": 766, "rotates": false },
+        { "id": [ "unknown_item", "unknown_item_misc" ], "fg": 755, "rotates": false },
+        { "id": "unknown_item_AMMO", "fg": 756, "rotates": false },
+        { "id": "unknown_item_ARMOR", "fg": 757, "rotates": false },
+        { "id": "unknown_item_BIONIC", "fg": 758, "rotates": false },
+        { "id": "unknown_item_BOOK", "fg": 759, "rotates": false },
+        { "id": "unknown_item_FOOD", "fg": 760, "rotates": false },
+        { "id": "unknown_item_GUN", "fg": 761, "rotates": false },
+        { "id": "unknown_item_TOOL", "fg": 762, "rotates": false }
+      ]
+    },
+    {
+      "file": "trees.png",
+      "//": "range 768 to 775",
+      "sprite_width": 96,
+      "sprite_height": 96,
+      "sprite_offset_x": -32,
+      "sprite_offset_y": -64,
+      "tiles": [
+        {
+          "id": "t_tree_pine",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 771 }, { "weight": 1, "sprite": 772 }, { "weight": 1, "sprite": 773 } ],
+          "bg": 774
+        },
+        {
+          "id": "t_tree",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 768 }, { "weight": 1, "sprite": 769 }, { "weight": 1, "sprite": 770 } ],
+          "bg": 774
+        }
+      ]
+    },
+    {
+      "file": "street.png",
+      "//": "range 776 to 776",
+      "sprite_width": 32,
+      "sprite_height": 64,
+      "sprite_offset_x": 0,
+      "sprite_offset_y": -32,
+      "tiles": [ { "id": "f_street_light", "rotates": false, "fg": 776 } ]
+    },
+    {
+      "file": "fallback.png",
+      "tiles": [  ],
+      "ascii": [
+        { "offset": 0, "bold": false, "color": "BLACK" },
+        { "offset": 256, "bold": true, "color": "WHITE" },
+        { "offset": 512, "bold": false, "color": "WHITE" },
+        { "offset": 768, "bold": true, "color": "BLACK" },
+        { "offset": 1024, "bold": false, "color": "RED" },
+        { "offset": 1280, "bold": false, "color": "GREEN" },
+        { "offset": 1536, "bold": false, "color": "BLUE" },
+        { "offset": 1792, "bold": false, "color": "CYAN" },
+        { "offset": 2048, "bold": false, "color": "MAGENTA" },
+        { "offset": 2304, "bold": false, "color": "YELLOW" },
+        { "offset": 2560, "bold": true, "color": "RED" },
+        { "offset": 2816, "bold": true, "color": "GREEN" },
+        { "offset": 3072, "bold": true, "color": "BLUE" },
+        { "offset": 3328, "bold": true, "color": "CYAN" },
+        { "offset": 3584, "bold": true, "color": "MAGENTA" },
+        { "offset": 3840, "bold": true, "color": "YELLOW" }
+      ]
+    }
+  ]
+}

@@ -291,7 +291,7 @@ class MigratedToolsTests(unittest.TestCase):
             )
 
     def test_tileset_pixels(self):
-        """Round-trip transparent and opaque sprites through the Python pack and unpack CLI."""
+        """Round-trip transparent and opaque sprites and their tint masks."""
         with TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / "source"
@@ -310,11 +310,24 @@ class MigratedToolsTests(unittest.TestCase):
             colors = {"alpha": (220, 100, 11, 127), "beta": (10, 20, 30, 255)}
             for name, color in colors.items():
                 Image.new("RGBA", (2, 2), color).save(images / f"{name}.png")
+            mask_color = (200, 50, 120, 255)
+            Image.new("RGBA", (2, 2), mask_color).save(images / "paint.png")
             write_json(
                 images / "entries.json",
                 [
                     {"id": "alpha", "fg": "alpha"},
-                    {"id": "beta", "fg": "beta"},
+                    {
+                        "id": "beta",
+                        "fg": "beta",
+                        "multitile": True,
+                        "additional_tiles": [
+                            {
+                                "id": "broken",
+                                "fg": "beta",
+                                "masks": [{"type": "tint", "fg": "paint"}],
+                            }
+                        ],
+                    },
                 ],
             )
             command = [sys.executable, SCRIPTS / "tileset.py"]
@@ -325,7 +338,11 @@ class MigratedToolsTests(unittest.TestCase):
             subprocess.run([*command, "--pack", source, packed], check=True)
             sheet = read_json(packed / "tile_config.json")["tiles-new"][0]
             sprites = {tile["id"]: tile["fg"] for tile in sheet["tiles"]}
+            beta = next(tile for tile in sheet["tiles"] if tile["id"] == "beta")
+            mask = beta["additional_tiles"][0]["masks"][0]["fg"]
             with Image.open(packed / "main.png") as atlas:
+                row, column = divmod(mask, 2)
+                self.assertEqual(atlas.getpixel((column * 2, row * 2)), mask_color)
                 for name, color in colors.items():
                     row, column = divmod(sprites[name], 2)
                     self.assertEqual(atlas.getpixel((column * 2, row * 2)), color)
@@ -342,8 +359,13 @@ class MigratedToolsTests(unittest.TestCase):
             (packed / "tileset.txt").write_text("JSON: tile_config.json\n")
             Image.new("RGBA", (2, 2)).save(packed / "fallback.png")
             subprocess.run([*command, "--unpack", packed], check=True)
+            (entry,) = packed.glob("pngs_main_*/*/beta_0.json")
+            (mask_name,) = read_json(entry)["additional_tiles"][0]["masks"][0]["fg"]
+            (sprite,) = packed.glob(f"pngs_main_*/*/{mask_name}.png")
+            with Image.open(sprite) as image:
+                self.assertEqual(image.tobytes(), bytes(mask_color) * 4)
             for name, color in colors.items():
-                (sprite,) = packed.glob(f"pngs_main_*/*/*_{name}_*.png")
+                (sprite,) = packed.glob(f"pngs_main_*/*/{sprites[name]}_{name}_*.png")
                 with Image.open(sprite) as image:
                     self.assertEqual(image.tobytes(), bytes(color) * 4)
 

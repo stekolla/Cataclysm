@@ -795,19 +795,13 @@ class TileEntry:
             if not isinstance(entry_ids, list):
                 entry_ids = [entry_ids]
 
-        # convert fg value
-        if fg_layer:
-            entry["fg"] = list_or_first(self.convert_entry_layer(fg_layer))
-        else:
-            # don't pop at the start because that affects order of the keys
-            entry.pop("fg", None)
-
-        # convert bg value
-        if bg_layer:
-            entry["bg"] = list_or_first(self.convert_entry_layer(bg_layer))
-        else:
-            # don't pop at the start because that affects order of the keys
-            entry.pop("bg", None)
+        # Masks use the same weighted sprites and orientation arrays as the art.
+        for layer in (entry, *entry.get("masks", [])):
+            for side in ("fg", "bg"):
+                if layer.get(side):
+                    layer[side] = list_or_first(self.convert_entry_layer(layer[side]))
+                else:
+                    layer.pop(side, None)
 
         # recursively convert additional_tiles value
         additional_entries = entry.get("additional_tiles", [])

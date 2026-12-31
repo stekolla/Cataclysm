@@ -1,0 +1,4 @@
+NAME: cataclysm_dusk
+VIEW: Dusk (preview)
+JSON: tile_config.json
+TILESET: ground.png

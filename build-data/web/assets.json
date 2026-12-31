@@ -1,12 +1,14 @@
 {
   "mounts": [
     "data@/data",
-    "gfx/MSX++UnDeadPeopleEdition@/gfx/MSX++UnDeadPeopleEdition"
+    "gfx/MSX++UnDeadPeopleEdition@/gfx/MSX++UnDeadPeopleEdition",
+    "gfx/cataclysm_dusk@/gfx/cataclysm_dusk"
   ],
   "visual_roots": [
     "data/cataicon.ico",
     "data/font",
     "data/title",
-    "gfx/MSX++UnDeadPeopleEdition"
+    "gfx/MSX++UnDeadPeopleEdition",
+    "gfx/cataclysm_dusk"
   ]
 }
