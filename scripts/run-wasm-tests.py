@@ -166,7 +166,8 @@ def check_game_size(devtools, width, height, scale):
                 and state["pixelHeight"] == expected_height * scale
                 and state["terminalWidth"] == expected_width // font_width
                 and state["terminalHeight"] == expected_height // font_height
-                and state["tiles"] == state["overmapTiles"] == "UNDEAD_PEOPLE_BASE"
+                and state["tiles"] == "cataclysm_dusk"
+                and state["overmapTiles"] == "UNDEAD_PEOPLE_BASE"
                 and sorted(state["bundledTiles"]) == [
                     "MSX++UnDeadPeopleEdition",
                     "cataclysm_dusk",

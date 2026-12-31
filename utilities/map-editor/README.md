@@ -31,7 +31,7 @@ and edit source maps on the canvas. The canvas tools need no AI provider credent
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
-The editor and CLI renders default to UndeadPeople, matching the Wasm tiles build. Use
+The editor and CLI renders default to Dusk, matching the browser local map. Use
 **More → View** to switch tilesets, show a ghost floor, or toggle visible layers.
 
 Search maps by source filename, overmap terrain, nested mapgen ID, or update ID. For example:

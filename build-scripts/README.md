@@ -34,11 +34,11 @@ The build output is at `out/build/wasm-tiles/web` inside Docker. With
 [bind-mounted storage](#docker-build-storage), it is also at `out/docker-build/wasm-tiles/web`
 on the host, separate from host builds in `out/build`.
 
-The browser build uses CPU compute and defaults to the Undead People tileset.
-An optional [Dusk preview](../docs/en/change-the-bundled-tileset.md#preview-dusk-in-game)
-is available for the local map. The game fills the browser viewport and resizes with it.
-If the viewport is smaller than the game's minimum UI size, scroll to reach the rest of
-the game. Existing settings that name an unavailable tileset fall back to Undead People.
+The browser build uses CPU compute and defaults to [Dusk](../docs/en/change-the-bundled-tileset.md#choose-a-tileset)
+for the local map and Undead People for the overmap. The game fills the browser viewport and
+resizes with it. If the viewport is smaller than the game's minimum UI size, scroll to reach
+the rest of the game. Saved choices remain active while the selected tilesets are available.
+Unavailable selections fall back to the corresponding map defaults.
 It runs in English with sound disabled.
 Use **Save and Quit** (`S`) before reloading. Saves stay in that browser profile for the same site
 address and port. Use one Cataclysm tab per site to keep saves consistent.

@@ -1,18 +1,18 @@
 # Change the bundled tileset
 
-The browser build defaults to Undead People and also includes an opt-in
-[Dusk preview](../../gfx/cataclysm_dusk/tileset.txt). For project-owned sprites that should
+The browser uses [Dusk](../../gfx/cataclysm_dusk/tileset.txt) for the local map and
+Undead People for the overmap by default. For project-owned sprites that should
 remain separate from upstream art, use [built-in overlays](add-game-sprites.md).
 
-## Preview Dusk in game
+## Choose a tileset
 
 Start [the browser game](../../build-scripts/README.md#build-and-run). In a world, press
-`Esc`, open **Options** → **Graphics** and set **Choose tileset** to **Dusk (preview)**.
-Leave **Choose overmap tileset** on **UNDEAD_PEOPLE (NEW VERSION)**. Close the menu and
-save the changes. To compare the same scene, switch **Choose tileset** back to that value.
+`Esc` and open **Options** → **Graphics**. Existing profiles keep their saved choices.
+Set **Choose tileset** to **Dusk** to switch the local map, or select
+**UNDEAD_PEOPLE (NEW VERSION)** to compare the same scene. **Choose overmap tileset**
+controls the overmap independently. Close the menu and save the changes.
 
-The preview covers parts of a starting shelter, a neighborhood, a house and a grocery.
-It has its own [tile definitions](../../gfx/cataclysm_dusk/tile_config.json). Missing
+Dusk has its own [tile definitions](../../gfx/cataclysm_dusk/tile_config.json). Missing
 art can resolve through `looks_like`, a colored glyph or an unknown marker. Some missing
 layers, including equipment, can disappear. Check the actual gear and inventory when
 reviewing a scene. The renderer does not fill the gaps with sprites from the other set.
@@ -68,10 +68,9 @@ character. Select the tileset in the current browser profile.
 
 ## Replace the bundled art
 
-For a Dusk replacement, the first milestone is a complete art set for the existing
-[rendering rules](tile-rendering.md). Keep the current default until Dusk can stand
-alone in both map views. Defer changes to lighting, visibility, item display and vehicle
-rendering until after the switch.
+Both tilesets are still in use. Before retiring either one, verify that its replacement
+covers the relevant map views under the existing [rendering rules](tile-rendering.md).
+Keep lighting, visibility, item display and vehicle behavior consistent across the switch.
 
 1. **Inventory the reference.** Start with the [browser asset mounts](../../build-data/web/assets.json),
    the [base config](../../gfx/MSX++UnDeadPeopleEdition/tile_config.json) and the

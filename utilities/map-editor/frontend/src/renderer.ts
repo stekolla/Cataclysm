@@ -420,7 +420,8 @@ export class Renderer {
 }
 
 export function pickTileset(sets: TilesetEntry[]) {
-    return sets.find(set => set.id === "MSX++UnDeadPeopleEdition")?.id
+    return sets.find(set => set.id === "cataclysm_dusk")?.id
+        ?? sets.find(set => set.id === "MSX++UnDeadPeopleEdition")?.id
         ?? sets.find(set => /retrodays(?!\+)/i.test(set.id))?.id
         ?? sets[0]?.id;
 }
