@@ -885,7 +885,7 @@ def review_prompt(prompt):
     """Native images carry the layout. Keep observed use and exceptions alongside them."""
     result = {k: v for k, v in prompt.items() if k in {
         "brief", "revision", "difficulty", "issue", "experiment", "impact", "site_contract",
-        "surroundings", "frontage_observed", "structural_review", "lot_evidence", "direction",
+        "surroundings", "frontage_observed", "structural_review", "signs", "lot_evidence", "direction",
         "reward_paths", "current_primary_rewards", "verify_after_changes", "outstanding_architecture",
         "provisions", "floor_bounds", "revision_scope", "planned_activities_absent", "registered_connections",
     }}

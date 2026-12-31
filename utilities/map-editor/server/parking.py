@@ -1,11 +1,15 @@
 """Expand a ground-level row of marked bays into ordinary terrain and native vehicle placements."""
 
+from collections import defaultdict
 from typing import Literal
 
 from pydantic import Field, StrictInt
 
 from .design import Model, Name, OMT_SIZE, Position, SpatialError, Tile, reachable_points, rotate
 from .generation_content import DIRECTIONS
+
+
+MARKING_TERRAIN = {"t_pavement_w", "t_pavement_y"}
 
 
 def dimensions(parts):
@@ -34,7 +38,7 @@ class ParkingRow(Model):
     entry: Literal["north", "east", "south", "west"] = Field(description="Side facing the drive aisle.")
     access: Name = Field(description="ID of a vehicular or shared property access.")
     bays: StrictInt = Field(ge=1, le=24)
-    width: StrictInt = Field(default=4, ge=3, le=12)
+    width: StrictInt = Field(default=4, ge=3, le=12, description="At least four clear cells between shared stripes.")
     depth: StrictInt = Field(default=6, ge=4, le=24)
     aisle: StrictInt = Field(default=5, ge=3, le=24)
     vehicles: list[ParkedVehicle] = Field(default_factory=list, max_length=24)
@@ -105,6 +109,59 @@ def paint(site, fixed):
         vehicles.extend(row.placements(sketch.repo))
     sketch.reserved.update(bays | lanes)
     return bays, vehicles
+
+
+def check_markings(site):
+    """Detect manually painted stalls while allowing ordinary pavement markings."""
+    for row in site.plan.parking:
+        if row.width < 4:
+            raise SpatialError("parking", f"Parking row at {row.at} needs at least four clear cells per bay.")
+    terrain = {p[:2]: tile.terrain for p, tile in site.sketch.cells.items() if p[2] == 0}
+    stripes = {p for p, ident in terrain.items() if ident in MARKING_TERRAIN
+               and (*p, 0) not in site.parking_bays}
+    if not stripes:
+        return
+    parking_spaces = {space.name for z, level in site.plan.levels() if z == 0
+                      for space in level.spaces if "vehicle_parking" in space.activities}
+    for axis in (0, 1):
+
+        def xy(along, across):
+            return (along, across) if axis == 0 else (across, along)
+
+        def plain_pavement(start, stop, left, right):
+            return all(terrain.get(xy(a, b)) == "t_pavement"
+                       for a in range(start, stop) for b in range(left, right))
+
+        parallel = defaultdict(list)
+        for p in sorted(stripes):
+            start, across = p[axis], p[1 - axis]
+            if xy(start - 1, across) in stripes:
+                continue
+            stop = start + 1
+            while xy(stop, across) in stripes:
+                stop += 1
+            if 4 <= stop - start <= 24:
+                parallel[start, stop].append(across)
+
+        for (start, stop), lines in parallel.items():
+            previous_gap = None
+            lines.sort()
+            for left, right in zip(lines, lines[1:]):
+                gap = right - left
+                center = (*xy((start + stop) // 2, (left + right) // 2), 0)
+                if not 3 <= gap <= 13 or not plain_pavement(start, stop, left + 1, right):
+                    previous_gap = None
+                    continue
+                # A single pair can be a travel lane. Repeated bays of the same width
+                # with a clear aisle distinguish parking outside a named parking space.
+                has_aisle = (plain_pavement(start - 1, start, left, right + 1)
+                             or plain_pavement(stop, stop + 1, left, right + 1))
+                if site.space_at.get(center) in parking_spaces or gap == previous_gap and has_aisle:
+                    position = (*xy(start, left), 0)
+                    raise SpatialError("parking", f"Use a structured parking row for marked stalls near {position}. "
+                                       "Reserve plain pavement and provide at least four clear cells per bay.",
+                                       position=position)
+                previous_gap = gap if has_aisle else None
 
 
 def check_driveways(site):

@@ -465,6 +465,8 @@ class Construction:
         if final or not restoring:
             self.check_structure()
         self.parking_bays, self.parked_vehicles = parking.paint(self, fixed)
+        if final or not restoring:
+            parking.check_markings(self)
         for spec in plan.equipment:
             self.installations[spec.model_dump_json()] = parking.place_equipment(self, spec)
         nests = [self.project_nested(spec, i) for i, spec in enumerate(plan.nested)]

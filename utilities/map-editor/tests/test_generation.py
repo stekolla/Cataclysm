@@ -9,12 +9,15 @@ import httpx
 import pytest
 
 from designer_responses import callable_tools, decision_prompt, runner_for, stream
-from server import arrangements, building_details, design_evidence, development, furniture_examples, planner, settings, shells, siting, structures
+from server import (
+    arrangements, building_details, design_evidence, development, direct_drawing, furniture_examples,
+    planner, settings, shells, siting, structures,
+)
 from server.ai import decision, design_context, designer
 from server.ai.designer import construction_prompt
 from server.app import create_app
 from server.cli import FloorImage, PNG_HEADER, main
-from server.construction import Construction, ConstructionScope, Plan
+from server.construction import Area, Construction, ConstructionScope, Plan
 from server.design import (
     Architecture, Arrangement, Concept, Constraint, Floor, Furnishing, Object, Population, Region, Review,
     Scope, Sketch, SpatialError, Tile, polygon,
@@ -971,6 +974,7 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
         {"type": "furniture", "id": "f_toilet", "name": "toilet", "move_cost_mod": -1},
         {"type": "furniture", "id": "f_vending_reinforced", "name": "vending", "move_cost_mod": -1},
         {"type": "item_group", "id": "test_vending"},
+        {"type": "furniture", "id": "f_sign", "name": "sign", "move_cost_mod": 0},
         {"type": "furniture", "id": "f_test_crop", "name": "crop", "flags": ["PLANT"], "move_cost_mod": 0},
         {"type": "COMESTIBLE", "id": "test_seed", "seed_data": {"fruit": "test_fruit"}},
     ])
@@ -986,6 +990,9 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
                                             "allow_restricted": True}}),
             fixture_arrangement("crop", "test room", [4, 1], {"asset": "f_test_crop", "at": [0, 0],
                                                               "native": {"kind": "plant", "seed": "test_seed"}}),
+            fixture_arrangement("notice", "test room", [3, 3],
+                                {"asset": "f_sign", "at": [0, 0],
+                                 "native": {"kind": "sign", "signage": "Close valve before servicing."}}),
             fixture_arrangement("dry fixture", "test room", [3, 1], {"asset": "f_toilet", "at": [0, 0]}),
         ],
     })
@@ -1004,6 +1011,8 @@ def test_native_furnishing_is_compiled_once_without_a_static_copy(tmp_path):
     plan.arrangements[2].parts[0].native = None
     with pytest.raises(SpatialError, match="needs native"):
         Construction(repo, plan)
+    assert compiled["place_signs"] == [{"x": 3, "y": 3, "signage": "Close valve before servicing."}]
+    assert compiled["rows"][3][3] not in compiled["furniture"]
     assert compiled["place_toilets"] == [{"x": 1, "y": 1, "amount": 12}]
     assert compiled["place_vendingmachines"] == [{"x": 2, "y": 1, "item_group": "test_vending", "reinforced": True}]
     assert [compiled["furniture"].get(c) for c in compiled["rows"][1][1:4]] == [None, None, "f_toilet"]
@@ -3985,7 +3994,9 @@ def test_parking_export_clearance_and_scope(tmp_path):
     assert list(designer.parking_bounds(repo, plan.parking)) == [
         {"access": "drive", "stalls": [0, 5, 10, 10], "aisle": [0, 0, 10, 4], "minimum_drive_width": 4}
     ]
-    assert site.sketch.cells[5, 10, 0].terrain == "t_pavement_y"
+    expected = "y....y....y"
+    assert [site.sketch.cells[x, 10, 0].terrain for x in range(11)] == [
+        "t_pavement_y" if symbol == "y" else "t_pavement" for symbol in expected]
     assert not site.walkable((2, 6, 0))
     (_, raw), = site.compile("lot_test").values()
     vehicle, = next(d["object"]["place_vehicles"] for d in json.loads(raw) if d["type"] == "mapgen")
@@ -4005,6 +4016,31 @@ def test_parking_export_clearance_and_scope(tmp_path):
     plan.parking[0].depth = 5
     with pytest.raises(SpatialError, match="needs 4x6"):
         Construction(repo, plan)
+
+
+def test_marked_parking_requires_rows_and_preserves_road_markings(tmp_path):
+    repo = fixture_repo(tmp_path, [{"type": "terrain", "id": ident, "name": ident, "move_cost": 2}
+                                   for ident in ("t_pavement", "t_pavement_y", "t_pavement_w")])
+
+    def stripe(x):
+        return Area(rect=(x, 5, x + 1, 11), terrain="t_pavement_w")
+
+    # One stripe can divide traffic. Closely spaced stripes can mark a crosswalk.
+    drive = {"id": "drive", "mode": "vehicular", "span": [3, 7], "space": "lot"}
+    plan = Plan(title="Lot", base="t_pavement", areas=[stripe(x) for x in (1, 3, 5)],
+                spaces=[{"name": "lot", "rect": [0, 0, 24, 24], "approach": [5, 2]}], access=[drive])
+    Construction(repo, plan)
+
+    for spacing in (3, 5):
+        marked = plan.model_copy(update={"areas": [stripe(x) for x in (1, 1 + spacing, 1 + 2 * spacing)]})
+        with pytest.raises(SpatialError, match="structured parking row"):
+            Construction(repo, marked)
+        Construction(repo, marked, restoring=True)
+
+    narrow = Plan(title="Lot", base="t_pavement", spaces=plan.spaces, access=[drive],
+                  parking=[{"at": [0, 5], "entry": "north", "bays": 2, "access": "drive", "width": 3}])
+    with pytest.raises(SpatialError, match="four clear cells"):
+        Construction(repo, narrow)
 
 
 def test_furnishing_palette_includes_all_matching_options_and_keeps_other_settings_searchable(designed_site):
@@ -4175,6 +4211,44 @@ def test_vehicle_access_requires_a_usable_transition(construction):
     del repo.tile_catalog["t_gate_open"]["close"]
     with pytest.raises(SpatialError, match="clear aligned lane"):
         Construction(repo, Plan.model_validate(raw))
+
+
+def test_registration_uses_one_native_control_for_a_vehicle_door_bank(controlled_entry):
+    repo, raw = controlled_entry
+    repo.design.add({}, {"type": "location_activity", "id": "vehicle_service", "requirements": {},
+                         "required_stock_roles": [], "suitable_stock_roles": []})
+    drawing = direct_drawing.Drawing.model_validate({"title": "Garage", "floors": [
+        {"z": 0, "tiles": [[0, 0]], "base": "t_floor", "paint": [
+            {"asset": "t_paving", "cells": [[3, 0, 6, 4]]},
+            {"asset": "t_wall", "cells": [[2, 5, 8, 5]]},
+            {"asset": "t_locked", "cells": [[4, 5, 6, 5]]},
+        ]},
+    ]})
+    registration = direct_drawing.Registration.model_validate({
+        "access": [],
+        "floors": [{"spaces": raw["spaces"]}],
+    })
+    ordinary = Construction(repo, direct_drawing.plan(repo, drawing, registration))
+    structures.check_intent(ordinary, None)
+
+    floor = registration.floors[0]
+    floor.spaces[1].activities = ["vehicle_service"]
+    internal = Construction(repo, direct_drawing.plan(repo, drawing, registration))
+    structures.check_intent(internal, None)
+    repo.tile_catalog["t_paving"]["//design"]["roles"].append("outdoor_ground")
+    service = Construction(repo, direct_drawing.plan(repo, drawing, registration))
+    with pytest.raises(SpatialError, match="one explicit opening") as error:
+        structures.check_intent(service, None)
+    assert error.value.issue["footprint"] == [(4, 5, 0), (6, 5, 0)]
+    structures.check_intent(service, service.plan)
+
+    gate = Plan.model_validate(raw).openings[0]
+    floor.openings = [gate.model_copy(update={"end": (6, 5)})]
+    registration.access = Plan.model_validate(raw).access
+    site = Construction(repo, direct_drawing.plan(repo, drawing, registration))
+    structures.check_intent(site, None)
+    assert site.controls == {(3, 4, 0): "entry"}
+    assert site.openings["entry"] == [(4, 5, 0), (5, 5, 0), (6, 5, 0)]
 
 
 def test_wide_passage_intent_only_required_for_new_agent_work(construction):

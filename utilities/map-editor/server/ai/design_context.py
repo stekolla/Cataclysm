@@ -32,7 +32,7 @@ STAGES = {
                             "stock_choices", "spatial_evidence", "provisions", "setting_intentions", "program",
                             "equipment", "nested", "floor_bounds"},
     dev.SCENE: CHANGE | {"working_spaces", "workspace", "setting_intentions", "provisions", "program", "direction",
-                         "spacing", "structural_review", "reward_paths", "floor_bounds", "surroundings", "population",
+                         "spacing", "structural_review", "signs", "reward_paths", "floor_bounds", "surroundings", "population",
                          "contract", "equipment", "nested", "terrain_layers", "arrangements", "outstanding_requirements"},
     dev.REVISE: CHANGE | {"working_spaces", "contract", "outstanding_requirements", "floor_bounds",
                           "surroundings", "program", "direction"},

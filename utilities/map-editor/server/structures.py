@@ -268,6 +268,49 @@ def operation(site, opening):
     return result
 
 
+def check_vehicle_doors(site, prior):
+    """Detect adjoining personnel leaves used as one vehicle opening."""
+    vehicle_work = {"freight_handling", "freight_storage", "mechanical_assembly", "vehicle_service"}
+    vehicle_spaces = {space.name for _, level in site.plan.levels() for space in level.spaces
+                      if vehicle_work.intersection(space.activities)}
+    drive_openings = {access.opening for access in site.plan.access if access.mode in {"vehicular", "shared"}}
+    repo = site.sketch.repo
+    cells = site.sketch.cells
+    exterior_ground = {ident for ident, tile in repo.tile_catalog.items()
+                       if "outdoor_ground" in tile.get("//design", {}).get("roles", ())}
+    runs = defaultdict(dict)
+    for z, level in site.plan.levels():
+        for opening in level.openings:
+            if opening.gate or repo.structural_families.get(opening.terrain) != "doors":
+                continue
+            span = site.openings[opening.id]
+            if opening.id in drive_openings and prior.get((z, opening.id)) != opening:
+                raise SpatialError("opening", f"{opening.id}: vehicle access through a building needs a "
+                                   "controlled gate or a clear open bay.", opening=opening.id, position=span[0])
+            faces = site.faces[opening.id]
+            if z != 0 or vehicle_spaces.isdisjoint(faces):
+                continue
+            # A workshop can also have banks of staff doors on interior partitions.
+            if not any(all(p not in cells or cells[p].terrain in exterior_ground for p in points)
+                       for points in faces.values()):
+                continue
+            along = int(opening.axis == "ew")
+            sides = frozenset(faces)
+            for p in span:
+                runs[along, p[1 - along], sides][p[along]] = opening
+
+    for (along, cross, _), leaves in runs.items():
+        for _, consecutive in groupby(enumerate(sorted(leaves)), lambda pair: pair[1] - pair[0]):
+            span = [index for _, index in consecutive]
+            if len(span) < 3 or all(prior.get((0, leaves[index].id)) == leaves[index] for index in span):
+                continue
+            start = (cross, span[0], 0) if along else (span[0], cross, 0)
+            end = (cross, span[-1], 0) if along else (span[-1], cross, 0)
+            raise SpatialError("opening", f"Individual doors at {start} through {end} form a vehicle bay. "
+                               "Use one explicit opening with a native gate control and compatible jambs, "
+                               "or specify a deliberate clear open bay.", position=start, footprint=[start, end])
+
+
 def check_intent(site, previous):
     """Apply authoring requirements only to new or changed agent openings."""
     prior = {(z, o.id): o for z, level in previous.levels() for o in level.openings} if previous else {}
@@ -282,6 +325,7 @@ def check_intent(site, previous):
             if state == "no_verified_control":
                 raise SpatialError("opening", f"{opening.id}: no native manual transition. Supply a compatible "
                                    "gate control or choose an operable door.")
+    check_vehicle_doors(site, prior)
 
 
 def interfaces(site):
