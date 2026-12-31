@@ -20,7 +20,6 @@ RUN apt-get update \
         curl \
         git \
         gnupg \
-        libncurses-dev \
         libsqlite3-dev \
         ninja-build \
         python3 \

@@ -174,7 +174,7 @@ def build_context(directory):
         if key in {"CMAKE_C_COMPILER", "CMAKE_CXX_COMPILER", "CMAKE_TOOLCHAIN_FILE",
                    "CMAKE_GENERATOR", "CMAKE_COMMAND"}:
             toolchain[key] = value
-        elif (key in {"TILES", "CURSES", "SOUND", "BACKTRACE", "LIBBACKTRACE", "DYNAMIC_LINKING",
+        elif (key in {"TILES", "SOUND", "BACKTRACE", "LIBBACKTRACE", "DYNAMIC_LINKING",
                       "DYNAMIC_ATLAS", "BUILD_SDL3", "LINKER", "CATA_SDL", "CATA_GPU_VERIFY",
                       "CATA_DEVELOPMENT_BUILD", "CATA_TESTS_ONLY", "CATA_USE_PCH", "CMAKE_BUILD_TYPE"}
               or key.startswith(("CATA_DEV_", "CMAKE_C_FLAGS", "CMAKE_CXX_FLAGS", "CMAKE_EXE_LINKER_FLAGS"))):
