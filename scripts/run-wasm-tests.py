@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -14,7 +15,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from urllib.parse import quote, urlencode
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from websocket import create_connection
 
@@ -22,6 +23,23 @@ from websocket import create_connection
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+class ReleaseHandler(QuietHandler):
+    def __init__(self, *args, output):
+        self.config = json.loads((output / "config.json").read_text(encoding="utf-8"))
+        super().__init__(*args, directory=output / "static")
+
+    def guess_type(self, path):
+        entry = self.config["overrides"].get(Path(path).relative_to(self.directory).as_posix())
+        return entry["contentType"] if entry else super().guess_type(path)
+
+    def end_headers(self):
+        for route in self.config["routes"]:
+            if "headers" in route and re.fullmatch(route["src"], self.path):
+                for key, value in route["headers"].items():
+                    self.send_header(key, value)
+        super().end_headers()
 
 
 class DevTools:
@@ -179,7 +197,8 @@ def launch_from_home(devtools, *, fullscreen):
     while time.monotonic() < deadline:
         if devtools.evaluate('document.readyState === "complete" && !!document.querySelector("#play:enabled")'):
             devtools.evaluate("""(() => {
-                if (document.querySelector("script[src='cataclysm-assets.js']") || typeof FS !== "undefined")
+                if (document.querySelector("script[src='cataclysm-data.js'], script[src='cataclysm-graphics.js']")
+                    || typeof FS !== "undefined")
                     throw new Error("Game started before Play");
                 document.querySelector("#play").click();
             })()""", user_gesture=fullscreen)
@@ -188,7 +207,44 @@ def launch_from_home(devtools, *, fullscreen):
     raise RuntimeError("Homepage did not offer Play")
 
 
-def check_game(devtools, base_url):
+def check_release_transfers(devtools, *, warm):
+    transfers = devtools.evaluate("""Object.fromEntries(
+        Object.entries(payloadURLs).map(([name, path]) => {
+            const url = new URL(path, location.href).href;
+            const [entry] = performance.getEntriesByName(url, "resource");
+            return [name, entry && {
+                url, transferred: entry.transferSize, encoded: entry.encodedBodySize,
+                decoded: entry.decodedBodySize,
+            }];
+        }))""")
+    expected = {"cataclysm-tiles.wasm", "cataclysm-data.data", "cataclysm-graphics.data"}
+    if set(transfers) != expected or not all(transfers.values()):
+        raise RuntimeError(f"Expected all three fingerprinted release payloads, got {transfers}")
+    for name, info in transfers.items():
+        if not info["encoded"] or info["decoded"] < info["encoded"]:
+            raise RuntimeError(f"Invalid transfer sizes for {name}: {info}")
+        if warm:
+            if info["transferred"] != 0:
+                raise RuntimeError(f"Repeat visit did not reuse cached {name}: {info}")
+        else:
+            if not info["transferred"]:
+                raise RuntimeError(f"Cold load did not transfer {name}")
+            with urlopen(Request(info["url"], method="HEAD"), timeout=10) as response:
+                headers = response.headers
+                mime = "application/wasm" if name.endswith(".wasm") else "application/octet-stream"
+                if headers.get("Content-Type") != mime or headers.get("Cache-Control") != (
+                    "public, max-age=31536000, immutable"
+                ):
+                    raise RuntimeError(f"Incorrect release headers for {name}: {headers}")
+                encoded = headers.get("Content-Encoding")
+                if name == "cataclysm-data.data" or info["url"].endswith(".br"):
+                    if encoded != "br" or info["encoded"] >= info["decoded"]:
+                        raise RuntimeError(f"Expected Brotli for {name}: {info}")
+        print(f"{'Warm' if warm else 'Cold'} {name}: {info['transferred']} transferred, "
+              f"{info['encoded']} encoded, {info['decoded']} decoded bytes.")
+
+
+def check_game(devtools, base_url, *, staged=False):
     devtools.resize(1280, 720, 2)
     started = time.monotonic()
     devtools.send("Page.navigate", url=f"{base_url}/")
@@ -198,11 +254,30 @@ def check_game(devtools, base_url):
         raise RuntimeError("Play did not keep the game focused in fullscreen")
     devtools.evaluate("document.exitFullscreen()", await_promise=True)
     print(f"Game page to ready: {time.monotonic() - started:.3f}s")
+    if staged:
+        check_release_transfers(devtools, warm=False)
+        for route in ("", "index.html", "cataclysm-tiles.html", "dusk.js",
+                      "cataclysm-tiles.js", "cataclysm-data.js", "cataclysm-graphics.js"):
+            with urlopen(f"{base_url}/{route}", timeout=10) as response:
+                if response.headers.get("Cache-Control") != "no-cache":
+                    raise RuntimeError(f"Stable release URL must revalidate: /{route}")
+        devtools.send("Page.navigate", url=f"{base_url}/cataclysm-tiles.html")
+        # Wait for the new document, not the initialized homepage that is navigating away.
+        deadline = time.monotonic() + 30
+        while not devtools.evaluate('location.pathname === "/cataclysm-tiles.html" && document.readyState === "complete"'):
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Direct player page did not load")
+            time.sleep(0.1)
+        check_game_size(devtools, 1280, 720, 2)
+        check_release_transfers(devtools, warm=True)
     for width, height in [(1024, 640), (500, 300)]:
         check_game_size(devtools, width, height, 2)
 
     devtools.evaluate(SAVE_PROFILE_MARKER, await_promise=True)
-    devtools.send("Page.reload")
+    if staged:
+        devtools.send("Page.navigate", url=f"{base_url}/")
+    else:
+        devtools.send("Page.reload")
     # Without a user gesture the browser denies fullscreen. The game should still start.
     launch_from_home(devtools, fullscreen=False)
     check_game_size(devtools, 500, 300, 2)
@@ -215,7 +290,10 @@ def check_game(devtools, base_url):
 
 
 def run(test_page, chrome, args):
-    handler = partial(QuietHandler, directory=test_page.parent)
+    if args.staged_release:
+        handler = partial(ReleaseHandler, output=args.staged_release.resolve() / ".vercel/output")
+    else:
+        handler = partial(QuietHandler, directory=test_page.parent)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server_thread = Thread(target=server.serve_forever, daemon=True)
         server_thread.start()
@@ -243,7 +321,7 @@ def run(test_page, chrome, args):
                         devtools = DevTools(socket)
                         devtools.send("Page.enable")
                         devtools.send("Runtime.enable")
-                        if not args.smoke_only:
+                        if not (args.smoke_only or args.staged_release):
                             test_url = f"{base_url}/{quote(test_page.name)}"
                             timeout = 15 * 60
                             if args.profile_wait:
@@ -255,7 +333,9 @@ def run(test_page, chrome, args):
                                 test_url += "?list"
                                 timeout = 90
                             run_catch_tests(devtools, test_url, timeout)
-                        if args.smoke_only or not any((args.test_only, args.filter,
+                        if args.staged_release:
+                            check_game(devtools, base_url, staged=True)
+                        elif args.smoke_only or not any((args.test_only, args.filter,
                                                        args.list, args.profile_wait)):
                             wasm = test_page.parent / "cataclysm-tiles.wasm"
                             print(f"Game Wasm size: {wasm.stat().st_size} bytes")
@@ -284,12 +364,13 @@ def main():
     mode.add_argument("--list", action="store_true")
     mode.add_argument("--profile-wait", action="store_true", help="Time the existing wait simulation benchmark.")
     mode.add_argument("--smoke-only", action="store_true")
+    mode.add_argument("--staged-release", type=Path, help="Smoke-test Vercel release output with its static headers.")
     mode.add_argument("--test-only", action="store_true", help="Run Catch2 without the standalone game checks.")
     mode.add_argument("--filter", help="Catch2 name or tag. Skip the standalone game checks.")
     args = parser.parse_args()
     if args.filter is not None and (not args.filter.strip() or args.filter.startswith("-")):
         parser.error("--filter requires a Catch2 name or tag")
-    if not args.smoke_only and not args.test_page.is_file():
+    if not (args.smoke_only or args.staged_release) and not args.test_page.is_file():
         parser.error(f"Test page does not exist: {args.test_page}")
     if args.filter or args.list or args.profile_wait:
         page = args.test_page.read_text(encoding="utf-8")

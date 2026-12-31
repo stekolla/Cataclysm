@@ -12,15 +12,16 @@ import { browserSnapshots } from "./browser-snapshot-harness.mjs";
 const build = "out/build/wasm-tiles/web";
 const entry = "cataclysm-tiles.html";
 const executable = "cataclysm-tiles.wasm";
-const assets = "cataclysm-assets.data";
 const playerFiles = new Map([
     [entry, "text/html; charset=utf-8"],
     ["index.html", "text/html; charset=utf-8"],
     ["dusk.js", "application/javascript"],
     ["cataclysm-tiles.js", "application/javascript"],
     [executable, "application/wasm"],
-    ["cataclysm-assets.js", "application/javascript"],
-    [assets, "application/octet-stream"],
+    ["cataclysm-data.js", "application/javascript"],
+    ["cataclysm-data.data", "application/octet-stream"],
+    ["cataclysm-graphics.js", "application/javascript"],
+    ["cataclysm-graphics.data", "application/octet-stream"],
 ]);
 const timeout = 120_000;
 const profile = await mkdtemp("/tmp/cataclysm-browser-");
@@ -115,7 +116,11 @@ async function checkArtifacts() {
     if (missing.length) {
         throw new Error(`Missing or empty player artifacts in ${build}: ${missing.sort().join(", ")}. Build explicitly with ./play, then run ./browser reset (use the same Docker storage).`);
     }
-    artifacts = { executableModified: files.get(executable), assetsModified: files.get(assets) };
+    artifacts = {
+        executableModified: files.get(executable),
+        dataModified: files.get("cataclysm-data.data"),
+        graphicsModified: files.get("cataclysm-graphics.data"),
+    };
 }
 
 // Match the smoke test's observable SDL canvas and terminal sizing checks.

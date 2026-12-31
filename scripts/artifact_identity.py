@@ -15,19 +15,20 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = 1
 LAYOUT = "build-data/web/assets.json"
-PACKAGE = ("web/cataclysm-assets.data", "web/cataclysm-assets.js")
+DATA_PACKAGE = ("web/cataclysm-data.data", "web/cataclysm-data.js")
+GRAPHICS_PACKAGE = ("web/cataclysm-graphics.data", "web/cataclysm-graphics.js")
 FILES = {
     "native_inspector": ("tests/cata_inspect",),
     "wasm_engine": ("web/cataclysm-tiles.wasm",),
-    "game_data": PACKAGE,
-    "visual_assets": PACKAGE,
+    "game_data": DATA_PACKAGE,
+    "visual_assets": DATA_PACKAGE + GRAPHICS_PACKAGE,
     "browser_player": ("web/cataclysm-tiles.html", "web/cataclysm-tiles.js", "web/dusk.js"),
 }
 NINJA_OUTPUT = {
     "native_inspector": "tests/cata_inspect",
     "wasm_engine": "web/cataclysm-tiles.html",
-    "game_data": PACKAGE[0],
-    "visual_assets": PACKAGE[0],
+    "game_data": DATA_PACKAGE[0],
+    "visual_assets": GRAPHICS_PACKAGE[0],
     "browser_player": "web/cataclysm-tiles.html",
 }
 LABELS = {
@@ -41,8 +42,8 @@ LABELS = {
 ACTIONS = {
     "native_inspector": "Build the native inspector (run ./game-inspect without --no-build).",
     "wasm_engine": "Build the browser player with ./play.",
-    "game_data": "Refresh cataclysm-assets with the documented asset refresh target.",
-    "visual_assets": "Refresh cataclysm-assets with the documented asset refresh target.",
+    "game_data": "Refresh cataclysm-data with the documented asset refresh target.",
+    "visual_assets": "Refresh cataclysm-data and cataclysm-graphics with the documented asset refresh targets.",
     "browser_player": "Build the browser player with ./play.",
     "browser_harness": "Restore the browser tooling files.",
 }
@@ -50,7 +51,8 @@ ENGINE_CONFIG = (
     "CMakeLists.txt", "CMakePresets.json", "CMakeUserPresets.json", "docker/Dockerfile",
     "VERSION.txt",
 )
-ASSET_CONFIG = (LAYOUT, "docker/Dockerfile")
+ASSET_CONFIG = (LAYOUT, "docker/Dockerfile", "build-scripts/Emscripten.cmake",
+                "build-scripts/package-release-assets.py")
 HARNESS_REQUIRED = (
     "browser", "scripts/browser-client.mjs", "scripts/browser-harness.mjs",
     "scripts/browser-artifacts.mjs", "scripts/artifact_identity.py",
@@ -71,7 +73,7 @@ def asset_inputs(root):
     layout = json.loads((root / LAYOUT).read_text(encoding="utf-8"))
     groups = {"game_data": set(ASSET_CONFIG), "visual_assets": set(ASSET_CONFIG)}
     visual = tuple(layout["visual_roots"])
-    for mapping in layout["mounts"]:
+    for mapping in (*layout["mounts"]["data"], *layout["mounts"]["graphics"]):
         source, _ = mapping.split("@", 1)
         for name in tree(root, source):
             if name.endswith(".md"):
@@ -225,6 +227,7 @@ def record_build(root, directory, preset, before, previous_files, changed_output
     candidates = [
         component for component in before
         if NINJA_OUTPUT[component] in changed_outputs
+        or (component == "visual_assets" and DATA_PACKAGE[0] in changed_outputs)
     ]
     if not candidates:
         return

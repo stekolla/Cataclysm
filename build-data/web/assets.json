@@ -1,9 +1,8 @@
 {
-  "mounts": [
-    "data@/data",
-    "gfx/cataclysm_dusk@/gfx/cataclysm_dusk",
-    "gfx/cataclysm_dusk_overmap@/gfx/cataclysm_dusk_overmap"
-  ],
+  "mounts": {
+    "data": [ "data@/data" ],
+    "graphics": [ "gfx/cataclysm_dusk@/gfx/cataclysm_dusk", "gfx/cataclysm_dusk_overmap@/gfx/cataclysm_dusk_overmap" ]
+  },
   "visual_roots": [
     "data/cataicon.ico",
     "data/font",

@@ -59,7 +59,7 @@ def summarize(before, after):
             compilation.append((elapsed, output))
         elif path.name in {"cata_test", "cata_test-tiles.html", "cataclysm-tiles.html"}:
             print(f"Link {output}: {elapsed:.3f}s")
-        elif output in {"web/cataclysm-assets.data", "web/cataclysm-test-assets.data"}:
+        elif path.name in {"cataclysm-data.data", "cataclysm-graphics.data", "cataclysm-test-assets.data"}:
             print(f"Package {output}: {elapsed:.3f}s")
         elif output == "build.ninja":
             print(f"CMake regeneration: {elapsed:.3f}s")

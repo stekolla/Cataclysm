@@ -160,11 +160,25 @@ jobs:
         run: >-
           bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
           out/build/wasm-ci/web/cata_test-tiles.html --test-only
-      - name: Run browser smoke tests
+      - name: Stage static web release
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          bash build-scripts/run-docker.sh node build-scripts/stage-web-release.mjs
+          out/build/wasm-ci/web out/web-release
+      - name: Run staged release browser smoke tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py
-          out/build/wasm-ci/web/cata_test-tiles.html --smoke-only
+          out/build/wasm-ci/web/cata_test-tiles.html --staged-release out/web-release
+      - name: Upload static web release
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: out/web-release/.vercel/output/
+          if-no-files-found: error
+          compression-level: 0
+          include-hidden-files: true
 
   linux-tests:
     name: Linux build and tests

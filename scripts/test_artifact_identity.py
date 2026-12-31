@@ -15,7 +15,7 @@ class ArtifactIdentityTest(unittest.TestCase):
         self.root = Path(directory.name)
         self.build = self.root / "out/build"
         self.put(identity.LAYOUT, json.dumps({
-            "mounts": ["data@/data", "gfx/tiles@/gfx/tiles"],
+            "mounts": {"data": ["data@/data"], "graphics": ["gfx/tiles@/gfx/tiles"]},
             "visual_roots": ["data/font", "gfx/tiles"],
         }))
         for name in identity.HARNESS_REQUIRED:
@@ -108,6 +108,19 @@ class ArtifactIdentityTest(unittest.TestCase):
     def test_only_asset_refresh_recommended_for_stale_game_data(self):
         self.put("data/json/monster.json", '{"new": true}')
         self.assertEqual(identity.remediation(self.status()), [identity.ACTIONS["game_data"]])
+
+    def test_refreshing_data_records_visual_assets_packaged_with_it(self):
+        directory = self.build / "wasm-tiles"
+        selected = identity.for_preset("wasm-tiles")
+        self.put("data/font/example.ttf", "new font")
+        before = identity.fingerprints(self.root, selected)
+        previous = identity.file_signatures(directory, selected)
+        data = identity.NINJA_OUTPUT["game_data"]
+        self.put(f"out/build/wasm-tiles/{data}", "updated")
+        identity.record_build(self.root, directory, "wasm-tiles", before, previous, {data}, "abc123")
+        result = self.status()
+        self.assertEqual(result["game_data"]["status"], "CURRENT")
+        self.assertEqual(result["visual_assets"]["status"], "CURRENT")
 
     def test_selected_disk_artifacts_are_compared_with_loaded_bytes(self):
         before = self.status()

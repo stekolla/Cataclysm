@@ -25,17 +25,27 @@ function(cata_web_package name)
     endforeach()
     # Markdown and dotfiles are not runtime content. Match the file packager exclusions.
     list(FILTER package_inputs EXCLUDE REGEX "(\\.md$|/\\.[^/]+)")
+    # The SDK sorts the packaged bytes by virtual path; sort the dependency manifest too.
+    list(SORT package_inputs)
     # A removed file disappears from DEPENDS, so also track the complete input list.
     string(REPLACE ";" "\n" manifest "${package_inputs}")
     set(manifest_file "${CMAKE_BINARY_DIR}/${name}.inputs")
     file(GENERATE OUTPUT "${manifest_file}" CONTENT "${manifest}\n")
     set(packager "${EMSCRIPTEN_BIN_DIR}/tools/file_packager.py")
+    set(package_command "${Python3_EXECUTABLE}" "${packager}" "${name}.data"
+        --preload ${ARGN} "--js-output=${name}.js" --no-node --exclude "*.md" "*/.*")
+    set(package_tools "${packager}")
+    if (NOT CATA_DEVELOPMENT_BUILD AND NOT name STREQUAL "cataclysm-test-assets")
+        find_program(OXIPNG_EXECUTABLE NAMES oxipng REQUIRED)
+        set(package_script "${CMAKE_SOURCE_DIR}/build-scripts/package-release-assets.py")
+        set(package_command "${Python3_EXECUTABLE}" "${package_script}" "${packager}"
+            "${OXIPNG_EXECUTABLE}" "${name}" ${ARGN})
+        list(APPEND package_tools "${package_script}" "${OXIPNG_EXECUTABLE}")
+    endif()
     add_custom_command(
         OUTPUT "${web_dir}/${name}.data" "${web_dir}/${name}.js"
-        COMMAND "${CMAKE_COMMAND}" -E time "${Python3_EXECUTABLE}" "${packager}"
-            "${name}.data" --preload ${ARGN} "--js-output=${name}.js" --no-node
-            --exclude "*.md" "*/.*"
-        DEPENDS "${packager}" "${manifest_file}" ${package_inputs}
+        COMMAND "${CMAKE_COMMAND}" -E time ${package_command}
+        DEPENDS ${package_tools} "${manifest_file}" ${package_inputs}
         WORKING_DIRECTORY "${web_dir}"
         COMMENT "Packaging ${name}"
         VERBATIM)
@@ -59,20 +69,22 @@ function(cata_configure_web_target target)
             VERBATIM)
     endif()
     set(storage "${CMAKE_SOURCE_DIR}/build-data/web/storage.js")
-    if (NOT TARGET cataclysm-assets)
+    if (NOT TARGET cataclysm-data)
         set(layout "${CMAKE_SOURCE_DIR}/build-data/web/assets.json")
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${layout}")
         file(READ "${layout}" asset_layout)
-        string(JSON mount_count LENGTH "${asset_layout}" mounts)
-        math(EXPR last_mount "${mount_count} - 1")
-        set(mounts)
-        foreach(index RANGE ${last_mount})
-            string(JSON mount GET "${asset_layout}" mounts ${index})
-            list(APPEND mounts "${CMAKE_SOURCE_DIR}/${mount}")
+        foreach(package IN ITEMS data graphics)
+            string(JSON mount_count LENGTH "${asset_layout}" mounts ${package})
+            math(EXPR last_mount "${mount_count} - 1")
+            set(mounts)
+            foreach(index RANGE ${last_mount})
+                string(JSON mount GET "${asset_layout}" mounts ${package} ${index})
+                list(APPEND mounts "${CMAKE_SOURCE_DIR}/${mount}")
+            endforeach()
+            cata_web_package(cataclysm-${package} ${mounts})
         endforeach()
-        cata_web_package(cataclysm-assets ${mounts})
     endif()
-    add_dependencies(${target} cataclysm-assets)
+    add_dependencies(${target} cataclysm-data cataclysm-graphics)
     set(test_exit_runtime)
     if (is_test_runner)
         set(test_exit_runtime -sEXIT_RUNTIME=1)

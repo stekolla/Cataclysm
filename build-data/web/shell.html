@@ -96,6 +96,7 @@
     </main>
     <!-- Keep the generated loader inert until the player decides to launch. -->
     <template id="engine">{{{ SCRIPT }}}</template>
+    <script type="application/json" id="payload-urls">{}</script>
     <script src="dusk.js"></script>
     <script>
         const home = document.querySelector("#home");
@@ -114,16 +115,23 @@
         });
         observer.observe(lake);
 
+        const payloadURLs = JSON.parse(document.querySelector("#payload-urls").textContent);
         let stopped = false;
         var Module = {
             canvas,
+            locateFile(path, prefix) {
+                return payloadURLs[path] ?? prefix + path;
+            },
             titleArt(width, height) {
                 const art = document.createElement("canvas");
                 drawDusk(art, width, height);
                 return art.getContext("2d").getImageData(0, 0, width, height).data;
             },
             setStatus(message) {
-                if (!stopped) statusElement.textContent = message || "Starting Cataclysm…";
+                if (stopped) return;
+                // The packager compares decoded bytes with the encoded HTTP Content-Length.
+                statusElement.textContent = payloadURLs["cataclysm-data.data"] && message?.startsWith("Downloading data...")
+                    ? "Downloading game data…" : message || "Starting Cataclysm…";
             },
             onRuntimeInitialized() {
                 window.removeEventListener("unhandledrejection", loadingFailed);
@@ -164,6 +172,16 @@
             }
         });
 
+        function loadPackage(name) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = `cataclysm-${name}.js`;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.append(script);
+            });
+        }
+
         function launch(fullscreen) {
             play.disabled = true;
             play.textContent = "Loading…";
@@ -177,15 +195,12 @@
             }
             Module.setStatus("Loading game files…");
             window.addEventListener("unhandledrejection", loadingFailed, {once: true});
-            const assets = document.createElement("script");
-            assets.src = "cataclysm-assets.js";
-            assets.onerror = loadingFailed;
-            assets.onload = () => {
+            Promise.all(["data", "graphics"].map(loadPackage)).then(() => {
+                if (stopped) return;
                 const engine = document.importNode(document.querySelector("#engine").content, true);
                 engine.querySelector("script").onerror = loadingFailed;
                 document.body.append(engine);
-            };
-            document.body.append(assets);
+            }, loadingFailed);
         }
 
         play.addEventListener("click", () => launch(true), {once: true});

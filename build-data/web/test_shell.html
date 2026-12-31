@@ -46,7 +46,8 @@
             failAssetLoad(event.reason);
         }, {once: true});
     </script>
-    <script src="cataclysm-assets.js" onerror="failAssetLoad(this.src)"></script>
+    <script src="cataclysm-data.js" onerror="failAssetLoad(this.src)"></script>
+    <script src="cataclysm-graphics.js" onerror="failAssetLoad(this.src)"></script>
     <script src="cataclysm-test-assets.js" onerror="failAssetLoad(this.src)"></script>
     {{{ SCRIPT }}}
 </body>

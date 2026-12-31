@@ -548,20 +548,48 @@ as command failures. Avoid blocking UI calls in scripts: use `game talk` for dia
 
 ## Refresh Browser Assets
 
-`./play` refreshes changed assets before serving. Data and tiles use external packages, so a
-content-only change leaves a current Wasm executable in place. To refresh just the common
-package in an already configured browser build, run:
+`./play` refreshes changed assets before serving. The external data package includes the entire
+`data/` tree (including fonts and title art); the graphics package includes the bundled `gfx/`
+mounts. Refresh either package without relinking a current Wasm executable:
 
 ```sh
 bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh \
-    wasm-tiles --target cataclysm-assets
+    wasm-tiles --target cataclysm-data cataclysm-graphics
 ```
 
 Serve `index.html`, `dusk.js`, `cataclysm-tiles.html`, `cataclysm-tiles.js`, `cataclysm-tiles.wasm`,
-`cataclysm-assets.js` and `cataclysm-assets.data` together from the preset's `web` directory.
+`cataclysm-data.js`, `cataclysm-data.data`, `cataclysm-graphics.js`, and `cataclysm-graphics.data`
+together from the preset's `web` directory. Local serving uses stable names and no HTTP
+compression. `wasm-release` and `wasm-ci` run the Docker image's pinned Oxipng on temporary copies
+of the PNGs before packaging. The source images, virtual paths, development packages, and test
+fixtures are unchanged.
 Use HTTPS outside localhost so the browser can open the save directory. The Wasm test build also has
 a separate `cataclysm-test-assets` package for test fixtures and tilesets. Refresh it with the same
 wrapper and `--target cataclysm-test-assets` when those inputs change.
+
+## Stage a static web release
+
+The browser CI job stages the release player, smoke-tests it with the configured HTTP headers,
+and uploads `web-release` on non-PR runs. The artifact contains `config.json` and `static/` for
+Vercel's [Build Output API](https://vercel.com/docs/build-output-api). Its files belong in
+`.vercel/output` of an existing Vercel project. CI does not deploy or provision anything.
+
+To stage an existing local release build into a new directory and run the same browser checks:
+
+```sh
+bash build-scripts/run-docker.sh node build-scripts/stage-web-release.mjs \
+    out/build/wasm-release/web out/web-release
+bash build-scripts/run-docker.sh python3 scripts/run-wasm-tests.py \
+    out/build/wasm-release/web/cataclysm-tiles.html --staged-release out/web-release
+```
+
+Wasm, data, and graphics have independent content fingerprints and immutable one-year caching.
+HTML and the unchanged loader scripts use `no-cache`; the HTML supplies the package URLs before
+the loaders run. Staging uses Brotli for data, and for graphics only when it saves at least 5%.
+The browser decodes these files via `Content-Encoding: br`. Wasm defaults to CDN compression;
+check the headers and encoded size on a preview before relying on it. If the CDN sends raw
+Wasm, rerun staging in a new directory with `--precompress-wasm` and verify Brotli and
+`application/wasm` on the preview. The local smoke test does not verify Vercel's CDN behavior.
 
 ## Check development artifact freshness
 

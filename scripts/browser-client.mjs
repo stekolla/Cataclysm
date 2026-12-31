@@ -332,7 +332,8 @@ function showStatus(status) {
     for (const line of artifactStatusLines(status.artifactIdentity)) console.log(line);
     if (artifacts) {
         console.log(`Executable modified: ${artifacts.executableModified}`);
-        console.log(`Assets modified: ${artifacts.assetsModified}`);
+        console.log(`Game data modified: ${artifacts.dataModified}`);
+        console.log(`Graphics modified: ${artifacts.graphicsModified}`);
     }
     console.log(`Profile: isolated temporary profile (${status.profile})`);
     console.log(`Browser errors: ${status.errors}`);

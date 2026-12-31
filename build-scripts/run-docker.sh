@@ -56,7 +56,7 @@ export CATA_UID="$(id -u)"
 export CATA_GID="$(id -g)"
 
 sdk_version=6.0.8
-cata_image="${CATA_DOCKER_IMAGE:-cataclysm-build-env:emsdk-${sdk_version}-python-ccache}"
+cata_image="${CATA_DOCKER_IMAGE:-cataclysm-build-env:emsdk-${sdk_version}-python-ccache-oxipng}"
 if [[ "${1:-}" == "--artifact-status" ]]; then
     if [[ $# != 2 || "$storage" != volume ]]; then
         printf 'error: --artifact-status expects a preset and volume storage.\n' >&2

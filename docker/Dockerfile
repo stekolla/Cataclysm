@@ -46,3 +46,15 @@ RUN npm install --global "playwright@${PLAYWRIGHT_VERSION}" \
 WORKDIR /workspace
 
 RUN git config --system --add safe.directory /workspace
+
+RUN case "$(dpkg --print-architecture)" in \
+        amd64) arch=x86_64; digest=1813750ef592c5350ca79c88f98b2c0876d05c826dc7156245256d4255c1ad17 ;; \
+        arm64) arch=aarch64; digest=ff21aa2a005b324c8dfbdf13cd2f469fb6728b27dacded82635824ecd12e3b35 ;; \
+        *) echo "Unsupported Oxipng architecture" >&2; exit 1 ;; \
+    esac \
+    && release="oxipng-10.2.1-${arch}-unknown-linux-musl" \
+    && curl -fsSL "https://github.com/oxipng/oxipng/releases/download/v10.2.1/${release}.tar.gz" -o /tmp/oxipng.tar.gz \
+    && echo "${digest}  /tmp/oxipng.tar.gz" | sha256sum --check \
+    && tar -xzf /tmp/oxipng.tar.gz -C /usr/local/bin --strip-components=1 "${release}/oxipng" \
+    && rm /tmp/oxipng.tar.gz \
+    && oxipng --version
