@@ -973,7 +973,8 @@ public:
     };
 
     /** Attempts to repair target item with selected tool */
-    attempt_hint repair(player& pl, item& tool, item& fix) const;
+    attempt_hint repair(player& pl, item& tool, item& fix, repair_type selected = RT_NOTHING) const;
+    bool supports(const item& fix, repair_type action, int level) const;
     /** Checks if repairs on target item are possible. Excludes checks on tool.
      * Doesn't just estimate - should not return true if repairs are not possible or false if they
      * are. */

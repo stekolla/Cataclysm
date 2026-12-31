@@ -59,6 +59,7 @@
 #include "player.h"
 #include "player_activity.h"
 #include "recipe.h"
+#include "repair_menu.h"
 #include "ret_val.h"
 #include "rng.h"
 #include "skill.h"
@@ -1428,6 +1429,15 @@ bool avatar::invoke_item(item* used, const tripoint_bub_ms& pt) {
         use_methods["TOGGLE_UPS_CHARGING"] = item_controller->usage_from_string(
             "TOGGLE_UPS_CHARGING");
     }
+    // All repair and modification actors on this tool share one target picker.
+    auto work = std::ranges::find_if(use_methods, [](const auto& entry) {
+        return repair_menu::work_action(entry.second);
+    });
+    if (work != use_methods.end()) {
+        std::erase_if(use_methods, [&](const auto& entry) {
+            return entry.first != work->first && repair_menu::work_action(entry.second);
+        });
+    }
     if (use_methods.empty()) {
         return false;
     } else if (use_methods.size() == 1) {
@@ -1443,7 +1453,10 @@ bool avatar::invoke_item(item* used, const tripoint_bub_ms& pt) {
         const auto& e = *std::next(use_methods.begin(), i);
         if (!e.second.activatable()) { continue; }
         const auto res = e.second.can_call(*this, *used, false, pt);
-        umenu.addentry_desc(i, res.success(), MENU_AUTOASSIGN, e.second.get_name(), res.str());
+        umenu.addentry_desc(
+            i, res.success(), MENU_AUTOASSIGN,
+            repair_menu::work_action(e.second) ? _("Repair & Modify") : e.second.get_name(),
+            res.str());
     }
 
     umenu.desc_enabled = std::ranges::any_of(umenu.entries, [](const uilist_entry& elem) {

@@ -6,6 +6,7 @@
 #include "type_id.h"
 
 #include <list>
+#include <map>
 #include <optional>
 #include <set>
 #include <vector>
@@ -65,6 +66,11 @@ struct time_estimate {
 };
 
 time_estimate estimate_time(const Character& who, const recipe& rec, int batch_size);
+time_estimate estimate_work(
+    const Character& who, const item& target, int moves, const std::map<skill_id, int>& skills,
+    float tools);
+std::string describe_time(const time_estimate& estimate);
+void craft_component(Character& who, const recipe& selected, int quantity);
 } // namespace crafting
 
 auto highest_component_relative_rot(const std::vector<item*>& components) -> double;

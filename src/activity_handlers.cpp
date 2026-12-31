@@ -29,6 +29,7 @@
 #include "damage.h"
 #include "debug.h"
 #include "digital_media.h"
+#include "repair_menu.h"
 
 #include <algorithm>
 #include <climits>
@@ -156,6 +157,7 @@ static const activity_id ACT_HOTWIRE_CAR("ACT_HOTWIRE_CAR");
 static const activity_id ACT_JACKHAMMER("ACT_JACKHAMMER");
 static const activity_id ACT_MAKE_ZLAVE("ACT_MAKE_ZLAVE");
 static const activity_id ACT_MEDITATE("ACT_MEDITATE");
+static const activity_id ACT_MODIFY_CLOTHING("ACT_MODIFY_CLOTHING");
 static const activity_id ACT_MEND_ITEM("ACT_MEND_ITEM");
 static const activity_id ACT_MIND_SPLICER("ACT_MIND_SPLICER");
 static const activity_id ACT_MOVE_LOOT("ACT_MOVE_LOOT");
@@ -307,6 +309,8 @@ const std::map<activity_id, std::function<void(player_activity*, player*)>>
         {ACT_CRACKING, cracking_do_turn},
         {ACT_FISH, fish_do_turn},
         {ACT_REPAIR_ITEM, repair_item_do_turn},
+        {ACT_MEND_ITEM, repair_menu::do_turn},
+        {ACT_MODIFY_CLOTHING, repair_menu::do_turn},
         {ACT_BUTCHER, butcher_do_turn},
         {ACT_BUTCHER_FULL, butcher_do_turn},
         {ACT_TRAVELLING, travel_do_turn},
@@ -364,6 +368,7 @@ const std::map<activity_id, std::function<void(player_activity*, player*)>>
         {ACT_CRACKING, cracking_finish},
         {ACT_REPAIR_ITEM, repair_item_finish},
         {ACT_MEND_ITEM, mend_item_finish},
+        {ACT_MODIFY_CLOTHING, repair_menu::modify_finish},
         {ACT_GUNMOD_ADD, gunmod_add_finish},
         {ACT_TOOLMOD_ADD, toolmod_add_finish},
         {ACT_CLEAR_RUBBLE, clear_rubble_finish},
@@ -2443,15 +2448,20 @@ enum repeat_type : int {
     REPEAT_CANCEL,   // Stop repeating
 };
 
-static repeat_type repeat_menu(const std::string& title, repeat_type last_selection) {
+static repeat_type repeat_menu(
+    const std::string& title, repeat_type last_selection, repair_item_actor::repair_type task) {
     uilist rmenu;
     rmenu.text = title;
 
     rmenu.addentry(REPEAT_ONCE, true, '1', _("Repeat once"));
-    rmenu.addentry(REPEAT_FOREVER, true, '2', _("Repeat until reinforced"));
-    rmenu.addentry(REPEAT_FULL, true, '3', _("Repeat until fully repaired, but don't reinforce"));
+    rmenu.addentry(REPEAT_FOREVER, true, '2',
+                   task ? _("Repeat until this task finishes") : _("Repeat until reinforced"));
+    if (!task || task == repair_item_actor::RT_REPAIR) {
+        rmenu.addentry(
+            REPEAT_FULL, true, '3', _("Repeat until fully repaired, but don't reinforce"));
+    }
     rmenu.addentry(REPEAT_EVENT, true, '4', _("Repeat until success/failure/level up"));
-    rmenu.addentry(REPEAT_INIT, true, '5', _("Back to item selection"));
+    rmenu.addentry(REPEAT_INIT, true, '5', task ? _("Stop work") : _("Back to item selection"));
 
     rmenu.selected = last_selection - REPEAT_ONCE;
     rmenu.query();
@@ -2580,8 +2590,12 @@ void patch_activity_for_vehicle(
     // Player may start another activity on welder/soldering iron
     // Check it here instead of vehicle interaction code
     // because we want to encapsulate hack here.
-    if (activity.id() != ACT_REPAIR_ITEM) { return; }
+    if (activity.id() != ACT_MODIFY_CLOTHING && activity.id() != ACT_REPAIR_ITEM) { return; }
 
+    if ((activity.id() == ACT_MODIFY_CLOTHING || activity.id() == ACT_REPAIR_ITEM)
+        && activity.position > 0 && activity.index != INT_MIN) {
+        return;
+    }
     const int crafter_index = veh.part_with_feature(interact_part_idx, "CRAFTER", true);
     // This tells activity, that real item doesn't exists in inventory.
     activity.index = INT_MIN;
@@ -2591,7 +2605,11 @@ void patch_activity_for_vehicle(
         {// Because we called only on start of repair
          static_cast<int>(repeat_type::REPEAT_INIT), crafter_index,
          static_cast<int>(hack_type_t::vehicle)};
-    activity.str_values.emplace_back(static_cast<std::string>(it));
+    if (activity.id() == ACT_MODIFY_CLOTHING) {
+        activity.str_values[1] = it.str();
+    } else {
+        activity.str_values.emplace_back(static_cast<std::string>(it));
+    }
 }
 
 void patch_activity_for_furniture(
@@ -2599,8 +2617,15 @@ void patch_activity_for_furniture(
     // Player may start another activity on welder/soldering iron
     // Check it here instead of furniture interaction code
     // because we want to encapsulate hack here.
-    if (activity.id() != ACT_REPAIR_ITEM && activity.id() != ACT_TRAIN_SKILL) { return; }
+    if (activity.id() != ACT_MODIFY_CLOTHING && activity.id() != ACT_REPAIR_ITEM
+        && activity.id() != ACT_TRAIN_SKILL) {
+        return;
+    }
 
+    if ((activity.id() == ACT_MODIFY_CLOTHING || activity.id() == ACT_REPAIR_ITEM)
+        && activity.position > 0 && activity.index != INT_MIN) {
+        return;
+    }
     // This tells activity, that real item doesn't exists in inventory.
     activity.index = INT_MIN;
     // Data for lookup furniture
@@ -2610,12 +2635,27 @@ void patch_activity_for_furniture(
          static_cast<int>(repeat_type::REPEAT_INIT),
          0, // Useless for us, set only to be compatible with vehicle
          static_cast<int>(hack_type_t::furniture)};
-    activity.str_values.emplace_back(static_cast<std::string>(itt));
+    if (activity.id() == ACT_MODIFY_CLOTHING) {
+        activity.str_values[1] = itt.str();
+    } else {
+        activity.str_values.emplace_back(static_cast<std::string>(itt));
+    }
 }
 
 } // namespace repair_activity_hack
 } // namespace activity_handlers
 
+item* repair_menu::workstation(const player_activity& act) {
+    namespace hack = activity_handlers::repair_activity_hack;
+    if (const auto type = hack::get_hack_type(act)) { return hack::get_fake_tool(*type, act); }
+    return nullptr;
+}
+void repair_menu::discharge(const player_activity& act, item& tool, int original) {
+    namespace hack = activity_handlers::repair_activity_hack;
+    if (const auto type = hack::get_hack_type(act)) {
+        hack::discharge_real_power_source(*type, hack::get_position(act), tool, original);
+    }
+}
 void activity_handlers::train_skill_do_turn(player_activity* act, player* p) {
     namespace hack = activity_handlers::repair_activity_hack;
 
@@ -2707,6 +2747,10 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
     if (hack_type) {
         fake_tool = hack::get_fake_tool(hack_type.value(), *act);
     } else {
+        if (act->targets.empty() || !act->targets[0]) {
+            act->set_to_null();
+            return;
+        }
         ploc = &*act->targets[0];
     }
     const auto hack_position = hack_type ? hack::get_position(*act) : tripoint_bub_ms{};
@@ -2739,6 +2783,16 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
         return;
     }
 
+    const auto selected =
+        act->position > 0 && act->position < repair_item_actor::NUM_REPAIR_TYPES
+            ? static_cast<repair_item_actor::repair_type>(act->position)
+            : repair_item_actor::RT_NOTHING;
+    if (selected
+        && (act->targets.size() < 2 || !act->targets[1]
+            || !actor->supports(*act->targets[1], selected, p->get_skill_level(actor->used_skill)))) {
+        act->set_to_null();
+        return;
+    }
     // Valid Repeat choice and target, attempt repair.
     if (repeat != REPEAT_INIT && act->targets.size() >= 2) {
         safe_reference<item>& fix_location = act->targets[1];
@@ -2746,7 +2800,11 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
         // Remember our level: we want to stop retrying on level up
         const int old_level = p->get_skill_level(actor->used_skill);
         const repair_item_actor::attempt_hint attempt =
-            actor->repair(*p, *used_tool, *fix_location);
+            actor->repair(*p, *used_tool, *fix_location, selected);
+        if (attempt == repair_item_actor::AS_CANT_USE_TOOL) {
+            act->set_to_null();
+            return;
+        }
         if (attempt != repair_item_actor::AS_CANT) {
             if (ploc && ploc->where() == item_location_type::map) {
                 used_tool->ammo_consume(used_tool->ammo_required(), ploc->bub_pos());
@@ -2773,6 +2831,14 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
         const bool cannot_continue_repair =
             attempt == repair_item_actor::AS_CANT || destroyed
             || !actor->can_repair_target(*p, *fix_location, !destroyed);
+        if (selected
+            && (cannot_continue_repair
+                || !actor->supports(
+                    *fix_location, selected, p->get_skill_level(actor->used_skill)))) {
+            act->set_to_null();
+            p->reset_encumbrance();
+            return;
+        }
         if (cannot_continue_repair) {
             // Cannot continue to repair target, select another target.
             // **Warning**: as soon as the item is popped back, it is destroyed and can't be used
@@ -2815,13 +2881,14 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
 
     if (repeat == REPEAT_INIT) {
         const int level = p->get_skill_level(actor->used_skill);
-        repair_item_actor::repair_type action_type = actor->default_action(fix, level);
+        repair_item_actor::repair_type action_type =
+            selected ? selected : actor->default_action(fix, level);
         if (action_type == repair_item_actor::RT_NOTHING) {
             p->add_msg_if_player(_("You won't learn anything more by doing that."));
         }
 
         const std::pair<float, float> chance = actor->repair_chance(*p, fix, action_type);
-        if (chance.first <= 0.0f) { action_type = repair_item_actor::RT_PRACTICE; }
+        if (!selected && chance.first <= 0.0f) { action_type = repair_item_actor::RT_PRACTICE; }
 
         int items_needed = actor->get_material_amt_needed(fix, true);
         const auto valid_materials = actor->get_valid_materials(fix);
@@ -2862,9 +2929,16 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
         title += string_format(
             _("Damage chance: <color_light_blue>%.1f</color>%%"), 100.0f * chance.second);
 
+        if (selected) {
+            title +=
+                "\n"
+                + crafting::describe_time(crafting::estimate_work(
+                    *p, fix, actor->move_cost,
+                    {{actor->used_skill, actor->repair_recipe_difficulty(*p, fix)}}, 1.0f));
+        }
         if (act->values.empty()) { act->values.resize(1); }
         do {
-            repeat = repeat_menu(title, repeat);
+            repeat = repeat_menu(title, repeat, selected);
 
             if (repeat == REPEAT_CANCEL) {
                 act->set_to_null();
@@ -2873,6 +2947,10 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
             act->values[0] = static_cast<int>(repeat);
             // BACK selected, redo target selection next.
             if (repeat == REPEAT_INIT) {
+                if (selected) {
+                    act->set_to_null();
+                    return;
+                }
                 p->activity->targets.pop_back();
                 return;
             }
@@ -2889,7 +2967,7 @@ void activity_handlers::repair_item_finish(player_activity* act, player* p) {
 
 void activity_handlers::mend_item_finish(player_activity* act, player* p) {
     act->set_to_null();
-    if (act->targets.size() != 1) {
+    if (act->targets.size() != 1 || !act->targets[0]) {
         debugmsg("invalid arguments to ACT_MEND_ITEM");
         return;
     }
@@ -2913,33 +2991,28 @@ void activity_handlers::mend_item_finish(player_activity* act, player* p) {
         return;
     }
 
+    p->invalidate_crafting_inventory();
     const inventory& inv = p->crafting_inventory();
     const requirement_data& reqs = method->requirements.obj();
-    if (!reqs.can_make_with_inventory(inv, is_crafting_component)) {
+    const auto filter = [&](const item& it) { return &it != target && is_crafting_component(it); };
+    if (!reqs.can_make_with_inventory(inv, filter)
+        || std::ranges::any_of(method->skills, [&](const auto& sk) {
+               return p->get_skill_level(sk.first) < sk.second;
+           })) {
         add_msg(m_info, _("You are currently unable to mend the %s."), target->tname());
+        return;
     }
-    for (const auto& e : reqs.get_components()) { p->consume_items(e); }
+    for (const auto& e : reqs.get_components()) { p->consume_items(e, 1, filter); }
     for (const auto& e : reqs.get_tools()) { p->consume_tools(e); }
     p->invalidate_crafting_inventory();
-
-    const auto mend = [&](item* target) -> void {
-        target->faults.erase(*f);
-        if (method->turns_into) { target->faults.emplace(*method->turns_into); }
-        // also_mends removes not just the fault picked to be mended, but this as well.
-        if (method->also_mends) { target->faults.erase(*method->also_mends); }
-        if (act->name == "fault_gun_blackpowder" || act->name == "fault_gun_dirt") {
-            target->set_var("dirt", 0);
-        }
-        add_msg(m_good, method->success_msg.translated(), target->tname());
-    };
-
-    mend(target);
-
-    // iterate over attachments and apply the same changes if they have the same fault
-    for (const auto& mod : target->gunmods()) {
-        if (!mod->faults.contains(fault_id(act->name))) { continue; }
-        mend(mod);
+    target->faults.erase(f);
+    if (method->turns_into) { target->faults.emplace(*method->turns_into); }
+    // also_mends removes not just the fault picked to be mended, but this as well.
+    if (method->also_mends) { target->faults.erase(*method->also_mends); }
+    if (act->name == "fault_gun_blackpowder" || act->name == "fault_gun_dirt") {
+        target->set_var("dirt", 0);
     }
+    add_msg(m_good, method->success_msg.translated(), target->tname());
 }
 
 void activity_handlers::gunmod_add_finish(player_activity* act, player* p) {
@@ -3195,6 +3268,10 @@ void activity_handlers::cracking_do_turn(player_activity* act, player* p) {
 }
 
 void activity_handlers::repair_item_do_turn(player_activity* act, player* p) {
+    if (act->position > 0 && act->position < repair_item_actor::NUM_REPAIR_TYPES) {
+        repair_menu::do_turn(act, p);
+        return;
+    }
     // Moves are decremented based on a combination of speed and good vision (not in the dark,
     // farsighted, etc)
     const float vision_mod = character_funcs::fine_detail_vision_mod(*p);

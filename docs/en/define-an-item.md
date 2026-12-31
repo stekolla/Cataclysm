@@ -33,9 +33,11 @@ inferring protection from the item name. Material repair items, resistance, cove
 container's usable capacity are different properties. Exercise the intended armor coverage
 or actual fit into the container.
 
-For built-in tailoring, a restricted modification must match an ID or flag in the armor's
-`valid_mods` list. Follow the [shipped definitions](../../data/json/clothing_mods.json)
-and [compatibility check](../../src/iuse_actor.cpp) rather than copying the fields.
+Define Repair & Modify operations in [clothing modifications](../../data/json/clothing_mods.json).
+Armor, lining, treatment, and utility each have one slot. Native properties leave the slots free.
+The [compatibility checks](../../src/repair_menu.cpp) use the garment's layer, coverage, and
+materials. Only resizing consults `valid_mods`. Check [support and size](../../src/item/clothing_mod.cpp)
+when estimating costs and [effective item stats](../../src/item.cpp) for gameplay effects.
 
 ## Use actions
 
