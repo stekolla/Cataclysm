@@ -32,9 +32,9 @@ struct window_dimensions {
     point window_pos_pixel;
     point window_size_pixel;
 };
-window_dimensions get_window_dimensions(const catacurses::window& win);
-// Get dimensional info of an imaginary normal catacurses::window with the given
-// position and size. Unlike real catacurses::window, size can be zero.
+window_dimensions get_window_dimensions(const text_grid& win);
+// Get dimensional info of an imaginary normal text_grid with the given
+// position and size. Unlike real text_grid, size can be zero.
 window_dimensions get_window_dimensions(point pos, point size);
 auto get_sdl_display_buffer_size() -> point;
 auto get_sdl_window_size() -> point;

@@ -988,9 +988,9 @@ static std::optional<std::pair<std::string, nc_color>> action_readiness_descript
     return std::make_pair(string_format(_("It will be ready in %d turns."), turns), c_light_green);
 }
 
-int monster::print_info(const catacurses::window& w, int vStart, int vLines, int column) const {
+int monster::print_info(const text_grid& w, int vStart, int vLines, int column) const {
     const int vEnd = vStart + vLines;
-    const int max_width = getmaxx(w) - column - 1;
+    const int max_width = w.width() - column - 1;
 
     nc_color color = c_white;
     std::string bar_str;
@@ -1040,7 +1040,7 @@ int monster::print_info(const catacurses::window& w, int vStart, int vLines, int
             },
             enumeration_conjunction::arrow);
         vStart += fold_and_print(
-            w, point(column, vStart + 1), getmaxx(w) - 2, c_cyan,
+            w, point(column, vStart + 1), w.width() - 2, c_cyan,
             string_format(_("Origin: %s"), mod_src));
     }
     if (display_object_ids) {

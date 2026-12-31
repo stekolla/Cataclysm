@@ -94,7 +94,7 @@ ui_adaptor::~ui_adaptor() {
     }
 }
 
-void ui_adaptor::position_from_window(const catacurses::window& win) {
+void ui_adaptor::position_from_window(const text_grid& win) {
     if (!win) {
         position(point_zero, point_zero);
     } else {
@@ -105,8 +105,8 @@ void ui_adaptor::position_from_window(const catacurses::window& win) {
         dimensions =
             rectangle<point>(dim.window_pos_pixel, dim.window_pos_pixel + dim.window_size_pixel);
 #else
-        const point origin(getbegx(win), getbegy(win));
-        dimensions = rectangle<point>(origin, origin + point(getmaxx(win), getmaxy(win)));
+        const point origin(win.origin().x, win.origin().y);
+        dimensions = rectangle<point>(origin, origin + point(win.width(), win.height()));
 #endif
         invalidated = true;
         ui_manager::invalidate(old_dimensions, false);
@@ -131,10 +131,10 @@ void ui_adaptor::on_redraw(const redraw_callback_t& fun) { redraw_cb = fun; }
 
 void ui_adaptor::on_screen_resize(const screen_resize_callback_t& fun) { screen_resized_cb = fun; }
 
-void ui_adaptor::set_cursor(const catacurses::window& w, const point& pos) {
+void ui_adaptor::set_cursor(const text_grid& w, const point& pos) {
 #if !defined(TILES)
     cursor_type = cursor::custom;
-    cursor_pos = point(getbegx(w), getbegy(w)) + pos;
+    cursor_pos = point(w.origin().x, w.origin().y) + pos;
 #else
     // Unimplemented
     cursor_type = cursor::disabled;
@@ -143,10 +143,10 @@ void ui_adaptor::set_cursor(const catacurses::window& w, const point& pos) {
 #endif
 }
 
-void ui_adaptor::record_cursor(const catacurses::window& w) {
+void ui_adaptor::record_cursor(const text_grid& w) {
 #if !defined(TILES)
     cursor_type = cursor::custom;
-    cursor_pos = point(getbegx(w) + getcurx(w), getbegy(w) + getcury(w));
+    cursor_pos = point(w.origin().x + w.cursor().x, w.origin().y + w.cursor().y);
 #else
     // Unimplemented
     cursor_type = cursor::disabled;
@@ -157,7 +157,7 @@ void ui_adaptor::record_cursor(const catacurses::window& w) {
 void ui_adaptor::record_term_cursor() {
 #if !defined(TILES)
     cursor_type = cursor::custom;
-    cursor_pos = point(getcurx(catacurses::newscr), getcury(catacurses::newscr));
+    cursor_pos = point(catacurses::newscr.cursor().x, catacurses::newscr.cursor().y);
 #else
     // Unimplemented
     cursor_type = cursor::disabled;
@@ -177,7 +177,7 @@ void ui_adaptor::disable_cursor() { cursor_type = cursor::disabled; }
 
 static void restore_cursor(const point& p) {
 #if !defined(TILES)
-    wmove(catacurses::newscr, p);
+    catacurses::newscr.set_cursor(p);
 #else
     static_cast<void>(p);
 #endif
@@ -391,7 +391,7 @@ background_pane::background_pane(background_redraw_cb_t redraw_cb)
     ui.position_from_window(catacurses::stdscr);
     ui.on_redraw([redraw_cb = std::move(redraw_cb)](const ui_adaptor&) {
         catacurses::erase();
-        wnoutrefresh(catacurses::stdscr);
+        catacurses::stdscr.present();
 
         // SDL-only background draws must happen after stdscr is written, otherwise
         // the curses refresh immediately paints over the custom background.

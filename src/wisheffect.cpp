@@ -179,7 +179,7 @@ public:
         ss << '\n';
         ss << string_format("Permanent: %s\n", eff_type->is_permanent() ? "Yes" : "No");
         fold_and_print_from(menu->window, start, width, 0, c_light_gray, replace_colors(ss.str()));
-        wnoutrefresh(menu->window);
+        menu->window.present();
     }
 
     void change_body_part(const input_context&, const input_event&, int, uilist&) {

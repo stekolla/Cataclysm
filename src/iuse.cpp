@@ -5797,7 +5797,7 @@ auto browse_digital_files(player& who, item& reader) -> void {
         auto data = item_info_data(file->display_name(), {}, text, {});
         data.handle_scrolling = true;
         draw_item_info(
-            [&data]() -> catacurses::window {
+            [&data]() -> text_grid {
                 const auto width = std::min(TERMX, FULL_SCREEN_WIDTH);
                 const auto buffer =
                     data.get_item_name() + "\n" + std::string(data.padding, '\n')
@@ -5805,8 +5805,8 @@ auto browse_digital_files(player& who, item& reader) -> void {
                 const auto lines = static_cast<int>(
                     foldstring(buffer, std::max(1, width - 5)).size());
                 const auto height = std::min({TERMY, FULL_SCREEN_HEIGHT, lines + 2});
-                return catacurses::
-                    newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+                return text_grid(
+                    point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
             },
             data);
     } else if (actions.ret == delete_file) {
@@ -7042,7 +7042,7 @@ static bool show_photo_selection(player& p, item& it, const std::string& var_nam
             const int win_y = (TERMY - win_height) / 2;
 
 
-            return catacurses::newwin(win_height, win_width, point(win_x, win_y));
+            return text_grid(point(win_x, win_y), point(win_width, win_height));
         };
 
         scrollable_text(new_win, "", desc.c_str());

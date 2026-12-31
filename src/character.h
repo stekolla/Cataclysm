@@ -2321,7 +2321,7 @@ public:
     void apply_wetness_morale(const units::temperature& temperature);
     std::vector<std::string> short_description_parts() const;
     std::string short_description() const;
-    int print_info(const catacurses::window& w, int vStart, int vLines, int column) const override;
+    int print_info(const text_grid& w, int vStart, int vLines, int column) const override;
     // Checks whether a player can hear a sound at a given volume and location.
     bool can_hear(const tripoint_bub_ms& source, int volume) const;
     // Returns a multiplier indicating the keenness of a player's hearing.

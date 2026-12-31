@@ -183,7 +183,7 @@ public:
             mvwprintz(menu->window, point(start_x + 2, 1), c_white,
                       string_format(_("Distance: %d %s"), dist, index_pairs[entnum].to_string()));
         }
-        wnoutrefresh(menu->window);
+        menu->window.present();
     }
 };
 

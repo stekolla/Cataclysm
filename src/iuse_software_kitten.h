@@ -27,8 +27,8 @@ private:
     void draw_kitten() const;
     void show() const;
     void process_input();
-    catacurses::window bkatwin;
-    catacurses::window w;
+    text_grid bkatwin;
+    text_grid w;
     kobject robot;
     kobject kitten;
     kobject empty;

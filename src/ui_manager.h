@@ -20,11 +20,11 @@ using text_grid = catacurses::window;
  *     // Effective in the local scope
  *     ui_adaptor ui;
  *     // Ncurses window for drawing
- *     catacurses::window win;
+ *     text_grid win;
  *     // Things to do when the game window changes size
  *     ui.on_screen_resize( [&]( ui_adaptor & ui ) {
  *         // Create an ncurses window
- *         win = catacurses::newwin( TERMX / 2, TERMY / 2, point( TERMX / 4, TERMY / 4 ) );
+ *         win = text_grid(point( TERMX / 4, TERMY / 4 ),point(TERMY / 2,TERMX / 2));
  *         // The window passed to this call must contain all the space the redraw
  *         // callback draws to, to ensure proper refreshing when resizing or exiting
  *         // from other UIs.
@@ -35,14 +35,14 @@ using text_grid = catacurses::window;
  *     // Things to do when redrawing the UI
  *     ui.on_redraw( [&]( ui_adaptor & ui ) {
  *         // Clear UI area
- *         werase( win );
+ *         win.clear();
  *         // Print things
- *         mvwprintw( win, point_zero, "Hello World!" );
+ *         win.print(point_zero, "Hello World!" );
  *         // Record the cursor position for screen readers and IME preview to
  *         // correctly function on curses
  *         ui.record_cursor( win );
  *         // Write to frame buffer
- *         wnoutrefresh( win );
+ *         win.present();
  *     } );
  *
  *     input_context ctxt( "<CATEGORY_NAME>" );
@@ -106,10 +106,10 @@ public:
      * to. Transparency is not supported. If `win` is null, the function has
      * the same effect as `position( point_zero, point_zero )`
      **/
-    void position_from_window(const catacurses::window& win);
+    void position_from_window(const text_grid& win);
     /**
      * Set the position and size of the UI to that of an imaginary
-     * `catacurses::window` in normal font, except that the size can be zero.
+     * `text_grid` in normal font, except that the size can be zero.
      * Note that `topleft` and `size` are in console cells on both tiles
      * and curses builds.
      **/
@@ -118,7 +118,7 @@ public:
      * Set redraw and resize callbacks. The resize callback should
      * call `position` or `position_from_window` to set the size of the UI,
      * and (re-)calculate any UI data that is related to the screen size,
-     * including `catacurses::window` instances. In most cases, you should
+     * including `text_grid` instances. In most cases, you should
      * also call `mark_resize` along with `on_screen_resize` so the UI is
      * initialized by the resizing callback when redrawn for the first time.
      *
@@ -154,14 +154,14 @@ public:
      * on-screen position does not work, and screen readers do not work with
      * the current tiles implementation anyway).
      */
-    void set_cursor(const catacurses::window& win, const point& pos);
+    void set_cursor(const text_grid& win, const point& pos);
     /**
      * Record the current window cursor position and restore it when drawing
      * is done. The most recent cursor position is recorded regardless of
      * whether the terminal cursor is updated by refreshing the window. See
      * also `set_cursor`.
      */
-    void record_cursor(const catacurses::window& win);
+    void record_cursor(const text_grid& win);
     /**
      * Record the current terminal cursor position (where the cursor was
      * placed when refreshing the last window) and restore it when drawing

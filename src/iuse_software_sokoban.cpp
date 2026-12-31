@@ -20,14 +20,14 @@
 
 sokoban_game::sokoban_game() = default;
 
-void sokoban_game::print_score(const catacurses::window& w_sokoban, int iScore, int iMoves) {
+void sokoban_game::print_score(const text_grid& w_sokoban, int iScore, int iMoves) {
     mvwprintz(w_sokoban, point(3, 1), c_white, _("Level: %d/%d"), iCurrentLevel + 1, iNumLevel);
-    wprintw(w_sokoban, "    ");
+    w_sokoban.append("    ");
 
     mvwprintz(w_sokoban, point(3, 2), c_white, _("Score: %d"), iScore);
 
     mvwprintz(w_sokoban, point(3, 3), c_white, _("Moves: %d"), iMoves);
-    wprintw(w_sokoban, "    ");
+    w_sokoban.append("    ");
 
     mvwprintz(w_sokoban, point(3, 4), c_white, _("Total moves: %d"), iTotalMoves);
 }
@@ -151,7 +151,7 @@ int sokoban_game::get_wall_connection(point i) {
     return '#';
 }
 
-void sokoban_game::draw_level(const catacurses::window& w_sokoban) {
+void sokoban_game::draw_level(const text_grid& w_sokoban) {
     const point
         iOffset((FULL_SCREEN_WIDTH - 2 - mLevelInfo[iCurrentLevel]["MaxLevelX"]) / 2,
                 (FULL_SCREEN_HEIGHT - 2 - mLevelInfo[iCurrentLevel]["MaxLevelY"]) / 2);
@@ -201,13 +201,13 @@ int sokoban_game::start_game() {
     using namespace std::placeholders;
     read_from_file(PATH_INFO::sokoban(), std::bind(&sokoban_game::parse_level, this, _1));
 
-    catacurses::window w_sokoban;
+    text_grid w_sokoban;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor&) {
         const point
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
-        w_sokoban = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
+        w_sokoban = text_grid(iOffset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         ui.position_from_window(w_sokoban);
     });
     ui.mark_resize();
@@ -222,7 +222,7 @@ int sokoban_game::start_game() {
     ctxt.register_action("HELP_KEYBINDINGS");
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_sokoban);
+        w_sokoban.clear();
         draw_border(w_sokoban, BORDER_COLOR, _("Sokoban"), hilite(c_white));
 
         std::vector<std::string> shortcuts;
@@ -244,7 +244,7 @@ int sokoban_game::start_game() {
         print_score(w_sokoban, iScore, iMoves);
 
         draw_level(w_sokoban);
-        wnoutrefresh(w_sokoban);
+        w_sokoban.present();
     });
 
     point pl;

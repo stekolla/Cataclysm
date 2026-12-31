@@ -21,11 +21,11 @@
 
 snake_game::snake_game() = default;
 
-void snake_game::print_score(const catacurses::window& w_snake, int iScore) {
+void snake_game::print_score(const text_grid& w_snake, int iScore) {
     mvwprintz(w_snake, point(5, 0), c_white, string_format(_("Score: %d"), iScore));
 }
 
-void snake_game::print_header(const catacurses::window& w_snake, bool show_shortcut) {
+void snake_game::print_header(const text_grid& w_snake, bool show_shortcut) {
     draw_border(w_snake, BORDER_COLOR, _("S N A K E"), c_white);
     if (show_shortcut) {
         std::string shortcut = _("<q>uit");
@@ -34,8 +34,8 @@ void snake_game::print_header(const catacurses::window& w_snake, bool show_short
     }
 }
 
-void snake_game::snake_over(const catacurses::window& w_snake, int iScore) {
-    werase(w_snake);
+void snake_game::snake_over(const text_grid& w_snake, int iScore) {
+    w_snake.clear();
     print_header(w_snake, false);
 
     // Body of dead snake
@@ -78,21 +78,21 @@ void snake_game::snake_over(const catacurses::window& w_snake, int iScore) {
     center_print(w_snake, 17, c_yellow, string_format(_("TOTAL SCORE: %d"), iScore));
     // TODO: print actual bound keys
     center_print(w_snake, 21, c_white, _("Press 'q' or ESC to exit."));
-    wnoutrefresh(w_snake);
+    w_snake.present();
 }
 
 int snake_game::start_game() {
     std::vector<std::pair<int, int>> vSnakeBody;
     std::map<int, std::map<int, bool>> mSnakeBody;
 
-    catacurses::window w_snake;
+    text_grid w_snake;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         const point
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_snake = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
+        w_snake = text_grid(iOffset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
 
         ui.position_from_window(w_snake);
     });
@@ -124,7 +124,7 @@ int snake_game::start_game() {
     ctxt.register_action("HELP_KEYBINDINGS");
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_snake);
+        w_snake.clear();
         print_header(w_snake);
         for (auto it = vSnakeBody.begin(); it != vSnakeBody.end(); ++it) {
             const nc_color col = it + 1 == vSnakeBody.end() ? c_white : c_light_gray;
@@ -134,7 +134,7 @@ int snake_game::start_game() {
             mvwputch(w_snake, point(iFruitPosX, iFruitPosY), c_light_red, '*');
         }
         print_score(w_snake, iScore);
-        wnoutrefresh(w_snake);
+        w_snake.present();
     });
 
     do {

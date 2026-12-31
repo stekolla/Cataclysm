@@ -1935,7 +1935,7 @@ public:
 
     auto refresh(uilist* menu) -> void override {
         if (menu->pad_right < 8 || menu->pad_right >= menu->w_width) {
-            wnoutrefresh(menu->window);
+            menu->window.present();
             return;
         }
 
@@ -1952,7 +1952,7 @@ public:
             && static_cast<std::size_t>(menu->selected) < categories.spells.size()) {
             draw_spell_info(*known_spells[menu->selected], menu);
         }
-        wnoutrefresh(menu->window);
+        menu->window.present();
     }
 };
 
@@ -2073,7 +2073,7 @@ auto spellcasting_callback::draw_spell_info(const spell& sp, const uilist* menu)
     const int info_width = menu->pad_right - 4;
     const int win_height = menu->w_height;
     const int h_col1 = h_offset + 1;
-    const catacurses::window w_menu = menu->window;
+    const text_grid w_menu = menu->window;
     // various pieces of spell data mean different things depending on the effect of the spell
     const std::string fx = sp.effect();
     nc_color gray = c_light_gray;
@@ -2439,7 +2439,7 @@ static void draw_spellbook_info(const spell_type& sp, uilist* menu) {
     const int width = menu->pad_left - 4;
     const int start_x = 2;
     int line = 1;
-    const catacurses::window w = menu->window;
+    const text_grid w = menu->window;
     nc_color gray = c_light_gray;
     nc_color yellow = c_yellow;
     const spell fake_spell(sp.id);
@@ -2542,7 +2542,7 @@ void spellbook_callback::refresh(uilist* menu) {
     if (menu->selected >= 0 && static_cast<size_t>(menu->selected) < spells.size()) {
         draw_spellbook_info(spells[menu->selected], menu);
     }
-    wnoutrefresh(menu->window);
+    menu->window.present();
 }
 
 void fake_spell::load(const JsonObject& jo) {

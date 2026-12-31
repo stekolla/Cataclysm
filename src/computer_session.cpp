@@ -77,11 +77,11 @@ static const mtype_id mon_secubot("mon_secubot");
 
 static const std::string flag_CONSOLE("CONSOLE");
 
-static catacurses::window init_window() {
+static text_grid init_window() {
     const int width = FULL_SCREEN_WIDTH;
     const int height = FULL_SCREEN_HEIGHT;
     const point p(std::max(0, (TERMX - width) / 2), std::max(0, (TERMY - height) / 2));
-    return catacurses::newwin(height, width, p);
+    return text_grid(p, point(width, height));
 }
 
 computer_session::computer_session(computer& comp)
@@ -89,16 +89,16 @@ computer_session::computer_session(computer& comp)
       win(init_window()),
       left(1),
       top(1),
-      width(getmaxx(win) - 2),
-      height(getmaxy(win) - 2) {}
+      width(win.width() - 2),
+      height(win.height() - 2) {}
 
 void computer_session::use() {
     ui_adaptor ui;
     ui.on_screen_resize([this](ui_adaptor& ui) {
-        const int width = getmaxx(win);
-        const int height = getmaxy(win);
+        const int width = win.width();
+        const int height = win.height();
         const point p(std::max(0, (TERMX - width) / 2), std::max(0, (TERMY - height) / 2));
-        win = catacurses::newwin(height, width, p);
+        win = text_grid(p, point(width, height));
         ui.position_from_window(win);
     });
     ui.mark_resize();
@@ -1525,7 +1525,7 @@ computer_session::ynq computer_session::query_ynq(const std::string& text, Args&
 }
 
 void computer_session::refresh() {
-    werase(win);
+    win.clear();
     draw_border(win);
     for (size_t i = 0; i < lines.size(); ++i) {
         nc_color dummy = c_green;
@@ -1533,7 +1533,7 @@ void computer_session::refresh() {
             win, point(left + lines[i].first, top + static_cast<int>(i)), dummy, dummy,
             lines[i].second);
     }
-    wnoutrefresh(win);
+    win.present();
 }
 
 template <typename... Args>

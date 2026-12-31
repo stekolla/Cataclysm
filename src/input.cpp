@@ -1058,7 +1058,7 @@ action_id input_context::display_menu(const bool permit_execute_action) {
     ui_adaptor ui;
     int width = 0;
     int height = 0;
-    catacurses::window w_help;
+    text_grid w_help;
     size_t display_height = 0;
     size_t legwidth = 0;
     string_input_popup spopup;
@@ -1072,8 +1072,9 @@ action_id input_context::display_menu(const bool permit_execute_action) {
         int maxheight = std::max(FULL_SCREEN_HEIGHT, TERMY);
         height = min(maxheight, static_cast<int>(hotkeys.size()) + LEGEND_HEIGHT + BORDER_SPACE);
 
-        w_help = catacurses::newwin(
-            height - 2, width - 2, point(maxwidth / 2 - width / 2, maxheight / 2 - height / 2));
+        w_help = text_grid(
+            point(maxwidth / 2 - width / 2, maxheight / 2 - height / 2),
+            point(width - 2, height - 2));
         // height of the area usable for display of keybindings, excludes headers & borders
         display_height = height - LEGEND_HEIGHT - BORDER_SPACE; // -2 for the border
         const point filter_pos(4, 8);
@@ -1128,7 +1129,7 @@ action_id input_context::display_menu(const bool permit_execute_action) {
     int raw_input_char = 0;
 
     const auto redraw = [&](ui_adaptor& ui) {
-        werase(w_help);
+        w_help.clear();
         draw_border(w_help, BORDER_COLOR, _("Keybindings"), c_light_red);
         draw_scrollbar(w_help, scroll_offset, display_height, filtered_registered_actions.size(),
                        point(0, 10), c_white, true);
@@ -1174,7 +1175,7 @@ action_id input_context::display_menu(const bool permit_execute_action) {
             mvwprintz(w_help, point(52, i + 10), col, "%s", get_desc(action_id));
         }
 
-        // spopup.query_string() will call wnoutrefresh( w_help ), and should
+        // spopup.query_string() will call w_help.present(), and should
         // be called last to position the cursor at the correct place in the curses build.
         spopup.text(filter_phrase);
         spopup.query_string(false, true);

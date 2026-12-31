@@ -721,7 +721,7 @@ auto technique_unavailable_reason(
 }
 
 auto show_technique_reference_popup(const std::string& text) -> void {
-    auto window = catacurses::window();
+    auto window = text_grid();
     auto selected = 0;
     auto text_lines = 0;
     auto content_height = 0;
@@ -730,8 +730,8 @@ auto show_technique_reference_popup(const std::string& text) -> void {
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         window = new_centered_win(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH);
-        content_height = getmaxy(window) - 2;
-        content_width = getmaxx(window) - 4;
+        content_height = window.height() - 2;
+        content_width = window.width() - 4;
         text_lines = static_cast<int>(foldstring(text, content_width).size());
         selected = std::clamp(selected, 0, std::max(0, text_lines - content_height));
         ui.position_from_window(window);
@@ -747,12 +747,12 @@ auto show_technique_reference_popup(const std::string& text) -> void {
     ict.register_action("HELP_KEYBINDINGS");
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(window);
+        window.clear();
         draw_border(window, BORDER_COLOR, _(" Technique Reference "));
         fold_and_print_from(window, point(2, 1), content_width, selected, c_light_gray, text);
         draw_scrollbar(
             window, selected, content_height, text_lines, point_south, BORDER_COLOR, true);
-        wnoutrefresh(window);
+        window.present();
     });
 
     while (true) {

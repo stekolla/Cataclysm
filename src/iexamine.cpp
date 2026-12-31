@@ -880,8 +880,8 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
     int lines_below = 0;
     constexpr int first_item_offset = 3; // header size
 
-    catacurses::window w;
-    catacurses::window w_item_info;
+    text_grid w;
+    text_grid w_item_info;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -897,8 +897,8 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
         lines_above = list_lines / 2;                  // lines above the selector
         lines_below = list_lines / 2 + list_lines % 2; // lines below the selector
 
-        w = catacurses::newwin(window_h, w_items_w, padding);
-        w_item_info = catacurses::newwin(window_h, w_info_w, padding + point(w_items_w, 0));
+        w = text_grid(padding, point(w_items_w, window_h));
+        w_item_info = text_grid(padding + point(w_items_w, 0), point(w_info_w, window_h));
 
         ui.position(padding, point(window_w, window_h));
     });
@@ -932,12 +932,12 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
         const int num_items = item_map.size();
         const int page_size = std::min(num_items, list_lines);
 
-        werase(w);
-        wborder(w, LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO,
-                LINE_XOOX);
-        mvwhline(w, point(1, first_item_offset - 1), LINE_OXOX, w_items_w - 2);
-        mvwaddch(w, point(0, first_item_offset - 1), LINE_XXXO);             // |-
-        mvwaddch(w, point(w_items_w - 1, first_item_offset - 1), LINE_XOXX); // -|
+        w.clear();
+        w.border(LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO,
+                 LINE_XOOX);
+        w.horizontal_line(point(1, first_item_offset - 1), LINE_OXOX, w_items_w - 2);
+        w.put(point(0, first_item_offset - 1), LINE_XXXO);             // |-
+        w.put(point(w_items_w - 1, first_item_offset - 1), LINE_XOXX); // -|
 
         trim_and_print(
             w, point(2, 1), w_items_w - 3, c_light_gray, _("Money left: %s"), format_money(money));
@@ -963,13 +963,13 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
         }
 
         draw_scrollbar(w, cur_pos, list_lines, num_items, point(0, first_item_offset));
-        wnoutrefresh(w);
+        w.present();
 
         // Item info
         auto& cur_items = item_map[static_cast<size_t>(cur_pos)];
         auto& cur_item = cur_items.back();
 
-        werase(w_item_info);
+        w_item_info.clear();
         // | {line}|
         // 12      3
         const auto info_text = cur_item->info_string();
@@ -980,14 +980,14 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
                 const auto line_pos = point(2, 1 + info_line);
                 const auto& line_text = info_lines[info_line];
                 if (line_text == "--") {
-                    mvwhline(w_item_info, line_pos, LINE_OXOX, info_width);
+                    w_item_info.horizontal_line(line_pos, LINE_OXOX, info_width);
                 } else if (!line_text.empty()) {
                     trim_and_print(w_item_info, line_pos, info_width, c_light_gray, line_text);
                 }
             }
         }
-        wborder(w_item_info, LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX,
-                LINE_XXOO, LINE_XOOX);
+        w_item_info.border(
+            LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO, LINE_XOOX);
 
         //+<{name}>+
         // 12      34
@@ -997,7 +997,7 @@ void iexamine::vending(player& p, const tripoint_bub_ms& examp) {
             string_format("<%s> %s", colorize(cur_item->display_name(), name_color), cost);
         trim_and_print(
             w_item_info, point_east, std::max(0, w_info_w - 3), c_light_gray, header_text);
-        wnoutrefresh(w_item_info);
+        w_item_info.present();
     });
 
     for (;;) {

@@ -142,18 +142,18 @@ public:
         const std::string padding = std::string(menu->pad_right - 1, ' ');
 
         const int startx = menu->w_width - menu->pad_right;
-        for (int i = 2; i < lastlen; i++) { mvwprintw(menu->window, point(startx, i), padding); }
+        for (int i = 2; i < lastlen; i++) { menu->window.print(point(startx, i), padding); }
 
         int line2 = 4;
 
         if (menu->selected >= 0 && static_cast<size_t>(menu->selected) < vTraits.size()) {
             const mutation_branch& mdata = vTraits[menu->selected].obj();
 
-            mvwprintw(menu->window, point(startx, 3), mdata.valid ? _("Valid") : _("Nonvalid"));
+            menu->window.print(point(startx, 3), mdata.valid ? _("Valid") : _("Nonvalid"));
 
             line2++;
             mvwprintz(menu->window, point(startx, line2), c_light_gray, _("Id:"));
-            mvwprintw(menu->window, point(startx + 11, line2), mdata.id.str());
+            menu->window.print(point(startx + 11, line2), mdata.id.str());
 
             if (!mdata.prereqs.empty()) {
                 line2++;
@@ -215,7 +215,7 @@ public:
                 line2++;
                 mvwprintz(menu->window, point(startx, line2), c_light_gray, _("Type:"));
                 for (auto& j : mdata.types) {
-                    mvwprintw(menu->window, point(startx + 11, line2), j);
+                    menu->window.print(point(startx + 11, line2), j);
                     line2++;
                 }
             }
@@ -224,7 +224,7 @@ public:
                 line2++;
                 mvwprintz(menu->window, point(startx, line2), c_light_gray, _("Category:"));
                 for (const mutation_category_id& j : mdata.category) {
-                    mvwprintw(menu->window, point(startx + 11, line2), j.str());
+                    menu->window.print(point(startx + 11, line2), j.str());
                     line2++;
                 }
             }
@@ -248,11 +248,12 @@ public:
         mvwprintz(menu->window, point(startx, menu->w_height - 3), c_green, msg);
         msg.clear();
         input_context ctxt(menu->input_category);
-        mvwprintw(menu->window, point(startx, menu->w_height - 2),
-                  _("[%s] find, [%s] quit, [t] toggle base trait, [c] mutation categories menu"),
-                  ctxt.get_desc("FILTER"), ctxt.get_desc("QUIT"));
+        menu->window.print(
+            point(startx, menu->w_height - 2),
+            _("[%s] find, [%s] quit, [t] toggle base trait, [c] mutation categories menu"),
+            ctxt.get_desc("FILTER"), ctxt.get_desc("QUIT"));
 
-        wnoutrefresh(menu->window);
+        menu->window.present();
     }
 
     ~wish_mutate_callback() override = default;
@@ -503,9 +504,9 @@ public:
     }
 
     void refresh(uilist* menu) override {
-        catacurses::window w_info = catacurses::newwin(
-            menu->w_height - 2, menu->pad_right,
-            point(menu->w_x + menu->w_width - 1 - menu->pad_right, 1));
+        text_grid w_info = text_grid(
+            point(menu->w_x + menu->w_width - 1 - menu->pad_right, 1),
+            point(menu->pad_right, menu->w_height - 2));
 
         const int entnum = menu->selected;
         const bool valid_entnum = entnum >= 0 && static_cast<size_t>(entnum) < mtypes.size();
@@ -519,25 +520,25 @@ public:
             }
         }
 
-        werase(w_info);
+        w_info.clear();
         if (valid_entnum) {
             tmp->print_info(w_info, 2, 5, 1);
 
             std::string header = string_format(
                 "#%d: %s (%d)%s%s", entnum, tmp->type->nname(), group,
                 friendly ? _(" (friendly)") : "", hallucination ? _(" (hallucination)") : "");
-            mvwprintz(w_info, point((getmaxx(w_info) - utf8_width(header)) / 2, 0), c_cyan, header);
+            mvwprintz(w_info, point((w_info.width() - utf8_width(header)) / 2, 0), c_cyan, header);
         }
 
-        mvwprintz(w_info, point(0, getmaxy(w_info) - 3), c_green, msg);
+        mvwprintz(w_info, point(0, w_info.height() - 3), c_green, msg);
         msg.clear();
         input_context ctxt(menu->input_category);
-        mvwprintw(
-            w_info, point(0, getmaxy(w_info) - 2),
+        w_info.print(
+            point(0, w_info.height() - 2),
             _("[%s] find, [f]riendly, [h]allucination, [i]ncrease group, [d]ecrease group, [%s] quit"),
             ctxt.get_desc("FILTER"), ctxt.get_desc("QUIT"));
 
-        wnoutrefresh(w_info);
+        w_info.present();
     }
 
     ~wish_monster_callback() override = default;
@@ -685,9 +686,9 @@ public:
         const int startx = menu->w_width - menu->pad_right;
         const std::string padding(menu->pad_right, ' ');
         for (int y = 2; y < menu->w_height - 1; y++) {
-            mvwprintw(menu->window, point(startx - 1, y), padding);
+            menu->window.print(point(startx - 1, y), padding);
         }
-        mvwhline(menu->window, point(startx, 1), ' ', menu->pad_right - 1);
+        menu->window.horizontal_line(point(startx, 1), ' ', menu->pad_right - 1);
         const int entnum = menu->selected;
         if (entnum >= 0 && static_cast<size_t>(entnum) < standard_itype_ids.size()) {
             item& tmp = *item::spawn_temporary(standard_itype_ids[entnum], calendar::turn);
@@ -710,7 +711,8 @@ public:
                 if (line_y >= menu->w_height - 1) { break; }
                 const std::string stripped = trim_whitespaces(remove_color_tags(line_text));
                 if (stripped == "--") {
-                    mvwhline(menu->window, point(startx, line_y), LINE_OXOX, menu->pad_right - 1);
+                    menu->window
+                        .horizontal_line(point(startx, line_y), LINE_OXOX, menu->pad_right - 1);
                 } else if (!stripped.empty()) {
                     nc_color cur_color = c_light_gray;
                     print_colored_text(
@@ -727,10 +729,11 @@ public:
         mvwprintz(menu->window, point(startx, menu->w_height - 3), c_green, msg);
         msg.erase();
         input_context ctxt(menu->input_category);
-        mvwprintw(menu->window, point(startx, menu->w_height - 2),
-                  _("[%s] find, [f] choose container, [F] flag, [E] everything, [%s] quit"),
-                  ctxt.get_desc("FILTER"), ctxt.get_desc("QUIT"));
-        wnoutrefresh(menu->window);
+        menu->window.print(
+            point(startx, menu->w_height - 2),
+            _("[%s] find, [f] choose container, [F] flag, [E] everything, [%s] quit"),
+            ctxt.get_desc("FILTER"), ctxt.get_desc("QUIT"));
+        menu->window.present();
     }
 };
 

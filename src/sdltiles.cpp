@@ -606,7 +606,7 @@ void reinitialize_framebuffer(const bool force_invalidate) {
     }
 }
 
-void clear_window_area(const catacurses::window& win_) {
+void clear_window_area(const text_grid& win_) {
     cata_cursesport::WINDOW* const win = win_.get<cata_cursesport::WINDOW>();
     cata_tiles::invalidate_preview_cells(win->pos, point(win->width, win->height));
     geometry
@@ -1668,7 +1668,7 @@ void draw_pixel_minimap(point origin, point size) {
     needupdate = true;
 }
 
-void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
+void cata_cursesport::curses_drawwindow(const text_grid& w) {
     prepare_draw();
     if (draw_grid(font, std::static_pointer_cast<grid_storage>(w.weak_ptr().lock()))) {
         needupdate = true;
@@ -1975,7 +1975,7 @@ bool handle_resize(int w, int h) {
         TERMINAL_WIDTH = WindowWidth / fontwidth / scaling_factor;
         TERMINAL_HEIGHT = WindowHeight / fontheight / scaling_factor;
         reinitialize_framebuffer(true);
-        catacurses::stdscr = catacurses::newwin(TERMINAL_HEIGHT, TERMINAL_WIDTH, point_zero);
+        catacurses::stdscr = text_grid(point_zero, point(TERMINAL_WIDTH, TERMINAL_HEIGHT));
         throwErrorIf(!SetupRenderTarget(), "SetupRenderTarget failed");
         game_ui::init_ui();
         ui_manager::screen_resized();
@@ -3883,7 +3883,7 @@ bool gamepad_available() { return joystick != nullptr; }
 
 void rescale_tileset(float size) { tilecontext->set_draw_scale(size); }
 
-window_dimensions get_window_dimensions(const catacurses::window& win) {
+window_dimensions get_window_dimensions(const text_grid& win) {
     const auto* grid = win.get<cata_cursesport::WINDOW>();
     return get_window_dimensions(grid->pos, point(grid->width, grid->height));
 }

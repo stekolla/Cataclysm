@@ -705,8 +705,7 @@ public:
      * to this can be stacked, the return value is acceptable as vStart for the next
      * call without creating empty lines or overwriting lines.
      */
-    virtual int print_info(
-        const catacurses::window& w, int vStart, int vLines, int column) const = 0;
+    virtual int print_info(const text_grid& w, int vStart, int vLines, int column) const = 0;
 
     /** Describe this creature as seen by the avatar via infrared vision. */
     void describe_infrared(std::vector<std::string>& buf) const;

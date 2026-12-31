@@ -294,11 +294,11 @@ robot_finds_kitten::robot_finds_kitten() {
 
     ui_adaptor ui;
     ui.on_screen_resize([this](ui_adaptor& ui) {
-        bkatwin = catacurses::newwin(
-            rfkLINES + 2, rfkCOLS + 2,
-            point((TERMX - rfkCOLS - 2) / 2, (TERMY - rfkLINES - 2) / 2));
-        w = catacurses::
-            newwin(rfkLINES, rfkCOLS, point((TERMX - rfkCOLS) / 2, (TERMY - rfkLINES) / 2));
+        bkatwin = text_grid(
+            point((TERMX - rfkCOLS - 2) / 2, (TERMY - rfkLINES - 2) / 2),
+            point(rfkCOLS + 2, rfkLINES + 2));
+        w = text_grid(
+            point((TERMX - rfkCOLS) / 2, (TERMY - rfkLINES) / 2), point(rfkCOLS, rfkLINES));
         ui.position_from_window(bkatwin);
     });
     ui.mark_resize();
@@ -317,19 +317,19 @@ void robot_finds_kitten::show() const {
     input_context ctxt("IUSE_SOFTWARE_KITTEN");
 
     draw_border(bkatwin);
-    wnoutrefresh(bkatwin);
+    bkatwin.present();
 
-    werase(w);
+    w.clear();
     if (current_ui_state != ui_state::instructions) {
         for (int c = 0; c < rfkCOLS; c++) { mvwputch(w, point(c, 2), BORDER_COLOR, '_'); }
-        wmove(w, kitten.pos);
+        w.set_cursor(kitten.pos);
         draw_kitten();
 
         for (int c = 0; c < numbogus; c++) {
             mvwputch(w, bogus[c].pos, bogus[c].color, bogus[c].character);
         }
 
-        wmove(w, robot.pos);
+        w.set_cursor(robot.pos);
         draw_robot();
     }
     switch (current_ui_state) {
@@ -337,30 +337,30 @@ void robot_finds_kitten::show() const {
             int pos = 1;
             // NOLINTNEXTLINE(cata-use-named-point-constants)
             pos += fold_and_print(
-                w, point(1, 0), getmaxx(w) - 4, c_light_gray, _("robotfindskitten v22July2008"));
+                w, point(1, 0), w.width() - 4, c_light_gray, _("robotfindskitten v22July2008"));
             pos +=
                 1
                 + fold_and_print(
-                    w, point(1, pos), getmaxx(w) - 4, c_light_gray,
+                    w, point(1, pos), w.width() - 4, c_light_gray,
                     _("Originally by the illustrious Leonard Richardson, "
                       "rewritten in PDCurses by Joseph Larson, "
                       "ported to CDDA gaming system by a nutcase."));
 
             pos += 1
-                 + fold_and_print(w, point(1, pos), getmaxx(w) - 4, c_light_gray,
+                 + fold_and_print(w, point(1, pos), w.width() - 4, c_light_gray,
                                   _("In this game, you are robot ("));
             draw_robot();
             wprintz(w, c_light_gray, _(")."));
             pos +=
                 1
                 + fold_and_print(
-                    w, point(1, pos), getmaxx(w) - 4, c_light_gray,
+                    w, point(1, pos), w.width() - 4, c_light_gray,
                     _("Your job is to find kitten.  This task is complicated by the existence of various things "
                       "which are not kitten.  Robot must touch items to determine if they are kitten or not.  "
                       "The game ends when robot finds kitten.  Alternatively, you may end the game by hitting %s."),
                     ctxt.get_desc("QUIT"));
             fold_and_print(
-                w, point(1, pos), getmaxx(w) - 4, c_light_gray, _("Press any key to start."));
+                w, point(1, pos), w.width() - 4, c_light_gray, _("Press any key to start."));
             break;
         }
         case ui_state::main:
@@ -382,13 +382,13 @@ void robot_finds_kitten::show() const {
         case ui_state::end_animation: {
             /* The grand cinema scene. */
             const int c = std::min(end_animation_frame, 3);
-            wmove(w, point(rfkCOLS / 2 - 4 + c, 1));
+            w.set_cursor(point(rfkCOLS / 2 - 4 + c, 1));
             if (end_animation_last_input_left_or_up) {
                 draw_kitten();
             } else {
                 draw_robot();
             }
-            wmove(w, point(rfkCOLS / 2 + 3 - c, 1));
+            w.set_cursor(point(rfkCOLS / 2 + 3 - c, 1));
             if (end_animation_last_input_left_or_up) {
                 draw_robot();
             } else {
@@ -406,7 +406,7 @@ void robot_finds_kitten::show() const {
         case ui_state::exit:
             break;
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
 void robot_finds_kitten::process_input() {

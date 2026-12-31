@@ -2170,12 +2170,12 @@ void Character::conduct_blood_analysis() const {
 
     const int win_w = 46;
     size_t win_h = 0;
-    catacurses::window w;
+    text_grid w;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         win_h = std::
             min(static_cast<size_t>(TERMY), std::max<size_t>(1, effect_descriptions.size()) + 2);
-        w = catacurses::newwin(win_h, win_w, point((TERMX - win_w) / 2, (TERMY - win_h) / 2));
+        w = text_grid(point((TERMX - win_w) / 2, (TERMY - win_h) / 2), point(win_w, win_h));
         ui.position_from_window(w);
     });
     ui.mark_resize();
@@ -2190,7 +2190,7 @@ void Character::conduct_blood_analysis() const {
                     w, point(2, line), win_w - 3, colors[line - 1], effect_descriptions[line - 1]);
             }
         }
-        wnoutrefresh(w);
+        w.present();
     });
     input_context ctxt("BLOOD_TEST_RESULTS");
     ctxt.register_action("CONFIRM");
@@ -10805,10 +10805,9 @@ std::vector<std::string> Character::short_description_parts() const {
 
 std::string Character::short_description() const { return join(short_description_parts(), ";   "); }
 
-auto Character::print_info(const catacurses::window& w, int vStart, int vLines, int column) const
-    -> int {
+auto Character::print_info(const text_grid& w, int vStart, int vLines, int column) const -> int {
     const int last_line = vStart + vLines;
-    const int iWidth = getmaxx(w) - 2;
+    const int iWidth = w.width() - 2;
     const auto bar = ::get_hp_bar(get_hp(), get_hp_max(), false);
     mvwprintz(w, point(column, vStart), bar.second, bar.first);
     constexpr auto bar_max_width = 5;

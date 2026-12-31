@@ -168,12 +168,12 @@ void show_lua_console_impl() {
 
     const auto create_string_editor = [&]() {
         // Offset by one for the scrollbar
-        return catacurses::newwin(prompt_size.y, prompt_size.x + 1, prompt_pos - point_east);
+        return text_grid(prompt_pos - point_east, point(prompt_size.x + 1, prompt_size.y));
     };
 
-    catacurses::window w_console;
-    catacurses::window w_log;
-    catacurses::window w_prompt;
+    text_grid w_console;
+    text_grid w_log;
+    text_grid w_prompt;
 
     std::string current_input;
     int history_cursor = CURRENT_INPUT;
@@ -188,15 +188,15 @@ void show_lua_console_impl() {
         prompt_pos = win_pos + point(2, win_size.y - input_area_size - 1);
         log_pos = win_pos + point_south_east;
         log_size = win_size + point(-2, -7 - input_area_size);
-        w_console = catacurses::newwin(win_size.y, win_size.x, win_pos);
-        w_log = catacurses::newwin(log_size.y, log_size.x, log_pos);
-        w_prompt = catacurses::newwin(prompt_size.y, prompt_size.x, prompt_pos);
+        w_console = text_grid(win_pos, point(win_size.x, win_size.y));
+        w_log = text_grid(log_pos, point(log_size.x, log_size.y));
+        w_prompt = text_grid(prompt_pos, point(prompt_size.x, prompt_size.y));
         ui.position_from_window(w_console);
     });
     ui.mark_resize();
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_console);
+        w_console.clear();
         draw_border(w_console);
         std::string separator;
         int separator_y = win_size.y - prompt_size.y - 2;
@@ -235,9 +235,9 @@ void show_lua_console_impl() {
             .scroll_to_last(false)
             .apply(w_console);
 
-        wnoutrefresh(w_console);
+        w_console.present();
 
-        werase(w_log);
+        w_log.clear();
 
         int y_pos = log_size.y - 1;
         int start_line = log_scroll_pos;
@@ -255,9 +255,9 @@ void show_lua_console_impl() {
             y_pos--;
         }
 
-        wnoutrefresh(w_log);
+        w_log.present();
 
-        werase(w_prompt);
+        w_prompt.clear();
 
         const auto prompt_text =
             history_cursor == CURRENT_INPUT ? current_input : get_input_history()[history_cursor];
@@ -279,7 +279,7 @@ void show_lua_console_impl() {
             mvwprintz(w_prompt, point(gutter_width, i), c_light_gray, "%s", line.text);
         }
 
-        wnoutrefresh(w_prompt);
+        w_prompt.present();
     });
 
     bool log_invalidated = true;

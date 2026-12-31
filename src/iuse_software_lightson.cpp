@@ -52,7 +52,7 @@ void lightson_game::set_value_at(point pt, bool value) {
 void lightson_game::toggle_value_at(point pt) { set_value_at(pt, !get_value_at(pt)); }
 
 void lightson_game::draw_level() {
-    werase(w);
+    w.clear();
     draw_border(w);
     for (int i = 0; i < level_size.y; i++) {
         for (int j = 0; j < level_size.x; j++) {
@@ -64,7 +64,7 @@ void lightson_game::draw_level() {
             mvwputch(w, current + point_south_east, selected ? hilite(c_white) : fg, symbol);
         }
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
 void lightson_game::generate_change_coords(int changes) {
@@ -111,8 +111,8 @@ int lightson_game::start_game() {
         const point
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
-        w_border = catacurses::newwin(w_height, FULL_SCREEN_WIDTH, iOffset);
-        w = catacurses::newwin(w_height - 6, FULL_SCREEN_WIDTH - 2, iOffset + point_south_east);
+        w_border = text_grid(iOffset, point(FULL_SCREEN_WIDTH, w_height));
+        w = text_grid(iOffset + point_south_east, point(FULL_SCREEN_WIDTH - 2, w_height - 6));
         ui.position_from_window(w_border);
     });
     ui.mark_resize();
@@ -137,7 +137,7 @@ int lightson_game::start_game() {
             iWidth += utf8_width(shortcut);
         }
 
-        werase(w_border);
+        w_border.clear();
         draw_border(w_border);
         int iPos = FULL_SCREEN_WIDTH - iWidth - 1;
         for (auto& shortcut : shortcuts) {
@@ -152,7 +152,7 @@ int lightson_game::start_game() {
             _("<color_white>Legend: #</color> on, <color_dark_gray>-</color> off."),
             _("Toggle lights switches selected light and 4 its neighbors."));
 
-        wnoutrefresh(w_border);
+        w_border.present();
 
         draw_level();
     });

@@ -156,8 +156,8 @@ auto enchantment_selector_menu(std::vector<enchant_info> options, Character& use
     auto crafting_inv = user.crafting_inventory(true);
     int width = 0;
     int height = 0;
-    catacurses::window w_ench;
-    catacurses::window w_info;
+    text_grid w_ench;
+    text_grid w_info;
     ui_adaptor ui;
 
     input_context ctxt("CRAFTING");
@@ -173,8 +173,8 @@ auto enchantment_selector_menu(std::vector<enchant_info> options, Character& use
         width = TERMX / 2 - 2;
         height = TERMY - 2;
 
-        w_ench = catacurses::newwin(TERMY, TERMX / 2, point(0, 0));
-        w_info = catacurses::newwin(TERMY, TERMX / 2, point(TERMX / 2, 0));
+        w_ench = text_grid(point(0, 0), point(TERMX / 2, TERMY));
+        w_info = text_grid(point(TERMX / 2, 0), point(TERMX / 2, TERMY));
 
         ui.position(point(0, 0), point(TERMX, TERMY));
     });
@@ -190,7 +190,7 @@ auto enchantment_selector_menu(std::vector<enchant_info> options, Character& use
     int info_scroll_max = 0;
     int num_options = names.size();
     ui.on_redraw([&](ui_adaptor& ui) {
-        werase(w_ench);
+        w_ench.clear();
         calcStartPos(names_scroll_min, line, height, num_options);
         names_scroll_max = std::min(num_options, names_scroll_min + height);
         for (int i = names_scroll_min; i < names_scroll_max; ++i) {
@@ -202,8 +202,8 @@ auto enchantment_selector_menu(std::vector<enchant_info> options, Character& use
         }
         draw_scrollbar(w_ench, line, TERMY, num_options, point(width, 0));
         draw_border(w_ench, c_white, "Enchantment Options", c_white);
-        wnoutrefresh(w_ench);
-        werase(w_info);
+        w_ench.present();
+        w_info.clear();
         draw_scrollbar(w_info, line, height, num_options, point(width, 0));
         draw_border(w_info, c_white, "Enchantment Info", c_white);
         if (num_options != 0) {
@@ -225,11 +225,11 @@ auto enchantment_selector_menu(std::vector<enchant_info> options, Character& use
                     .apply(w_info);
             }
         }
-        wnoutrefresh(w_info);
+        w_info.present();
     });
     while (true) {
         ui_manager::redraw();
-        const int scroll_info_lines = catacurses::getmaxy(w_info) - 4;
+        const int scroll_info_lines = w_info.height() - 4;
         const std::string action = ctxt.handle_input();
         if (action == "PAGE_UP") {
             info_scroll -= scroll_info_lines;

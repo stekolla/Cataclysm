@@ -43,8 +43,8 @@ private:
     void parse_level(std::istream& fin);
     bool check_win();
     int get_wall_connection(point);
-    void draw_level(const catacurses::window& w_sokoban);
-    void print_score(const catacurses::window& w_sokoban, int iScore, int iMoves);
+    void draw_level(const text_grid& w_sokoban);
+    void print_score(const text_grid& w_sokoban, int iScore, int iMoves);
 
 public:
     int start_game();

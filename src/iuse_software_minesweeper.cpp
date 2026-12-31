@@ -120,8 +120,8 @@ bool minesweeper_game::check_win() {
 }
 
 int minesweeper_game::start_game() {
-    catacurses::window w_minesweeper_border;
-    catacurses::window w_minesweeper;
+    text_grid w_minesweeper_border;
+    text_grid w_minesweeper;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -129,9 +129,9 @@ int minesweeper_game::start_game() {
             iCenter(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_minesweeper_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iCenter);
-        w_minesweeper = catacurses::
-            newwin(FULL_SCREEN_HEIGHT - 2, FULL_SCREEN_WIDTH - 2, iCenter + point_south_east);
+        w_minesweeper_border = text_grid(iCenter, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
+        w_minesweeper = text_grid(
+            iCenter + point_south_east, point(FULL_SCREEN_WIDTH - 2, FULL_SCREEN_HEIGHT - 2));
         max = point(FULL_SCREEN_WIDTH - 4, FULL_SCREEN_HEIGHT - 4);
         ui.position_from_window(w_minesweeper_border);
     });
@@ -155,7 +155,7 @@ int minesweeper_game::start_game() {
     bool started = false;
     bool boom = false;
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_minesweeper_border);
+        w_minesweeper_border.clear();
         draw_border(w_minesweeper_border);
 
         std::vector<std::string> shortcuts;
@@ -177,11 +177,11 @@ int minesweeper_game::start_game() {
 
         mvwputch(w_minesweeper_border, point(2, 0), hilite(c_white), _("Minesweeper"));
 
-        wnoutrefresh(w_minesweeper_border);
+        w_minesweeper_border.present();
 
         if (!started) { return; }
 
-        werase(w_minesweeper);
+        w_minesweeper.clear();
         draw_custom_border(
             w_minesweeper, 1, 1, 1, 1, 1, 1, 1, 1, BORDER_COLOR,
             // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -227,7 +227,7 @@ int minesweeper_game::start_game() {
                 mvwputch(w_minesweeper, offset + point(x, y), col, ch);
             }
         }
-        wnoutrefresh(w_minesweeper);
+        w_minesweeper.present();
     });
 
     std::function<void(point)> rec_reveal = [&](point pt) {

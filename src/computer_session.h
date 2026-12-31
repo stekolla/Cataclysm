@@ -21,7 +21,7 @@ private:
     computer& comp;
     std::string completed_mission_action;
     // Output window. This class assumes win's size does not change.
-    catacurses::window win;
+    text_grid win;
     const int left;
     const int top;
     const int width;

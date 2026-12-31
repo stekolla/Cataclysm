@@ -1476,7 +1476,7 @@ bool ma_style_callback::key(
     const size_t index = entnum;
     if (index >= offset && index - offset < styles.size()) {
         const auto& ma = styles[index - offset].obj();
-        catacurses::window w;
+        text_grid w;
 
         const std::string text = ma.describe_style(get_player_character());
         int width = 0;
@@ -1486,10 +1486,10 @@ bool ma_style_callback::key(
 
         ui_adaptor ui;
         ui.on_screen_resize([&](ui_adaptor& ui) {
-            w = catacurses::newwin(
-                FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
+            w = text_grid(
                 point(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
-                      TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0));
+                      TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0),
+                point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
 
             width = FULL_SCREEN_WIDTH - 4;
             height = FULL_SCREEN_HEIGHT - 2;
@@ -1516,11 +1516,11 @@ bool ma_style_callback::key(
         ict.register_action("HELP_KEYBINDINGS");
 
         ui.on_redraw([&](const ui_adaptor&) {
-            werase(w);
+            w.clear();
             fold_and_print_from(w, point(2, 1), width, selected, c_light_gray, text);
             draw_border(w, BORDER_COLOR, string_format(_(" Style: %s "), ma.name));
             draw_scrollbar(w, selected, height, iLines, point_south, BORDER_COLOR, true);
-            wnoutrefresh(w);
+            w.present();
         });
 
         do {
@@ -1533,7 +1533,7 @@ bool ma_style_callback::key(
             }
 
             ui_manager::redraw();
-            const int scroll_lines = catacurses::getmaxy(w) - 4;
+            const int scroll_lines = w.height() - 4;
             std::string action = ict.handle_input();
 
             if (action == "QUIT") {

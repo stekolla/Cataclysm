@@ -7,8 +7,8 @@
 
 class lightson_game {
 private:
-    catacurses::window w_border;
-    catacurses::window w;
+    text_grid w_border;
+    text_grid w;
     // rows, columns
     point level_size;
     std::vector<bool> level;
