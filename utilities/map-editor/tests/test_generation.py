@@ -4796,6 +4796,77 @@ def test_sketch_comparison_can_replace_one_drawing_without_changing_the_others(d
         assert development.context(repo, draft)[1]["spatial_program"] == winner
 
 
+def test_default_sketch_keeps_the_decision_and_program_without_comparison(designed_site, monkeypatch):
+    from server import drawing_workspace as workspace
+
+    repo, _ = designed_site
+    draft = Draft(id="test", provider_consent=True, stage=development.PROPERTY, construction_workflow=True,
+                  location_function="test_site", difficulty="test_difficulty")
+    with monkeypatch.context() as config:
+        config.delenv("CATACLYSM_SINGLE_SKETCH", raising=False)
+        config.delenv("CATACLYSM_DIRECT_SKETCHES", raising=False)
+        development.apply(repo, draft, workspace.PropertyProgram(
+            users_and_use="Visitors", requirements="Service", arrivals_and_service="On foot"))
+    assert draft.stage == development.CONTRAST
+    development.apply(repo, draft, workspace.StyleStudy(target="Test", identity="Workshop", contrasts=[
+        {"style": name, "approach": "Shared space", "distinction": "Direct entry"} for name in ("A", "B")
+    ]))
+    intent = architectural_proposal()
+    development.apply(repo, draft, workspace.ArchitecturalGrammar(**intent["grammar"]))
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    assert development.submission_model(draft) is workspace.ArchitecturalDecision
+    decision = workspace.ArchitecturalDecision(title="Service court", decision="Work around a shared court.")
+    development.apply(repo, draft, decision)
+    program = spatial_program("A")
+    assert draft.stage == development.SPATIAL
+    development.apply(repo, draft, program)
+    assert draft.stage == development.OPTIONS
+    development.apply(repo, draft, workspace.RoughSketch(title="Shop", case_for="Direct access.", levels=[
+        {"base": "t_paving", "elements": [{"op": "block", "id": "box", "rect": [1, 1, 6, 9]}]},
+    ]))
+    draft = Draft.model_validate_json(draft.model_dump_json())
+    assert draft.stage == development.DETAIL and draft.workspace.plan == draft.exploration.sketches[0]
+    assert draft.exploration.comparison is None and draft.architectural_decision == decision
+    context = development.context(repo, draft)[1]
+    assert context["case_for"] == "Direct access." and "selection_reason" not in context
+    assert context["spatial_program"] == program.model_dump(exclude_defaults=True)
+    assert context["architectural_grammar"] == intent["grammar"]
+
+
+def test_direct_sketches_resume_and_redraw_without_a_shortlist(designed_site, monkeypatch):
+    from server import drawing_workspace as workspace
+
+    repo, _ = designed_site
+    draft = Draft(id="test", provider_consent=True, stage=development.PROPERTY, construction_workflow=True,
+                  location_function="test_site", difficulty="test_difficulty")
+    program = workspace.PropertyProgram(users_and_use="Visitors", requirements="Service", arrivals_and_service="On foot")
+    with monkeypatch.context() as config:
+        config.setenv("CATACLYSM_DIRECT_SKETCHES", "1")
+        development.apply(repo, draft, program)
+    draft = Draft.model_validate_json(draft.model_dump_json())
+
+    def sketch(depth):
+        assert draft.stage == development.OPTIONS
+        context = development.context(repo, draft)[1]
+        assert context["property_program"] == program.model_dump()
+        assert not {"architectural_decision", "spatial_program", "architectural_grammar", "proposals"} & context.keys()
+        development.apply(repo, draft, workspace.RoughSketch(title="Option", case_for=f"Depth {depth}", levels=[
+            {"base": "t_paving", "elements": [{"op": "block", "id": "box", "rect": [1, 1, 6, depth]}]},
+        ]))
+
+    for depth in (7, 8, 9):
+        sketch(depth)
+    assert draft.stage == development.COMPARE
+    readings = [{"option": option, "organization": "Centered.", "strength": "Access.", "tradeoff": "Depth."}
+                for option in "ABC"]
+    development.apply(repo, draft, workspace.SketchComparison(readings=readings, replace="B", reason="Too similar."))
+    sketch(11)
+    assert all("case_for" not in entry for entry in development.context(repo, draft)[1]["proposals"].values())
+    development.apply(repo, draft, workspace.SketchComparison(readings=readings, selected="B", reason="Clear path."))
+    assert draft.stage == development.DETAIL and draft.architectural_decision is None
+    assert development.context(repo, draft)[1]["case_for"] == "Depth 11"
+
+
 def test_rejected_detail_keeps_the_call_and_reasoning_for_a_local_correction(construction):
     from server import drawing_workspace as workspace
 
@@ -4850,6 +4921,8 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
     from server.spatial_observations import Inspection
 
     repo, _, draft, _ = study_inputs(designed_site)
+    monkeypatch.setenv("CATACLYSM_SINGLE_SKETCH", "0")
+    monkeypatch.delenv("CATACLYSM_DIRECT_SKETCHES", raising=False)
     monkeypatch.delenv("MAP_EDITOR_OPENAI_MODEL", raising=False)
     repo.design.require("furniture", "f_desk")["definition"]["//design"]["description"] = (
         "An oak writing desk at a service station."
@@ -4945,7 +5018,7 @@ def test_workspace_review_and_furnishing_are_separate_durable_decisions(designed
             assert len([c for c in content if c["type"] == "input_image"]) == 3
             assert all(f"Sketch {letter}" in str(content) for letter in "ABC")
             assert prompt["can_replace"] and "architectural_decision" not in prompt
-            assert prompt["proposals"]["B"]["case_for"] == "The axis keeps the approach direct."
+            assert "The axis keeps the approach direct." not in str(request["input"])
             assert prompt["proposals"]["B"]["intent"] == intent["ideas"][3]["decision"]
             assert prompt["proposals"]["B"]["spatial"]["provisional"]
             assert prompt["proposals"]["B"]["spatial"]["region_count"] == 2

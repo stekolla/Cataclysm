@@ -303,6 +303,8 @@ class Draft(Start):
 
     @property
     def architectural_decision(self):
+        if self.exploration and isinstance(self.exploration.proposals, drawing_workspace.ArchitecturalDecision):
+            return self.reconsidered or self.exploration.proposals
         if isinstance(self.architectural_choice, drawing_workspace.DecisionSelection):
             return self.reconsidered or self.architectural_choice.chosen
         return None

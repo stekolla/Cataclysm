@@ -469,15 +469,22 @@ class SpatialProgram(Model):
 
 class Exploration(Model):
     programs: dict[Option, SpatialProgram] = Field(default_factory=dict)
-    proposals: Shortlist
+    proposals: Shortlist | ArchitecturalDecision | None = None
     sketches: list[Plan] = Field(default_factory=list, max_length=3)
     defenses: dict[Option, Description] = Field(default_factory=dict)
     replacement: SketchComparison | None = None
     comparison: SketchComparison | None = None
 
     def decision(self, option):
+        if not isinstance(self.proposals, Shortlist):
+            return self.proposals
         index = self.proposals.shortlist[OPTIONS.index(option)] - 1
         return self.proposals.ideas[index]
+
+    def selected(self):
+        if isinstance(self.proposals, ArchitecturalDecision):
+            return OPTIONS[0]
+        return self.comparison.selected if self.comparison else None
 
     def pending(self):
         if self.replacement and not self.comparison:

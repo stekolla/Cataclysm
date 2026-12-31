@@ -1,5 +1,6 @@
 """Construction-backed stages of a location generation draft."""
 
+import os
 import re
 from collections import defaultdict
 from itertools import islice
@@ -62,9 +63,9 @@ ACTIONS = {
     PROPERTY: "Deciding what belongs on the property",
     CONTRAST: "Contrasting architectural styles",
     GRAMMAR: "Defining the architectural style",
-    DECISIONS: "Exploring architectural alternatives",
+    DECISIONS: "Choosing the architectural approach",
     SPATIAL: "Planning spaces for the assigned concept",
-    OPTIONS: "Drawing three competing sketches",
+    OPTIONS: "Sketching the property",
     COMPARE: "Comparing the rendered sketches",
     BRIEF: "Checking site placement",
     DETAIL: "Developing the selected floor plan",
@@ -1597,6 +1598,8 @@ def _legacy_design_model(draft):
 
 
 def submission_model(draft):
+    if draft.stage == DECISIONS and draft.exploration is not None:
+        return drawing_workspace.ArchitecturalDecision
     if draft.stage == ARCHITECTURE and draft.drawing and not draft.construction_plan:
         return direct_drawing.Registration
     if draft.stage == DIRECTION and draft.workspace:
@@ -2194,8 +2197,8 @@ def _context(repo, draft, rules):
             program = None
             if draft.stage == OPTIONS:
                 program = study.programs.get(study.pending())
-            elif draft.stage in DRAWING_STAGES and study and study.comparison and not draft.reconsidered:
-                program = study.programs.get(study.comparison.selected)
+            elif draft.stage in DRAWING_STAGES and study and not draft.reconsidered:
+                program = study.programs.get(study.selected())
             if program:
                 data["spatial_program"] = program.model_dump(exclude_defaults=True)
             data["site_scale"] = _scale(repo, data["contract"], rules, draft.stage, site, program)
@@ -2229,7 +2232,9 @@ def _context(repo, draft, rules):
             context_data.update(_style_context(draft))
         if draft.stage in {SPATIAL, OPTIONS}:
             letter = study.pending()
-            context_data.update(option=letter, architectural_decision=study.decision(letter).model_dump(exclude_none=True))
+            context_data["option"] = letter
+            if decision := study.decision(letter):
+                context_data["architectural_decision"] = decision.model_dump(exclude_none=True)
             if draft.stage == OPTIONS:
                 context_data["palette"] = drawing_workspace.sketch_palette(repo)
                 if "spatial_program" in data:
@@ -2249,10 +2254,11 @@ def _context(repo, draft, rules):
                 _, floors, bounds = drawing_workspace.inspect(repo, drawing)
                 context_data["_sketch_renders"].append((label, floors, bounds))
                 context_data["proposals"][label] = {
-                    "title": plan.title, "intent": study.decision(label).decision,
-                    "case_for": study.defenses.get(label), "levels": [level.z for level in plan.levels],
+                    "title": plan.title, "levels": [level.z for level in plan.levels],
                     "spatial": spatial_observations.Survey(repo, drawing, rough=True).summary(compact=True),
                 }
+                if decision := study.decision(label):
+                    context_data["proposals"][label]["intent"] = decision.decision
                 if label in study.programs:
                     context_data["proposals"][label]["spatial_program"] = study.programs[label].model_dump(
                         exclude_defaults=True)
@@ -2284,11 +2290,12 @@ def _context(repo, draft, rules):
             data["world"] = siting.knowledge(repo)
             if draft.exploration and not draft.reconsidered:
                 comparison = draft.exploration.comparison
-                if case := draft.exploration.defenses.get(comparison.selected):
+                if case := draft.exploration.defenses.get(draft.exploration.selected()):
                     data["case_for"] = case
-                data["selection_reason"] = comparison.reason
-                data["selected_sketch"] = next(r.model_dump() for r in comparison.readings
-                                               if r.option == comparison.selected)
+                if comparison:
+                    data["selection_reason"] = comparison.reason
+                    data["selected_sketch"] = next(r.model_dump() for r in comparison.readings
+                                                   if r.option == comparison.selected)
         if draft.stage == DIRECTION and draft.sketch_revision is not None:
             if workspace.independent:
                 data["independent_review"] = workspace.independent.model_dump(exclude_none=True)
@@ -2842,33 +2849,41 @@ def _apply_legacy_design(repo, draft, proposal):
         return adopt_study(repo, draft)
 
 
+def _develop_sketch(repo, draft, letter):
+    study = draft.exploration
+    slot = drawing_workspace.OPTIONS.index(letter)
+    # Expand the sketch's enclosures into editable doors and fixture reservations.
+    draft.workspace = drawing_workspace.draw(repo, study.sketches[slot], draft.site_constraints,
+                                             decision=study.decision(letter),
+                                             allow_components=reference_policy.for_draft(draft).use_components)
+    if isinstance(study.proposals, drawing_workspace.Shortlist):
+        draft.architectural_choice = drawing_workspace.DecisionSelection(
+            ideas=study.proposals.ideas, index=study.proposals.shortlist[slot] - 1)
+    draft.sketch_revision = draft.workspace.revision
+    draft.stage = DETAIL
+
+
 def _compare_sketches(repo, draft, proposal):
     study = draft.exploration
     details = []
     for reading in proposal.readings:
         letter = reading.option
-        details.append(f"{letter} · {study.defenses.get(letter) or study.decision(letter).decision}")
+        decision = study.decision(letter)
+        if rationale := study.defenses.get(letter) or (decision and decision.decision):
+            details.append(f"{letter} · {rationale}")
         details.append(f"{letter} · {reading.organization} {reading.strength} {reading.tradeoff}")
     if proposal.replace:
         if study.replacement:
             raise SpatialError("design", "The comparison already used its redraw. Choose among the current sketches.")
         study.replacement = proposal
         study.programs.pop(proposal.replace, None)
-        draft.stage = SPATIAL
+        draft.stage = SPATIAL if study.proposals else OPTIONS
         label = f"Reconsidering sketch {proposal.replace}"
     else:
-        slot = drawing_workspace.OPTIONS.index(proposal.selected)
-        ideas = study.proposals
-        selection = drawing_workspace.DecisionSelection(ideas=ideas.ideas, index=ideas.shortlist[slot] - 1)
-        # Expand the selected sketch's enclosures into editable doors and fixture reservations.
-        draft.workspace = drawing_workspace.draw(repo, study.sketches[slot], draft.site_constraints,
-                                                 decision=selection.chosen,
-                                                 allow_components=reference_policy.for_draft(draft).use_components)
-        draft.architectural_choice = selection
+        _develop_sketch(repo, draft, proposal.selected)
+        decision = study.decision(proposal.selected)
         study.comparison = proposal
-        draft.sketch_revision = draft.workspace.revision
-        draft.stage = DETAIL
-        label = f"Selected sketch {proposal.selected} · {selection.chosen.title}"
+        label = f"Selected sketch {proposal.selected} · {decision.title if decision else draft.workspace.plan.title}"
     draft.timeline.append(entry("activity", proposal.reason, context=label,
                                 details_label="Compare the three sketches", details=details))
 
@@ -2968,7 +2983,15 @@ def apply(repo, draft, proposal):
                      *(f"Built in · {part.name} · {part.purpose}" for part in proposal.built_ins),
                      *(f"{part.name} · {part.purpose}" for part in proposal.additions)],
         ))
-        draft.stage = CONTRAST
+        # Choose once. The saved exploration keeps redraws and resumed jobs on the same path.
+        if os.environ.get("CATACLYSM_DIRECT_SKETCHES") == "1":
+            draft.exploration = drawing_workspace.Exploration()
+            draft.stage = OPTIONS
+        else:
+            # A shortlist starts its exploration later, when all five ideas are available.
+            if os.environ.get("CATACLYSM_SINGLE_SKETCH") != "0":
+                draft.exploration = drawing_workspace.Exploration()
+            draft.stage = CONTRAST
         return
     if stage == CONTRAST:
         draft.style_study = proposal
@@ -2989,6 +3012,10 @@ def apply(repo, draft, proposal):
         return
     if stage == DECISIONS:
         draft.exploration = drawing_workspace.Exploration(proposals=proposal)
+        if isinstance(proposal, drawing_workspace.ArchitecturalDecision):
+            draft.timeline.append(entry("activity", proposal.decision, context=proposal.title))
+            draft.stage = SPATIAL
+            return
         letters = dict(zip(proposal.shortlist, drawing_workspace.OPTIONS))
         draft.timeline.append(entry(
             "activity", proposal.differences, context="Three approaches to sketch",
@@ -3017,7 +3044,9 @@ def apply(repo, draft, proposal):
                     raise SpatialError("site", f"Reserve connected ground parcels for {rules['locations']}.")
         drawing_workspace.add_alternative(repo, draft.exploration, proposal, draft.site_constraints,
                                           allow_components=reference_policy.for_draft(draft).use_components)
-        if len(draft.exploration.sketches) == len(drawing_workspace.OPTIONS):
+        if isinstance(draft.exploration.proposals, drawing_workspace.ArchitecturalDecision):
+            _develop_sketch(repo, draft, draft.exploration.selected())
+        elif len(draft.exploration.sketches) == len(drawing_workspace.OPTIONS):
             draft.stage = COMPARE
         elif draft.exploration.programs:  # Older checkpoints draw directly from the shortlist.
             draft.stage = SPATIAL

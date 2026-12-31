@@ -347,11 +347,11 @@ the request and relevant game-data summaries to OpenAI. The designer can also se
 images of game tiles, reference locations and the generated draft for visual review. Revisions use the
 same provider. Keep sensitive information out of the brief.
 
-The designer first decides what belongs on the whole property. It
-contrasts the requested style with two alternatives, then
-proposes five ways to organize the property within the requested style.
-It draws three of them and compares the rendered plans. The designer develops
-the selected sketch directly into the detailed floor plan. An independent reviewer
+The designer first decides what belongs on the whole property. By default it
+contrasts the requested style with two other traditions, defines the style's
+spatial principles and questions the conventional layout. It chooses one
+architectural decision, develops one spatial program and draws one sketch.
+The sketch and its rationale go straight to detailing. An independent reviewer
 reads the detailed floors and any reserved fixtures before the designer accepts the architecture.
 Each decision gets its own context and tools. Sketching uses a small neutral palette.
 Detailing and architectural revisions get an unranked palette of building materials
@@ -374,10 +374,21 @@ discovered IDs across decisions and resumes even when detailed search results ex
 Independent architectural reviewers receive neither palettes nor search history.
 The editor starts a separate Pydantic AI conversation for each design decision. The designer
 uses the same `medium` reasoning effort across stages, tool calls and retries.
-The three sketches share the same instructions, tools, brief, property program,
-grammar and scale guidance. Each receives its assigned decision, spatial program
-and component suggestions after that shared context.
-Only the comparison sees all three drawings.
+
+To compare alternatives instead, start the editor with one of these commands.
+
+- `CATACLYSM_SINGLE_SKETCH=0 ./map-editor serve` keeps the style work and
+  proposes five organizing decisions. The designer shortlists three, makes a
+  spatial program for each and draws each one independently. The sketches share
+  the same instructions, tools, brief, property program, grammar and scale guidance.
+- `CATACLYSM_DIRECT_SKETCHES=1 ./map-editor serve` goes directly from the
+  property program to three independent sketches on the same ground parcels,
+  skipping the style contrast, grammar, shortlist and per-sketch spatial programs.
+  The comparison can request one redraw, which also goes straight to sketching.
+
+The editor chooses the workflow when it accepts the property program. Saved
+explorations retain their path on resume. All three workflows use the same
+detailing, independent architectural review, furnishing and native checks.
 
 Each decision's developer instructions separate the objective, design judgment,
 constraints, available capabilities and submission checks. The editor selects
@@ -500,39 +511,31 @@ An approach marked `S x1` needs a clear tile just outside that edge at local
 x = 1, counting from zero at the northwest corner. The designer can rotate or
 mirror the whole component, including its approach.
 
-The designer contrasts two other architectural traditions on the same
+In the default workflow the designer contrasts two other architectural traditions on the same
 program and site. The grammar describes spatial qualities that make the
 requested style recognizable. It leaves room arrangements, circulation
-and building form open to interpretation within the request. The drawing
-calls and sketch comparison get the program and grammar without the
-contrasting examples.
-
-For each of five alternatives, the designer makes one defining architectural
-decision. It can describe intended spatial effects and name elements when
-that helps. The timeline shows all five ideas and marks the three the
-designer expects to produce the most distinct viable plans.
-
-The designer programs and sketches each shortlisted idea in turn. Its spatial
+and building form open to interpretation within the request. The architect
+sees the program and grammar without the contrasting examples. The defining
+decision describes how the organization affects the building. Its spatial
 program names indoor and outdoor areas, their uses, capacity, equipment and
 important relationships. It covers the required activities while leaving the
 architect free to combine, split or change areas. Each drawing call sketches
 masses, approaches, circulation and spatial divisions at game scale in the
 [drawing workspace](server/drawing_workspace.py) using neutral terrain.
-For a sketched detail, the comparison sees walls, open passages and any
-paired stairs. The editor checks that the full detail can be placed before
-accepting the sketch. Selection turns those passages into editable doors
-and adds the detail's fixture reservations to the working drawing.
-The editor checks for identical geometry under translation, reflection and
-rotation. Each architect can explain the spatial tradeoff and any planned
-connections between levels in `case_for`. The comparison checks the three
-rendered proposals against their respective programs, measured spatial
-relationships, the shared brief and the grammar. It selects one or requests
-one redraw if two organizations look too similar. Only the replacement gets
-a new program. The selected program guides detailing and furnishing until
-the architect reconsiders the decision. Registration follows the actual drawing.
+The editor checks that each sketched detail fits before accepting the sketch.
+The working drawing expands provisional passages into editable doors and
+includes the detail's fixture reservations. The architect can explain a spatial
+tradeoff or a planned connection between levels in `case_for`.
 
-The selected sketch becomes the working drawing. The next call gets its
-rendered floors, the comparison's reading and rationale, space requirements
+In either three-sketch workflow the editor checks for identical geometry under
+translation, reflection and rotation. Only the comparison sees all drawings.
+It checks rendered proposals and measured spatial relationships against the
+shared brief, property program and any available grammar and spatial programs.
+It can request one redraw for overlap. Only the replacement gets a new spatial
+program in the shortlist workflow. The comparison never sees `case_for`.
+
+Detailing receives the working sketch, its rendered floors, the architect's
+rationale, any comparison reading and selection reason, space requirements
 and the full building material palette. The designer edits the existing
 elements, supplies siting for the same ground parcels and briefly assesses
 the developed plan. The editor builds the architectural brief from that
@@ -651,7 +654,7 @@ can also measure tentative edits or furniture additions without saving.
 The next revision and the furnished drawing include a summary of changes.
 Final review uses connections between the actual registered spaces.
 
-After sketch selection the architect can also place furniture arrangements, search
+After sketching the architect can also place furniture arrangements, search
 the full catalog with `find_arrangements` for precise rows and fixtures, or
 render an individual result with `view_component`. Use `kind` to request
 furniture stamps or architectural details. Filter by activity, minimum
@@ -922,7 +925,7 @@ directory. Find saved drafts under **Designs**.
 
 New construction uses **Maximum ground overmap tiles** for its initial estimate.
 With no maximum it starts at the smaller allowance. The first accepted sketch sets
-the final tier using the ground parcels shared by all three alternatives. Upper
+the final tier using its ground parcels. Upper
 floors and basements do not count. Usage carries forward when the tier changes.
 Explicit limits supplied at start or resume take precedence.
 

@@ -717,6 +717,72 @@ These three runs changed both programming and grammar, so they cannot
 isolate the effect of either change. The gallery and exports are under
 `out/location-agent-evaluation/property-homes/`.
 
+## Sketching two storefronts directly from the property program
+
+The default designer spent about two thirds of its model time reaching sketch selection
+on two earlier robotics drafts. Could it preserve working relationships and variety with
+less preparation? Both new runs for each brief allowed economical or adapted buildings,
+withheld each sketch's defense until detailing and emphasized furnishing whole activities.
+The shorter path skipped style contrast, grammar, five organizing ideas and the three
+spatial programs. Both paths retained three independent sketches, comparison, detailing,
+independent review, furnishing, registration, stocking and final review.
+
+| Single north-facing parcel | Default calls / elapsed | Direct calls / elapsed | Roofed tiles, default / direct | Largest clear rectangle, default / direct |
+| -------------------------- | ----------------------- | ---------------------- | ------------------------------ | ----------------------------------------- |
+| Robotics service center    | 30 / 8m 14s             | 23 / 4m 29s            | 401 / 324                      | 8×6 / 4×16                                |
+| Robotics showroom          | 26 / 7m 30s             | 26 / 5m 21s            | 426 / 330                      | 5×9 / 8×3                                 |
+
+In visual review the smaller showroom brought the breakfast setting together and kept
+deliveries separate. The comparison discarded one redundant sketch and selected its
+replacement. Both showrooms made the household furniture easier to recognize than the
+robot's task. The larger service center separated testing from repairs and staged more
+machines around the transfer room. Its center still looked oversized. The direct design
+used less building area but left a larger uninterrupted aisle through the shop.
+
+All four location-only drafts finished without resuming and passed five native samples
+each. The default runs corrected three rejected submissions for service and zero for
+the showroom. The direct runs corrected one and two respectively. These were single
+independent runs with identical requests, including new property programs each time.
+Keep the shorter path experimental pending evidence across more site types. Local
+comparisons and measurements are in `out/robotics-full/` and `out/robotics-direct/`.
+
+## Repeating one architectural decision per storefront
+
+Would keeping style contrast and grammar while drawing a single idea preserve
+variety across independent runs? The designer questioned the obvious way to operate
+the business and organize its space. Independent review checked whether the defining
+decision was visible. Each of three fresh runs per unchanged robotics request made
+one property program, one style study and grammar, one decision, one spatial program
+and one sketch. All continued directly to detailing, review, furnishing, registration,
+stock and native validation without comparison, discarded runs or resumes.
+
+| Location       | Calls in run order | Elapsed seconds | Rejected submissions | Roofed tiles  |
+| -------------- | ------------------ | --------------- | -------------------- | ------------- |
+| Service center | 25, 24, 26         | 299, 298, 283   | 2, 1, 3              | 366, 325, 304 |
+| Showroom       | 22, 31, 24         | 248, 320, 268   | 1, 4, 1              | 342, 400, 376 |
+
+The visual comparisons showed more variation in partitions and work areas than
+in the business itself. Each service center chose a clerk or owner and two technicians,
+reception at the northwest and a straight cart aisle. Two placed testing at the rear.
+The third brought it up to the counter but left much of the workshop open. All
+showrooms chose two staff and a kitchen demonstration with a robotic arm. Moving
+stock beside the entrance in the third changed the delivery route and counter layout.
+
+Each draft passed five isolated engine samples. Service center 1 retained a stool
+blocking a cardinal approach to the soldering iron. Diagonal interaction remains
+unverified. Five runs cited guides or zones as visible evidence during architectural
+review. All recovered. The instructions clarified those exclusions after the runs.
+The six runs averaged 286 seconds. They show recurring choices despite explicit
+instructions to question convention. The earlier workflows have only one finished
+sample per brief, so relative diversity remains open. See `out/robotics-single/`.
+
+After reviewing the six layouts side by side, the project owner chose the single
+sketch with style contrast, grammar and independent review as the default for new
+locations. The first run of each storefront replaced the original. Integration
+moved the stool clear of diagnostics and aligned the Hub mission with the new
+bench. The service center illustrates why a successful generation check still
+needs a review of how the player reaches important fixtures.
+
 ## Evidence trail and future updates
 
 The durable references are the short Git revisions above and the findings recorded

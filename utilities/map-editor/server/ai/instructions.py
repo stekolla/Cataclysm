@@ -54,9 +54,14 @@ SPATIAL = (
     "stair connection, across_wall a shared boundary. Rough gaps are provisional thresholds. Finished bare gaps "
     "join regions."
 )
+WORKING_SCALE = (
+    "Look across area labels for long stretches of clear floor inside buildings. Imagine bringing groups of fixtures "
+    "closer together or removing a row or column. What would be lost in capacity, movement, sightlines, "
+    "play or character? Flag excess space where the same use would work better at a smaller scale."
+)
 
 
-def _briefing(stage, site=None):
+def _briefing(stage, site=None, model=None):
     if stage == dev.PROPERTY:
         if site:
             return Instructions(
@@ -69,12 +74,18 @@ def _briefing(stage, site=None):
             )
         return Instructions(
             "Decide what belongs on the whole property before designing it.",
+            "Where the brief leaves choices open, question the first operation that comes to mind. Could a different "
+            "business model, staffing pattern, set of equipment or daily routine fit this place better? Choose a "
+            "credible way of operating and carry its practical consequences into the program. "
             "Choose the users where left open. Consider an ordinary day in this setting, period and architectural "
             "tradition. How do people arrive, store things between trips, get supplies, maintain the property "
             "and use outdoor space? What would be missing if only the named spaces existed?\n"
-            "Consider each use with movable furnishings removed. Decide which needs affect the architecture.",
-            "Treat the request and use as a minimum unless the user limits the program. Leave placement, shape, "
-            "orientation, adjacency and circulation to the alternative designs.\n" + SPACE,
+            "Match supporting uses to the actual household, workforce or visitors. A small operation may need "
+            "only a counter or cupboard for a task. Decide which needs affect the architecture. "
+            "For everyday businesses consider economical construction or reuse of an existing building. "
+            "Let the site and operation suggest the fit. No renovation story is needed.",
+            "Cover the request and required uses. Respect limits on the program. Leave placement, shape, "
+            "orientation, adjacency and circulation to the architect.\n" + SPACE,
             "Estimate fit and record capacity for the shared uses. Leave room counts and sharing open unless required.",
             "Explain needs concisely. Record fixed features in built_ins and other uses or structures in additions. "
             "Either may be empty. Leave drawings and inventory for later.",
@@ -99,6 +110,17 @@ def _briefing(stage, site=None):
             "Give a few principles and the consequential assumptions an architect can challenge in freedoms.",
         )
     if stage == dev.DECISIONS:
+        if model == drawing.ArchitecturalDecision:
+            return Instructions(
+                "Choose one defining architectural decision for this property.",
+                "Identify the conventional arrangement you would reach for first. Question its biggest assumption. "
+                "Would another organization better express this particular operation, site and style? Keep the "
+                "conventional solution when it serves them best.",
+                "Meet the whole property_program and respect the grammar's freedoms. Leave coordinates to the drawing.",
+                "Imagine removing the decision from the bare plan. What would have to change in its massing, "
+                "divisions or routes? Choose a decision with visible consequences.",
+                "Submit the chosen decision and its practical spatial effects. Omit discarded alternatives.",
+            )
         return Instructions(
             "Invent five fundamentally different ways to organize this property within its architectural grammar.",
             "For each, choose one decision visible in the bare plan. Derive its effects on the rest of the property. "
@@ -115,20 +137,24 @@ def _briefing(stage, site=None):
     if stage == dev.SPATIAL:
         return Instructions(
             "Develop a spatial program for the assigned architectural_decision.",
-            "Translate the shared property_program and grammar into indoor and outdoor areas. Decide what to "
-            "share, separate or repeat and how users and supplies move. Address reason_to_rethink if supplied.",
+            "Translate the shared property_program and grammar into indoor and outdoor areas. Walk through "
+            "an ordinary busy period. Which tasks happen together? Share working space, approaches and routes "
+            "where compatible. Separate conflicting movements. Address reason_to_rethink if supplied.",
             "Use only activity IDs from space_needs and cover every required activity. Circulation and support "
             "may have none. Honor site constraints and owned_ground_tiles when given.",
-            "Estimate fit from capacity, important equipment and working access. Examples are sizing aids only.",
+            "Estimate fit from capacity, equipment footprints and working access. Count shared clearances once.",
             "Name each area once. Use count for repeats. Include only consequential relationships between named "
             "areas. Leave coordinates, final dimensions and component choices to the architect.",
         )
     if stage == dev.OPTIONS:
         # This text must be identical for all options. Only the scoped input carries the assigned decision.
         return Instructions(
-            "Sketch the assigned architectural_decision on the actual lot. This drawing can become the building.",
-            "Choose a footprint, levels, major divisions, arrivals, circulation and significant outdoor spaces "
-            "that express the grammar. Adapt spatial_program where useful. Combine, split or change areas.\n"
+            "Sketch the property on the actual lot. Use the assigned architectural_decision when supplied. "
+            "Otherwise choose an organization directly from the property_program. This drawing can become the building.",
+            "Size buildings from the defining furniture groups, equipment and working distances before placing "
+            "the perimeter. A building may occupy only part of its parcel. Plan useful grounds and approaches. "
+            "A straightforward shell can work well for a business. Show how the operation fits it. "
+            "Apply any supplied grammar and adapt the spatial_program if present.\n"
             "If given reason_to_rethink, find a genuinely different organization for this idea.",
             "Reserve space for the whole property_program including built_ins. Draw major additions and approaches. "
             "Use owned_ground_tiles when supplied. Respect frontage, otherwise approach from north.\n"
@@ -142,8 +168,9 @@ def _briefing(stage, site=None):
     if stage == dev.COMPARE:
         return Instructions(
             "Choose the strongest architecture from the three rendered alternatives A, B and C.",
-            "Check each drawing against its spatial_program, the shared brief and the architect's case. Judge the grammar "
-            "including its freedoms. Favor a distinctive interpretation that works for the brief and property.",
+            "Read each drawing from its geometry first. Test your reading against the shared brief and property_program, "
+            "then any supplied spatial programs and grammar. Compare measured footprints. What does the extra space buy in use, "
+            "character or play? Favor economical arrangements that preserve distinctive features and useful grounds.",
             "Familiarity, ease of completion and guessing the decade earn no credit. Allow for deferred windows, "
             "fixtures, fine partitions and roofs.",
             "Inspect every level. Trace arrivals and movement, checking stairs or room to fit them. Compare "
@@ -164,9 +191,11 @@ def _briefing(stage, site=None):
         )
     if stage == dev.INDEPENDENT:
         return Instructions(
-            "Independently assess the rendered building against the brief, grammar and defining decision.",
-            "Test the stated intent against visible evidence. Respect the grammar's freedoms. Judge the effects "
-            "on actual use and character. Allow for furnishings still to come.",
+            "Independently assess the rendered building against the brief and any supplied grammar and decision.",
+            "What gives this particular building a recognizable identity in the bare plan? If given a defining "
+            "decision, identify what would have to move or change without it. Check whether the drawing actually "
+            "shows that effect. Respect the freedoms left open. Judge the effects "
+            "on actual use and character. Allow for furnishings still to come.\n" + WORKING_SCALE,
             "Confine a focused review to review_focus. Do not guess a decade, reward convention or seek a safer alternative.",
             "Trace arrivals, routes across levels and fit for property_program with the renders, drawn_stairs "
             "and drawing_feedback.",
@@ -180,8 +209,9 @@ def _drawing(model, context):
     if model == drawing.Detail:
         guide = Instructions(
             "Develop the selected sketch directly into the detailed property. It is already the working drawing.",
-            "Inspect the render, case_for and selection_reason. Preserve convincing relationships and reshape "
-            "what fails. Complete entrances, divisions, openings, stairs, materials, grounds and approaches.",
+            "Inspect the render, case_for and any selection_reason. Check the size of the main spaces against "
+            "their intended capacity and equipment. Move walls to improve proportions while preserving useful "
+            "relationships. Complete entrances, divisions, openings, stairs, materials, grounds and approaches.",
             "Keep the same ground parcels. Replace temporary passages by editing the stroke that cut the gap.\n" + SITING,
             "Use edits to develop the existing geometry. Preserve unchanged work.",
             "Verify framing, access, furniture clearance and unintended isolation. Include siting and a brief "
@@ -193,7 +223,7 @@ def _drawing(model, context):
             "Check character against the principles. Trace the approach, every intended room, door faces, stairs, "
             "daylight and furniture clearance. Correct unintended isolation.\n"
             "Collapse doubled walls onto one shared line and reconnect partitions and openings. "
-            "Check each exception against the building's function.",
+            "Check each exception against the building's function.\n" + WORKING_SCALE,
             "Inspect every rendered floor and coordinate grid. On revision replace wall_exceptions as a complete "
             "list if needed, using the reported bounds. Omit it on acceptance.",
             "Revise for a specific benefit. Each revision will be rendered for another inspection.",
@@ -201,7 +231,7 @@ def _drawing(model, context):
         )
         if context.get("sketch_revision") is not None:
             guide.judgment += (
-                "\nTest the decision and grammar against spatial evidence. Weigh independent_review yourself. "
+                "\nTest the design intent against spatial evidence. Weigh independent_review yourself. "
                 "Keep sound choices when you disagree. Check prior_responses and addressed_findings."
             )
             if not context.get("review_focus"):
@@ -209,8 +239,9 @@ def _drawing(model, context):
             guide.submission += " Character and influence are optional."
         elif context.get("architectural_brief") or context.get("architectural_grammar"):
             guide.submission += " On acceptance cite painted IDs and the style's effect in character."
-        guide.submission += (" Cite visible elements for any influence." if context.get("architectural_decision")
-                             else " Omit influence for this earlier drawing.")
+        guide.submission += " For character or influence cite only visible element IDs. Exclude guide and zone IDs."
+        if not context.get("architectural_decision"):
+            guide.submission += " Omit influence and reconsider when there is no defining decision."
     else:
         guide = Instructions(
             "Draw the whole property with a distinctive identity visible in unfurnished geometry.",
@@ -251,7 +282,10 @@ def _furnishing(model, context):
         guide = Instructions(
             "Furnish the accepted architecture and grounds. Make every space functional.",
             "Use each floor's render, grids and principles to place believable groups of furniture, equipment "
-            "and landscaping. Preserve the architectural character, defining relationships and chosen fixed needs.",
+            "and landscaping. Walk through each main activity. What does the person handle, where do they work, "
+            "and what do they reach for next? Complete existing groups with the equipment, surfaces, storage or "
+            "seating that belong together. Make the activity legible with loose items hidden. "
+            "Preserve the architectural character, defining relationships and chosen fixed needs.",
             "Keep shell and finishes intact. Keep thresholds, both door faces, routes, stairs and landings clear. "
             "For equipment_options put the ID in floors[].equipment as prototype with absolute pivot at and "
             "clockwise rotation (0 east, 90 south). Keep every offset clear in one room and OMT. Never paint "
@@ -259,7 +293,8 @@ def _furnishing(model, context):
             "Keep stock fixtures reachable. Use verified furniture or service and "
             "security fixtures. Growing PLANT furniture requires a native plant record and verified seed.\n"
             + COORDINATES + " Paint absolute cells or inclusive rectangles.",
-            "Judge fit from the working faces of each group and the routes between groups.",
+            "Check working faces and distances between groups. Share aisles where practical. Keep purposeful "
+            "open space and avoid filling gaps with unrelated clutter.",
             "Submit additions only, one entry per floor. Check each whole footprint and the connections to it.",
         )
         if model == dev.FurnishSite:
@@ -434,7 +469,8 @@ def _review(model, context):
         "with optional neighbors absent. Inspect boundaries, approach surfaces, parking, control sides, locks, "
         "gates, readers, loose handles and possible wall breaks. Distinguish intentional openings and alternate entry.\n"
         "Judge use, capacity and character with loose items hidden. Evaluate what the player loses. Preserve useful "
-        "repetition, outdoor space and credible tradeoffs. Judge explicit narratives by the overall situation.",
+        "repetition, outdoor space and credible tradeoffs. Judge explicit narratives by the overall situation.\n"
+        + WORKING_SCALE,
         "Only the brief, revisions and game contract define mandatory outcomes. Treat prior intent as advisory. "
         "Accept equivalent rewards and concealed stock. Avoid rerolling for decoration or "
         "demanding unavailable seeds, visible inventory, exact poses or speculative placement changes.",
@@ -789,7 +825,7 @@ def _stage(stage, model, context, prompt, handlers, rules, semantic, local_repai
             model == dev.ArchitecturalRevision and (context.get("experiment") or context.get("rejected_proposal"))):
         return _repair(stage, model, prompt, handlers, local_repair, repair)
     if stage in {*dev.BRIEFING, dev.INDEPENDENT}:
-        return _briefing(stage, context.get("site_contract"))
+        return _briefing(stage, context.get("site_contract"), model)
     if model in {drawing.Plan, drawing.Detail, drawing.Review}:
         return _drawing(model, context)
     if stage in {dev.DRESS, dev.FURNISH}:
@@ -993,8 +1029,9 @@ def _tools(guide, model, handlers):
         guide.capabilities += "\nUse inspect_drawing to resolve uncertain clearances, connections or routes."
         if model in {drawing.Detail, drawing.Review}:
             guide.capabilities += (
-                " Independent previews test proposed edits. Use fit to try furniture on the current drawing "
-                "or a preview. Both are temporary. Submit chosen changes explicitly."
+                " When scale is uncertain, trial-fit the defining fixtures with fit. Use preview with fit to "
+                "test a tighter arrangement and check working faces and routes before settling the walls. "
+                "Both are temporary. Submit chosen changes explicitly."
             )
     if "select_furnishing" in handlers:
         check = "inspect_drawing with preview" if model == dev.FurnishDrawing else "check_area"
