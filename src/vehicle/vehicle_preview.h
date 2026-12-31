@@ -26,7 +26,7 @@ public:
      * Prepare the preview window for display.
      * @param win The catacurses window that defines the display area
      */
-    void prepare(const catacurses::window& win);
+    void prepare(const text_grid& win);
 
     /**
      * Display the vehicle with tiles.
@@ -50,7 +50,7 @@ public:
 
 private:
     // The window we're rendering into (for bounds calculation)
-    catacurses::window w_preview;
+    text_grid w_preview;
 
     // Window position in terminal units
     point win_pos;

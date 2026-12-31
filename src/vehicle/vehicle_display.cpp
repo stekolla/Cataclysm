@@ -162,8 +162,8 @@ auto vehicle::part_color(const int p, const bool exact) const -> nc_color {
  * @param start_at Index of first part to display (for scrolling).
  */
 auto vehicle::print_part_list(
-    const catacurses::window& win, int y1, const int max_y, int width, int p, int hl /*= -1*/,
-    bool detail, int start_at) const -> int {
+    const text_grid& win, int y1, const int max_y, int width, int p, int hl /*= -1*/, bool detail,
+    int start_at) const -> int {
     if (p < 0 || p >= static_cast<int>(parts.size())) { return y1; }
     std::vector<int> pl = this->parts_at_relative(parts[p].mount, true);
     int y = y1;
@@ -224,7 +224,7 @@ auto vehicle::print_part_list(
         }
         nc_color sym_color = static_cast<int>(i) == hl ? hilite(c_light_gray) : c_light_gray;
         mvwprintz(win, point(1, y), sym_color, left_sym);
-        trim_and_print(win, point(2, y), getmaxx(win) - 4,
+        trim_and_print(win, point(2, y), win.width() - 4,
                        static_cast<int>(i) == hl ? hilite(c_light_gray) : c_light_gray, partname);
         wprintz(win, sym_color, right_sym);
 
@@ -260,8 +260,7 @@ auto vehicle::print_part_list(
  * @param start_limit the part index beyond which the display is full
  */
 void vehicle::print_vparts_descs(
-    const catacurses::window& win, int max_y, int width, int p, int& start_at,
-    int& start_limit) const {
+    const text_grid& win, int max_y, int width, int p, int& start_at, int& start_limit) const {
     if (p < 0 || p >= static_cast<int>(parts.size())) { return; }
 
     std::vector<int> pl = this->parts_at_relative(parts[p].mount, true);
@@ -318,11 +317,11 @@ void vehicle::print_vparts_descs(
             break;
         }
     }
-    werase(win);
+    win.clear();
     // -2 for left & right padding
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     fold_and_print(win, point(1, 0), width - 2, c_light_gray, msg);
-    wnoutrefresh(win);
+    win.present();
 }
 
 /**
@@ -356,7 +355,7 @@ auto vehicle::get_printable_fuel_types() const -> std::vector<itype_id> {
  * @param isHorizontal true if the menu is not vertical
  */
 void vehicle::print_fuel_indicators(
-    const catacurses::window& win, point p, int start_index, bool fullsize, bool verbose, bool desc,
+    const text_grid& win, point p, int start_index, bool fullsize, bool verbose, bool desc,
     bool isHorizontal) {
     auto fuels = get_printable_fuel_types();
     if (fuels.empty()) { return; }
@@ -401,14 +400,14 @@ void vehicle::print_fuel_indicators(
  * @param fuel_usages map of fuel types to consumption for verbose
  */
 void vehicle::print_fuel_indicator(
-    const catacurses::window& win, point p, const itype_id& fuel_type, bool verbose, bool desc) {
+    const text_grid& win, point p, const itype_id& fuel_type, bool verbose, bool desc) {
     std::map<itype_id, float> fuel_usages;
     print_fuel_indicator(win, p, fuel_type, fuel_usages, verbose, desc);
 }
 
 void vehicle::print_fuel_indicator(
-    const catacurses::window& win, point p, const itype_id& fuel_type,
-    std::map<itype_id, float> fuel_usages, bool verbose, bool desc) {
+    const text_grid& win, point p, const itype_id& fuel_type, std::map<itype_id, float> fuel_usages,
+    bool verbose, bool desc) {
     const char fsyms[5] = {'E', '\\', '|', '/', 'F'};
     nc_color col_indf1 = c_light_gray;
     int cap = fuel_capacity(fuel_type);

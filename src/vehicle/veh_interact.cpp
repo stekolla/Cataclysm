@@ -313,15 +313,15 @@ void veh_interact::allocate_windows() {
     const int details_w = grid.x + grid_w - details_x;
 
     // make the windows
-    w_border = catacurses::newwin(TERMY, TERMX, point_zero);
-    w_mode = catacurses::newwin(mode_h, grid_w, grid);
-    w_msg = catacurses::newwin(page_size, pane_w, point(msg_x, pane_y));
-    w_disp = catacurses::newwin(disp_h, disp_w, point(grid.x, pane_y));
-    w_parts = catacurses::newwin(parts_h, disp_w, point(grid.x, parts_y));
-    w_list = catacurses::newwin(page_size, pane_w, point(list_x, pane_y));
-    w_stats = catacurses::newwin(stats_h, grid_w, point(grid.x, stats_y));
-    w_name = catacurses::newwin(name_h, grid_w, point(grid.x, name_y));
-    w_details = catacurses::newwin(details_h, details_w, point(details_x, details_y));
+    w_border = text_grid(point_zero, point(TERMX, TERMY));
+    w_mode = text_grid(grid, point(grid_w, mode_h));
+    w_msg = text_grid(point(msg_x, pane_y), point(pane_w, page_size));
+    w_disp = text_grid(point(grid.x, pane_y), point(disp_w, disp_h));
+    w_parts = text_grid(point(grid.x, parts_y), point(disp_w, parts_h));
+    w_list = text_grid(point(list_x, pane_y), point(pane_w, page_size));
+    w_stats = text_grid(point(grid.x, stats_y), point(grid_w, stats_h));
+    w_name = text_grid(point(grid.x, name_y), point(grid_w, name_h));
+    w_details = text_grid(point(details_x, details_y), point(details_w, details_h));
 }
 
 auto veh_interact::format_reqs(
@@ -351,9 +351,9 @@ auto veh_interact::format_reqs(
     }
 
     auto comps =
-        reqs.get_folded_components_list(getmaxx(w_msg) - 2, c_white, inv, is_crafting_component);
+        reqs.get_folded_components_list(w_msg.width() - 2, c_white, inv, is_crafting_component);
     for (const std::string& line : comps) { msg += line + "\n"; }
-    auto tools = reqs.get_folded_tools_list(getmaxx(w_msg) - 2, c_white, inv);
+    auto tools = reqs.get_folded_tools_list(w_msg.width() - 2, c_white, inv);
     for (const std::string& line : tools) { msg += line + "\n"; }
 
     return ok;
@@ -379,21 +379,21 @@ auto veh_interact::create_or_get_ui_adaptor() -> shared_ptr_fast<ui_adaptor> {
             display_stats();
             display_veh();
 
-            werase(w_parts);
+            w_parts.clear();
             veh->print_part_list(
-                w_parts, 0, getmaxy(w_parts) - 1, getmaxx(w_parts), cpart, highlight_part, true,
+                w_parts, 0, w_parts.height() - 1, w_parts.width(), cpart, highlight_part, true,
                 parts_list_offset);
-            wnoutrefresh(w_parts);
+            w_parts.present();
 
-            werase(w_msg);
+            w_msg.clear();
             if (!msg.has_value()) {
                 veh->print_vparts_descs(
-                    w_msg, getmaxy(w_msg), getmaxx(w_msg), cpart, start_at, start_limit);
+                    w_msg, w_msg.height(), w_msg.width(), cpart, start_at, start_limit);
             } else {
                 // NOLINTNEXTLINE(cata-use-named-point-constants)
-                fold_and_print(w_msg, point(1, 0), getmaxx(w_msg) - 2, c_light_red, msg.value());
+                fold_and_print(w_msg, point(1, 0), w_msg.width() - 2, c_light_red, msg.value());
             }
-            wnoutrefresh(w_msg);
+            w_msg.present();
 
             if (install_info) {
                 display_list(install_info->pos, install_info->parts, 0);
@@ -862,7 +862,7 @@ auto veh_interact::update_part_requirements() -> bool {
         nmsg += additional_requirements;
     }
 
-    sel_vpart_info->format_description(nmsg, c_light_gray, getmaxx(w_msg) - 4);
+    sel_vpart_info->format_description(nmsg, c_light_gray, w_msg.width() - 4);
 
     msg = colorize(nmsg, c_light_gray);
     return ok || you.has_trait(trait_DEBUG_HS);
@@ -1079,9 +1079,9 @@ void veh_interact::do_install() {
                     uilist smenu;
                     smenu.settext(_("Choose shape:"));
                     smenu.entries = shape_ui_entries;
-                    smenu.w_width_setup = [this]() { return getmaxx(w_list); };
-                    smenu.w_x_setup = [this](const int) { return getbegx(w_list); };
-                    smenu.w_y_setup = [this](const int) { return getbegy(w_list); };
+                    smenu.w_width_setup = [this]() { return w_list.width(); };
+                    smenu.w_x_setup = [this](const int) { return w_list.origin().x; };
+                    smenu.w_y_setup = [this](const int) { return w_list.origin().y; };
                     smenu.query();
                     selected_shape = smenu.ret;
                 } else { // only one shape available, default to first one
@@ -1212,7 +1212,7 @@ void veh_interact::do_repair() {
         }
 
         const nc_color desc_color = pt.is_broken() ? c_dark_gray : c_light_gray;
-        vp.format_description(nmsg, desc_color, getmaxx(w_msg) - 4);
+        vp.format_description(nmsg, desc_color, w_msg.width() - 4);
 
         msg = colorize(nmsg, c_light_gray);
 
@@ -1379,20 +1379,20 @@ void veh_interact::calc_overview() {
     overview_headers.clear();
 
     int epower_w = veh->net_battery_charge_rate_w();
-    overview_headers["ENGINE"] = [this](const catacurses::window& w, int y) {
+    overview_headers["ENGINE"] = [this](const text_grid& w, int y) {
         trim_and_print(
-            w, point(1, y), getmaxx(w) - 2, c_light_gray,
+            w, point(1, y), w.width() - 2, c_light_gray,
             string_format(
                 _("Engines: %sSafe %4d kW</color> %sMax %4d kW</color>"), health_color(true),
                 veh->total_power_w(true, true) / 1000, health_color(false),
                 veh->total_power_w() / 1000));
         right_print(w, y, 1, c_light_gray, _("Fuel     Use"));
     };
-    overview_headers["TANK"] = [](const catacurses::window& w, int y) {
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, _("Tanks"));
+    overview_headers["TANK"] = [](const text_grid& w, int y) {
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, _("Tanks"));
         right_print(w, y, 1, c_light_gray, _("Contents     Qty"));
     };
-    overview_headers["BATTERY"] = [epower_w](const catacurses::window& w, int y) {
+    overview_headers["BATTERY"] = [epower_w](const text_grid& w, int y) {
         std::string batt;
         if (std::abs(epower_w) < 10000) {
             batt = string_format(
@@ -1402,10 +1402,10 @@ void veh_interact::calc_overview() {
                 _("Batteries: %s%+4.1f kW</color>"), health_color(epower_w >= 0),
                 epower_w / 1000.0);
         }
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, batt);
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, batt);
         right_print(w, y, 1, c_light_gray, _("Capacity  Status"));
     };
-    overview_headers["POWER_GENERATOR"] = [this](const catacurses::window& w, int y) {
+    overview_headers["POWER_GENERATOR"] = [this](const text_grid& w, int y) {
         auto generator_epower_w = 0;
         for (const auto& vpr : veh->get_all_parts()) {
             if (vpr.part().is_available() && vpr.part().is_perpetual_power_source()
@@ -1426,10 +1426,10 @@ void veh_interact::calc_overview() {
                 _("Power generators: %s%+4.1f kW</color>"), health_color(generator_epower_w),
                 generator_epower_w / 1000.0);
         }
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, generator);
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, generator);
         right_print(w, y, 1, c_light_gray, _("Output  Status"));
     };
-    overview_headers["REACTOR"] = [this, epower_w](const catacurses::window& w, int y) {
+    overview_headers["REACTOR"] = [this, epower_w](const text_grid& w, int y) {
         auto reactor_epower_w = 0;
         for (const auto& vpr : veh->get_all_parts()) {
             if (vpr.part().is_available() && vpr.part().is_reactor()
@@ -1451,15 +1451,15 @@ void veh_interact::calc_overview() {
                 _("Reactors: Up to %s%+4.1f kW</color>"), health_color(reactor_epower_w),
                 reactor_epower_w / 1000.0);
         }
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, reactor);
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, reactor);
         right_print(w, y, 1, c_light_gray, _("Contents     Qty"));
     };
-    overview_headers["TURRET"] = [](const catacurses::window& w, int y) {
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, _("Turrets"));
+    overview_headers["TURRET"] = [](const text_grid& w, int y) {
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, _("Turrets"));
         right_print(w, y, 1, c_light_gray, _("Ammo     Qty"));
     };
-    overview_headers["SEAT"] = [](const catacurses::window& w, int y) {
-        trim_and_print(w, point(1, y), getmaxx(w) - 2, c_light_gray, _("Seats"));
+    overview_headers["SEAT"] = [](const text_grid& w, int y) {
+        trim_and_print(w, point(1, y), w.width() - 2, c_light_gray, _("Seats"));
         right_print(w, y, 1, c_light_gray, _("Who"));
     };
 
@@ -1468,7 +1468,7 @@ void veh_interact::calc_overview() {
     for (const vpart_reference& vpr : veh->get_all_parts()) {
         if (vpr.part().is_engine() && vpr.part().is_available()) {
             // if tank contains something then display the contents in milliliters
-            auto details = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+            auto details = [](const vehicle_part& pt, const text_grid& w, int y) {
                 right_print(
                     w, y, 1, pt.ammo_current()->color,
                     string_format(
@@ -1496,7 +1496,7 @@ void veh_interact::calc_overview() {
 
     for (const vpart_reference& vpr : veh->get_all_parts()) {
         if (vpr.part().is_tank() && vpr.part().is_available()) {
-            auto details = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+            auto details = [](const vehicle_part& pt, const text_grid& w, int y) {
                 if (!pt.ammo_current().is_null()) {
                     std::string specials;
                     const item& it = pt.base->contents.front();
@@ -1529,7 +1529,7 @@ void veh_interact::calc_overview() {
         } else if (
             vpr.part().is_fuel_store() && !(vpr.part().is_battery() || vpr.part().is_reactor())
             && !vpr.part().is_broken()) {
-            auto details = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+            auto details = [](const vehicle_part& pt, const text_grid& w, int y) {
                 if (!pt.ammo_current().is_null()) {
                     const itype* pt_ammo_cur = &*pt.ammo_current();
                     auto stack = units::legacy_volume_factor / pt_ammo_cur->stack_size;
@@ -1553,7 +1553,7 @@ void veh_interact::calc_overview() {
     for (const vpart_reference& vpr : veh->get_all_parts()) {
         if (vpr.part().is_battery() && vpr.part().is_available()) {
             // always display total battery capacity and percentage charge
-            auto details = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+            auto details = [](const vehicle_part& pt, const text_grid& w, int y) {
                 int pct = (static_cast<double>(pt.ammo_remaining()) / pt.ammo_capacity()) * 100;
                 int offset = 1;
                 std::string fmtstring = "%i    %3i%%";
@@ -1569,7 +1569,7 @@ void veh_interact::calc_overview() {
         }
     }
 
-    auto details_power_generator = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+    auto details_power_generator = [](const vehicle_part& pt, const text_grid& w, int y) {
         right_print(
             w, y, 1, c_light_gray,
             string_format(
@@ -1586,7 +1586,7 @@ void veh_interact::calc_overview() {
         }
     }
 
-    auto details_ammo = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+    auto details_ammo = [](const vehicle_part& pt, const text_grid& w, int y) {
         if (pt.ammo_remaining()) {
             int offset = 1;
             std::string fmtstring = "%s   %5i";
@@ -1615,7 +1615,7 @@ void veh_interact::calc_overview() {
     }
 
     for (const vpart_reference& vpr : veh->get_all_parts()) {
-        auto details = [](const vehicle_part& pt, const catacurses::window& w, int y) {
+        auto details = [](const vehicle_part& pt, const text_grid& w, int y) {
             const npc* who = pt.crew();
             if (who) {
                 right_print(w, y, 1, pt.passenger_id == who->getID() ? c_green : c_light_gray,
@@ -1630,11 +1630,11 @@ void veh_interact::calc_overview() {
 }
 
 void veh_interact::display_overview() {
-    werase(w_list);
+    w_list.clear();
     std::string last;
     int y = 0;
     if (overview_offset) {
-        trim_and_print(w_list, point(1, y), getmaxx(w_list) - 1, c_yellow, _("'{' to scroll up"));
+        trim_and_print(w_list, point(1, y), w_list.width() - 1, c_yellow, _("'{' to scroll up"));
         y++;
     }
     for (int idx = overview_offset; idx != static_cast<int>(overview_opts.size()); ++idx) {
@@ -1659,24 +1659,24 @@ void veh_interact::display_overview() {
         // print part name
         nc_color col = overview_opts[idx].hotkey ? c_white : c_dark_gray;
         trim_and_print(
-            w_list, point(1, y), getmaxx(w_list) - 1, highlighted ? hilite(col) : col,
+            w_list, point(1, y), w_list.width() - 1, highlighted ? hilite(col) : col,
             "<color_dark_gray>%c </color>%s",
             overview_opts[idx].hotkey ? overview_opts[idx].hotkey : ' ', pt.name());
 
         // print extra columns (if any)
         overview_opts[idx].details(pt, w_list, y);
         y++;
-        if (y < (getmaxy(w_list) - 1)) {
+        if (y < (w_list.height() - 1)) {
             overview_limit = overview_offset;
         } else {
             overview_limit = idx;
             trim_and_print(
-                w_list, point(1, y), getmaxx(w_list) - 1, c_yellow, _("'}' to scroll down"));
+                w_list, point(1, y), w_list.width() - 1, c_yellow, _("'}' to scroll down"));
             break;
         }
     }
 
-    wnoutrefresh(w_list);
+    w_list.present();
 }
 
 void veh_interact::overview(const overview_enable_t& enable, const overview_action_t& action) {
@@ -1889,7 +1889,7 @@ auto veh_interact::can_remove_part(int idx, const Character& who) -> bool {
         nmsg += additional_requirements;
     }
     const nc_color desc_color = sel_vehicle_part->is_broken() ? c_dark_gray : c_light_gray;
-    sel_vehicle_part->info().format_description(nmsg, desc_color, getmaxx(w_msg) - 4);
+    sel_vehicle_part->info().format_description(nmsg, desc_color, w_msg.width() - 4);
 
     msg = colorize(nmsg, c_light_gray);
     return ok || get_avatar().has_trait(trait_DEBUG_HS);
@@ -2048,9 +2048,9 @@ void veh_interact::do_change_shape() {
 
     uilist smenu;
     smenu.text = _("Choose shape:");
-    smenu.w_width_setup = [this]() { return getmaxx(w_list); };
-    smenu.w_x_setup = [this](const int) { return getbegx(w_list); };
-    smenu.w_y_setup = [this](const int) { return getbegy(w_list); };
+    smenu.w_width_setup = [this]() { return w_list.width(); };
+    smenu.w_x_setup = [this](const int) { return w_list.origin().x; };
+    smenu.w_y_setup = [this](const int) { return w_list.origin().y; };
 
     int ret_code = 0;
     for (const vpart_info* const shape : shapes) {
@@ -2226,47 +2226,46 @@ void veh_interact::display_grid() {
     draw_border(w_border);
 
     // match grid lines
-    const int y_mode = getmaxy(w_mode) + 1;
+    const int y_mode = w_mode.height() + 1;
     // |-
     mvwputch(w_border, point(0, y_mode), BORDER_COLOR, LINE_XXXO);
     // -|
     mvwputch(w_border, point(TERMX - 1, y_mode), BORDER_COLOR, LINE_XOXX);
-    const int y_list = getbegy(w_list) + getmaxy(w_list);
+    const int y_list = w_list.origin().y + w_list.height();
     // |-
     mvwputch(w_border, point(0, y_list), BORDER_COLOR, LINE_XXXO);
     // -|
     mvwputch(w_border, point(TERMX - 1, y_list), BORDER_COLOR, LINE_XOXX);
 
-    const int grid_w = getmaxx(w_border) - 2;
+    const int grid_w = w_border.width() - 2;
 
     // Two lines dividing the three middle sections.
-    for (int i = 1 + getmaxy(w_mode); i < (1 + getmaxy(w_mode) + page_size); ++i) {
+    for (int i = 1 + w_mode.height(); i < (1 + w_mode.height() + page_size); ++i) {
         // |
-        mvwputch(w_border, point(getmaxx(w_disp) + 1, i + 1), BORDER_COLOR, LINE_XOXO);
+        mvwputch(w_border, point(w_disp.width() + 1, i + 1), BORDER_COLOR, LINE_XOXO);
         // |
-        mvwputch(w_border, point(getmaxx(w_disp) + 2 + getmaxx(w_list), i + 1), BORDER_COLOR,
+        mvwputch(w_border, point(w_disp.width() + 2 + w_list.width(), i + 1), BORDER_COLOR,
                  LINE_XOXO);
     }
     // Two lines dividing the vertical menu sections.
     for (int i = 0; i < grid_w; ++i) {
         // -
-        mvwputch(w_border, point(i + 1, getmaxy(w_mode) + 1), BORDER_COLOR, LINE_OXOX);
+        mvwputch(w_border, point(i + 1, w_mode.height() + 1), BORDER_COLOR, LINE_OXOX);
         // -
-        mvwputch(w_border, point(i + 1, getmaxy(w_mode) + 2 + page_size), BORDER_COLOR, LINE_OXOX);
+        mvwputch(w_border, point(i + 1, w_mode.height() + 2 + page_size), BORDER_COLOR, LINE_OXOX);
     }
     // Fix up the line intersections.
-    mvwputch(w_border, point(getmaxx(w_disp) + 1, getmaxy(w_mode) + 1), BORDER_COLOR, LINE_OXXX);
+    mvwputch(w_border, point(w_disp.width() + 1, w_mode.height() + 1), BORDER_COLOR, LINE_OXXX);
     // _|_
-    mvwputch(w_border, point(getmaxx(w_disp) + 1, getmaxy(w_mode) + 2 + page_size), BORDER_COLOR,
+    mvwputch(w_border, point(w_disp.width() + 1, w_mode.height() + 2 + page_size), BORDER_COLOR,
              LINE_XXOX);
-    mvwputch(w_border, point(getmaxx(w_disp) + 2 + getmaxx(w_list), getmaxy(w_mode) + 1),
+    mvwputch(w_border, point(w_disp.width() + 2 + w_list.width(), w_mode.height() + 1),
              BORDER_COLOR, LINE_OXXX);
     // _|_
-    mvwputch(w_border,
-             point(getmaxx(w_disp) + 2 + getmaxx(w_list), getmaxy(w_mode) + 2 + page_size),
+    mvwputch(w_border, point(w_disp.width() + 2 + w_list.width(), w_mode.height() + 2 + page_size),
              BORDER_COLOR, LINE_XXOX);
 
-    wnoutrefresh(w_border);
+    w_border.present();
 }
 
 /**
@@ -2280,8 +2279,8 @@ void veh_interact::display_veh() {
     }
 #endif
 
-    werase(w_disp);
-    const point h_size = point(getmaxx(w_disp), getmaxy(w_disp)) / 2;
+    w_disp.clear();
+    const point h_size = point(w_disp.width(), w_disp.height()) / 2;
 
     if (debug_mode) {
         // show CoM, pivot in debug mode
@@ -2298,13 +2297,13 @@ void veh_interact::display_veh() {
         const auto com_s = (com - vehicle_cursor).xy().rotate(3) + h_size;
         const auto pivot_s = (pivot - vehicle_cursor).xy().rotate(3) + h_size;
 
-        for (int x = 0; x < getmaxx(w_disp); ++x) {
+        for (int x = 0; x < w_disp.width(); ++x) {
             if (x <= com_s.x()) { mvwputch(w_disp, point(x, com_s.y()), c_green, LINE_OXOX); }
 
             if (x >= pivot_s.x()) { mvwputch(w_disp, point(x, pivot_s.y()), c_red, LINE_OXOX); }
         }
 
-        for (int y = 0; y < getmaxy(w_disp); ++y) {
+        for (int y = 0; y < w_disp.height(); ++y) {
             if (y <= com_s.y()) { mvwputch(w_disp, point(com_s.x(), y), c_green, LINE_XOXO); }
 
             if (y >= pivot_s.y()) { mvwputch(w_disp, point(pivot_s.x(), y), c_red, LINE_XOXO); }
@@ -2312,11 +2311,11 @@ void veh_interact::display_veh() {
     }
 
     // Draw guidelines to make current selection point more visible.
-    for (int y = 0; y < getmaxy(w_disp); ++y) {
+    for (int y = 0; y < w_disp.height(); ++y) {
         mvwputch(w_disp, point(h_size.x, y), c_dark_gray, LINE_XOXO);
     }
 
-    for (int x = 0; x < getmaxx(w_disp); ++x) {
+    for (int x = 0; x < w_disp.width(); ++x) {
         mvwputch(w_disp, point(x, h_size.y), c_dark_gray, LINE_OXOX);
     }
 
@@ -2339,8 +2338,8 @@ void veh_interact::display_veh() {
         mvwputch(w_disp, h_size + q.raw(), col, special_symbol(sym));
     }
 
-    const int hw = getmaxx(w_disp) / 2;
-    const int hh = getmaxy(w_disp) / 2;
+    const int hw = w_disp.width() / 2;
+    const int hh = w_disp.height() / 2;
     const auto vehp = veh->mount_to_bubble(vehicle_cursor);
 
     const auto& here = get_map();
@@ -2364,7 +2363,7 @@ void veh_interact::display_veh() {
     }
     mvwputch(w_disp, point(hw, hh), obstruct ? red_background(col) : hilite(col),
              special_symbol(sym));
-    wnoutrefresh(w_disp);
+    w_disp.present();
 }
 
 #if defined(TILES)
@@ -2379,8 +2378,8 @@ void veh_interact::display_veh_tiles() {
     tile_preview->prepare(w_disp);
 
     // Clear the window first (for the border/background)
-    werase(w_disp);
-    wnoutrefresh(w_disp);
+    w_disp.clear();
+    w_disp.present();
 
     tile_preview->display(*veh, vehicle_cursor, cpart);
 }
@@ -2434,7 +2433,7 @@ static auto wheel_state_description(const vehicle& veh) -> std::string {
  * Displays the vehicle's stats at the bottom of the window.
  */
 void veh_interact::display_stats() const {
-    werase(w_stats);
+    w_stats.clear();
 
     // see exec()
     const int extraw = ((TERMX - FULL_SCREEN_WIDTH) / 4) * 2;
@@ -2638,32 +2637,32 @@ void veh_interact::display_stats() const {
 
     // Print fuel percentage & type name only if it fits in the window, 10 is width of "E...F 100%"
     veh->print_fuel_indicators(
-        w_stats, point(x[i], fuel_gauge_start_y), fuel_index, true, (x[i] + 10 < getmaxx(w_stats)),
-        (x[i] + 10 < getmaxx(w_stats)));
+        w_stats, point(x[i], fuel_gauge_start_y), fuel_index, true, (x[i] + 10 < w_stats.width()),
+        (x[i] + 10 < w_stats.width()));
 
     if (install_info) {
-        const int details_w = getmaxx(w_details);
+        const int details_w = w_details.width();
         // clear rightmost blocks of w_stats to avoid overlap
         int stats_col_2 = 33;
         int stats_col_3 = 65 + ((TERMX - FULL_SCREEN_WIDTH) / 4);
-        int clear_x = getmaxx(w_stats) - details_w + 1 >= stats_col_3 ? stats_col_3 : stats_col_2;
-        for (int i = 0; i < getmaxy(w_stats); i++) {
-            mvwhline(w_stats, point(clear_x, i), ' ', getmaxx(w_stats) - clear_x);
+        int clear_x = w_stats.width() - details_w + 1 >= stats_col_3 ? stats_col_3 : stats_col_2;
+        for (int i = 0; i < w_stats.height(); i++) {
+            w_stats.horizontal_line(point(clear_x, i), ' ', w_stats.width() - clear_x);
         }
     }
 
-    wnoutrefresh(w_stats);
+    w_stats.present();
 }
 
 void veh_interact::display_name() {
-    werase(w_name);
+    w_name.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w_name, point(1, 0), c_light_gray, _("Name: "));
 
     mvwprintz(w_name, point(1 + utf8_width(_("Name: ")), 0),
               !veh->is_owned_by(get_avatar(), true) ? c_light_red : c_light_green,
               string_format(_("%s (%s)"), veh->name, veh->get_owner_name()));
-    wnoutrefresh(w_name);
+    w_name.present();
 }
 
 static auto veh_act_desc(
@@ -2690,7 +2689,7 @@ static auto veh_act_desc(
  * Prints the list of usable commands, and highlights the hotkeys used to activate them.
  */
 void veh_interact::display_mode() {
-    werase(w_mode);
+    w_mode.clear();
 
     if (title.has_value()) {
         nc_color title_col = c_light_gray;
@@ -2701,7 +2700,7 @@ void veh_interact::display_mode() {
                 heading += " " + string_format(_("Filter: %s"), install_info->filter);
             }
             const std::string hint = main_context.get_desc("FILTER", 1) + " " + _("Search");
-            trim_and_print(w_mode, point(1, 0), std::max(1, getmaxx(w_mode) - utf8_width(hint) - 3),
+            trim_and_print(w_mode, point(1, 0), std::max(1, w_mode.width() - utf8_width(hint) - 3),
                            title_col, heading);
             right_print(w_mode, 0, 1, c_light_gray, hint);
         } else {
@@ -2733,7 +2732,7 @@ void veh_interact::display_mode() {
         for (size_t i = 0; i < action_cnt; i++) {
             pos[i + 1] = pos[i] + utf8_width(actions[i], true);
         }
-        const int space = std::max<int>(getmaxx(w_mode) - pos.back(), action_cnt + 1);
+        const int space = std::max<int>(w_mode.width() - pos.back(), action_cnt + 1);
         for (size_t i = 0; i < action_cnt; i++) {
             nc_color dummy = c_white;
             print_colored_text(
@@ -2741,7 +2740,7 @@ void veh_interact::display_mode() {
                 actions[i]);
         }
     }
-    wnoutrefresh(w_mode);
+    w_mode.present();
 }
 
 /**
@@ -2753,7 +2752,7 @@ void veh_interact::display_mode() {
  */
 void veh_interact::display_list(
     size_t pos, const std::vector<const vpart_info*>& list, const int header) {
-    werase(w_list);
+    w_list.clear();
     const int lines_per_page = std::max(1, page_size - header);
     const auto* rows = install_info ? &install_info->rows : nullptr;
     const int count = rows ? rows->size() : list.size();
@@ -2769,20 +2768,20 @@ void veh_interact::display_list(
         const int i = rows ? (*rows)[row].first : row;
         if (i < 0) {
             trim_and_print(
-                w_list, point(1, y), getmaxx(w_list) - 2, c_light_gray, (*rows)[row].second);
+                w_list, point(1, y), w_list.width() - 2, c_light_gray, (*rows)[row].second);
             continue;
         }
         const vpart_info& info = *list[i];
         const int indent = rows ? 2 : 0;
         mvwputch(w_list, point(1 + indent, y), info.color, special_symbol(info.sym));
         nc_color col = can_potentially_install(info) ? c_white : c_dark_gray;
-        trim_and_print(w_list, point(3 + indent, y), getmaxx(w_list) - 3 - indent,
+        trim_and_print(w_list, point(3 + indent, y), w_list.width() - 3 - indent,
                        pos == static_cast<std::size_t>(i) ? hilite(col) : col, info.name());
     }
     if (rows && list.empty()) {
-        trim_and_print(w_list, point(1, 0), getmaxx(w_list) - 2, c_light_gray, _("No parts match."));
+        trim_and_print(w_list, point(1, 0), w_list.width() - 2, c_light_gray, _("No parts match."));
     }
-    wnoutrefresh(w_list);
+    w_list.present();
 }
 
 /**
@@ -2790,15 +2789,15 @@ void veh_interact::display_list(
  * Opens up w_details containing info for part currently selected in w_list.
  */
 void veh_interact::display_details(const vpart_info* part) {
-    const int details_w = getmaxx(w_details);
+    const int details_w = w_details.width();
 
-    werase(w_details);
+    w_details.clear();
 
-    wborder(w_details, LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO,
-            LINE_XOOX);
+    w_details.border(
+        LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO, LINE_XOOX);
 
     if (part == nullptr) {
-        wnoutrefresh(w_details);
+        w_details.present();
         return;
     }
     // displays data in two columns
@@ -2928,7 +2927,7 @@ void veh_interact::display_details(const vpart_info* part) {
         }
     }
 
-    wnoutrefresh(w_details);
+    w_details.present();
 }
 
 void veh_interact::count_durability() {

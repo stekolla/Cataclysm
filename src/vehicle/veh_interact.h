@@ -83,15 +83,15 @@ private:
     int fuel_index = 0; /** Starting index of where to start printing fuels from */
     // height of the stats window
     const int stats_h = 8;
-    catacurses::window w_border;
-    catacurses::window w_mode;
-    catacurses::window w_msg;
-    catacurses::window w_disp;
-    catacurses::window w_parts;
-    catacurses::window w_stats;
-    catacurses::window w_list;
-    catacurses::window w_details;
-    catacurses::window w_name;
+    text_grid w_border;
+    text_grid w_mode;
+    text_grid w_msg;
+    text_grid w_disp;
+    text_grid w_parts;
+    text_grid w_stats;
+    text_grid w_list;
+    text_grid w_details;
+    text_grid w_name;
 
 #if defined(TILES)
     std::unique_ptr<vehicle_preview_window> tile_preview;
@@ -178,7 +178,7 @@ private:
     struct part_option {
         part_option(
             const std::string& key, vehicle_part* part, char hotkey,
-            std::function<void(const vehicle_part& pt, const catacurses::window& w, int y)> details)
+            std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details)
             : key(key),
               part(part),
               hotkey(hotkey),
@@ -186,7 +186,7 @@ private:
 
         part_option(
             const std::string& key, vehicle_part* part, char hotkey,
-            std::function<void(const vehicle_part& pt, const catacurses::window& w, int y)> details,
+            std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details,
             std::function<void(const vehicle_part& pt)> message)
             : key(key),
               part(part),
@@ -201,13 +201,13 @@ private:
         char hotkey;
 
         /** Writes any extra details for this entry */
-        std::function<void(const vehicle_part& pt, const catacurses::window& w, int y)> details;
+        std::function<void(const vehicle_part& pt, const text_grid& w, int y)> details;
 
         /** Writes to message window when part is selected */
         std::function<void(const vehicle_part& pt)> message;
     };
     std::vector<part_option> overview_opts;
-    std::map<std::string, std::function<void(const catacurses::window&, int)>> overview_headers;
+    std::map<std::string, std::function<void(const text_grid&, int)>> overview_headers;
     using overview_enable_t = std::function<bool(const vehicle_part& pt)>;
     using overview_action_t = std::function<void(vehicle_part& pt)>;
     overview_enable_t overview_enable;

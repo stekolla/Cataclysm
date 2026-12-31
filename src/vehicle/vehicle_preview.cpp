@@ -117,11 +117,11 @@ public:
     }
 };
 
-void vehicle_preview_window::prepare(const catacurses::window& win) {
+void vehicle_preview_window::prepare(const text_grid& win) {
     w_preview = win;
-    win_pos = point(getbegx(win), getbegy(win));
-    win_cols = getmaxx(win);
-    win_lines = getmaxy(win);
+    win_pos = point(win.origin().x, win.origin().y);
+    win_cols = win.width();
+    win_lines = win.height();
 
     termx_pixels = termx_to_pixel_value();
     termy_pixels = termy_to_pixel_value();

@@ -432,10 +432,10 @@ private:
 
     // Vehicle fuel indicator (by fuel)
     void print_fuel_indicator(
-        const catacurses::window& w, point p, const itype_id& fuel_type, bool verbose = false,
+        const text_grid& w, point p, const itype_id& fuel_type, bool verbose = false,
         bool desc = false);
     void print_fuel_indicator(
-        const catacurses::window& w, point p, const itype_id& fuel_type,
+        const text_grid& w, point p, const itype_id& fuel_type,
         std::map<itype_id, float> fuel_usages, bool verbose = false, bool desc = false);
 
     // Calculate how long it takes to attempt to start an engine
@@ -540,13 +540,12 @@ public:
     void deserialize(JsonIn& jsin);
     // Vehicle parts list - all the parts on a single tile
     auto print_part_list(
-        const catacurses::window& win, int y1, int max_y, int width, int p, int hl = -1,
-        bool detail = false, int start_at = 0) const -> int;
+        const text_grid& win, int y1, int max_y, int width, int p, int hl = -1, bool detail = false,
+        int start_at = 0) const -> int;
 
     // Vehicle parts descriptions - descriptions for all the parts on a single tile
     void print_vparts_descs(
-        const catacurses::window& win, int max_y, int width, int p, int& start_at,
-        int& start_limit) const;
+        const text_grid& win, int max_y, int width, int p, int& start_at, int& start_limit) const;
     // towing functions
     void invalidate_towing(bool first_vehicle = false);
     void do_towing_move();
@@ -873,7 +872,7 @@ public:
 
     // Vehicle fuel indicators (all of them)
     void print_fuel_indicators(
-        const catacurses::window& win, point, int start_index = 0, bool fullsize = false,
+        const text_grid& win, point, int start_index = 0, bool fullsize = false,
         bool verbose = false, bool desc = false, bool isHorizontal = false);
 
     // Refresh part locations
