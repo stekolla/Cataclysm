@@ -441,11 +441,11 @@ auto avatar::create() -> bool {
     return true;
 }
 
-static void draw_character_tabs(const catacurses::window& w, creation_page page) {
+static void draw_character_tabs(const text_grid& w, creation_page page) {
     auto tabs = creation_tabs();
     tabs.select(static_cast<int>(page));
     const auto layout = menu_style::calculate_menu_layout(
-        {.width = getmaxx(w), .height = getmaxy(w), .top = 0, .primary_tabs = true});
+        {.width = w.width(), .height = w.height(), .top = 0, .primary_tabs = true});
     if (!layout) {
         menu_style::draw_unavailable(w);
         return;
@@ -876,12 +876,12 @@ auto choose_location(avatar& u) -> bool {
 }
 
 auto details_host(creation_page page, const draft_status& draft) -> detail_list::page_host {
-    return {menu_style::primary_tab_rows,
-            [page](const catacurses::window& w) { draw_character_tabs(w, page); },
-            [&draft] {
-                return !draft.customized
-                    || confirm_choice(_("Discard this character and return to the main menu?"));
-            }};
+    return {
+        menu_style::primary_tab_rows, [page](const text_grid& w) { draw_character_tabs(w, page); },
+        [&draft] {
+            return !draft.customized
+                || confirm_choice(_("Discard this character and return to the main menu?"));
+        }};
 }
 
 void add_navigation(detail_list& menu, creation_page page) {
@@ -2004,7 +2004,7 @@ auto review_character(
             const auto orientation = character_preview_window::
                 Orientation{character_preview_window::TOP_LEFT, {59, 0, host.header_rows, 0}};
             preview.prepare(TERMX < 92 ? 3 : 4, 16, &orientation, 0, true);
-            return getmaxy(preview.w_preview);
+            return preview.w_preview.height();
         };
         sheet.draw_overlay = [&] { preview.display(); };
         sheet.actions.push_back(

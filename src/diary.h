@@ -96,7 +96,7 @@ private:
     because it's just one line*/
     void edit_page_ui();
     /*uses editor window class to edit the text.*/
-    void edit_page_ui(const std::function<catacurses::window()>& create_window);
+    void edit_page_ui(const std::function<text_grid()>& create_window);
     /*set page to be be shown in ui*/
     int set_opened_page(int page_number);
     /*create a new page and adds current character progression*/

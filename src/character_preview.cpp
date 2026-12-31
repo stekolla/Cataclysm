@@ -267,7 +267,7 @@ void character_preview_window::prepare(
 
     start.x += orientation->margin.left - orientation->margin.right;
     start.y += orientation->margin.top - orientation->margin.bottom;
-    w_preview = catacurses::newwin(box_nlines, box_ncols, start);
+    w_preview = text_grid(start, point(box_ncols, box_nlines));
     ncols_width = box_ncols;
     nlines_width = box_nlines;
     pos = start;
@@ -303,13 +303,13 @@ void character_preview_window::display(const profession* preview_profession) con
     if (TERMX - ncols_width < hide_below_ncols) { return; }
 
     // Drawing UI across character tile
-    werase(w_preview);
+    w_preview.clear();
     const auto title = _("Character preview");
     draw_border(w_preview, BORDER_COLOR, utf8_width(title) <= ncols_width - 2 ? title : "",
                 BORDER_COLOR);
     trim_and_print(w_preview, point(1, nlines_width - 1), ncols_width - 2, BORDER_COLOR,
                    show_clothes ? _("Outfit: On") : _("Outfit: Off"));
-    wnoutrefresh(w_preview);
+    w_preview.present();
 
     // Drawing character itself
     const auto pos = calc_character_pos();

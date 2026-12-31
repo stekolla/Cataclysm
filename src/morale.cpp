@@ -553,12 +553,12 @@ void player_morale::display(int focus_eq, int pain_penalty, int fatigue_cap) {
             }
         }
 
-        void draw(catacurses::window& w, const int posy) const {
-            int width = getmaxx(w);
+        void draw(text_grid& w, const int posy) const {
+            int width = w.width();
             if (sep_line) {
-                mvwhline(w, point(0, posy), LINE_XXXO, 1);
-                mvwhline(w, point(1, posy), 0, width - 2);
-                mvwhline(w, point(width - 1, posy), LINE_XOXX, 1);
+                w.horizontal_line(point(0, posy), LINE_XXXO, 1);
+                w.horizontal_line(point(1, posy), 0, width - 2);
+                w.horizontal_line(point(width - 1, posy), LINE_XOXX, 1);
             } else {
                 int text_width = width - left_padding - right_padding;
                 if (!right.empty()) {
@@ -683,7 +683,7 @@ void player_morale::display(int focus_eq, int pain_penalty, int fatigue_cap) {
     int rows_visible = 0;
     int offset = 0;
 
-    catacurses::window w;
+    text_grid w;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -698,14 +698,14 @@ void player_morale::display(int focus_eq, int pain_penalty, int fatigue_cap) {
             offset = rows_total - rows_visible;
         }
 
-        w = catacurses::newwin(win_h, win_w, win);
+        w = text_grid(win, point(win_w, win_h));
 
         ui.position_from_window(w);
     });
     ui.mark_resize();
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
+        w.clear();
 
         draw_border(w);
 
@@ -743,7 +743,7 @@ void player_morale::display(int focus_eq, int pain_penalty, int fatigue_cap) {
         draw_scrollbar(
             w, offset, rows_visible, rows_total, point(0, top_lines.size()), c_white, true);
 
-        wnoutrefresh(w);
+        w.present();
     });
 
     input_context ctxt("MORALE");

@@ -24,7 +24,7 @@ auto get_encumbrance_description(const Character& who, const bodypart_str_id& bp
  * Formats and prints encumbrance info to specified window
  */
 void print_encumbrance(
-    ui_adaptor& ui, const catacurses::window& win, const Character& ch, int line = -1,
+    ui_adaptor& ui, const text_grid& win, const Character& ch, int line = -1,
     const item* selected_clothing = nullptr);
 
 /**

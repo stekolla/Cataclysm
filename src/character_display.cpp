@@ -164,16 +164,16 @@ static std::pair<int, int> subindex_around_cursor(
 }
 
 void character_display::print_encumbrance(
-    ui_adaptor& ui, const catacurses::window& win, const Character& ch, const int line,
+    ui_adaptor& ui, const text_grid& win, const Character& ch, const int line,
     const item* selected_clothing) {
     // bool represents whether the part has been combined with its other half
     const std::vector<std::pair<bodypart_str_id, bool>> bps =
         list_and_combine_bps(ch, selected_clothing);
 
     // width/height excluding title & scrollbar
-    const int height = getmaxy(win) - 1;
+    const int height = win.height() - 1;
     const bool do_draw_scrollbar = height < static_cast<int>(bps.size());
-    const int width = getmaxx(win) - (do_draw_scrollbar ? 1 : 0);
+    const int width = win.width() - (do_draw_scrollbar ? 1 : 0);
     // index of the first printed bodypart from `bps`
     const int firstline =
         clamp(line - height / 2, 0, std::max(0, static_cast<int>(bps.size()) - height));
@@ -375,9 +375,9 @@ static player_display_tab prev_tab(const player_display_tab tab) {
 }
 
 static void draw_stats_tab(
-    ui_adaptor& ui, const catacurses::window& w_stats, const Character& you, const unsigned line,
+    ui_adaptor& ui, const text_grid& w_stats, const Character& you, const unsigned line,
     const player_display_tab curtab) {
-    werase(w_stats);
+    w_stats.clear();
     const bool is_current_tab = curtab == player_display_tab::stats;
     const nc_color title_col = is_current_tab ? h_light_gray : c_light_gray;
     if (is_current_tab) { ui.set_cursor(w_stats, point_zero); }
@@ -441,12 +441,11 @@ static void draw_stats_tab(
     mvwprintz(w_stats, point(1, 6), line_color(5), _("Age:"));
     mvwprintz(w_stats, point(25 - utf8_width(you.age_string()), 6), line_color(5), you.age_string());
 
-    wnoutrefresh(w_stats);
+    w_stats.present();
 }
 
-static void draw_stats_info(
-    const catacurses::window& w_info, const Character& you, const unsigned line) {
-    werase(w_info);
+static void draw_stats_info(const text_grid& w_info, const Character& you, const unsigned line) {
+    w_info.clear();
     nc_color col_temp = c_light_gray;
 
     if (line == 0) {
@@ -513,10 +512,10 @@ static void draw_stats_info(
             you.ranged_per_mod() > 0
                 ? string_format(_("Aiming penalty: <color_white>%+d</color>"), -you.ranged_per_mod())
                 : std::string();
-        trim_and_print(w_info, point(1, 4), getmaxx(w_info) - 2, c_light_gray,
+        trim_and_print(w_info, point(1, 4), w_info.width() - 2, c_light_gray,
                        aiming.empty() ? trap_detection : trap_detection + "  " + aiming);
         trim_and_print(
-            w_info, point(1, 5), getmaxx(w_info) - 2, c_light_gray,
+            w_info, point(1, 5), w_info.width() - 2, c_light_gray,
             _("Visibility: %d%%  On-foot noise: %d  Scent: %d"), you.visibility(),
             you.footstep_volume(), you.emitted_scent());
     } else if (line == 4) {
@@ -533,13 +532,13 @@ static void draw_stats_info(
         fold_and_print(
             w_info, point(1, 1 + lines), FULL_SCREEN_WIDTH - 2, c_light_gray, you.age_string());
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static void draw_encumbrance_tab(
-    ui_adaptor& ui, const catacurses::window& w_encumb, const Character& you, const unsigned line,
+    ui_adaptor& ui, const text_grid& w_encumb, const Character& you, const unsigned line,
     const player_display_tab curtab) {
-    werase(w_encumb);
+    w_encumb.clear();
     const bool is_current_tab = curtab == player_display_tab::encumbrance;
     const nc_color title_col = is_current_tab ? h_light_gray : c_light_gray;
     center_print(w_encumb, 0, title_col, _(title_ENCUMB));
@@ -549,14 +548,14 @@ static void draw_encumbrance_tab(
     } else {
         character_display::print_encumbrance(ui, w_encumb, you);
     }
-    wnoutrefresh(w_encumb);
+    w_encumb.present();
 }
 
 static void draw_encumbrance_info(
-    const catacurses::window& w_info, const Character& you, const unsigned line) {
+    const text_grid& w_info, const Character& you, const unsigned line) {
     const std::vector<std::pair<bodypart_str_id, bool>> bps = list_and_combine_bps(you, nullptr);
 
-    werase(w_info);
+    w_info.clear();
     bodypart_str_id bp;
     bool combined_here = false;
     if (line < bps.size()) {
@@ -566,21 +565,21 @@ static void draw_encumbrance_info(
     const std::string s = character_display::get_encumbrance_description(you, bp, combined_here);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray, s);
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static void draw_traits_tab(
-    ui_adaptor& ui, const catacurses::window& w_traits, const unsigned line,
-    const player_display_tab curtab, const std::vector<trait_id>& traitslist) {
-    werase(w_traits);
+    ui_adaptor& ui, const text_grid& w_traits, const unsigned line, const player_display_tab curtab,
+    const std::vector<trait_id>& traitslist) {
+    w_traits.clear();
     const bool is_current_tab = curtab == player_display_tab::traits;
     const nc_color title_col = is_current_tab ? h_light_gray : c_light_gray;
     if (is_current_tab) { ui.set_cursor(w_traits, point_zero); }
     center_print(w_traits, 0, title_col, _(title_TRAITS));
 
-    const int height = getmaxy(w_traits) - 1;
+    const int height = w_traits.height() - 1;
     const bool do_draw_scrollbar = height < static_cast<int>(traitslist.size());
-    const int width = getmaxx(w_traits) - 1 - (do_draw_scrollbar ? 1 : 0);
+    const int width = w_traits.width() - 1 - (do_draw_scrollbar ? 1 : 0);
     const std::pair<const int, const int> range =
         subindex_around_cursor(traitslist.size(), height, line, is_current_tab);
 
@@ -596,13 +595,12 @@ static void draw_traits_tab(
         draw_scrollbar(
             w_traits, range.first, height, traitslist.size(), point(width + 1, 1), c_white, true);
     }
-    wnoutrefresh(w_traits);
+    w_traits.present();
 }
 
 static void draw_traits_info(
-    const catacurses::window& w_info, const unsigned line,
-    const std::vector<trait_id>& traitslist) {
-    werase(w_info);
+    const text_grid& w_info, const unsigned line, const std::vector<trait_id>& traitslist) {
+    w_info.clear();
     if (line < traitslist.size()) {
         const auto& mdata = traitslist[line].obj();
         // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -611,13 +609,13 @@ static void draw_traits_info(
             string_format("%s: %s", colorize(mdata.name(), mdata.get_display_color()),
                           traitslist[line]->desc()));
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static void draw_bionics_tab(
-    ui_adaptor& ui, const catacurses::window& w_bionics, const Character& you, const unsigned line,
+    ui_adaptor& ui, const text_grid& w_bionics, const Character& you, const unsigned line,
     const player_display_tab curtab, const std::vector<std::pair<bionic, int>>& bionicslist) {
-    werase(w_bionics);
+    w_bionics.clear();
     const bool is_current_tab = curtab == player_display_tab::bionics;
     const nc_color title_col = is_current_tab ? h_light_gray : c_light_gray;
     center_print(w_bionics, 0, title_col, _(title_BIONICS));
@@ -625,16 +623,16 @@ static void draw_bionics_tab(
     const point pow_pos(1, 1);
     if (is_current_tab) { ui.set_cursor(w_bionics, pow_pos); }
     trim_and_print(
-        w_bionics, pow_pos, getmaxx(w_bionics) - 1, c_white,
+        w_bionics, pow_pos, w_bionics.width() - 1, c_white,
         string_format(
             _("Bionic Power: <color_light_blue>%1$d</color>"
               " / <color_light_blue>%2$d</color>"),
             units::to_kilojoule(you.get_power_level()),
             units::to_kilojoule(you.get_max_power_level())));
 
-    const int height = getmaxy(w_bionics) - 2; // -2 for headline and power_level
+    const int height = w_bionics.height() - 2; // -2 for headline and power_level
     const bool do_draw_scrollbar = height < static_cast<int>(bionicslist.size());
-    const int width = getmaxx(w_bionics) - 1 - (do_draw_scrollbar ? 1 : 0);
+    const int width = w_bionics.width() - 1 - (do_draw_scrollbar ? 1 : 0);
     const std::pair<const int, const int> range =
         subindex_around_cursor(bionicslist.size(), height, line, is_current_tab);
 
@@ -653,13 +651,13 @@ static void draw_bionics_tab(
         draw_scrollbar(
             w_bionics, range.first, height, bionicslist.size(), point(width + 1, 2), c_white, true);
     }
-    wnoutrefresh(w_bionics);
+    w_bionics.present();
 }
 
 static void draw_bionics_info(
-    const catacurses::window& w_info, const unsigned line,
+    const text_grid& w_info, const unsigned line,
     const std::vector<std::pair<bionic, int>>& bionicslist) {
-    werase(w_info);
+    w_info.clear();
     if (line < bionicslist.size()) {
         const auto& [bio, cnt] = bionicslist[line];
         // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -673,22 +671,22 @@ static void draw_bionics_info(
                 cnt);
         }
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static void draw_effects_tab(
-    ui_adaptor& ui, const catacurses::window& w_effects, const unsigned line,
+    ui_adaptor& ui, const text_grid& w_effects, const unsigned line,
     const player_display_tab curtab,
     const std::vector<std::pair<std::string, std::string>>& effect_name_and_text) {
-    werase(w_effects);
+    w_effects.clear();
     const bool is_current_tab = curtab == player_display_tab::effects;
     const nc_color title_col = is_current_tab ? h_light_gray : c_light_gray;
     if (is_current_tab) { ui.set_cursor(w_effects, point_zero); }
     center_print(w_effects, 0, title_col, _(title_EFFECTS));
 
-    const int height = getmaxy(w_effects) - 1;
+    const int height = w_effects.height() - 1;
     const bool do_draw_scrollbar = height < static_cast<int>(effect_name_and_text.size());
-    const int width = getmaxx(w_effects) - 1 - (do_draw_scrollbar ? 1 : 0);
+    const int width = w_effects.width() - 1 - (do_draw_scrollbar ? 1 : 0);
     const std::pair<const int, const int> range =
         subindex_around_cursor(effect_name_and_text.size(), height, line, is_current_tab);
 
@@ -703,20 +701,20 @@ static void draw_effects_tab(
         draw_scrollbar(w_effects, range.first, height, effect_name_and_text.size(),
                        point(width + 1, 1), c_white, true);
     }
-    wnoutrefresh(w_effects);
+    w_effects.present();
 }
 
 static void draw_effects_info(
-    const catacurses::window& w_info, const unsigned line,
+    const text_grid& w_info, const unsigned line,
     const std::vector<std::pair<std::string, std::string>>& effect_name_and_text) {
-    werase(w_info);
+    w_info.clear();
     const size_t actual_size = effect_name_and_text.size();
     if (line < actual_size) {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray,
                        effect_name_and_text[line].second);
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 struct HeaderSkill {
@@ -779,15 +777,15 @@ int character_display::display_empty_handed_base_damage(const Character& you) {
 }
 
 static void draw_skills_tab(
-    ui_adaptor& ui, const catacurses::window& w_skills, Character& you, unsigned int line,
+    ui_adaptor& ui, const text_grid& w_skills, Character& you, unsigned int line,
     const player_display_tab curtab, std::vector<HeaderSkill>& skillslist,
     const size_t skill_win_size_y) {
-    const int col_width = getmaxx(w_skills) - 1;
+    const int col_width = w_skills.width() - 1;
     if (line == 0) { // can't point to a header;
         line = 1;
     }
 
-    werase(w_skills);
+    w_skills.clear();
     const bool is_current_tab = curtab == player_display_tab::skills;
     nc_color cstatus = is_current_tab ? h_light_gray : c_light_gray;
     if (is_current_tab) { ui.set_cursor(w_skills, point_zero); }
@@ -874,20 +872,20 @@ static void draw_skills_tab(
             // NOLINTNEXTLINE(cata-use-named-point-constants)
             point(0, 1));
     }
-    wnoutrefresh(w_skills);
+    w_skills.present();
 }
 
 static void draw_skills_info(
-    const catacurses::window& w_info, const Character& you, unsigned int line,
+    const text_grid& w_info, const Character& you, unsigned int line,
     const std::vector<HeaderSkill>& skillslist) {
-    werase(w_info);
+    w_info.clear();
     if (line < 1) { line = 1; }
     const Skill* selectedSkill = nullptr;
     if (line < skillslist.size() && !skillslist[line].is_header) {
         selectedSkill = skillslist[line].skill;
     }
 
-    werase(w_info);
+    w_info.clear();
 
     if (selectedSkill) {
         auto description = selectedSkill->description();
@@ -901,13 +899,13 @@ static void draw_skills_info(
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray, description);
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static void draw_speed_tab(
-    const catacurses::window& w_speed, const Character& you,
+    const text_grid& w_speed, const Character& you,
     const std::map<std::string, int>& speed_effects) {
-    werase(w_speed);
+    w_speed.clear();
     // Finally, draw speed.
     center_print(w_speed, 0, c_light_gray, _(title_SPEED));
     // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -1017,11 +1015,11 @@ static void draw_speed_tab(
     col = (newmoves >= 100 ? c_green : c_red);
     mvwprintz(w_speed, point(21 + (newmoves >= 100 ? 0 : (newmoves < 10 ? 2 : 1)), 2), col, "%d",
               newmoves);
-    wnoutrefresh(w_speed);
+    w_speed.present();
 }
 
 static void draw_info_window(
-    const catacurses::window& w_info, const Character& you, const unsigned line,
+    const text_grid& w_info, const Character& you, const unsigned line,
     const player_display_tab curtab, const std::vector<trait_id>& traitslist,
     const std::vector<std::pair<bionic, int>>& bionicslist,
     const std::vector<std::pair<std::string, std::string>>& effect_name_and_text,
@@ -1051,9 +1049,9 @@ static void draw_info_window(
 }
 
 static void draw_tip(
-    const catacurses::window& w_tip, const Character& you, const std::string& race,
+    const text_grid& w_tip, const Character& you, const std::string& race,
     const input_context& ctxt) {
-    werase(w_tip);
+    w_tip.clear();
 
     auto gender = you.male ? _("Male") : _("Female");
 
@@ -1078,7 +1076,7 @@ static void draw_tip(
     right_print(w_tip, 0, 1, c_white,
                 string_format(_("[<color_yellow>%s</color>]"), ctxt.get_desc("HELP_KEYBINDINGS")));
 
-    wnoutrefresh(w_tip);
+    w_tip.present();
 }
 
 static bool handle_player_display_action(
@@ -1429,10 +1427,10 @@ void character_display::disp_info(Character& ch) {
     player_display_tab curtab = player_display_tab::stats;
     unsigned int line = 0;
 
-    catacurses::window w_tip;
+    text_grid w_tip;
     ui_adaptor ui_tip;
     ui_tip.on_screen_resize([&](ui_adaptor& ui_tip) {
-        w_tip = catacurses::newwin(1, FULL_SCREEN_WIDTH + 1, point_zero);
+        w_tip = text_grid(point_zero, point(FULL_SCREEN_WIDTH + 1, 1));
         ui_tip.position_from_window(w_tip);
     });
     ui_tip.mark_resize();
@@ -1442,17 +1440,17 @@ void character_display::disp_info(Character& ch) {
     });
 
     // STATS
-    catacurses::window w_stats;
-    catacurses::window w_stats_border;
+    text_grid w_stats;
+    text_grid w_stats_border;
     border_helper::border_info& border_stats = borders.add_border();
     ui_adaptor ui_stats;
     ui_stats.on_screen_resize([&](ui_adaptor& ui_stats) {
         // NOLINTNEXTLINE(cata-use-named-point-constants)
-        w_stats = catacurses::newwin(grid_height, grid_width, point(0, 1));
+        w_stats = text_grid(point(0, 1), point(grid_width, grid_height));
         // Every grid draws the bottom and right borders. The top and left borders
         // are either not displayed or drawn by another grid.
         // NOLINTNEXTLINE(cata-use-named-point-constants)
-        w_stats_border = catacurses::newwin(grid_height + 1, grid_width + 1, point(0, 1));
+        w_stats_border = text_grid(point(0, 1), point(grid_width + 1, grid_height + 1));
         // But we need to specify the full border for border_helper to calculate the
         // border connection.
         // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -1462,7 +1460,7 @@ void character_display::disp_info(Character& ch) {
     ui_stats.mark_resize();
     ui_stats.on_redraw([&](ui_adaptor& ui_stats) {
         borders.draw_border(w_stats_border);
-        wnoutrefresh(w_stats_border);
+        w_stats_border.present();
         ui_stats.disable_cursor();
         draw_stats_tab(ui_stats, w_stats, ch, line, curtab);
     });
@@ -1471,18 +1469,18 @@ void character_display::disp_info(Character& ch) {
     unsigned trait_win_size_y;
     unsigned bionics_win_size_y;
     // TRAITS
-    catacurses::window w_traits;
-    catacurses::window w_traits_border;
+    text_grid w_traits;
+    text_grid w_traits_border;
     border_helper::border_info& border_traits = borders.add_border();
     ui_adaptor ui_traits;
     ui_traits.on_screen_resize([&](ui_adaptor& ui_traits) {
         std::tie(trait_win_size_y, bionics_win_size_y) = calculate_shared_column_win_height(
             static_cast<unsigned>(TERMY) - infooffsetybottom, trait_win_size_y_max,
             bionics_win_size_y_max);
-        w_traits = catacurses::
-            newwin(trait_win_size_y, grid_width, point(grid_width + 1, infooffsetybottom));
-        w_traits_border = catacurses::
-            newwin(trait_win_size_y + 1, grid_width + 2, point(grid_width, infooffsetybottom));
+        w_traits = text_grid(
+            point(grid_width + 1, infooffsetybottom), point(grid_width, trait_win_size_y));
+        w_traits_border = text_grid(
+            point(grid_width, infooffsetybottom), point(grid_width + 2, trait_win_size_y + 1));
         border_traits.set(
             point(grid_width, infooffsetybottom - 1), point(grid_width + 2, trait_win_size_y + 2));
         ui_traits.position_from_window(w_traits_border);
@@ -1490,26 +1488,26 @@ void character_display::disp_info(Character& ch) {
     ui_traits.mark_resize();
     ui_traits.on_redraw([&](ui_adaptor& ui_traits) {
         borders.draw_border(w_traits_border);
-        wnoutrefresh(w_traits_border);
+        w_traits_border.present();
         ui_traits.disable_cursor();
         draw_traits_tab(ui_traits, w_traits, line, curtab, traitslist);
     });
 
     // BIONICS
-    catacurses::window w_bionics;
-    catacurses::window w_bionics_border;
+    text_grid w_bionics;
+    text_grid w_bionics_border;
     border_helper::border_info& border_bionics = borders.add_border();
     ui_adaptor ui_bionics;
     ui_bionics.on_screen_resize([&](ui_adaptor& ui_bionics) {
         std::tie(trait_win_size_y, bionics_win_size_y) = calculate_shared_column_win_height(
             static_cast<unsigned>(TERMY) - infooffsetybottom, trait_win_size_y_max,
             bionics_win_size_y_max);
-        w_bionics = catacurses::newwin(
-            bionics_win_size_y, grid_width,
-            point(grid_width + 1, infooffsetybottom + trait_win_size_y + 1));
-        w_bionics_border = catacurses::newwin(
-            bionics_win_size_y + 1, grid_width + 2,
-            point(grid_width, infooffsetybottom + trait_win_size_y + 1));
+        w_bionics = text_grid(
+            point(grid_width + 1, infooffsetybottom + trait_win_size_y + 1),
+            point(grid_width, bionics_win_size_y));
+        w_bionics_border = text_grid(
+            point(grid_width, infooffsetybottom + trait_win_size_y + 1),
+            point(grid_width + 2, bionics_win_size_y + 1));
         border_bionics
             .set(point(grid_width, infooffsetybottom + trait_win_size_y),
                  point(grid_width + 2, bionics_win_size_y + 2));
@@ -1518,35 +1516,35 @@ void character_display::disp_info(Character& ch) {
     ui_bionics.mark_resize();
     ui_bionics.on_redraw([&](ui_adaptor& ui_bionics) {
         borders.draw_border(w_bionics_border);
-        wnoutrefresh(w_bionics_border);
+        w_bionics_border.present();
         ui_bionics.disable_cursor();
         draw_bionics_tab(ui_bionics, w_bionics, ch, line, curtab, bionics_list);
     });
 
     // ENCUMBRANCE
-    catacurses::window w_encumb;
-    catacurses::window w_encumb_border;
+    text_grid w_encumb;
+    text_grid w_encumb_border;
     border_helper::border_info& border_encumb = borders.add_border();
     ui_adaptor ui_encumb;
     ui_encumb.on_screen_resize([&](ui_adaptor& ui_encumb) {
-        w_encumb = catacurses::newwin(grid_height, grid_width, point(grid_width + 1, 1));
+        w_encumb = text_grid(point(grid_width + 1, 1), point(grid_width, grid_height));
         w_encumb_border =
-            catacurses::newwin(grid_height + 1, grid_width + 1, point(grid_width + 1, 1));
+            text_grid(point(grid_width + 1, 1), point(grid_width + 1, grid_height + 1));
         border_encumb.set(point(grid_width, 0), point(grid_width + 2, grid_height + 2));
         ui_encumb.position_from_window(w_encumb_border);
     });
     ui_encumb.mark_resize();
     ui_encumb.on_redraw([&](ui_adaptor& ui_encumb) {
         borders.draw_border(w_encumb_border);
-        wnoutrefresh(w_encumb_border);
+        w_encumb_border.present();
         ui_encumb.disable_cursor();
         draw_encumbrance_tab(ui_encumb, w_encumb, ch, line, curtab);
     });
 
     // EFFECTS
     unsigned int effect_win_size_y = 0;
-    catacurses::window w_effects;
-    catacurses::window w_effects_border;
+    text_grid w_effects;
+    text_grid w_effects_border;
     border_helper::border_info& border_effects = borders.add_border();
     ui_adaptor ui_effects;
     ui_effects.on_screen_resize([&](ui_adaptor& ui_effects) {
@@ -1555,10 +1553,11 @@ void character_display::disp_info(Character& ch) {
         if (effect_win_size_y + infooffsetybottom > maxy) {
             effect_win_size_y = maxy - infooffsetybottom;
         }
-        w_effects = catacurses::
-            newwin(effect_win_size_y, grid_width, point(grid_width * 2 + 2, infooffsetybottom));
-        w_effects_border = catacurses::newwin(
-            effect_win_size_y + 1, grid_width + 1, point(grid_width * 2 + 2, infooffsetybottom));
+        w_effects = text_grid(
+            point(grid_width * 2 + 2, infooffsetybottom), point(grid_width, effect_win_size_y));
+        w_effects_border = text_grid(
+            point(grid_width * 2 + 2, infooffsetybottom),
+            point(grid_width + 1, effect_win_size_y + 1));
         border_effects
             .set(point(grid_width * 2 + 1, infooffsetybottom - 1),
                  point(grid_width + 2, effect_win_size_y + 2));
@@ -1567,35 +1566,35 @@ void character_display::disp_info(Character& ch) {
     ui_effects.mark_resize();
     ui_effects.on_redraw([&](ui_adaptor& ui_effects) {
         borders.draw_border(w_effects_border);
-        wnoutrefresh(w_effects_border);
+        w_effects_border.present();
         ui_effects.disable_cursor();
         draw_effects_tab(ui_effects, w_effects, line, curtab, effect_name_and_text);
     });
 
     // SPEED
-    catacurses::window w_speed;
-    catacurses::window w_speed_border;
+    text_grid w_speed;
+    text_grid w_speed_border;
     border_helper::border_info& border_speed = borders.add_border();
     ui_adaptor ui_speed;
     ui_speed.on_screen_resize([&](ui_adaptor& ui_speed) {
-        w_speed = catacurses::newwin(grid_height, grid_width, point(grid_width * 2 + 2, 1));
+        w_speed = text_grid(point(grid_width * 2 + 2, 1), point(grid_width, grid_height));
         w_speed_border =
-            catacurses::newwin(grid_height + 1, grid_width + 1, point(grid_width * 2 + 2, 1));
+            text_grid(point(grid_width * 2 + 2, 1), point(grid_width + 1, grid_height + 1));
         border_speed.set(point(grid_width * 2 + 1, 0), point(grid_width + 2, grid_height + 2));
         ui_speed.position_from_window(w_speed_border);
     });
     ui_speed.mark_resize();
     ui_speed.on_redraw([&](ui_adaptor& ui_speed) {
         borders.draw_border(w_speed_border);
-        wnoutrefresh(w_speed_border);
+        w_speed_border.present();
         ui_speed.disable_cursor();
         draw_speed_tab(w_speed, ch, speed_effects);
     });
 
     // SKILLS
     unsigned int skill_win_size_y = 0;
-    catacurses::window w_skills;
-    catacurses::window w_skills_border;
+    text_grid w_skills;
+    text_grid w_skills_border;
     border_helper::border_info& border_skills = borders.add_border();
     ui_adaptor ui_skills;
     ui_skills.on_screen_resize([&](ui_adaptor& ui_skills) {
@@ -1604,9 +1603,9 @@ void character_display::disp_info(Character& ch) {
         if (skill_win_size_y + infooffsetybottom > maxy) {
             skill_win_size_y = maxy - infooffsetybottom;
         }
-        w_skills = catacurses::newwin(skill_win_size_y, grid_width, point(0, infooffsetybottom));
+        w_skills = text_grid(point(0, infooffsetybottom), point(grid_width, skill_win_size_y));
         w_skills_border =
-            catacurses::newwin(skill_win_size_y + 1, grid_width + 1, point(0, infooffsetybottom));
+            text_grid(point(0, infooffsetybottom), point(grid_width + 1, skill_win_size_y + 1));
         border_skills
             .set(point(-1, infooffsetybottom - 1), point(grid_width + 2, skill_win_size_y + 2));
         ui_skills.position_from_window(w_skills_border);
@@ -1614,20 +1613,20 @@ void character_display::disp_info(Character& ch) {
     ui_skills.mark_resize();
     ui_skills.on_redraw([&](ui_adaptor& ui_skills) {
         borders.draw_border(w_skills_border);
-        wnoutrefresh(w_skills_border);
+        w_skills_border.present();
         ui_skills.disable_cursor();
         draw_skills_tab(ui_skills, w_skills, ch, line, curtab, skillslist, skill_win_size_y);
     });
 
     // info panel
-    catacurses::window w_info;
-    catacurses::window w_info_border;
+    text_grid w_info;
+    text_grid w_info_border;
     border_helper::border_info& border_info = borders.add_border();
     ui_adaptor ui_info;
     ui_info.on_screen_resize([&](ui_adaptor& ui_info) {
-        w_info = catacurses::newwin(info_win_size_y, FULL_SCREEN_WIDTH, point(0, infooffsetytop));
-        w_info_border = catacurses::
-            newwin(info_win_size_y + 1, FULL_SCREEN_WIDTH + 1, point(0, infooffsetytop));
+        w_info = text_grid(point(0, infooffsetytop), point(FULL_SCREEN_WIDTH, info_win_size_y));
+        w_info_border =
+            text_grid(point(0, infooffsetytop), point(FULL_SCREEN_WIDTH + 1, info_win_size_y + 1));
         border_info
             .set(point(-1, infooffsetytop - 1), point(FULL_SCREEN_WIDTH + 2, info_win_size_y + 2));
         ui_info.position_from_window(w_info_border);
@@ -1635,7 +1634,7 @@ void character_display::disp_info(Character& ch) {
     ui_info.mark_resize();
     ui_info.on_redraw([&](ui_adaptor& ui_info) {
         borders.draw_border(w_info_border);
-        wnoutrefresh(w_info_border);
+        w_info_border.present();
         ui_info.disable_cursor();
         draw_info_window(
             w_info, ch, line, curtab, traitslist, bionics_list, effect_name_and_text, skillslist);

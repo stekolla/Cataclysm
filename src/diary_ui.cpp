@@ -26,7 +26,7 @@ const int MAX_DAIRY_UI_WIDTH = 150;
 
 /**print a scrollable list, printed std::vector<std::string> as list with scrollbar*/
 void print_list_scrollable(
-    catacurses::window* win, std::vector<std::string> list, int* selection, int entries_per_page,
+    text_grid* win, std::vector<std::string> list, int* selection, int entries_per_page,
     int xoffset, int width, bool active, bool border, const report_color_error color_error) {
     if (*selection < 0 && !list.empty()) {
         *selection = static_cast<int>(list.size()) - 1;
@@ -62,16 +62,16 @@ void print_list_scrollable(
 }
 
 void print_list_scrollable(
-    catacurses::window* win, std::vector<std::string> list, int* selection, bool active,
-    bool border, const report_color_error color_error) {
+    text_grid* win, std::vector<std::string> list, int* selection, bool active, bool border,
+    const report_color_error color_error) {
     print_list_scrollable(
-        win, std::move(list), selection, getmaxy(*win), 0, getmaxx(*win), active, border,
+        win, std::move(list), selection, (*win).height(), 0, (*win).width(), active, border,
         color_error);
 }
 
 void print_list_scrollable(
-    catacurses::window* win, const std::string& text, int* selection, int entries_per_page,
-    int xoffset, int width, bool active, bool border, const report_color_error color_error) {
+    text_grid* win, const std::string& text, int* selection, int entries_per_page, int xoffset,
+    int width, bool active, bool border, const report_color_error color_error) {
     int border_space = border ? 1 : 0;
     // -1 on the left for scroll bar and another -1 on the right reserved for cursor
     std::vector<std::string> list = foldstring(text, width - 2 - border_space * 2);
@@ -80,61 +80,61 @@ void print_list_scrollable(
 }
 
 void print_list_scrollable(
-    catacurses::window* win, const std::string& text, int* selection, bool active, bool border,
+    text_grid* win, const std::string& text, int* selection, bool active, bool border,
     const report_color_error color_error) {
     print_list_scrollable(
-        win, text, selection, getmaxy(*win), 0, getmaxx(*win), active, border, color_error);
+        win, text, selection, (*win).height(), 0, (*win).width(), active, border, color_error);
 }
 
-void draw_diary_border(catacurses::window* win, const nc_color& color = c_white) {
-    wattron(*win, color);
+void draw_diary_border(text_grid* win, const nc_color& color = c_white) {
+    (*win).set_color(color);
 
-    const point max(getmaxx(*win) - 1, getmaxy(*win) - 1);
+    const point max((*win).width() - 1, (*win).height() - 1);
     const int midx = max.x / 2;
     for (int i = 4; i <= max.y - 4; i++) {
-        mvwprintw(*win, point(0, i), "||||");
-        mvwprintw(*win, point(max.x - 3, i), "||||");
-        mvwprintw(*win, point(midx, i), " | ");
+        (*win).print(point(0, i), "||||");
+        (*win).print(point(max.x - 3, i), "||||");
+        (*win).print(point(midx, i), " | ");
     }
     for (int i = 4; i <= max.x - 4; i++) {
         if (!(i >= midx && i <= midx + 2)) {
-            mvwprintw(*win, point(i, 0), "____");
-            mvwprintw(*win, point(i, max.y - 2), "____");
-            mvwprintw(*win, point(i, max.y - 1), "====");
-            mvwprintw(*win, point(i, max.y), "----");
+            (*win).print(point(i, 0), "____");
+            (*win).print(point(i, max.y - 2), "____");
+            (*win).print(point(i, max.y - 1), "====");
+            (*win).print(point(i, max.y), "----");
         }
     }
     // top left corner
-    mvwprintw(*win, point_zero, "    ");
-    mvwprintw(*win, point_south, ".-/|");
-    mvwprintw(*win, point(0, 2), "||||");
-    mvwprintw(*win, point(0, 3), "||||");
+    (*win).print(point_zero, "    ");
+    (*win).print(point_south, ".-/|");
+    (*win).print(point(0, 2), "||||");
+    (*win).print(point(0, 3), "||||");
     // bottom left corner
-    mvwprintw(*win, point(0, max.y - 3), "||||");
-    mvwprintw(*win, point(0, max.y - 2), "||||");
-    mvwprintw(*win, point(0, max.y - 1), "||/=");
-    mvwprintw(*win, point(0, max.y - 0), "`'--");
+    (*win).print(point(0, max.y - 3), "||||");
+    (*win).print(point(0, max.y - 2), "||||");
+    (*win).print(point(0, max.y - 1), "||/=");
+    (*win).print(point(0, max.y - 0), "`'--");
     // top right corner
-    mvwprintw(*win, point(max.x - 3, 0), "    ");
-    mvwprintw(*win, point(max.x - 3, 1), "|\\-.");
-    mvwprintw(*win, point(max.x - 3, 2), "||||");
-    mvwprintw(*win, point(max.x - 3, 3), "||||");
+    (*win).print(point(max.x - 3, 0), "    ");
+    (*win).print(point(max.x - 3, 1), "|\\-.");
+    (*win).print(point(max.x - 3, 2), "||||");
+    (*win).print(point(max.x - 3, 3), "||||");
     // bottom right corner
-    mvwprintw(*win, max + point(-3, -3), "||||");
-    mvwprintw(*win, max + point(-3, -2), "||||");
-    mvwprintw(*win, max + point(-3, -1), "=\\||");
-    mvwprintw(*win, max + point(-3, 0), "--''");
+    (*win).print(max + point(-3, -3), "||||");
+    (*win).print(max + point(-3, -2), "||||");
+    (*win).print(max + point(-3, -1), "=\\||");
+    (*win).print(max + point(-3, 0), "--''");
     // mid top
-    mvwprintw(*win, point(midx, 0), "   ");
-    mvwprintw(*win, point(midx, 1), "\\ /");
-    mvwprintw(*win, point(midx, 2), " | ");
-    mvwprintw(*win, point(midx, 3), " | ");
+    (*win).print(point(midx, 0), "   ");
+    (*win).print(point(midx, 1), "\\ /");
+    (*win).print(point(midx, 2), " | ");
+    (*win).print(point(midx, 3), " | ");
     // mid bottom
-    mvwprintw(*win, point(midx, max.y - 3), " | ");
-    mvwprintw(*win, point(midx, max.y - 2), " | ");
-    mvwprintw(*win, point(midx, max.y - 1), "\\|/");
-    mvwprintw(*win, point(midx, max.y - 0), "___");
-    wattroff(*win, color);
+    (*win).print(point(midx, max.y - 3), " | ");
+    (*win).print(point(midx, max.y - 2), " | ");
+    (*win).print(point(midx, max.y - 1), "\\|/");
+    (*win).print(point(midx, max.y - 0), "___");
+    (*win).reset_color();
 }
 } // namespace
 
@@ -148,13 +148,13 @@ static int uis_padding() {
 }
 
 void diary::show_diary_ui(diary* c_diary) {
-    catacurses::window w_diary;
-    catacurses::window w_pages;   // pages window, left of diary
-    catacurses::window w_text;    // right part of diary
-    catacurses::window w_changes; // left part of diary
-    catacurses::window w_border;  // borders of diary
-    catacurses::window w_desc;    // keybindings window up
-    catacurses::window w_info;    // bottom window
+    text_grid w_diary;
+    text_grid w_pages;   // pages window, left of diary
+    text_grid w_text;    // right part of diary
+    text_grid w_changes; // left part of diary
+    text_grid w_border;  // borders of diary
+    text_grid w_desc;    // keybindings window up
+    text_grid w_info;    // bottom window
 
     enum class window_mode : int {
         PAGE_WIN = 0,
@@ -190,17 +190,17 @@ void diary::show_diary_ui(diary* c_diary) {
         point max = point(TERMX - beg.x - 5, beg_and_max.second.y) - point(uis_padding(), 0);
         const int midx = max.x / 2;
 
-        w_changes = catacurses::newwin(max.y - 3, midx - 1, beg + point_south);
-        w_text = catacurses::newwin(max.y - 3, max.x - midx - 1, beg + point(2 + midx, 3));
-        w_border = catacurses::newwin(max.y + 5, max.x + 9, beg + point(-4, -2));
+        w_changes = text_grid(beg + point_south, point(midx - 1, max.y - 3));
+        w_text = text_grid(beg + point(2 + midx, 3), point(max.x - midx - 1, max.y - 3));
+        w_border = text_grid(beg + point(-4, -2), point(max.x + 9, max.y + 5));
 
         ui.position_from_window(w_border);
     });
     ui_diary.mark_resize();
     ui_diary.on_redraw([&](const ui_adaptor&) {
-        werase(w_changes);
-        werase(w_text);
-        werase(w_border);
+        w_changes.clear();
+        w_text.clear();
+        w_border.clear();
 
         draw_diary_border(&w_border);
 
@@ -216,9 +216,9 @@ void diary::show_diary_ui(diary* c_diary) {
             &w_text, c_diary->get_page_text(), &selected[window_mode::TEXT_WIN],
             currwin == window_mode::TEXT_WIN, false, report_color_error::no);
 
-        wnoutrefresh(w_border);
-        wnoutrefresh(w_changes);
-        wnoutrefresh(w_text);
+        w_border.present();
+        w_changes.present();
+        w_text.present();
     });
 
     ui_adaptor ui_pages;
@@ -227,15 +227,15 @@ void diary::show_diary_ui(diary* c_diary) {
         point beg = beg_and_max.first;
         point max = beg_and_max.second;
 
-        w_pages = catacurses::newwin(
-            max.y + 5, (uis_padding() != 0) ? MAX_DAIRY_UI_WIDTH / 4 - 7 : beg.x - 7,
-            point(uis_padding(), beg.y - 3));
+        w_pages = text_grid(
+            point(uis_padding(), beg.y - 3),
+            point((uis_padding() != 0) ? MAX_DAIRY_UI_WIDTH / 4 - 7 : beg.x - 7, max.y + 5));
 
         ui.position_from_window(w_pages);
     });
     ui_pages.mark_resize();
     ui_pages.on_redraw([&](const ui_adaptor&) {
-        werase(w_pages);
+        w_pages.clear();
 
         print_list_scrollable(
             &w_pages, c_diary->get_pages_list(), &selected[window_mode::PAGE_WIN],
@@ -243,7 +243,7 @@ void diary::show_diary_ui(diary* c_diary) {
         center_print(w_pages, 0, c_light_gray,
                      string_format(_("pages: %d"), c_diary->get_pages_list().size()));
 
-        wnoutrefresh(w_pages);
+        w_pages.present();
     });
 
     ui_adaptor ui_desc;
@@ -251,13 +251,13 @@ void diary::show_diary_ui(diary* c_diary) {
         const std::pair<point, point> beg_and_max = diary_window_position();
         point beg = beg_and_max.first;
 
-        w_desc = catacurses::newwin(3, TERMX - uis_padding() * 2, point(uis_padding(), beg.y - 6));
+        w_desc = text_grid(point(uis_padding(), beg.y - 6), point(TERMX - uis_padding() * 2, 3));
 
         ui.position_from_window(w_desc);
     });
     ui_desc.mark_resize();
     ui_desc.on_redraw([&](const ui_adaptor&) {
-        werase(w_desc);
+        w_desc.clear();
 
         draw_border(w_desc);
         center_print(w_desc, 0, c_light_gray, string_format(_("%s's Diary"), c_diary->owner));
@@ -269,7 +269,7 @@ void diary::show_diary_ui(diary* c_diary) {
             ctxt.get_desc("EXPORT_DIARY", _("Export diary"), input_context::allow_all_keys));
         center_print(w_desc, 1, c_white, desc);
 
-        wnoutrefresh(w_desc);
+        w_desc.present();
     });
 
     ui_adaptor ui_info;
@@ -278,25 +278,26 @@ void diary::show_diary_ui(diary* c_diary) {
         point beg = beg_and_max.first;
         point max = beg_and_max.second;
 
-        w_info = catacurses::newwin(
-            (TERMY - beg.y - max.y - 2) > 7 ? 7 : TERMY - beg.y - max.y - 2,
-            TERMX - uis_padding() * 2, point(uis_padding(), beg.y + max.y + 2));
+        w_info = text_grid(
+            point(uis_padding(), beg.y + max.y + 2),
+            point(TERMX - uis_padding() * 2,
+                  (TERMY - beg.y - max.y - 2) > 7 ? 7 : TERMY - beg.y - max.y - 2));
 
         ui.position_from_window(w_info);
     });
     ui_info.mark_resize();
     ui_info.on_redraw([&](const ui_adaptor&) {
-        werase(w_info);
+        w_info.clear();
 
         draw_border(w_info);
         center_print(w_info, 0, c_light_gray, string_format(_("Info")));
         if (currwin == window_mode::CHANGE_WIN || currwin == window_mode::TEXT_WIN) {
             fold_and_print(
-                w_info, point_south_east, getmaxx(w_info) - 2, c_white,
+                w_info, point_south_east, w_info.width() - 2, c_white,
                 string_format("%s", c_diary->get_desc_map()[selected[window_mode::CHANGE_WIN]]));
         }
 
-        wnoutrefresh(w_info);
+        w_info.present();
     });
 
     while (true) {
@@ -360,7 +361,7 @@ void diary::show_diary_ui(diary* c_diary) {
     }
 }
 
-void diary::edit_page_ui(const std::function<catacurses::window()>& create_window) {
+void diary::edit_page_ui(const std::function<text_grid()>& create_window) {
     // modify the stored text, so the new text is displayed after exiting from
     // the editor window, and before confirming or canceling the y/n query.
     std::string& new_text = get_page_ptr()->m_text;

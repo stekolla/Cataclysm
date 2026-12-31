@@ -30,7 +30,7 @@ struct character_preview_window {
         Margin margin = Margin{};
     };
 
-    catacurses::window w_preview;
+    text_grid w_preview;
 
     void init(Character* character);
     /** Window preparations before displaying. Sets desirable position. Could also be usefull for

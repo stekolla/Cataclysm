@@ -61,7 +61,7 @@ static std::string get_scores_text(stats_tracker& stats) {
 
 void show_scores_ui(
     const achievements_tracker& achievements, stats_tracker& stats, const kill_tracker& kills) {
-    catacurses::window w;
+    text_grid w;
 
     enum tab_mode { achievements_tab, scores_tab, kills_tab };
     tab_navigation tabs(
@@ -75,7 +75,7 @@ void show_scores_ui(
     ctxt.register_action("NEXT_TAB");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    catacurses::window w_view;
+    text_grid w_view;
     scrolling_text_view view(w_view);
     std::optional<menu_style::menu_layout> layout;
     const auto refresh_view = [&] {
@@ -96,12 +96,13 @@ void show_scores_ui(
     const auto& init_windows = [&](ui_adaptor& ui) {
         w = new_centered_win(TERMY - 2, std::min(TERMX, FULL_SCREEN_WIDTH));
         layout = menu_style::calculate_menu_layout(
-            {.width = getmaxx(w), .height = getmaxy(w), .top = 0, .primary_tabs = true});
+            {.width = w.width(), .height = w.height(), .top = 0, .primary_tabs = true});
         if (layout) {
             const auto& region = layout->panes.front().interior;
-            const bool needs_reflow = !w_view || getmaxx(w_view) != layout->width - 1;
-            w_view = catacurses::
-                newwin(region.height, layout->width - 1, point(getbegx(w), getbegy(w) + region.y));
+            const bool needs_reflow = !w_view || w_view.width() != layout->width - 1;
+            w_view = text_grid(
+                point(w.origin().x, w.origin().y + region.y),
+                point(layout->width - 1, region.height));
             if (needs_reflow) { refresh_view(); }
         }
         ui.position_from_window(w);
@@ -112,10 +113,10 @@ void show_scores_ui(
 
     ui.on_redraw([&](const ui_adaptor&) {
         if (!layout) { return menu_style::draw_unavailable(w); }
-        werase(w);
+        w.clear();
         menu_style::draw_menu(w, *layout, {});
         menu_style::draw_menu_tabs(w, *layout, tabs);
-        wnoutrefresh(w);
+        w.present();
 
         view.draw(c_white);
     });
@@ -141,7 +142,7 @@ void show_scores_ui(
 }
 
 void show_kills(kill_tracker& kills) {
-    catacurses::window w;
+    text_grid w;
 
     input_context ctxt("SCORES");
     ctxt.register_cardinal();
@@ -150,14 +151,14 @@ void show_kills(kill_tracker& kills) {
     ctxt.register_action("QUIT");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    catacurses::window w_view;
+    text_grid w_view;
     scrolling_text_view view(w_view);
 
     ui_adaptor ui;
     const auto& init_windows = [&](ui_adaptor& ui) {
         w = new_centered_win(TERMY - 2, FULL_SCREEN_WIDTH);
         w_view =
-            catacurses::newwin(getmaxy(w) - 4, getmaxx(w) - 1, point(getbegx(w), getbegy(w) + 3));
+            text_grid(point(w.origin().x, w.origin().y + 3), point(w.width() - 1, w.height() - 4));
         ui.position_from_window(w);
         view.set_text(kills.get_kills_text());
     };
@@ -166,9 +167,9 @@ void show_kills(kill_tracker& kills) {
     init_windows(ui);
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
+        w.clear();
         draw_border(w);
-        wnoutrefresh(w);
+        w.present();
         view.draw(c_white);
     });
 
