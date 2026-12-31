@@ -160,7 +160,7 @@ auto main_menu::print_menu_items(int row, int width) -> int {
     }
 
     const int spacing = (width - used) / static_cast<int>(labels.size());
-    int x = (getmaxx(w_open) - used - spacing * (static_cast<int>(labels.size()) - 1)) / 2;
+    int x = (w_open.width() - used - spacing * (static_cast<int>(labels.size()) - 1)) / 2;
     int selected_x = x;
     for (int i = 0; i < static_cast<int>(labels.size()); ++i) {
         const auto& label = labels[i];
@@ -216,8 +216,8 @@ void main_menu::display_sub_menu(int sel, const point& bottom_left) {
     auto top_left = bottom_left + point(0, -(visible_count + 1));
     top_left.x = clamp(top_left.x, 0, TERMX - win_width);
 
-    auto w_sub = catacurses::newwin(visible_count + 2, win_width, top_left);
-    werase(w_sub);
+    auto w_sub = text_grid(top_left, point(win_width, visible_count + 2));
+    w_sub.clear();
     draw_border(w_sub, c_light_gray);
 
     for (int y = 0; y < visible_count; y++) {
@@ -231,21 +231,21 @@ void main_menu::display_sub_menu(int sel, const point& bottom_left) {
             point>{top_left + point(1, y + 1), top_left + point(content_width, y + 1)};
         main_menu_sub_button_map.emplace_back(rec, std::pair<int, int>{sel, opt_index});
     }
-    wnoutrefresh(w_sub);
+    w_sub.present();
 }
 
 auto main_menu::print_text_title(int rows) -> void {
     if (current_holiday == holiday::halloween) {
         fold_and_print_from(w_open, point_zero, 30, 0, c_white, halloween_spider());
         fold_and_print_from(
-            w_open, point(getmaxx(w_open) - 25, rows - 7), 25, 0, c_white, halloween_graves());
+            w_open, point(w_open.width() - 25, rows - 7), 25, 0, c_white, halloween_graves());
     }
     int y = std::max(0, (rows - static_cast<int>(mmenu_title.size())) / 2);
     if (mmenu_title.size() == 1) {
         center_print(w_open, y, c_light_cyan, mmenu_title.front());
         return;
     }
-    const int x = (getmaxx(w_open) - FULL_SCREEN_WIDTH) / 2;
+    const int x = (w_open.width() - FULL_SCREEN_WIDTH) / 2;
     for (const auto& line : mmenu_title) {
         if (y >= rows) { break; }
         auto color = c_white;
@@ -254,9 +254,9 @@ auto main_menu::print_text_title(int rows) -> void {
 }
 
 auto main_menu::print_menu() -> void {
-    werase(w_open);
-    const int height = getmaxy(w_open);
-    const int width = getmaxx(w_open);
+    w_open.clear();
+    const int height = w_open.height();
+    const int width = w_open.width();
     const int footer = std::clamp(height / 5, 6, 11);
     const int divider = height - footer;
     const int menu_row = divider + (footer >= 8 ? 2 : 1);
@@ -289,7 +289,7 @@ auto main_menu::print_menu() -> void {
     }
     center_print(w_open, version_row, c_dark_gray,
                  string_format(_("Version: %s"), getVersionString()));
-    wnoutrefresh(w_open);
+    w_open.present();
 
 #if defined(__EMSCRIPTEN__)
     if (title_texture) {
@@ -440,7 +440,7 @@ bool main_menu::opening_screen() {
     ui_adaptor ui;
     ui.on_redraw([&](const ui_adaptor&) { print_menu(); });
     ui.on_screen_resize([this](ui_adaptor& ui) {
-        w_open = catacurses::newwin(TERMY, TERMX, point_zero);
+        w_open = text_grid(point_zero, point(TERMX, TERMY));
 #if defined(__EMSCRIPTEN__)
         title_texture.reset();
 #endif

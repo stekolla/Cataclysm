@@ -59,7 +59,7 @@ private:
     input_context ctxt;
     int sel1 = 0;
     int sel2 = 1;
-    catacurses::window w_open;
+    text_grid w_open;
     std::vector<std::pair<inclusive_rectangle<point>, std::pair<int, int>>>
         main_menu_sub_button_map;
     std::vector<std::pair<inclusive_rectangle<point>, int>> main_menu_button_map;

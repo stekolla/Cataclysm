@@ -78,9 +78,9 @@ void distraction_manager_gui::show() {
     const int iHeaderHeight = 4;
     int iContentHeight = 0;
     const int num_distractions = distraction_desc.size();
-    catacurses::window w_border;
-    catacurses::window w_header;
-    catacurses::window w;
+    text_grid w_border;
+    text_grid w_header;
+    text_grid w;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -90,13 +90,13 @@ void distraction_manager_gui::show() {
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
+        w_border = text_grid(iOffset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
 
         w_header =
-            catacurses::newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point_south_east);
+            text_grid(iOffset + point_south_east, point(FULL_SCREEN_WIDTH - 2, iHeaderHeight));
 
-        w = catacurses::
-            newwin(iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, iHeaderHeight + 1));
+        w = text_grid(
+            iOffset + point(1, iHeaderHeight + 1), point(FULL_SCREEN_WIDTH - 2, iContentHeight));
 
         ui.position_from_window(w_border);
     });
@@ -122,11 +122,11 @@ void distraction_manager_gui::show() {
         mvwputch(w_border, point(0, iHeaderHeight - 1), c_light_gray, LINE_XXXO);
         mvwputch(w_border, point(79, iHeaderHeight - 1), c_light_gray, LINE_XOXX);
         mvwputch(w_border, point(61, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
-        wnoutrefresh(w_border);
+        w_border.present();
 
         // Draw header
-        werase(w_header);
-        fold_and_print(w_header, point_zero, getmaxx(w_header), c_white,
+        w_header.clear();
+        fold_and_print(w_header, point_zero, w_header.width(), c_white,
                        _(distraction_desc.at(cur_distraction).second.c_str()));
 
         // Draw horizontal line and corner pieces of the table
@@ -139,7 +139,7 @@ void distraction_manager_gui::show() {
             }
         }
 
-        wnoutrefresh(w_header);
+        w_header.present();
 
         // Clear table
         for (int y = 0; y < iContentHeight; y++) {
@@ -177,9 +177,9 @@ void distraction_manager_gui::show() {
             mvwprintz(w, point(62, i - startPosition), status_color, "%s", status_string);
         }
 
-        wnoutrefresh(w_header);
-        wnoutrefresh(w_border);
-        wnoutrefresh(w);
+        w_header.present();
+        w_border.present();
+        w.present();
     });
 
     while (true) {

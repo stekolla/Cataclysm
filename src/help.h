@@ -17,7 +17,7 @@ public:
 
 private:
     void deserialize(JsonIn& jsin);
-    void draw_menu(const catacurses::window& win);
+    void draw_menu(const text_grid& win);
     std::string get_note_colors();
     std::string get_dir_grid();
 

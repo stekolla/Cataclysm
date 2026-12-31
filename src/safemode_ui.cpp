@@ -70,9 +70,9 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
 
     const int num_columns = column_pos.size();
 
-    catacurses::window w_border;
-    catacurses::window w_header;
-    catacurses::window w;
+    text_grid w_border;
+    text_grid w_header;
+    text_grid w;
     std::optional<menu_style::menu_layout> layout;
 
     ui_adaptor ui;
@@ -82,7 +82,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
             offset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                    TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, offset);
+        w_border = text_grid(offset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         layout = menu_style::calculate_menu_layout(
             {.width = FULL_SCREEN_WIDTH,
              .height = FULL_SCREEN_HEIGHT,
@@ -91,10 +91,10 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
              .min_content_rows = 2});
         if (layout) {
             content_height = layout->panes.front().content.height - 1;
-            w_header = catacurses::
-                newwin(header_height, FULL_SCREEN_WIDTH - 2, offset + point(1, layout->summary.y));
-            w = catacurses::newwin(
-                content_height, FULL_SCREEN_WIDTH - 2, offset + point(1, layout->pane_top + 1));
+            w_header = text_grid(
+                offset + point(1, layout->summary.y), point(FULL_SCREEN_WIDTH - 2, header_height));
+            w = text_grid(offset + point(1, layout->pane_top + 1),
+                          point(FULL_SCREEN_WIDTH - 2, content_height));
         }
 
         ui.position_from_window(w_border);
@@ -131,7 +131,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
 
     ui.on_redraw([&](const ui_adaptor&) {
         if (!layout) { return menu_style::draw_unavailable(w_border); }
-        werase(w_border);
+        w_border.clear();
         menu_style::draw_menu(w_border, *layout, custom_name_in);
         menu_style::draw_menu_tabs(w_border, *layout, tabs);
 
@@ -141,7 +141,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
                      LINE_XXOX);
         }
 
-        wnoutrefresh(w_border);
+        w_border.present();
 
         static const std::vector<std::string> hotkeys = {
             {translate_marker("<A>dd"), translate_marker("<R>emove"), translate_marker("<C>opy"),
@@ -188,7 +188,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
         locx += shortcut_print(w_header, point(locx, 1), c_white, c_light_green, _("<S>witch"));
         shortcut_print(w_header, point(locx, 1), c_white, c_light_green, "  ");
 
-        wnoutrefresh(w_header);
+        w_header.present();
 
         // Clear the lines
         for (int i = 0; i < content_height; i++) {
@@ -216,7 +216,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
 
         draw_scrollbar(
             w_border, line, content_height, current_tab.size(), point(0, layout->pane_top + 1));
-        wnoutrefresh(w_border);
+        w_border.present();
 
         calcStartPos(start_pos, line, content_height, current_tab.size());
 
@@ -256,7 +256,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
             }
         }
 
-        wnoutrefresh(w);
+        w.present();
     });
 
     while (true) {
@@ -319,16 +319,16 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
         } else if (action == "CONFIRM" && !current_tab.empty()) {
             changes_made = true;
             if (column == COLUMN_RULE) {
-                catacurses::window w_help;
+                text_grid w_help;
                 ui_adaptor help_ui;
                 const auto init_help_window = [&](ui_adaptor& help_ui) {
                     const point
                         offset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                                TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-                    w_help = catacurses::newwin(
-                        FULL_SCREEN_HEIGHT / 2 - 2, FULL_SCREEN_WIDTH * 3 / 4,
-                        offset + point(19 / 2, 7 + FULL_SCREEN_HEIGHT / 2 / 2));
+                    w_help = text_grid(
+                        offset + point(19 / 2, 7 + FULL_SCREEN_HEIGHT / 2 / 2),
+                        point(FULL_SCREEN_WIDTH * 3 / 4, FULL_SCREEN_HEIGHT / 2 - 2));
 
                     help_ui.position_from_window(w_help);
                 };
@@ -366,7 +366,7 @@ void safemode::show(const std::string& custom_name_in, bool is_safemode_in) {
                             break;
                     }
                     draw_border(w_help);
-                    wnoutrefresh(w_help);
+                    w_help.present();
                 });
 
                 current_tab[line].rule = wildcard_trim_rule(
@@ -496,8 +496,8 @@ void safemode::test_pattern(const int tab_in, const int row_in) {
     int content_height = 0;
     int content_width = 0;
 
-    catacurses::window w_test_rule_border;
-    catacurses::window w_test_rule_content;
+    text_grid w_test_rule_border;
+    text_grid w_test_rule_content;
 
     ui_adaptor ui;
     const auto init_windows = [&](ui_adaptor& ui) {
@@ -508,9 +508,9 @@ void safemode::test_pattern(const int tab_in, const int row_in) {
         content_height = FULL_SCREEN_HEIGHT - 8;
         content_width = FULL_SCREEN_WIDTH - 30;
 
-        w_test_rule_border = catacurses::newwin(content_height + 2, content_width, offset);
+        w_test_rule_border = text_grid(offset, point(content_width, content_height + 2));
         w_test_rule_content =
-            catacurses::newwin(content_height, content_width - 2, offset + point_south_east);
+            text_grid(offset + point_south_east, point(content_width - 2, content_height));
 
         ui.position_from_window(w_test_rule_border);
     };
@@ -534,7 +534,7 @@ void safemode::test_pattern(const int tab_in, const int row_in) {
         center_print(w_test_rule_border, content_height + 1, red_background(c_white),
                      _("Lists monsters regardless of their attitude."));
 
-        wnoutrefresh(w_test_rule_border);
+        w_test_rule_border.present();
 
         // Clear the lines
         for (int i = 0; i < content_height; i++) {
@@ -562,7 +562,7 @@ void safemode::test_pattern(const int tab_in, const int row_in) {
             }
         }
 
-        wnoutrefresh(w_test_rule_content);
+        w_test_rule_content.present();
     });
 
     while (true) {

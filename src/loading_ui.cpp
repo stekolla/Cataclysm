@@ -539,9 +539,8 @@ void loading_ui::init() {
             const int filled =
                 std::clamp(static_cast<int>(std::lround(frac * row_width)), 0, row_width);
 
-            catacurses::window w =
-                catacurses::newwin(4, width, point((TERMX - width) / 2, TERMY - 4));
-            werase(w);
+            text_grid w = text_grid(point((TERMX - width) / 2, TERMY - 4), point(width, 4));
+            w.clear();
             draw_border(w, c_magenta);
 
             trim_and_print(w, point(1, 1), row_width, c_white, menu->text);
@@ -556,7 +555,7 @@ void loading_ui::init() {
                 col += utf8_width(ch, true);
             }
 
-            wnoutrefresh(w);
+            w.present();
         });
     }
 }

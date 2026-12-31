@@ -63,9 +63,9 @@ void user_interface::show() {
         navigation.add({static_cast<int>(navigation.tabs().size()), tab.title});
     }
 
-    catacurses::window w_border;
-    catacurses::window w_header;
-    catacurses::window w;
+    text_grid w_border;
+    text_grid w_header;
+    text_grid w;
     std::optional<menu_style::menu_layout> layout;
 
     ui_adaptor ui;
@@ -75,7 +75,7 @@ void user_interface::show() {
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
+        w_border = text_grid(iOffset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         layout = menu_style::calculate_menu_layout(
             {.width = FULL_SCREEN_WIDTH,
              .height = FULL_SCREEN_HEIGHT,
@@ -84,10 +84,10 @@ void user_interface::show() {
              .min_content_rows = 2});
         if (layout) {
             iContentHeight = layout->panes.front().content.height - 1;
-            w_header = catacurses::
-                newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, layout->summary.y));
-            w = catacurses::newwin(
-                iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, layout->pane_top + 1));
+            w_header = text_grid(
+                iOffset + point(1, layout->summary.y), point(FULL_SCREEN_WIDTH - 2, iHeaderHeight));
+            w = text_grid(iOffset + point(1, layout->pane_top + 1),
+                          point(FULL_SCREEN_WIDTH - 2, iContentHeight));
         }
 
         ui.position_from_window(w_border);
@@ -278,14 +278,14 @@ void user_interface::show() {
 
             if (iColumn == 1 || action == "ADD_RULE") {
                 ui_adaptor help_ui;
-                catacurses::window w_help;
+                text_grid w_help;
                 const auto init_help_window = [&](ui_adaptor& help_ui) {
                     const point
                         iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                                 TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
-                    w_help = catacurses::newwin(
-                        FULL_SCREEN_HEIGHT * (2.0 / 3) + 2, FULL_SCREEN_WIDTH * 3 / 4,
-                        iOffset + point(19 / 2, 7 + FULL_SCREEN_HEIGHT / 2 / 2));
+                    w_help = text_grid(
+                        iOffset + point(19 / 2, 7 + FULL_SCREEN_HEIGHT / 2 / 2),
+                        point(FULL_SCREEN_WIDTH * 3 / 4, FULL_SCREEN_HEIGHT * (2.0 / 3) + 2));
                     help_ui.position_from_window(w_help);
                 };
                 init_help_window(help_ui);
@@ -411,8 +411,8 @@ void rule::test_pattern() const {
     int iContentHeight = 0;
     int iContentWidth = 0;
 
-    catacurses::window w_test_rule_border;
-    catacurses::window w_test_rule_content;
+    text_grid w_test_rule_border;
+    text_grid w_test_rule_content;
 
     ui_adaptor ui;
 
@@ -423,9 +423,9 @@ void rule::test_pattern() const {
         iContentHeight = FULL_SCREEN_HEIGHT - 8;
         iContentWidth = FULL_SCREEN_WIDTH - 30;
 
-        w_test_rule_border = catacurses::newwin(iContentHeight + 2, iContentWidth, iOffset);
+        w_test_rule_border = text_grid(iOffset, point(iContentWidth, iContentHeight + 2));
         w_test_rule_content =
-            catacurses::newwin(iContentHeight, iContentWidth - 2, iOffset + point_south_east);
+            text_grid(iOffset + point_south_east, point(iContentWidth - 2, iContentHeight));
 
         ui.position_from_window(w_test_rule_border);
     };

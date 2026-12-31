@@ -141,9 +141,9 @@ bool auto_note_manager_gui::was_changed() const { return wasChanged; }
 void auto_note_manager_gui::show() {
     const int iHeaderHeight = 3;
     int iContentHeight = 0;
-    catacurses::window w_border;
-    catacurses::window w_header;
-    catacurses::window w;
+    text_grid w_border;
+    text_grid w_header;
+    text_grid w;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -153,13 +153,13 @@ void auto_note_manager_gui::show() {
             iOffset(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
                     TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0);
 
-        w_border = catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, iOffset);
+        w_border = text_grid(iOffset, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
 
         w_header =
-            catacurses::newwin(iHeaderHeight, FULL_SCREEN_WIDTH - 2, iOffset + point_south_east);
+            text_grid(iOffset + point_south_east, point(FULL_SCREEN_WIDTH - 2, iHeaderHeight));
 
-        w = catacurses::
-            newwin(iContentHeight, FULL_SCREEN_WIDTH - 2, iOffset + point(1, iHeaderHeight + 1));
+        w = text_grid(
+            iOffset + point(1, iHeaderHeight + 1), point(FULL_SCREEN_WIDTH - 2, iContentHeight));
 
         ui.position_from_window(w_border);
     });
@@ -196,7 +196,7 @@ void auto_note_manager_gui::show() {
         mvwputch(w_border, point(0, 2), c_light_gray, LINE_XXXO);
         mvwputch(w_border, point(79, 2), c_light_gray, LINE_XOXX);
         mvwputch(w_border, point(61, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
-        wnoutrefresh(w_border);
+        w_border.present();
 
         // == Draw header
         int tmpx = 0;
@@ -219,7 +219,7 @@ void auto_note_manager_gui::show() {
         mvwprintz(w_header, point(53, 2), c_white, _("Symbol"));
         mvwprintz(w_header, point(62, 2), c_white, _("Enabled"));
 
-        wnoutrefresh(w_header);
+        w_header.present();
 
         mvwprintz(w_header, point(39, 0), c_white, _("Auto notes enabled:"));
 
@@ -286,9 +286,9 @@ void auto_note_manager_gui::show() {
             }
         }
 
-        wnoutrefresh(w_header);
-        wnoutrefresh(w_border);
-        wnoutrefresh(w);
+        w_header.present();
+        w_border.present();
+        w.present();
     });
 
     while (true) {

@@ -100,18 +100,18 @@ std::string help::get_dir_grid() {
     return movement;
 }
 
-void help::draw_menu(const catacurses::window& win) {
-    werase(win);
+void help::draw_menu(const text_grid& win) {
+    win.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     int y =
         fold_and_print(
-            win, point(1, 0), getmaxx(win) - 2, c_white,
+            win, point(1, 0), win.width() - 2, c_white,
             _("Please press one of the following for help on that topic:\n"
               "Press ESC to return to the game."))
         + 1;
 
     size_t half_size = help_texts.size() / 2 + 1;
-    int second_column = divide_round_up(getmaxx(win), 2);
+    int second_column = divide_round_up(win.width(), 2);
     for (size_t i = 0; i < help_texts.size(); i++) {
         std::string cat_name = _(help_texts[i].first);
         if (i < half_size) { second_column = std::max(second_column, utf8_width(cat_name) + 4); }
@@ -120,7 +120,7 @@ void help::draw_menu(const catacurses::window& win) {
                        c_light_blue, cat_name);
     }
 
-    wnoutrefresh(win);
+    win.present();
 }
 
 std::string help::get_note_colors() {
@@ -136,8 +136,8 @@ std::string help::get_note_colors() {
 }
 
 void help::display_help() {
-    catacurses::window w_help_border;
-    catacurses::window w_help;
+    text_grid w_help_border;
+    text_grid w_help;
     const auto layout = menu_style::calculate_menu_layout(
         {.width = FULL_SCREEN_WIDTH, .height = FULL_SCREEN_HEIGHT});
 
@@ -145,9 +145,9 @@ void help::display_help() {
     const auto init_windows = [&](ui_adaptor& ui) {
         const point origin(
             std::max(0, (TERMX - layout->width) / 2), std::max(0, (TERMY - layout->height) / 2));
-        w_help_border = catacurses::newwin(layout->height, layout->width, origin);
+        w_help_border = text_grid(origin, point(layout->width, layout->height));
         const auto& body = layout->panes[0].interior;
-        w_help = catacurses::newwin(body.height, body.width, origin + menu_style::origin(body));
+        w_help = text_grid(origin + menu_style::origin(body), point(body.width, body.height));
         ui.position_from_window(w_help_border);
     };
     init_windows(ui);
@@ -163,7 +163,7 @@ void help::display_help() {
 
     ui.on_redraw([&](const ui_adaptor&) {
         menu_style::draw_frame(w_help_border, trim(_(" HELP ")), BORDER_COLOR, c_black_white);
-        wnoutrefresh(w_help_border);
+        w_help_border.present();
         draw_menu(w_help);
     });
 

@@ -322,9 +322,9 @@ static void debug_error_prompt(
     );
     ui.on_redraw([&](const ui_adaptor&) {
         catacurses::erase();
-        fold_and_print(catacurses::stdscr, point_zero, getmaxx(catacurses::stdscr), c_light_red,
-                       "%s", message);
-        wnoutrefresh(catacurses::stdscr);
+        fold_and_print(
+            catacurses::stdscr, point_zero, catacurses::stdscr.width(), c_light_red, "%s", message);
+        catacurses::stdscr.present();
     });
 
 #if defined(__ANDROID__)

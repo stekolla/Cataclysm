@@ -43,16 +43,16 @@ void game::extended_description(const tripoint_bub_ms& p) {
     ui_adaptor ui;
     const int top = 3;
     int width = 0;
-    catacurses::window w_head;
-    catacurses::window w_main;
+    text_grid w_head;
+    text_grid w_main;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         const int left = 0;
         const int right = TERMX;
         const int bottom = TERMY;
         width = right - left;
         const int height = bottom - top;
-        w_head = catacurses::newwin(top, TERMX, point_zero);
-        w_main = catacurses::newwin(height, width, point(left, top));
+        w_head = text_grid(point_zero, point(TERMX, top));
+        w_main = text_grid(point(left, top), point(width, height));
         ui.position(point_zero, point(TERMX, TERMY));
     });
     ui.mark_resize();
@@ -75,7 +75,7 @@ void game::extended_description(const tripoint_bub_ms& p) {
     ctxt.register_action("HELP_KEYBINDINGS");
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_head);
+        w_head.clear();
         mvwprintz(
             w_head, point_zero, c_white,
             _("[%s] describe creatures, [%s] describe furniture, "
@@ -86,7 +86,7 @@ void game::extended_description(const tripoint_bub_ms& p) {
         // Set up line drawings
         for (int i = 0; i < TERMX; i++) { mvwputch(w_head, point(i, top - 1), c_white, LINE_OXOX); }
 
-        wnoutrefresh(w_head);
+        w_head.present();
 
         std::string desc;
         // Allow looking at invisible tiles - player may want to examine hallucinations etc.
@@ -149,9 +149,9 @@ void game::extended_description(const tripoint_bub_ms& p) {
                       : string_format(_("\nSign: %s"), signage);
         }
 
-        werase(w_main);
+        w_main.clear();
         fold_and_print_from(w_main, point_zero, width, 0, c_light_gray, desc);
-        wnoutrefresh(w_main);
+        w_main.present();
     });
 
     do {
