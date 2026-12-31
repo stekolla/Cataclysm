@@ -64,6 +64,30 @@ TEST_CASE("browser_default_tileset_loads", "[tiles][wasm]") {
     CHECK(tilecontext->current_tileset()->get_tileset_id() == "UNDEAD_PEOPLE_BASE");
     CHECK(tilecontext->get_tile_width() > 0);
     CHECK(tilecontext->get_tile_height() > 0);
+
+    SECTION("missing world art resolves to one drawable marker") {
+        const auto missing = tilecontext->tile_type_search(
+            {"cataclysm_test_missing", C_ITEM, "AMMO", 0, 0});
+        const auto note = tilecontext->tile_type_search({"x", C_OVERMAP_NOTE, "", 0, 0});
+        REQUIRE(missing);
+        REQUIRE(note);
+        CHECK(note->tt == missing->tt);
+        CHECK(note->found_id == missing->found_id);
+        CHECK_FALSE(tilecontext->find_tile_looks_like("cataclysm_test_missing", C_ITEM));
+        const auto* sprite = missing->tt->sprite.fg.pick(0);
+        const auto* mask = missing->tt->masks.tint.fg.pick(0);
+        REQUIRE(sprite);
+        REQUIRE(mask);
+        REQUIRE(sprite->size() == 1);
+        REQUIRE(mask->size() == 1);
+        const auto* set = tilecontext->current_tileset();
+        const auto texture =
+            set->get_or_default(sprite->front(), mask->front(), tileset_fx_type::none);
+        REQUIRE(texture.tex);
+        const auto [width, height] = texture.tex->dimension();
+        CHECK(width == set->get_tile_width());
+        CHECK(height == set->get_tile_height());
+    }
 }
 #    endif
 

@@ -130,9 +130,11 @@ apply a translucent color over the viewport.
 1. **Resolve a key.** `find_tile_looks_like` tries the seasonal or ordinary key and
    category-specific resemblance chains with a bounded search. A missing specific
    corpse can use the generic corpse. `tile_type_search` also handles category-specific
-   defaults, eligible colored or default ASCII glyphs, category and subcategory
-   `unknown_*` art and finally `unknown`. Some paths check directly for a key and skip
-   this fallback chain. A fallback prevents a blank only when it exists and is used.
+   defaults such as the ordinary bullet. Unresolved world sprites use one opaque
+   magenta-and-black checkerboard generated at the tileset's cell size. The loader
+   appends it after checking authored sprite indices. A missing transparent variant
+   uses the normal sprite first. Optional overlays that check for a key directly can
+   still be absent. Player note symbols and scrolling combat text remain annotations.
 2. **Choose the state.** The loader expands `additional_tiles` for a multi-tile key.
    Integer arrays select orientations. Weighted entries select variations and can
    contain orientation arrays. Idle animation uses weights as frame durations. The

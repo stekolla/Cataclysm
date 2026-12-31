@@ -1067,7 +1067,7 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
                 bool drew_note_sprite = false;
                 const std::optional<std::string> note_sprite = overmap_ui::get_note_sprite_id(
                     ACTIVE_OVERMAP_BUFFER.note(omp));
-                if (note_sprite) {
+                if (note_sprite && find_tile_with_season(*note_sprite)) {
                     const tile_search_params sprite_tile{*note_sprite, C_NONE, empty_string, 0, 0};
                     drew_note_sprite = draw_from_id_string(
                         sprite_tile, omp.reinterpret_as<tripoint_bub_ms>(), std::nullopt,
@@ -1075,10 +1075,30 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
                 }
                 if (!drew_note_sprite) {
                     std::string note_name = "note_" + ter_sym + "_" + string_from_color(ter_color);
-                    const tile_search_params tile{note_name, C_OVERMAP_NOTE, "overmap_note", 0, 0};
-                    draw_from_id_string(
-                        tile, omp.reinterpret_as<tripoint_bub_ms>(), std::nullopt, std::nullopt,
-                        lit_level::LIT, false, 0, false);
+                    if (find_tile_with_season(note_name)) {
+                        const tile_search_params
+                            tile{note_name, C_OVERMAP_NOTE, "overmap_note", 0, 0};
+                        draw_from_id_string(
+                            tile, omp.reinterpret_as<tripoint_bub_ms>(), std::nullopt, std::nullopt,
+                            lit_level::LIT, false, 0, false);
+                    } else {
+                        // User annotations remain text when the tileset lacks this symbol/color.
+                        const auto pos = player_to_screen(
+                            omp.reinterpret_as<tripoint_bub_ms>().xy());
+                        const auto fg =
+                            cata_cursesport::colorpairs[ter_color.to_color_pair_index()].FG;
+                        draw_sdl_text_outlined({
+                            .text = ter_sym,
+                            .pos_pixel =
+                                pos
+                                + point((tile_width - fontwidth) / 2,
+                                        (tile_height - fontheight) / 2),
+                            .text_color = static_cast<catacurses::base_color>(
+                                fg + (ter_color.is_bold() ? 8 : 0)),
+                            .outline_color =
+                                ter_color == c_black ? catacurses::white : catacurses::black,
+                        });
+                    }
                 }
             }
         }

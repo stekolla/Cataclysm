@@ -515,6 +515,7 @@ private:
 
     int tile_atlas_width = 0;
 
+    void add_missing_sprite();
     void ensure_default_item_highlight();
 
     /** Returns false if failed to create texture. */
@@ -547,6 +548,7 @@ private:
      * @throw std::exception If the image can not be loaded.
      */
     void load_tileset(const std::string& path, bool pump_events);
+    void upload_tilesheet(const SDL_Surface_Ptr& tile_atlas, bool pump_events);
     /**
      * Load tiles from json data.This expects a "tiles" array in
      * <B>config</B>. That array should contain all the tile definition that
@@ -652,7 +654,7 @@ struct tile_search_params {
     const std::string& id;
     // Category of the tile to draw.
     TILE_CATEGORY category;
-    // if id is not found, try to find a tile for the category+subcategory combination
+    // Item type or monster species supplied by the caller.
     const std::string& subcategory;
     // variant of the tile
     int subtile;
@@ -669,7 +671,7 @@ public:
      * scales < 1 without risking float inaccuracies. */
     void set_draw_scale(float scale);
 
-    /** Tries to find tile with specified parameters and return it if exists **/
+    /** Resolve world art, using the common marker for missing sprites after full load. */
     std::optional<tile_search_result> tile_type_search(const tile_search_params& tile);
 
     void on_options_changed();

@@ -13,7 +13,6 @@
 #    include "clzones.h"
 #    include "cuboid_rectangle.h"
 #    include "cursesdef.h"
-#    include "cursesport.h"
 #    include "debug.h"
 #    include "dynamic_atlas.h"
 #    include "enchantments/enchantment.h"
@@ -132,20 +131,11 @@ static const std::array<std::string, 8> multitile_keys = {
 extern int fontwidth;
 extern int fontheight;
 static const std::string empty_string;
-static const std::array<std::string, 14> TILE_CATEGORY_IDS = {
-    {"",             // C_NONE,
-     "vehicle_part", // C_VEHICLE_PART,
-     "terrain",      // C_TERRAIN,
-     "item",         // C_ITEM,
-     "furniture",    // C_FURNITURE,
-     "trap",         // C_TRAP,
-     "field",        // C_FIELD,
-     "lighting",     // C_LIGHTING,
-     "monster",      // C_MONSTER,
-     "bullet",       // C_BULLET,
-     "hit_entity",   // C_HIT_ENTITY,
-     "weather",      // C_WEATHER,
-     "overmap_terrain", "overmap_weather"}};
+static const std::string missing_sprite_id = "cataclysm_missing_sprite";
+static const auto TILE_CATEGORY_IDS = std::to_array<std::string>(
+    {"", "vehicle_part", "terrain", "item", "furniture", "trap", "field", "lighting", "monster",
+     "bullet", "hit_entity", "weather", "overmap_terrain", "overmap_weather", "overmap_note"});
+static_assert(TILE_CATEGORY_IDS.size() == C_OVERMAP_NOTE + 1);
 
 namespace {
 
@@ -1748,7 +1738,6 @@ auto take_image(const std::string& path) -> SDL_Surface_Ptr {
 void tileset_loader::load_tileset(const std::string& img_path, const bool pump_events) {
     const SDL_Surface_Ptr tile_atlas = take_image(img_path);
     assert(tile_atlas);
-    tile_atlas_width = tile_atlas->w;
 
     if (R >= 0 && R <= 255 && G >= 0 && G <= 255 && B >= 0 && B <= 255) {
         const Uint32 key =
@@ -1757,7 +1746,11 @@ void tileset_loader::load_tileset(const std::string& img_path, const bool pump_e
                      "SDL_SetSurfaceColorKey failed");
         throwErrorIf(!SDL_SetSurfaceRLE(tile_atlas.get(), true), "SDL_SetSurfaceRLE failed");
     }
+    upload_tilesheet(tile_atlas, pump_events);
+}
 
+void tileset_loader::upload_tilesheet(const SDL_Surface_Ptr& tile_atlas, bool pump_events) {
+    tile_atlas_width = tile_atlas->w;
     const bool is_software_renderer =
         (std::string_view(SDL_GetRendererName(renderer.get())) == "software");
     // Software rendering stores textures as surfaces with run-length encoding, which makes
@@ -1875,193 +1868,19 @@ void cata_tiles::set_draw_scale(float scale) {
 
 std::optional<tile_search_result> cata_tiles::tile_type_search(const tile_search_params& tile) {
     ZoneScoped;
-    auto [id, category, subcategory, subtile, rota] = tile;
-    std::optional<tile_lookup_res> res = find_tile_looks_like(id, category);
-    const tile_type* tt = nullptr;
-    if (res) { tt = &(res->tile()); }
-    const std::string& found_id = res ? (res->id()) : id;
-
-    if (!tt) {
-        uint32_t sym = UNKNOWN_UNICODE;
-        nc_color col = c_white;
-        if (category == C_FURNITURE) {
-            const furn_str_id fid(found_id);
-            if (fid.is_valid()) {
-                const furn_t& f = fid.obj();
-                sym = f.symbol();
-                col = f.color();
-            }
-        } else if (category == C_TERRAIN) {
-            const ter_str_id tid(found_id);
-            if (tid.is_valid()) {
-                const ter_t& t = tid.obj();
-                sym = t.symbol();
-                col = t.color();
-            }
-        } else if (category == C_MONSTER) {
-            const mtype_id mid(found_id);
-            if (mid.is_valid()) {
-                const mtype& mt = mid.obj();
-                sym = UTF8_getch(mt.sym);
-                col = mt.color;
-            }
-        } else if (category == C_VEHICLE_PART) {
-            const vpart_id vpid(found_id.substr(3));
-            if (vpid.is_valid()) {
-                const vpart_info& v = vpid.obj();
-
-                if (subtile == open_) {
-                    sym = '\'';
-                } else if (subtile == broken) {
-                    sym = v.sym_broken;
-                } else {
-                    sym = v.sym;
-                }
-                subtile = -1;
-
-                tileray face = tileray(units::from_degrees(rota));
-                sym = special_symbol(face.dir_symbol(sym));
-                rota = 0;
-
-                col = v.color;
-            }
-        } else if (category == C_FIELD) {
-            const field_type_id fid = field_type_id(found_id);
-            sym = fid.obj().get_codepoint();
-            // TODO: field intensity?
-            col = fid.obj().get_color();
-        } else if (category == C_TRAP) {
-            const trap_str_id tmp(found_id);
-            if (tmp.is_valid()) {
-                const trap& t = tmp.obj();
-                sym = t.sym;
-                col = t.color;
-            }
-        } else if (category == C_ITEM) {
-            // TODO!: push this up, it's a bad one
-            item* tmp;
-            if (found_id.starts_with("corpse_")) {
-                tmp = item::spawn_temporary(itype_corpse, calendar::start_of_cataclysm);
-            } else {
-                tmp = item::spawn_temporary(found_id, calendar::start_of_cataclysm);
-            }
-            sym = tmp->symbol().empty() ? ' ' : tmp->symbol().front();
-            col = tmp->color();
-        } else if (category == C_OVERMAP_TERRAIN) {
-            const oter_type_str_id tmp(id);
-            if (tmp.is_valid()) {
-                sym = tmp->symbol;
-                col = tmp->color;
-            }
-        } else if (category == C_OVERMAP_WEATHER) {
-            const weather_type_id weather_type_id(id);
-            if (weather_type_id.is_valid()) {
-                sym = weather_type_id->symbol;
-                col = weather_type_id->color;
-            }
-        } else if (category == C_OVERMAP_NOTE) {
-            sym = id[5];
-            col = color_from_string(id.substr(7, id.length() - 1));
-        } else if (category == C_BULLET) {
-            static const auto default_bullet = std::string{"animation_bullet_normal_0deg"};
-            auto res = find_tile_with_season(default_bullet);
-            if (res) { return tile_search_result{.tt = &res->tile(), .found_id = res->id()}; }
-        }
-        // Special cases for walls
-        switch (sym) {
-            case LINE_XOXO:
-            case LINE_XOXO_UNICODE:
-                sym = LINE_XOXO_C;
-                break;
-            case LINE_OXOX:
-            case LINE_OXOX_UNICODE:
-                sym = LINE_OXOX_C;
-                break;
-            case LINE_XXOO:
-            case LINE_XXOO_UNICODE:
-                sym = LINE_XXOO_C;
-                break;
-            case LINE_OXXO:
-            case LINE_OXXO_UNICODE:
-                sym = LINE_OXXO_C;
-                break;
-            case LINE_OOXX:
-            case LINE_OOXX_UNICODE:
-                sym = LINE_OOXX_C;
-                break;
-            case LINE_XOOX:
-            case LINE_XOOX_UNICODE:
-                sym = LINE_XOOX_C;
-                break;
-            case LINE_XXXO:
-            case LINE_XXXO_UNICODE:
-                sym = LINE_XXXO_C;
-                break;
-            case LINE_XXOX:
-            case LINE_XXOX_UNICODE:
-                sym = LINE_XXOX_C;
-                break;
-            case LINE_XOXX:
-            case LINE_XOXX_UNICODE:
-                sym = LINE_XOXX_C;
-                break;
-            case LINE_OXXX:
-            case LINE_OXXX_UNICODE:
-                sym = LINE_OXXX_C;
-                break;
-            case LINE_XXXX:
-            case LINE_XXXX_UNICODE:
-                sym = LINE_XXXX_C;
-                break;
-            default:
-                // sym goes unchanged
-                break;
-        }
-
-        if (sym != 0 && sym < 256) {
-            // see cursesport.cpp, function wattron
-            const int pairNumber = col.to_color_pair_index();
-            const cata_cursesport::pairs& colorpair = cata_cursesport::colorpairs[pairNumber];
-            // What about isBlink?
-            const bool isBold = col.is_bold();
-            const int FG = colorpair.FG + (isBold ? 8 : 0);
-            std::string generic_id = get_ascii_tile_id(sym, FG, -1);
-
-            // do not rotate fallback tiles!
-            if (sym != LINE_XOXO_C && sym != LINE_OXOX_C) { rota = 0; }
-            if (tileset_ptr->find_tile_type(generic_id)) {
-                return tile_type_search({generic_id, C_NONE, subcategory, subtile, rota});
-            }
-            // Try again without color this time (using default color).
-            generic_id = get_ascii_tile_id(sym, -1, -1);
-            if (tileset_ptr->find_tile_type(generic_id)) {
-                return tile_type_search({generic_id, C_NONE, subcategory, subtile, rota});
-            }
+    if (auto match = find_tile_looks_like(tile.id, tile.category)) {
+        return tile_search_result{&match->tile(), match->id()};
+    }
+    if (tile.category == C_BULLET) {
+        if (auto bullet = find_tile_with_season("animation_bullet_normal_0deg")) {
+            return tile_search_result{&bullet->tile(), bullet->id()};
         }
     }
-
-    // if id is not found, try to find a tile for the category+subcategory combination
-    if (!tt) {
-        const std::string& category_id = TILE_CATEGORY_IDS[category];
-        if (!category_id.empty() && !subcategory.empty()) {
-            tt = tileset_ptr->find_tile_type("unknown_" + category_id + "_" + subcategory);
-        }
+    // Metadata-only prechecks have no textures yet.
+    if (const auto* marker = tileset_ptr->find_tile_type(missing_sprite_id)) {
+        return tile_search_result{marker, missing_sprite_id};
     }
-
-    // if at this point we have no tile, try just the category
-    if (!tt) {
-        const std::string& category_id = TILE_CATEGORY_IDS[category];
-        if (!category_id.empty()) { tt = tileset_ptr->find_tile_type("unknown_" + category_id); }
-    }
-
-    // if we still have no tile, we're out of luck, fall back to unknown
-    if (!tt) { tt = tileset_ptr->find_tile_type("unknown"); }
-
-    //  this really shouldn't happen, but the tileset creator might have forgotten to define an
-    //  unknown tile
-    if (!tt) { return std::nullopt; }
-
-    return std::optional{tile_search_result{tt, found_id}};
+    return std::nullopt;
 }
 
 void tileset_loader::load(
@@ -2189,9 +2008,8 @@ void tileset_loader::load(
         }
     }
 
-    if (!ts.find_tile_type("unknown")) {
-        dbg(DL::Warn) << "The tileset you're using has no 'unknown' tile defined!";
-    }
+    // Append after validating authored indices so invalid references stay invalid.
+    add_missing_sprite();
     ensure_default_item_highlight();
 
     ts.tileset_id = tileset_id;
@@ -4359,10 +4177,6 @@ bool cata_tiles::draw_from_id_string(
     const tile_search_params& tile, const tripoint_bub_ms& pos, const tint_config& bg_tint,
     const tint_config& fg_tint, lit_level ll, bool apply_visual_effects, int overlay_count,
     const bool as_independent_entity, int& height_3d) {
-    // If the ID string does not produce a drawable tile
-    // it will revert to the "unknown" tile.
-    // The "unknown" tile is one that is highly visible so you kinda can't miss it :D
-
     // check to make sure that we are drawing within a valid area
     // [0->width|height / tile_width|height]
 
@@ -4395,14 +4209,14 @@ bool cata_tiles::draw_from_id_string(
         }
     }
 
-    // Trying to search for tile type
-    auto search_result =
-        prevent_occlusion_transp && retract > 0 && tile.category != C_OVERMAP_TERRAIN
-            ? tile_type_search(tile_search_params{
-                  tile.id + "_transparent", tile.category, tile.subcategory, tile.subtile,
-                  tile.rota})
-            : std::optional<tile_search_result>{};
-    if (search_result == std::nullopt) { search_result = tile_type_search(tile); }
+    // Optional variants must not hide the base sprite when absent.
+    std::optional<tile_search_result> search_result;
+    if (prevent_occlusion_transp && retract > 0 && tile.category != C_OVERMAP_TERRAIN) {
+        if (auto variant = find_tile_looks_like(tile.id + "_transparent", tile.category)) {
+            search_result = tile_search_result{&variant->tile(), variant->id()};
+        }
+    }
+    if (!search_result) { search_result = tile_type_search(tile); }
     if (search_result == std::nullopt) { return false; }
     if (!prevent_occlusion_retract) { retract = 0; }
 
@@ -6271,6 +6085,33 @@ bool cata_tiles::draw_item_highlight(const tripoint_bub_ms& pos) {
     const tile_search_params tile{ITEM_HIGHLIGHT, C_NONE, empty_string, 0, 0};
     return draw_from_id_string(
         tile, pos, std::nullopt, std::nullopt, lit_level::LIT, false, 0, false);
+}
+
+void tileset_loader::add_missing_sprite() {
+    sprite_width = ts.tile_width;
+    sprite_height = ts.tile_height;
+    const auto surface = create_surface_32(sprite_width, sprite_height);
+    throwErrorIf(!surface, "Cannot create missing sprite");
+    const auto* format = SDL_GetPixelFormatDetails(surface->format);
+    const auto dark = SDL_MapRGB(format, nullptr, 0, 0, 0);
+    const auto bright = SDL_MapRGB(format, nullptr, 255, 0, 255);
+    const int x = sprite_width / 2;
+    const int y = sprite_height / 2;
+    const SDL_Rect top_left{0, 0, x, y};
+    const SDL_Rect bottom_right{x, y, sprite_width - x, sprite_height - y};
+    throwErrorIf(
+        !SDL_FillSurfaceRect(surface.get(), nullptr, dark)
+            || !SDL_FillSurfaceRect(surface.get(), &top_left, bright)
+            || !SDL_FillSurfaceRect(surface.get(), &bottom_right, bright),
+        "Cannot paint missing sprite");
+    upload_tilesheet(surface, /*pump_events=*/false);
+    tile_type marker;
+    marker.flags.insert(flag_TINT_NONE);
+    marker.sprite.fg.add(std::vector<int>{offset}, 1);
+    marker.masks.tint.fg.add(std::vector<int>{TILESET_NO_MASK}, 1);
+    marker.sprite.fg.precalc();
+    ts.create_tile_type(missing_sprite_id, std::move(marker));
+    offset += size;
 }
 
 void tileset_loader::ensure_default_item_highlight() {

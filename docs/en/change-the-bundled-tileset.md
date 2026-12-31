@@ -13,7 +13,7 @@ save the changes. To compare the same scene, switch **Choose tileset** back to t
 
 The preview covers parts of a starting shelter, a neighborhood, a house and a grocery.
 It has its own [tile definitions](../../gfx/cataclysm_dusk/tile_config.json). Missing
-art can resolve through `looks_like`, a colored glyph or an unknown marker. Some missing
+art can resolve through `looks_like` or show the shared magenta-and-black checkerboard. Some
 layers, including equipment, can disappear. Check the actual gear and inventory when
 reviewing a scene. The renderer does not fill the gaps with sprites from the other set.
 
@@ -22,7 +22,7 @@ reviewing a scene. The renderer does not fill the gaps with sprites from the oth
 1. **Start with the gaps players see.** Revisit the shelter, houses, grocery and streets.
    Compare the [generated map](game-inspect.md) from
    `./browser game export --output out/current-tile.json` with the screen. Record direct
-   matches, shared art, glyphs and missing layers separately. Prioritize common household
+   matches, shared art, checkerboards and missing layers separately. Prioritize common household
    objects, loot, threats and worn or wielded equipment. Check the same place after
    picking up an item and when walking up to a closed cabinet.
 2. **Expand by family.** Assign one contributor each to connected terrain and furniture,
@@ -61,7 +61,8 @@ python3 scripts/data_query.py validate --path "$work/packed"
 
 Check the packed sheets, offsets and config together before copying them into
 `gfx/cataclysm_dusk`. Keep the ASCII sheet (`fallback.png`) distinct from category
-markers (`fallbacks.png`). [Refresh the browser assets](../../build-scripts/README.md#refresh-browser-assets)
+markers (`fallbacks.png`). The renderer generates its missing sprite independently of both.
+[Refresh the browser assets](../../build-scripts/README.md#refresh-browser-assets)
 and reload the player. Restore the [same snapshot](browser-snapshots.md) and compare
 daylight, dim light and memory after each batch. A snapshot restores the world and
 character. Select the tileset in the current browser profile.
@@ -80,7 +81,7 @@ rendering until after the switch.
    subtiles, masks and actual game lookups. A counted key can be unused. A single image
    can serve several keys. Record an intentional equivalent for each reachable state.
 2. **Establish the foundations.** Give the replacement its own internal name and
-   descriptor. Pack the normal art, a real ASCII sheet, category fallbacks, `unknown`,
+   descriptor. Pack the normal art, an ASCII sheet for bitmap combat text,
    visibility tiles, markers and actor bases. A new name does not inherit overlays
    whose [compatibility list](add-game-sprites.md#compatibility) only names the old
    tileset. Provide equivalent art and tint definitions for those layers. Keep the
@@ -101,7 +102,7 @@ rendering until after the switch.
    not prove that a ground item draws correctly. In a loaded world, use **Reload
    tileset and show missing tiles** to compare the [runtime categories](../../src/cata_tiles.cpp).
    Review generated keys and overlays separately. Resolve every new missing draw,
-   unintended generic glyph and lost state before switching.
+   unintended checkerboard and lost state before switching.
 5. **Exercise the browser.** Compare the same [saved situations](browser-snapshots.md)
    with each tileset. Check full daylight, windows and indoor light, darkness, colored
    sources, a blocked beam, enabled and disabled angled shadows, both memory modes,
