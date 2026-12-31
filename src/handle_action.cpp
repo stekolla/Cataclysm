@@ -37,6 +37,7 @@
 #include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
+#include "game_ui.h"
 #include "gates.h"
 #include "gun_mode.h"
 #include "help.h"
@@ -62,7 +63,6 @@
 #include "map/map.h"
 #include "map/map_selector.h"
 #include "map/mapdata.h"
-#include "map_memory.h"
 #include "mapsharing.h"
 #include "messages.h"
 #include "monster.h"
@@ -154,18 +154,6 @@ static const quality_id qual_CUT("CUT");
 static const enchantment_value_id ench_val_REACH_RANGE_UNARMED("REACH_RANGE_UNARMED");
 
 namespace {
-
-auto is_terrain_memory(const memorized_terrain_tile& memory) -> bool {
-    return !memory.tile.empty() && ter_str_id(memory.tile).is_valid();
-}
-
-auto has_memorized_terrain_at(avatar& you, map& /*here*/, const tripoint_bub_ms& target) -> bool {
-    if (!you.should_show_map_memory()) { return false; }
-
-    const auto abs_target = bub_to_abs(target);
-    return is_terrain_memory(you.get_terrain_tile(abs_target))
-        || is_terrain_memory(you.get_memorized_tile(abs_target));
-}
 
 const flag_id flag_NO_GRAB("NO_GRAB");
 
@@ -313,7 +301,7 @@ static void generate_weather_anim_frame(const weather_type_id& wtype, weather_pr
         + point(-getmaxx(g->w_terrain) / 2 + u.bub_pos().x(),
                 -getmaxy(g->w_terrain) / 2 + u.bub_pos().y()));
 
-    if (tile_iso && use_tiles) {
+    if (game_ui::isometric_map()) {
         iStart.x = 0;
         iStart.y = 0;
         iEnd.x = g_mapsize_x;
@@ -1940,10 +1928,7 @@ bool game::handle_action() {
             mouse_target = mouse_pos;
 
             if (act == ACTION_SELECT) {
-                if (!avatar_knows_travel_destination(u, *mouse_target)
-                    && !has_memorized_terrain_at(u, m, *mouse_target)) {
-                    return false;
-                }
+                if (!avatar_knows_travel_destination(u, *mouse_target)) { return false; }
                 // Note: The following has the potential side effect of
                 // setting auto-move destination state in addition to setting
                 // act.
@@ -2027,7 +2012,7 @@ bool game::handle_action() {
                     {ACTION_SHIFT_NW, {point_north_west, point_north}},
                 };
                 u.view_offset +=
-                    use_tiles && tile_iso
+                    game_ui::isometric_map()
                         ? shift_delta.at(act).second * soffset
                         : shift_delta.at(act).first * soffset;
             } break;

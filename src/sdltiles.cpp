@@ -3693,7 +3693,6 @@ void catacurses::init_interface() {
 #    endif
         throw;
     }
-    use_tiles = true;
     color_loader<SDL_Color>().load(windowsPalette);
     init_colors();
 
@@ -3768,7 +3767,6 @@ void tileset_loading::load_pair(load_mode mode) {
     tileset_mutation_overlay_ordering = local->current_tileset()->get_overlay_ordering();
     tilecontext = std::move(local);
     overmap_tilecontext = std::move(overmap);
-    tile_iso = tilecontext->tile_iso;
     if (recover) {
         get_options().get_option("TILES").setValue(local_id);
         get_options().get_option("OVERMAP_TILES").setValue(overmap_id);
@@ -3784,7 +3782,6 @@ void tileset_loading::report_loaded_tilesets() {
 
 // Ends the terminal, destroy everything
 void catacurses::endwin() {
-    use_tiles = false;
     tilecontext.reset();
     overmap_tilecontext.reset();
     font.reset();
@@ -3982,8 +3979,8 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
     const auto iso =
         capture_win == g->w_overmap
             ? overmap_tilecontext && overmap_tilecontext->tile_iso
-            : tile_iso;
-    if (iso && use_tiles) {
+            : game_ui::isometric_map();
+    if (iso) {
         const float win_mid_x = win_min.x + win_size.x / 2.0f;
         const float win_mid_y = -win_min.y + win_size.y / 2.0f;
         const int screen_col = std::round((screen_pos.x - win_mid_x) / (fw / 2.0));
@@ -4005,22 +4002,22 @@ int get_terminal_height() { return TERMINAL_HEIGHT; }
 int get_scaling_factor() { return scaling_factor; }
 
 static int map_font_width() {
-    if (use_tiles && tilecontext) { return tilecontext->get_tile_width(); }
+    if (tilecontext) { return tilecontext->get_tile_width(); }
     return (map_font ? map_font.get() : font.get())->width;
 }
 
 static int map_font_height() {
-    if (use_tiles && tilecontext) { return tilecontext->get_tile_height(); }
+    if (tilecontext) { return tilecontext->get_tile_height(); }
     return (map_font ? map_font.get() : font.get())->height;
 }
 
 static int overmap_font_width() {
-    if (use_tiles && overmap_tilecontext) { return overmap_tilecontext->get_tile_width(); }
+    if (overmap_tilecontext) { return overmap_tilecontext->get_tile_width(); }
     return fontwidth;
 }
 
 static int overmap_font_height() {
-    if (use_tiles && overmap_tilecontext) { return overmap_tilecontext->get_tile_height(); }
+    if (overmap_tilecontext) { return overmap_tilecontext->get_tile_height(); }
     return fontheight;
 }
 
@@ -4043,7 +4040,7 @@ void to_overmap_font_dimension(int& w, int& h) {
     h = (h * fontheight) / overmap_font_height();
 }
 
-bool is_draw_tiles_mode() { return use_tiles; }
+auto game_ui::isometric_map() -> bool { return tilecontext && tilecontext->tile_iso; }
 
 /** Saves a screenshot of the current viewport, as a PNG file, to the given location.
  * @param file_path: A full path to the file where the screenshot should be saved.

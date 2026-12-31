@@ -2,7 +2,6 @@
 
 #if defined(TILES)
 
-#    include "cached_options.h"
 #    include "cata_tiles.h"
 #    include "game.h"
 #    include "sdl_geometry.h"
@@ -31,7 +30,6 @@ struct tile_context_fixture::impl {
     float saved_zoom = DEFAULT_TILESET_ZOOM;
     int saved_fontwidth = 0;
     int saved_fontheight = 0;
-    bool saved_use_tiles = false;
     bool installed_renderer = false;
     bool globals_installed = false;
 };
@@ -76,7 +74,6 @@ tile_context_fixture::tile_context_fixture(const bool alias_overmap_context)
     if (g) { pimpl_->saved_zoom = g->get_zoom(); }
     pimpl_->saved_tilecontext = std::exchange(tilecontext, pimpl_->tiles);
     pimpl_->saved_overmap_tilecontext = std::exchange(overmap_tilecontext, pimpl_->overmap_tiles);
-    pimpl_->saved_use_tiles = std::exchange(use_tiles, true);
     pimpl_->globals_installed = true;
     valid_ = true;
 }
@@ -91,7 +88,6 @@ tile_context_fixture::~tile_context_fixture() {
         }
         tilecontext = std::move(pimpl_->saved_tilecontext);
         overmap_tilecontext = std::move(pimpl_->saved_overmap_tilecontext);
-        use_tiles = pimpl_->saved_use_tiles;
     }
     // destroy tile contexts before the renderer, and the renderer before the window
     pimpl_->overmap_tiles.reset();

@@ -11,7 +11,6 @@
 #include "line.h"
 #include "map/map.h"
 #include "map/mapdata.h"
-#include "map_memory.h"
 #include "monster.h"
 #include "mtype.h"
 #include "options.h"
@@ -45,14 +44,6 @@
 namespace {
 
 constexpr int EXPLOSION_MULTIPLIER = 7;
-
-auto has_memorized_terrain_at(avatar& you, map& /*here*/, const tripoint_bub_ms& target) -> bool {
-    if (!you.should_show_map_memory()) { return false; }
-
-    const auto abs_target = bub_to_abs(target);
-    return ter_str_id(you.get_terrain_tile(abs_target).tile).is_valid()
-        || ter_str_id(you.get_memorized_tile(abs_target).tile).is_valid();
-}
 
 class basic_animation {
 public:
@@ -427,10 +418,7 @@ void game::draw_hit_player(const Character& p, const int) {
 
 void game::draw_target_line(
     const tripoint_bub_ms& p, const std::vector<tripoint_bub_ms>& points, bool noreveal) {
-    if (!noreveal && !avatar_knows_travel_destination(u, p)
-        && !has_memorized_terrain_at(u, get_map(), p)) {
-        return;
-    }
+    if (!noreveal && !avatar_knows_travel_destination(u, p)) { return; }
 
     if (test_mode || !tilecontext) { return; }
 
@@ -542,7 +530,7 @@ void game::draw_zones(const zone_draw_options&) {}
 
 #if defined(TILES)
 void game::draw_radiation_override(const tripoint_bub_ms& p, const int rad) {
-    if (use_tiles) { tilecontext->init_draw_radiation_override(p, rad); }
+    if (tilecontext) { tilecontext->init_draw_radiation_override(p, rad); }
 }
 #else
 void game::draw_radiation_override(const tripoint_bub_ms&, const int) {}
@@ -550,7 +538,7 @@ void game::draw_radiation_override(const tripoint_bub_ms&, const int) {}
 
 #if defined(TILES)
 void game::draw_terrain_override(const tripoint_bub_ms& p, const ter_id& id) {
-    if (use_tiles) { tilecontext->init_draw_terrain_override(p, id); }
+    if (tilecontext) { tilecontext->init_draw_terrain_override(p, id); }
 }
 #else
 void game::draw_terrain_override(const tripoint_bub_ms&, const ter_id&) {}
@@ -558,7 +546,7 @@ void game::draw_terrain_override(const tripoint_bub_ms&, const ter_id&) {}
 
 #if defined(TILES)
 void game::draw_furniture_override(const tripoint_bub_ms& p, const furn_id& id) {
-    if (use_tiles) { tilecontext->init_draw_furniture_override(p, id); }
+    if (tilecontext) { tilecontext->init_draw_furniture_override(p, id); }
 }
 #else
 void game::draw_furniture_override(const tripoint_bub_ms&, const furn_id&) {}
@@ -566,7 +554,7 @@ void game::draw_furniture_override(const tripoint_bub_ms&, const furn_id&) {}
 
 #if defined(TILES)
 void game::draw_graffiti_override(const tripoint_bub_ms& p, const bool has) {
-    if (use_tiles) { tilecontext->init_draw_graffiti_override(p, has); }
+    if (tilecontext) { tilecontext->init_draw_graffiti_override(p, has); }
 }
 #else
 void game::draw_graffiti_override(const tripoint_bub_ms&, const bool) {}
@@ -574,7 +562,7 @@ void game::draw_graffiti_override(const tripoint_bub_ms&, const bool) {}
 
 #if defined(TILES)
 void game::draw_trap_override(const tripoint_bub_ms& p, const trap_id& id) {
-    if (use_tiles) { tilecontext->init_draw_trap_override(p, id); }
+    if (tilecontext) { tilecontext->init_draw_trap_override(p, id); }
 }
 #else
 void game::draw_trap_override(const tripoint_bub_ms&, const trap_id&) {}
@@ -582,7 +570,7 @@ void game::draw_trap_override(const tripoint_bub_ms&, const trap_id&) {}
 
 #if defined(TILES)
 void game::draw_field_override(const tripoint_bub_ms& p, const field_type_id& id) {
-    if (use_tiles) { tilecontext->init_draw_field_override(p, id); }
+    if (tilecontext) { tilecontext->init_draw_field_override(p, id); }
 }
 #else
 void game::draw_field_override(const tripoint_bub_ms&, const field_type_id&) {}
@@ -591,7 +579,7 @@ void game::draw_field_override(const tripoint_bub_ms&, const field_type_id&) {}
 #if defined(TILES)
 void game::draw_item_override(
     const tripoint_bub_ms& p, const itype_id& id, const mtype_id& mid, const bool hilite) {
-    if (use_tiles) { tilecontext->init_draw_item_override(p, id, mid, hilite); }
+    if (tilecontext) { tilecontext->init_draw_item_override(p, id, mid, hilite); }
 }
 #else
 void game::draw_item_override(
@@ -602,7 +590,7 @@ void game::draw_item_override(
 void game::draw_vpart_override(
     const tripoint_bub_ms& p, const vpart_id& id, const int part_mod, const units::angle veh_dir,
     const bool hilite, tripoint_mnt_veh mount) {
-    if (use_tiles) {
+    if (tilecontext) {
         // TRIPOINT MIGRATION FIXME
         tilecontext->init_draw_vpart_override(p, id, part_mod, veh_dir, hilite, mount.xy().raw());
     }
@@ -615,7 +603,7 @@ void game::draw_vpart_override(
 
 #if defined(TILES)
 void game::draw_below_override(const tripoint_bub_ms& p, const bool draw) {
-    if (use_tiles) { tilecontext->init_draw_below_override(p, draw); }
+    if (tilecontext) { tilecontext->init_draw_below_override(p, draw); }
 }
 #else
 void game::draw_below_override(const tripoint_bub_ms&, const bool) {}
@@ -625,7 +613,7 @@ void game::draw_below_override(const tripoint_bub_ms&, const bool) {}
 void game::draw_monster_override(
     const tripoint_bub_ms& p, const mtype_id& id, const int count, const bool more,
     const Attitude att) {
-    if (use_tiles) { tilecontext->init_draw_monster_override(p, id, count, more, att); }
+    if (tilecontext) { tilecontext->init_draw_monster_override(p, id, count, more, att); }
 }
 #else
 void game::draw_monster_override(

@@ -6,6 +6,7 @@
 #include "color.h"
 #include "cursesdef.h"
 #include "cursesport.h"
+#include "game_ui.h"
 #include "input.h"
 #include "item.h"
 #include "line.h"
@@ -1544,10 +1545,7 @@ scrollingcombattext::cSCT::cSCT(
     oDir = p_oDir;
 
     // translate from player relative to screen relative direction
-    iso_mode = false;
-#if defined(TILES)
-    iso_mode = tile_iso && use_tiles;
-#endif
+    iso_mode = game_ui::isometric_map();
     oUp = iso_mode ? direction::NORTHEAST : direction::NORTH;
     oUpRight = iso_mode ? direction::EAST : direction::NORTHEAST;
     oRight = iso_mode ? direction::SOUTHEAST : direction::EAST;
@@ -1586,12 +1584,7 @@ void scrollingcombattext::add(
 
         int iCurStep = 0;
 
-        bool tiled = false;
-        bool iso_mode = false;
-#if defined(TILES)
-        tiled = use_tiles;
-        iso_mode = tile_iso && use_tiles;
-#endif
+        const bool iso_mode = game_ui::isometric_map();
 
         if (p_sType == "hp") {
             // Remove old HP bar
@@ -1616,11 +1609,9 @@ void scrollingcombattext::add(
             }
         }
 
-        // in tiles, SCT that scroll downwards are inserted at the beginning of the vector to
-        // prevent oversize ASCII tiles overdrawing messages below them.
-        if (tiled
-            && (p_oDir == direction::SOUTHWEST || p_oDir == direction::SOUTH
-                || p_oDir == (iso_mode ? direction::WEST : direction::SOUTHEAST))) {
+        // Draw downward-scrolling text first so oversized glyphs don't cover later messages.
+        if (p_oDir == direction::SOUTHWEST || p_oDir == direction::SOUTH
+            || p_oDir == (iso_mode ? direction::WEST : direction::SOUTHEAST)) {
 
             // Message offset: multiple impacts in the same direction in short order overriding
             // prior messages (mostly turrets)
@@ -1872,7 +1863,6 @@ int get_terminal_width() {
 int get_terminal_height() { return get_option<int>("TERMINAL_Y"); }
 #    endif
 
-bool is_draw_tiles_mode() { return false; }
 #endif
 
 void mvwprintz(const catacurses::window& w, point p, const nc_color& FG, const std::string& text) {

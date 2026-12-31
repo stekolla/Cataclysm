@@ -71,6 +71,7 @@
 #include <utility>
 
 #if defined(TILES)
+#    include "sdltiles.h"
 #    include "vehicle_preview.h"
 #endif
 
@@ -290,7 +291,7 @@ void veh_interact::allocate_windows() {
     const int disp_w = grid_w - (pane_w * 2) - 2;
 #if defined(TILES)
     // Larger display area when using graphical tiles mode
-    const bool use_tiles_layout = get_option<bool>("VEHICLE_EDIT_TILES") && is_draw_tiles_mode();
+    const bool use_tiles_layout = get_option<bool>("VEHICLE_EDIT_TILES") && tilecontext;
     const int disp_h = page_size * (use_tiles_layout ? 0.65 : 0.45);
 #else
     const int disp_h = page_size * 0.45;
@@ -2273,7 +2274,7 @@ void veh_interact::display_grid() {
  */
 void veh_interact::display_veh() {
 #if defined(TILES)
-    if (get_option<bool>("VEHICLE_EDIT_TILES") && is_draw_tiles_mode()) {
+    if (get_option<bool>("VEHICLE_EDIT_TILES") && tilecontext) {
         display_veh_tiles();
         return;
     }

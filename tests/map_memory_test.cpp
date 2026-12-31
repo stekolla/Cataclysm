@@ -67,7 +67,71 @@ TEST_CASE("map_memory_forgets", "[unit][map_memory]") {
     memory.memorize_symbol(p3, 1);
 }
 
-// TODO: map memory save / load
+TEST_CASE("map_memory_distinguishes_known_cells_from_unseen_cells", "[unit][map_memory]") {
+    map_memory memory;
+    CHECK(memory.memory_at(p1) == map_memory_kind::unseen);
+    memory.memorize_symbol(p1, '#');
+    CHECK(memory.memory_at(p1) == map_memory_kind::legacy_symbol);
+    memory.memorize_terrain_tile(p1, "t_floor", 0, 0);
+    CHECK(memory.get_symbol(p1) == 0);
+    CHECK(memory.memory_at(p1) == map_memory_kind::graphical);
+    memory.memorize_tile(p1, "f_chair", 0, 0);
+    memory.clear_memorized_overlay(p1);
+    CHECK(memory.memory_at(p1) == map_memory_kind::graphical);
+    memory.clear_memorized_tile(p1);
+    CHECK(memory.memory_at(p1) == map_memory_kind::unseen);
+}
+
+TEST_CASE("legacy_coordinate_memory_preserves_layers", "[unit][map_memory]") {
+    std::istringstream data(
+        R"([[[1,2,0,"t_wall",1,2],[3,4,0,"f_table",0,0]],[[1,2,0,35],[5,6,0,46]]])");
+    JsonIn input(data);
+    map_memory memory;
+    memory.load_legacy(input);
+    const tripoint_abs_ms wall(1, 2, 0);
+    CHECK(memory.get_terrain_tile(wall) == memorized_terrain_tile{"t_wall", 1, 2});
+    CHECK(memory.get_tile(wall).tile.empty());
+    CHECK(memory.get_symbol(wall) == 35);
+    CHECK(memory.memory_at(wall) == map_memory_kind::graphical);
+    CHECK(memory.get_tile(tripoint_abs_ms(3, 4, 0)).tile == "f_table");
+    CHECK(memory.memory_at(tripoint_abs_ms(5, 6, 0)) == map_memory_kind::legacy_symbol);
+}
+
+TEST_CASE("map_memory_round_trips_legacy_and_layered_cells", "[unit][map_memory]") {
+    // The legacy count directly follows the symbol. Modern runs may include a terrain layer.
+    std::istringstream input(
+        R"([["",0,0,35,2],["t_wall",1,2,0],["f_chair",0,1,0],["f_table",2,3,35,"t_floor",1,0],["",0,0,0,)"
+        + std::to_string(SEEX * SEEY - 5) + "]]");
+    JsonIn reader(input);
+    mm_submap original;
+    original.deserialize(reader);
+    std::stringstream buffer;
+    JsonOut writer(buffer);
+    original.serialize(writer);
+    JsonIn saved(buffer);
+    mm_submap restored;
+    restored.deserialize(saved);
+    auto cells = submap_tiles();
+    auto it = cells.begin();
+    for (int i = 0; i < 2; ++i, ++it) {
+        CHECK(restored.memory_at(*it) == map_memory_kind::legacy_symbol);
+        CHECK(restored.symbol(*it) == 35);
+        CHECK(restored.terrain_tile(*it).tile.empty());
+    }
+    CHECK(restored.memory_at(*it) == map_memory_kind::graphical);
+    CHECK(restored.tile(*it).tile.empty());
+    CHECK(restored.terrain_tile(*it) == memorized_terrain_tile{"t_wall", 1, 2});
+    ++it;
+    CHECK(restored.memory_at(*it) == map_memory_kind::graphical);
+    CHECK(restored.tile(*it).tile == "f_chair");
+    ++it;
+    CHECK(restored.memory_at(*it) == map_memory_kind::graphical);
+    CHECK(restored.tile(*it) == memorized_terrain_tile{"f_table", 2, 3});
+    CHECK(restored.terrain_tile(*it) == memorized_terrain_tile{"t_floor", 1, 0});
+    CHECK(restored.symbol(*it) == 35);
+    ++it;
+    CHECK(restored.memory_at(*it) == map_memory_kind::unseen);
+}
 
 #include <chrono>
 

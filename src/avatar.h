@@ -23,6 +23,7 @@ class mission;
 class monster;
 class npc;
 class map_memory;
+enum class map_memory_kind;
 struct memorized_terrain_tile;
 
 namespace debug_menu {
@@ -115,7 +116,7 @@ public:
     void memorize_symbol(const tripoint_abs_ms& pos, int symbol);
     void clear_memorized_overlay(const tripoint_abs_ms& pos);
     void clear_memorized_tile(const tripoint_abs_ms& pos);
-    /** Returns last stored map tile in given location in tiles mode */
+    auto memory_at(const tripoint_abs_ms& pos) const -> map_memory_kind;
     bool has_memorized_tile_for_autodrive(const tripoint_abs_ms& p) const;
 
     /** Provides the window and detailed morale data */

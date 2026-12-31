@@ -867,7 +867,7 @@ protected:
     bool would_apply_vision_effects(visibility_type visibility) const;
     bool apply_vision_effects(const tripoint_bub_ms& pos, visibility_type visibility);
 
-    bool draw_block(const tripoint_bub_ms& p, SDL_Color color, int scale);
+    void draw_legacy_memory_marker(const tripoint_bub_ms& p);
 
     auto get_overmap_color(overmapbuffer& o, const tripoint_abs_omt& p) const -> color_tint_pair;
     auto get_terrain_color(const ter_t& t, const map& m, const tripoint_bub_ms& p) const
@@ -1058,8 +1058,7 @@ public:
     int get_tile_width() const { return tile_width; }
     float get_tile_ratiox() const { return tile_ratiox; }
     float get_tile_ratioy() const { return tile_ratioy; }
-    /// Whether this context's tileset is isometric. Shadows the global ::tile_iso, which follows
-    /// tilecontext.
+    /// Whether this context's tileset is isometric.
     bool tile_iso = false;
     void do_tile_loading_report(const std::function<void(std::string)>& out);
     point player_to_screen(point_bub_ms) const;

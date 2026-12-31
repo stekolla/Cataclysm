@@ -25,8 +25,6 @@ extern bool debug_mode;
  */
 extern bool json_report_strict;
 
-/// SDL tile contexts are initialized. False during teardown and headless tests.
-extern bool use_tiles;
 /** Render-only colored light tinting. Always false for non-TILES builds. */
 extern bool colored_lighting;
 
@@ -65,9 +63,6 @@ extern bool prevent_occlusion_transp;
 extern float prevent_occlusion_min_dist;
 /** Override maximum automatic occlusion distance. Values <= 0 use tileset metadata. */
 extern float prevent_occlusion_max_dist;
-
-/** Using isometric tileset. */
-extern bool tile_iso;
 
 /** Static z level effect. */
 extern bool static_z_effect;

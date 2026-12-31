@@ -1856,6 +1856,15 @@ auto update_weather_and_body(const bool decay_fields) -> void {
 
 } // namespace
 
+// A tile frame drains deferred border work. Headless runs must finish it here.
+static void update_submaps_for_frame() {
+#if defined(TILES)
+    submap_loader.update(/*defer_lazy_border_work=*/tilecontext != nullptr);
+#else
+    submap_loader.update();
+#endif
+}
+
 // MAIN GAME LOOP
 // Returns true if game is over (death, saved, quit, etc)
 bool game::do_turn() {
@@ -2247,7 +2256,7 @@ bool game::do_turn() {
     }
     {
         ZoneScopedN("do_turn_submap_loader_update");
-        submap_loader.update(is_draw_tiles_mode());
+        update_submaps_for_frame();
     }
     // Destroy trackers for non-primary dimensions with no remaining tracked submaps.
     {
@@ -3257,7 +3266,7 @@ std::pair<tripoint_rel_omt, tripoint_rel_omt> game::mouse_edge_scrolling(
 tripoint_rel_ms game::mouse_edge_scrolling_terrain(input_context& ctxt) {
     auto ret = mouse_edge_scrolling(
         ctxt, std::max<int>(DEFAULT_TILESET_ZOOM / tileset_zoom, 1),
-        last_mouse_edge_scroll_vector_terrain, tile_iso);
+        last_mouse_edge_scroll_vector_terrain, game_ui::isometric_map());
     last_mouse_edge_scroll_vector_terrain = ret.second;
     last_mouse_edge_scroll_vector_overmap = tripoint_rel_omt::zero();
     return ret.first;
@@ -3403,10 +3412,10 @@ input_context get_default_mode_input_context() {
     ctxt.register_action("debug_sound_walls");
     ctxt.register_action("debug_hour_timer");
     ctxt.register_action("debug_mode");
-    if (use_tiles) {
-        ctxt.register_action("zoom_out");
-        ctxt.register_action("zoom_in");
-    }
+#if defined(TILES)
+    ctxt.register_action("zoom_out");
+    ctxt.register_action("zoom_in");
+#endif
 #if !defined(__ANDROID__)
     ctxt.register_action("toggle_fullscreen");
 #endif
@@ -3879,7 +3888,7 @@ void game::draw(ui_adaptor& ui) {
         const auto cache_z = look_around_ui->active ? u.bub_pos().z() : ter_view_p.z();
         m.build_map_cache(cache_z);
 #if defined(CATA_SDL)
-        if (is_draw_tiles_mode()) {
+        if (tilecontext) {
             const auto player_map_cache_current = cache_z == u.bub_pos().z();
             refresh_player_visibility_cache_if_needed(player_map_cache_current);
         }
@@ -7683,7 +7692,7 @@ void game::zoom_in_overmap() {
 
 auto game::reapply_overmap_zoom() -> void {
 #if defined(TILES)
-    if (use_tiles && overmap_tilecontext && overmap_tilecontext->current_tileset()) {
+    if (overmap_tilecontext && overmap_tilecontext->current_tileset()) {
         overmap_tilecontext->set_draw_scale(overmap_tileset_zoom);
     }
 #endif
@@ -7717,7 +7726,7 @@ void game::set_zoom(const float level) {
 auto game::reapply_zoom() -> void {
 #if defined(TILES)
     // rescale unconditionally: a shared overmap context may have changed the scale behind our back
-    if (use_tiles && tilecontext) { rescale_tileset(tileset_zoom); }
+    if (tilecontext) { rescale_tileset(tileset_zoom); }
 #endif
 }
 
@@ -11161,7 +11170,7 @@ auto game::update_map(const tripoint_abs_ms& center) -> point_rel_sm {
             ensure_distribution_grid_tracker_for(dim_id);
         }
         submap_loader.update_lazy_border_focus(m.get_bound_dimension(), u.abs_pos());
-        submap_loader.update(is_draw_tiles_mode());
+        update_submaps_for_frame();
         // Destroy trackers for non-primary dimensions with no remaining tracked submaps.
         for (auto it = grid_trackers_.begin(); it != grid_trackers_.end();) {
             if (!it->first.is_empty() && !it->second->has_tracked_submaps()) {
@@ -11533,46 +11542,40 @@ void game::display_toggle_overlay(const action_id action) {
     }
 }
 
-void game::display_scent() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_SCENT); }
-}
+void game::display_scent() { display_toggle_overlay(ACTION_DISPLAY_SCENT); }
 
-void game::display_temperature() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_TEMPERATURE); }
-}
+void game::display_temperature() { display_toggle_overlay(ACTION_DISPLAY_TEMPERATURE); }
 
-void game::display_vehicle_ai() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_VEHICLE_AI); }
-}
+void game::display_vehicle_ai() { display_toggle_overlay(ACTION_DISPLAY_VEHICLE_AI); }
 
 void game::display_visibility() {
-    if (use_tiles) {
-        display_toggle_overlay(ACTION_DISPLAY_VISIBILITY);
-        if (display_overlay_state(ACTION_DISPLAY_VISIBILITY)) {
-            std::vector<tripoint_bub_ms> locations;
-            uilist creature_menu;
-            int num_creatures = 0;
-            creature_menu.addentry(num_creatures++, true, MENU_AUTOASSIGN, "%s", _("You"));
-            locations.emplace_back(::get_avatar().bub_pos()); // add player first.
-            for (const Creature& critter : g->all_creatures()) {
-                if (critter.is_player()) { continue; }
-                creature_menu.addentry(num_creatures++, true, MENU_AUTOASSIGN, critter.disp_name());
-                locations.emplace_back(critter.bub_pos());
-            }
-
-            pointmenu_cb callback(locations);
-            creature_menu.callback = &callback;
-            creature_menu.w_y_setup = 0;
-            creature_menu.query();
-            if (creature_menu.ret >= 0
-                && static_cast<size_t>(creature_menu.ret) < locations.size()) {
-                Creature* creature = critter_at<Creature>(locations[creature_menu.ret]);
-                displaying_visibility_creature = creature;
-            }
-        } else {
-            displaying_visibility_creature = nullptr;
+#if defined(TILES)
+    if (!tilecontext) { return; }
+    display_toggle_overlay(ACTION_DISPLAY_VISIBILITY);
+    if (display_overlay_state(ACTION_DISPLAY_VISIBILITY)) {
+        std::vector<tripoint_bub_ms> locations;
+        uilist creature_menu;
+        int num_creatures = 0;
+        creature_menu.addentry(num_creatures++, true, MENU_AUTOASSIGN, "%s", _("You"));
+        locations.emplace_back(::get_avatar().bub_pos()); // add player first.
+        for (const Creature& critter : g->all_creatures()) {
+            if (critter.is_player()) { continue; }
+            creature_menu.addentry(num_creatures++, true, MENU_AUTOASSIGN, critter.disp_name());
+            locations.emplace_back(critter.bub_pos());
         }
+
+        pointmenu_cb callback(locations);
+        creature_menu.callback = &callback;
+        creature_menu.w_y_setup = 0;
+        creature_menu.query();
+        if (creature_menu.ret >= 0 && static_cast<size_t>(creature_menu.ret) < locations.size()) {
+            Creature* creature = critter_at<Creature>(locations[creature_menu.ret]);
+            displaying_visibility_creature = creature;
+        }
+    } else {
+        displaying_visibility_creature = nullptr;
     }
+#endif
 }
 
 void game::toggle_debug_hour_timer() { debug_hour_timer.toggle(); }
@@ -11599,49 +11602,38 @@ void game::debug_hour_timer::print_time() {
 }
 
 void game::display_lighting() {
-    if (use_tiles) {
-        display_toggle_overlay(ACTION_DISPLAY_LIGHTING);
-        if (!g->display_overlay_state(ACTION_DISPLAY_LIGHTING)) { return; }
-        uilist lighting_menu;
-        std::vector<std::string> lighting_menu_strings{"Global lighting conditions"};
+#if defined(TILES)
+    if (!tilecontext) { return; }
+    display_toggle_overlay(ACTION_DISPLAY_LIGHTING);
+    if (!g->display_overlay_state(ACTION_DISPLAY_LIGHTING)) { return; }
+    uilist lighting_menu;
+    std::vector<std::string> lighting_menu_strings{"Global lighting conditions"};
 
-        int count = 0;
-        for (const auto& menu_str : lighting_menu_strings) {
-            lighting_menu.addentry(count++, true, MENU_AUTOASSIGN, "%s", menu_str);
-        }
-
-        lighting_menu.w_y_setup = 0;
-        lighting_menu.query();
-        if ((lighting_menu.ret >= 0)
-            && (static_cast<size_t>(lighting_menu.ret) < lighting_menu_strings.size())) {
-            g->displaying_lighting_condition = lighting_menu.ret;
-        }
+    int count = 0;
+    for (const auto& menu_str : lighting_menu_strings) {
+        lighting_menu.addentry(count++, true, MENU_AUTOASSIGN, "%s", menu_str);
     }
+
+    lighting_menu.w_y_setup = 0;
+    lighting_menu.query();
+    if ((lighting_menu.ret >= 0)
+        && (static_cast<size_t>(lighting_menu.ret) < lighting_menu_strings.size())) {
+        g->displaying_lighting_condition = lighting_menu.ret;
+    }
+#endif
 }
 
-void game::display_radiation() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_RADIATION); }
-}
+void game::display_radiation() { display_toggle_overlay(ACTION_DISPLAY_RADIATION); }
 
-void game::display_transparency() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_TRANSPARENCY); }
-}
+void game::display_transparency() { display_toggle_overlay(ACTION_DISPLAY_TRANSPARENCY); }
 
-void game::display_outside() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_OUTSIDE); }
-}
+void game::display_outside() { display_toggle_overlay(ACTION_DISPLAY_OUTSIDE); }
 
-void game::display_sound_absorption() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_SOUND_ABSORPTION); }
-}
+void game::display_sound_absorption() { display_toggle_overlay(ACTION_DISPLAY_SOUND_ABSORPTION); }
 
-void game::display_sound_walls() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_SOUND_WALLS); }
-}
+void game::display_sound_walls() { display_toggle_overlay(ACTION_DISPLAY_SOUND_WALLS); }
 
-void game::display_tiles_no_vfx() {
-    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_TILES_NO_VFX); }
-}
+void game::display_tiles_no_vfx() { display_toggle_overlay(ACTION_DISPLAY_TILES_NO_VFX); }
 
 void game::process_artifact(item& it, Character& who) {
     const bool worn = who.is_worn(it);

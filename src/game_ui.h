@@ -2,6 +2,11 @@
 
 namespace game_ui {
 void init_ui();
+#if defined(TILES)
+auto isometric_map() -> bool;
+#else
+constexpr auto isometric_map() -> bool { return false; }
+#endif
 auto invalidate_main_ui_adaptor() -> void;
 } // namespace game_ui
 

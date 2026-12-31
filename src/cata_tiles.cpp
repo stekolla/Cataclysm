@@ -334,6 +334,7 @@ struct tile_render_info {
     int screen_row = 0;
     lit_level ll;
     bool invisible[5];
+    bool legacy_marker = false;
     tile_render_info(
         const tripoint_bub_ms& pos, const int height_3d, const lit_level ll,
         const bool (&invisible)[5])
@@ -463,7 +464,6 @@ void cata_tiles::load_tileset(
     tileset_ptr = std::move(new_tileset_ptr);
     tileset_mod_list_stamp = mod_list;
     tile_iso = tileset_ptr->is_iso();
-    if (tilecontext.get() == this) { ::tile_iso = tile_iso; }
 
     set_draw_scale(16);
 
@@ -2049,7 +2049,7 @@ auto decode_tileset_images_ahead(const cata_tiles* const context, const std::str
 } // namespace
 
 auto tileset_loading::decode_images_ahead() -> void {
-    if (!tilecontext || !use_tiles) { return; }
+    if (!tilecontext || !overmap_tilecontext) { return; }
     const auto tileset_id = get_option<std::string>("TILES");
     decode_tileset_images_ahead(tilecontext.get(), tileset_id);
     const auto overmap_tileset_id = get_option<std::string>("OVERMAP_TILES");
@@ -3277,14 +3277,28 @@ void cata_tiles::draw(
 
                     const bool in_map_bounds = here.inbounds(pos);
 
-                    const bool has_memory = has_memory_at(pos);
-
+                    ll = ch.inbounds({x, y}) ? ch.visibility_cache[ch.idx(x, y)] : lit_level::BLANK;
+                    const auto visibility = here.get_visibility(ll, cache);
+                    const auto memory =
+                        get_avatar().should_show_map_memory()
+                            ? get_avatar().memory_at(bub_to_abs(pos))
+                            : map_memory_kind::unseen;
+                    // A legacy symbol conveys knowledge of a location, never its terrain or depth.
+                    if (memory == map_memory_kind::legacy_symbol
+                        && (!in_vis_bounds || would_apply_vision_effects(visibility))
+                        && !has_draw_override(pos)) {
+                        if (in_vis_bounds) { apply_vision_effects(pos, visibility); }
+                        const bool hidden[5] = {true, true, true, true, true};
+                        tile_render_info marker(pos, 0, lit_level::MEMORIZED, hidden);
+                        marker.legacy_marker = true;
+                        min_z = std::min(min_z, z);
+                        queue_draw_point(marker);
+                        break;
+                    }
+                    const bool has_memory = memory != map_memory_kind::unseen;
                     const bool stop_on_memory =
                         z != center.z() && has_memory
                         && (!in_map_bounds || here.ter(pos) != t_open_air);
-
-                    ll = ch.inbounds({x, y}) ? ch.visibility_cache[ch.idx(x, y)] : lit_level::BLANK;
-                    const auto visibility = here.get_visibility(ll, cache);
                     if (in_map_bounds) {
                         if (!would_apply_vision_effects(visibility)) {
                             if (here.ter(pos) != t_open_air) {
@@ -3469,13 +3483,17 @@ void cata_tiles::draw(
                     const auto row_points = std::ranges::subrange(row_begin, row_end);
                     for (tile_render_info& p : row_points) {
                         if (p.pos.z() == z) {
-                            draw_terrain(p.pos, p.ll, p.height_3d, p.invisible,
-                                         center.z() - p.pos.z());
+                            if (p.legacy_marker) {
+                                draw_legacy_memory_marker(p.pos);
+                            } else {
+                                draw_terrain(p.pos, p.ll, p.height_3d, p.invisible,
+                                             center.z() - p.pos.z());
+                            }
                             draw_zone_overlay_for(p);
                         }
                     }
                     for (tile_render_info& p : row_points) {
-                        if (p.pos.z() == z) {
+                        if (p.pos.z() == z && !p.legacy_marker) {
                             for (const auto f : base_drawing_layers) {
                                 (this->*f)(p.pos, p.ll, p.height_3d, p.invisible,
                                            center.z() - p.pos.z());
@@ -3486,6 +3504,10 @@ void cata_tiles::draw(
                     for (tile_render_info& p : row_points) {
                         if (p.pos.z() > z) { continue; }
                         for (const zlevel_layer& f : zlevel_drawing_layers) {
+                            if (p.legacy_marker && z == p.pos.z()
+                                && f.function != &cata_tiles::draw_critter_at) {
+                                continue;
+                            }
                             if (here.inbounds(p.pos) && z != p.pos.z()) {
                                 const auto z_ll =
                                     ch.inbounds({p.pos.x(), p.pos.y()})
@@ -3512,6 +3534,7 @@ void cata_tiles::draw(
     {
         ZoneScopedN("cata_tiles_draw_final_layers");
         for (tile_render_info& p : draw_points) {
+            if (p.legacy_marker) { continue; }
             for (const auto f : final_drawing_layers) {
                 (this->*f)(p.pos, p.ll, p.height_3d, p.invisible, 0);
             }
@@ -4781,11 +4804,7 @@ bool cata_tiles::has_memory_at(const tripoint_bub_ms& p) {
     ZoneScoped;
     if (!::get_avatar().should_show_map_memory()) { return false; }
 
-    const auto abs = bub_to_abs(p);
-    // Check overlay slot (furniture, vpart, trap) and terrain slot separately,
-    // since terrain is now stored in its own slot and may be the only memory present.
-    return !::get_avatar().get_memorized_tile(abs).tile.empty()
-        || !::get_avatar().get_terrain_tile(abs).tile.empty();
+    return get_avatar().memory_at(bub_to_abs(p)) != map_memory_kind::unseen;
 }
 
 auto cata_tiles::get_ter_memory_at(const tripoint_bub_ms& p)
@@ -4822,37 +4841,13 @@ auto cata_tiles::get_vpart_memory_at(const tripoint_bub_ms& p)
     return get_map_memory_of_at<vpart_info>(p);
 }
 
-bool cata_tiles::draw_block(const tripoint_bub_ms& p, SDL_Color color, int scale) {
-    ZoneScoped;
-    SDL_Rect rect;
-    rect.h = tile_width / scale;
-    rect.w = tile_height / scale;
-
-    if (tile_iso) {
-        rect.h = (rect.h * 2) / 3;
-        rect.w = (rect.w * 3) / 4;
-    }
-    // translate from player-relative to screen relative tile position
-    point screen;
-    if (tile_iso) {
-        screen.x =
-            ((p.x() - o.x()) - (o.y() - p.y()) + screentile_width - 2) * tile_width / 2 + op.x;
-        // y uses tile_width because width is definitive for iso tiles
-        // tile footprints are half as tall as wide, arbitrarily tall
-        screen.y =
-            ((p.y() - o.y()) - (p.x() - o.x()) - 4) * tile_width / 4
-            + screentile_height * tile_height / 2 + // TODO: more obvious centering math
-            op.y;
-    } else {
-        screen.x = (p.x() - o.x()) * tile_width + op.x;
-        screen.y = (p.y() - o.y()) * tile_height + op.y;
-    }
-    rect.x = screen.x + (tile_width - rect.w) / 2;
-    rect.y = screen.y + (tile_height - rect.h) / 2;
-    if (tile_iso) { rect.y += tile_height / 8; }
-
-    geometry->rect(renderer, point{rect.x, rect.y}, rect.w, rect.h, color);
-    return true;
+void cata_tiles::draw_legacy_memory_marker(const tripoint_bub_ms& p) {
+    const int width = std::max(1, tile_width / 2);
+    const int height = std::max(1, tile_iso ? tile_width / 4 : tile_height / 2);
+    const point offset(
+        (tile_width - width) / 2, (tile_height - height) / 2 + (tile_iso ? tile_height / 8 : 0));
+    geometry->rect(
+        renderer, player_to_screen(p.xy()) + offset, width, height, SDL_Color{105, 105, 105, 255});
 }
 
 bool cata_tiles::draw_terrain(

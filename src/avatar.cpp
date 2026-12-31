@@ -255,6 +255,10 @@ void avatar::clear_memorized_tile(const tripoint_abs_ms& pos) {
     player_map_memory->clear_memorized_tile(pos);
 }
 
+auto avatar::memory_at(const tripoint_abs_ms& pos) const -> map_memory_kind {
+    return player_map_memory->memory_at(pos);
+}
+
 bool avatar::has_memorized_tile_for_autodrive(const tripoint_abs_ms& p) const {
     return player_map_memory->has_memory_for_autodrive(p);
 }

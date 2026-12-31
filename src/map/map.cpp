@@ -2410,10 +2410,6 @@ auto map::get_known_connections(
     auto& ch = access_cache(p.z());
     if (!ch.inbounds(p.xy())) { return 0; }
     uint8_t val = 0;
-    const auto is_memorized = [&](const tripoint_bub_ms& q) {
-        return !get_avatar().get_memorized_tile(map_local_to_abs(*this, q)).tile.empty();
-    };
-
     const bool overridden = override.contains(p);
     const bool is_transparent =
         ch.transparency_cache[ch.idx(p.x(), p.y())] > LIGHT_TRANSPARENCY_SOLID;
@@ -2424,19 +2420,23 @@ auto map::get_known_connections(
         if (!inbounds(neighbour)) { continue; }
         const auto neighbour_override = override.find(neighbour);
         const bool neighbour_overridden = neighbour_override != override.end();
-        // if there's some non-memory terrain to show at the neighboring tile
-        const bool may_connect =
-            neighbour_overridden
-            || get_visibility(ch.visibility_cache[ch.idx(neighbour.x(), neighbour.y())],
-                              get_visibility_variables_cache())
-                   == VIS_CLEAR
-            ||
-            // or if an actual center tile is transparent or next to a memorized tile
-            (!overridden && (is_transparent || is_memorized(neighbour)));
-        if (may_connect) {
-            const ter_t& neighbour_terrain =
+        const bool visible =
+            get_visibility(ch.visibility_cache[ch.idx(neighbour.x(), neighbour.y())],
+                           get_visibility_variables_cache())
+            == VIS_CLEAR;
+        if (neighbour_overridden || visible || (!overridden && is_transparent)) {
+            const auto& actual =
                 neighbour_overridden ? neighbour_override->second.obj() : ter(neighbour).obj();
-            if (neighbour_terrain.connects_to(connect_group)) { val += 1 << i; }
+            if (actual.connects_to(connect_group)) { val |= 1 << i; }
+        } else if (!overridden) {
+            // A remembered neighbour can only supply connections from its saved layer.
+            const auto pos = map_local_to_abs(*this, neighbour);
+            const auto terrain = get_avatar().get_terrain_tile(pos);
+            const ter_str_id id(
+                terrain.tile.empty() ? get_avatar().get_memorized_tile(pos).tile : terrain.tile);
+            if (!id.is_empty() && id.is_valid() && id->connects_to(connect_group)) {
+                val |= 1 << i;
+            }
         }
     }
 
@@ -2450,10 +2450,6 @@ auto map::get_known_connections_f(
     const level_cache& ch = access_cache(p.z());
     if (!ch.inbounds(p.xy())) { return 0; }
     uint8_t val = 0;
-    const auto is_memorized = [&](const tripoint_bub_ms& q) {
-        return !get_avatar().get_memorized_tile(map_local_to_abs(*this, q)).tile.empty();
-    };
-
     const bool overridden = override.contains(p);
     const bool is_transparent =
         ch.transparency_cache[ch.idx(p.x(), p.y())] > LIGHT_TRANSPARENCY_SOLID;
@@ -2464,20 +2460,21 @@ auto map::get_known_connections_f(
         if (!inbounds(pt)) { continue; }
         const auto neighbour_override = override.find(pt);
         const bool neighbour_overridden = neighbour_override != override.end();
-        // if there's some non-memory terrain to show at the neighboring tile
-        const bool may_connect =
-            neighbour_overridden
-            || get_visibility(
-                   ch.visibility_cache[ch.idx(pt.x(), pt.y())], get_visibility_variables_cache())
-                   == visibility_type::VIS_CLEAR
-            ||
-            // or if an actual center tile is transparent or
-            // next to a memorized tile
-            (!overridden && (is_transparent || is_memorized(pt)));
-        if (may_connect) {
-            const furn_t& neighbour_furn =
+        const bool visible =
+            get_visibility(
+                ch.visibility_cache[ch.idx(pt.x(), pt.y())], get_visibility_variables_cache())
+            == VIS_CLEAR;
+        if (neighbour_overridden || visible || (!overridden && is_transparent)) {
+            const auto& actual =
                 neighbour_overridden ? neighbour_override->second.obj() : furn(pt).obj();
-            if (neighbour_furn.connects_to(connect_group)) { val += 1 << i; }
+            if (actual.connects_to(connect_group)) { val |= 1 << i; }
+        } else if (!overridden) {
+            // A remembered neighbour can only supply connections from its saved layer.
+            const auto pos = map_local_to_abs(*this, pt);
+            const furn_str_id id(get_avatar().get_memorized_tile(pos).tile);
+            if (!id.is_empty() && id.is_valid() && id->connects_to(connect_group)) {
+                val |= 1 << i;
+            }
         }
     }
 

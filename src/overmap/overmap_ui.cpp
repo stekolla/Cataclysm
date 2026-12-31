@@ -1311,10 +1311,10 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     ictxt.register_action("CONFIRM");
     ictxt.register_action("LEVEL_UP");
     ictxt.register_action("LEVEL_DOWN");
-    if (use_tiles) {
-        ictxt.register_action("ZOOM_OUT");
-        ictxt.register_action("ZOOM_IN");
-    }
+#if defined(TILES)
+    ictxt.register_action("ZOOM_OUT");
+    ictxt.register_action("ZOOM_IN");
+#endif
     ictxt.register_action("HELP_KEYBINDINGS");
     ictxt.register_action("MOUSE_MOVE");
     ictxt.register_action("SELECT");

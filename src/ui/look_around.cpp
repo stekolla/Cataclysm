@@ -668,12 +668,10 @@ auto game::look_around_state::show(
     ctxt.register_action("CONFIRM");
     ctxt.register_action("QUIT");
     ctxt.register_action("HELP_KEYBINDINGS");
-    if (use_tiles) {
-        ctxt.register_action("zoom_out");
-        ctxt.register_action("zoom_in");
-        ctxt.register_action("debug_tileset");
-    }
 #if defined(TILES)
+    ctxt.register_action("zoom_out");
+    ctxt.register_action("zoom_in");
+    ctxt.register_action("debug_tileset");
     ctxt.register_action("toggle_pixel_minimap");
     ctxt.register_action("toggle_zone_overlay");
 #endif // TILES

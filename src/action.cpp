@@ -12,6 +12,7 @@
 #include "flag.h"
 #include "game.h"
 #include "game/creature_lookup.h"
+#include "game_ui.h"
 #include "iexamine.h"
 #include "input.h"
 #include "item.h"
@@ -697,7 +698,7 @@ action_id get_movement_action_from_delta(const tripoint_rel_ms& d, iso_rotate ro
         return ACTION_MOVE_UP;
     }
 
-    const bool iso_mode = rot == iso_rotate::yes && use_tiles && tile_iso;
+    const bool iso_mode = rot == iso_rotate::yes && game_ui::isometric_map();
     if (d.xy() == point_rel_ms::north()) {
         return iso_mode ? ACTION_MOVE_FORTH_LEFT : ACTION_MOVE_FORTH;
     } else if (d.xy() == point_rel_ms::north_east()) {
@@ -718,7 +719,7 @@ action_id get_movement_action_from_delta(const tripoint_rel_ms& d, iso_rotate ro
 }
 
 point_rel_ms get_delta_from_movement_action(const action_id act, const iso_rotate rot) {
-    const bool iso_mode = rot == iso_rotate::yes && use_tiles && tile_iso;
+    const bool iso_mode = rot == iso_rotate::yes && game_ui::isometric_map();
     switch (act) {
         case ACTION_MOVE_FORTH:
             return iso_mode ? point_rel_ms::north_east() : point_rel_ms::north();
@@ -1134,7 +1135,7 @@ action_id handle_action_menu() {
                 {ACTION_WAIT, ACTION_SLEEP, ACTION_BIONICS, ACTION_MUTATIONS, ACTION_PERKS,
                  ACTION_CONTROL_VEHICLE, ACTION_ITEMACTION, ACTION_TOGGLE_THIEF_MODE});
 #if defined(TILES)
-            if (use_tiles) { register_actions({ACTION_ZOOM_OUT, ACTION_ZOOM_IN}); }
+            register_actions({ACTION_ZOOM_OUT, ACTION_ZOOM_IN});
 #endif
             register_lua_action_entries(category_id);
         } else {

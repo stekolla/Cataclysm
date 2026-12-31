@@ -84,7 +84,13 @@ A later write can replace it. Loose items, their stack marker and ordinary creat
 do not persist in this way. Special vision can draw `infrared_creature` or another
 indicator without revealing the scene.
 
-Vehicles have an exception. When an invisible position is queued and a live vehicle is
+An older save may remember only a symbol. With map memory enabled, a gray marker
+shows that the location is known until the player sees it again. Its shape and color
+are independent of the symbol and the hidden terrain. A saved terrain or overlay ID
+takes precedence over a legacy symbol. Travel and autodrive recognize all three
+forms of memory, even when the player hides the memory layer.
+
+Vehicles have an exception for graphical memories. When an invisible position is queued and a live vehicle is
 present, `draw_vpart` can draw its current selected part through the memory filter. It
 can also fall back to a saved part when no vehicle is present. Moving vehicles clear
 remembered overlays on visible draws. Check a parked vehicle, a moving one and its old
@@ -182,8 +188,9 @@ the per-layer exceptions, opacity, lighting and visibility decisions.
 
 The browser draws the local map and full overmap through their tile contexts.
 [Targeting and animation](../../src/animation.cpp) queue highlights, cursors, paths and
-effects in map coordinates. The headless test backend skips these draws. Older saves can
-still use [symbol memory](../../src/map_memory.cpp) to recognize travel destinations.
+effects in map coordinates. [Input](../../src/input.cpp) uses the local context’s projection for
+directional movement. Pointer selection uses the projection of the selected map.
+The headless test backend skips world drawing.
 
 The [overmap UI](../../src/overmap/overmap_ui.cpp) supplies the current view to the
 renderer. Marked paths use light blue highlights, debug NPC routes use red and a

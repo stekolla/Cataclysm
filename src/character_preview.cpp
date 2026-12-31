@@ -325,7 +325,7 @@ void character_preview_window::clear() const {
 }
 
 bool character_preview_window::existing_available() {
-    return use_tiles && tilecontext && get_player_map_if_available();
+    return tilecontext && get_player_map_if_available();
 }
 
 void character_preview_window::display_existing(

@@ -3803,7 +3803,10 @@ void map_memory::load_legacy(JsonIn& jsin) {
         const auto cp = project_remain<coords::sm>(elem.first);
         shared_ptr_fast<mm_submap> sm = find_submap(cp.quotient_tripoint);
         if (!sm) { sm = allocate_submap(cp.quotient_tripoint); }
-        if (elem.second.tile != mm_submap::default_tile) {
+        // Match the terrain migration in mm_submap::deserialize for legacy coordinate lists.
+        if (elem.second.tile.tile.starts_with("t_")) {
+            sm->set_terrain_tile(cp.remainder, elem.second.tile);
+        } else if (elem.second.tile != mm_submap::default_tile) {
             sm->set_tile(cp.remainder, elem.second.tile);
         }
         if (elem.second.symbol != mm_submap::default_symbol) {

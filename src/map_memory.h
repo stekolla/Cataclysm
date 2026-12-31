@@ -10,6 +10,8 @@
 class JsonOut;
 class JsonIn;
 
+enum class map_memory_kind { unseen, legacy_symbol, graphical };
+
 struct memorized_terrain_tile {
     std::string tile;
     int subtile;
@@ -30,6 +32,8 @@ public:
     static const int default_symbol;
 
     mm_submap();
+
+    auto memory_at(const point_sm_ms& p) const -> map_memory_kind;
 
     /** Whether this mm_submap is empty. Empty submaps are skipped during saving. */
     bool is_empty() const { return tiles.empty() && symbols.empty() && terrain_tiles.empty(); }
@@ -167,12 +171,10 @@ public:
      */
     memorized_terrain_tile get_terrain_tile(const tripoint_abs_ms& pos);
 
-    /**
-     * For autodrive use only.
-     * Checks whether tile at given pos was memorized.
-     * @param pos tile position, in global ms coords.
-     */
-    bool has_memory_for_autodrive(const tripoint_abs_ms& pos);
+    auto memory_at(const tripoint_abs_ms& pos) -> map_memory_kind;
+    bool has_memory_for_autodrive(const tripoint_abs_ms& pos) {
+        return memory_at(pos) != map_memory_kind::unseen;
+    }
 
     /**
      * Memorizes given symbol, overwriting old value.

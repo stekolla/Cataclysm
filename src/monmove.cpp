@@ -18,6 +18,7 @@
 #include "game/creature_lookup.h"
 #include "game/player_visibility.h"
 #include "game_constants.h"
+#include "game_ui.h"
 #include "init.h"
 #include "int_id.h"
 #include "line.h"
@@ -1560,7 +1561,7 @@ void monster::execute_action(const monster_action_t& action) {
     // Facing direction update.
     {
         const auto new_d(dest.xy() - bub_pos().xy());
-        if (!tile_iso) {
+        if (!game_ui::isometric_map()) {
             if (new_d.x() < 0) {
                 facing = FD_LEFT;
             } else if (new_d.x() > 0) {

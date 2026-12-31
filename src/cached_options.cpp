@@ -6,7 +6,6 @@ bool test_mode = false;
 bool debug_mode = false;
 bool json_report_strict = true;
 bool log_activity_skip_state = false;
-bool use_tiles = false;
 bool colored_lighting = false;
 bool use_pinyin_search = false;
 bool log_from_top;
@@ -23,7 +22,6 @@ float prevent_occlusion_min_dist = 0.0f;
 float prevent_occlusion_max_dist = 0.0f;
 bool static_z_effect = false;
 bool overmap_transparency = true;
-bool tile_iso;
 bool pixel_minimap_option = false;
 int PICKUP_RANGE;
 

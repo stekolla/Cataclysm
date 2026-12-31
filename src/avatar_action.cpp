@@ -21,6 +21,7 @@
 #include "game/creature_lookup.h"
 #include "game_constants.h"
 #include "game_inventory.h"
+#include "game_ui.h"
 #include "gun_mode.h"
 #include "int_id.h"
 #include "inventory.h"
@@ -404,7 +405,7 @@ bool avatar_action::move(avatar& you, map& m, const tripoint_rel_ms& d) {
     // to match.
     point_bub_ms new_d(dest_loc.xy() + point_rel_ms(-you.bub_pos().x(), -you.bub_pos().y()));
 
-    if (!tile_iso) {
+    if (!game_ui::isometric_map()) {
         if (new_d.x() > 0) {
             you.facing = FD_RIGHT;
             if (is_riding) { you.mounted_creature->facing = FD_RIGHT; }

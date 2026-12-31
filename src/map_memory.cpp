@@ -38,18 +38,17 @@ const memorized_terrain_tile& map_memory::get_tile(const tripoint_abs_ms& pos) {
     return sm.tile(p.remainder);
 }
 
-bool map_memory::has_memory_for_autodrive(const tripoint_abs_ms& pos) {
-    // HACK: Map memory is not supposed to be used by ingame mechanics.
-    //       It's just a graphical overlay, it memorizes tileset tiles and text symbols.
-    //       Problem is, many cars' headlights won't cover every ground tile in front of them at
-    //       night, and these dark tiles would be considered as possible obstacles. To work around
-    //       it, we check for whether map memory has any data associated with the tile and then
-    //       assume it's up to date, which works in 99% cases. Oh, and we don't want to use
-    //       get_tile() and get_symbol() to avoid looking up the mm_submap twice.
+auto mm_submap::memory_at(const point_sm_ms& p) const -> map_memory_kind {
+    if (!terrain_tile(p).tile.empty() || !tile(p).tile.empty()) {
+        return map_memory_kind::graphical;
+    }
+    return symbol(p) == default_symbol ? map_memory_kind::unseen : map_memory_kind::legacy_symbol;
+}
+
+auto map_memory::memory_at(const tripoint_abs_ms& pos) -> map_memory_kind {
+    if (pos.z() < -OVERMAP_DEPTH || pos.z() > OVERMAP_HEIGHT) { return map_memory_kind::unseen; }
     const auto p = project_remain<coords::sm>(pos);
-    shared_ptr_fast<mm_submap> sm = fetch_submap(p.quotient_tripoint);
-    return sm->tile(p.remainder) != mm_submap::default_tile
-        || sm->symbol(p.remainder) != mm_submap::default_symbol;
+    return get_submap(p.quotient_tripoint).memory_at(p.remainder);
 }
 
 void map_memory::memorize_tile(
@@ -76,6 +75,9 @@ void map_memory::memorize_terrain_tile(
     const auto p = project_remain<coords::sm>(pos);
     mm_submap& sm = get_submap(p.quotient_tripoint);
     sm.set_terrain_tile(p.remainder, memorized_terrain_tile{ter, subtile, rotation});
+    if (!ter.empty() && sm.symbol(p.remainder) != mm_submap::default_symbol) {
+        sm.set_symbol(p.remainder, mm_submap::default_symbol);
+    }
 }
 
 memorized_terrain_tile map_memory::get_terrain_tile(const tripoint_abs_ms& pos) {

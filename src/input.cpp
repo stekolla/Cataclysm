@@ -9,6 +9,7 @@
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "game.h"
+#include "game_ui.h"
 #include "help.h"
 #include "ime.h"
 #include "json.h"
@@ -975,7 +976,7 @@ std::optional<tripoint_rel_ms> input_context::get_direction(const std::string& a
         rotate_direction_cw(p.x(), p.y());
         return p;
     });
-    const auto transform = iso_mode && tile_iso && use_tiles ? rotate : noop;
+    const auto transform = iso_mode && game_ui::isometric_map() ? rotate : noop;
 
     if (action == "UP") {
         return transform(tripoint_rel_ms::north());

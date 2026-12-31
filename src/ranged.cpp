@@ -3259,7 +3259,7 @@ bool target_ui::set_cursor_pos(const tripoint_bub_ms& new_pos) {
 
     // Make player's sprite flip to face the current target
     auto d = dst.xy() - src.xy();
-    if (!tile_iso) {
+    if (!game_ui::isometric_map()) {
 
         if (d.x() > 0) {
             you->facing = FacingDirection::FD_RIGHT;
