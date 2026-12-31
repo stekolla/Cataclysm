@@ -179,9 +179,9 @@ color_tag_parse_result::tag_type update_color_stack(
 }
 
 void print_colored_text(
-    const catacurses::window& w, point p, nc_color& color, const nc_color& base_color,
+    const text_grid& w, point p, nc_color& color, const nc_color& base_color,
     const std::string& text, const report_color_error color_error) {
-    if (p.y > -1 && p.x > -1) { wmove(w, p); }
+    if (p.y > -1 && p.x > -1) { w.set_cursor(p); }
     const auto color_segments = split_by_color(text);
     std::stack<nc_color> color_stack;
     color_stack.push(color);
@@ -201,7 +201,7 @@ void print_colored_text(
 }
 
 void trim_and_print(
-    const catacurses::window& w, point begin, const int width, const nc_color& base_color,
+    const text_grid& w, point begin, const int width, const nc_color& base_color,
     const std::string& text, const report_color_error color_error) {
     std::string sText = trim_by_length(text, width);
     nc_color dummy = base_color;
@@ -249,11 +249,11 @@ std::string trim_by_length(const std::string& text, int width) {
 }
 
 int print_scrollable(
-    const catacurses::window& w, int begin_line, const std::string& text,
-    const nc_color& base_color, const std::string& scroll_msg) {
-    const size_t wwidth = getmaxx(w);
+    const text_grid& w, int begin_line, const std::string& text, const nc_color& base_color,
+    const std::string& scroll_msg) {
+    const size_t wwidth = w.width();
     const auto text_lines = foldstring(text, wwidth);
-    size_t wheight = getmaxy(w);
+    size_t wheight = w.height();
     const auto print_scroll_msg = text_lines.size() > wheight;
     if (print_scroll_msg && !scroll_msg.empty()) {
         // keep the last line free for a message to the player
@@ -277,8 +277,8 @@ int print_scrollable(
 
 // returns number of printed lines
 int fold_and_print(
-    const catacurses::window& w, point begin, int width, const nc_color& base_color,
-    const std::string& text, const char split) {
+    const text_grid& w, point begin, int width, const nc_color& base_color, const std::string& text,
+    const char split) {
     nc_color color = base_color;
     std::vector<std::string> textformatted = foldstring(text, width, split);
     for (int line_num = 0; static_cast<size_t>(line_num) < textformatted.size(); line_num++) {
@@ -289,14 +289,14 @@ int fold_and_print(
 }
 
 int fold_and_print_from(
-    const catacurses::window& w, point begin, int width, int begin_line, const nc_color& base_color,
+    const text_grid& w, point begin, int width, int begin_line, const nc_color& base_color,
     const std::string& text) {
-    const int iWinHeight = getmaxy(w);
+    const int iWinHeight = w.height();
     std::stack<nc_color> color_stack;
     std::vector<std::string> textformatted = foldstring(text, width);
     for (int line_num = 0; static_cast<size_t>(line_num) < textformatted.size(); line_num++) {
         if (line_num + begin.y - begin_line == iWinHeight) { break; }
-        if (line_num >= begin_line) { wmove(w, begin + point(0, -begin_line + line_num)); }
+        if (line_num >= begin_line) { w.set_cursor(begin + point(0, -begin_line + line_num)); }
         // split into colorable sections
         std::vector<std::string> color_segments = split_by_color(textformatted[line_num]);
         // for each section, get the color, and print it
@@ -320,7 +320,7 @@ int fold_and_print_from(
 }
 
 void scrollable_text(
-    const std::function<catacurses::window()>& init_window, const std::string& title,
+    const std::function<text_grid()>& init_window, const std::string& title,
     const std::string& text) {
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     constexpr point text2(1, 1);
@@ -334,7 +334,7 @@ void scrollable_text(
     ctxt.register_action("QUIT");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    catacurses::window w;
+    text_grid w;
     int width = 0;
     int height = 0;
     int text_w = 0;
@@ -347,8 +347,8 @@ void scrollable_text(
     const auto screen_resize_cb = [&](ui_adaptor& ui) {
         w = init_window();
 
-        width = getmaxx(w);
-        height = getmaxy(w);
+        width = w.width();
+        height = w.height();
         text_w = std::max(0, width - 2);
         text_h = std::max(0, height - 2);
 
@@ -360,7 +360,7 @@ void scrollable_text(
     screen_resize_cb(ui);
     ui.on_screen_resize(screen_resize_cb);
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
+        w.clear();
         draw_border(w, BORDER_COLOR, title, c_black_white);
         for (int line = beg_line, pos_y = text2.y;
              line < std::min<int>(beg_line + text_h, lines.size()); ++line, ++pos_y) {
@@ -374,7 +374,7 @@ void scrollable_text(
             .viewport_pos(std::min(beg_line, max_beg_line))
             .viewport_size(text_h)
             .apply(w);
-        wnoutrefresh(w);
+        w.present();
     });
 
     std::string action;
@@ -410,9 +410,8 @@ std::string name_and_value(const std::string& name, int value, int field_width) 
     return name_and_value(name, string_format("%d", value), field_width);
 }
 
-void center_print(
-    const catacurses::window& w, const int y, const nc_color& FG, const std::string& text) {
-    int window_width = getmaxx(w);
+void center_print(const text_grid& w, const int y, const nc_color& FG, const std::string& text) {
+    int window_width = w.width();
     int string_width = utf8_width(text, true);
     int x;
     if (string_width >= window_width) {
@@ -425,69 +424,67 @@ void center_print(
 }
 
 int right_print(
-    const catacurses::window& w, const int line, const int right_indent, const nc_color& FG,
+    const text_grid& w, const int line, const int right_indent, const nc_color& FG,
     const std::string& text) {
-    const int available_width = std::max(1, getmaxx(w) - right_indent);
+    const int available_width = std::max(1, w.width() - right_indent);
     const int x = std::max(0, available_width - utf8_width(text, true));
     trim_and_print(w, point(x, line), available_width, FG, text);
     return x;
 }
 
-void wputch(const catacurses::window& w, nc_color FG, int ch) {
-    wattron(w, FG);
-    waddch(w, ch);
-    wattroff(w, FG);
+void wputch(const text_grid& w, nc_color FG, int ch) {
+    w.set_color(FG);
+    w.put(w.cursor(), ch);
+    w.reset_color();
 }
 
-void mvwputch(const catacurses::window& w, point p, nc_color FG, int ch) {
-    wattron(w, FG);
-    mvwaddch(w, p, ch);
-    wattroff(w, FG);
+void mvwputch(const text_grid& w, point p, nc_color FG, int ch) {
+    w.set_color(FG);
+    w.put(p, ch);
+    w.reset_color();
 }
 
-void mvwputch(const catacurses::window& w, point p, nc_color FG, const std::string& ch) {
-    wattron(w, FG);
-    mvwprintw(w, p, ch);
-    wattroff(w, FG);
+void mvwputch(const text_grid& w, point p, nc_color FG, const std::string& ch) {
+    w.set_color(FG);
+    w.print(p, ch);
+    w.reset_color();
 }
 
-void mvwputch_inv(const catacurses::window& w, point p, nc_color FG, int ch) {
+void mvwputch_inv(const text_grid& w, point p, nc_color FG, int ch) {
     nc_color HC = invert_color(FG);
-    wattron(w, HC);
-    mvwaddch(w, p, ch);
-    wattroff(w, HC);
+    w.set_color(HC);
+    w.put(p, ch);
+    w.reset_color();
 }
 
-void mvwputch_inv(const catacurses::window& w, point p, nc_color FG, const std::string& ch) {
+void mvwputch_inv(const text_grid& w, point p, nc_color FG, const std::string& ch) {
     nc_color HC = invert_color(FG);
-    wattron(w, HC);
-    mvwprintw(w, p, ch);
-    wattroff(w, HC);
+    w.set_color(HC);
+    w.print(p, ch);
+    w.reset_color();
 }
 
-void mvwputch_hi(const catacurses::window& w, point p, nc_color FG, int ch) {
+void mvwputch_hi(const text_grid& w, point p, nc_color FG, int ch) {
     nc_color HC = hilite(FG);
-    wattron(w, HC);
-    mvwaddch(w, p, ch);
-    wattroff(w, HC);
+    w.set_color(HC);
+    w.put(p, ch);
+    w.reset_color();
 }
 
-void mvwputch_hi(const catacurses::window& w, point p, nc_color FG, const std::string& ch) {
+void mvwputch_hi(const text_grid& w, point p, nc_color FG, const std::string& ch) {
     nc_color HC = hilite(FG);
-    wattron(w, HC);
-    mvwprintw(w, p, ch);
-    wattroff(w, HC);
+    w.set_color(HC);
+    w.print(p, ch);
+    w.reset_color();
 }
 
 void draw_custom_border(
-    const catacurses::window& w, const catacurses::chtype ls, const catacurses::chtype rs,
-    const catacurses::chtype ts, const catacurses::chtype bs, const catacurses::chtype tl,
-    const catacurses::chtype tr, const catacurses::chtype bl, const catacurses::chtype br,
-    const nc_color FG, point pos, int height, int width) {
-    wattron(w, FG);
+    const text_grid& w, const int ls, const int rs, const int ts, const int bs, const int tl,
+    const int tr, const int bl, const int br, const nc_color FG, point pos, int height, int width) {
+    w.set_color(FG);
 
-    height = (height == 0) ? getmaxy(w) - pos.y : height;
-    width = (width == 0) ? getmaxx(w) - pos.x : width;
+    height = (height == 0) ? w.height() - pos.y : height;
+    width = (width == 0) ? w.width() - pos.x : width;
 
     for (int j = pos.y; j < height + pos.y - 1; j++) {
         if (ls > 0) {
@@ -527,16 +524,15 @@ void draw_custom_border(
                  (br > 1) ? br : LINE_XOOX); // _|
     }
 
-    wattroff(w, FG);
+    w.reset_color();
 }
 
 void draw_border(
-    const catacurses::window& w, nc_color border_color, const std::string& title,
-    nc_color title_color) {
-    wattron(w, border_color);
-    wborder(w, LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO,
-            LINE_XOOX);
-    wattroff(w, border_color);
+    const text_grid& w, nc_color border_color, const std::string& title, nc_color title_color) {
+    w.set_color(border_color);
+    w.border(LINE_XOXO, LINE_XOXO, LINE_OXOX, LINE_OXOX, LINE_OXXO, LINE_OOXX, LINE_XXOO,
+             LINE_XOOX);
+    w.reset_color();
     if (!title.empty()) { center_print(w, 0, title_color, title); }
 }
 
@@ -553,7 +549,7 @@ border_helper::border_info& border_helper::add_border() {
     return border_info_list.front();
 }
 
-void border_helper::draw_border(const catacurses::window& win) {
+void border_helper::draw_border(const text_grid& win) {
     if (!border_connection_map.has_value()) {
         border_connection_map.emplace();
         for (const border_info& info : border_info_list) {
@@ -585,8 +581,8 @@ void border_helper::draw_border(const catacurses::window& win) {
             }
         }
     }
-    const point win_beg(getbegx(win), getbegy(win));
-    const point win_end = win_beg + point(getmaxx(win), getmaxy(win));
+    const point win_beg(win.origin().x, win.origin().y);
+    const point win_end = win_beg + point(win.width(), win.height());
     for (const std::pair<const point, border_connection>& conn : border_connection_map.value()) {
         if (conn.first.x >= win_beg.x && conn.first.x < win_end.x && conn.first.y >= win_beg.y
             && conn.first.y < win_end.y) {
@@ -720,13 +716,13 @@ int popup(const std::string& text, PopupFlags flags) {
 //@param without_getch don't wait getch, return = (int)' ';
 input_event draw_item_info(
     const int iLeft, const int iWidth, const int iTop, const int iHeight, item_info_data& data) {
-    catacurses::window win = catacurses::newwin(iHeight, iWidth, point(iLeft, iTop));
+    text_grid win = text_grid(point(iLeft, iTop), point(iWidth, iHeight));
 
 #if defined(TILES)
     clear_window_area(win);
 #endif // TILES
-    wclear(win);
-    wnoutrefresh(win);
+    win.clear();
+    win.present();
 
     const input_event result = draw_item_info(win, data);
     return result;
@@ -774,10 +770,9 @@ auto item_filter_rule_lines(item_filter_type type) -> std::vector<item_filter_ru
 
 } // namespace
 
-void draw_item_filter_rules(
-    const catacurses::window& win, int starty, int height, item_filter_type type) {
+void draw_item_filter_rules(const text_grid& win, int starty, int height, item_filter_type type) {
     // Clear every row, but the leftmost/rightmost pixels intact.
-    const int len = getmaxx(win) - 2;
+    const int len = win.width() - 2;
     for (int i = 0; i < height; i++) {
         mvwprintz(win, point(1, starty + i), c_black, std::string(len, ' '));
     }
@@ -786,7 +781,7 @@ void draw_item_filter_rules(
         starty += fold_and_print(win, point(1, starty), len, c_white, line.text);
         if (line.gap_after) { starty += 1; }
     }
-    wnoutrefresh(win);
+    win.present();
 }
 
 auto item_filter_rules_text(item_filter_type type) -> std::string {
@@ -887,12 +882,11 @@ item_info_data::item_info_data(
       item_compare(item_compare),
       ptr_selected(&ptr_selected) {}
 
-input_event draw_item_info(const catacurses::window& win, item_info_data& data) {
-    return draw_item_info([&]() -> catacurses::window { return win; }, data);
+input_event draw_item_info(const text_grid& win, item_info_data& data) {
+    return draw_item_info([&]() -> text_grid { return win; }, data);
 }
 
-input_event draw_item_info(
-    const std::function<catacurses::window()>& init_window, item_info_data& data) {
+input_event draw_item_info(const std::function<text_grid()>& init_window, item_info_data& data) {
     std::string buffer;
     int line_num = data.use_full_win || data.without_border ? 0 : 1;
     if (!data.get_item_name().empty()) { buffer += data.get_item_name() + "\n"; }
@@ -905,7 +899,7 @@ input_event draw_item_info(
 
     buffer += format_item_info(data.get_item_display(), data.get_item_compare());
 
-    catacurses::window win;
+    text_grid win;
     int text_x = 0;
     int scrollbar_x = 0;
     int width = 0;
@@ -914,13 +908,13 @@ input_event draw_item_info(
 
     const auto init = [&]() {
         win = init_window();
-        const int window_width = getmaxx(win);
+        const int window_width = win.width();
         const menu_style::pane_layout pane{-1, window_width};
         text_x = data.use_full_win ? pane.content_x() : (data.without_border ? 1 : 2);
         scrollbar_x =
             data.scrollbar_left ? 0 : (data.use_full_win ? pane.scrollbar_x() : window_width - 1);
         width = data.use_full_win ? pane.content_width() : window_width - text_x * 2 - 1;
-        height = getmaxy(win) - (data.use_full_win ? 0 : 2);
+        height = win.height() - (data.use_full_win ? 0 : 2);
         folded = foldstring(buffer, width);
         if (*data.ptr_selected < 0) {
             *data.ptr_selected = 0;
@@ -932,7 +926,7 @@ input_event draw_item_info(
     };
 
     const auto redraw = [&]() {
-        werase(win);
+        win.clear();
         for (int line = 0; line < height; ++line) {
             const int idx = *data.ptr_selected + line;
             if (idx >= 0 && static_cast<size_t>(idx) < folded.size()) {
@@ -952,7 +946,7 @@ input_event draw_item_info(
                            point(scrollbar_x, embedded ? 0 : 1), BORDER_COLOR, true);
         }
         if (!data.without_border) { draw_custom_border(win, buffer.empty()); }
-        wnoutrefresh(win);
+        win.present();
     };
 
     if (data.without_getch) {
@@ -1161,8 +1155,8 @@ std::string word_rewrap(const std::string& in, int width, const uint32_t split) 
  * at most iNumLines - iContentHeight.
  **/
 void draw_scrollbar(
-    const catacurses::window& window, const int iCurrentLine, const int iContentHeight,
-    const int iNumLines, point offset, nc_color bar_color, const bool bDoNotScrollToEnd) {
+    const text_grid& window, const int iCurrentLine, const int iContentHeight, const int iNumLines,
+    point offset, nc_color bar_color, const bool bDoNotScrollToEnd) {
     scrollbar()
         .offset_x(offset.x)
         .offset_y(offset.y)
@@ -1236,7 +1230,7 @@ scrollbar& scrollbar::scroll_to_last(bool scr2last) {
     return *this;
 }
 
-void scrollbar::apply(const catacurses::window& window) {
+void scrollbar::apply(const text_grid& window) {
     if (viewport_size_v >= content_size_v || content_size_v <= 0) {
         // scrollbar not needed, fill output area with borders
         for (int i = offset_y_v; i < offset_y_v + viewport_size_v; ++i) {
@@ -1285,14 +1279,14 @@ void scrolling_text_view::scroll_down() {
     if (offset_ < max_offset()) { ++offset_; }
 }
 
-void scrolling_text_view::page_up() { offset_ = std::max(0, offset_ - getmaxy(w_)); }
+void scrolling_text_view::page_up() { offset_ = std::max(0, offset_ - w_.height()); }
 
-void scrolling_text_view::page_down() { offset_ = std::min(max_offset(), offset_ + getmaxy(w_)); }
+void scrolling_text_view::page_down() { offset_ = std::min(max_offset(), offset_ + w_.height()); }
 
 void scrolling_text_view::draw(const nc_color& base_color) {
-    werase(w_);
+    w_.clear();
 
-    const int height = getmaxy(w_);
+    const int height = w_.height();
 
     if (max_offset() > 0) {
         scrollbar()
@@ -1312,14 +1306,14 @@ void scrolling_text_view::draw(const nc_color& base_color) {
         print_colored_text(w_, point(1, line_num), color, base_color, text_[line_num + offset_]);
     }
 
-    wnoutrefresh(w_);
+    w_.present();
 }
 
-int scrolling_text_view::text_width() { return getmaxx(w_) - 1; }
+int scrolling_text_view::text_width() { return w_.width() - 1; }
 
 int scrolling_text_view::num_lines() { return text_.size(); }
 
-int scrolling_text_view::max_offset() { return std::max(0, num_lines() - getmaxy(w_)); }
+int scrolling_text_view::max_offset() { return std::max(0, num_lines() - w_.height()); }
 
 void calcStartPos(
     int& iStartPos, const int iCurrentLine, const int iContentHeight, const int iNumEntries) {
@@ -1354,16 +1348,15 @@ std::string rm_prefix(std::string str, char c1, char c2) {
 // Example: <w>ield, m<o>ve
 // returns: output length (in console cells)
 size_t shortcut_print(
-    const catacurses::window& w, point p, nc_color text_color, nc_color shortcut_color,
+    const text_grid& w, point p, nc_color text_color, nc_color shortcut_color,
     const std::string& fmt) {
-    wmove(w, p);
+    w.set_cursor(p);
     return shortcut_print(w, text_color, shortcut_color, fmt);
 }
 
 // same as above, from current position
 size_t shortcut_print(
-    const catacurses::window& w, nc_color text_color, nc_color shortcut_color,
-    const std::string& fmt) {
+    const text_grid& w, nc_color text_color, nc_color shortcut_color, const std::string& fmt) {
     std::string text = shortcut_text(shortcut_color, fmt);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     print_colored_text(w, point(-1, -1), text_color, text_color, text);
@@ -1493,10 +1486,10 @@ std::string get_labeled_bar(const double val, const int width, const std::string
  * Make sure each entry of the data vector fits into one cell, including divider if any.
  */
 void insert_table(
-    const catacurses::window& w, int pad, int line, int columns, const nc_color& FG,
+    const text_grid& w, int pad, int line, int columns, const nc_color& FG,
     const std::string& divider, bool r_align, const std::vector<std::string>& data) {
-    const int width = getmaxx(w);
-    const int rows = getmaxy(w);
+    const int width = w.width();
+    const int rows = w.height();
     const int col_width = ((width - pad) / columns);
     int indent = 1; // 1 for right window border
     if (r_align) { indent = (col_width * columns) + 1; }
@@ -1506,7 +1499,7 @@ void insert_table(
 #if defined(__ANDROID__)
     input_context ctxt("INSERT_TABLE");
 #endif
-    wattron(w, FG);
+    w.set_color(FG);
     for (int i = 0; i < rows * columns; i++) {
         if (i + offset * columns >= static_cast<int>(data.size())) { break; }
         int y = line + (i / columns);
@@ -1534,7 +1527,7 @@ void insert_table(
             if (indent == (col_width * columns) + 1) { indent = 1; }
         }
     }
-    wattroff(w, FG);
+    w.reset_color();
 }
 
 scrollingcombattext::cSCT::cSCT(
@@ -1748,8 +1741,8 @@ void scrollingcombattext::removeCreatureHP() {
     }
 }
 
-std::string string_from_int(const catacurses::chtype ch) {
-    catacurses::chtype charcode = ch;
+std::string string_from_int(const int ch) {
+    int charcode = ch;
     // Check for box drawing characters, and return their corresponding symbols
     switch (ch) {
         case LINE_XOXO:
@@ -1865,14 +1858,14 @@ int get_terminal_height() { return get_option<int>("TERMINAL_Y"); }
 
 #endif
 
-void mvwprintz(const catacurses::window& w, point p, const nc_color& FG, const std::string& text) {
-    wattron(w, FG);
-    mvwprintw(w, p, text);
-    wattroff(w, FG);
+void mvwprintz(const text_grid& w, point p, const nc_color& FG, const std::string& text) {
+    w.set_color(FG);
+    w.print(p, text);
+    w.reset_color();
 }
 
-void wprintz(const catacurses::window& w, const nc_color& FG, const std::string& text) {
-    wattron(w, FG);
-    wprintw(w, text);
-    wattroff(w, FG);
+void wprintz(const text_grid& w, const nc_color& FG, const std::string& text) {
+    w.set_color(FG);
+    w.append(text);
+    w.reset_color();
 }

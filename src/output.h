@@ -31,6 +31,7 @@ class window;
 
 using chtype = int;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 //      LINE_NESW  - X for on, O for off, D for double
 #define LINE_XOXO 4194424 // '|'   Vertical line. ncurses: ACS_VLINE; Unicode: U+2502
@@ -96,7 +97,7 @@ using chtype = int;
 
 // Supports line drawing
 
-std::string string_from_int(const catacurses::chtype ch);
+std::string string_from_int(const int ch);
 
 // a consistent border color
 #define BORDER_COLOR c_light_gray
@@ -209,7 +210,7 @@ std::vector<std::string> foldstring(const std::string& str, int width, char spli
  * @param base_color Base color that is used outside of any color tag.
  **/
 void print_colored_text(
-    const catacurses::window& w, point p, nc_color& cur_color, const nc_color& base_color,
+    const text_grid& w, point p, nc_color& cur_color, const nc_color& base_color,
     const std::string& text, report_color_error color_error = report_color_error::yes);
 /**
  * Print word wrapped text (with @ref color_tags) into the window.
@@ -226,8 +227,8 @@ void print_colored_text(
  * modified by the user.
  */
 int print_scrollable(
-    const catacurses::window& w, int begin_line, const std::string& text,
-    const nc_color& base_color, const std::string& scroll_msg);
+    const text_grid& w, int begin_line, const std::string& text, const nc_color& base_color,
+    const std::string& scroll_msg);
 /**
  * Fold and print text in the given window. The function handles @ref color_tags and
  * uses them while printing.
@@ -244,14 +245,14 @@ int print_scrollable(
  * the height of the window.
  */
 int fold_and_print(
-    const catacurses::window& w, point begin, int width, const nc_color& base_color,
-    const std::string& text, char split = ' ');
+    const text_grid& w, point begin, int width, const nc_color& base_color, const std::string& text,
+    char split = ' ');
 /**
  * Same as other @ref fold_and_print, but does string formatting via @ref string_format.
  */
 template <typename... Args>
 inline int fold_and_print(
-    const catacurses::window& w, point begin, const int width, const nc_color& base_color,
+    const text_grid& w, point begin, const int width, const nc_color& base_color,
     const char* const mes, Args&&... args) {
     return fold_and_print(
         w, begin, width, base_color, string_format(mes, std::forward<Args>(args)...));
@@ -274,14 +275,14 @@ inline int fold_and_print(
  * value for `begin_line`.
  */
 int fold_and_print_from(
-    const catacurses::window& w, point begin, int width, int begin_line, const nc_color& base_color,
+    const text_grid& w, point begin, int width, int begin_line, const nc_color& base_color,
     const std::string& text);
 /**
  * Same as other @ref fold_and_print_from, but does formatting via @ref string_format.
  */
 template <typename... Args>
 inline int fold_and_print_from(
-    const catacurses::window& w, point begin, const int width, const int begin_line,
+    const text_grid& w, point begin, const int width, const int begin_line,
     const nc_color& base_color, const char* const mes, Args&&... args) {
     return fold_and_print_from(
         w, begin, width, begin_line, base_color, string_format(mes, std::forward<Args>(args)...));
@@ -297,70 +298,66 @@ inline int fold_and_print_from(
  * @param text Actual message to print
  */
 void trim_and_print(
-    const catacurses::window& w, point begin, int width, const nc_color& base_color,
-    const std::string& text, report_color_error color_error = report_color_error::yes);
+    const text_grid& w, point begin, int width, const nc_color& base_color, const std::string& text,
+    report_color_error color_error = report_color_error::yes);
 std::string trim_by_length(const std::string& text, int width);
 template <typename... Args>
 inline void trim_and_print(
-    const catacurses::window& w, point begin, const int width, const nc_color& base_color,
+    const text_grid& w, point begin, const int width, const nc_color& base_color,
     const char* const mes, Args&&... args) {
     return trim_and_print(
         w, begin, width, base_color, string_format(mes, std::forward<Args>(args)...));
 }
 template <typename... Args>
 inline void trim_and_print(
-    const catacurses::window& w, point begin, const int width, const nc_color& base_color,
+    const text_grid& w, point begin, const int width, const nc_color& base_color,
     const report_color_error color_error, const char* const mes, Args&&... args) {
     return trim_and_print(
         w, begin, width, base_color, string_format(mes, std::forward<Args>(args)...), color_error);
 }
-void center_print(const catacurses::window& w, int y, const nc_color& FG, const std::string& text);
+void center_print(const text_grid& w, int y, const nc_color& FG, const std::string& text);
 int right_print(
-    const catacurses::window& w, int line, int right_indent, const nc_color& FG,
-    const std::string& text);
+    const text_grid& w, int line, int right_indent, const nc_color& FG, const std::string& text);
 void insert_table(
-    const catacurses::window& w, int pad, int line, int columns, const nc_color& FG,
+    const text_grid& w, int pad, int line, int columns, const nc_color& FG,
     const std::string& divider, bool r_align, const std::vector<std::string>& data);
 void scrollable_text(
-    const std::function<catacurses::window()>& init_window, const std::string& title,
+    const std::function<text_grid()>& init_window, const std::string& title,
     const std::string& text);
 std::string name_and_value(const std::string& name, int value, int field_width);
 std::string name_and_value(const std::string& name, const std::string& value, int field_width);
 
-void wputch(const catacurses::window& w, nc_color FG, int ch);
+void wputch(const text_grid& w, nc_color FG, int ch);
 // Using int ch is deprecated, use an UTF-8 encoded string instead
-void mvwputch(const catacurses::window& w, point p, nc_color FG, int ch);
-void mvwputch(const catacurses::window& w, point p, nc_color FG, const std::string& ch);
+void mvwputch(const text_grid& w, point p, nc_color FG, int ch);
+void mvwputch(const text_grid& w, point p, nc_color FG, const std::string& ch);
 // Using int ch is deprecated, use an UTF-8 encoded string instead
-void mvwputch_inv(const catacurses::window& w, point p, nc_color FG, int ch);
-void mvwputch_inv(const catacurses::window& w, point p, nc_color FG, const std::string& ch);
+void mvwputch_inv(const text_grid& w, point p, nc_color FG, int ch);
+void mvwputch_inv(const text_grid& w, point p, nc_color FG, const std::string& ch);
 // Using int ch is deprecated, use an UTF-8 encoded string instead
-void mvwputch_hi(const catacurses::window& w, point p, nc_color FG, int ch);
-void mvwputch_hi(const catacurses::window& w, point p, nc_color FG, const std::string& ch);
+void mvwputch_hi(const text_grid& w, point p, nc_color FG, int ch);
+void mvwputch_hi(const text_grid& w, point p, nc_color FG, const std::string& ch);
 
-void mvwprintz(const catacurses::window& w, point p, const nc_color& FG, const std::string& text);
+void mvwprintz(const text_grid& w, point p, const nc_color& FG, const std::string& text);
 template <typename... Args>
 inline void mvwprintz(
-    const catacurses::window& w, point p, const nc_color& FG, const char* const mes,
-    Args&&... args) {
+    const text_grid& w, point p, const nc_color& FG, const char* const mes, Args&&... args) {
     mvwprintz(w, p, FG, string_format(mes, std::forward<Args>(args)...));
 }
 
-void wprintz(const catacurses::window& w, const nc_color& FG, const std::string& text);
+void wprintz(const text_grid& w, const nc_color& FG, const std::string& text);
 template <typename... Args>
-inline void wprintz(
-    const catacurses::window& w, const nc_color& FG, const char* const mes, Args&&... args) {
+inline void wprintz(const text_grid& w, const nc_color& FG, const char* const mes, Args&&... args) {
     wprintz(w, FG, string_format(mes, std::forward<Args>(args)...));
 }
 
 void draw_custom_border(
-    const catacurses::window& w, catacurses::chtype ls = 1, catacurses::chtype rs = 1,
-    catacurses::chtype ts = 1, catacurses::chtype bs = 1, catacurses::chtype tl = 1,
-    catacurses::chtype tr = 1, catacurses::chtype bl = 1, catacurses::chtype br = 1,
-    nc_color FG = BORDER_COLOR, point pos = point_zero, int height = 0, int width = 0);
+    const text_grid& w, int ls = 1, int rs = 1, int ts = 1, int bs = 1, int tl = 1, int tr = 1,
+    int bl = 1, int br = 1, nc_color FG = BORDER_COLOR, point pos = point_zero, int height = 0,
+    int width = 0);
 void draw_border(
-    const catacurses::window& w, nc_color border_color = BORDER_COLOR,
-    const std::string& title = "", nc_color title_color = c_light_red);
+    const text_grid& w, nc_color border_color = BORDER_COLOR, const std::string& title = "",
+    nc_color title_color = c_light_red);
 
 class border_helper {
 public:
@@ -385,7 +382,7 @@ public:
     };
 
     border_info& add_border();
-    void draw_border(const catacurses::window& win);
+    void draw_border(const text_grid& win);
 
     friend class border_info;
 
@@ -510,12 +507,11 @@ public:
     unsigned int padding = 1;
 };
 
-input_event draw_item_info(const catacurses::window& win, item_info_data& data);
+input_event draw_item_info(const text_grid& win, item_info_data& data);
 
 input_event draw_item_info(int iLeft, int iWidth, int iTop, int iHeight, item_info_data& data);
 
-input_event draw_item_info(
-    const std::function<catacurses::window()>& init_window, item_info_data& data);
+input_event draw_item_info(const std::function<text_grid()>& init_window, item_info_data& data);
 
 enum class item_filter_type : int {
     FIRST = 1, // used for indexing into tables
@@ -532,8 +528,7 @@ enum class item_filter_type : int {
  * rules.
  * @param type Filter to use when drawing
  */
-void draw_item_filter_rules(
-    const catacurses::window& win, int starty, int height, item_filter_type type);
+void draw_item_filter_rules(const text_grid& win, int starty, int height, item_filter_type type);
 
 /**
  * The same tips as draw_item_filter_rules(), as a single string (with color tags) for use
@@ -545,11 +540,10 @@ char rand_char();
 int special_symbol(int sym);
 
 size_t shortcut_print(
-    const catacurses::window& w, point p, nc_color text_color, nc_color shortcut_color,
+    const text_grid& w, point p, nc_color text_color, nc_color shortcut_color,
     const std::string& fmt);
 size_t shortcut_print(
-    const catacurses::window& w, nc_color text_color, nc_color shortcut_color,
-    const std::string& fmt);
+    const text_grid& w, nc_color text_color, nc_color shortcut_color, const std::string& fmt);
 std::string shortcut_text(nc_color shortcut_color, const std::string& fmt);
 
 /**
@@ -725,7 +719,7 @@ std::string get_labeled_bar(double val, int width, const std::string& label, cha
 
 // Legacy function, use class scrollbar instead!
 void draw_scrollbar(
-    const catacurses::window& window, int iCurrentLine, int iContentHeight, int iNumLines,
+    const text_grid& window, int iCurrentLine, int iContentHeight, int iNumLines,
     point offset = point_zero, nc_color bar_color = c_white, bool bDoNotScrollToEnd = false);
 void calcStartPos(int& iStartPos, int iCurrentLine, int iContentHeight, int iNumEntries);
 
@@ -752,7 +746,7 @@ public:
     // can viewport_pos go beyond (content_size - viewport_size)?
     scrollbar& scroll_to_last(bool scr2last);
     // draw the scrollbar to the window
-    void apply(const catacurses::window& window);
+    void apply(const text_grid& window);
 
 private:
     int offset_x_v, offset_y_v;
@@ -774,7 +768,7 @@ private:
 // window internally.
 class scrolling_text_view {
 public:
-    scrolling_text_view(catacurses::window& w): w_(w) {}
+    scrolling_text_view(text_grid& w): w_(w) {}
 
     void set_text(const std::string&);
     void scroll_up();
@@ -788,7 +782,7 @@ private:
     int num_lines();
     int max_offset();
 
-    catacurses::window& w_;
+    text_grid& w_;
     std::vector<std::string> text_;
     int offset_ = 0;
 };

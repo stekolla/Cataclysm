@@ -16,6 +16,7 @@ namespace catacurses {
 enum base_color : short;
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 extern std::shared_ptr<cata_tiles> tilecontext;
 extern std::shared_ptr<cata_tiles> overmap_tilecontext;

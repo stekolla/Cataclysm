@@ -29,7 +29,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
     all_hints.push_back({"PAGE_UP", to_translation("Page up")});
     all_hints.push_back({"PAGE_DOWN", to_translation("Page down")});
 
-    catacurses::window window;
+    text_grid window;
     ui_adaptor ui;
     std::array<std::vector<std::string>, 2> columns;
     std::vector<std::string> subtitle;
@@ -75,7 +75,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
                            : std::vector<menu_style::menu_pane_spec>{{}}};
         layout = menu_style::calculate_menu_layout(spec);
         if (!layout) {
-            window = catacurses::newwin(TERMY, TERMX, point_zero);
+            window = text_grid(point_zero, point(TERMX, TERMY));
             adaptor.position_from_window(window);
             return;
         }
@@ -99,15 +99,15 @@ auto sectioned_summary::run(const page& content) -> std::string {
             spec.max_content_rows = std::max(1, total);
             layout = menu_style::calculate_menu_layout(spec);
         }
-        window = catacurses::
-            newwin(layout->height, width, point((TERMX - width) / 2, (TERMY - layout->height) / 2));
+        window = text_grid(
+            point((TERMX - width) / 2, (TERMY - layout->height) / 2), point(width, layout->height));
         adaptor.position_from_window(window);
         rows = layout->body_scrollbar.height;
         offset = std::min(offset, text_viewport::max_offset(total, rows));
     });
     ui.on_redraw([&](const ui_adaptor&) {
         if (!layout) { return menu_style::draw_unavailable(window); }
-        werase(window);
+        window.clear();
         auto header = layout->summary;
         if (content.draw_frame) {
             content.draw_frame(window);
@@ -147,11 +147,11 @@ auto sectioned_summary::run(const page& content) -> std::string {
             window, menu_style::origin(footer),
             format_action_hints(input, total > rows ? all_hints : hints, footer.width),
             footer.height);
-        wnoutrefresh(window);
+        window.present();
         if (content.draw_overlay) { content.draw_overlay(); }
         if (preview_rows > 0) {
-            preview.x += getbegx(window);
-            preview.y += getbegy(window);
+            preview.x += window.origin().x;
+            preview.y += window.origin().y;
             content.draw_preview(preview);
         }
     });

@@ -12,6 +12,7 @@ class window;
 
 enum base_color : short;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 /**
  * Contains our own curses implementation.

@@ -57,6 +57,7 @@ void handbrake();
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 namespace vehicles {
 // ratio of constant rolling resistance to the part that varies with velocity
 constexpr double rolling_constant_to_variable = 33.33;

@@ -29,7 +29,7 @@ struct page {
     int frame_rows = 1;
     int header_panel_width = 0;
     int max_header_text_width = 0;
-    std::function<void(const catacurses::window&)> draw_frame = {};
+    std::function<void(const text_grid&)> draw_frame = {};
     std::function<int()> prepare_header = {};
     std::function<void()> draw_overlay = {};
     std::function<bool()> confirm_exit = {};

@@ -7,7 +7,7 @@
 namespace menu_style {
 
 void draw_menu_tabs(
-    const catacurses::window& window, const menu_layout& layout, const tab_navigation& tabs,
+    const text_grid& window, const menu_layout& layout, const tab_navigation& tabs,
     nc_color frame) {
     const auto& region = layout.tabs;
     if (region.height == 0) { return; }

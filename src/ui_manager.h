@@ -8,6 +8,7 @@
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 /**
  * Adaptor between UI code and the UI management system. Using this class allows

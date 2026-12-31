@@ -31,6 +31,7 @@ class effects_map;
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 class avatar;
 class Character;
 class npc;

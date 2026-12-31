@@ -31,8 +31,7 @@ auto format_action_hints(
 }
 
 void draw_action_hints(
-    const catacurses::window& window, point position, const std::vector<std::string>& lines,
-    int height) {
+    const text_grid& window, point position, const std::vector<std::string>& lines, int height) {
     const auto count = std::min(height, static_cast<int>(lines.size()));
     for (auto row = 0; row < count; ++row) {
         mvwprintz(window, position + point(0, row), c_light_gray, lines[row]);

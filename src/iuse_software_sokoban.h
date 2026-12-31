@@ -12,6 +12,7 @@
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 class sokoban_game {
 private:

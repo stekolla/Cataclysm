@@ -11,7 +11,8 @@
 
 namespace catacurses {
 class window;
-}
+} // namespace catacurses
+using text_grid = catacurses::window;
 
 class detail_list {
 public:
@@ -65,7 +66,7 @@ public:
 
     struct page_host {
         int header_rows;
-        std::function<void(const catacurses::window&)> draw_frame;
+        std::function<void(const text_grid&)> draw_frame;
         std::function<bool()> confirm_exit;
         int right_panel_width = 0;
         std::function<void()> on_resize = {};

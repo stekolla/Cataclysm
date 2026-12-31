@@ -11,6 +11,7 @@ class map_item_stack;
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 class nearby_browser_state {
 public:

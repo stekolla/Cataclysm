@@ -16,7 +16,7 @@ inline void scroll(int& offset, int delta, int lines, int rows) {
 }
 
 inline void draw_overflow(
-    const catacurses::window& window, const menu_style::menu_region& track, int count, int offset) {
+    const text_grid& window, const menu_style::menu_region& track, int count, int offset) {
     if (track.width == 0 || track.height <= 0 || count <= track.height) { return; }
     if (track.height >= 3) {
         scrollbar()
@@ -36,7 +36,7 @@ inline void draw_overflow(
 }
 
 inline void draw(
-    const catacurses::window& window, point origin, int width, int rows,
+    const text_grid& window, point origin, int width, int rows,
     const std::vector<std::string>& lines, int offset, nc_color color,
     report_color_error errors = report_color_error::yes, int scrollbar_gap = 0,
     bool show_scrollbar = true) {
@@ -50,7 +50,7 @@ inline void draw(
 }
 
 inline void draw(
-    const catacurses::window& window, menu_style::pane_layout pane, int y, int rows,
+    const text_grid& window, menu_style::pane_layout pane, int y, int rows,
     const std::vector<std::string>& lines, int offset, nc_color color) {
     draw(window, point(pane.content_x(), y), pane.content_width(), rows, lines, offset, color,
          report_color_error::yes, pane.scrollbar_x() - pane.content_x() - pane.content_width(),
@@ -58,7 +58,7 @@ inline void draw(
 }
 
 inline void draw(
-    const catacurses::window& window, const menu_style::menu_pane& pane,
+    const text_grid& window, const menu_style::menu_pane& pane,
     const std::vector<std::string>& lines, int offset, nc_color color, int skip_rows = 0) {
     draw(window, pane.columns, pane.content.y + skip_rows, pane.content.height - skip_rows, lines,
          offset, color);

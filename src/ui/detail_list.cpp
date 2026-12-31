@@ -370,7 +370,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
         if (host) { hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")}); }
         return hints;
     };
-    catacurses::window window;
+    text_grid window;
     ui_adaptor ui;
     std::optional<menu_style::menu_layout> presentation;
     std::vector<std::string> header;
@@ -396,8 +396,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
                 layout_.local_shortcuts ? std::function<bool(const input_event&)>{} : usable_binding)
                 .size(),
             std::max(0, (height - top - tab_rows - static_cast<int>(header.size())) / 3));
-        window =
-            catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+        window = text_grid(point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
         menu_style::menu_layout_spec spec{
             .width = width,
             .height = height,
@@ -427,7 +426,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
     ui.mark_resize();
     ui.on_redraw([&](const ui_adaptor&) {
         if (!presentation) { return menu_style::draw_unavailable(window); }
-        werase(window);
+        window.clear();
         if (host) {
             host->draw_frame(window);
             menu_style::draw_structure(window, *presentation);
@@ -487,7 +486,7 @@ auto detail_list::run_menu(const page_host* host) -> result {
             window, menu_style::origin(footer),
             format_action_hints(context, hints(false), footer.width, usable_binding),
             footer.height);
-        wnoutrefresh(window);
+        window.present();
         if (host && host->draw_overlay) { host->draw_overlay(); }
     });
     while (true) {

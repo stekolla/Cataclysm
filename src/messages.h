@@ -18,6 +18,7 @@ class translation;
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 namespace Messages {
 std::vector<std::pair<std::string, std::string>> recent_messages(size_t count);

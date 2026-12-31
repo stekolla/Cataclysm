@@ -58,6 +58,24 @@ public:
     int width() const;
     int height() const;
 
+    window(point origin, point size);
+    point origin() const;
+    point cursor() const;
+    void set_cursor(point at) const;
+    void set_color(const nc_color& style) const;
+    void reset_color() const;
+    void print(point at, const std::string& text) const;
+    template <typename... Args> void print(point at, const char* fmt, Args&&... args) const {
+        print(at, string_format(fmt, std::forward<Args>(args)...));
+    }
+    void append(const std::string& text) const;
+    template <typename... Args> void append(const char* fmt, Args&&... args) const {
+        append(string_format(fmt, std::forward<Args>(args)...));
+    }
+    void put(point at, int glyph) const;
+    void horizontal_line(point at, int glyph, int length) const;
+    void vertical_line(point at, int glyph, int length) const;
+    void border(int left, int right, int top, int bottom, int tl, int tr, int bl, int br) const;
     window() = default;
     window(std::shared_ptr<void> ptr): native_window(std::move(ptr)) {}
     template <typename T = void> T* get() const { return static_cast<T*>(native_window.get()); }
@@ -133,3 +151,27 @@ inline void catacurses::window::clear() const { werase(*this); }
 inline void catacurses::window::present() const { wnoutrefresh(*this); }
 inline int catacurses::window::width() const { return getmaxx(*this); }
 inline int catacurses::window::height() const { return getmaxy(*this); }
+
+using text_grid = catacurses::window;
+inline catacurses::window::window(point origin, point size)
+    : window(newwin(size.y, size.x, origin)) {}
+inline point catacurses::window::origin() const { return point(getbegx(*this), getbegy(*this)); }
+inline point catacurses::window::cursor() const { return point(getcurx(*this), getcury(*this)); }
+inline void catacurses::window::set_cursor(point at) const { wmove(*this, at); }
+inline void catacurses::window::set_color(const nc_color& style) const { wattron(*this, style); }
+inline void catacurses::window::reset_color() const { wattroff(*this, 0); }
+inline void catacurses::window::print(point at, const std::string& text) const {
+    mvwprintw(*this, at, text);
+}
+inline void catacurses::window::append(const std::string& text) const { wprintw(*this, text); }
+inline void catacurses::window::put(point at, int glyph) const { mvwaddch(*this, at, glyph); }
+inline void catacurses::window::horizontal_line(point at, int glyph, int length) const {
+    mvwhline(*this, at, glyph, length);
+}
+inline void catacurses::window::vertical_line(point at, int glyph, int length) const {
+    mvwvline(*this, at, glyph, length);
+}
+inline void catacurses::window::border(
+    int left, int right, int top, int bottom, int tl, int tr, int bl, int br) const {
+    wborder(*this, left, right, top, bottom, tl, tr, bl, br);
+}

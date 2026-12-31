@@ -16,8 +16,8 @@ inline auto description() -> nc_color { return c_light_gray; }
 inline auto hotkey() -> nc_color { return c_yellow; }
 
 inline void draw_title(
-    const catacurses::window& window, const menu_region& bounds, const std::string& title,
-    nc_color color, report_color_error color_error = report_color_error::yes) {
+    const text_grid& window, const menu_region& bounds, const std::string& title, nc_color color,
+    report_color_error color_error = report_color_error::yes) {
     if (title.empty() || bounds.width < 1) { return; }
     const auto label = " " + trim_by_length(title, bounds.width) + " ";
     const int label_width = utf8_width(remove_color_tags(label));
@@ -26,19 +26,19 @@ inline void draw_title(
 }
 
 inline void draw_frame(
-    const catacurses::window& window, const std::string& title, nc_color frame,
-    nc_color title_color, report_color_error color_error = report_color_error::yes,
-    int title_left_pad = 0, int title_right_pad = 0) {
+    const text_grid& window, const std::string& title, nc_color frame, nc_color title_color,
+    report_color_error color_error = report_color_error::yes, int title_left_pad = 0,
+    int title_right_pad = 0) {
     draw_border(window, frame);
     draw_title(
         window,
-        {title_left_pad + 2, 0, menu_text_width(getmaxx(window) - title_left_pad - title_right_pad),
+        {title_left_pad + 2, 0, menu_text_width(window.width() - title_left_pad - title_right_pad),
          1},
         title, title_color, color_error);
 }
 
-inline void draw_divider(const catacurses::window& window, int y, nc_color frame) {
-    const auto width = getmaxx(window);
+inline void draw_divider(const text_grid& window, int y, nc_color frame) {
+    const auto width = window.width();
     mvwputch(window, point(0, y), frame, LINE_XXXO);
     for (auto x = 1; x < width - 1; ++x) { mvwputch(window, point(x, y), frame, LINE_OXOX); }
     mvwputch(window, point(width - 1, y), frame, LINE_XOXX);
@@ -47,7 +47,7 @@ inline void draw_divider(const catacurses::window& window, int y, nc_color frame
 inline auto origin(const menu_region& region) -> point { return {region.x, region.y}; }
 
 inline void draw_structure(
-    const catacurses::window& window, const menu_layout& layout, nc_color frame = BORDER_COLOR) {
+    const text_grid& window, const menu_layout& layout, nc_color frame = BORDER_COLOR) {
     const bool tab_baseline =
         layout.tabs.height > 0 && layout.header_divider == layout.tabs.y + layout.tabs.height - 1;
     for (int y : {layout.header_divider, layout.lower_divider, layout.footer_divider}) {
@@ -67,7 +67,7 @@ inline void draw_structure(
 }
 
 inline void draw_menu(
-    const catacurses::window& window, const menu_layout& layout, const std::string& title,
+    const text_grid& window, const menu_layout& layout, const std::string& title,
     nc_color frame = BORDER_COLOR) {
     const bool tab_topped = layout.tabs.height > 0 && layout.tabs.y == 0;
     if (tab_topped) {
@@ -83,19 +83,18 @@ inline void draw_menu(
 }
 
 inline void draw_heading(
-    const catacurses::window& window, const menu_pane& pane, const std::string& heading) {
+    const text_grid& window, const menu_pane& pane, const std::string& heading) {
     if (pane.heading.height > 0) { draw_title(window, pane.heading, heading, text()); }
 }
 
 void draw_menu_tabs(
-    const catacurses::window& window, const menu_layout& layout, const tab_navigation& tabs,
+    const text_grid& window, const menu_layout& layout, const tab_navigation& tabs,
     nc_color frame = BORDER_COLOR);
 
-inline void draw_unavailable(const catacurses::window& window) {
-    werase(window);
-    trim_and_print(
-        window, point_zero, getmaxx(window), text(), _("Not enough space for this menu."));
-    wnoutrefresh(window);
+inline void draw_unavailable(const text_grid& window) {
+    window.clear();
+    trim_and_print(window, point_zero, window.width(), text(), _("Not enough space for this menu."));
+    window.present();
 }
 
 } // namespace menu_style

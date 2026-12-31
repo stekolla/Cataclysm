@@ -10,6 +10,7 @@ struct visibility_variables;
 namespace catacurses {
 class window;
 } // namespace catacurses
+using text_grid = catacurses::window;
 
 enum peek_act : int {
     PA_BLIND_THROW
