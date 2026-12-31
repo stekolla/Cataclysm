@@ -608,6 +608,7 @@ void reinitialize_framebuffer(const bool force_invalidate) {
 
 void clear_window_area(const catacurses::window& win_) {
     cata_cursesport::WINDOW* const win = win_.get<cata_cursesport::WINDOW>();
+    cata_tiles::invalidate_preview_cells(win->pos, point(win->width, win->height));
     geometry
         ->rect(renderer, point(win->pos.x * fontwidth, win->pos.y * fontheight),
                win->width * fontwidth, win->height * fontheight, color_as_sdl(catacurses::black));
@@ -3829,15 +3830,9 @@ input_event input_manager::get_input_event() {
     ZoneScopedN("sdl_input_get_input_event");
     previously_pressed_key = 0;
 
-    // standards note: getch is sometimes required to call refresh
-    // see, e.g., http://linux.die.net/man/3/getch
-    // so although it's non-obvious, that refresh() call (and maybe InvalidateRect?) IS supposed to
-    // be there however, the refresh call has not effect when nothing has been drawn, so we can skip
-    // it if `needupdate` is false to improve performance during mouse move events.
-    if (needupdate) {
-        ZoneScopedN("sdl_input_wrefresh");
-        wrefresh(catacurses::stdscr);
-    }
+    // The UI has already composed the frame. Repainting the root grid here would
+    // cover dialogs and any tiles drawn over it.
+    if (needupdate) { refresh_display(); }
 
     if (inputdelay < 0) {
         ZoneScopedN("sdl_input_wait_blocking");
