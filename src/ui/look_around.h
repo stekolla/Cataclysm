@@ -44,7 +44,7 @@ auto show(
 
 /// Print the active game's tile information for the mouse view.
 auto print_tile_info(
-    const tripoint_bub_ms& p, const catacurses::window& window, int& line, int last_line,
+    const tripoint_bub_ms& p, const text_grid& window, int& line, int last_line,
     const visibility_variables& cache) -> void;
 
 } // namespace look_around

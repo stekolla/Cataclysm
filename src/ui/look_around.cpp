@@ -192,7 +192,7 @@ auto game::peek(const tripoint_rel_ms& p) -> void {
 }
 
 auto look_around::print_tile_info(
-    const tripoint_bub_ms& lp, const catacurses::window& w_info, int& line, int last_line,
+    const tripoint_bub_ms& lp, const text_grid& w_info, int& line, int last_line,
     const visibility_variables& cache) -> void {
     g->look_around_ui->print_tile_info(*g, lp, w_info, line, last_line, cache);
 }
@@ -207,7 +207,7 @@ auto look_around::show(
 }
 
 auto game::look_around_state::print_tile_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_info, int& first_line,
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_info, int& first_line,
     const int last_line, const visibility_variables& cache) -> void {
     // get global area info according to look_around caret position
     // TODO: fix point types
@@ -229,9 +229,8 @@ auto look_around::show(game& session, look_around_mode mode) -> std::optional<tr
 }
 
 auto game::look_around_state::print_all_tile_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
-    const std::string& area_name, int column, int& line, const int last_line,
-    const visibility_variables& cache) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, const std::string& area_name,
+    int column, int& line, const int last_line, const visibility_variables& cache) -> void {
     auto& u = session.u;
     auto& m = session.m;
     visibility_type visibility = VIS_HIDDEN;
@@ -271,14 +270,14 @@ auto game::look_around_state::print_all_tile_info(
                 } else if (u.sees_with_infrared(*creature)) {
                     creature->describe_infrared(buf);
                 }
-                for (const std::string& s : buf) { mvwprintw(w_look, point(1, ++line), s); }
+                for (const std::string& s : buf) { w_look.print(point(1, ++line), s); }
             }
             break;
     }
     if (!inbounds) { return; }
     auto this_sound = sounds::sound_at(lp);
     if (!this_sound.empty()) {
-        mvwprintw(w_look, point(1, ++line), _("You heard %s from here."), this_sound);
+        w_look.print(point(1, ++line), _("You heard %s from here."), this_sound);
     } else {
         // Check other z-levels
         auto tmp = lp;
@@ -287,8 +286,8 @@ auto game::look_around_state::print_all_tile_info(
 
             auto zlev_sound = sounds::sound_at(tmp);
             if (!zlev_sound.empty()) {
-                mvwprintw(
-                    w_look, point(1, ++line),
+                w_look.print(
+                    point(1, ++line),
                     tmp.z() > lp.z() ? _("You heard %s from above.") : _("You heard %s from below."),
                     zlev_sound);
             }
@@ -297,7 +296,7 @@ auto game::look_around_state::print_all_tile_info(
 }
 
 auto game::look_around_state::print_visibility_info(
-    const catacurses::window& w_look, int column, int& line, visibility_type visibility) -> void {
+    const text_grid& w_look, int column, int& line, visibility_type visibility) -> void {
     const char* visibility_message = nullptr;
     switch (visibility) {
         case VIS_CLEAR:
@@ -326,11 +325,11 @@ auto game::look_around_state::print_visibility_info(
 
 // lots of this is from https://github.com/CleverRaven/Cataclysm-DDA/pull/39793
 auto game::look_around_state::print_terrain_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
-    const std::string& area_name, int column, int& line) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, const std::string& area_name,
+    int column, int& line) -> void {
     auto& u = session.u;
     auto& m = session.m;
-    const int max_width = getmaxx(w_look) - column - 1;
+    const int max_width = w_look.width() - column - 1;
 
     const auto& terrain = m.ter(lp).obj();
     const auto terrain_color = terrain.color();
@@ -449,8 +448,8 @@ auto game::look_around_state::print_terrain_info(
 }
 
 auto game::look_around_state::print_fields_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, int column,
-    int& line) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, int column, int& line)
+    -> void {
     auto& m = session.m;
     const field& tmpfield = m.field_at(lp);
     for (auto& fld : tmpfield) {
@@ -458,7 +457,7 @@ auto game::look_around_state::print_fields_info(
         if (fld.first.obj().has_fire
             && (m.has_flag(TFLAG_FIRE_CONTAINER, lp) || m.ter(lp) == t_pit_shallow
                 || m.ter(lp) == t_pit)) {
-            const int max_width = getmaxx(w_look) - column - 2;
+            const int max_width = w_look.width() - column - 2;
             int lines =
                 fold_and_print(w_look, point(column, ++line), max_width, cur.color(),
                                get_fire_fuel_description(lp))
@@ -474,8 +473,8 @@ auto game::look_around_state::print_fields_info(
 }
 
 auto game::look_around_state::print_trap_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, const int column,
-    int& line) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, const int column, int& line)
+    -> void {
     auto& u = session.u;
     auto& m = session.m;
     const trap& tr = m.tr_at(lp);
@@ -499,8 +498,8 @@ auto game::look_around_state::print_trap_info(
 }
 
 auto game::look_around_state::print_creature_info(
-    game& session, const Creature* creature, const catacurses::window& w_look, const int column,
-    int& line, const int last_line) -> void {
+    game& session, const Creature* creature, const text_grid& w_look, const int column, int& line,
+    const int last_line) -> void {
     auto& u = session.u;
     int vLines = last_line - line;
     if (creature != nullptr && (u.sees(*creature) || creature == &u)) {
@@ -509,25 +508,25 @@ auto game::look_around_state::print_creature_info(
 }
 
 auto game::look_around_state::print_vehicle_info(
-    const vehicle* veh, int veh_part, const catacurses::window& w_look, const int column, int& line,
+    const vehicle* veh, int veh_part, const text_grid& w_look, const int column, int& line,
     const int last_line) -> void {
     if (veh) {
         // Print the name of the vehicle.
         mvwprintz(w_look, point(column, ++line), c_white, "%s", veh->name);
         // Then the list of parts on that tile.
-        line = veh->print_part_list(w_look, ++line, last_line, getmaxx(w_look), veh_part);
+        line = veh->print_part_list(w_look, ++line, last_line, w_look.width(), veh_part);
     }
 }
 
 auto game::look_around_state::print_items_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, const int column,
-    int& line, const int last_line) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, const int column, int& line,
+    const int last_line) -> void {
     auto& u = session.u;
     auto& m = session.m;
     if (!m.sees_some_items(lp, u)) {
         return;
     } else if (m.has_flag("CONTAINER", lp) && !m.could_see_items(lp, u)) {
-        mvwprintw(w_look, point(column, ++line), _("You cannot see what is inside of it."));
+        w_look.print(point(column, ++line), _("You cannot see what is inside of it."));
     } else if ((u.has_effect(effect_blind) || u.worn_with_flag(flag_BLIND))
                && u.clairvoyance() < 1) {
         mvwprintz(w_look, point(column, ++line), c_yellow,
@@ -540,7 +539,7 @@ auto game::look_around_state::print_items_info(
             item_names[item->tname()].second = item->color_in_inventory();
         }
 
-        const int max_width = getmaxx(w_look) - column - 1;
+        const int max_width = w_look.width() - column - 1;
         for (auto it = item_names.begin(); it != item_names.end(); ++it) {
             // last line but not last item
             if (line + 1 >= last_line && std::next(it) != item_names.end()) {
@@ -563,12 +562,12 @@ auto game::look_around_state::print_items_info(
 }
 
 auto game::look_around_state::print_graffiti_info(
-    game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look, const int column,
-    int& line, const int last_line) -> void {
+    game& session, const tripoint_bub_ms& lp, const text_grid& w_look, const int column, int& line,
+    const int last_line) -> void {
     auto& m = session.m;
     if (line > last_line) { return; }
 
-    const int max_width = getmaxx(w_look) - column - 2;
+    const int max_width = w_look.width() - column - 2;
     if (m.has_graffiti_at(lp)) {
         fold_and_print(
             w_look, point(column, ++line), max_width, c_light_gray,
@@ -597,7 +596,7 @@ auto game::look_around_state::show(
     bool fast_scroll = false;
 
     std::unique_ptr<ui_adaptor> ui;
-    catacurses::window w_info;
+    text_grid w_info;
     if (show_window) {
         ui = std::make_unique<ui_adaptor>();
         ui->on_screen_resize([&](ui_adaptor& ui) {
@@ -629,7 +628,7 @@ auto game::look_around_state::show(
             }
             int la_h = height;
             int la_w = panel_width;
-            w_info = catacurses::newwin(la_h, la_w, point(la_x, la_y));
+            w_info = text_grid(point(la_x, la_y), point(la_w, la_h));
 
             ui.position_from_window(w_info);
         });
@@ -687,7 +686,7 @@ auto game::look_around_state::show(
 
     if (show_window && ui) {
         ui->on_redraw([&](const ui_adaptor&) {
-            werase(w_info);
+            w_info.clear();
             draw_border(w_info);
 
             center_print(w_info, 0, c_white,
@@ -705,11 +704,11 @@ auto game::look_around_state::show(
                 ctxt.get_action_name("toggle_pixel_minimap"));
 #endif // TILES
 
-            center_print(w_info, getmaxy(w_info) - 2, c_light_gray, extended_descr_text);
-            mvwprintz(w_info, point(1, getmaxy(w_info) - 1), fast_scroll ? c_light_green : c_green,
+            center_print(w_info, w_info.height() - 2, c_light_gray, extended_descr_text);
+            mvwprintz(w_info, point(1, w_info.height() - 1), fast_scroll ? c_light_green : c_green,
                       fast_scroll_text);
 #if defined(TILES)
-            right_print(w_info, getmaxy(w_info) - 1, 1,
+            right_print(w_info, w_info.height() - 1, 1,
                         pixel_minimap_option ? c_light_green : c_green, pixel_minimap_text);
 #endif // TILES
 
@@ -717,10 +716,10 @@ auto game::look_around_state::show(
             center_print(w_info, 1, c_white, string_format(_("Cursor At: (%d,%d,%d)"), lx, ly, lz));
 
             int first_line = 2;
-            const int last_line = getmaxy(w_info) - 3;
+            const int last_line = w_info.height() - 3;
             print_tile_info(session, lp, w_info, first_line, last_line, cache);
 
-            wnoutrefresh(w_info);
+            w_info.present();
         });
         ter_indicator_cb = make_shared_fast<game::draw_callback_t>([&]() {
             if (!session.liveview.is_enabled()) { session.draw_cursor(lp); }

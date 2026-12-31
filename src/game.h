@@ -130,7 +130,7 @@ struct w_map {
     int id;
     std::string name;
     bool toggle;
-    catacurses::window win;
+    text_grid win;
 };
 
 bool is_valid_in_w_terrain(point p);
@@ -220,7 +220,7 @@ private:
         bool is_moving_zone, const tripoint_bub_ms& end_point, look_around_mode mode)
         -> look_around_result;
     friend auto look_around::print_tile_info(
-        const tripoint_bub_ms& p, const catacurses::window& window, int& line, int last_line,
+        const tripoint_bub_ms& p, const text_grid& window, int& line, int last_line,
         const visibility_variables& cache) -> void;
     class look_around_state;
     pimpl<look_around_state> look_around_ui;
@@ -798,11 +798,10 @@ public:
     void set_npcs_dirty();
     /** If invoked, dead will be cleaned this turn. */
     void set_critter_died();
-    void mon_info(
-        const catacurses::window&,
-        int hor_padding = 0);       // Prints a list of nearby monsters
-    auto mon_info_update() -> void; // Update seen monsters information
-    void cleanup_dead();            // Delete any dead NPCs/monsters
+    void mon_info(const text_grid&,
+                  int hor_padding = 0); // Prints a list of nearby monsters
+    auto mon_info_update() -> void;     // Update seen monsters information
+    void cleanup_dead();                // Delete any dead NPCs/monsters
     bool is_dangerous_tile(const tripoint_bub_ms& dest_loc) const;
     std::vector<std::string> get_dangerous_tile(const tripoint_bub_ms& dest_loc) const;
     bool prompt_dangerous_tile(const tripoint_bub_ms& dest_loc) const;
@@ -984,8 +983,8 @@ public:
 
     tripoint_bub_ms ter_view_p;
     std::optional<point> terrain_origin; // Terminal cells, set by the main UI layout.
-    catacurses::window w_omlegend;
-    catacurses::window w_minimap;
+    text_grid w_omlegend;
+    text_grid w_minimap;
 
     // View offset based on the driving speed (if any)
     // that has been added to u.view_offset,
@@ -1044,7 +1043,7 @@ private:
 
     shared_ptr_fast<player> u_shared_ptr;
 
-    catacurses::window w_minimap_ptr;
+    text_grid w_minimap_ptr;
 
     friend auto show_nearby_browser(game& session) -> void;
     friend auto set_nearby_browser_monster_actions(game& session, bool enabled) -> void;

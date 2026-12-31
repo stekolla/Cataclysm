@@ -224,10 +224,10 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
     int offsetX = 0;
     int iMaxRows = 0;
 
-    catacurses::window w_vehicles;
-    catacurses::window w_vehicles_border;
-    catacurses::window w_vehicle_info;
-    catacurses::window w_vehicle_info_border;
+    text_grid w_vehicles;
+    text_grid w_vehicles_border;
+    text_grid w_vehicle_info;
+    text_grid w_vehicle_info_border;
 
     vehicle* cur_vehicle = nullptr;
     tripoint_rel_ms active_pos = tripoint_rel_ms::zero();
@@ -244,12 +244,12 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
             iInfoHeight = std::min(desired_info_height, TERMY - 3);
             iMaxRows = TERMY - iInfoHeight - 1;
 
-            w_vehicles = catacurses::newwin(iMaxRows, width - 2, point(offsetX + 1, 1));
-            w_vehicles_border = catacurses::newwin(iMaxRows + 1, width, point(offsetX, 0));
-            w_vehicle_info = catacurses::
-                newwin(iInfoHeight - 2, width - 2, point(offsetX + 1, TERMY - iInfoHeight + 1));
+            w_vehicles = text_grid(point(offsetX + 1, 1), point(width - 2, iMaxRows));
+            w_vehicles_border = text_grid(point(offsetX, 0), point(width, iMaxRows + 1));
+            w_vehicle_info = text_grid(
+                point(offsetX + 1, TERMY - iInfoHeight + 1), point(width - 2, iInfoHeight - 2));
             w_vehicle_info_border =
-                catacurses::newwin(iInfoHeight, width, point(offsetX, TERMY - iInfoHeight));
+                text_grid(point(offsetX, TERMY - iInfoHeight), point(width, iInfoHeight));
 
             if (cur_vehicle) { centerlistview(active_pos, width); }
 
@@ -283,11 +283,11 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
         wprintz(w_vehicles_border, c_white, _("Vehicles"));
 
         if (vehicle_list.empty()) {
-            werase(w_vehicles);
+            w_vehicles.clear();
             mvwprintz(w_vehicles, point(2, iMaxRows / 3), c_white,
                       _("You don't see any vehicles around you!"));
         } else {
-            werase(w_vehicles);
+            w_vehicles.clear();
 
             const int iNumVehicles = vehicle_list.size();
             const int numw =
@@ -322,7 +322,7 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
             wprintz(w_vehicles_border, c_white, " / %*d ", numw,
                     static_cast<int>(vehicle_list.size()));
 
-            werase(w_vehicle_info);
+            w_vehicle_info.clear();
             if (cur_vehicle) {
                 const int speed = static_cast<int>(
                     convert_velocity(cur_vehicle->velocity, VU_VEHICLE));
@@ -340,7 +340,7 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
                 const std::string wheels_text =
                     wheels_ok ? _("This vehicle has enough wheels.")
                               : _("This vehicle does not have enough wheels.");
-                const int info_width = getmaxx(w_vehicle_info);
+                const int info_width = w_vehicle_info.width();
                 const bool is_boat = !cur_vehicle->floating.empty();
                 const auto [status_text, status_color] = cur_vehicle->vehicle_damage_summary();
                 units::volume total_cargo = 0_ml;
@@ -414,10 +414,10 @@ auto list_vehicles(const vehicle_list_t& vehicle_list) -> vehicle_menu_ret {
             if (iNumVehicles > 0) { ui.set_cursor(w_vehicles, point(1, iActive - iStartPos)); }
         }
 
-        wnoutrefresh(w_vehicles_border);
-        wnoutrefresh(w_vehicle_info_border);
-        wnoutrefresh(w_vehicles);
-        wnoutrefresh(w_vehicle_info);
+        w_vehicles_border.present();
+        w_vehicle_info_border.present();
+        w_vehicles.present();
+        w_vehicle_info.present();
     });
 
     std::optional<tripoint_bub_ms> trail_start;
@@ -475,10 +475,10 @@ auto game_ui::draw_trail_to_square(const tripoint_rel_ms& offset, bool draw_mark
     draw_trail(origin, origin + offset, draw_marker);
 }
 
-auto nearby_browser_state::draw_item_list_border(
-    const catacurses::window& window, bool bRadiusSort) const -> void {
-    const int width = getmaxx(window);
-    const int divider = getmaxy(window) - 1;
+auto nearby_browser_state::draw_item_list_border(const text_grid& window, bool bRadiusSort) const
+    -> void {
+    const int width = window.width();
+    const int divider = window.height() - 1;
     menu_style::draw_frame(window, "", c_light_gray, c_white);
     menu_style::draw_divider(window, divider, c_light_gray);
 
@@ -496,7 +496,7 @@ auto nearby_browser_state::draw_item_list_border(
 
     int letters = utf8_width(sSort);
 
-    shortcut_print(window, point(getmaxx(window) - letters, 0), c_white, c_light_green, sSort);
+    shortcut_print(window, point(window.width() - letters, 0), c_white, c_light_green, sSort);
 
     std::vector<std::string> tokens;
     if (!item_filter.empty()) { tokens.emplace_back(_("<R>eset")); }
@@ -644,9 +644,9 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
     tripoint_rel_ms active_pos;
     map_item_stack* activeItem = nullptr;
 
-    catacurses::window w_items;
-    catacurses::window w_items_border;
-    catacurses::window w_item_info;
+    text_grid w_items;
+    text_grid w_items_border;
+    text_grid w_item_info;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -658,9 +658,9 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
 
         const int offsetX = TERMX - width;
 
-        w_items = catacurses::newwin(TERMY - 2 - iInfoHeight, width_nob, point(offsetX + 1, 1));
-        w_items_border = catacurses::newwin(TERMY - iInfoHeight, width, point(offsetX, 0));
-        w_item_info = catacurses::newwin(iInfoHeight, width, point(offsetX, TERMY - iInfoHeight));
+        w_items = text_grid(point(offsetX + 1, 1), point(width_nob, TERMY - 2 - iInfoHeight));
+        w_items_border = text_grid(point(offsetX, 0), point(width, TERMY - iInfoHeight));
+        w_item_info = text_grid(point(offsetX, TERMY - iInfoHeight), point(width, iInfoHeight));
 
         if (activeItem) { centerlistview(active_pos, width); }
 
@@ -726,10 +726,10 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
 
         int iStartPos = 0;
         if (ground_items.empty()) {
-            wnoutrefresh(w_items_border);
+            w_items_border.present();
             mvwprintz(w_items, point(2, 10), c_white, _("You don't see any items around you!"));
         } else {
-            werase(w_items);
+            w_items.clear();
             calcStartPos(iStartPos, iActive, iMaxRows, iItemNum);
             int iNum = 0;
             // ITEM LIST
@@ -799,7 +799,7 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
                 " %*d", iItemNum > 9 ? 2 : 1, iItemNum > 0 ? iActive - iNum + 1 : 0);
             wprintz(w_items_border, c_white, " / %*d ", iItemNum > 9 ? 2 : 1,
                     iItemNum - iCatSortNum);
-            werase(w_item_info);
+            w_item_info.clear();
 
             if (iItemNum > 0 && activeItem) {
                 const item& loc = *activeItem->vIG[page_num].example;
@@ -814,7 +814,7 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
                 draw_item_info(w_item_info, dummy);
             }
             draw_scrollbar(w_items_border, iActive, iMaxRows, iItemNum, point_south);
-            wnoutrefresh(w_items_border);
+            w_items_border.present();
         }
 
         const bool bDrawLeft =
@@ -824,17 +824,17 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
 
         if (iItemNum > 0 && activeItem) {
             // print info window title: < item name >
-            mvwprintw(w_item_info, point(2, 0), "< ");
+            w_item_info.print(point(2, 0), "< ");
             const item& active_example = *activeItem->vIG[page_num].example;
             trim_and_print(w_item_info, point(4, 0), width - 8, active_example.color_in_inventory(),
                            active_example.display_name());
-            wprintw(w_item_info, " >");
+            w_item_info.append(" >");
             // move the cursor to the selected item (for screen readers)
             ui.set_cursor(w_items, point(1, iActive - iStartPos));
         }
 
-        wnoutrefresh(w_items);
-        wnoutrefresh(w_item_info);
+        w_items.present();
+        w_item_info.present();
 
         if (filter_type) {
             draw_item_filter_rules(w_item_info, 0, iInfoHeight - 1, filter_type.value());
@@ -885,9 +885,7 @@ auto nearby_browser_state::list_items(game& session, const std::vector<map_item_
             info_data.handle_scrolling = true;
 
             draw_item_info(
-                [&]() -> catacurses::window {
-                    return catacurses::newwin(TERMY, width - 5, point_zero);
-                },
+                [&]() -> text_grid { return text_grid(point_zero, point(width - 5, TERMY)); },
                 info_data);
             recalc_unread = highlight_unread_items;
         } else if (action == "PRIORITY_INCREASE") {
@@ -1073,10 +1071,10 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
     int offsetX = 0;
     int iMaxRows = 0;
 
-    catacurses::window w_monsters;
-    catacurses::window w_monsters_border;
-    catacurses::window w_monster_info;
-    catacurses::window w_monster_info_border;
+    text_grid w_monsters;
+    text_grid w_monsters_border;
+    text_grid w_monster_info;
+    text_grid w_monster_info_border;
 
     Creature* cCurMon = nullptr;
     tripoint_rel_ms iActivePos;
@@ -1091,12 +1089,12 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
             offsetX = TERMX - width;
             iMaxRows = TERMY - iInfoHeight - 1;
 
-            w_monsters = catacurses::newwin(iMaxRows, width - 2, point(offsetX + 1, 1));
-            w_monsters_border = catacurses::newwin(iMaxRows + 1, width, point(offsetX, 0));
-            w_monster_info = catacurses::
-                newwin(iInfoHeight - 2, width - 2, point(offsetX + 1, TERMY - iInfoHeight + 1));
+            w_monsters = text_grid(point(offsetX + 1, 1), point(width - 2, iMaxRows));
+            w_monsters_border = text_grid(point(offsetX, 0), point(width, iMaxRows + 1));
+            w_monster_info = text_grid(
+                point(offsetX + 1, TERMY - iInfoHeight + 1), point(width - 2, iInfoHeight - 2));
             w_monster_info_border =
-                catacurses::newwin(iInfoHeight, width, point(offsetX, TERMY - iInfoHeight));
+                text_grid(point(offsetX, TERMY - iInfoHeight), point(width, iInfoHeight));
 
             if (cCurMon) { centerlistview(iActivePos, width); }
 
@@ -1152,11 +1150,11 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
             wprintz(w_monsters_border, c_white, _("Monsters"));
 
             if (monster_list.empty()) {
-                werase(w_monsters);
+                w_monsters.clear();
                 mvwprintz(w_monsters, point(2, iMaxRows / 3), c_white,
                           _("You don't see any monsters around you!"));
             } else {
-                werase(w_monsters);
+                w_monsters.clear();
 
                 const int iNumMonster = monster_list.size();
                 const int iMenuSize = monster_list.size() + mSortCategory.size();
@@ -1238,7 +1236,7 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
                             sSafemode = _("<A>dd to safemode Blacklist");
                         }
 
-                        shortcut_print(w_monsters, point(2, getmaxy(w_monsters) - 1), c_white,
+                        shortcut_print(w_monsters, point(2, w_monsters.height() - 1), c_white,
                                        c_light_green, sSafemode);
                     }
 
@@ -1284,7 +1282,7 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
                 wprintz(w_monsters_border, c_white, " / %*d ", numw,
                         static_cast<int>(monster_list.size()));
 
-                werase(w_monster_info);
+                w_monster_info.clear();
                 if (cCurMon) { cCurMon->print_info(w_monster_info, 1, iInfoHeight - 3, 1); }
 
                 draw_custom_border(
@@ -1292,26 +1290,26 @@ auto nearby_browser_state::list_monsters(game& session, const std::vector<Creatu
                     true);
 
                 if (allow_monster_look_fire) {
-                    mvwprintw(w_monster_info_border, point_east, "< ");
+                    w_monster_info_border.print(point_east, "< ");
                     wprintz(w_monster_info_border, c_light_green, ctxt.press_x("look"));
                     wprintz(w_monster_info_border, c_light_gray, " %s", _("to look around"));
 
                     if (cCurMon && rl_dist(u.bub_pos(), cCurMon->bub_pos()) <= max_gun_range) {
-                        wprintw(w_monster_info_border, " ");
+                        w_monster_info_border.append(" ");
                         wprintz(w_monster_info_border, c_light_green, ctxt.press_x("fire"));
                         wprintz(w_monster_info_border, c_light_gray, " %s", _("to shoot"));
                     }
-                    wprintw(w_monster_info_border, " >");
+                    w_monster_info_border.append(" >");
                 }
 
                 draw_scrollbar(w_monsters_border, iActive, iMaxRows,
                                static_cast<int>(monster_list.size()), point_south);
             }
 
-            wnoutrefresh(w_monsters_border);
-            wnoutrefresh(w_monster_info_border);
-            wnoutrefresh(w_monsters);
-            wnoutrefresh(w_monster_info);
+            w_monsters_border.present();
+            w_monster_info_border.present();
+            w_monsters.present();
+            w_monster_info.present();
         }
     });
 

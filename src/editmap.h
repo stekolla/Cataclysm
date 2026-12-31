@@ -49,7 +49,7 @@ public:
 
     void update_fmenu_entry(uilist& fmenu, field& field, const field_type_id& idx);
     void setup_fmenu(uilist& fmenu);
-    catacurses::window w_info;
+    text_grid w_info;
 
     void recalc_target(shapetype shape);
     bool move_target(const std::string& action, int moveorigin = -1);

@@ -73,9 +73,8 @@ auto zone_editor::create_preview_callback(const preview_options& options) -> std
 namespace {
 
 auto zones_manager_shortcuts(
-    const catacurses::window& w_info, const bool overlay_enabled, const bool submap_grid_enabled)
-    -> void {
-    werase(w_info);
+    const text_grid& w_info, const bool overlay_enabled, const bool submap_grid_enabled) -> void {
+    w_info.clear();
 
     int tmpx = 1;
     tmpx += shortcut_print(w_info, point(tmpx, 0), c_white, c_light_green, _("<A>dd")) + 2;
@@ -103,7 +102,7 @@ auto zones_manager_shortcuts(
     const nc_color submap_color = submap_grid_enabled ? c_light_green : c_white;
     shortcut_print(w_info, point(tmpx, 3), c_white, submap_color, _("<G> - Submap grid"));
 
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 } // namespace
@@ -138,10 +137,10 @@ auto zone_editor_state::show(game& session) -> void {
     int max_rows = 0;
     std::optional<menu_style::menu_layout> layout;
 
-    catacurses::window w_zones;
-    catacurses::window w_zones_border;
-    catacurses::window w_zones_info;
-    catacurses::window w_zones_options;
+    text_grid w_zones;
+    text_grid w_zones_border;
+    text_grid w_zones_info;
+    text_grid w_zones_options;
 
     bool show = true;
 
@@ -155,18 +154,18 @@ auto zone_editor_state::show(game& session) -> void {
             origin(get_option<std::string>("SIDEBAR_POSITION") != "left" ? TERMX - width : 0, 0);
         layout = menu_style::calculate_menu_layout(
             {.width = width, .height = TERMY, .lower_rows = shortcut_rows + 1 + option_rows});
-        w_zones_border = catacurses::newwin(TERMY, width, origin);
+        w_zones_border = text_grid(origin, point(width, TERMY));
         ui.position_from_window(w_zones_border);
         if (!layout) { return; }
         const auto& pane = layout->panes[0];
         max_rows = pane.interior.height;
-        w_zones = catacurses::newwin(
-            max_rows, pane.scrollbar.x - pane.interior.x,
-            origin + menu_style::origin(pane.interior));
+        w_zones = text_grid(
+            origin + menu_style::origin(pane.interior),
+            point(pane.scrollbar.x - pane.interior.x, max_rows));
         const auto lower = origin + menu_style::origin(layout->lower);
-        w_zones_info = catacurses::newwin(shortcut_rows, layout->lower.width, lower);
-        w_zones_options = catacurses::
-            newwin(option_rows, layout->lower.width, lower + point(0, shortcut_rows + 1));
+        w_zones_info = text_grid(lower, point(layout->lower.width, shortcut_rows));
+        w_zones_options =
+            text_grid(lower + point(0, shortcut_rows + 1), point(layout->lower.width, option_rows));
     });
     ui.mark_resize();
 
@@ -216,7 +215,7 @@ auto zone_editor_state::show(game& session) -> void {
     auto zones = get_zones();
 
     auto zones_manager_options = [&]() {
-        werase(w_zones_options);
+        w_zones_options.clear();
 
         if (zone_cnt > 0) {
             const auto& zone = zones[active_index].get();
@@ -236,7 +235,7 @@ auto zone_editor_state::show(game& session) -> void {
             }
         }
 
-        wnoutrefresh(w_zones_options);
+        w_zones_options.present();
     };
 
     std::optional<tripoint_abs_ms> zone_start;
@@ -313,24 +312,24 @@ auto zone_editor_state::show(game& session) -> void {
     ui.on_redraw([&](const ui_adaptor&) {
         if (!show) { return; }
         if (!layout) { return menu_style::draw_unavailable(w_zones_border); }
-        werase(w_zones_border);
+        w_zones_border.clear();
         menu_style::draw_menu(w_zones_border, *layout, _("Zones manager"));
         const auto& scroll = layout->panes[0].scrollbar;
         if (zone_cnt > max_rows) {
             draw_scrollbar(
                 w_zones_border, active_index, max_rows, zone_cnt, menu_style::origin(scroll));
         }
-        wnoutrefresh(w_zones_border);
+        w_zones_border.present();
         zones_manager_shortcuts(
             w_zones_info, overlay_enabled,
             session.debug_submap_grid_overlay || submap_grid_enabled);
 
         if (zone_cnt == 0) {
-            werase(w_zones);
+            w_zones.clear();
             mvwprintz(w_zones, point(2, 5), c_white, _("No Zones defined."));
 
         } else {
-            werase(w_zones);
+            w_zones.clear();
 
             calcStartPos(start_index, active_index, max_rows, zone_cnt);
 
@@ -377,7 +376,7 @@ auto zone_editor_state::show(game& session) -> void {
             zones_manager_options();
         }
 
-        wnoutrefresh(w_zones);
+        w_zones.present();
     });
 
     open = true;

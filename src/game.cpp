@@ -556,8 +556,8 @@ void game_ui::init_ui() {
     get_options()
         .sync_terminal_dimensions(TERMX * get_scaling_factor(), TERMY * get_scaling_factor());
 #else
-    TERMY = getmaxy(catacurses::stdscr);
-    TERMX = getmaxx(catacurses::stdscr);
+    TERMY = catacurses::stdscr.height();
+    TERMX = catacurses::stdscr.width();
 
     // try to make FULL_SCREEN_HEIGHT symmetric according to TERMY
     if (TERMY % 2) {
@@ -1558,8 +1558,8 @@ bool game::cleanup_at_end() {
         const int iOffsetX = TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0;
         const int iOffsetY = TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0;
 
-        catacurses::window w_rip =
-            catacurses::newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, point(iOffsetX, iOffsetY));
+        text_grid w_rip =
+            text_grid(point(iOffsetX, iOffsetY), point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         draw_border(w_rip);
 
         sfx::do_player_death_hurt(::get_avatar(), true);
@@ -3690,10 +3690,10 @@ void game::disp_NPC_epilogues() {
         shared_ptr_fast<npc> guy = get_overmapbuffer(current_dimension_id_).find_npc(elem);
         if (!guy) { continue; }
         const auto new_win = []() {
-            return catacurses::newwin(
-                FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
+            return text_grid(
                 point(std::max(0, (TERMX - FULL_SCREEN_WIDTH) / 2),
-                      std::max(0, (TERMY - FULL_SCREEN_HEIGHT) / 2)));
+                      std::max(0, (TERMY - FULL_SCREEN_HEIGHT) / 2)),
+                point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         };
         scrollable_text(new_win, guy->disp_name(), guy->get_epilogue());
     }
@@ -3705,10 +3705,10 @@ void game::display_faction_epilogues() {
             const std::vector<std::string> epilogue = elem.second.epilogue();
             if (!epilogue.empty()) {
                 const auto new_win = []() {
-                    return catacurses::newwin(
-                        FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
+                    return text_grid(
                         point(std::max(0, (TERMX - FULL_SCREEN_WIDTH) / 2),
-                              std::max(0, (TERMY - FULL_SCREEN_HEIGHT) / 2)));
+                              std::max(0, (TERMY - FULL_SCREEN_HEIGHT) / 2)),
+                        point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
                 };
                 scrollable_text(
                     new_win, elem.second.name,
@@ -3740,18 +3740,18 @@ void game::disp_NPCs() {
         get_overmapbuffer(current_dimension_id_).get_npcs_near_player(100);
     std::sort(npcs.begin(), npcs.end(), npc_dist_to_player());
 
-    catacurses::window w;
+    text_grid w;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        w = catacurses::newwin(
-            FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH,
+        w = text_grid(
             point(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
-                  TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0));
+                  TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0),
+            point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
         ui.position_from_window(w);
     });
     ui.mark_resize();
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w);
+        w.clear();
         mvwprintz(w, point_zero, c_white, _("Your overmap position: %s"), ppos.to_string());
         // NOLINTNEXTLINE(cata-use-named-point-constants)
         mvwprintz(w, point(0, 1), c_white, _("Your local position: %s"), lpos.to_string());
@@ -3765,7 +3765,7 @@ void game::disp_NPCs() {
                       m.bub_pos().y(), m.bub_pos().z());
             ++i;
         }
-        wnoutrefresh(w);
+        w.present();
     });
 
     input_context ctxt("DISP_NPCS");
@@ -3807,8 +3807,7 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
 
             constexpr int MINIMAP_HEIGHT = 7;
             constexpr int MINIMAP_WIDTH = MINIMAP_HEIGHT;
-            w_minimap = w_minimap_ptr =
-                catacurses::newwin(MINIMAP_HEIGHT, MINIMAP_WIDTH, point_zero);
+            w_minimap = w_minimap_ptr = text_grid(point_zero, point(MINIMAP_WIDTH, MINIMAP_HEIGHT));
 
             ui.position_from_window(catacurses::stdscr);
         });
@@ -3938,18 +3937,18 @@ void game::draw_panels(bool force_draw) {
                 if (show_panel_adm) {
                     const std::string panel_name = _(panel.get_name());
                     const int panel_name_width = utf8_width(panel_name);
-                    auto label = catacurses::newwin(
-                        1, panel_name_width,
+                    auto label = text_grid(
                         point(sidebar_right ? TERMX - panel.get_width() - panel_name_width - 1
                                             : panel.get_width() + 1,
-                              y));
-                    werase(label);
+                              y),
+                        point(panel_name_width, 1));
+                    label.clear();
                     mvwprintz(label, point_zero, c_light_red, panel_name);
-                    wnoutrefresh(label);
-                    label = catacurses::newwin(
-                        h, 1,
-                        point(sidebar_right ? TERMX - panel.get_width() - 1 : panel.get_width(), y));
-                    werase(label);
+                    label.present();
+                    label = text_grid(
+                        point(sidebar_right ? TERMX - panel.get_width() - 1 : panel.get_width(), y),
+                        point(1, h));
+                    label.clear();
                     if (h == 1) {
                         mvwputch(label, point_zero, c_light_red, LINE_OXOX);
                     } else {
@@ -3960,7 +3959,7 @@ void game::draw_panels(bool force_draw) {
                         mvwputch(label, point(0, h - 1), c_light_red,
                                  sidebar_right ? LINE_XXOO : LINE_XOOX);
                     }
-                    wnoutrefresh(label);
+                    label.present();
                 }
                 y += h;
             }
@@ -4029,7 +4028,7 @@ std::optional<tripoint_rel_ms> game::get_veh_dir_indicator_location(bool next) {
 void game::draw_minimap() {
 
     // Draw the box
-    werase(w_minimap);
+    w_minimap.clear();
     draw_border(w_minimap);
 
     const tripoint_abs_omt curs = u.abs_omt_pos();
@@ -4120,7 +4119,7 @@ void game::draw_minimap() {
         }
     }
 
-    wnoutrefresh(w_minimap);
+    w_minimap.present();
 }
 
 float game::natural_light_level(const int zlev) const {
@@ -4264,14 +4263,14 @@ std::unordered_set<tripoint_bub_ms> game::get_fishable_locations(
 }
 
 // Print monster info to the given window
-void game::mon_info(const catacurses::window& w, int hor_padding) {
+void game::mon_info(const text_grid& w, int hor_padding) {
     const monster_visible_info& mon_visible = u.get_mon_visible();
     const auto& unique_types = mon_visible.unique_types;
     const auto& unique_mons = mon_visible.unique_mons;
     const auto& dangerous = mon_visible.dangerous;
 
-    const int width = getmaxx(w) - 2 * hor_padding;
-    const int maxheight = getmaxy(w);
+    const int width = w.width() - 2 * hor_padding;
+    const int maxheight = w.height();
 
     const int startrow = 0;
 

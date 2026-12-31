@@ -180,7 +180,7 @@ editmap::editmap() {
     sel_field = -1;
     sel_field_intensity = -1;
 
-    w_info = catacurses::window();
+    w_info = text_grid();
     blink = false;
     altblink = false;
     moveall = false;
@@ -244,7 +244,7 @@ shared_ptr_fast<ui_adaptor> editmap::create_or_get_ui_adaptor() {
     if (!current_ui) {
         ui = current_ui = make_shared_fast<ui_adaptor>();
         current_ui->on_screen_resize([this](ui_adaptor& ui) {
-            w_info = catacurses::newwin(infoHeight, width, point(offsetX, TERMY - infoHeight));
+            w_info = text_grid(point(offsetX, TERMY - infoHeight), point(width, infoHeight));
             tmax = point(TERRAIN_WINDOW_WIDTH, TERRAIN_WINDOW_HEIGHT);
             ui.position_from_window(w_info);
         });
@@ -415,7 +415,7 @@ void editmap::draw_main_ui_overlay() {
 
 void editmap::update_view_with_help(const std::string& txt, const std::string& title) {
     // updating info
-    werase(w_info);
+    w_info.clear();
 
     Character& player_character = get_player_character();
     map& here = get_map();
@@ -439,14 +439,13 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     mvwprintz(w_info, point(2, 0), c_light_gray, "< %d,%d >", target.x(), target.y());
 
     mvwputch(w_info, point(2, off), terrain_type.color(), terrain_type.symbol());
-    mvwprintw(w_info, point(4, off), _("%d: %s; movecost %d"), here.ter(target).to_i(),
-              terrain_type.name(), terrain_type.movecost);
+    w_info.print(point(4, off), _("%d: %s; movecost %d"), here.ter(target).to_i(),
+                 terrain_type.name(), terrain_type.movecost);
     off++; // 2
     if (here.furn(target).to_i() > 0) {
         mvwputch(w_info, point(2, off), furniture_type.color(), furniture_type.symbol());
-        mvwprintw(
-            w_info, point(4, off), _("%d: %s; movecost %d movestr %d"), here.furn(target).to_i(),
-            furniture_type.name(), furniture_type.movecost, furniture_type.move_str_req);
+        w_info.print(point(4, off), _("%d: %s; movecost %d movestr %d"), here.furn(target).to_i(),
+                     furniture_type.name(), furniture_type.movecost, furniture_type.move_str_req);
         off++; // 3
     }
     const auto& map_cache = here.get_cache(target.z());
@@ -455,15 +454,15 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
         player_character.sees(target)
             ? pgettext("map editor visibility value", "yes")
             : pgettext("map editor visibility value", "no");
-    mvwprintw(
-        w_info, point(1, off++), _("dist: %d u_see: %s veh: %s scent: %d"),
+    w_info.print(
+        point(1, off++), _("dist: %d u_see: %s veh: %s scent: %d"),
         rl_dist(player_character.bub_pos(), target), u_see_msg, veh_msg, g->scent.get(target));
-    mvwprintw(
-        w_info, point(1, off++), _("sight_range: %d, daylight_sight_range: %d,"),
+    w_info.print(
+        point(1, off++), _("sight_range: %d, daylight_sight_range: %d,"),
         player_character.sight_range(::player_map_light_level(player_character.bub_pos().z())),
         player_character.sight_range(current_daylight_level(calendar::turn)));
-    mvwprintw(
-        w_info, point(1, off++), _("cache{transp:%.4f seen:%.4f cam:%.4f}"),
+    w_info.print(
+        point(1, off++), _("cache{transp:%.4f seen:%.4f cam:%.4f}"),
         map_cache.transparency_cache[map_cache.idx(target.x(), target.y())],
         map_cache.seen_cache[map_cache.idx(target.x(), target.y())],
         map_cache.camera_cache[map_cache.idx(target.x(), target.y())]);
@@ -471,20 +470,20 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     const auto al =
         map::apparent_light_helper(map_cache, target, visibility_cache.visibility_scale_factor);
     const auto apparent_light = static_cast<int>(here.apparent_light_at(target, visibility_cache));
-    mvwprintw(
-        w_info, point(1, off++), _("outside: %d sheltered: %d floor: %d obstructed: %d"),
+    w_info.print(
+        point(1, off++), _("outside: %d sheltered: %d floor: %d obstructed: %d"),
         static_cast<int>(here.is_outside(target)), static_cast<int>(here.is_sheltered(target)),
         static_cast<int>(here.has_floor(target)), static_cast<int>(al.obstructed));
-    mvwprintw(w_info, point(1, off++), _("light_at: %s"),
-              std::to_string(map_cache.lm[map_cache.idx(target.x(), target.y())]));
+    w_info.print(point(1, off++), _("light_at: %s"),
+                 std::to_string(map_cache.lm[map_cache.idx(target.x(), target.y())]));
 #if defined(CATA_SDL)
     if (visibility_cache.variables_set && !map_cache.visibility_cache_dirty) {
-        mvwprintw(w_info, point(1, off++), _("apparent light: GPU visibility (%d)"), apparent_light);
+        w_info.print(point(1, off++), _("apparent light: GPU visibility (%d)"), apparent_light);
     } else
 #endif
     {
-        mvwprintw(w_info, point(1, off++), _("apparent light: %.5f (%d)"), al.apparent_light,
-                  apparent_light);
+        w_info.print(point(1, off++), _("apparent light: %.5f (%d)"), al.apparent_light,
+                     apparent_light);
     }
     std::string extras;
     if (vp) { extras += _(" [vehicle]"); }
@@ -495,7 +494,7 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     }
     if (here.has_flag(TFLAG_SUPPORTS_ROOF, target)) { extras += _(" [roof]"); }
 
-    mvwprintw(w_info, point(1, off), "%s %s", here.features(target), extras);
+    w_info.print(point(1, off), "%s %s", here.features(target), extras);
     // 9
     off++;
     for (auto& fld : here.get_field(target)) {
@@ -517,20 +516,20 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     if (critter != nullptr) {
         off = critter->print_info(w_info, off, 5, 1);
     } else if (vp) {
-        mvwprintw(w_info, point(1, off), _("There is a %s there.  Parts:"), vp->vehicle().name);
+        w_info.print(point(1, off), _("There is a %s there.  Parts:"), vp->vehicle().name);
         off++;
-        vp->vehicle().print_part_list(w_info, off, getmaxy(w_info) - 1, width, vp->part_index());
+        vp->vehicle().print_part_list(w_info, off, w_info.height() - 1, width, vp->part_index());
         off += 6;
     }
     map_stack target_stack = here.i_at(target);
     const int target_stack_size = target_stack.size();
     if (!here.has_flag("CONTAINER", target) && target_stack_size > 0) {
-        trim_and_print(w_info, point(1, off), getmaxx(w_info), c_light_gray,
+        trim_and_print(w_info, point(1, off), w_info.width(), c_light_gray,
                        _("There is a %s there."), (*target_stack.begin())->tname());
         off++;
         if (target_stack_size > 1) {
-            mvwprintw(
-                w_info, point(1, off),
+            w_info.print(
+                point(1, off),
                 vgettext("There is %d other item there as well.",
                          "There are %d other items there as well.", target_stack_size - 1),
                 target_stack_size - 1);
@@ -539,13 +538,14 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
     }
 
     if (here.has_graffiti_at(target)) {
-        mvwprintw(w_info, point(1, off),
-                  here.ter(target) == t_grave_new ? _("Graffiti: %s") : _("Inscription: %s"),
-                  here.graffiti_at(target));
+        w_info.print(
+            point(1, off),
+            here.ter(target) == t_grave_new ? _("Graffiti: %s") : _("Inscription: %s"),
+            here.graffiti_at(target));
     }
 
     // updating help
-    int line = getmaxy(w_info) - 1;
+    int line = w_info.height() - 1;
     if (!title.empty()) {
         const std::string str = string_format("< <color_cyan>%s</color> >", title);
         center_print(w_info, line, BORDER_COLOR, str);
@@ -556,7 +556,7 @@ void editmap::update_view_with_help(const std::string& txt, const std::string& t
         nc_color dummy = c_light_gray;
         print_colored_text(w_info, point(1, line), dummy, c_light_gray, *it);
     }
-    wnoutrefresh(w_info);
+    w_info.present();
 }
 
 static ter_id get_alt_ter(bool isvert, ter_id sel_ter) {

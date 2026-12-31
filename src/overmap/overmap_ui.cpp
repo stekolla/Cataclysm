@@ -219,8 +219,7 @@ static auto get_overmap_neighbors(const tripoint_abs_omt& current)
 static void update_note_preview(
     const std::string& note,
     const std::array<std::pair<nc_color, std::string>, npm_width * npm_height>& map_around,
-    const std::tuple<catacurses::window*, catacurses::window*, catacurses::window*>&
-        preview_windows) {
+    const std::tuple<text_grid*, text_grid*, text_grid*>& preview_windows) {
     auto om_symbol = get_note_display_info(note);
     const nc_color note_color = std::get<1>(om_symbol);
     const char symbol = std::get<0>(om_symbol);
@@ -234,9 +233,9 @@ static void update_note_preview(
     draw_border(*w_preview);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(*w_preview, point(1, 1), c_white, _("Note preview"));
-    wnoutrefresh(*w_preview);
+    (*w_preview).present();
 
-    werase(*w_preview_title);
+    (*w_preview_title).clear();
     nc_color default_color = note_color;
     print_colored_text(
         *w_preview_title, point_zero, default_color, note_color, visible_note_text,
@@ -247,11 +246,11 @@ static void update_note_preview(
         mvwputch(*w_preview_title, point(i, 1), c_white, LINE_OXOX);
     }
     mvwputch(*w_preview_title, point(note_text_width, 1), c_white, LINE_XOOX);
-    wnoutrefresh(*w_preview_title);
+    (*w_preview_title).present();
 
     const int npm_offset_x = 1;
     const int npm_offset_y = 1;
-    werase(*w_preview_map);
+    (*w_preview_map).clear();
     draw_border(*w_preview_map, c_yellow);
     for (int i = 0; i < npm_height; i++) {
         for (int j = 0; j < npm_width; j++) {
@@ -262,7 +261,7 @@ static void update_note_preview(
     }
     mvwputch(*w_preview_map, point(npm_width / 2 + npm_offset_x, npm_height / 2 + npm_offset_y),
              note_color, symbol);
-    wnoutrefresh(*w_preview_map);
+    (*w_preview_map).present();
 }
 
 auto get_weather_at_point(const point_abs_omt& pos) -> weather_type_id {
@@ -316,10 +315,10 @@ private:
     std::vector<note_cached> const* _notes;
     int _selected = 0;
 
-    catacurses::window w_preview;
-    catacurses::window w_preview_title;
-    catacurses::window w_preview_map;
-    std::tuple<catacurses::window*, catacurses::window*, catacurses::window*> preview_windows;
+    text_grid w_preview;
+    text_grid w_preview_title;
+    text_grid w_preview_map;
+    std::tuple<text_grid*, text_grid*, text_grid*> preview_windows;
     ui_adaptor ui;
 
     auto note_location() -> tripoint_abs_omt { return (*_notes)[_selected].p; }
@@ -329,10 +328,11 @@ public:
 
     map_notes_callback(std::vector<note_cached> const* notes): _notes(notes) {
         ui.on_screen_resize([this](ui_adaptor& ui) {
-            w_preview = catacurses::newwin(
-                npm_height + 2, max_note_display_length - npm_width - 1, point(npm_width + 2, 2));
-            w_preview_title = catacurses::newwin(2, max_note_display_length + 1, point_zero);
-            w_preview_map = catacurses::newwin(npm_height + 2, npm_width + 2, point(0, 2));
+            w_preview = text_grid(
+                point(npm_width + 2, 2),
+                point(max_note_display_length - npm_width - 1, npm_height + 2));
+            w_preview_title = text_grid(point_zero, point(max_note_display_length + 1, 2));
+            w_preview_map = text_grid(point(0, 2), point(npm_width + 2, npm_height + 2));
             preview_windows = std::make_tuple(&w_preview, &w_preview_title, &w_preview_map);
 
             ui.position(point_zero, point(max_note_display_length + 1, npm_height + 4));
@@ -613,7 +613,7 @@ static auto show_notes_manager(const tripoint_abs_omt& origin) -> tripoint_abs_o
 }
 
 static void draw_om_sidebar(
-    const catacurses::window& wbar, const tripoint_abs_omt& center, const tripoint_abs_omt& orig,
+    const text_grid& wbar, const tripoint_abs_omt& center, const tripoint_abs_omt& orig,
     bool fast_scroll, input_context* inp_ctxt, const draw_data_t& data) {
     avatar& player_character = get_avatar();
     // Debug vision allows seeing everything
@@ -637,7 +637,7 @@ static void draw_om_sidebar(
     for (int j = 0; j < TERMY; j++) { mvwputch(wbar, point(0, j), c_white, LINE_XOXO); }
 
     // Clear the legend
-    for (int i = 1; i < getmaxx(wbar); i++) {
+    for (int i = 1; i < wbar.width(); i++) {
         for (int j = 0; j < TERMY; j++) { mvwputch(wbar, point(i, j), c_black, ' '); }
     }
 
@@ -664,7 +664,7 @@ static void draw_om_sidebar(
             mvwputch(wbar, point(1, 1), ter.get_color(), ter.get_symbol());
 
             lines = fold_and_print(
-                wbar, point(3, 1), getmaxx(wbar) - 3, c_light_gray,
+                wbar, point(3, 1), wbar.width() - 3, c_light_gray,
                 ACTIVE_OVERMAP_BUFFER.get_description_at(sm_pos));
         }
     } else {
@@ -745,7 +745,7 @@ static void draw_om_sidebar(
 
         const auto print_hint = [&](const std::string& action, nc_color color = c_magenta) {
             y += fold_and_print(
-                wbar, point(1, y), getmaxx(wbar) - 1, color,
+                wbar, point(1, y), wbar.width() - 1, color,
                 string_format(
                     _("%s - %s"), inp_ctxt->get_desc(action), inp_ctxt->get_action_name(action)));
         };
@@ -795,12 +795,12 @@ static void draw_om_sidebar(
                        : dim->id.str())
                 : dim->display_name;
     }
-    mvwprintz(wbar, point(1, getmaxy(wbar) - 2), c_cyan, dim_name);
+    mvwprintz(wbar, point(1, wbar.height() - 2), c_cyan, dim_name);
 
-    mvwprintz(wbar, point(1, getmaxy(wbar) - 1), c_red, _("LEVEL %i, %s"), center.z(),
+    mvwprintz(wbar, point(1, wbar.height() - 1), c_red, _("LEVEL %i, %s"), center.z(),
               fmt_omt_coords(center));
 
-    wnoutrefresh(wbar);
+    wbar.present();
 }
 
 #if defined(TILES)
@@ -849,17 +849,18 @@ static void create_note(const tripoint_abs_omt& curs) {
     std::string new_note = old_note;
     auto map_around = get_overmap_neighbors(curs);
 
-    catacurses::window w_preview;
-    catacurses::window w_preview_title;
-    catacurses::window w_preview_map;
-    std::tuple<catacurses::window*, catacurses::window*, catacurses::window*> preview_windows;
+    text_grid w_preview;
+    text_grid w_preview_title;
+    text_grid w_preview_map;
+    std::tuple<text_grid*, text_grid*, text_grid*> preview_windows;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        w_preview = catacurses::newwin(
-            npm_height + 2, max_note_display_length - npm_width - 1, point(npm_width + 2, 2));
-        w_preview_title = catacurses::newwin(2, max_note_display_length + 1, point_zero);
-        w_preview_map = catacurses::newwin(npm_height + 2, npm_width + 2, point(0, 2));
+        w_preview = text_grid(
+            point(npm_width + 2, 2),
+            point(max_note_display_length - npm_width - 1, npm_height + 2));
+        w_preview_title = text_grid(point_zero, point(max_note_display_length + 1, 2));
+        w_preview_map = text_grid(point(0, 2), point(npm_width + 2, npm_height + 2));
         preview_windows = std::make_tuple(&w_preview, &w_preview_title, &w_preview_map);
 
         ui.position(point_zero, point(max_note_display_length + 1, npm_height + 4));
@@ -958,12 +959,12 @@ static auto search(const ui_adaptor& om_ui, tripoint_abs_omt& curs, const tripoi
     // Navigate through results
     const tripoint_abs_omt prev_curs = curs;
 
-    catacurses::window w_search;
+    text_grid w_search;
 
     ui_adaptor ui;
     int search_width = OVERMAP_LEGEND_WIDTH - 1;
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        w_search = catacurses::newwin(13, search_width, point(TERMX - search_width, 3));
+        w_search = text_grid(point(TERMX - search_width, 3), point(search_width, 13));
 
         ui.position_from_window(w_search);
     });
@@ -1017,7 +1018,7 @@ static auto search(const ui_adaptor& om_ui, tripoint_abs_omt& curs, const tripoi
         fold_and_print(w_search, point(1, 11), search_width, c_white,
                        _("Press [<color_yellow>%s</color>] to quit."), ctxt.get_desc("QUIT"));
         draw_border(w_search);
-        wnoutrefresh(w_search);
+        w_search.present();
     });
 
     std::string action;
@@ -1072,11 +1073,11 @@ static void place_ter_or_special(
     pmenu.query();
 
     if (pmenu.ret >= 0) {
-        catacurses::window w_editor;
+        text_grid w_editor;
 
         ui_adaptor ui;
         ui.on_screen_resize([&](ui_adaptor& ui) {
-            w_editor = catacurses::newwin(15, 27, point(TERMX - 27, 3));
+            w_editor = text_grid(point(TERMX - 27, 3), point(27, 15));
 
             ui.position_from_window(w_editor);
         });
@@ -1140,7 +1141,7 @@ static void place_ter_or_special(
             }
             mvwprintz(w_editor, point(1, 12), c_white, _("[%s] Apply"), ctxt.get_desc("CONFIRM"));
             mvwprintz(w_editor, point(1, 13), c_white, _("[ESCAPE/Q] Cancel"));
-            wnoutrefresh(w_editor);
+            w_editor.present();
         });
 
         std::string action;
@@ -1292,8 +1293,9 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
 
         to_overmap_font_dimension(OVERMAP_WINDOW_WIDTH, OVERMAP_WINDOW_HEIGHT);
 
-        g->w_omlegend = catacurses::newwin(
-            OVERMAP_WINDOW_TERM_HEIGHT, OVERMAP_LEGEND_WIDTH, point(OVERMAP_WINDOW_TERM_WIDTH, 0));
+        g->w_omlegend = text_grid(
+            point(OVERMAP_WINDOW_TERM_WIDTH, 0),
+            point(OVERMAP_LEGEND_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
 
 
         ui.position_from_window(catacurses::stdscr);

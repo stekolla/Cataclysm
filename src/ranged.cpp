@@ -473,7 +473,7 @@ private:
     // "compact" and "labels-narrow" sidebar styles.
     bool narrow = false;
     // Window
-    catacurses::window w_target;
+    text_grid w_target;
     // Input context
     input_context ctxt;
 
@@ -1906,17 +1906,17 @@ struct confidence_rating {
     std::string label;
 };
 
-static int print_steadiness(const catacurses::window& w, int line_number, double steadiness) {
-    const int window_width = getmaxx(w) - 2; // Window width minus borders.
+static int print_steadiness(const text_grid& w, int line_number, double steadiness) {
+    const int window_width = w.width() - 2; // Window width minus borders.
 
     if (get_option<std::string>("ACCURACY_DISPLAY") == "numbers") {
         std::string steadiness_s =
             string_format("%s: %d%%", _("Steadiness"), static_cast<int>(100.0 * steadiness));
-        mvwprintw(w, point(1, line_number++), steadiness_s);
+        w.print(point(1, line_number++), steadiness_s);
     } else {
         const std::string& steadiness_bar =
             get_labeled_bar(steadiness, window_width, _("Steadiness"), '*');
-        mvwprintw(w, point(1, line_number++), steadiness_bar);
+        w.print(point(1, line_number++), steadiness_bar);
     }
 
     return line_number;
@@ -1973,12 +1973,12 @@ static std::string get_colored_bar(
 }
 
 static int print_ranged_chance(
-    const catacurses::window& w, int line_number, input_context& ctxt, const item&,
+    const text_grid& w, int line_number, input_context& ctxt, const item&,
     const std::vector<ranged::aim_type>& aim_types,
     const std::function<dispersion_sources(const ranged::aim_type&)>& dispersion_fun,
     const std::function<int(const ranged::aim_type&)>& cost_fun,
     const std::vector<confidence_rating>& confidence_config, double range, double target_size) {
-    int window_width = getmaxx(w) - 2; // Window width minus borders.
+    int window_width = w.width() - 2; // Window width minus borders.
     std::string display_type = get_option<std::string>("ACCURACY_DISPLAY");
     std::string panel_type = panel_manager::get_manager().get_current_layout_id();
     const int bars_pad = 3; // Padding for "bars" to fit moves_to_fire value.
@@ -1997,7 +1997,7 @@ static int print_ranged_chance(
         int column_number = 1;
         if (!(panel_type == "compact" || panel_type == "labels-narrow")) {
             std::string label = _("Symbols:");
-            mvwprintw(w, point(column_number, line_number), label);
+            w.print(point(column_number, line_number), label);
             column_number += utf8_width(label) + 1; // 1 for whitespace after 'Symbols:'
         }
         for (const confidence_rating& cr : confidence_config) {
@@ -2021,7 +2021,7 @@ static int print_ranged_chance(
         fold_and_print(w, point(1, line_number++), window_width + bars_pad, c_dark_gray, symbols);
         int len = utf8_width(symbols) - 96; // 96 to subtract color codes
         if (len > window_width + bars_pad) { line_number++; }
-        for (int i = 0; i < window_width; i++) { mvwprintw(w, point(i + 1, line_number), "-"); }
+        for (int i = 0; i < window_width; i++) { w.print(point(i + 1, line_number), "-"); }
     }
 
     const auto front_or = [&](const std::string& s, const char fallback) {
@@ -2141,9 +2141,8 @@ double ranged::calculate_aim_cap(const Character& p, const tripoint_bub_ms& targ
 }
 
 static int print_aim(
-    const Character& p, const catacurses::window& w, int line_number, input_context& ctxt,
-    item& weapon, const double target_size, const tripoint_bub_ms& pos, double predicted_recoil,
-    item* load_loc) {
+    const Character& p, const text_grid& w, int line_number, input_context& ctxt, item& weapon,
+    const double target_size, const tripoint_bub_ms& pos, double predicted_recoil, item* load_loc) {
     // This is absolute accuracy for the player.
     // TODO: push the calculations duplicated from Creature::deal_projectile_attack() and
     // Creature::projectile_attack() into shared methods.
@@ -2188,8 +2187,8 @@ static int print_aim(
 }
 
 static int draw_throw_aim(
-    const player& p, const catacurses::window& w, int line_number, input_context& ctxt,
-    const item& weapon, const tripoint_bub_ms& target_pos, bool is_blind_throw) {
+    const player& p, const text_grid& w, int line_number, input_context& ctxt, const item& weapon,
+    const tripoint_bub_ms& target_pos, bool is_blind_throw) {
     Creature* target = ::critter_at(target_pos, true);
     if (target != nullptr && !p.sees(*target)) { target = nullptr; }
 
@@ -3080,7 +3079,7 @@ void target_ui::init_window_and_input() {
         }
     }
 
-    w_target = catacurses::newwin(height, width, point(TERMX - width, top));
+    w_target = text_grid(point(TERMX - width, top), point(width, height));
 
     ctxt = input_context("TARGET");
     ctxt.set_iso(true);
@@ -3824,8 +3823,8 @@ void target_ui::draw_terrain_overlay() {
 
 void target_ui::draw_ui_window() {
     // Clear target window and make it non-transparent.
-    int width = getmaxx(w_target);
-    int height = getmaxy(w_target);
+    int width = w_target.width();
+    int height = w_target.height();
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) { mvwputch(w_target, point(x, y), c_white, ' '); }
     }
@@ -3867,7 +3866,7 @@ void target_ui::draw_ui_window() {
 
     if (!narrow) { draw_controls_list(text_y); }
 
-    wnoutrefresh(w_target);
+    w_target.present();
 }
 
 std::string target_ui::uitext_title() {
@@ -3905,13 +3904,13 @@ std::string target_ui::uitext_fire() {
 
 void target_ui::draw_window_title() {
     mvwprintz(w_target, point(2, 0), c_white, "< ");
-    trim_and_print(w_target, point(4, 0), getmaxx(w_target) - 7, c_red, uitext_title());
+    trim_and_print(w_target, point(4, 0), w_target.width() - 7, c_red, uitext_title());
     wprintz(w_target, c_white, " >");
 }
 
 void target_ui::draw_help_notice() {
-    int text_y = getmaxy(w_target) - 1;
-    int width = getmaxx(w_target);
+    int text_y = w_target.height() - 1;
+    int width = w_target.width();
     const std::string label_help = string_format(
         narrow ? _("[%s] show help") : _("[%s] show all controls"),
         ctxt.get_desc("HELP_KEYBINDINGS", 1));
@@ -4004,7 +4003,7 @@ void target_ui::draw_controls_list(int text_y) {
     }
 
     // Shrink the list until it fits
-    int height = getmaxy(w_target);
+    int height = w_target.height();
     int available_lines = height - text_y - 1; // 1 for bottom border
     if (available_lines <= 0) { return; }
     while (lines.size() > static_cast<size_t>(available_lines)) {
@@ -4040,7 +4039,7 @@ void target_ui::panel_cursor_info(int& text_y) {
     labels.push_back(string_format(_("Targets: %d"), targets.size()));
 
     nc_color col = c_light_gray;
-    int width = getmaxx(w_target);
+    int width = w_target.width();
     int text_x = 1;
     for (const std::string& s : labels) {
         int x_left = width - text_x - 1;
@@ -4109,11 +4108,11 @@ void target_ui::panel_spell_info(int& text_y) {
     if (!no_mana || casting->energy_source() == energy_type::none_energy) {
         if (casting->energy_source() == energy_type::hp_energy) {
             text_y += fold_and_print(
-                w_target, point(1, text_y), getmaxx(w_target) - 2, clr, _("Cost: %s %s"),
+                w_target, point(1, text_y), w_target.width() - 2, clr, _("Cost: %s %s"),
                 casting->energy_cost_string(*you), casting->energy_string());
         } else {
             text_y += fold_and_print(
-                w_target, point(1, text_y), getmaxx(w_target) - 2, clr,
+                w_target, point(1, text_y), w_target.width() - 2, clr,
                 _("Cost: %s %s (Current: %s)"), casting->energy_cost_string(*you),
                 casting->energy_string(), casting->energy_cur_string(*you));
         }
@@ -4134,17 +4133,16 @@ void target_ui::panel_spell_info(int& text_y) {
         if (fx == "projectile_attack" || fx == "target_attack" || fx == "area_pull"
             || fx == "area_push" || fx == "ter_transform") {
             text_y += fold_and_print(
-                w_target, point(1, text_y), getmaxx(w_target) - 2, color,
+                w_target, point(1, text_y), w_target.width() - 2, color,
                 _("Effective Spell Radius: %s%s"), aoes,
                 casting->in_aoe(src, dst) ? colorize(_(" WARNING!  IN RANGE"), c_red) : "");
         } else if (fx == "cone_attack") {
             text_y += fold_and_print(
-                w_target, point(1, text_y), getmaxx(w_target) - 2, color, _("Cone Arc: %s degrees"),
+                w_target, point(1, text_y), w_target.width() - 2, color, _("Cone Arc: %s degrees"),
                 aoes);
         } else if (fx == "line_attack") {
             text_y += fold_and_print(
-                w_target, point(1, text_y), getmaxx(w_target) - 2, color, _("Line width: %s"),
-                aoes);
+                w_target, point(1, text_y), w_target.width() - 2, color, _("Line width: %s"), aoes);
         }
     }
 
@@ -4152,7 +4150,7 @@ void target_ui::panel_spell_info(int& text_y) {
               casting->damage_string(*you));
 
     text_y += fold_and_print(
-        w_target, point(1, text_y), getmaxx(w_target) - 2, clr, casting->description());
+        w_target, point(1, text_y), w_target.width() - 2, clr, casting->description());
 }
 
 void target_ui::panel_target_info(int& text_y, bool fill_with_blank_if_no_target) {
@@ -4183,7 +4181,7 @@ void target_ui::panel_target_info(int& text_y, bool fill_with_blank_if_no_target
             }
             for (size_t i = 0; i < static_cast<size_t>(max_lines); i++, text_y++) {
                 if (i >= buf.size()) { continue; }
-                mvwprintw(w_target, point(1, text_y), buf[i]);
+                w_target.print(point(1, text_y), buf[i]);
             }
         }
     } else if (fill_with_blank_if_no_target) {
@@ -4222,15 +4220,15 @@ void target_ui::panel_fire_mode_aim(int& text_y) {
         predicted_recoil, load_loc);
 
     if (aim_mode->has_threshold) {
-        mvwprintw(w_target, point(1, text_y++), _("%s Delay: %i"), aim_mode->name, predicted_delay);
+        w_target.print(point(1, text_y++), _("%s Delay: %i"), aim_mode->name, predicted_delay);
     }
 
     you->recoil = saved_pc_recoil;
 }
 
 void target_ui::panel_turret_list(int& text_y) {
-    mvwprintw(w_target, point(1, text_y++), _("Turrets in range: %d/%d"), turrets_in_range.size(),
-              vturrets->size());
+    w_target.print(point(1, text_y++), _("Turrets in range: %d/%d"), turrets_in_range.size(),
+                   vturrets->size());
 
     for (const turret_with_lof& it : turrets_in_range) {
         std::string str = string_format("* %s", it.turret->name());
