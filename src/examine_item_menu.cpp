@@ -101,7 +101,7 @@ static bool show_actions(
     // Sanity check
     if (!you.has_item(itm)) { return true; }
 
-    catacurses::window w_info;
+    text_grid w_info;
 
     input_context ctxt("INVENTORY_ITEM");
     ctxt.register_cardinal();
@@ -376,7 +376,7 @@ static bool show_actions(
     ui->on_screen_resize([&](ui_adaptor& ui) {
         int width = func_width();
         int pos_x = func_pos_x();
-        w_info = catacurses::newwin(TERMY, width, point(pos_x, 0));
+        w_info = text_grid(point(pos_x, 0), point(width, TERMY));
         ui.position_from_window(w_info);
     });
     action_list.w_y_setup = 0;

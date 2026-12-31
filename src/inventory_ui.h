@@ -248,7 +248,7 @@ public:
     std::vector<inventory_entry*> get_all_entries() const;
     inventory_entry* find_by_invlet(int invlet) const;
 
-    void draw(const catacurses::window& win, point pos) const;
+    void draw(const text_grid& win, point pos) const;
 
     void add_entry(const inventory_entry& entry);
     void move_entries_to(inventory_column& dest);
@@ -512,10 +512,10 @@ private:
     void resize_window(int width, int height);
     void refresh_window() const;
 
-    void draw_header(const catacurses::window& w) const;
-    void draw_footer(const catacurses::window& w) const;
-    void draw_columns(const catacurses::window& w) const;
-    void draw_frame(const catacurses::window& w) const;
+    void draw_header(const text_grid& w) const;
+    void draw_footer(const text_grid& w) const;
+    void draw_columns(const text_grid& w) const;
+    void draw_frame(const text_grid& w) const;
 
 public:
     /**
@@ -584,7 +584,7 @@ protected:
     weak_ptr_fast<ui_adaptor> ui;
 
 private:
-    catacurses::window w_inv;
+    text_grid w_inv;
 
 
     std::vector<inventory_column*> columns;

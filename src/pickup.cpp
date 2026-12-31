@@ -633,8 +633,8 @@ auto pick_up_from_items(
         int pickupH = 0;
         int pickupW = 44;
         int pickupX = 0;
-        catacurses::window w_pickup;
-        catacurses::window w_item_info;
+        text_grid w_pickup;
+        text_grid w_item_info;
 
         ui_adaptor ui;
         ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -671,8 +671,8 @@ auto pick_up_from_items(
                 }
             }
 
-            w_pickup = catacurses::newwin(pickupH, pickupW, point(pickupX, 0));
-            w_item_info = catacurses::newwin(TERMY - pickupH, pickupW, point(pickupX, pickupH));
+            w_pickup = text_grid(point(pickupX, 0), point(pickupW, pickupH));
+            w_item_info = text_grid(point(pickupX, pickupH), point(pickupW, TERMY - pickupH));
 
             ui.position(point(pickupX, 0), point(pickupW, TERMY));
         });
@@ -733,26 +733,26 @@ auto pick_up_from_items(
 
                 draw_item_info(w_item_info, dummy);
             } else {
-                werase(w_item_info);
-                wnoutrefresh(w_item_info);
+                w_item_info.clear();
+                w_item_info.present();
             }
             draw_custom_border(w_item_info, 0);
 
             // print info window title: < item name >
-            mvwprintw(w_item_info, point(2, 0), "< ");
+            w_item_info.print(point(2, 0), "< ");
             trim_and_print(w_item_info, point(4, 0), pickupW - 8,
                            selected_item.color_in_inventory(), selected_item.display_name());
-            wprintw(w_item_info, " >");
+            w_item_info.append(" >");
             trim_and_print(
-                w_item_info, point(2, getmaxy(w_item_info) - 1), pickupW - 4, c_light_gray,
+                w_item_info, point(2, w_item_info.height() - 1), pickupW - 4, c_light_gray,
                 _("%1$s / %2$s to scroll"), ctxt.get_desc("SCROLL_UP", 1),
                 ctxt.get_desc("SCROLL_DOWN", 1));
-            wnoutrefresh(w_item_info);
+            w_item_info.present();
 
             const std::string pickup_chars = ctxt.get_available_single_char_hotkeys(
                 all_pickup_chars);
 
-            werase(w_pickup);
+            w_pickup.clear();
             for (int cur_it = start; cur_it < start + maxitems; cur_it++) {
                 if (cur_it < static_cast<int>(matches.size())) {
                     int true_it = matches[cur_it];
@@ -785,7 +785,7 @@ auto pick_up_from_items(
                         // TODO: Cute symbol here
                         wprintz(w_pickup, color, "\\");
                     } else {
-                        wprintw(w_pickup, " ");
+                        w_pickup.append(" ");
                     }
                     if (getitem[true_it].pick) {
                         if (getitem[true_it].count) {
@@ -794,7 +794,7 @@ auto pick_up_from_items(
                             wprintz(w_pickup, c_light_blue, "+ ");
                         }
                     } else {
-                        wprintw(w_pickup, "- ");
+                        w_pickup.append("- ");
                     }
                     std::string item_name;
                     if ((*stacked_here[true_it].front())->is_money()) {
@@ -843,7 +843,7 @@ auto pick_up_from_items(
                 }
             }
 
-            mvwprintw(w_pickup, point(0, maxitems + 1), _("[%s] Unmark"), ctxt.get_desc("LEFT", 1));
+            w_pickup.print(point(0, maxitems + 1), _("[%s] Unmark"), ctxt.get_desc("LEFT", 1));
 
             center_print(w_pickup, maxitems + 1, c_light_gray,
                          string_format(_("[%s] Help"), ctxt.get_desc("HELP_KEYBINDINGS", 1)));
@@ -851,8 +851,7 @@ auto pick_up_from_items(
             right_print(w_pickup, maxitems + 1, 0, c_light_gray,
                         string_format(_("[%s] Mark"), ctxt.get_desc("RIGHT", 1)));
 
-            mvwprintw(w_pickup, point(0, maxitems + 2), _("[%s] Prev"),
-                      ctxt.get_desc("PREV_TAB", 1));
+            w_pickup.print(point(0, maxitems + 2), _("[%s] Prev"), ctxt.get_desc("PREV_TAB", 1));
 
             center_print(w_pickup, maxitems + 2, c_light_gray,
                          string_format(_("[%s] All"), ctxt.get_desc("SELECT_ALL", 1)));
@@ -876,7 +875,7 @@ auto pick_up_from_items(
                 string_format(_("PICK Wgt %1$s/%2$s  Vol %3$s/%4$s"), fmted_weight_predict,
                               fmted_weight_capacity, fmted_volume_predict, fmted_volume_capacity));
 
-            wnoutrefresh(w_pickup);
+            w_pickup.present();
         });
 
         // Now print the two lists; those on the ground and about to be added to inv

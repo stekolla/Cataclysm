@@ -1017,7 +1017,7 @@ class equipment_browser: private inventory_browser::browser_frame {
 
     auto draw(ui_adaptor& ui) -> void {
         if (!layout) { return menu_style::draw_unavailable(frame); }
-        werase(frame);
+        frame.clear();
         menu_style::draw_menu(frame, *layout, {});
         menu_style::draw_menu_tabs(frame, *layout, tabs);
         if (mode == preview::none && layout->width >= 64) {
@@ -1046,7 +1046,7 @@ class equipment_browser: private inventory_browser::browser_frame {
                 : _("Inspection"));
         draw_action_hints(frame, menu_style::origin(layout->footer), hints(layout->footer.width),
                           layout->footer.height);
-        wnoutrefresh(frame);
+        frame.present();
         draw_info();
     }
 

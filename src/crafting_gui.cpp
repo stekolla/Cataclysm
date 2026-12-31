@@ -608,8 +608,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
 
     input_context ctxt = make_crafting_context(highlight_unread_recipes);
 
-    catacurses::window w_data;
-    catacurses::window w_iteminfo;
+    text_grid w_data;
+    text_grid w_iteminfo;
     std::optional<menu_style::menu_layout> layout;
     bool batch = false;
     const auto footer = [&](const translation& confirm, bool leaf, bool show_filter, int width) {
@@ -658,12 +658,12 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
             spec.panes = {{42, 8}, {58, 10}};
             layout = menu_style::calculate_menu_layout(spec);
         }
-        w_data = catacurses::newwin(TERMY, width, origin);
+        w_data = text_grid(origin, point(width, TERMY));
         w_iteminfo = {};
         if (layout && layout->panes.size() == 3) {
             const auto& result = layout->panes[2].interior;
-            w_iteminfo = catacurses::
-                newwin(result.height, result.width, origin + menu_style::origin(result));
+            w_iteminfo =
+                text_grid(origin + menu_style::origin(result), point(result.width, result.height));
         }
         ui.position_from_window(w_data);
     });
@@ -739,7 +739,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         const auto& requirements_pane = layout->panes[1];
         const auto& recipes = recipes_pane.content;
         const int dataLines = recipes.height;
-        werase(w_data);
+        w_data.clear();
         menu_style::draw_menu(
             w_data, *layout, string_format(_("Crafting: %s"), batch ? _("Batch") : views[view]));
         std::string summary =
@@ -844,12 +844,12 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
         }
         text_viewport::
             draw_overflow(w_data, recipes_pane.scrollbar, tree.rows(), recipe_scroll_window_min);
-        wnoutrefresh(w_data);
+        w_data.present();
 
         if (w_iteminfo) {
             if (!leaf) {
-                werase(w_iteminfo);
-                wnoutrefresh(w_iteminfo);
+                w_iteminfo.clear();
+                w_iteminfo.present();
             } else {
                 item_info_data data =
                     item_info_data_from_recipe(current[line], batch_size, item_info_scroll, true);
@@ -1352,11 +1352,11 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
                 item_info_data_from_recipe(current[line], 1, item_info_scroll_popup);
             data.handle_scrolling = true;
             draw_item_info(
-                []() -> catacurses::window {
+                []() -> text_grid {
                     const int width = std::min(TERMX, FULL_SCREEN_WIDTH);
                     const int height = std::min(TERMY, FULL_SCREEN_HEIGHT);
-                    return catacurses::
-                        newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+                    return text_grid(
+                        point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
                 },
                 data);
 

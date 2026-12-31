@@ -664,15 +664,15 @@ void inventory_column::on_input(const inventory_input& input) {
         item_info_data dummy(highlighed->display_name(), {}, this_item, {});
         dummy.handle_scrolling = true;
         draw_item_info(
-            []() -> catacurses::window {
+            []() -> text_grid {
                 const int width =
                     std::min(TERMX, FULL_SCREEN_WIDTH)
                     + std::max(0, TERMX - FULL_SCREEN_WIDTH) * (1.0 / 4);
                 const int height =
                     std::min(TERMY, FULL_SCREEN_HEIGHT)
                     + std::max(0, TERMY - FULL_SCREEN_HEIGHT) * (2.0 / 3);
-                return catacurses::
-                    newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+                return text_grid(
+                    point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
             },
             dummy);
 
@@ -837,7 +837,7 @@ int inventory_column::reassign_custom_invlets(const player& p, int min_invlet, i
     return cur_invlet;
 }
 
-void inventory_column::draw(const catacurses::window& win, point pos) const {
+void inventory_column::draw(const text_grid& win, point pos) const {
     if (!visible()) { return; }
 
     const auto available_cell_width = [this](size_t index, size_t cell_index) {
@@ -952,7 +952,7 @@ void inventory_column::draw(const catacurses::window& win, point pos) const {
     }
 
     if (pages_count() > 1) {
-        mvwprintw(win, pos + point(0, height - 1), _("Page %d/%d"), page_index() + 1, pages_count());
+        win.print(pos + point(0, height - 1), _("Page %d/%d"), page_index() + 1, pages_count());
     }
 }
 
@@ -1477,10 +1477,10 @@ size_t inventory_selector::get_footer_min_width() const {
     return result;
 }
 
-void inventory_selector::draw_header(const catacurses::window& w) const {
-    trim_and_print(w, point(border + 1, border), getmaxx(w) - 2 * (border + 1), c_white, title);
+void inventory_selector::draw_header(const text_grid& w) const {
+    trim_and_print(w, point(border + 1, border), w.width() - 2 * (border + 1), c_white, title);
     fold_and_print(
-        w, point(border + 1, border + 1), getmaxx(w) - 2 * (border + 1), c_dark_gray, hint);
+        w, point(border + 1, border + 1), w.width() - 2 * (border + 1), c_dark_gray, hint);
 
     if (display_stats) {
         size_t y = border;
@@ -1548,8 +1548,8 @@ std::vector<std::string> inventory_selector::get_stats() const {
 }
 
 void inventory_selector::resize_window(int width, int height) {
-    w_inv = catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
-    if (spopup) { spopup->window(w_inv, point(4, getmaxy(w_inv) - 1), (getmaxx(w_inv) / 2) - 4); }
+    w_inv = text_grid(point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
+    if (spopup) { spopup->window(w_inv, point(4, w_inv.height() - 1), (w_inv.width() / 2) - 4); }
     shared_ptr_fast<ui_adaptor> current_ui = ui.lock();
     if (current_ui) { current_ui->position_from_window(w_inv); }
 }
@@ -1557,14 +1557,14 @@ void inventory_selector::resize_window(int width, int height) {
 void inventory_selector::refresh_window() const {
     assert(w_inv);
 
-    werase(w_inv);
+    w_inv.clear();
 
     draw_frame(w_inv);
     draw_header(w_inv);
     draw_columns(w_inv);
     draw_footer(w_inv);
 
-    wnoutrefresh(w_inv);
+    w_inv.present();
 }
 
 void inventory_selector::set_filter() {
@@ -1631,10 +1631,10 @@ bool inventory_selector::wear(inventory_entry& entry) {
     return wear_result;
 }
 
-void inventory_selector::draw_columns(const catacurses::window& w) const {
+void inventory_selector::draw_columns(const text_grid& w) const {
     const auto columns = get_visible_columns();
 
-    const int screen_width = getmaxx(w) - 2 * (border + 1);
+    const int screen_width = w.width() - 2 * (border + 1);
     const bool centered = are_columns_centered(screen_width);
 
     const int free_space = screen_width - get_columns_width(columns);
@@ -1661,10 +1661,10 @@ void inventory_selector::draw_columns(const catacurses::window& w) const {
     }
 
     get_active_column().draw(w, point(active_x, y));
-    if (empty()) { center_print(w, getmaxy(w) / 2, c_dark_gray, _("Your inventory is empty.")); }
+    if (empty()) { center_print(w, w.height() / 2, c_dark_gray, _("Your inventory is empty.")); }
 }
 
-void inventory_selector::draw_frame(const catacurses::window& w) const {
+void inventory_selector::draw_frame(const text_grid& w) const {
     menu_style::draw_frame(w, "", BORDER_COLOR, menu_style::text());
     menu_style::draw_divider(w, border + get_header_height(), BORDER_COLOR);
 }
@@ -1677,10 +1677,10 @@ std::pair<std::string, nc_color> inventory_selector::get_footer(navigation_mode 
     return std::make_pair(_("There are no available choices"), i_red);
 }
 
-void inventory_selector::draw_footer(const catacurses::window& w) const {
+void inventory_selector::draw_footer(const text_grid& w) const {
     if (spopup) {
-        mvwprintz(w_inv, point(2, getmaxy(w_inv) - 1), c_cyan, "< ");
-        mvwprintz(w_inv, point((getmaxx(w_inv) / 2) - 4, getmaxy(w_inv) - 1), c_cyan, " >");
+        mvwprintz(w_inv, point(2, w_inv.height() - 1), c_cyan, "< ");
+        mvwprintz(w_inv, point((w_inv.width() / 2) - 4, w_inv.height() - 1), c_cyan, " >");
 
         spopup->query_string(/*loop=*/false, /*draw_only=*/true);
     } else {
@@ -1691,7 +1691,7 @@ void inventory_selector::draw_footer(const catacurses::window& w) const {
                 ctxt.get_desc("INVENTORY_FILTER"));
             filter_offset = utf8_width(text + filter) + 6;
 
-            mvwprintz(w, point(2, getmaxy(w) - border), c_light_gray, "< ");
+            mvwprintz(w, point(2, w.height() - border), c_light_gray, "< ");
             wprintz(w, c_light_gray, text);
             wprintz(w, c_white, filter);
             wprintz(w, c_light_gray, " >");
@@ -1701,9 +1701,9 @@ void inventory_selector::draw_footer(const catacurses::window& w) const {
         if (!footer.first.empty()) {
             const int string_width = utf8_width(footer.first);
             const int x1 =
-                filter_offset + std::max(getmaxx(w) - string_width - filter_offset, 0) / 2;
+                filter_offset + std::max(w.width() - string_width - filter_offset, 0) / 2;
             const int x2 = x1 + string_width - 1;
-            const int y = getmaxy(w) - border;
+            const int y = w.height() - border;
 
             mvwprintz(w, point(x1, y), footer.second, footer.first);
             mvwputch(w, point(x1 - 1, y), c_light_gray, ' ');

@@ -523,7 +523,7 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
     std::map<construction_category_id, std::vector<construction_group_str_id>> cat_available;
     list_available_constructions(available, cat_available, hide_unconstructable);
 
-    catacurses::window w_con;
+    text_grid w_con;
     std::optional<menu_style::menu_layout> layout;
 
     std::optional<construction_id> ret;
@@ -615,7 +615,7 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
              .pane_headings = true,
              .footer_rows = footer_rows,
              .panes = {{40}, {60}}});
-        w_con = catacurses::newwin(TERMY, width, point((TERMX - width) / 2, 0));
+        w_con = text_grid(point((TERMX - width) / 2, 0), point(width, TERMY));
         recalc_buffer();
         ui.position_from_window(w_con);
     });
@@ -624,7 +624,7 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
     std::map<construction_group_str_id, bool> availability_cache;
     ui.on_redraw([&](ui_adaptor& ui) {
         if (!layout) { return menu_style::draw_unavailable(w_con); }
-        werase(w_con);
+        w_con.clear();
         const auto title =
             favorites_only ? _("Construction: Favorites") : _("Construction: All constructions");
         menu_style::draw_menu(w_con, *layout, title);
@@ -683,7 +683,7 @@ std::optional<construction_id> construction_menu(const bool blueprint) {
         draw_action_hints(
             w_con, menu_style::origin(layout->footer),
             footer(confirm, select >= 0, layout->footer.width), layout->footer.height);
-        wnoutrefresh(w_con);
+        w_con.present();
     });
 
     do {

@@ -95,11 +95,11 @@ auto browser_frame::resize_frame(ui_adaptor& ui, int footer, bool tabs) -> void 
          .pane_headings = true,
          .footer_rows = footer,
          .panes = {{list_share, 26}, {100 - list_share, 18}}});
-    frame = catacurses::newwin(TERMY, width, origin);
+    frame = text_grid(origin, point(width, TERMY));
     if (layout) {
         page = layout->panes[0].content.height;
         const auto& area = layout->panes[1].interior;
-        info = catacurses::newwin(area.height, area.width, origin + menu_style::origin(area));
+        info = text_grid(origin + menu_style::origin(area), point(area.width, area.height));
     }
     ui.position_from_window(frame);
 }
@@ -170,7 +170,7 @@ auto browser_frame::inspect(item& target, const std::string& lead) -> void {
 auto browser_frame::examine(const item& it) const -> void {
     auto data = item_info_data(it.tname(), it.type_name(), details->get_item_display(), {});
     data.handle_scrolling = true;
-    draw_item_info([] { return catacurses::newwin(TERMY, TERMX, point_zero); }, data);
+    draw_item_info([] { return text_grid(point_zero, point(TERMX, TERMY)); }, data);
 }
 
 auto browser_frame::scroll_details(const std::string& action) -> bool {
@@ -480,24 +480,24 @@ class browser: private inventory_browser::browser_frame {
 
     auto draw(ui_adaptor& ui) -> void {
         if (!layout) { return menu_style::draw_unavailable(frame); }
-        werase(frame);
+        frame.clear();
         menu_style::draw_menu(frame, *layout, _("Inventory"));
         capacity(you, filter.empty() ? _("off") : filter);
         draw_rows(ui);
         menu_style::draw_heading(frame, layout->panes[1], _("Details"));
         draw_action_hints(frame, menu_style::origin(layout->footer), hints(layout->footer.width),
                           layout->footer.height);
-        wnoutrefresh(frame);
+        frame.present();
         auto* it = selected();
         if (!it) {
             inspected = nullptr;
             details.reset();
             scroll = 0;
-            werase(info);
+            info.clear();
             if (tree.focused()) {
-                trim_and_print(info, point(1, 0), getmaxx(info) - 2, c_white, tree.focused()->label);
+                trim_and_print(info, point(1, 0), info.width() - 2, c_white, tree.focused()->label);
             }
-            wnoutrefresh(info);
+            info.present();
             return;
         }
         inspect(*it);

@@ -1649,14 +1649,14 @@ void game_menus::inv::compare(const item& l, const item& r) {
     item_info_data rhs_item_info(rhs_tname, rhs_type_name, rhs_info, lhs_info, lhs_scroll_pos);
     rhs_item_info.without_getch = true;
 
-    catacurses::window w_lhs_item_info;
-    catacurses::window w_rhs_item_info;
+    text_grid w_lhs_item_info;
+    text_grid w_rhs_item_info;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         const int half_width = TERMX / 2;
         const int height = TERMY;
-        w_lhs_item_info = catacurses::newwin(height, half_width, point_zero);
-        w_rhs_item_info = catacurses::newwin(height, half_width, point(half_width, 0));
+        w_lhs_item_info = text_grid(point_zero, point(half_width, height));
+        w_rhs_item_info = text_grid(point(half_width, 0), point(half_width, height));
         ui.position(point_zero, point(half_width * 2, height));
     });
     ui.mark_resize();

@@ -843,7 +843,7 @@ void advanced_inventory::draw_transfer(
         return;
     }
     const auto& layout = *browser.layout;
-    werase(frame);
+    frame.clear();
     menu_style::draw_menu(frame, layout, _("TRANSFER"));
     const auto& you = get_avatar();
     const int center = layout.width / 2;
@@ -1093,10 +1093,10 @@ void advanced_inventory::draw_transfer(
     draw_action_hints(
         frame, menu_style::origin(layout.footer),
         transfer_hints(ctxt, panes[src].tree.focused(), inspecting, layout.footer.width), 1);
-    wnoutrefresh(frame);
+    frame.present();
     if (inspecting && current) {
         browser.inspect(*current->items.front());
-        wnoutrefresh(browser.info);
+        browser.info.present();
     }
 }
 
@@ -1125,12 +1125,12 @@ void advanced_inventory::display() {
              .footer_rows = 1,
              .min_content_rows = 2,
              .panes = {{50, 26}, {50, 26}}});
-        browser.frame = catacurses::newwin(TERMY, w_width, point(colstart, 0));
+        browser.frame = text_grid(point(colstart, 0), point(w_width, TERMY));
         if (browser.layout) {
             const auto& area = browser.layout->panes[dest].interior;
             browser.page = area.height - 1;
-            browser.info = catacurses::
-                newwin(area.height, area.width, point(colstart, 0) + menu_style::origin(area));
+            browser.info = text_grid(
+                point(colstart, 0) + menu_style::origin(area), point(area.width, area.height));
         }
         adaptor.position_from_window(browser.frame);
     });
@@ -1307,7 +1307,7 @@ void query_destination_callback::draw_squares(const uilist* menu) {
         wprintz(menu->window, kcolor, "%s", key);
         wprintz(menu->window, bcolor, "%c", bracket[1]);
     }
-    wnoutrefresh(menu->window);
+    menu->window.present();
 }
 
 bool advanced_inventory::query_destination(aim_location& def) {

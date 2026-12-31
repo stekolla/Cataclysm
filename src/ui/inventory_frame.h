@@ -17,8 +17,8 @@ struct browser_frame {
     int page = 1;
     item* inspected = nullptr;
     std::optional<item_info_data> details;
-    catacurses::window frame;
-    catacurses::window info;
+    text_grid frame;
+    text_grid info;
     std::optional<menu_style::menu_layout> layout;
 
     auto resize_frame(ui_adaptor& ui, int footer, bool tabs) -> void;
