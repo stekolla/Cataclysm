@@ -1,8 +1,8 @@
 # Change a menu
 
-Cataclysm: Fault Lines is a keyboard-first game. Its browser build uses a tiles implementation of
-the curses-style user interface. The browser is the delivery platform, not a reason to adopt web
-application interaction patterns.
+Cataclysm: Fault Lines is a keyboard-first game. Its browser interface uses a
+[shared text grid](ui-components.md#draw-a-component-on-the-text-grid) for menus and panels.
+Keep keyboard workflows consistent across screens.
 
 This guide defines the interaction and implementation standards for new interfaces and substantive
 changes to existing interfaces. Reuse established components and conventions. Do not redesign

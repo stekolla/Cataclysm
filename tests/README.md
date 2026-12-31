@@ -2,6 +2,18 @@
 
 The test cases in `tests/` use the [Catch2 framework](https://github.com/catchorg/Catch2).
 
+## Test text grids
+
+The Linux test target uses the same [text grid](../src/ui/text_grid.h) as the browser.
+It runs without SDL or a terminal. [Headless input](../src/ui/headless.cpp) returns a
+timeout. Inspect cells directly for layout and style checks. Use Wasm for interactive
+screens that consume SDL events and for tile rendering.
+
+Run `./test unit '[text_grid]'` for text placement, clipping and shared storage.
+Run `./test data '[text_grid]'` for palette checks after color initialization.
+Run `./test wasm 'grid_frame_update_preserves_child_rows'` to verify that updating a scrollbar leaves the header above it intact.
+See [the grid tests](text_grid_test.cpp) for examples.
+
 ## Run focused checks
 
 Follow [build-validation](../.agents/skills/build-validation/SKILL.md#verify-behavior) for

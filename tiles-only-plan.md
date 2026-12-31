@@ -1,6 +1,10 @@
 # Cataclysm: Fault Lines — tiles-only world rendering
 
-Proposed implementation plan against `b5634bb7`. The browser already builds with
+Historical implementation plan against `b5634bb7`. The follow-up migration replaced
+catacurses with the [shared text grid](docs/en/ui-components.md#draw-a-component-on-the-text-grid).
+The remaining sections describe the original plan.
+
+The browser already builds with
 `TILES` enabled. The remaining work is to guarantee graphical world rendering when
 settings, assets or individual sprite lookups fail, then remove the redundant paths.
 

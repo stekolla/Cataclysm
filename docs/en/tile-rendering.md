@@ -192,6 +192,16 @@ effects in map coordinates. [Input](../../src/input.cpp) uses the local contextâ
 directional movement. Pointer selection uses the projection of the selected map.
 The headless test backend skips world drawing.
 
+The [viewport](../../src/ui/map_viewport.h) uses logical pixels for drawing and scales
+the bounds for pointer events. The sidebar shifts the local origin by its width in text
+cells. Zoom changes the tile size. The right and bottom edges are outside the view.
+[SDL map drawing](../../src/sdltiles.cpp) uses the local camera for terrain and a separate
+cursor for the overmap. The pixel minimap draws directly into its sidebar rectangle.
+
+After changing the layout, check the same tile by mouse and keyboard with the sidebar on
+each side. Pan the overmap, resize it, close it and check the local zoom. Cover the minimap
+with a dialog and verify that closing the dialog restores it.
+
 The [overmap UI](../../src/overmap/overmap_ui.cpp) supplies the current view to the
 renderer. Marked paths use light blue highlights, debug NPC routes use red and a
 selected zone uses yellow. Land-use codes, scent strength and grid numbers are text

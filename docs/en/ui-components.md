@@ -80,12 +80,43 @@ default text-scroll binding. Provide a local alternative if the menu has substan
 
 ## Foundational infrastructure
 
-| Infrastructure                                                                        | Use                                                                 | Limits                                                                                       |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [`catacurses`](../../src/cursesdef.h) and the [tile renderer](../../src/sdltiles.cpp) | Create windows and draw in character cells.                         | Size and position in cells, not browser pixels.                                              |
-| [`ui_adaptor`](../../src/ui_manager.h)                                                | Register resize and redraw callbacks, including for nested screens. | Own the adaptor for the screen's lifetime. Redraw should reflect state, not change gameplay. |
-| [`input_context`](../../src/input.h)                                                  | Register actions, handle input, and look up live keybindings.       | Register only relevant actions; avoid physical key checks for ordinary navigation.           |
-| [Colors](../../src/color.h)                                                           | Use the existing palette and highlight helpers.                     | Color alone should not convey important state.                                               |
+| Infrastructure                                                                         | Use                                                                 | Limits                                                                                       |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`text_grid`](../../src/ui/text_grid.h) and the [SDL renderer](../../src/sdltiles.cpp) | Draw text and borders in character cells.                           | The grid owns presentation data. Keep selection and gameplay state in the caller.            |
+| [`ui_adaptor`](../../src/ui_manager.h)                                                 | Register resize and redraw callbacks, including for nested screens. | Own the adaptor for the screen's lifetime. Redraw should reflect state, not change gameplay. |
+| [`input_context`](../../src/input.h)                                                   | Register actions, handle input, and look up live keybindings.       | Register only relevant actions; avoid physical key checks for ordinary navigation.           |
+| [Colors](../../src/color.h)                                                            | Use the existing palette and highlight helpers.                     | Color alone should not convey important state.                                               |
+
+### Draw a component on the text grid
+
+Use the existing menu component when it fits. A custom view can bind a grid to an
+[`ui_adaptor`](../../src/ui_manager.cpp) as in this example. The owner keeps both objects
+alive for the duration of the screen.
+
+```cpp
+text_grid panel;
+ui_adaptor ui;
+ui.on_screen_resize([&](ui_adaptor& view) {
+    panel = text_grid(point_zero, point(TERMX, TERMY));
+    view.position_from_window(panel);
+});
+ui.on_redraw([&](ui_adaptor&) {
+    panel.clear();
+    draw_border(panel);
+    panel.print(point(2, 1), c_white, _("Inventory"));
+    panel.present();
+});
+ui.mark_resize();
+```
+
+The constructor takes the origin and size in cells, with width before height. Copies share the
+same storage. Replacing a grid during resize leaves existing copies attached to the old storage,
+so redraw callbacks should read the current grid. Use [formatted output](../../src/output.h)
+for color tags, wrapping and truncation. Present the finished grid in the redraw callback.
+The renderer publishes only changed rows. When a dialog closes, the UI manager invalidates the underlying views so their callbacks can redraw the covered cells.
+
+See the [auto pickup editor](../../src/auto_pickup.cpp) for an example with several grids.
+World maps use [tile viewports](tile-rendering.md#other-views-to-check).
 
 ## Presentation primitives
 
