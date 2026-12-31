@@ -806,7 +806,7 @@ void draw_sdl_text_outlined(const sdl_text_outline_options& opts) {
                 static_cast<unsigned char>(opts.text_color));
 }
 
-void cata_tiles::draw_om(point dest, const overmap_ui::tiles_redraw_info& view) {
+void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_info& view) {
     const auto& center_abs_omt = view.center;
     const bool blink = view.blink;
     if (!g) { return; }
@@ -817,8 +817,8 @@ void cata_tiles::draw_om(point dest, const overmap_ui::tiles_redraw_info& view) 
     if (tile_width == 0 || tile_height == 0) { return; }
 #    endif
 
-    int width = OVERMAP_WINDOW_TERM_WIDTH * font->width;
-    int height = OVERMAP_WINDOW_TERM_HEIGHT * font->height;
+    const int width = size.x;
+    const int height = size.y;
 
     {
         // set clipping to prevent drawing over stuff we shouldn't
@@ -834,7 +834,7 @@ void cata_tiles::draw_om(point dest, const overmap_ui::tiles_redraw_info& view) 
     point s;
     get_window_tile_counts(width, height, s.x, s.y);
 
-    op = point(dest.x * fontwidth, dest.y * fontheight);
+    op = dest;
     // Rounding up to include incomplete tiles at the bottom/right edges
     screentile_width = divide_round_up(width, tile_width);
     screentile_height = divide_round_up(height, tile_height);
@@ -1650,17 +1650,31 @@ void draw_local_map() {
     needupdate = true;
 }
 
+static auto overmap_viewport() -> map_viewport {
+    const point
+        extent(OVERMAP_WINDOW_TERM_WIDTH * fontwidth, OVERMAP_WINDOW_TERM_HEIGHT * fontheight);
+    const point tile(overmap_tilecontext->get_tile_width(), overmap_tilecontext->get_tile_height());
+    // draw_om includes partially visible tiles when centering the cursor.
+    const point
+        center(divide_round_up(extent.x, tile.x) / 2, divide_round_up(extent.y, tile.y) / 2);
+    return {point_zero, extent, tile, center, get_scaling_factor(), overmap_tilecontext->tile_iso};
+}
+
+void draw_overmap() {
+    if (!overmap_tilecontext) { return; }
+    prepare_draw();
+    const auto viewport = overmap_viewport();
+    overmap_tilecontext->draw_om(viewport.origin, viewport.size, overmap_ui::redraw_info);
+    cata_tiles::invalidate_preview_cells(
+        point_zero, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
+    needupdate = true;
+}
+
 void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
     prepare_draw();
     WINDOW* const win = w.get<WINDOW>();
     bool update = false;
-    if (g && w == g->w_overmap) {
-        if (!overmap_tilecontext) { return; }
-        overmap_tilecontext->draw_om(win->pos, overmap_ui::redraw_info);
-        cata_tiles::invalidate_preview_cells(
-            win->pos, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
-        update = true;
-    } else if (g && w == g->w_pixel_minimap && pixel_minimap_option) {
+    if (g && w == g->w_pixel_minimap && pixel_minimap_option) {
         // ensure the space the minimap covers is "dirtied".
         // this is necessary when it's the only part of the sidebar being drawn
         // TODO: Figure out how to properly make the minimap code do whatever it is this does
@@ -3894,46 +3908,14 @@ bool gamepad_available() { return joystick != nullptr; }
 
 void rescale_tileset(float size) { tilecontext->set_draw_scale(size); }
 
-static window_dimensions get_window_dimensions(
-    const catacurses::window& win, point pos, point size) {
-    window_dimensions dim;
-    if (overmap_tilecontext && g && win == g->w_overmap) {
-        dim.scaled_font_size.x = overmap_tilecontext->get_tile_width();
-        dim.scaled_font_size.y = overmap_tilecontext->get_tile_height();
-    } else {
-        dim.scaled_font_size.x = fontwidth;
-        dim.scaled_font_size.y = fontheight;
-    }
-
-    // multiplied by the user's specified scaling factor regardless of whether tiles are in use
-    dim.scaled_font_size *= get_scaling_factor();
-
-    if (win) {
-        cata_cursesport::WINDOW* const pwin = win.get<cata_cursesport::WINDOW>();
-        dim.window_pos_cell = pwin->pos;
-        dim.window_size_cell.x = pwin->width;
-        dim.window_size_cell.y = pwin->height;
-    } else {
-        dim.window_pos_cell = pos;
-        dim.window_size_cell = size;
-    }
-
-    // the window position is *always* in standard font dimensions!
-    dim.window_pos_pixel =
-        point(dim.window_pos_cell.x * fontwidth, dim.window_pos_cell.y * fontheight);
-    // But the size of the window is in the font dimensions of the window.
-    dim.window_size_pixel.x = dim.window_size_cell.x * dim.scaled_font_size.x;
-    dim.window_size_pixel.y = dim.window_size_cell.y * dim.scaled_font_size.y;
-
-    return dim;
-}
-
 window_dimensions get_window_dimensions(const catacurses::window& win) {
-    return get_window_dimensions(win, point_zero, point_zero);
+    const auto* grid = win.get<cata_cursesport::WINDOW>();
+    return get_window_dimensions(grid->pos, point(grid->width, grid->height));
 }
 
 window_dimensions get_window_dimensions(point pos, point size) {
-    return get_window_dimensions({}, pos, size);
+    return {point(pos.x * fontwidth, pos.y * fontheight),
+            point(size.x * fontwidth, size.y * fontheight)};
 }
 
 auto get_sdl_display_buffer_size() -> point {
@@ -3974,26 +3956,11 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates() {
     return tripoint_bub_ms(g->ter_view_p.xy() + *offset, get_avatar().abs_pos().z());
 }
 
-std::optional<tripoint_bub_ms> input_context::get_coordinates(
-    const catacurses::window& capture_win_) {
-    if (!coordinate_input_received) { return std::nullopt; }
-
-    const catacurses::window& capture_win = capture_win_;
-    const window_dimensions dim = get_window_dimensions(capture_win);
-
-    const int scale = get_scaling_factor();
-    const bool overmap = capture_win == g->w_overmap;
-    const map_viewport view{
-        dim.window_pos_pixel,
-        dim.window_size_pixel / scale,
-        dim.scaled_font_size / scale,
-        dim.window_size_cell / 2,
-        scale,
-        overmap ? overmap_tilecontext && overmap_tilecontext->tile_iso : game_ui::isometric_map()};
-    const auto offset = view.offset_at(coordinate);
+std::optional<point_rel_omt> input_context::get_overmap_offset() {
+    if (!coordinate_input_received || !overmap_tilecontext) { return std::nullopt; }
+    const auto offset = overmap_viewport().offset_at(coordinate);
     if (!offset) { return std::nullopt; }
-    const auto center = overmap ? point_bub_ms::zero() : g->ter_view_p.xy();
-    return tripoint_bub_ms(center + *offset, get_avatar().abs_pos().z());
+    return point_rel_omt(*offset);
 }
 
 int get_terminal_width() { return TERMINAL_WIDTH; }

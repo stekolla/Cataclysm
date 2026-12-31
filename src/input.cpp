@@ -1371,20 +1371,7 @@ bool gamepad_available() { return false; }
 
 std::optional<tripoint_bub_ms> input_context::get_coordinates() { return std::nullopt; }
 
-std::optional<tripoint_bub_ms> input_context::get_coordinates(
-    const catacurses::window& capture_win) {
-    if (!coordinate_input_received) { return std::nullopt; }
-    const point view_size(getmaxx(capture_win), getmaxy(capture_win));
-    const point win_min(getbegx(capture_win), getbegy(capture_win));
-    const half_open_rectangle<point> win_bounds(win_min, win_min + view_size);
-    if (!win_bounds.contains(coordinate)) { return std::nullopt; }
-
-    point_bub_ms view_offset;
-
-
-    const point_bub_ms p = view_offset - (view_size / 2 - coordinate);
-    return tripoint_bub_ms(p, ::get_avatar().abs_pos().z());
-}
+std::optional<point_rel_omt> input_context::get_overmap_offset() { return std::nullopt; }
 #endif
 
 std::string input_context::get_action_name(const std::string& action_id) const {

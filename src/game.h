@@ -988,7 +988,6 @@ public:
 
     tripoint_bub_ms ter_view_p;
     std::optional<point> terrain_origin; // Terminal cells, set by the main UI layout.
-    catacurses::window w_overmap;
     catacurses::window w_omlegend;
     catacurses::window w_minimap;
     catacurses::window w_pixel_minimap;

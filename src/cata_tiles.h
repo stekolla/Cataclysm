@@ -686,7 +686,7 @@ public:
         point dest, const tripoint_bub_ms& center, int width, int height,
         std::multimap<point, formatted_text>& overlay_strings,
         color_block_overlay_container& color_blocks);
-    void draw_om(point dest, const overmap_ui::tiles_redraw_info& view);
+    void draw_om(point dest, point size, const overmap_ui::tiles_redraw_info& view);
 
     bool terrain_requires_animation() const;
 

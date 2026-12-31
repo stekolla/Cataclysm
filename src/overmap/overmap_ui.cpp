@@ -1294,7 +1294,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
 
         g->w_omlegend = catacurses::newwin(
             OVERMAP_WINDOW_TERM_HEIGHT, OVERMAP_LEGEND_WIDTH, point(OVERMAP_WINDOW_TERM_WIDTH, 0));
-        g->w_overmap = catacurses::newwin(OVERMAP_WINDOW_HEIGHT, OVERMAP_WINDOW_WIDTH, point_zero);
+
 
         ui.position_from_window(catacurses::stdscr);
     });
@@ -1349,7 +1349,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     std::string action;
     bool fast_scroll = false; /* fast scroll state should reset every time overmap UI is opened */
     int fast_scroll_offset = get_option<int>("FAST_SCROLL_OFFSET");
-    std::optional<tripoint_bub_ms> mouse_pos;
+    std::optional<point_rel_omt> mouse_pos;
     std::chrono::time_point<std::chrono::steady_clock> last_blink =
         std::chrono::steady_clock::now();
     if (uistate.overmap_default_0) { curs.z() = 0; }
@@ -1374,9 +1374,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
 #ifdef TILES
         redraw_info.center = curs;
         redraw_info.blink = uistate.overmap_show_overlays;
-        werase(g->w_overmap);
-        wnoutrefresh(g->w_overmap);
-        ui.set_cursor(g->w_overmap, point(getmaxx(g->w_overmap) / 2, getmaxy(g->w_overmap) / 2));
+        draw_overmap();
 #endif
     });
 
@@ -1401,8 +1399,8 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
                 if (action == "MOUSE_MOVE") { edge_scroll += edge_scroll; }
                 curs += edge_scroll;
             }
-        } else if (action == "SELECT" && (mouse_pos = ictxt.get_coordinates(g->w_overmap))) {
-            curs += mouse_pos->xy().raw();
+        } else if (action == "SELECT" && (mouse_pos = ictxt.get_overmap_offset())) {
+            curs += mouse_pos->raw();
         } else if (action == "CENTER") {
             curs = orig;
         } else if (action == "LEVEL_DOWN" && curs.z() > -OVERMAP_DEPTH) {

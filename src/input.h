@@ -18,10 +18,6 @@
 
 enum action_id : int;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-
 static constexpr int KEY_ESCAPE = 27;
 static constexpr int KEY_MIN = 0x101; /* minimum extended key value */ //<---------not used
 static constexpr int KEY_BREAK = 0x101; /* break key */                //<---------not used
@@ -596,16 +592,9 @@ public:
      */
     std::optional<tripoint_rel_ms> get_direction(const std::string& action) const;
 
-    /**
-     * Get the coordinates associated with the last mouse click (if any).
-     *
-     * TODO: This right now is more or less specific to the map window,
-     *       and returns the local map coordinate.
-     *       Eventually this should be made more flexible.
-     *       For overmap, we'll need another version that spits out tripoint_rel_omt
-     */
+    // Local selection is absolute within the bubble. Overmap selection moves its cursor.
     std::optional<tripoint_bub_ms> get_coordinates();
-    std::optional<tripoint_bub_ms> get_coordinates(const catacurses::window& capture_win_);
+    std::optional<point_rel_omt> get_overmap_offset();
 
     // Below here are shortcuts for registering common key combinations.
     void register_directions();
