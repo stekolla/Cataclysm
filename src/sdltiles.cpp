@@ -51,6 +51,7 @@
 #    include "sdlsound.h"
 #    include "string_formatter.h"
 #    include "tileset_loading.h"
+#    include "ui/map_viewport.h"
 #    include "ui_manager.h"
 #    include "uistate.h"
 #    include "wcwidth.h"
@@ -3960,39 +3961,19 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
     const catacurses::window& capture_win = capture_win_ ? capture_win_ : g->w_terrain;
     const window_dimensions dim = get_window_dimensions(capture_win);
 
-    const int& fw = dim.scaled_font_size.x;
-    const int& fh = dim.scaled_font_size.y;
-    point win_min = dim.window_pos_pixel;
-    point win_size = dim.window_size_pixel;
-    const point win_max = win_min + win_size;
-
-    // Translate mouse coordinates to map coordinates based on tile size
-    // Check if click is within bounds of the window we care about
-    const inclusive_rectangle<point> win_bounds(win_min, win_max);
-    if (!win_bounds.contains(coordinate)) { return std::nullopt; }
-
-    point_bub_ms view_offset;
-    if (capture_win == g->w_terrain) { view_offset = g->ter_view_p.xy(); }
-
-    const point screen_pos = coordinate - win_min;
-    point_bub_ms p;
-    const auto iso =
-        capture_win == g->w_overmap
-            ? overmap_tilecontext && overmap_tilecontext->tile_iso
-            : game_ui::isometric_map();
-    if (iso) {
-        const float win_mid_x = win_min.x + win_size.x / 2.0f;
-        const float win_mid_y = -win_min.y + win_size.y / 2.0f;
-        const int screen_col = std::round((screen_pos.x - win_mid_x) / (fw / 2.0));
-        const int screen_row = std::round((screen_pos.y - win_mid_y) / (fw / 4.0));
-        const point_rel_ms selected((screen_col - screen_row) / 2, (screen_row + screen_col) / 2);
-        p = view_offset + selected;
-    } else {
-        const point_rel_ms selected(screen_pos.x / fw, screen_pos.y / fh);
-        p = view_offset + selected - dim.window_size_cell / 2;
-    }
-
-    return tripoint_bub_ms(p, ::get_avatar().abs_pos().z());
+    const int scale = get_scaling_factor();
+    const bool overmap = capture_win == g->w_overmap;
+    const map_viewport view{
+        dim.window_pos_pixel,
+        dim.window_size_pixel / scale,
+        dim.scaled_font_size / scale,
+        dim.window_size_cell / 2,
+        scale,
+        overmap ? overmap_tilecontext && overmap_tilecontext->tile_iso : game_ui::isometric_map()};
+    const auto offset = view.offset_at(coordinate);
+    if (!offset) { return std::nullopt; }
+    const auto center = overmap ? point_bub_ms::zero() : g->ter_view_p.xy();
+    return tripoint_bub_ms(center + *offset, get_avatar().abs_pos().z());
 }
 
 int get_terminal_width() { return TERMINAL_WIDTH; }

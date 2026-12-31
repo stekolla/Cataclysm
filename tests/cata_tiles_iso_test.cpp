@@ -16,11 +16,31 @@
 #    include "sdltiles.h"
 #    include "tile_helpers.h"
 #    include "tileset_loading.h"
+#    include "ui/map_viewport.h"
 
 #    include <array>
 #    include <map>
 #    include <memory>
 #    include <vector>
+
+TEST_CASE("map_viewport_picks_relative_to_scaled_sidebar", "[tiles][wasm]") {
+    map_viewport view{point(80, 16), point(320, 192), point(32, 32), point(5, 3), 2, false};
+    const point center(480, 224);
+    CHECK(view.offset_at(center) == point_zero);
+    CHECK(view.offset_at(point(160, 32)) == point(-5, -3));
+    CHECK_FALSE(view.offset_at(point(159, 32)));
+    CHECK_FALSE(view.offset_at(point(800, 32)));
+    CHECK_FALSE(view.offset_at(point(160, 416)));
+    CHECK(view.offset_at(point(799, 415)) == point(4, 2));
+    view.isometric = true;
+    CHECK(view.offset_at(center) == point_zero);
+    CHECK(view.offset_at(center + point(32, -16)) == point_east);
+    CHECK(view.offset_at(center + point(32, 16)) == point_south);
+    view.tile = point(64, 64);
+    CHECK(view.offset_at(center + point(64, -32)) == point_east);
+    view.tile = point_zero;
+    CHECK_FALSE(view.offset_at(center));
+}
 
 // Checks that each tile context keeps the projection of its own tileset.
 // Loads HitButton_iso into the map context, then ASCIITiles (ortho) into a separate
