@@ -56,11 +56,11 @@ including wrecks placed in repair scenes. The table assumes 1× loot availabilit
 | Industrial center            | Hauler (80%; 2–4), cleaner (50%; 1–2)                                                       | Hauler or cleaner (30%; 1–3)          |
 | Public works                 | Industrial utility (40%; 1–2)                                                               | Hauler or cleaner (15%; 1)            |
 | Warehouse                    | Hauler (25%; 1–2)                                                                           | Hauler (10%; 1)                       |
-| Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler or cleaner (80%; 1–3)          |
+| Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler (75%)                          |
 | Robotics service center      | Industrial utility (30%; at most 1)                                                         | Skitterbot, hauler, grocery (100%)    |
 | Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
 | Robot recycling facility     | Cleaner (75%; 1)                                                                            | Two grocery bots and a hauler (100%)  |
-| Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Civilian assembly rejects (100%; 3–6) |
+| Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Assembly rejects (1–3 at normal loot) |
 | Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
 | Office tower                 | Commercial security (30%; 1–2)                                                              | —                                     |
 | Hotel                        | Cleaner or commercial security (25%; 1–2)                                                   | —                                     |
@@ -92,14 +92,20 @@ commercial security. Compared with an industrial center or public works yard, it
 electronics and mechanical salvage in a smaller footprint. It has no military robot pool or
 military stockpile.
 
-In the canonical north rotation, receiving is northwest, distribution northeast, the workshop
-southwest, and administration southeast. The road arrives at the south edge of the southwest
-tile; its driveway leads to the open-air yard. A workshop ladder reaches the shared roof.
-The yard and distribution hall each start with a hauler, and a separate 50% roll adds a
-second hauler to the yard. A security android always starts near the vault. The service
-corridor has a 75% chance of 1–2 additional commercial security robots, and the workshop
-has a separate 75% chance of 1–2 cleaners. Wrecks are clustered at workshop service bays.
-Four workforce zombies are fixed and four more each roll at 50% at default monster density.
+In the north rotation, the southwest drive leads to the northwest yard.
+A flatbed backs up to the east loading doors. A forklift serves the staged
+freight on the west side. The northeast hall feeds the conveyor beside the
+robot recovery workshop. Outbound freight turns west toward the south loading
+face. The staff entrance and roof ladder are on the southwest tile.
+
+The main prize is delivery-drone equipment in the southeast vault. Survivors
+who can get past commercial security and open the vault may find a remote
+controller, a drone or both. Ordinary
+freight and emergency supplies are available without entering the vault.
+A hauler starts at receiving and a security android starts by the vault.
+Outbound staging can have a second hauler (70%), the recovery workshop a
+cleaner (65%) and the service corridor a skitterbot (40%). A broken hauler
+can appear at the workshop charger (75%).
 
 The **Logistics Operations Control** terminal is at `(38, 29)` from the northwest corner of the
 48×48 layout (southeast tile, local `(14, 5)`). Keep it on that tile with the vault door at
@@ -145,23 +151,39 @@ The locked retail stockroom rolls independently for an inactive grocery bot (65%
 
 This two-tile industrial service site (`robot_recycling_facility`) strips discarded
 civilian robots instead of repairing or selling them. In the north rotation, a west
-dispatch door and a separate east freight entrance face the street. The west racks
-offer a tiny motor and sensor array without tools; a short wall screens the racks
-from the receiving bay. The processing line links heavier wrecks and teardown
-benches to sorted material bins and a metal compactor. Wrecks use ordinary item
-disassembly. The compactor accepts sorted metals, not intact robots, and the
-conveyor does not move items. A worker zombie can spawn in receiving (65%).
+dispatch door and a separate east freight entrance face the street. Dispatch
+offers a tiny motor on the shelf and a sensor array on the counter, both accessible
+without tools. The freight lane runs past battery quarantine and two teardown
+stations to the sorting bins and metal compactor. A pair of grocery bots awaits
+disassembly at the hoists, and a broken hauler sits in receiving. Wrecks use
+ordinary item disassembly. The compactor accepts sorted metals. The conveyor
+holds a stripped chassis and scrap but does not move items. A worker zombie can
+spawn in receiving (65%) and a cleaner can appear in the freight lane (75%).
 
 ### Robotics manufacturing plant
 
 A road-connected 3×2 commercial plant (`robotics_manufacturing_plant`). The [plant layout
-reference](robotics-manufacturing-plant.md) identifies the six areas and entrances. The plant has
-three to four haulers, one security android, and independent chances for cleaners (80%; 1–2),
-grocery bots (75%; 1–3), additional commercial security (75%; 1–2), and a haywire industrial
-reject (40%; 1). Workers and office staff yield roughly eight to fourteen industrial zombies.
-The plant concentrates raw material, electronic modules (8–12), basic AI cores (1–3), and
-mechanical assemblies (6–10). Advanced cores are uncommon, locked stock (at most one); finished
-civilian robots are occasional (0–2). The freight depot remains a better general freight stop.
+reference](robotics-manufacturing-plant.md) identifies the six areas and entrances.
+A survivor equipped to cross an occupied
+production hall can recover specialist electronics at the northeast benches and
+mechanical assemblies on the production line. A separate locked store holds a basic
+AI core and a safe with a 25% advanced core roll. The freight depot remains a better
+general freight stop.
+
+Receiving has a hauler. The glass test cell has a security android and the marked
+docking course has a grocery bot. A second hauler can appear at powered assembly
+(70%), a skitterbot near electronics (55%), and a cleaner (65%) and a haywire
+hauler (30%) on the chassis line. The teardown area has independent rolls for a
+broken hauler (100%), a busted grocery bot (70%) and a skitterbot (60%).
+
+### Industrial site difficulty
+
+The depot and plant use the shared `high` [location difficulty](data-query.md#discover-location-design-content).
+Robot placements reserve capacity in their overmap tile before the automatic roll.
+The two eastern depot tiles use `GROUP_VANILLA`. The plant's north row and southeast
+tile use `GROUP_INDUSTRIAL_CENTER`. Other tiles retain regional background spawns.
+There is no separate fixed workforce. Encounter chances describe initial requests,
+and ordinary loot including cores and wrecks scales with world availability.
 
 ### Shared civilian loot
 
@@ -181,9 +203,9 @@ electronics/computer reprogramming checks: an intact item does not guarantee a f
 ## Control and salvage
 
 The Hub robotics controller can temporarily interrupt all four new models. Haywire robots
-cannot be recruited through IFF override, paid service, or ID cards. Future facility
-authorization should apply to functional security robots, not haywire units. This does not
-introduce facility authorization. All four leave disassemblable wrecks, not deployable robots.
+cannot be recruited through IFF override, paid service, or ID cards. Depot authorization
+affects only functional commercial security robots. All four leave disassemblable wrecks,
+not deployable robots.
 
 Use the [robotics location scenario](../../build-scripts/README.md#direct-gameplay-setup) to
 inspect natural spawns. Use the separate combat sandbox to compare individual models.
