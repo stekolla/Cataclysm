@@ -1,3 +1,4 @@
+#include "advanced_inv_pane.h"
 #include "avatar.h"
 #include "catch/catch.hpp"
 #include "input.h"
@@ -235,4 +236,41 @@ TEST_CASE(
     CHECK(inventory_browser::shortcut(context, 'w') == "'w");
     CHECK(inventory_browser::shortcut(context, 'z') == "z");
     CHECK(inventory_browser::shortcut(context, 0).empty());
+}
+
+TEST_CASE(
+    "Transfer keeps global weight order and remembers category folds", "[data][inventory][ui]") {
+    auto heavy = item::spawn("rock");
+    auto light = item::spawn("rock");
+    auto middle = item::spawn("tshirt");
+    advanced_inventory_pane pane;
+    pane.items.emplace_back(heavy.get(), 0, 1, AIM_CENTER, false);
+    pane.items.emplace_back(light.get(), 0, 1, AIM_EAST, false);
+    pane.items.emplace_back(middle.get(), 1, 1, AIM_CENTER, false);
+    pane.items[0].weight = 10_kilogram;
+    pane.items[1].weight = 1_kilogram;
+    pane.items[2].weight = 5_kilogram;
+    pane.rebuild();
+    REQUIRE(pane.tree.navigate("HOME", 5, {}));
+    pane.toggle_group();
+    REQUIRE(pane.tree.rows() == 3);
+
+    // Supply the sorted stacks just as recalc_pane does.
+    pane.sortby = SORTBY_WEIGHT;
+    std::swap(pane.items[1], pane.items[2]);
+    pane.rebuild();
+    REQUIRE(pane.tree.rows() == 3);
+    for (int i = 0; i < 3; ++i) {
+        CHECK_FALSE(pane.tree.at(i).group);
+        CHECK(pane.tree.at(i).entry == i);
+    }
+    REQUIRE(pane.get_cur_item_ptr() == &pane.items[1]);
+
+    pane.sortby = SORTBY_CATEGORY;
+    std::swap(pane.items[1], pane.items[2]);
+    pane.rebuild();
+    REQUIRE(pane.tree.rows() == 3);
+    CHECK(pane.tree.at(0).group);
+    CHECK_FALSE(pane.tree.at(0).expanded);
+    CHECK(pane.get_cur_item_ptr() == &pane.items[2]);
 }

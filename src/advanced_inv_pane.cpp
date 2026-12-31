@@ -154,10 +154,14 @@ void advanced_inventory_pane::rebuild() {
     for (int i = 0; i < static_cast<int>(items.size()); ++i) {
         const auto& row = items[i];
         const auto& it = *row.items.front();
-        const auto& category = row.cat->id.str();
-        const auto group = "group/" + category;
-        const int parent = tree.add_group(group, row.cat->name(), -1, i);
-        visible.insert(group);
+        int parent = -1;
+        bool folded = false;
+        if (sortby == SORTBY_CATEGORY) {
+            const auto group = "group/" + row.cat->id.str();
+            parent = tree.add_group(group, row.cat->name(), -1, i);
+            visible.insert(group);
+            folded = view.folded.contains(group);
+        }
         // A partial transfer changes the quantity. Keep it out of the bookmark.
         const auto key = string_format(
             "item/%d/%d/%s/%d/%d/%s", static_cast<int>(row.area),
@@ -165,7 +169,7 @@ void advanced_inventory_pane::rebuild() {
             it.count_by_charges() ? 0 : it.ammo_remaining(), row.name_without_prefix);
         const auto id = key + "/" + std::to_string(occurrences[key]++);
         tree.add_entry(id, i, parent);
-        if (!view.folded.contains(group)) { visible.insert(id); }
+        if (!folded) { visible.insert(id); }
     }
     // Prefer the same row, then the next surviving stack, then the previous stack.
     std::string focus;
