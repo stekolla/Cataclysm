@@ -113,10 +113,8 @@ struct mm_region {
 
 /**
  * Manages map tiles memorized by the avatar.
- * Note that there are 2 separate memories in here:
- *   1. memorized graphic tiles (for TILES with a tileset)
- *   2. memorized symbols (for CURSES or TILES in ascii mode)
- * TODO: combine tiles and curses. Also, split map memory into layers (terrain/furn/vpart/...)?
+ * World rendering reads graphical tiles. Preserve legacy symbols for save compatibility
+ * and travel knowledge.
  */
 class map_memory {
 public:

@@ -18,9 +18,6 @@ class avatar;
 class map;
 class JsonObject;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
 
 class scent_type {
 public:
@@ -55,8 +52,6 @@ public:
 
     void deserialize(const std::string& data, bool is_type = false);
     std::string serialize(bool is_type = false) const;
-
-    void draw(const catacurses::window& win, int div, const tripoint_bub_ms& center) const;
 
     void update(const tripoint_bub_ms& center, map& m);
     void reset();

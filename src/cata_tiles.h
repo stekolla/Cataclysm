@@ -32,6 +32,9 @@
 #include <variant>
 #include <vector>
 
+namespace overmap_ui {
+struct tiles_redraw_info;
+}
 class Character;
 struct char_trait_data;
 using mutation = std::pair<const trait_id, char_trait_data>;
@@ -683,7 +686,7 @@ public:
         point dest, const tripoint_bub_ms& center, int width, int height,
         std::multimap<point, formatted_text>& overlay_strings,
         color_block_overlay_container& color_blocks);
-    void draw_om(point dest, const tripoint_abs_omt& center_abs_omt, bool blink);
+    void draw_om(point dest, const overmap_ui::tiles_redraw_info& view);
 
     bool terrain_requires_animation() const;
 
@@ -1153,7 +1156,6 @@ protected:
 
     tripoint_bub_ms zone_start;
     tripoint_bub_ms zone_end;
-    tripoint_rel_ms zone_offset;
     std::vector<tripoint_bub_ms> zone_points;
     std::unordered_set<tripoint_bub_ms> zone_point_lookup;
 

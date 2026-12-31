@@ -185,68 +185,12 @@ editmap::editmap() {
     altblink = false;
     moveall = false;
     editshape = editmap_rect;
-    refresh_mplans = true;
 
     target_list.clear();
-    hilights.clear();
-    hilights["mplan"].blink_interval.push_back(true);
-    hilights["mplan"].blink_interval.push_back(false);
-    hilights["mplan"].cur_blink = 0;
-    hilights["mplan"].color = c_red;
-    hilights["mplan"].setup();
-
-    hilights["mapgentgt"].blink_interval.push_back(true);
-    hilights["mapgentgt"].blink_interval.push_back(false);
-    hilights["mapgentgt"].blink_interval.push_back(false);
-    hilights["mapgentgt"].cur_blink = 0;
-    hilights["mapgentgt"].color = c_cyan;
-    hilights["mapgentgt"].setup();
-
     uberdraw = false;
 }
 
 editmap::~editmap() = default;
-
-void editmap_hilight::draw(editmap& em, bool update) {
-    cur_blink++;
-    if (cur_blink >= static_cast<int>(blink_interval.size())) { cur_blink = 0; }
-    if (blink_interval[cur_blink] || update) {
-        map& here = get_map();
-        for (auto& elem : points) {
-            const tripoint_bub_ms& p = elem.first;
-            // but only if there's no vehicles/mobs/npcs on a point
-            if (!here.veh_at(p) && !::critter_at(p)) {
-                const ter_t& terrain = here.ter(p).obj();
-                char t_sym = terrain.symbol();
-                nc_color t_col = terrain.color();
-
-                if (here.furn(p).to_i() > 0) {
-                    const furn_t& furniture_type = here.furn(p).obj();
-                    t_sym = furniture_type.symbol();
-                    t_col = furniture_type.color();
-                }
-                const field& t_field = here.field_at(p);
-                if (t_field.field_count() > 0) {
-                    field_type_id t_ftype = t_field.displayed_field_type();
-                    const field_entry* t_fld = t_field.find_field(t_ftype);
-                    if (t_fld != nullptr) {
-                        t_col = t_fld->color();
-                        t_sym = t_fld->symbol()[0];
-                    }
-                }
-                if (blink_interval[cur_blink]) { t_col = getbg(t_col); }
-                tripoint scrpos = em.pos2screen(p);
-                mvwputch(g->w_terrain, scrpos.xy(), t_col, t_sym);
-            }
-        }
-    }
-}
-/*
- * map position to screen position
- */
-tripoint editmap::pos2screen(const tripoint_bub_ms& p) {
-    return p.raw() + tmax / 2 - target.xy().raw();
-}
 
 /*
  * get_direction with extended moving via HJKL keys
@@ -418,50 +362,6 @@ std::optional<tripoint_bub_ms> editmap::edit() {
  * This is a map editor after all.
  */
 
-void editmap::uber_draw_ter(const catacurses::window& w, map* m) {
-    auto center = target;
-    auto start = center.xy() + tripoint_rel_ms(-getmaxx(w) / 2, -getmaxy(w) / 2, target.z());
-    auto end = center.xy() + tripoint_rel_ms(getmaxx(w) / 2, getmaxy(w) / 2, target.z());
-    /*
-        // pending filter options
-        bool draw_furn=true;
-        bool draw_ter=true;
-        bool draw_trp=true;
-        bool draw_fld=true;
-        bool draw_veh=true;
-    */
-    bool game_map = m == &get_map() || w == g->w_terrain;
-    const int msize = g_mapsize_x;
-    if (refresh_mplans) { hilights["mplan"].points.clear(); }
-    drawsq_params params = drawsq_params().center(center);
-    for (const auto& p : tripoint_range<tripoint_bub_ms>(start, end)) {
-        int sym = game_map ? '%' : ' ';
-        if (p.x() >= 0 && p.x() < msize && p.y() >= 0 && p.y() < msize) {
-            if (game_map) {
-                Creature* critter = ::critter_at(p);
-                if (critter != nullptr) {
-                    critter->draw(w, center.xy(), false);
-                } else {
-                    m->drawsq(w, p, params);
-                }
-                if (refresh_mplans) {
-                    monster* mon = dynamic_cast<monster*>(critter);
-                    if (mon != nullptr && mon->bub_pos() != mon->move_target()) {
-                        for (auto& location : line_to(mon->bub_pos(), mon->move_target())) {
-                            hilights["mplan"].points[location] = 1;
-                        }
-                    }
-                }
-            } else {
-                m->drawsq(w, p, params);
-            }
-        } else {
-            mvwputch(w, (p.xy() - start.xy()).raw(), c_dark_gray, sym);
-        }
-    }
-    if (refresh_mplans) { refresh_mplans = false; }
-}
-
 void editmap::do_ui_invalidation() {
     ::get_avatar().view_offset = target - ::get_avatar().bub_pos();
     ::game_ui::invalidate_main_ui_adaptor();
@@ -469,25 +369,8 @@ void editmap::do_ui_invalidation() {
 }
 
 void editmap::draw_main_ui_overlay() {
-    const Creature* critter = ::critter_at(target);
-
-    map& here = get_map();
-#if !defined(TILES)
-    if (uberdraw) {
-        uber_draw_ter(g->w_terrain, &here); // Bypassing the usual draw methods; not versatile
-                                            // enough
-    }
-#endif
-
-    // update target point
-    if (critter != nullptr) {
-        critter->draw(g->w_terrain, target, true);
-    } else {
-        here.drawsq(g->w_terrain, target, drawsq_params().highlight(true).center(target));
-    }
-#ifdef TILES
     // give some visual indication of different cursor moving modes
-    if (use_tiles && altblink) {
+    if (altblink) {
         point_bub_ms p[2] = {origin.xy(), target.xy()};
         if (editshape == editmap_rect || editshape == editmap_rect_filled || p[0] == p[1]) {
             if (p[0] == p[1]) {
@@ -508,67 +391,25 @@ void editmap::draw_main_ui_overlay() {
             g->draw_cursor(target);
         }
     } else {
-#endif
         g->draw_cursor(target);
-#ifdef TILES
     }
-#endif
 
     // hilight target_list points if blink=true
     if (blink) {
         for (const auto& p : target_list) {
-#ifdef TILES
-            if (use_tiles) {
-                if (draw_target_override) {
-                    draw_target_override(p);
-                } else {
-                    g->draw_highlight(p);
-                }
+            if (draw_target_override) {
+                draw_target_override(p);
             } else {
-#endif
-                // but only if there's no vehicles/mobs/npcs on a point
-                if (!here.veh_at(p) && !::critter_at(p)) {
-                    const ter_t& terrain = here.ter(p).obj();
-                    char t_sym = terrain.symbol();
-                    nc_color t_col = terrain.color();
-
-                    if (here.has_furn(p)) {
-                        const furn_t& furniture_type = here.furn(p).obj();
-                        t_sym = furniture_type.symbol();
-                        t_col = furniture_type.color();
-                    }
-                    const field& t_field = here.field_at(p);
-                    if (t_field.field_count() > 0) {
-                        field_type_id t_ftype = t_field.displayed_field_type();
-                        const field_entry* t_fld = t_field.find_field(t_ftype);
-                        if (t_fld != nullptr) {
-                            t_col = t_fld->color();
-                            t_sym = t_fld->symbol()[0];
-                        }
-                    }
-                    t_col = altblink ? green_background(t_col) : cyan_background(t_col);
-                    tripoint scrpos = pos2screen(p);
-                    mvwputch(g->w_terrain, scrpos.xy(), t_col, t_sym);
-                }
-#ifdef TILES
+                g->draw_highlight(p);
             }
-#endif
         }
     }
 
-    // custom highlight.
-    // TODO: optimize
-    for (auto& elem : hilights) {
-        if (!elem.second.points.empty()) { elem.second.draw(*this); }
-    }
-
-    // draw arrows if altblink is set (ie, [m]oving a large selection
-    if (blink && altblink) {
-        const point mp = tmax / 2 + point_south_east;
-        mvwputch(g->w_terrain, point(1, mp.y), c_yellow, '<');
-        mvwputch(g->w_terrain, point(tmax.x - 1, mp.y), c_yellow, '>');
-        mvwputch(g->w_terrain, point(mp.x, 1), c_yellow, '^');
-        mvwputch(g->w_terrain, point(mp.x, tmax.y - 1), c_yellow, 'v');
+    if (!preview_corners.empty()) {
+        preview_blink = (preview_blink + 1) % 3;
+        if (preview_blink == 0) {
+            for (const auto& p : preview_corners) { g->draw_highlight(p); }
+        }
     }
 }
 
@@ -1535,11 +1376,9 @@ int editmap::select_shape(shapetype shape, int mode) {
  * Display mapgen results over selected target position, and optionally regenerate / apply / abort
  */
 void editmap::mapgen_preview(const point_abs_ms& tc, uilist& gmenu) {
-    hilights["mapgentgt"].points.clear();
-    hilights["mapgentgt"].points[target + point(-SEEX, -SEEY)] = 1;
-    hilights["mapgentgt"].points[target + point(1 + SEEX, 1 + SEEY)] = 1;
-    hilights["mapgentgt"].points[target + point(-SEEX, 1 + SEEY)] = 1;
-    hilights["mapgentgt"].points[target + point(1 + SEEX, -SEEY)] = 1;
+    preview_corners =
+        {target + point(-SEEX, -SEEY), target + point(1 + SEEX, 1 + SEEY),
+         target + point(-SEEX, 1 + SEEY), target + point(1 + SEEX, -SEEY)};
 
     // Coordinates of the overmap terrain that should be generated.
     const tripoint_abs_omt omt_pos(project_to<coords::omt>(tc), target.z());
@@ -1707,7 +1546,7 @@ void editmap::mapgen_preview(const point_abs_ms& tc, uilist& gmenu) {
     gmenu.border_color = c_magenta;
     gmenu.hilight_color = h_white;
     gmenu.create_or_get_ui_adaptor()->invalidate_ui();
-    hilights["mapgentgt"].points.clear();
+    preview_corners.clear();
     cleartmpmap(tmpmap);
     preview_buffer.clear();
 }

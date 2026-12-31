@@ -693,8 +693,6 @@ public:
     virtual pf_pair get_pathfinding_pair() const = 0;
 
     int moves = 0;
-    void draw(const catacurses::window& w, const point_bub_ms& origin, bool inverted) const;
-    void draw(const catacurses::window& w, const tripoint_bub_ms& origin, bool inverted) const;
     /**
      * Write information about this creature.
      * @param w the window to print the text into.
@@ -908,7 +906,6 @@ public:
     virtual nc_color symbol_color() const = 0;
     virtual nc_color basic_symbol_color() const = 0;
     virtual const std::string& symbol() const = 0;
-    virtual bool is_symbol_highlighted() const;
 
     // TODO: There may be a cleaner way of doing it than exposing the map
     effects_map get_all_effects() const;

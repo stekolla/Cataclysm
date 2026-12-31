@@ -407,7 +407,6 @@ public:
 
     auto get_signage() const -> std::string { return sm->get_signage(pos()); }
 
-    // For map::draw_maptile
     auto get_item_count() const -> size_t { return sm->get_items(pos()).size(); }
 
     // Assumes there is at least one item

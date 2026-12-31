@@ -198,8 +198,7 @@ public:
     void invalidate_main_ui_adaptor() const;
     void mark_main_ui_adaptor_resize() const;
     void draw(ui_adaptor& ui);
-    void draw_ter(bool draw_sounds = true);
-    void draw_ter(const tripoint_bub_ms& center, bool looking = false, bool draw_sounds = true);
+    void draw_ter();
     auto visibility_cache_z() -> int;
     auto refresh_player_visibility_cache_if_needed(
         bool player_map_cache_current = false, bool skip_lightmap = false) -> void;
@@ -240,7 +239,6 @@ public:
      * instead of the one it is currently facing.
      */
     std::optional<tripoint_rel_ms> get_veh_dir_indicator_location(bool next);
-    void draw_veh_dir_indicator(bool next);
 
     /**
      * Moves the player vertically.
@@ -670,21 +668,15 @@ public:
         char bullet, const std::string& custom_sprite = {});
     void draw_hit_mon(const tripoint_bub_ms& p, const monster& m, bool dead = false);
     void draw_hit_player(const Character& p, int dam);
-    void draw_line(
-        const tripoint_bub_ms& p, const tripoint_bub_ms& center_point,
-        const std::vector<tripoint_bub_ms>& points, bool noreveal = false);
+    void draw_target_line(
+        const tripoint_bub_ms& p, const std::vector<tripoint_bub_ms>& points,
+        bool noreveal = false);
     void draw_line(const tripoint_bub_ms& p, const std::vector<tripoint_bub_ms>& points);
     void draw_weather(const weather_printable& wPrint);
     void draw_sct();
     void draw_zones(const zone_draw_options& options);
-    // In curses mode, draw critter (if visible!) on its current position into w_terrain.
-    // @param center the center of view, same as when calling map::draw
-    void draw_critter(const Creature& critter, const tripoint_bub_ms& center);
-    // As @ref draw_critter, but with inverted colors.
-    void draw_critter_highlighted(const Creature& critter, const tripoint_bub_ms& center);
     void draw_cursor(const tripoint_bub_ms& p);
     // Draw a highlight graphic at p, for example when examining something.
-    // TILES only, in curses this does nothing
     void draw_highlight(const tripoint_bub_ms& p);
     void draw_radiation_override(const tripoint_bub_ms& p, int rad);
     void draw_terrain_override(const tripoint_bub_ms& p, const ter_id& id);

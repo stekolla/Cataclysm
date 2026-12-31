@@ -3,13 +3,12 @@
 #include "coordinates.h"
 #include "type_id.h"
 
+#include <cstdint>
+#include <map>
 #include <optional>
+#include <string>
+#include <tuple>
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-
-class input_context;
 class nc_color;
 
 namespace ui {
@@ -93,6 +92,22 @@ struct draw_data_t {
 struct tiles_redraw_info {
     tripoint_abs_omt center;
     bool blink = false;
+    bool debug_scent = false;
+    struct grid_labels {
+        struct label {
+            int number;
+            bool active;
+        };
+        auto at(const tripoint_abs_omt& pos) -> std::optional<label>;
+
+    private:
+        std::map<std::uintptr_t, int> active_grids;
+        std::map<tripoint_abs_omt, int> inactive_grids;
+        int next_grid = 1;
+    };
+    grid_labels* grids = nullptr;
+    std::optional<tripoint_abs_omt> zone;
+    std::string zone_name;
 };
 extern tiles_redraw_info redraw_info;
 #endif

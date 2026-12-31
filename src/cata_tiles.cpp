@@ -2787,8 +2787,8 @@ void cata_tiles::draw(
     auto selected_z = 0;
     const auto has_custom_selected_zone = has_selected_zone && !zone_point_lookup.empty();
     if (has_selected_zone) {
-        const tripoint_bub_ms sel_start = zone_start + zone_offset;
-        const tripoint_bub_ms sel_end = zone_end + zone_offset;
+        const tripoint_bub_ms sel_start = zone_start;
+        const tripoint_bub_ms sel_end = zone_end;
         selected_z = has_custom_selected_zone ? zone_points.front().z() : sel_start.z();
         if (has_custom_selected_zone) {
             const auto min_x = std::ranges::
@@ -3950,9 +3950,8 @@ void cata_tiles::draw(
             const point_bub_ms min_local(min_x.min->x(), min_y.min->y());
             const point_bub_ms max_local(min_x.max->x(), min_y.max->y());
 
-            const point screen_tl = player_to_screen((min_local + zone_offset.xy()));
-            const point screen_br =
-                player_to_screen((max_local + zone_offset.xy())) + point(tile_width, tile_height);
+            const point screen_tl = player_to_screen(min_local);
+            const point screen_br = player_to_screen(max_local) + point(tile_width, tile_height);
             const point center_pt(
                 screen_tl.x + (screen_br.x - screen_tl.x) / 2,
                 screen_tl.y + (screen_br.y - screen_tl.y) / 2);
@@ -6213,7 +6212,6 @@ void cata_tiles::init_draw_zones(const zone_draw_options& options) {
     do_draw_zones = true;
     zone_start = options.start;
     zone_end = options.end;
-    zone_offset = options.offset;
     zone_points = options.points;
     zone_point_lookup.clear();
     if (!zone_points.empty()) {
@@ -6571,7 +6569,7 @@ void cata_tiles::draw_zones_frame(std::multimap<point, formatted_text>& overlay_
                       .x(),
                   std::ranges::min(zone_points, {}, [](const tripoint_bub_ms& p) { return p.y(); })
                       .y())
-            : zone_offset.xy() + zone_start.xy();
+            : zone_start.xy();
     const auto max_local =
         has_custom_points
             ? point_bub_ms(
@@ -6579,7 +6577,7 @@ void cata_tiles::draw_zones_frame(std::multimap<point, formatted_text>& overlay_
                       .x(),
                   std::ranges::max(zone_points, {}, [](const tripoint_bub_ms& p) { return p.y(); })
                       .y())
-            : zone_offset.xy() + zone_end.xy();
+            : zone_end.xy();
     const tripoint_bub_ms center_local(
         (min_local.x() + max_local.x()) / 2, (min_local.y() + max_local.y()) / 2,
         get_avatar().bub_pos().z());

@@ -1818,14 +1818,8 @@ void debug() {
 
             shared_ptr_fast<game::draw_callback_t> sound_cb = make_shared_fast<
                 game::draw_callback_t>([&]() {
-                const point_rel_ms offset{
-                    u.view_offset.xy() + point(POSX - u.bub_pos().x(), POSY - u.bub_pos().y())};
-                for (const auto& sound : sounds_to_draw.first) {
-                    mvwputch(g->w_terrain, (offset + sound.xy()).raw(), c_yellow, '?');
-                }
-                for (const auto& sound : sounds_to_draw.second) {
-                    mvwputch(g->w_terrain, (offset + sound.xy()).raw(), c_red, '?');
-                }
+                for (const auto& sound : sounds_to_draw.first) { g->draw_highlight(sound); }
+                for (const auto& sound : sounds_to_draw.second) { g->draw_cursor(sound); }
             });
             g->add_draw_callback(sound_cb);
 

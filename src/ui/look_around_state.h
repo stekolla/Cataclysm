@@ -20,8 +20,6 @@ public:
         int last_line, const visibility_variables& cache) -> void;
 
 private:
-    auto draw_cursor_at(game& session, const tripoint_bub_ms& lp, const visibility_variables& cache)
-        -> void;
     auto print_all_tile_info(
         game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
         const std::string& area_name, int column, int& line, int last_line,

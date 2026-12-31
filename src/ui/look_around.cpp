@@ -228,62 +228,6 @@ auto look_around::show(game& session, look_around_mode mode) -> std::optional<tr
     return result.position;
 }
 
-auto game::look_around_state::draw_cursor_at(
-    game& session, const tripoint_bub_ms& lp, const visibility_variables& cache) -> void {
-    auto& u = session.u;
-    auto& m = session.m;
-    if (!session.liveview.is_enabled()) {
-#if defined(TILES)
-        if (is_draw_tiles_mode()) {
-            session.draw_cursor(lp);
-            return;
-        }
-#endif
-        const auto view_center = u.bub_pos() + u.view_offset;
-        visibility_type visibility = VIS_HIDDEN;
-        const bool inbounds = m.inbounds(lp);
-        if (inbounds) { visibility = m.get_visibility(m.apparent_light_at(lp, cache), cache); }
-        if (visibility == VIS_CLEAR) {
-            const Creature* const creature = session.critter_at(lp, true);
-            if (creature != nullptr && u.sees(*creature)) {
-                creature->draw(session.w_terrain, view_center, true);
-            } else {
-                m.drawsq(session.w_terrain, lp,
-                         drawsq_params().highlight(true).center(view_center));
-            }
-        } else {
-            std::string visibility_indicator;
-            nc_color visibility_indicator_color = c_white;
-            switch (visibility) {
-                case VIS_CLEAR:
-                    // Already handled by the outer if statement
-                    break;
-                case VIS_BOOMER:
-                case VIS_BOOMER_DARK:
-                    visibility_indicator = '#';
-                    visibility_indicator_color = c_pink;
-                    break;
-                case VIS_DARK:
-                    visibility_indicator = '#';
-                    visibility_indicator_color = c_dark_gray;
-                    break;
-                case VIS_LIT:
-                    visibility_indicator = '#';
-                    visibility_indicator_color = c_light_gray;
-                    break;
-                case VIS_HIDDEN:
-                    visibility_indicator = 'x';
-                    visibility_indicator_color = c_white;
-                    break;
-            }
-
-            const tripoint screen_pos = point(POSX, POSY) + lp.raw() - view_center.raw();
-            mvwputch(session.w_terrain, screen_pos.xy(), visibility_indicator_color,
-                     visibility_indicator);
-        }
-    }
-}
-
 auto game::look_around_state::print_all_tile_info(
     game& session, const tripoint_bub_ms& lp, const catacurses::window& w_look,
     const std::string& area_name, int column, int& line, const int last_line,
@@ -781,7 +725,7 @@ auto game::look_around_state::show(
             wnoutrefresh(w_info);
         });
         ter_indicator_cb = make_shared_fast<game::draw_callback_t>([&]() {
-            draw_cursor_at(session, lp, cache);
+            if (!session.liveview.is_enabled()) { session.draw_cursor(lp); }
         });
         session.add_draw_callback(ter_indicator_cb);
     }

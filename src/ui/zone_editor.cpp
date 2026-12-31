@@ -55,22 +55,6 @@ auto zone_editor::create_preview_callback(const preview_options& options) -> std
             }
         }
         if (zone_start && zone_end) {
-            const point_rel_ms offset2(
-                ::get_avatar().view_offset.xy()
-                + point_rel_ms(::get_avatar().bub_pos().x() - getmaxx(g->w_terrain) / 2,
-                               ::get_avatar().bub_pos().y() - getmaxy(g->w_terrain) / 2));
-
-            tripoint_rel_ms offset;
-#if defined(TILES)
-            if (use_tiles) {
-                offset = tripoint_rel_ms::zero(); // TILES
-            } else {
-#endif
-                offset = tripoint_rel_ms(offset2, 0); // CURSES
-#if defined(TILES)
-            }
-#endif
-
             const tripoint_abs_ms
                 start(std::min(zone_start->x(), zone_end->x()),
                       std::min(zone_start->y(), zone_end->y()), zone_end->z());
@@ -80,10 +64,7 @@ auto zone_editor::create_preview_callback(const preview_options& options) -> std
             auto points = std::vector<tripoint_bub_ms>();
             if (point_generator) { points = point_generator(start, end); }
             auto zone_options = zone_draw_options{
-                .start = abs_to_bub(start),
-                .end = abs_to_bub(end),
-                .offset = offset,
-                .points = std::move(points)};
+                .start = abs_to_bub(start), .end = abs_to_bub(end), .points = std::move(points)};
             g->draw_zones(zone_options);
         }
     };

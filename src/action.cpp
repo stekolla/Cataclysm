@@ -1297,9 +1297,7 @@ std::optional<tripoint_bub_ms> choose_adjacent_highlight(
     shared_ptr_fast<game::draw_callback_t> hilite_cb;
     if (!valid.empty()) {
         hilite_cb = make_shared_fast<game::draw_callback_t>([&]() {
-            for (const tripoint_bub_ms& pos : valid) {
-                here.drawsq(g->w_terrain, pos, drawsq_params().highlight(true));
-            }
+            for (const tripoint_bub_ms& pos : valid) { g->draw_highlight(pos); }
         });
         g->add_draw_callback(hilite_cb);
     }

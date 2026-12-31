@@ -3782,18 +3782,6 @@ void game::disp_NPCs() {
     }
 }
 
-// A little helper to draw footstep glyphs.
-static void draw_footsteps(const catacurses::window& window, const tripoint_rel_ms& offset) {
-    for (const auto& footstep : sounds::get_footstep_markers()) {
-        char glyph = '?';
-        if (footstep.z() != offset.z()) { // Here z isn't an offset, but a coordinate
-            glyph = footstep.z() > offset.z() ? '^' : 'v';
-        }
-
-        mvwputch(window, footstep.xy().raw() + offset.xy().raw(), c_yellow, glyph);
-    }
-}
-
 shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
     shared_ptr_fast<ui_adaptor> ui = main_ui_adaptor.lock();
     if (!ui) {
@@ -3810,28 +3798,7 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             TERRAIN_WINDOW_TERM_WIDTH = TERRAIN_WINDOW_WIDTH;
             TERRAIN_WINDOW_TERM_HEIGHT = TERRAIN_WINDOW_HEIGHT;
 
-            /**
-             * In tiles mode w_terrain can have a different font (with a different
-             * tile dimension) or can be drawn by cata_tiles which uses tiles that again
-             * might have a different dimension then the normal font used everywhere else.
-             *
-             * TERRAIN_WINDOW_WIDTH/TERRAIN_WINDOW_HEIGHT defines how many squares can
-             * be displayed in w_terrain (using it's specific tile dimension), not
-             * including partially drawn squares at the right/bottom. You should
-             * use it whenever you want to draw specific squares in that window or to
-             * determine whether a specific square is draw on screen (or outside the screen
-             * and needs scrolling).
-             *
-             * TERRAIN_WINDOW_TERM_WIDTH/TERRAIN_WINDOW_TERM_HEIGHT defines the size of
-             * w_terrain in the standard font dimension (the font that everything else uses).
-             * You usually don't have to use it, expect for positioning of windows,
-             * because the window positions use the standard font dimension.
-             *
-             * The code here calculates size available for w_terrain, caps it at
-             * max_view_size (the maximal view range than any character can have at
-             * any time).
-             * It is stored in TERRAIN_WINDOW_*.
-             */
+            // Window positions use terminal cells. The terrain viewport counts whole tiles.
             to_map_font_dimension(TERRAIN_WINDOW_WIDTH, TERRAIN_WINDOW_HEIGHT);
 
             // Position of the player in the terrain window, it is always in the center
@@ -4023,52 +3990,11 @@ void game::draw_panels(bool force_draw) {
 
 void game::draw_pixel_minimap(const catacurses::window& w) { w_pixel_minimap = w; }
 
-static void draw_critter_internal(
-    const catacurses::window& w, const Creature& critter, const tripoint_bub_ms& center,
-    bool inverted, const map& m, const avatar& u) {
-    const int my = POSY + (critter.bub_pos().y() - center.y());
-    const int mx = POSX + (critter.bub_pos().x() - center.x());
-    if (!is_valid_in_w_terrain(point(mx, my))) { return; }
-    if (critter.bub_pos().z() != center.z()) {
-        static constexpr tripoint up_tripoint(tripoint_above);
-        if (critter.bub_pos().z() == center.z() - 1 && (debug_mode || u.sees(critter))
-            && m.valid_move(critter.bub_pos(), critter.bub_pos() + up_tripoint, false, true)) {
-            // Monster is below
-            // TODO: Make this show something more informative than just green 'v'
-            // TODO: Allow looking at this mon with look command
-            // TODO: Redraw this after weather etc. animations
-            mvwputch(w, point(mx, my), c_green_cyan, 'v');
-        }
-        return;
-    }
-    if (u.sees(critter) || &critter == &u) {
-        critter.draw(w, center.xy(), inverted);
-        return;
-    }
-
-    if (u.sees_with_infrared(critter)
-        || u.sees_with_specials(critter) != enchantment_vision_id::NULL_ID()) {
-        mvwputch(w, point(mx, my), c_red, '?');
-    }
-}
-
-void game::draw_critter(const Creature& critter, const tripoint_bub_ms& center) {
-    draw_critter_internal(w_terrain, critter, center, false, m, u);
-}
-
-void game::draw_critter_highlighted(const Creature& critter, const tripoint_bub_ms& center) {
-    draw_critter_internal(w_terrain, critter, center, true, m, u);
-}
-
 bool game::is_in_viewport(const tripoint_bub_ms& p, int margin) const {
     const tripoint_rel_ms diff(u.bub_pos() + u.view_offset - p);
 
     return (std::abs(diff.x()) <= getmaxx(w_terrain) / 2 - margin)
         && (std::abs(diff.y()) <= getmaxy(w_terrain) / 2 - margin);
-}
-
-void game::draw_ter(const bool draw_sounds) {
-    draw_ter(u.bub_pos() + u.view_offset, look_around_ui->active, draw_sounds);
 }
 
 auto game::visibility_cache_z() -> int {
@@ -4095,35 +4021,11 @@ auto game::refresh_player_visibility_cache_if_needed(
 #endif
 }
 
-void game::draw_ter(const tripoint_bub_ms& center, const bool looking, const bool draw_sounds) {
-    ZoneScopedN("draw_ter");
+void game::draw_ter() {
+    const auto center = u.bub_pos() + u.view_offset;
     ter_view_p = center;
-
-    m.draw(w_terrain, center);
-
-    if (draw_sounds) {
-        draw_footsteps(
-            w_terrain,
-            tripoint_rel_ms(-center.x(), -center.y(), center.z()) + point_rel_ms(POSX, POSY));
-    }
-
-    for (Creature& critter : all_creatures()) { draw_critter(critter, center); }
-
     if (!destination_preview.empty() && u.view_offset.z() == 0) {
-        // Draw auto-move preview trail
-        const tripoint_bub_ms& final_destination = destination_preview.back();
-        auto line_center = u.bub_pos() + u.view_offset;
-        draw_line(final_destination, line_center, destination_preview, true);
-        mvwputch(
-            w_terrain,
-            final_destination.xy().raw() - u.view_offset.xy().raw()
-                + point(POSX - u.bub_pos().x(), POSY - u.bub_pos().y()),
-            c_white, 'X');
-    }
-
-    if ((u.controlling_vehicle || remoteveh()) && !looking) {
-        draw_veh_dir_indicator(false);
-        draw_veh_dir_indicator(true);
+        draw_target_line(destination_preview.back(), destination_preview, true);
     }
     // Place the cursor over the player as is expected by screen readers.
     wmove(w_terrain, -center.xy().raw() + ::get_avatar().bub_pos().xy().raw() + point(POSX, POSY));
@@ -4144,16 +4046,6 @@ std::optional<tripoint_rel_ms> game::get_veh_dir_indicator_location(bool next) {
     float r = 10.0;
     return tripoint_rel_ms(
         static_cast<int>(r * face.x), static_cast<int>(r * face.y), u.bub_pos().z());
-}
-
-void game::draw_veh_dir_indicator(bool next) {
-    if (const std::optional<tripoint_rel_ms> indicator_offset = get_veh_dir_indicator_location(
-            next)) {
-        auto col = next ? c_white : c_dark_gray;
-        mvwputch(w_terrain,
-                 indicator_offset->xy().raw() - u.view_offset.xy().raw() + point(POSX, POSY), col,
-                 'X');
-    }
 }
 
 void game::draw_minimap() {
@@ -7675,7 +7567,7 @@ void game::pickup() {
 void game::pickup(const tripoint_bub_ms& p) {
     // Highlight target
     shared_ptr_fast<game::draw_callback_t> hilite_cb = make_shared_fast<game::draw_callback_t>(
-        [&]() { m.drawsq(w_terrain, p, drawsq_params().highlight(true)); });
+        [&]() { draw_highlight(p); });
     add_draw_callback(hilite_cb);
 
     if (get_option<bool>("NEW_PICKUP_MENU")) {
@@ -11642,22 +11534,7 @@ void game::display_toggle_overlay(const action_id action) {
 }
 
 void game::display_scent() {
-    if (use_tiles) {
-        display_toggle_overlay(ACTION_DISPLAY_SCENT);
-    } else {
-        int div;
-        bool got_value = query_int(div, _("Set the Scent Map sensitivity to (0 to cancel)?"));
-        if (!got_value || div < 1) {
-            add_msg(_("Never mind."));
-            return;
-        }
-        shared_ptr_fast<game::draw_callback_t> scent_cb = make_shared_fast<game::draw_callback_t>(
-            [&]() { scent.draw(w_terrain, div * 2, u.bub_pos() + u.view_offset); });
-        g->add_draw_callback(scent_cb);
-
-        ui_manager::redraw();
-        inp_mngr.wait_for_any_key();
-    }
+    if (use_tiles) { display_toggle_overlay(ACTION_DISPLAY_SCENT); }
 }
 
 void game::display_temperature() {

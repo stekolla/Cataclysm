@@ -238,10 +238,6 @@ void avatar::memorize_symbol(const tripoint_abs_ms& pos, const int symbol) {
     player_map_memory->memorize_symbol(pos, symbol);
 }
 
-int avatar::get_memorized_symbol(const tripoint_abs_ms& p) const {
-    return player_map_memory->get_symbol(p);
-}
-
 void avatar::memorize_terrain_tile(
     const tripoint_abs_ms& pos, const std::string& ter, const int subtile, const int rotation) {
     player_map_memory->memorize_terrain_tile(pos, ter, subtile, rotation);

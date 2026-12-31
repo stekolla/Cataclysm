@@ -145,7 +145,6 @@ public:
     nc_color basic_symbol_color() const override;
     nc_color symbol_color() const override;
     const std::string& symbol() const override;
-    bool is_symbol_highlighted() const override;
 
     nc_color color_with_effects() const; // Color with fire, beartrapped, etc.
 

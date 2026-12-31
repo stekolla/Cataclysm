@@ -1378,8 +1378,6 @@ nc_color monster::basic_symbol_color() const { return type->color; }
 
 nc_color monster::symbol_color() const { return color_with_effects(); }
 
-bool monster::is_symbol_highlighted() const { return friendly != 0; }
-
 nc_color monster::color_with_effects() const {
     nc_color ret = type->color;
     if (has_effect(effect_beartrap) || has_effect(effect_stunned) || has_effect(effect_downed)

@@ -53,9 +53,6 @@ enum class spawn_disposition;
 struct scent_block;
 template <typename T> class string_id;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
 class active_tile_data;
 class cata_dynamic_bitset;
 class Character;
@@ -211,110 +208,6 @@ struct bash_results {
     std::vector<bash_results> subresults;
 
     auto operator|=(const bash_results& other) -> bash_results&;
-};
-
-/** Draw parameters used by map::drawsq() and similar methods. */
-struct drawsq_params {
-private:
-    tripoint_bub_ms view_center = tripoint_bub_ms(tripoint_min);
-    bool do_highlight = false;
-    bool do_show_items = true;
-    bool do_low_light = false;
-    bool do_bright_light = false;
-    bool do_memorize = false;
-    bool do_output = true;
-
-public:
-    constexpr drawsq_params() = default;
-
-    /**
-     * Highlight the tile. On TILES, draws an overlay; on CURSES, inverts color.
-     * Default: false.
-     */
-    //@{
-    constexpr auto highlight(bool v) -> drawsq_params& {
-        do_highlight = v;
-        return *this;
-    }
-    constexpr auto highlight() const -> bool { return do_highlight; }
-    //@}
-
-    /**
-     * Whether to draw items on the tile.
-     * Default: true.
-     */
-    //@{
-    constexpr auto show_items(bool v) -> drawsq_params& {
-        do_show_items = v;
-        return *this;
-    }
-    constexpr auto show_items() const -> bool { return do_show_items; }
-    //@}
-
-    /**
-     * Whether tile is low light, and should be drawn with muted color.
-     * Default: false.
-     */
-    //@{
-    constexpr auto low_light(bool v) -> drawsq_params& {
-        do_low_light = v;
-        return *this;
-    }
-    constexpr auto low_light() const -> bool { return do_low_light; }
-    //@}
-
-    /**
-     * Whether tile is in bright light. Affects NV overlay, and nothing else.
-     * Default: false;
-     */
-    //@{
-    constexpr auto bright_light(bool v) -> drawsq_params& {
-        do_bright_light = v;
-        return *this;
-    }
-    constexpr auto bright_light() const -> bool { return do_bright_light; }
-    //@}
-
-    /**
-     * Whether the tile should be memorized. Used only in map::draw().
-     * Default: false.
-     */
-    //@{
-    constexpr auto memorize(bool v) -> drawsq_params& {
-        do_memorize = v;
-        return *this;
-    }
-    constexpr auto memorize() const -> bool { return do_memorize; }
-    //@}
-
-    /**
-     * HACK: Whether the tile should be printed. Used only in map::draw()
-     * as a hack for memorizing off-screen tiles.
-     * Default: true.
-     */
-    //@{
-    constexpr auto output(bool v) -> drawsq_params& {
-        do_output = v;
-        return *this;
-    }
-    constexpr auto output() const -> bool { return do_output; }
-    //@}
-
-    /**
-     * Set view center.
-     * Default: uses avatar's current view center.
-     */
-    //@{
-    constexpr auto center(const tripoint_bub_ms& p) -> drawsq_params& {
-        view_center = p;
-        return *this;
-    }
-    constexpr auto center_at_avatar() -> drawsq_params& {
-        view_center = tripoint_bub_ms(tripoint_min);
-        return *this;
-    }
-    auto center() const -> tripoint_bub_ms;
-    //@}
 };
 
 /**
@@ -506,29 +399,6 @@ public:
     // See field.cpp
     auto get_wind_blockers(const int& winddirection, const tripoint_bub_ms& pos)
         -> std::tuple<maptile, maptile, maptile>;
-
-    /** Draw a visible part of the map into `w`.
-     *
-     * This method uses `g->u.bub_pos().x()/bub_pos().y()` for visibility calculations, so it can
-     * not be used for anything but the player's viewport. Likewise, only
-     * `g->m` and maps with equivalent coordinates can be used, as other maps
-     * would have coordinate systems incompatible with `g->u.bub_pos().x()`
-     *
-     * @param w Window we are drawing in
-     * @param center The coordinate of the center of the viewport, this can
-     *               be different from the player coordinate.
-     */
-    void draw(const catacurses::window& w, const tripoint_bub_ms& center);
-
-    /**
-     * Draw the map tile at the given coordinate. Called by `map::draw()`.
-     *
-     * @param w The window we are drawing in
-     * @param p The tile on this map to draw.
-     * @param params Draw parameters.
-     */
-    void drawsq(
-        const catacurses::window& w, const tripoint_bub_ms& p, const drawsq_params& params) const;
 
     /**
      * Add currently loaded submaps to the @ref mapbuffer.
@@ -1898,22 +1768,6 @@ private:
      */
     void invalidate_max_populated_zlev(int zlev);
 
-    /**
-     * Internal version of the drawsq. Keeps a cached maptile for less re-getting.
-     * Returns false if it has drawn all it should, true if `draw_from_above` should be called
-     * after.
-     */
-    auto draw_maptile(
-        const catacurses::window& w, const tripoint_bub_ms& p, const maptile& tile,
-        const drawsq_params& params) const -> bool;
-    /**
-     * Draws the tile as seen from above.
-     */
-    void draw_from_above(
-        const catacurses::window& w, const tripoint_bub_ms& p, const maptile& tile,
-        const drawsq_params& params) const;
-
-    auto determine_wall_corner(const tripoint_bub_ms& p) const -> int;
     struct apply_directional_light_options {
         tripoint_bub_ms p;
         int direction = 0;

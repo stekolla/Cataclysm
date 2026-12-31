@@ -104,7 +104,6 @@ auto find_nearby_items(const avatar& u, map& m, int iRadius) -> std::vector<map_
 
 auto draw_trail(const tripoint_bub_ms& start, const tripoint_bub_ms& end, bool bDrawX) -> void {
     std::vector<tripoint_bub_ms> pts;
-    auto center = ::get_avatar().bub_pos() + ::get_avatar().view_offset;
     if (start != end) {
         // Draw trail
         pts = line_to(start, end, 0, 0);
@@ -113,25 +112,8 @@ auto draw_trail(const tripoint_bub_ms& start, const tripoint_bub_ms& end, bool b
         pts.emplace_back(start);
     }
 
-    g->draw_line(end, center, pts);
-    if (bDrawX) {
-        char sym = 'X';
-        if (end.z() > center.z()) {
-            sym = '^';
-        } else if (end.z() < center.z()) {
-            sym = 'v';
-        }
-        if (pts.empty()) {
-            mvwputch(g->w_terrain, point(POSX, POSY), c_white, sym);
-        } else {
-            mvwputch(
-                g->w_terrain,
-                pts.back().xy().raw() - ::get_avatar().view_offset.xy().raw()
-                    + point(POSX - ::get_avatar().bub_pos().x(),
-                            POSY - ::get_avatar().bub_pos().y()),
-                c_white, sym);
-        }
-    }
+    g->draw_target_line(end, pts);
+    if (bDrawX) { g->draw_cursor(end); }
 }
 
 auto create_trail_callback(

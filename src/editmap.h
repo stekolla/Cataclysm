@@ -8,7 +8,6 @@
 #include "type_id.h"
 
 #include <functional>
-#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -27,32 +26,11 @@ enum shapetype {
     editmap_circle,
 };
 
-class editmap;
-
-struct editmap_hilight {
-    std::vector<bool> blink_interval;
-    int cur_blink;
-    nc_color color;
-    std::map<tripoint_bub_ms, char> points;
-    nc_color (*getbg)(const nc_color&);
-    void setup() {
-        getbg =
-            color == c_red       ? &red_background
-            : color == c_magenta ? &magenta_background
-            : color == c_cyan    ? &cyan_background
-            : color == c_yellow
-                ? &yellow_background
-                : &green_background;
-    }
-    void draw(editmap& em, bool update = false);
-};
 
 class editmap {
 public:
-    tripoint pos2screen(const tripoint_bub_ms& p);
     bool eget_direction(tripoint_rel_ms& p, const std::string& action) const;
     std::optional<tripoint_bub_ms> edit();
-    void uber_draw_ter(const catacurses::window& w, map* m);
     void update_view_with_help(const std::string& txt, const std::string& title);
 
     // T_t can be ter_t, furn_t, and trap
@@ -82,12 +60,12 @@ public:
     tripoint_bub_ms target;
     tripoint_bub_ms origin;
     bool moveall;
-    bool refresh_mplans;
     shapetype editshape;
 
     std::vector<tripoint_bub_ms> target_list;
     std::function<void(const tripoint_bub_ms& p)> draw_target_override;
-    std::map<std::string, editmap_hilight> hilights;
+    std::vector<tripoint_bub_ms> preview_corners;
+    int preview_blink = 0;
     bool blink;
     bool altblink;
     bool uberdraw;

@@ -805,7 +805,9 @@ void draw_sdl_text_outlined(const sdl_text_outline_options& opts) {
                 static_cast<unsigned char>(opts.text_color));
 }
 
-void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, bool blink) {
+void cata_tiles::draw_om(point dest, const overmap_ui::tiles_redraw_info& view) {
+    const auto& center_abs_omt = view.center;
+    const bool blink = view.blink;
     if (!g) { return; }
 
 #    if defined(__ANDROID__)
@@ -862,6 +864,33 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
         // z position is hardcoded to 0 because the things this will be used to draw should not be
         // skipped
         return tripoint_bub_ms(omp.x(), omp.y(), 0);
+    };
+    const auto annotate =
+        [&](const tripoint_abs_omt& pos, const std::string& text, nc_color color) {
+            const auto pixel = player_to_screen(global_omt_to_draw_position(pos).xy());
+            const auto fg = cata_cursesport::colorpairs[color.to_color_pair_index()].FG;
+            draw_sdl_text_outlined({
+                .text = text,
+                .pos_pixel =
+                    pixel
+                    + point((tile_width - fontwidth * utf8_width(text)) / 2,
+                            (tile_height - fontheight) / 2),
+                .text_color = static_cast<catacurses::base_color>(fg + (color.is_bold() ? 8 : 0)),
+                .outline_color = color == c_black ? catacurses::white : catacurses::black,
+            });
+        };
+    const auto highlight = [&](const tripoint_abs_omt& pos, nc_color color) {
+        if (tile_iso) {
+            const tile_search_params tile{"highlight", C_NONE, empty_string, 0, 0};
+            draw_from_id_string(
+                tile, global_omt_to_draw_position(pos), std::nullopt, std::nullopt, lit_level::LIT,
+                false, 0, false);
+        } else {
+            SDL_Color c = curses_color_to_SDL(color);
+            c.a /= 2;
+            const auto pixel = player_to_screen(global_omt_to_draw_position(pos).xy());
+            draw_color_at(c, point_bub_ms(pixel), SDL_BLENDMODE_BLEND);
+        }
     };
     const auto has_player_label = [&](const tripoint_abs_omt& pos) -> bool {
         const auto player_label = overmap_label_note::extract_label(
@@ -943,16 +972,34 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
             }
 
             if (blink && uistate.overmap_highlighted_omts.contains(omp)) {
-                if (tile_iso) {
-                    const tile_search_params tile{"highlight", C_NONE, empty_string, 0, 0};
-                    draw_from_id_string(
-                        tile, omp.reinterpret_as<tripoint_bub_ms>(), std::nullopt, std::nullopt,
-                        lit_level::LIT, false, 0, false);
-                } else {
-                    SDL_Color c = curses_color_to_SDL(c_pink);
-                    c.a = c.a >> 1;
-                    auto p = player_to_screen(omp.reinterpret_as<tripoint_bub_ms>().xy());
-                    draw_color_at(c, point_bub_ms(p), SDL_BLENDMODE_BLEND);
+                highlight(omp, c_pink);
+            } else if (blink && ACTIVE_OVERMAP_BUFFER.is_path(omp)) {
+                highlight(omp, c_light_blue);
+            }
+            if (view.zone && view.zone->xy() == omp.xy()) { highlight(omp, c_yellow); }
+            if (view.debug_scent) {
+                const auto scent = ACTIVE_OVERMAP_BUFFER.scent_at(omp);
+                if (scent.creation_time != calendar::before_time_starts) {
+                    auto age = calendar::turn - scent.creation_time;
+                    int index = 0;
+                    while (age > 0_turns && index < num_colors - 1) {
+                        age /= 10;
+                        ++index;
+                    }
+                    int strength = 0;
+                    for (int n = scent.initial_strength; n > 0; n /= 10) { ++strength; }
+                    annotate(omp, std::to_string(strength),
+                             get_all_colors().get(static_cast<color_id>(index)));
+                }
+            } else if (view.grids && blink) {
+                if (const auto grid = view.grids->at(omp)) {
+                    highlight(omp, grid->active ? c_yellow : c_blue);
+                    annotate(omp, std::to_string(grid->number), c_white);
+                }
+            } else if (see && uistate.overmap_show_land_use && !viewing_weather) {
+                const auto& terrain = ACTIVE_OVERMAP_BUFFER.ter(omp).obj();
+                if (terrain.get_type_id()->land_use != oter_land_use::none) {
+                    annotate(omp, terrain.get_symbol(true), terrain.get_color(true));
                 }
             }
 
@@ -1026,21 +1073,7 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
                             lit_level::LIT, false, 0, false);
                     } else {
                         // User annotations remain text when the tileset lacks this symbol/color.
-                        const auto pos = player_to_screen(
-                            omp.reinterpret_as<tripoint_bub_ms>().xy());
-                        const auto fg =
-                            cata_cursesport::colorpairs[ter_color.to_color_pair_index()].FG;
-                        draw_sdl_text_outlined({
-                            .text = ter_sym,
-                            .pos_pixel =
-                                pos
-                                + point((tile_width - fontwidth) / 2,
-                                        (tile_height - fontheight) / 2),
-                            .text_color = static_cast<catacurses::base_color>(
-                                fg + (ter_color.is_bold() ? 8 : 0)),
-                            .outline_color =
-                                ter_color == c_black ? catacurses::white : catacurses::black,
-                        });
+                        annotate(omp, ter_sym, ter_color);
                     }
                 }
             }
@@ -1080,6 +1113,15 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
     }
 
     auto npcs_near_player = ACTIVE_OVERMAP_BUFFER.get_npcs_near_player(sight_points);
+
+    if (blink && g->debug_pathfinding) {
+        for (const auto& guy : ACTIVE_OVERMAP_BUFFER.get_npcs_near_player(200)) {
+            if (!guy || guy->mission != NPC_MISSION_TRAVELLING) { continue; }
+            for (const auto& pos : guy->omt_path) {
+                if (overmap_area.contains(pos)) { highlight(pos, c_red); }
+            }
+        }
+    }
 
     // draw nearby seen npcs
     for (const shared_ptr_fast<npc>& guy : npcs_near_player) {
@@ -1221,6 +1263,9 @@ void cata_tiles::draw_om(point dest, const tripoint_abs_omt& center_abs_omt, boo
 
     std::vector<std::pair<nc_color, std::string>> notes_window_text;
 
+    if (view.zone && view.zone->xy() == center_abs_omt.xy()) {
+        notes_window_text.emplace_back(c_yellow, string_format(_("Zone: %s"), view.zone_name));
+    }
     if (uistate.overmap_show_map_notes) {
         const std::string& note_text = ACTIVE_OVERMAP_BUFFER.note(center_abs_omt);
         if (!note_text.empty() && !overmap_label_note::is_label_only(note_text)) {
@@ -1494,15 +1539,14 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
     }
     WINDOW* const win = w.get<WINDOW>();
     bool update = false;
-    if (g && w == g->w_terrain && use_tiles) {
+    if (g && w == g->w_terrain) {
+        if (!tilecontext) { return; }
         // color blocks overlay; drawn on top of tiles and on top of overlay strings (if any).
         color_block_overlay_container color_blocks;
 
-        // Strings with colors do be drawn with map_font on top of tiles.
+        // The map font draws text overlays above the tiles.
         std::multimap<point, formatted_text> overlay_strings;
 
-        // game::w_terrain can be drawn by the tilecontext.
-        // skip the normal drawing code for it.
         tilecontext->draw(
             point(win->pos.x * fontwidth, win->pos.y * fontheight), g->ter_view_p,
             TERRAIN_WINDOW_TERM_WIDTH * font->width, TERRAIN_WINDOW_TERM_HEIGHT * font->height,
@@ -1594,9 +1638,9 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
             win->pos, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
 
         update = true;
-    } else if (g && w == g->w_overmap && use_tiles) {
-        overmap_tilecontext
-            ->draw_om(win->pos, overmap_ui::redraw_info.center, overmap_ui::redraw_info.blink);
+    } else if (g && w == g->w_overmap) {
+        if (!overmap_tilecontext) { return; }
+        overmap_tilecontext->draw_om(win->pos, overmap_ui::redraw_info);
         cata_tiles::invalidate_preview_cells(
             win->pos, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
         update = true;
@@ -3840,11 +3884,11 @@ void rescale_tileset(float size) { tilecontext->set_draw_scale(size); }
 static window_dimensions get_window_dimensions(
     const catacurses::window& win, point pos, point size) {
     window_dimensions dim;
-    if (use_tiles && g && win == g->w_terrain) {
+    if (tilecontext && g && win == g->w_terrain) {
         // tiles might have different dimensions than standard font
         dim.scaled_font_size.x = tilecontext->get_tile_width();
         dim.scaled_font_size.y = tilecontext->get_tile_height();
-    } else if (use_tiles && g && win == g->w_overmap) {
+    } else if (overmap_tilecontext && g && win == g->w_overmap) {
         dim.scaled_font_size.x = overmap_tilecontext->get_tile_width();
         dim.scaled_font_size.y = overmap_tilecontext->get_tile_height();
     } else {

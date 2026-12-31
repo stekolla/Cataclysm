@@ -180,7 +180,18 @@ the per-layer exceptions, opacity, lighting and visibility decisions.
 
 ## Other views to check
 
-The browser uses tiles for both maps. See
+The browser draws the local map and full overmap through their tile contexts.
+[Targeting and animation](../../src/animation.cpp) queue highlights, cursors, paths and
+effects in map coordinates. The headless test backend skips these draws. Older saves can
+still use [symbol memory](../../src/map_memory.cpp) to recognize travel destinations.
+
+The [overmap UI](../../src/overmap/overmap_ui.cpp) supplies the current view to the
+renderer. Marked paths use light blue highlights, debug NPC routes use red and a
+selected zone uses yellow. Land-use codes, scent strength and grid numbers are text
+overlays on the terrain sprites. Grid numbers stay stable while panning. Active grids
+have yellow highlights and inactive grids have blue highlights.
+
+See
 [loading and recovery](change-the-bundled-tileset.md#check-loading-and-recovery)
 for switching and legacy settings. The [overmap](../../src/sdltiles.cpp) has its own
 tileset option, terrain type IDs,

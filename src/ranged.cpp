@@ -3794,14 +3794,14 @@ void target_ui::draw_terrain_overlay() {
             // Workaround for fake cursor bug on TILES
             l.push_back(dst);
         }
-        g->draw_line(src, center, l, true);
+        g->draw_target_line(src, l, true);
     }
 
     // Draw trajectory
     if (mode != TargetMode::Turrets && dst != src) {
         std::vector<tripoint_bub_ms> this_z = filter_this_z(traj);
 
-        g->draw_line(dst, center, this_z, true);
+        g->draw_target_line(dst, this_z, true);
     }
 
     // TILES draw_line uses a target endpoint sprite.  Keep the cursor explicit
@@ -3810,34 +3810,14 @@ void target_ui::draw_terrain_overlay() {
 
     // Draw spell AOE
     if (mode == TargetMode::Spell) {
-        drawsq_params params = drawsq_params().highlight(true).center(center);
         for (const tripoint_bub_ms& tile : spell_aoe) {
             if (tile.z() != center.z()) { continue; }
-#ifdef TILES
-            if (use_tiles) {
-                g->draw_highlight(tile);
-            } else {
-#endif
-                get_map().drawsq(g->w_terrain, tile, params);
-#ifdef TILES
-            }
-#endif
+            g->draw_highlight(tile);
         }
     } else if (mode == TargetMode::Shape || (mode == TargetMode::Fire && shape_gen)) {
-        drawsq_params params = drawsq_params().highlight(true).center(center);
         for (const std::pair<const tripoint_bub_ms, double>& pr : shape_coverage) {
             const tripoint_bub_ms& tile = pr.first;
-#ifdef TILES
-            if (use_tiles) {
-                g->draw_highlight(tile);
-            } else {
-#endif
-                get_map().drawsq(g->w_terrain, tile, params);
-                Creature* critter = ::critter_at(tile);
-                if (critter != nullptr) { g->draw_critter_highlighted(*critter, center); }
-#ifdef TILES
-            }
-#endif
+            g->draw_highlight(tile);
         }
     }
 }
