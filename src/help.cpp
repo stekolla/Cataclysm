@@ -4,7 +4,6 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "fstream_utils.h"
 #include "input.h"
@@ -18,6 +17,7 @@
 #include "text_snippets.h"
 #include "translations.h"
 #include "ui/menu_style.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>

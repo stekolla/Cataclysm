@@ -54,10 +54,8 @@ template <typename feature_type> class vehicle_part_with_feature_range;
 
 void handbrake();
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 namespace vehicles {
 // ratio of constant rolling resistance to the part that varies with velocity
 constexpr double rolling_constant_to_variable = 33.33;

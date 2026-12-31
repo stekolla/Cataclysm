@@ -1,8 +1,8 @@
 #pragma once
 
-#include "cursesdef.h"
 #include "ui/action_hints.h"
 #include "ui/pane_layout.h"
+#include "ui/text_grid.h"
 
 #include <functional>
 #include <string>

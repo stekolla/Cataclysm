@@ -6,7 +6,6 @@
 #    include "cata_tiles.h"
 #    include "character.h"
 #    include "color.h"
-#    include "cursesport.h"
 #    include "effect.h"
 #    include "enchantments/enchantment.h"
 #    include "game_constants.h"
@@ -21,6 +20,7 @@
 #    include "sdltiles.h"
 #    include "type_id.h"
 #    include "ui/game_ui_constants.h"
+#    include "ui/grid_renderer.h"
 #    include "ui/pane_layout.h"
 
 auto termx_to_pixel_value() -> int {

@@ -3,7 +3,6 @@
 #include "calendar.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "enums.h"
 #include "game.h"
@@ -18,6 +17,7 @@
 #include "string_input_popup.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "uistate.h"
 

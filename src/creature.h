@@ -28,10 +28,8 @@ class nc_color;
 class effect;
 class effects_map;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 class avatar;
 class Character;
 class npc;

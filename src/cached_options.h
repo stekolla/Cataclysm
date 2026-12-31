@@ -71,7 +71,7 @@ extern bool static_z_effect;
 extern bool overmap_transparency;
 
 /**
- * Whether to show the pixel minimap. Always false for ncurses build,
+ * Whether to show the pixel minimap. Always false for headless tests,
  * but can be toggled during game in sdl build.
  */
 extern bool pixel_minimap_option;

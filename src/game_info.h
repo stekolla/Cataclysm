@@ -17,7 +17,7 @@ auto bitness() -> std::optional<int>;
 auto bitness_string() -> std::string;
 /** Return the game version, as in the entry screen. */
 auto game_version() -> std::string;
-/** Return the underlying graphics version used by the game; either Tiles or Curses. */
+/** Return the underlying graphics version used by the game; either Tiles or Headless. */
 auto graphics_version() -> std::string;
 /** Return a list of the loaded mods, including the mod full name and its id name in brackets, e.g.
  * "Dark Days Ahead [dda]". */

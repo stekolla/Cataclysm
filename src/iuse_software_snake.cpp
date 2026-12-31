@@ -2,13 +2,13 @@
 
 #include "catacharset.h" // utf8_width()
 #include "color.h"
-#include "cursesdef.h"
 #include "input.h"
 #include "output.h"
 #include "point.h"
 #include "rng.h"
 #include "string_formatter.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>

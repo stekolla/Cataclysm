@@ -1,7 +1,7 @@
 #pragma once
 
-#include "cursesdef.h"
 #include "point.h"
+#include "ui/text_grid.h"
 
 #include <vector>
 

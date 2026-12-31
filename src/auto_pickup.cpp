@@ -2,7 +2,6 @@
 
 #include "avatar.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
@@ -25,6 +24,7 @@
 #include "type_id.h"
 #include "ui/menu_style.h"
 #include "ui/tab_navigation.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "world.h"
 

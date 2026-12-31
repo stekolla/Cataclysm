@@ -9,8 +9,6 @@
 #    include "color.h"
 #    include "color_loader.h"
 #    include "cuboid_rectangle.h"
-#    include "cursesdef.h" // IWYU pragma: associated
-#    include "cursesport.h"
 #    include "debug.h"
 #    include "dynamic_atlas.h"
 #    include "filesystem.h"
@@ -51,7 +49,10 @@
 #    include "sdlsound.h"
 #    include "string_formatter.h"
 #    include "tileset_loading.h"
+#    include "ui/grid_renderer.h"
+#    include "ui/grid_storage.h"
 #    include "ui/map_viewport.h"
+#    include "ui/text_grid.h" // IWYU pragma: associated
 #    include "ui_manager.h"
 #    include "uistate.h"
 #    include "wcwidth.h"
@@ -154,8 +155,8 @@ static GeometryRenderer_Ptr geometry;
 #    if defined(__ANDROID__)
 static SDL_Texture_Ptr touch_joystick;
 #    endif
-static int WindowWidth;  // Width of the actual window, not the curses window
-static int WindowHeight; // Height of the actual window, not the curses window
+static int WindowWidth;  // Width in window pixels
+static int WindowHeight; // Height in window pixels
 // input from various input sources. Each input source sets the type and
 // the actual input value (key pressed, mouse button clicked, ...)
 // This value is finally returned by input_manager::get_input_event.
@@ -179,17 +180,15 @@ int scaling_factor;
 
 static SDL_Joystick* joystick; // Only one joystick for now.
 
-using cata_cursesport::cursecell;
-using cata_cursesport::curseline;
-static std::vector<curseline> terminal_framebuffer;
+static std::vector<text_row> terminal_framebuffer;
 static std::weak_ptr<grid_storage> last_grid;
 
 //***********************************
-// Non-curses, Window functions      *
+// Window functions      *
 //***********************************
 
 static void ClearScreen() {
-    const auto& background = windowsPalette[catacurses::black];
+    const auto& background = windowsPalette[game_ui::black];
     SetRenderDrawColor(renderer, background.r, background.g, background.b, 255);
     RenderClear(renderer);
 }
@@ -563,16 +562,14 @@ static void try_sdl_update() {
 void set_displaybuffer_rendertarget() { SetRenderTarget(renderer, display_buffer); }
 
 static void invalidate_framebuffer(
-    std::vector<curseline>& framebuffer, point p, int width, int height) {
+    std::vector<text_row>& framebuffer, point p, int width, int height) {
     for (int j = 0, fby = p.y; j < height; j++, fby++) {
-        std::fill_n(framebuffer[fby].chars.begin() + p.x, width, cursecell(""));
+        std::fill_n(framebuffer[fby].chars.begin() + p.x, width, text_cell(""));
     }
 }
 
-static void invalidate_framebuffer(std::vector<curseline>& framebuffer) {
-    for (curseline& i : framebuffer) {
-        std::fill_n(i.chars.begin(), i.chars.size(), cursecell(""));
-    }
+static void invalidate_framebuffer(std::vector<text_row>& framebuffer) {
+    for (text_row& i : framebuffer) { std::fill_n(i.chars.begin(), i.chars.size(), text_cell("")); }
 }
 
 void cata_tiles::invalidate_preview_cells(point origin, point size) {
@@ -599,19 +596,18 @@ void reinitialize_framebuffer(const bool force_invalidate) {
         prev_width = new_width;
         terminal_framebuffer.resize(new_height);
         for (int i = 0; i < new_height; i++) {
-            terminal_framebuffer[i].chars.assign(new_width, cursecell(""));
+            terminal_framebuffer[i].chars.assign(new_width, text_cell(""));
         }
     } else if (force_invalidate) {
         invalidate_framebuffer(terminal_framebuffer);
     }
 }
 
-void clear_window_area(const text_grid& win_) {
-    cata_cursesport::WINDOW* const win = win_.get<cata_cursesport::WINDOW>();
-    cata_tiles::invalidate_preview_cells(win->pos, point(win->width, win->height));
-    geometry
-        ->rect(renderer, point(win->pos.x * fontwidth, win->pos.y * fontheight),
-               win->width * fontwidth, win->height * fontheight, color_as_sdl(catacurses::black));
+void clear_window_area(const text_grid& grid) {
+    cata_tiles::invalidate_preview_cells(grid.origin(), point(grid.width(), grid.height()));
+    const auto area = get_window_dimensions(grid);
+    geometry->rect(renderer, area.window_pos_pixel, area.window_size_pixel.x,
+                   area.window_size_pixel.y, color_as_sdl(game_ui::black));
 }
 
 static std::optional<std::pair<tripoint_abs_omt, std::string>> get_mission_arrow(
@@ -871,15 +867,15 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
     const auto annotate =
         [&](const tripoint_abs_omt& pos, const std::string& text, nc_color color) {
             const auto pixel = player_to_screen(global_omt_to_draw_position(pos).xy());
-            const auto fg = cata_cursesport::colorpairs[color.to_color_pair_index()].FG;
+            const auto fg = game_ui::color_pairs[color.to_color_pair_index()].FG;
             draw_sdl_text_outlined({
                 .text = text,
                 .pos_pixel =
                     pixel
                     + point((tile_width - fontwidth * utf8_width(text)) / 2,
                             (tile_height - fontheight) / 2),
-                .text_color = static_cast<catacurses::base_color>(fg + (color.is_bold() ? 8 : 0)),
-                .outline_color = color == c_black ? catacurses::white : catacurses::black,
+                .text_color = static_cast<game_ui::base_color>(fg + (color.is_bold() ? 8 : 0)),
+                .outline_color = color == c_black ? game_ui::white : game_ui::black,
             });
         };
     const auto highlight = [&](const tripoint_abs_omt& pos, nc_color color) {
@@ -889,7 +885,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                 tile, global_omt_to_draw_position(pos), std::nullopt, std::nullopt, lit_level::LIT,
                 false, 0, false);
         } else {
-            SDL_Color c = curses_color_to_SDL(color);
+            SDL_Color c = color_to_sdl(color);
             c.a /= 2;
             const auto pixel = player_to_screen(global_omt_to_draw_position(pos).xy());
             draw_color_at(c, point_bub_ms(pixel), SDL_BLENDMODE_BLEND);
@@ -1305,7 +1301,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
 
         const auto draw_note_text = [&](point draw_pos, const std::string& name, nc_color& color) {
             char note_fg_color =
-                color == c_yellow ? 11 : cata_cursesport::colorpairs[color.to_color_pair_index()].FG;
+                color == c_yellow ? 11 : game_ui::color_pairs[color.to_color_pair_index()].FG;
             return draw_string(*font, renderer, geometry, name, draw_pos, note_fg_color);
         };
 
@@ -1406,7 +1402,7 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                 break;
             }
 
-            const cursecell& cell = win->line[j].chars[i];
+            const text_cell& cell = win->line[j].chars[i];
 
             const int drawx = offset.x + i * font->width;
             const int drawy = offset.y + j * font->height;
@@ -1417,7 +1413,7 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
 
             // Avoid redrawing an unchanged tile by checking the framebuffer cache
             // TODO: handle caching when drawing normal windows over graphical tiles
-            cursecell& oldcell = framebuffer[fby].chars[fbx];
+            text_cell& oldcell = framebuffer[fby].chars[fbx];
 
             if (cell == oldcell) { continue; }
             oldcell = cell;
@@ -1433,8 +1429,8 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                 continue;
             }
             const int codepoint = UTF8_getch(cell.ch);
-            const catacurses::base_color FG = cell.FG;
-            const catacurses::base_color BG = cell.BG;
+            const game_ui::base_color FG = cell.FG;
+            const game_ui::base_color BG = cell.BG;
             int cw = (codepoint == UNKNOWN_UNICODE) ? 1 : utf8_width(cell.ch);
             if (cw < 1) {
                 // utf8_width() may return a negative width
@@ -1504,7 +1500,6 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
             }
         }
     }
-    win->draw = false; // We drew the window, mark it as so
     last_grid = grid;
     return update;
 }
@@ -1604,7 +1599,7 @@ void draw_local_map() {
             const uint32_t ch = text.at(i);
             const auto glyph = utf32_to_utf8(ch);
             const bool outlined_white =
-                ft.color == catacurses::white || ft.color == catacurses::white + 8;
+                ft.color == game_ui::white || ft.color == game_ui::white + 8;
 
             if (outlined_white) {
                 static constexpr std::array<point, 4> outline_offsets = {
@@ -1616,7 +1611,7 @@ void draw_local_map() {
                 for (const point& offset : outline_offsets) {
                     map_font->OutputChar(
                         renderer, geometry, glyph, point(x + offset.x, y + offset.y),
-                        catacurses::black);
+                        game_ui::black);
                 }
             }
 
@@ -1659,8 +1654,8 @@ void draw_pixel_minimap(point origin, point size) {
     prepare_draw();
     const auto area = get_window_dimensions(origin, size);
     const auto pixels = area.window_size_pixel;
-    geometry->rect(
-        renderer, area.window_pos_pixel, pixels.x, pixels.y, color_as_sdl(catacurses::black));
+    geometry
+        ->rect(renderer, area.window_pos_pixel, pixels.x, pixels.y, color_as_sdl(game_ui::black));
     tilecontext->draw_minimap(
         area.window_pos_pixel, tripoint_bub_ms(get_avatar().bub_pos().xy(), g->ter_view_p.z()),
         pixels.x, pixels.y);
@@ -1668,11 +1663,9 @@ void draw_pixel_minimap(point origin, point size) {
     needupdate = true;
 }
 
-void cata_cursesport::curses_drawwindow(const text_grid& w) {
+void game_ui::present_grid(const std::shared_ptr<grid_storage>& grid) {
     prepare_draw();
-    if (draw_grid(font, std::static_pointer_cast<grid_storage>(w.weak_ptr().lock()))) {
-        needupdate = true;
-    }
+    if (draw_grid(font, grid)) { needupdate = true; }
 }
 
 static int alt_buffer = 0;
@@ -1820,14 +1813,8 @@ static int handle_arrow_combo(SDL_Keycode key) {
 
 static void end_arrow_combo() { arrow_combo_modifier = 0; }
 
-/**
- * Translate SDL key codes to key identifiers used by ncurses, this
- * allows the input_manager to only consider those.
- * @return 0 if the input can not be translated (unknown key?),
- * -1 when a ALT+number sequence has been started,
- * or something that a call to ncurses getch would return.
- */
-static int sdl_keysym_to_curses(const SDL_Keycode sym, const SDL_Keymod mod) {
+// Return the input code, zero for unknown keys or -1 when an Alt sequence starts.
+static int sdl_keysym_to_keycode(const SDL_Keycode sym, const SDL_Keymod mod) {
     if (sym >= SDLK_KP_1 && sym <= SDLK_KP_0) { return 0; }
 
     const std::string diag_mode = get_option<std::string>("DIAG_MOVE_WITH_MODIFIERS_MODE");
@@ -1961,7 +1948,7 @@ static int sdl_keysym_to_curses(const SDL_Keycode sym, const SDL_Keymod mod) {
             return KEY_F(14);
         case SDLK_F15:
             return KEY_F(15);
-        // Every other key is ignored as there is no curses constant for it.
+        // Ignore keys without a matching input code.
         // TODO: add more if you find more.
         default:
             return 0;
@@ -3138,13 +3125,13 @@ static void CheckMessages() {
                 if (get_option<std::string>("HIDE_CURSOR") != "show" && SDL_CursorVisible()) {
                     SDL_HideCursor();
                 }
-                const int lc = sdl_keysym_to_curses(ev.key.key, ev.key.mod);
+                const int lc = sdl_keysym_to_keycode(ev.key.key, ev.key.mod);
                 if (lc <= 0) {
                     if (ev.key.key >= SDLK_KP_1 && ev.key.key <= SDLK_KP_0) {
                         last_input =
                             input_event(ev.key.key - SDLK_KP_1 + NUMPAD_1, input_event_t::keyboard);
                     } else {
-                        // a key we don't know in curses and won't handle.
+                        // an unrecognized key.
                         break;
                     }
                 } else if (add_alt_code(lc)) {
@@ -3525,7 +3512,7 @@ static void CheckMessages() {
 }
 
 //***********************************
-// Pseudo-Curses Functions           *
+// Display sizing           *
 //***********************************
 
 // Calculates the new width of the window
@@ -3724,7 +3711,6 @@ void game_ui::initialize() {
     }
 
     screen = text_grid(point_zero, point(get_terminal_width(), get_terminal_height()));
-    // newwin calls `new WINDOW`, and that will throw, but not return nullptr.
 
 #    if defined(__ANDROID__)
     // Make sure we initialize preview_terminal_width/height to sensible values
@@ -3884,8 +3870,7 @@ bool gamepad_available() { return joystick != nullptr; }
 void rescale_tileset(float size) { tilecontext->set_draw_scale(size); }
 
 window_dimensions get_window_dimensions(const text_grid& win) {
-    const auto* grid = win.get<cata_cursesport::WINDOW>();
-    return get_window_dimensions(grid->pos, point(grid->width, grid->height));
+    return get_window_dimensions(win.origin(), point(win.width(), win.height()));
 }
 
 window_dimensions get_window_dimensions(point pos, point size) {

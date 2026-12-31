@@ -88,12 +88,12 @@ SDL_Texture_Ptr create_cache_texture(
 SDL_Color get_map_color_at(const tripoint_bub_ms& p) {
     const auto& here = get_map();
     if (const auto vp = here.veh_at(p)) {
-        return curses_color_to_SDL(vp->vehicle().part_color(vp->part_index()));
+        return color_to_sdl(vp->vehicle().part_color(vp->part_index()));
     }
 
-    if (const auto furn_id = here.furn(p)) { return curses_color_to_SDL(furn_id->color()); }
+    if (const auto furn_id = here.furn(p)) { return color_to_sdl(furn_id->color()); }
 
-    return curses_color_to_SDL(here.ter(p)->color());
+    return color_to_sdl(here.ter(p)->color());
 }
 
 bool is_critter_animated(Creature* critter) {
@@ -108,7 +108,7 @@ bool is_critter_animated(Creature* critter) {
 }
 
 SDL_Color get_critter_color(Creature* critter, int flicker, int mixture) {
-    SDL_Color result = curses_color_to_SDL(critter->symbol_color());
+    SDL_Color result = color_to_sdl(critter->symbol_color());
 
     if (is_critter_animated(critter)) {
         const SDL_Color red_pixel = SDL_Color{0xFF, 0x0, 0x0, 0xFF};

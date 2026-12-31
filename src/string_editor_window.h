@@ -1,9 +1,9 @@
 #pragma once
 
-#include "cursesdef.h"
 #include "input.h"
 #include "output.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 
 #include <string>
 #include <vector>

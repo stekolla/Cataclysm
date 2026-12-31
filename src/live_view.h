@@ -1,7 +1,7 @@
 #pragma once
 
 #include "coordinates.h"
-#include "cursesdef.h"
+#include "ui/text_grid.h"
 
 #include <memory>
 

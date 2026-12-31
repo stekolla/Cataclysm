@@ -3,12 +3,12 @@
 #    include "vehicle_preview.h"
 
 #    include "cata_tiles.h"
-#    include "cursesport.h"
 #    include "game.h"
 #    include "map/map.h"
 #    include "output.h"
 #    include "sdltiles.h"
 #    include "ui/game_ui_constants.h"
+#    include "ui/grid_renderer.h"
 #    include "units_utility.h"
 #    include "veh_type.h"
 #    include "vehicle.h"

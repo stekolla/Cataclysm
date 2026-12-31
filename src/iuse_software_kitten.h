@@ -1,8 +1,8 @@
 #pragma once
 
 #include "color.h"
-#include "cursesdef.h"
 #include "point.h"
+#include "ui/text_grid.h"
 
 #include <string>
 

@@ -3,9 +3,9 @@
 #include "catalua_type_operators.h"
 #include "character_id.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "string_id.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 
 #include <bitset>
 #include <map>

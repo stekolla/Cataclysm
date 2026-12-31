@@ -9,10 +9,8 @@
 #include <string>
 #include <vector>
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 class detail_list {
 public:

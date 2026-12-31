@@ -26,12 +26,8 @@
 struct input_event;
 struct iteminfo;
 
-namespace catacurses {
-class window;
+class text_grid;
 
-using chtype = int;
-} // namespace catacurses
-using text_grid = catacurses::window;
 
 //      LINE_NESW  - X for on, O for off, D for double
 #define LINE_XOXO 4194424 // '|'   Vertical line. ncurses: ACS_VLINE; Unicode: U+2502
@@ -197,13 +193,13 @@ std::string remove_color_tags(const std::string& s);
 std::vector<std::string> foldstring(const std::string& str, int width, char split = ' ');
 
 /**
- * Print text with embedded @ref color_tags, x, y are in curses system.
+ * Print text with embedded @ref color_tags, x, y are in text cells.
  * The text is not word wrapped, but may automatically be wrapped on new line characters or
- * when it reaches the border of the window (both is done by the curses system).
+ * when it reaches the border of the window (both is done by the grid).
  * If the text contains no color tags, it's equivalent to a simple mvprintz.
  *
  * @param w Window we are drawing in
- * @param p Curses-style coordinates to print text at.
+ * @param p Cell coordinates to print text at.
  * @param text The text to print.
  * @param cur_color The current color (could have been set by a previously encountered color tag),
  * change to a color according to the color tags that are in the text.
@@ -236,7 +232,7 @@ int print_scrollable(
  * @param w Window we are printing in
  * @param begin The (row, column) index on which to start.
  * @param width The width used to fold the text (see @ref foldstring). `width + begin_y` should be
- * less than the window width, otherwise the lines will be wrapped by the curses system, which
+ * less than the window width, otherwise the lines will be wrapped by the grid, which
  * defeats the purpose of using `foldstring`.
  * @param base_color The initially used color. This can be overridden using color tags.
  * @param text Actual message to print
@@ -292,7 +288,7 @@ inline int fold_and_print_from(
  * width. The function handles @ref color_tags correctly.
  *
  * @param w Window we are printing in
- * @param begin The coordinates of line start (curses coordinates)
+ * @param begin The coordinates of line start (cell coordinates)
  * @param width Maximal width of the printed line, if the text is longer, it is cut off.
  * @param base_color The initially used color. This can be overridden using color tags.
  * @param text Actual message to print
@@ -393,7 +389,7 @@ private:
         bool bottom = false;
         bool left = false;
 
-        int as_curses_line() const;
+        int line_glyph() const;
     };
     std::optional<std::map<point, border_connection>> border_connection_map;
 
@@ -764,8 +760,7 @@ private:
 // Update the text with set_text (it will be wrapped for you).
 // scroll_up and scroll_down are expected to be called from handlers for the
 // keys used for that purpose.
-// Call draw when drawing related UI stuff.  draw calls werase/wnoutrefresh for its
-// window internally.
+// Drawing clears and presents the grid internally.
 class scrolling_text_view {
 public:
     scrolling_text_view(text_grid& w): w_(w) {}
@@ -869,7 +864,7 @@ int get_terminal_height();
 /**
  * Make changes made to the display visible to the user immediately.
  *
- * In curses mode, this is a no-op. In SDL mode, this refreshes
+ * In headless tests, this is a no-op. In SDL mode, this refreshes
  * the real display from the backing buffer immediately, rather than
  * delaying the update until the next time we are waiting for user input.
  */

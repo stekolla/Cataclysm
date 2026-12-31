@@ -336,7 +336,7 @@ enum hl_enum { HL_BLUE = 0, HL_RED, HL_WHITE, HL_GREEN, HL_YELLOW, HL_MAGENTA, H
 
 class nc_color {
 private:
-    // color is actually an ncurses attribute.
+    // Packed palette pair and style flags.
     int attribute_value;
 
     nc_color(const int a): attribute_value(a) {}
@@ -344,8 +344,6 @@ private:
 public:
     nc_color(): attribute_value(0) {}
 
-    // Most of the functions here are implemented in ncurses_def.cpp
-    // (for ncurses builds) *and* in cursesport.cpp (for other builds).
 
     static nc_color from_color_pair_index(int index);
     int to_color_pair_index() const;

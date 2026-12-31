@@ -2479,8 +2479,7 @@ void Character::remove_worn_items_with(
 }
 
 item* Character::invlet_to_item(const int linvlet) {
-    // Invlets may come from curses, which may also return any kind of key codes, those being
-    // of type int and they can become valid, but different characters when casted to char.
+    // Extended key codes can become valid inventory letters when narrowed to char.
     // Example: KEY_NPAGE (returned when the player presses the page-down key) is 0x152,
     // casted to char would yield 0x52, which happens to be 'R', a valid invlet.
     if (linvlet > std::numeric_limits<char>::max() || linvlet < std::numeric_limits<char>::min()) {

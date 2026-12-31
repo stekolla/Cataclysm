@@ -4,14 +4,14 @@
 
 #    include "color.h"
 #    include "color_loader.h"
-#    include "cursesdef.h" // IWYU pragma: associated
 #    include "debug.h"
 #    include "font_loader.h"
 #    include "hash_utils.h"
 #    include "point.h"
 #    include "sdl_geometry.h"
 #    include "sdl_wrappers.h"
-#    include "sdltiles.h" // IWYU pragma: associated
+#    include "sdltiles.h"     // IWYU pragma: associated
+#    include "ui/text_grid.h" // IWYU pragma: associated
 
 #    include <array>
 #    include <map>
@@ -33,7 +33,7 @@ public:
     /// Draw a single character using font's palette.
     /// @param ch Character to draw
     /// @param p Point on the screen where to draw character
-    /// @param color Curses color to use when drawing
+    /// @param color Palette color to use when drawing
     /// @param opacity Optional opacity of the character
     virtual void OutputChar(
         const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry,
@@ -42,7 +42,7 @@ public:
     /// Draw an ascii line using font's palette.
     /// @param line_id Character to draw
     /// @param point Point on the screen where to draw character
-    /// @param color Curses color to use when drawing
+    /// @param color Palette color to use when drawing
     virtual void draw_ascii_lines(
         const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry,
         unsigned char line_id, point p, unsigned char color) const;

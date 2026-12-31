@@ -24,7 +24,6 @@
 #include "color.h"
 #include "construction.h"
 #include "crafting.h"
-#include "cursesdef.h"
 #include "damage.h"
 #include "debug.h"
 #include "debug_menu.h"
@@ -43,6 +42,7 @@
 #include "help.h"
 #include "iexamine.h"
 #include "input.h"
+#include "ui/text_grid.h"
 #if defined(CATA_BROWSER_GAMEPLAY)
 #    include "platform/browser_gameplay.h"
 #endif

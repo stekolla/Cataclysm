@@ -1,10 +1,10 @@
 #pragma once
 
 #include "cuboid_rectangle.h"
-#include "cursesdef.h"
 #include "enums.h"
 #include "input.h"
 #include "point.h"
+#include "ui/text_grid.h"
 #include "worldfactory.h"
 #if defined(__EMSCRIPTEN__)
 #    include "sdl_wrappers.h"

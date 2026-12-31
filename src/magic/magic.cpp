@@ -9,7 +9,6 @@
 #include "craft_command.h"
 #include "crafting.h"
 #include "creature.h"
-#include "cursesdef.h"
 #include "damage.h"
 #include "debug.h"
 #include "enchantments/enchantment.h"
@@ -45,6 +44,7 @@
 #include "type_id_implement.h"
 #include "ui.h"
 #include "ui/action_hints.h"
+#include "ui/text_grid.h"
 #include "units.h"
 
 #include <algorithm>

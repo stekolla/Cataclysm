@@ -1,9 +1,9 @@
 #pragma once
 
 #include "coordinates.h"
-#include "cursesdef.h"
 #include "detached_ptr.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 
 class item;
 class Character;

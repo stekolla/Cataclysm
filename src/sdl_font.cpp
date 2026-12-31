@@ -80,7 +80,7 @@ std::unique_ptr<Font> Font::load_font(
 
 
 // line_id is one of the LINE_*_C constants
-// FG is a curses color
+// FG is a palette index
 void Font::draw_ascii_lines(
     const SDL_Renderer_Ptr& renderer, const GeometryRenderer_Ptr& geometry, unsigned char line_id,
     point p, unsigned char color) const {

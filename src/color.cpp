@@ -1,12 +1,12 @@
 #include "color.h"
 
 #include "cata_utility.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "json.h"
 #include "rng.h"
 #include "string_formatter.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 
 #include <algorithm> // for std::count
 #include <iterator>
@@ -330,90 +330,90 @@ void color_manager::load_default() {
 }
 
 void init_colors() {
-    using namespace catacurses; // to get the base_color enumeration
-    init_pair(1, white, black);
-    init_pair(2, red, black);
-    init_pair(3, green, black);
-    init_pair(4, blue, black);
-    init_pair(5, cyan, black);
-    init_pair(6, magenta, black);
-    init_pair(7, yellow, black);
+    using namespace game_ui; // to get the base_color enumeration
+    set_color_pair(1, white, black);
+    set_color_pair(2, red, black);
+    set_color_pair(3, green, black);
+    set_color_pair(4, blue, black);
+    set_color_pair(5, cyan, black);
+    set_color_pair(6, magenta, black);
+    set_color_pair(7, yellow, black);
 
     // Inverted Colors
-    init_pair(8, black, white);
-    init_pair(9, black, red);
-    init_pair(10, black, green);
-    init_pair(11, black, blue);
-    init_pair(12, black, cyan);
-    init_pair(13, black, magenta);
-    init_pair(14, black, yellow);
+    set_color_pair(8, black, white);
+    set_color_pair(9, black, red);
+    set_color_pair(10, black, green);
+    set_color_pair(11, black, blue);
+    set_color_pair(12, black, cyan);
+    set_color_pair(13, black, magenta);
+    set_color_pair(14, black, yellow);
 
     // Highlighted - blue background
-    init_pair(15, white, blue);
-    init_pair(16, red, blue);
-    init_pair(17, green, blue);
-    init_pair(18, blue, blue);
-    init_pair(19, cyan, blue);
-    init_pair(20, black, blue);
-    init_pair(21, magenta, blue);
-    init_pair(22, yellow, blue);
+    set_color_pair(15, white, blue);
+    set_color_pair(16, red, blue);
+    set_color_pair(17, green, blue);
+    set_color_pair(18, blue, blue);
+    set_color_pair(19, cyan, blue);
+    set_color_pair(20, black, blue);
+    set_color_pair(21, magenta, blue);
+    set_color_pair(22, yellow, blue);
 
     // Red background - for monsters on fire
-    init_pair(23, white, red);
-    init_pair(24, red, red);
-    init_pair(25, green, red);
-    init_pair(26, blue, red);
-    init_pair(27, cyan, red);
-    init_pair(28, magenta, red);
-    init_pair(29, yellow, red);
+    set_color_pair(23, white, red);
+    set_color_pair(24, red, red);
+    set_color_pair(25, green, red);
+    set_color_pair(26, blue, red);
+    set_color_pair(27, cyan, red);
+    set_color_pair(28, magenta, red);
+    set_color_pair(29, yellow, red);
 
-    init_pair(30, black, black);
-    init_pair(31, white, black);
+    set_color_pair(30, black, black);
+    set_color_pair(31, white, black);
 
-    init_pair(32, black, white);
-    init_pair(33, white, white);
-    init_pair(34, red, white);
-    init_pair(35, green, white);
-    init_pair(36, yellow, white);
-    init_pair(37, blue, white);
-    init_pair(38, magenta, white);
-    init_pair(39, cyan, white);
+    set_color_pair(32, black, white);
+    set_color_pair(33, white, white);
+    set_color_pair(34, red, white);
+    set_color_pair(35, green, white);
+    set_color_pair(36, yellow, white);
+    set_color_pair(37, blue, white);
+    set_color_pair(38, magenta, white);
+    set_color_pair(39, cyan, white);
 
-    init_pair(40, black, green);
-    init_pair(41, white, green);
-    init_pair(42, red, green);
-    init_pair(43, green, green);
-    init_pair(44, yellow, green);
-    init_pair(45, blue, green);
-    init_pair(46, magenta, green);
-    init_pair(47, cyan, green);
+    set_color_pair(40, black, green);
+    set_color_pair(41, white, green);
+    set_color_pair(42, red, green);
+    set_color_pair(43, green, green);
+    set_color_pair(44, yellow, green);
+    set_color_pair(45, blue, green);
+    set_color_pair(46, magenta, green);
+    set_color_pair(47, cyan, green);
 
-    init_pair(48, black, yellow);
-    init_pair(49, white, yellow);
-    init_pair(50, red, yellow);
-    init_pair(51, green, yellow);
-    init_pair(52, yellow, yellow);
-    init_pair(53, blue, yellow);
-    init_pair(54, magenta, yellow);
-    init_pair(55, cyan, yellow);
+    set_color_pair(48, black, yellow);
+    set_color_pair(49, white, yellow);
+    set_color_pair(50, red, yellow);
+    set_color_pair(51, green, yellow);
+    set_color_pair(52, yellow, yellow);
+    set_color_pair(53, blue, yellow);
+    set_color_pair(54, magenta, yellow);
+    set_color_pair(55, cyan, yellow);
 
-    init_pair(56, black, magenta);
-    init_pair(57, white, magenta);
-    init_pair(58, red, magenta);
-    init_pair(59, green, magenta);
-    init_pair(60, yellow, magenta);
-    init_pair(61, blue, magenta);
-    init_pair(62, magenta, magenta);
-    init_pair(63, cyan, magenta);
+    set_color_pair(56, black, magenta);
+    set_color_pair(57, white, magenta);
+    set_color_pair(58, red, magenta);
+    set_color_pair(59, green, magenta);
+    set_color_pair(60, yellow, magenta);
+    set_color_pair(61, blue, magenta);
+    set_color_pair(62, magenta, magenta);
+    set_color_pair(63, cyan, magenta);
 
-    init_pair(64, black, cyan);
-    init_pair(65, white, cyan);
-    init_pair(66, red, cyan);
-    init_pair(67, green, cyan);
-    init_pair(68, yellow, cyan);
-    init_pair(69, blue, cyan);
-    init_pair(70, magenta, cyan);
-    init_pair(71, cyan, cyan);
+    set_color_pair(64, black, cyan);
+    set_color_pair(65, white, cyan);
+    set_color_pair(66, red, cyan);
+    set_color_pair(67, green, cyan);
+    set_color_pair(68, yellow, cyan);
+    set_color_pair(69, blue, cyan);
+    set_color_pair(70, magenta, cyan);
+    set_color_pair(71, cyan, cyan);
 
     all_colors.load_default();
 

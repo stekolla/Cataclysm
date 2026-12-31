@@ -1,8 +1,8 @@
 #pragma once
 
 #include "color.h"
-#include "cursesdef.h"
 #include "ui/pane_layout.h"
+#include "ui/text_grid.h"
 
 #include <cstddef>
 #include <optional>

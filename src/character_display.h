@@ -10,10 +10,8 @@ class item;
 class avatar;
 class ui_adaptor;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 namespace character_display {
 auto get_encumbrance_description(const Character& who, const bodypart_str_id& bp, bool combine)

@@ -7,7 +7,6 @@
 #include "character.h"
 #include "color.h"
 #include "coordinates.h"
-#include "cursesdef.h"
 #include "enums.h"
 #include "game.h"
 #include "game/creature_lookup.h"
@@ -23,6 +22,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 
 #include <algorithm>
 #include <cstddef>

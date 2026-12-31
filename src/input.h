@@ -257,7 +257,7 @@ public:
     std::string get_keyname(int ch, input_event_t inp_type, bool portable = false) const;
 
     /**
-     * curses getch() replacement.
+     * Read the next input event.
      *
      * Defined in the respective platform wrapper, e.g. sdlcurse.cpp
      */
@@ -381,8 +381,6 @@ public:
         allow_text_entry = false;
 #endif
     }
-    // TODO: consider making the curses WINDOW an argument to the constructor, so that mouse input
-    // outside that window can be ignored
     input_context(const std::string& category)
         : registered_any_input(false),
           category(category),

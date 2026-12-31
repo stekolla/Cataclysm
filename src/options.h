@@ -59,9 +59,7 @@ public:
         /** Hide this option in SDL build */
         COPT_SDL_HIDE,
         /** Show this option in SDL builds only */
-        COPT_CURSES_HIDE,
-        /** Hide this option in non-Windows Curses builds */
-        COPT_POSIX_CURSES_HIDE,
+        COPT_HEADLESS_HIDE,
         /** Hide this option in builds without sound support */
         COPT_NO_SOUND_HIDE,
         /** Hide this option in builds without Android support. */

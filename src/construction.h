@@ -18,10 +18,8 @@ class inventory;
 struct construction;
 struct point;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 class JsonObject;
 class nc_color;
 struct tripoint;

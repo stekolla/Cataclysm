@@ -3,11 +3,11 @@
 #include "color.h"
 #include "coordinates.h"
 #include "cuboid_rectangle.h"
-#include "cursesdef.h"
 #include "memory_fast.h"
 #include "pimpl.h"
 #include "point.h"
 #include "string_formatter.h"
+#include "ui/text_grid.h"
 
 #include <cstddef>
 #include <initializer_list>

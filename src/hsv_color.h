@@ -66,7 +66,7 @@ struct HSVColor {
 };
 
 // auto rgb_from_hex_string( std::string str ) -> RGBColor;
-auto curses_color_to_RGB(const nc_color& color) -> RGBColor;
+auto color_to_rgb(const nc_color& color) -> RGBColor;
 auto hsv2rgb(HSVColor color) -> RGBColor;
 auto rgb2hsv(RGBColor color) -> HSVColor;
 

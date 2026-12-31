@@ -41,7 +41,7 @@ struct mission_browser_ui {
     restore_on_out_of_scope<bool> restore_test_mode{test_mode};
     restore_on_out_of_scope<int> restore_screen_width{TERMX};
     restore_on_out_of_scope<int> restore_screen_height{TERMY};
-    restore_on_out_of_scope<catacurses::window> restore_screen{game_ui::screen};
+    restore_on_out_of_scope<text_grid> restore_screen{game_ui::screen};
     on_out_of_scope restore_timeout{[timeout = inp_mngr.get_timeout()] {
         inp_mngr.set_timeout(timeout);
     }};

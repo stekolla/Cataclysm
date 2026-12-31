@@ -2,7 +2,6 @@
 
 #include "cata_utility.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
 #include "game/active_world.h"
@@ -14,6 +13,7 @@
 #include "output.h"
 #include "point.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "world.h"
 

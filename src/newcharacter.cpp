@@ -31,7 +31,6 @@
 #include "character.h"
 #include "character_martial_arts.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "enchantments/enchantment.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
@@ -40,6 +39,7 @@
 #include "generic_factory.h"
 #include "ime.h"
 #include "input.h"
+#include "ui/text_grid.h"
 #if defined(CATA_BROWSER_GAMEPLAY)
 #    include "platform/browser_gameplay.h"
 #endif

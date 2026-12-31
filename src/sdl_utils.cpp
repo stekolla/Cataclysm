@@ -4,9 +4,9 @@
 
 #    include "color.h"
 #    include "color_loader.h"
-#    include "cursesport.h"
 #    include "debug.h"
 #    include "sdltiles.h"
+#    include "ui/grid_renderer.h"
 
 #    include <array>
 #    include <utility>
@@ -137,9 +137,9 @@ SDL_Color color_pixel_z_overlay(const SDL_Color& color) {
     return {128, 255, 255, color.a};
 }
 
-SDL_Color curses_color_to_SDL(const nc_color& color) {
+SDL_Color color_to_sdl(const nc_color& color) {
     const int pair_id = color.to_color_pair_index();
-    const auto pair = cata_cursesport::colorpairs[pair_id];
+    const auto pair = game_ui::color_pairs[pair_id];
 
     int palette_index = pair.FG != 0 ? pair.FG : pair.BG;
 

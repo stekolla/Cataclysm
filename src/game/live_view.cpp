@@ -1,14 +1,14 @@
 #include "live_view.h"
 
 #include "color.h"
-#include "cursesdef.h"
-#include "cursesport.h"
 #include "map/map.h"
 #include "options.h"
 #include "output.h"
 #include "panels.h"
 #include "translations.h"
+#include "ui/grid_renderer.h"
 #include "ui/look_around.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm> // min & max

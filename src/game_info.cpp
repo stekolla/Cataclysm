@@ -4,7 +4,6 @@
 #include "cata_utility.h"
 #include "catalua.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "enum_bitset.h"
 #include "enum_conversions.h"
 #include "filesystem.h"
@@ -18,6 +17,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "worldfactory.h"
 
@@ -378,7 +378,7 @@ auto game_info::graphics_version() -> std::string {
 #if defined(TILES)
     return "Tiles";
 #else
-    return "Curses";
+    return "Headless";
 #endif
 }
 

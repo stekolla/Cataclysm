@@ -4,8 +4,6 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
-#include "cursesport.h"
 #include "game_ui.h"
 #include "input.h"
 #include "item.h"
@@ -16,7 +14,9 @@
 #include "rng.h"
 #include "string_formatter.h"
 #include "string_input_popup.h"
+#include "ui/grid_renderer.h"
 #include "ui/pane_layout.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "units.h"
 #include "units_utility.h"
@@ -586,12 +586,12 @@ void border_helper::draw_border(const text_grid& win) {
     for (const std::pair<const point, border_connection>& conn : border_connection_map.value()) {
         if (conn.first.x >= win_beg.x && conn.first.x < win_end.x && conn.first.y >= win_beg.y
             && conn.first.y < win_end.y) {
-            mvwputch(win, conn.first - win_beg, BORDER_COLOR, conn.second.as_curses_line());
+            mvwputch(win, conn.first - win_beg, BORDER_COLOR, conn.second.line_glyph());
         }
     }
 }
 
-int border_helper::border_connection::as_curses_line() const {
+int border_helper::border_connection::line_glyph() const {
     constexpr int t = 0x8;
     constexpr int r = 0x4;
     constexpr int b = 0x2;
@@ -1859,9 +1859,7 @@ int get_terminal_height() { return get_option<int>("TERMINAL_Y"); }
 #endif
 
 void mvwprintz(const text_grid& w, point p, const nc_color& FG, const std::string& text) {
-    w.set_color(FG);
-    w.print(p, text);
-    w.reset_color();
+    w.print(p, FG, text);
 }
 
 void wprintz(const text_grid& w, const nc_color& FG, const std::string& text) {

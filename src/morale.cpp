@@ -6,7 +6,6 @@
 #include "catacharset.h"
 #include "character.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "effect.h"
 #include "enum_conversions.h"
@@ -21,6 +20,7 @@
 #include "point.h"
 #include "string_formatter.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>

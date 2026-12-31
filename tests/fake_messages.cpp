@@ -9,9 +9,8 @@
 class JsonObject;
 class JsonOut;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
+class text_grid;
+
 
 /**
  * Stubs to turn all Messages calls into no-ops for unit testing.

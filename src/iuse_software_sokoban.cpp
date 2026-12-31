@@ -3,13 +3,13 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "fstream_utils.h"
 #include "input.h"
 #include "output.h"
 #include "path_info.h"
 #include "point.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>

@@ -2,7 +2,6 @@
 
 #include "cached_options.h"
 #include "catacharset.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "input.h"
 #include "output.h"
@@ -10,6 +9,7 @@
 #include "string_formatter.h"
 #include "string_input_popup.h"
 #include "ui/menu_style.h"
+#include "ui/text_grid.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 

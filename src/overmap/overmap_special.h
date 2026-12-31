@@ -24,10 +24,7 @@ class overmap_special_batch;
 class overmap_special;
 class overmap;
 
-// LINE_**** corresponds to the ACS_**** macros in ncurses, and are patterned
-// the same way; LINE_NESW, where X indicates a line and O indicates no line
-// (thus, LINE_OXXX looks like 'T'). LINE_ is defined in output.h.  The ACS_
-// macros can't be used here, since ncurses hasn't been initialized yet.
+// LINE_NESW in output.h uses X for connected edges and O for open edges.
 
 // Overmap specials--these are "special encounters," dungeons, nests, etc.
 // This specifies how often and where they may be placed.

@@ -3,7 +3,6 @@
 #include "catacharset.h"
 #include "character/bionic_surgery.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "debug_menu.h" // IWYU pragma: associated
 #include "digital_media.h"
@@ -30,6 +29,7 @@
 #include "type_id.h"
 #include "ui.h"
 #include "ui/look_around.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"

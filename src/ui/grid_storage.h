@@ -6,15 +6,15 @@
 #include <utility>
 #include <vector>
 
-namespace catacurses {
+namespace game_ui {
 enum base_color : short;
-} // namespace catacurses
+} // namespace game_ui
 
 // A wide glyph uses an empty string in its second cell.
 struct text_cell {
     std::string ch = " ";
-    catacurses::base_color FG{};
-    catacurses::base_color BG{};
+    game_ui::base_color FG{};
+    game_ui::base_color BG{};
 
     text_cell() = default;
     explicit text_cell(std::string glyph): ch(std::move(glyph)) {}
@@ -30,9 +30,8 @@ struct grid_storage {
     point pos;
     int width;
     int height;
-    catacurses::base_color FG = static_cast<catacurses::base_color>(8);
-    catacurses::base_color BG{};
-    bool draw = false;
+    game_ui::base_color FG = static_cast<game_ui::base_color>(8);
+    game_ui::base_color BG{};
     point cursor = point_zero;
     std::vector<text_row> line;
 
@@ -50,6 +49,5 @@ struct grid_storage {
             row.touched = true;
         }
         cursor = point_zero;
-        draw = true;
     }
 };

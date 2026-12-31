@@ -6,8 +6,6 @@
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
-#include "cursesport.h"
 #include "debug.h"
 #include "enum_bitset.h"
 #include "filesystem.h"
@@ -34,7 +32,9 @@
 #include "tileset_loading.h"
 #include "title_screen.h"
 #include "translations.h"
+#include "ui/grid_renderer.h"
 #include "ui/settings_list.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "worldfactory.h"
 
@@ -247,8 +247,6 @@ auto read_option_hide(const JsonObject& jo) -> options_manager::copt_hide_t {
     if (hide == "none") { return options_manager::COPT_NO_HIDE; }
     if (hide == "always") { return options_manager::COPT_ALWAYS_HIDE; }
     if (hide == "sdl_hide") { return options_manager::COPT_SDL_HIDE; }
-    if (hide == "curses_hide") { return options_manager::COPT_CURSES_HIDE; }
-    if (hide == "posix_curses_hide") { return options_manager::COPT_POSIX_CURSES_HIDE; }
     if (hide == "no_sound_hide") { return options_manager::COPT_NO_SOUND_HIDE; }
     if (hide == "android_only") { return options_manager::COPT_ANDROID_HIDE; }
 
@@ -837,16 +835,8 @@ bool options_manager::cOpt::is_hidden() const {
             return false;
 #endif
 
-        case COPT_CURSES_HIDE:
-#if !defined(TILES) // If not defined.  it's curses interface.
-            return true;
-#else
-            return false;
-#endif
-
-        case COPT_POSIX_CURSES_HIDE:
-            // Check if we on windows and using wincurses.
-#if defined(TILES) || defined(_WIN32)
+        case COPT_HEADLESS_HIDE:
+#if defined(TILES)
             return false;
 #else
             return true;
@@ -1741,7 +1731,7 @@ void options_manager::add_options_interface() {
          {"mode1", translate_marker("Mode 1: Numpad Emulation")},
          {"mode2", translate_marker("Mode 2: CW/CCW")},
          {"mode3", translate_marker("Mode 3: L/R Tilt")}},
-        "none", COPT_CURSES_HIDE);
+        "none", COPT_HEADLESS_HIDE);
 
 
     add("SUGGEST_AUTOWALK_STAIRCASE", interface, translate_marker("Suggest autowalk to staircases"),
@@ -1761,7 +1751,7 @@ void options_manager::add_options_interface() {
 
     add("VEHICLE_DIR_INDICATOR", interface, translate_marker("Draw vehicle facing indicator"),
         translate_marker(
-            "If true, when controlling a vehicle, a white 'X' ( in curses version ) or a crosshair ( in tiles version ) at distance 10 from the center will display its current facing."),
+            "Show a crosshair 10 tiles ahead to indicate the vehicle's facing while driving."),
         true);
 
     add("REVERSE_STEERING", interface, translate_marker("Reverse steering direction in reverse"),
@@ -1895,7 +1885,7 @@ void options_manager::add_options_interface() {
     add_empty_line();
 
     add("ENABLE_JOYSTICK", interface, translate_marker("Enable joystick"),
-        translate_marker("Enable input from joystick."), true, COPT_CURSES_HIDE);
+        translate_marker("Enable input from joystick."), true, COPT_HEADLESS_HIDE);
 
     add("HIDE_CURSOR", interface, translate_marker("Hide mouse cursor"),
         translate_marker(
@@ -1906,7 +1896,7 @@ void options_manager::add_options_interface() {
          {"hide", translate_marker("Hide")},
          //~ hide mouse cursor when keyboard is used
          {"hidekb", translate_marker("HideKB")}},
-        "show", COPT_CURSES_HIDE);
+        "show", COPT_HEADLESS_HIDE);
 
     add("EDGE_SCROLL", interface, translate_marker("Edge scrolling"),
         translate_marker("Edge scrolling with the mouse."),
@@ -1914,7 +1904,7 @@ void options_manager::add_options_interface() {
          std::make_tuple(100, translate_marker("Slow")),
          std::make_tuple(30, translate_marker("Normal")),
          std::make_tuple(10, translate_marker("Fast"))},
-        30, 30, COPT_CURSES_HIDE);
+        30, 30, COPT_HEADLESS_HIDE);
 }
 
 void options_manager::add_options_graphics() {
@@ -2002,11 +1992,11 @@ void options_manager::add_options_graphics() {
 
     add("TERMINAL_X", graphics, translate_marker("Terminal width"),
         translate_marker("Set the size of the terminal along the X axis."), 80, 960, 80,
-        COPT_POSIX_CURSES_HIDE);
+        COPT_HEADLESS_HIDE);
 
     add("TERMINAL_Y", graphics, translate_marker("Terminal height"),
         translate_marker("Set the size of the terminal along the Y axis."), 24, 270, 24,
-        COPT_POSIX_CURSES_HIDE);
+        COPT_HEADLESS_HIDE);
 
     add_empty_line();
 
@@ -2021,14 +2011,14 @@ void options_manager::add_options_graphics() {
             add("USE_DRAW_ASCII_LINES_ROUTINE", page_id, translate_marker("SDL ASCII lines"),
                 translate_marker(
                     "Use SDL ASCII line drawing routine instead of Unicode Line Drawing characters.  Use this option when your selected font doesn't contain necessary glyphs."),
-                true, COPT_CURSES_HIDE);
+                true, COPT_HEADLESS_HIDE);
 
             add("FONT_BLENDING", page_id, translate_marker("Font blending"),
-                translate_marker("If true, fonts will look better."), false, COPT_CURSES_HIDE);
+                translate_marker("If true, fonts will look better."), false, COPT_HEADLESS_HIDE);
 
             add("FONT_WIDTH", page_id, translate_marker("Font width"),
                 translate_marker("Set the font width.  Requires restart."), 8, 100, 8,
-                COPT_CURSES_HIDE);
+                COPT_HEADLESS_HIDE);
 
             static auto font_size_options = std::array<std::array<std::string, 3>, 5>{
                 {{"FONT_HEIGHT", translate_marker("Font height"),
@@ -2042,7 +2032,7 @@ void options_manager::add_options_graphics() {
                  {"MAP_FONT_SIZE", translate_marker("Map font size"),
                   translate_marker("Set the map font size.  Requires restart.")}}};
             for (auto&& [option, option_name, option_desc] : font_size_options) {
-                add(option, page_id, option_name, option_desc, 8, 100, 16, COPT_CURSES_HIDE);
+                add(option, page_id, option_name, option_desc, 8, 100, 16, COPT_HEADLESS_HIDE);
             }
         });
 #endif // TILES
@@ -2062,12 +2052,12 @@ void options_manager::add_options_graphics() {
 #endif
     add("COLORED_LIGHTING", graphics, translate_marker("Colored lighting"),
         translate_marker("If true, map tiles and entities can be tinted by colored light sources."),
-        default_colored_lighting, COPT_CURSES_HIDE);
+        default_colored_lighting, COPT_HEADLESS_HIDE);
 
     auto sets = build_tilesets_list();
     add("TILES", graphics, translate_marker("Choose tileset"),
         translate_marker("Choose the tileset for the local map."), sets,
-        tileset_loading::default_id, COPT_CURSES_HIDE);
+        tileset_loading::default_id, COPT_HEADLESS_HIDE);
 
     // The preview currently contains local map art only.
     std::erase_if(sets, [](const auto& set) { return set.first == "cataclysm_dusk"; });
@@ -2076,22 +2066,22 @@ void options_manager::add_options_graphics() {
     }
     add("OVERMAP_TILES", graphics, translate_marker("Choose overmap tileset"),
         translate_marker("Choose the tileset you want to use for the overmap."), sets,
-        tileset_loading::default_id, COPT_CURSES_HIDE);
+        tileset_loading::default_id, COPT_HEADLESS_HIDE);
 
     add("VEHICLE_EDIT_TILES", graphics, translate_marker("Graphical vehicle display"),
         translate_marker(
             "If true, the vehicle interaction screen will display vehicle parts using graphical tiles instead of ASCII symbols."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 
     add("USE_CHARACTER_PREVIEW", graphics, translate_marker("Enable character preview window"),
         translate_marker(
             "Show the character preview in Identity and Overview during character creation.  "
             "Use the displayed bindings to change the outfit preview or zoom in Identity."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 
     add("LOADING_SCREEN_IMAGES", graphics, translate_marker("Loading screen images"),
         translate_marker("If true, shows loading splash images when available."), true,
-        COPT_CURSES_HIDE);
+        COPT_HEADLESS_HIDE);
 
     add("LOADING_PROGRESS_COMPACT", graphics, translate_marker("Compact loading progress bar"),
         translate_marker(
@@ -2104,80 +2094,80 @@ void options_manager::add_options_graphics() {
         translate_marker("Specified the mode in which the memory map is drawn."),
         {{"color_pixel_darken", translate_marker("Darkened")},
          {"color_pixel_sepia", translate_marker("Sepia")}},
-        "color_pixel_sepia", COPT_CURSES_HIDE);
+        "color_pixel_sepia", COPT_HEADLESS_HIDE);
 
     add("STATICZEFFECT", graphics, translate_marker("Static z level effect"),
         translate_marker(
             "If true, lower z levels will look the same no matter how far down they are.  Increases rendering performance."),
-        false, COPT_CURSES_HIDE);
+        false, COPT_HEADLESS_HIDE);
 
     add("OVERMAP_TRANSPARENCY", graphics, translate_marker("Overmap air transparent"),
         translate_marker(
             "If true, overmap z levels with air are transparent, lower layers are rendered. Decreases rendering perfomance."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 
     add("STATE_MODIFIERS", graphics, translate_marker("Character state modifiers"),
         translate_marker(
             "If true, enables tileset-defined character sprite modifications based on movement state (crouching, running, etc.)."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 
     add_empty_line();
 
     add("PIXEL_MINIMAP", graphics, translate_marker("Pixel minimap"),
         translate_marker(
             "If true, shows the pixel-detail minimap in game after the save is loaded.  Use the 'Toggle Pixel Minimap' action key to change its visibility during gameplay."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 
     add("PIXEL_MINIMAP_MODE", graphics, translate_marker("Pixel minimap drawing mode"),
         translate_marker("Specified the mode in which the minimap drawn."),
         {{"solid", translate_marker("Solid")},
          {"squares", translate_marker("Squares")},
          {"dots", translate_marker("Dots")}},
-        "dots", COPT_CURSES_HIDE);
+        "dots", COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_MODE").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_BRIGHTNESS", graphics, translate_marker("Pixel minimap brightness"),
         translate_marker("Overall brightness of pixel-detail minimap."), 10, 300, 100,
-        COPT_CURSES_HIDE);
+        COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_BRIGHTNESS").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_HEIGHT", graphics, translate_marker("Pixel minimap height"),
         translate_marker(
             "Height of pixel-detail minimap, measured in terminal rows.  Set to 0 for default spacing."),
-        0, 100, 0, COPT_CURSES_HIDE);
+        0, 100, 0, COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_HEIGHT").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_SCALE_TO_FIT", graphics, translate_marker("Scale pixel minimap"),
         translate_marker(
             "Scale pixel minimap to fit its surroundings.  May produce crappy results, especially in modes other than \"Solid\"."),
-        false, COPT_CURSES_HIDE);
+        false, COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_SCALE_TO_FIT").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_RATIO", graphics, translate_marker("Maintain pixel minimap aspect ratio"),
         translate_marker("Preserves the square shape of tiles shown on the pixel minimap."), true,
-        COPT_CURSES_HIDE);
+        COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_RATIO").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_BEACON_SIZE", graphics, translate_marker("Creature beacon size"),
         translate_marker("Controls how big the creature beacons are.  Value is in minimap tiles."),
-        1, 4, 2, COPT_CURSES_HIDE);
+        1, 4, 2, COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_BEACON_SIZE").setPrerequisite("PIXEL_MINIMAP");
 
     add("PIXEL_MINIMAP_BLINK", graphics, translate_marker("Hostile creature beacon blink speed"),
         translate_marker(
             "Controls how fast the hostile creature beacons blink on the pixel minimap.  Value is multiplied by 200 ms.  Set to 0 to disable."),
-        0, 50, 10, COPT_CURSES_HIDE);
+        0, 50, 10, COPT_HEADLESS_HIDE);
 
     get_option("PIXEL_MINIMAP_BLINK").setPrerequisite("PIXEL_MINIMAP");
 
     add("ZOOM_STEP_COUNT", graphics, translate_marker("Zoom steps"),
-        translate_marker("Number of steps between zoom levels."), 1, 7, 1, COPT_CURSES_HIDE);
+        translate_marker("Number of steps between zoom levels."), 1, 7, 1, COPT_HEADLESS_HIDE);
 
     add_empty_line();
 
@@ -2186,7 +2176,7 @@ void options_manager::add_options_graphics() {
     add("DISPLAY", graphics, translate_marker("Display"),
         translate_marker(
             "Sets which video display will be used to show the game.  Requires restart."),
-        display_list, display_list.front().first, COPT_CURSES_HIDE);
+        display_list, display_list.front().first, COPT_HEADLESS_HIDE);
 #endif
 
 #if !defined(__ANDROID__) // Android is always fullscreen
@@ -2201,7 +2191,7 @@ void options_manager::add_options_graphics() {
          {"maximized", translate_marker("Maximized")},
          {"fullscreen", translate_marker("Fullscreen")},
          {"windowedbl", translate_marker("Windowed borderless")}},
-        default_fullscreen, COPT_CURSES_HIDE);
+        default_fullscreen, COPT_HEADLESS_HIDE);
 
     add("MINIMIZE_ON_FOCUS_LOSS", graphics, translate_marker("Minimize on focus loss"),
         translate_marker("Minimize fullscreen window when it loses focus.  Requires restart."),
@@ -2213,7 +2203,7 @@ void options_manager::add_options_graphics() {
     // No renderer selection in non-TILES mode
     add("RENDERER", graphics, translate_marker("Renderer"),
         translate_marker("Set which renderer to use.  Requires restart."),
-        {{"software", translate_marker("software")}}, "software", COPT_CURSES_HIDE);
+        {{"software", translate_marker("software")}}, "software", COPT_HEADLESS_HIDE);
 #    else
     std::vector<options_manager::id_and_option> renderer_list = cata_tiles::build_renderer_list();
 #        if defined(__EMSCRIPTEN__)
@@ -2231,7 +2221,7 @@ void options_manager::add_options_graphics() {
 #        endif
     add("RENDERER", graphics, translate_marker("Renderer"),
         translate_marker("Set which renderer to use.  Requires restart."), renderer_list,
-        default_renderer, COPT_CURSES_HIDE);
+        default_renderer, COPT_HEADLESS_HIDE);
 #    endif
 
 #else
@@ -2240,7 +2230,7 @@ void options_manager::add_options_graphics() {
             "Use software renderer instead of graphics card acceleration.  Requires restart."),
         // take default setting from pre-game settings screen - important as both software +
         // hardware rendering have issues with specific devices
-        android_get_default_setting("Software rendering", false), COPT_CURSES_HIDE);
+        android_get_default_setting("Software rendering", false), COPT_HEADLESS_HIDE);
 #endif
 
 #if defined(TILES)
@@ -2257,18 +2247,18 @@ void options_manager::add_options_graphics() {
     add("RENDER_BATCHING", graphics, translate_marker("Allow render batching"),
         translate_marker(
             "Use render batching for 2D render API to make it more efficient.  Requires restart."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 #endif
     add("FRAMEBUFFER_ACCEL", graphics, translate_marker("Software framebuffer acceleration"),
         translate_marker(
             "Use hardware acceleration for the framebuffer when using software rendering.  Requires restart."),
-        false, COPT_CURSES_HIDE);
+        false, COPT_HEADLESS_HIDE);
 
 #if defined(SDL_HINT_RENDER_VSYNC)
     add("VSYNC", graphics, translate_marker("Use VSync"),
         translate_marker(
             "Enable vertical synchronization to prevent screen tearing.  VSync can slow the game down a lot.  Requires restart."),
-        true, COPT_CURSES_HIDE);
+        true, COPT_HEADLESS_HIDE);
 #endif
 
 #if defined(__ANDROID__)
@@ -2280,7 +2270,7 @@ void options_manager::add_options_graphics() {
     add("USE_COLOR_MODULATED_TEXTURES", graphics, translate_marker("Use color modulated textures"),
         translate_marker(
             "If true, tries to use color modulated textures to speed-up ASCII drawing.  Requires restart."),
-        false, COPT_CURSES_HIDE);
+        false, COPT_HEADLESS_HIDE);
 
 #if !defined(__ANDROID__)
     add("SCALING_FACTOR", graphics, translate_marker("Display scaling factor"),
@@ -2289,7 +2279,7 @@ void options_manager::add_options_graphics() {
         {{"1", translate_marker("1x")},
          {"2", translate_marker("2x")},
          {"4", translate_marker("4x")}},
-        "1", COPT_CURSES_HIDE);
+        "1", COPT_HEADLESS_HIDE);
 #endif
 
 #if defined(CATA_SDL) && !defined(__EMSCRIPTEN__)

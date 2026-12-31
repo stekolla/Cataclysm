@@ -14,10 +14,8 @@ class avatar;
 struct point;
 struct tripoint;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 enum face_type : int { face_human = 0, face_bird, face_bear, face_cat, num_face_types };
 
 namespace overmap_ui {

@@ -1,13 +1,13 @@
 #include "ui/detail_list.h"
 
 #include "catacharset.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "input.h"
 #include "output.h"
 #include "point.h"
 #include "ui/action_hints.h"
 #include "ui/menu_style.h"
+#include "ui/text_grid.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 

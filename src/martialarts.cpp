@@ -5,7 +5,6 @@
 #include "character_martial_arts.h"
 #include "color.h"
 #include "combat_constants.h"
-#include "cursesdef.h"
 #include "damage.h"
 #include "debug.h"
 #include "effect.h"
@@ -33,6 +32,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "type_id_implement.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "value_ptr.h"
 

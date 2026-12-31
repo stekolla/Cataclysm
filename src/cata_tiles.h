@@ -299,7 +299,7 @@ struct tint_config {
     tint_config(const std::nullopt_t&): color(TILESET_NO_COLOR) {}
     tint_config(const SDL_Color& c): color(c) {}
     tint_config(const RGBColor& c): color(static_cast<SDL_Color>(c)) {}
-    tint_config(const nc_color& c): color(static_cast<SDL_Color>(curses_color_to_RGB(c))) {}
+    tint_config(const nc_color& c): color(static_cast<SDL_Color>(color_to_rgb(c))) {}
 };
 
 using color_tint_pair = std::pair<tint_config, tint_config>; // {bg, fg}

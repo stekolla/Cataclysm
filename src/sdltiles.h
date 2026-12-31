@@ -12,11 +12,10 @@
 
 class cata_tiles;
 
-namespace catacurses {
+class text_grid;
+namespace game_ui {
 enum base_color : short;
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+} // namespace game_ui
 
 extern std::shared_ptr<cata_tiles> tilecontext;
 extern std::shared_ptr<cata_tiles> overmap_tilecontext;
@@ -44,8 +43,8 @@ void clear_sdl_display_buffer_before_redraw();
 struct sdl_text_outline_options {
     std::string text;
     point pos_pixel = point_zero;
-    catacurses::base_color text_color = {};
-    catacurses::base_color outline_color = {};
+    game_ui::base_color text_color = {};
+    game_ui::base_color outline_color = {};
     int outline_thickness = 1;
 };
 void draw_sdl_text_outlined(const sdl_text_outline_options& opts);

@@ -9,10 +9,8 @@
 class input_context;
 struct input_event;
 struct point;
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 struct action_hint {
     std::string action;

@@ -2,12 +2,12 @@
 
 #include "color.h"
 #include "coordinates.h"
-#include "cursesdef.h"
 #include "input.h"
 #include "inventory.h"
 #include "memory_fast.h"
 #include "player_activity_ptr.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 
 #include <functional>
 #include <map>

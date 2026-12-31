@@ -334,8 +334,8 @@ auto draw_loading_image_author(const std::string& author) -> bool {
     draw_sdl_text_outlined(
         {.text = text,
          .pos_pixel = *text_pos,
-         .text_color = catacurses::white,
-         .outline_color = catacurses::black,
+         .text_color = game_ui::white,
+         .outline_color = game_ui::black,
          .outline_thickness = 2});
     return true;
 }

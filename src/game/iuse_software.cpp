@@ -1,6 +1,5 @@
 #include "iuse_software.h"
 
-#include "cursesdef.h"
 #include "iuse_software_kitten.h"
 #include "iuse_software_lightson.h"
 #include "iuse_software_minesweeper.h"
@@ -10,6 +9,7 @@
 #include "point.h"
 #include "string_formatter.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 
 #include <algorithm>
 #include <map>

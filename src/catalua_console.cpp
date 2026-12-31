@@ -2,13 +2,13 @@
 
 #include "catalua_impl.h"
 #include "catalua_log.h"
-#include "cursesdef.h"
 #include "init.h"
 #include "input.h"
 #include "output.h"
 #include "string_editor_window.h"
 #include "string_utils.h"
 #include "ui/action_hints.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "uistate.h"
 

@@ -4,7 +4,6 @@
 #include "cata_utility.h"
 #include "catalua.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug_log_capture.h"
 #include "enum_bitset.h"
 #include "enum_conversions.h"
@@ -21,6 +20,7 @@
 #include "thread_pool.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "worldfactory.h"
 

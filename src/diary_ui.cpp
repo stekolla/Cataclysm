@@ -1,5 +1,4 @@
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "diary.h"
 #include "input.h"
@@ -11,6 +10,7 @@
 #include "string_input_popup.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "wcwidth.h"
 

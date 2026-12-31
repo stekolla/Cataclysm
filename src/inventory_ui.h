@@ -1,7 +1,6 @@
 #pragma once
 
 #include "color.h"
-#include "cursesdef.h"
 #include "detached_ptr.h"
 #include "input.h"
 #include "item_handling_util.h"
@@ -9,6 +8,7 @@
 #include "pickup_token.h"
 #include "pimpl.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "units.h"
 
 #include <array>

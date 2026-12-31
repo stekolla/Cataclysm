@@ -11,7 +11,7 @@
 #else
 #    include "color.h"
 #    include "color_loader.h"
-#    include "cursesport.h"
+#    include "ui/grid_renderer.h"
 #endif
 
 static std::unordered_map<RGBColor, std::string> named_colors = {};
@@ -95,7 +95,7 @@ template <> RGBColor color_loader<RGBColor>::from_rgb(const int r, const int g, 
 
 static auto grid_color_to_rgb(const nc_color& color) -> RGBColor {
     const int pair_id = color.to_color_pair_index();
-    const auto pair = cata_cursesport::colorpairs[pair_id];
+    const auto pair = game_ui::color_pairs[pair_id];
 
     int palette_index = pair.FG != 0 ? pair.FG : pair.BG;
 
@@ -110,9 +110,9 @@ static auto grid_color_to_rgb(const nc_color& color) -> RGBColor {
 
 #endif
 
-auto curses_color_to_RGB(const nc_color& color) -> RGBColor {
+auto color_to_rgb(const nc_color& color) -> RGBColor {
 #if defined(TILES)
-    return curses_color_to_SDL(color);
+    return color_to_sdl(color);
 #else
     return grid_color_to_rgb(color);
     ;
@@ -337,7 +337,7 @@ std::optional<RGBColor> RGBColor::try_parse(const std::string& str) {
 
     const auto& cm = get_all_colors();
     const auto nc_id = cm.name_to_id(str, report_color_error::no);
-    if (nc_id != def_c_unset) { return curses_color_to_RGB(cm.get(nc_id)); }
+    if (nc_id != def_c_unset) { return color_to_rgb(cm.get(nc_id)); }
 
     for (const auto& [color, name] : named_colors) {
         if (std::ranges::equal(str, name, char_cmp_ignore_case)) { return color; }

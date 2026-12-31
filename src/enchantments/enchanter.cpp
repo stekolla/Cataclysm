@@ -5,7 +5,6 @@
 #include "catalua_impl.h"
 #include "catalua_sol.h"
 #include "character.h"
-#include "cursesdef.h"
 #include "flag.h"
 #include "game.h"
 #include "game_inventory.h"
@@ -31,6 +30,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 #include "uistate.h"
 

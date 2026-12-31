@@ -15,10 +15,8 @@ class JsonOut;
 class JsonObject;
 class translation;
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 namespace Messages {
 std::vector<std::pair<std::string, std::string>> recent_messages(size_t count);

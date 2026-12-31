@@ -165,8 +165,8 @@ SDL_Color color_pixel_sepia(const SDL_Color& color);
 
 SDL_Color color_pixel_z_overlay(const SDL_Color& color);
 
-// Use curses_color_to_RGB if on a Curses+SDL shared context
-SDL_Color curses_color_to_SDL(const nc_color& color);
+// Use color_to_rgb in code shared with headless tests.
+SDL_Color color_to_sdl(const nc_color& color);
 
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
 constexpr static SDL_PixelFormat sdl_color_pixel_format = SDL_PIXELFORMAT_RGBA8888;

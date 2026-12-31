@@ -1,9 +1,9 @@
 #pragma once
 
 #include "catacharset.h"
-#include "cursesdef.h"
 #include "output.h"
 #include "ui/pane_layout.h"
+#include "ui/text_grid.h"
 
 class tab_navigation;
 

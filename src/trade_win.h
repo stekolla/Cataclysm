@@ -1,7 +1,7 @@
 #pragma once
 
-#include "cursesdef.h"
 #include "npctrade.h"
+#include "ui/text_grid.h"
 
 #include <cstddef>
 #include <memory>

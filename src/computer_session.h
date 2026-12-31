@@ -1,7 +1,7 @@
 #pragma once
 
 #include "computer.h"
-#include "cursesdef.h"
+#include "ui/text_grid.h"
 
 #include <map>
 #include <string>

@@ -1,7 +1,6 @@
 #include "ui/component_gallery.h"
 
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "input.h"
 #include "item.h"
@@ -20,6 +19,7 @@
 #include "ui/menu_style.h"
 #include "ui/sectioned_summary.h"
 #include "ui/settings_list.h"
+#include "ui/text_grid.h"
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 

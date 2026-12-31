@@ -6,7 +6,6 @@
 #include "color.h"
 #include "coordinates.h"
 #include "creature.h"
-#include "cursesdef.h"
 #include "enum_traits.h"
 #include "enums.h"
 #include "faction.h"
@@ -24,6 +23,7 @@
 #include "string_id.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "units.h"
 
 #include <algorithm>

@@ -71,11 +71,11 @@ void grid_storage::print(point at, const std::string& text) {
             auto& row = line[cursor.y];
             clear_glyph(row, cursor.x);
             row.chars[cursor.x].ch = " ";
-            row.touched = draw = true;
+            row.touched = true;
             if (columns > width || !next_row()) { return; }
         }
         auto& row = line[cursor.y];
-        row.touched = draw = true;
+        row.touched = true;
         for (int n = 0; n < columns; ++n) {
             clear_glyph(row, cursor.x);
             auto& cell = row.chars[cursor.x++];

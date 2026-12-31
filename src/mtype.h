@@ -4,7 +4,6 @@
 #include "calendar.h"
 #include "catalua_type_operators.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "damage.h"
 #include "enum_bitset.h"
 #include "enums.h"
@@ -13,6 +12,7 @@
 #include "pathfinding.h"
 #include "translations.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "units.h"
 
 #include <array>

@@ -4,7 +4,6 @@
 #include "calendar.h"
 #include "catacharset.h"
 #include "clone_ptr.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "game.h"
 #include "input.h"
@@ -23,6 +22,7 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 
 #include <algorithm>
 #include <iterator>

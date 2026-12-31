@@ -26,7 +26,6 @@
 #include "catalua.h"
 #include "color.h"
 #include "crash.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "filesystem.h"
 #include "game.h"
@@ -45,6 +44,7 @@
 #include "runtime_handlers.h"
 #include "string_formatter.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 class ui_adaptor;
@@ -537,31 +537,10 @@ int main(int argc, char* argv[]) {
                                  << SDL_VERSIONNUM_MICRO(linked_ver);
 #endif
 
-#if !defined(TILES)
-    get_options().init();
-    get_options().load();
-    get_options().save();
-    load_english_names(); // Have to set locale before initializing ncurses
-#    if defined(CATA_SDL)
-    switch (use_offscreen_video_driver_for_headless_sdl()) {
-        case offscreen_sdl_hint_result::applied:
-            DebugLog(DL::Info, DC::Main) << "SDL video driver set to offscreen for headless curses";
-            break;
-        case offscreen_sdl_hint_result::failed:
-            DebugLog(DL::Warn, DC::Main)
-                << "SDL video driver offscreen hint failed: " << SDL_GetError();
-            break;
-        case offscreen_sdl_hint_result::skipped:
-            break;
-    }
-    if (!init_sdl_platform(!test_mode)) { return 1; }
-#    endif
-#elif defined(CATA_SDL)
+#if defined(CATA_SDL)
     if (test_mode && !init_sdl_platform(false)) { return 1; }
 #endif
 
-    // in test mode don't initialize curses to avoid escape sequences being inserted into output
-    // stream
     if (!test_mode) {
         try {
             // set minimum FULL_SCREEN sizes
@@ -569,7 +548,6 @@ int main(int argc, char* argv[]) {
             FULL_SCREEN_HEIGHT = 24;
             game_ui::initialize();
         } catch (const std::exception& err) {
-            // can't use any curses function as it has not been initialized
             std::cerr << "Error while initializing the interface: " << err.what() << '\n';
             DebugLog(DL::Error, DC::Main)
                 << "Error while initializing the interface: " << err.what();

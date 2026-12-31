@@ -1,9 +1,9 @@
 #include "runtime_handlers.h"
 
-#include "cursesdef.h"
 #include "debug.h"
 #include "game.h"
 #include "init.h"
+#include "ui/text_grid.h"
 
 [[noreturn]]
 void exit_handler(int status) {

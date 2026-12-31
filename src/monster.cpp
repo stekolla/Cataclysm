@@ -13,7 +13,6 @@
 #include "coordinates.h"
 #include "creature.h"
 #include "creature_tracker.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "effect.h"
 #include "enums.h"
@@ -74,6 +73,7 @@
 #include "translations.h"
 #include "trap.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "units_utility.h"
 #include "weather/weather.h"
 

@@ -1,10 +1,10 @@
 #pragma once
 
 #include "cata_tiles.h"
-#include "cursesdef.h"
 #include "point.h"
 #include "sdl_wrappers.h"
 #include "type_id.h"
+#include "ui/text_grid.h"
 #include "units_angle.h"
 
 #include <optional>
@@ -24,7 +24,7 @@ public:
 
     /**
      * Prepare the preview window for display.
-     * @param win The catacurses window that defines the display area
+     * @param win The text grid that defines the display area
      */
     void prepare(const text_grid& win);
 

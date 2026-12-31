@@ -4,10 +4,8 @@
 
 #include <map>
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 class minesweeper_game {
 private:

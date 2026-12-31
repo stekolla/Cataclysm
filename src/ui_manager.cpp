@@ -1,11 +1,11 @@
 #include "ui_manager.h"
 
 #include "cached_options.h"
-#include "cursesdef.h"
 #include "game_ui.h"
 #include "point.h"
 #include "profile.h"
 #include "sdltiles.h"
+#include "ui/text_grid.h"
 
 #include <algorithm>
 #include <cassert>
@@ -94,23 +94,8 @@ ui_adaptor::~ui_adaptor() {
     }
 }
 
-void ui_adaptor::position_from_window(const text_grid& win) {
-    if (!win) {
-        position(point_zero, point_zero);
-    } else {
-        const rectangle<point> old_dimensions = dimensions;
-        // ensure position is updated before calling invalidate
-#ifdef TILES
-        const window_dimensions dim = get_window_dimensions(win);
-        dimensions =
-            rectangle<point>(dim.window_pos_pixel, dim.window_pos_pixel + dim.window_size_pixel);
-#else
-        const point origin(win.origin().x, win.origin().y);
-        dimensions = rectangle<point>(origin, origin + point(win.width(), win.height()));
-#endif
-        invalidated = true;
-        ui_manager::invalidate(old_dimensions, false);
-    }
+void ui_adaptor::position_from_window(const text_grid& grid) {
+    position(grid.origin(), point(grid.width(), grid.height()));
 }
 
 void ui_adaptor::position(point topleft, point size) {
@@ -131,57 +116,15 @@ void ui_adaptor::on_redraw(const redraw_callback_t& fun) { redraw_cb = fun; }
 
 void ui_adaptor::on_screen_resize(const screen_resize_callback_t& fun) { screen_resized_cb = fun; }
 
-void ui_adaptor::set_cursor(const text_grid& w, const point& pos) {
-#if !defined(TILES)
+void ui_adaptor::set_cursor(const text_grid& grid, const point& pos) {
     cursor_type = cursor::custom;
-    cursor_pos = point(w.origin().x, w.origin().y) + pos;
-#else
-    // Unimplemented
-    cursor_type = cursor::disabled;
-    static_cast<void>(w);
-    static_cast<void>(pos);
-#endif
+    cursor_pos = grid.origin() + pos;
 }
 
-void ui_adaptor::record_cursor(const text_grid& w) {
-#if !defined(TILES)
-    cursor_type = cursor::custom;
-    cursor_pos = point(w.origin().x + w.cursor().x, w.origin().y + w.cursor().y);
-#else
-    // Unimplemented
-    cursor_type = cursor::disabled;
-    static_cast<void>(w);
-#endif
-}
-
-void ui_adaptor::record_term_cursor() {
-#if !defined(TILES)
-    cursor_type = cursor::custom;
-    cursor_pos = point(catacurses::newscr.cursor().x, catacurses::newscr.cursor().y);
-#else
-    // Unimplemented
-    cursor_type = cursor::disabled;
-#endif
-}
-
-void ui_adaptor::default_cursor() {
-#if !defined(TILES)
-    cursor_type = cursor::last;
-#else
-    // Unimplemented
-    cursor_type = cursor::disabled;
-#endif
-}
-
+void ui_adaptor::record_cursor(const text_grid& grid) { set_cursor(grid, grid.cursor()); }
+void ui_adaptor::record_term_cursor() { record_cursor(game_ui::screen); }
+void ui_adaptor::default_cursor() { cursor_type = cursor::last; }
 void ui_adaptor::disable_cursor() { cursor_type = cursor::disabled; }
-
-static void restore_cursor(const point& p) {
-#if !defined(TILES)
-    catacurses::newscr.set_cursor(p);
-#else
-    static_cast<void>(p);
-#endif
-}
 
 void ui_adaptor::mark_resize() const { deferred_resize = true; }
 
@@ -371,7 +314,7 @@ void ui_adaptor::redraw_invalidated() {
                 }
             }
             if (!restart_redrawing && cursor_pos.has_value()) {
-                restore_cursor(cursor_pos.value());
+                game_ui::screen.set_cursor(*cursor_pos);
             }
         }
     } while (restart_redrawing);
@@ -393,8 +336,7 @@ background_pane::background_pane(background_redraw_cb_t redraw_cb)
         game_ui::screen.clear();
         game_ui::screen.present();
 
-        // SDL-only background draws must happen after stdscr is written, otherwise
-        // the curses refresh immediately paints over the custom background.
+        // Draw custom backgrounds after clearing the root grid.
         if (redraw_cb) { redraw_cb(); }
     });
 }

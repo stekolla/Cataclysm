@@ -200,7 +200,7 @@ void aim_activity_actor::do_turn(player_activity& act, Character& who) {
 
         // Allow interrupting activity only during 'aim and fire'.
         // Prevents '.' key for 'aim for 10 turns' from conflicting with '.' key for 'interrupt
-        // activity' in case of high input lag (curses, sdl sometimes...), but allows to interrupt
+        // activity' in case of high input lag, but allows to interrupt
         // aiming if a bug happens / stars align to cause an endless aiming loop.
         act.interruptable_with_kb = action != "AIM";
     }

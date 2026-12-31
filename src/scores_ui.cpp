@@ -2,7 +2,6 @@
 
 #include "achievement.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "event_statistics.h"
 #include "input.h"
 #include "kill_tracker.h"
@@ -13,6 +12,7 @@
 #include "ui.h"
 #include "ui/menu_style.h"
 #include "ui/tab_navigation.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>

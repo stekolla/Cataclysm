@@ -5,10 +5,8 @@
 
 #include <functional>
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 /**
  * Adaptor between UI code and the UI management system. Using this class allows
@@ -19,12 +17,12 @@ using text_grid = catacurses::window;
  * ```
  *     // Effective in the local scope
  *     ui_adaptor ui;
- *     // Ncurses window for drawing
+ *     // Text grid for drawing
  *     text_grid win;
  *     // Things to do when the game window changes size
  *     ui.on_screen_resize( [&]( ui_adaptor & ui ) {
- *         // Create an ncurses window
- *         win = text_grid(point( TERMX / 4, TERMY / 4 ),point(TERMY / 2,TERMX / 2));
+ *         // Allocate the grid at the new size
+ *         win = text_grid(point( TERMX / 4, TERMY / 4 ),point(TERMX / 2,TERMY / 2));
  *         // The window passed to this call must contain all the space the redraw
  *         // callback draws to, to ensure proper refreshing when resizing or exiting
  *         // from other UIs.
@@ -38,8 +36,7 @@ using text_grid = catacurses::window;
  *         win.clear();
  *         // Print things
  *         win.print(point_zero, "Hello World!" );
- *         // Record the cursor position for screen readers and IME preview to
- *         // correctly function on curses
+ *         // Remember the selected cell
  *         ui.record_cursor( win );
  *         // Write to frame buffer
  *         win.present();
@@ -110,8 +107,7 @@ public:
     /**
      * Set the position and size of the UI to that of an imaginary
      * `text_grid` in normal font, except that the size can be zero.
-     * Note that `topleft` and `size` are in console cells on both tiles
-     * and curses builds.
+     * Both arguments use text cells.
      **/
     void position(point topleft, point size);
     /**
@@ -141,19 +137,7 @@ public:
     /* See `on_redraw`. */
     void on_screen_resize(const screen_resize_callback_t& fun);
 
-    /**
-     * Automatically set the termianl cursor to a window position after
-     * drawing is done. The cursor position of the last drawn UI takes
-     * effect. This ensures the cursor is always set to the desired position
-     * even if some subsequent drawing code moves the cursor, so screen
-     * readers (and in the case of text input, the IME preview) can
-     * correctly function. This is only supposed to be called from the
-     * `on_redraw` callback on the `ui_adaptor` argument of the callback.
-     * Currently only supports curses (on tiles, the windows may have
-     * different cell sizes, so the current implementation of recording the
-     * on-screen position does not work, and screen readers do not work with
-     * the current tiles implementation anyway).
-     */
+    // Preserve the last selected cell across overlapping redraw callbacks.
     void set_cursor(const text_grid& win, const point& pos);
     /**
      * Record the current window cursor position and restore it when drawing
@@ -213,7 +197,7 @@ public:
 private:
     static void invalidation_consistency_and_optimization();
 
-    // pixel dimensions in tiles, console cell dimensions in curses
+    // pixel dimensions in tiles, cell dimensions in headless tests
     rectangle<point> dimensions;
     redraw_callback_t redraw_cb;
     screen_resize_callback_t screen_resized_cb;
@@ -252,7 +236,7 @@ namespace ui_manager {
 /**
  * Invalidate a portion of the screen when a UI is resized, closed, etc.
  * Not supposed to be directly called by the user.
- * rect is the pixel dimensions in tiles or console cell dimensions in curses
+ * rect is the pixel dimensions in tiles or cell dimensions in headless tests
  **/
 void invalidate(const rectangle<point>& rect, bool reenable_uis_below);
 /**

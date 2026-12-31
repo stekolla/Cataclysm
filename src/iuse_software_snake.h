@@ -1,9 +1,7 @@
 #pragma once
 
-namespace catacurses {
-class window;
-} // namespace catacurses
-using text_grid = catacurses::window;
+class text_grid;
+
 
 class snake_game {
 public:

@@ -3,7 +3,6 @@
 #include "ammo.h"
 #include "cata_utility.h"
 #include "catacharset.h"
-#include "cursesdef.h"
 #include "damage.h"
 #include "flag.h"
 #include "input.h"
@@ -19,6 +18,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/text_grid.h"
 #include "uistate.h"
 
 #include <algorithm>

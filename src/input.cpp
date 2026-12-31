@@ -4,7 +4,6 @@
 #include "avatar.h"
 #include "catacharset.h"
 #include "color.h"
-#include "cursesdef.h"
 #include "debug.h"
 #include "filesystem.h"
 #include "fstream_utils.h"
@@ -23,6 +22,7 @@
 #include "string_input_popup.h"
 #include "string_utils.h"
 #include "translations.h"
+#include "ui/text_grid.h"
 #include "ui_manager.h"
 
 #include <algorithm>
@@ -1175,8 +1175,7 @@ action_id input_context::display_menu(const bool permit_execute_action) {
             mvwprintz(w_help, point(52, i + 10), col, "%s", get_desc(action_id));
         }
 
-        // spopup.query_string() will call w_help.present(), and should
-        // be called last to position the cursor at the correct place in the curses build.
+        // The filter editor presents the help grid after drawing the prompt.
         spopup.text(filter_phrase);
         spopup.query_string(false, true);
         // Record cursor immediately after spopup drawing

@@ -12,7 +12,6 @@
 #    include "character_state_provider.h"
 #    include "clzones.h"
 #    include "cuboid_rectangle.h"
-#    include "cursesdef.h"
 #    include "debug.h"
 #    include "dynamic_atlas.h"
 #    include "enchantments/enchantment.h"
@@ -76,6 +75,7 @@
 #    include "trap.h"
 #    include "travel/travel_destination.h"
 #    include "type_id.h"
+#    include "ui/text_grid.h"
 #    include "ui/zone_editor.h"
 #    include "utils/memory_stream.h"
 #    include "vehicle/veh_type.h"
@@ -257,7 +257,7 @@ void draw_zone_overlay(const draw_zone_overlay_options& opt) {
     if (opt.draw_label && !opt.name.empty()) {
         const point center(opt.rect.x + opt.rect.w / 2, opt.rect.y + opt.rect.h / 2);
         opt.overlay_strings
-            .emplace(center, formatted_text(opt.name, catacurses::white, text_alignment::center));
+            .emplace(center, formatted_text(opt.name, game_ui::white, text_alignment::center));
     }
 }
 
@@ -268,20 +268,20 @@ static int msgtype_to_tilecolor(const game_message_type type, const bool bOldMsg
 
     switch (type) {
         case m_good:
-            return iBold + catacurses::green;
+            return iBold + game_ui::green;
         case m_bad:
-            return iBold + catacurses::red;
+            return iBold + game_ui::red;
         case m_mixed:
         case m_headshot:
-            return iBold + catacurses::magenta;
+            return iBold + game_ui::magenta;
         case m_neutral:
-            return iBold + catacurses::white;
+            return iBold + game_ui::white;
         case m_warning:
         case m_critical:
-            return iBold + catacurses::yellow;
+            return iBold + game_ui::yellow;
         case m_info:
         case m_grazing:
-            return iBold + catacurses::blue;
+            return iBold + game_ui::blue;
         default:
             break;
     }
@@ -2210,7 +2210,7 @@ void tileset_loader::load_internal(
             }
             const nc_color curse_color = colors.name_to_color(color_str);
             if (curse_color == c_unset) { return {std::nullopt, std::nullopt}; }
-            return {static_cast<SDL_Color>(curses_color_to_RGB(curse_color)), std::nullopt};
+            return {static_cast<SDL_Color>(color_to_rgb(curse_color)), std::nullopt};
         };
 
         auto parse_blend_mode = [](const std::string& str) -> tint_blend_mode {
@@ -2363,28 +2363,27 @@ void tileset_loader::load_ascii_set(const JsonObject& entry) {
     int FG = -1;
     const std::string scolor = entry.get_string("color", "DEFAULT");
     if (scolor == "BLACK") {
-        FG = catacurses::black;
+        FG = game_ui::black;
     } else if (scolor == "RED") {
-        FG = catacurses::red;
+        FG = game_ui::red;
     } else if (scolor == "GREEN") {
-        FG = catacurses::green;
+        FG = game_ui::green;
     } else if (scolor == "YELLOW") {
-        FG = catacurses::yellow;
+        FG = game_ui::yellow;
     } else if (scolor == "BLUE") {
-        FG = catacurses::blue;
+        FG = game_ui::blue;
     } else if (scolor == "MAGENTA") {
-        FG = catacurses::magenta;
+        FG = game_ui::magenta;
     } else if (scolor == "CYAN") {
-        FG = catacurses::cyan;
+        FG = game_ui::cyan;
     } else if (scolor == "WHITE") {
-        FG = catacurses::white;
+        FG = game_ui::white;
     } else if (scolor == "DEFAULT") {
         FG = -1;
     } else {
         entry.throw_error("invalid color for ASCII", "color");
     }
-    // Add an offset for bold colors (ncurses has this bold attribute,
-    // this mimics it). bold does not apply to default color.
+    // Bold uses the bright palette except for the default color.
     if (FG != -1 && entry.get_bool("bold", false)) { FG += 8; }
     const int base_offset = offset + in_image_offset;
     // Finally load all 256 ASCII chars (actually extended ASCII)
@@ -2775,7 +2774,7 @@ void cata_tiles::draw(
 
             if (!local_tiles.empty()) {
                 zones_to_draw.push_back(
-                    {std::move(local_tiles), curses_color_to_SDL(zone.get_type().obj().color()),
+                    {std::move(local_tiles), color_to_sdl(zone.get_type().obj().color()),
                      zone.get_name()});
             }
         });
@@ -2815,7 +2814,7 @@ void cata_tiles::draw(
                 (selected_min.y() + selected_max.y()) / 2);
             overlay_strings.emplace(
                 player_to_screen(center) + point(tile_width / 2, 0),
-                formatted_text(label, catacurses::white, direction::NORTH));
+                formatted_text(label, game_ui::white, direction::NORTH));
         }
     }
 
@@ -3003,7 +3002,7 @@ void cata_tiles::draw(
                         overlay_strings.emplace(
                             player_to_screen(point_bub_ms(temp_x, temp_y))
                                 + point(tile_width / 2, 0),
-                            formatted_text(std::to_string(scent_value), 8 + catacurses::yellow,
+                            formatted_text(std::to_string(scent_value), 8 + game_ui::yellow,
                                            direction::NORTH));
                     }
                 }
@@ -3017,7 +3016,7 @@ void cata_tiles::draw(
                             player_to_screen(point_bub_ms(temp_x, temp_y))
                                 + point(tile_width / 2, 0),
                             formatted_text(
-                                scent_type.c_str(), 8 + catacurses::yellow, direction::NORTH));
+                                scent_type.c_str(), 8 + game_ui::yellow, direction::NORTH));
                     }
                 }
 
@@ -3029,11 +3028,11 @@ void cata_tiles::draw(
                             rad_overridden
                                 ? rad_override->second
                                 : here.get_radiation({temp_x, temp_y, center.z()});
-                        catacurses::base_color col;
+                        game_ui::base_color col;
                         if (rad_value > 0) {
-                            col = catacurses::green;
+                            col = game_ui::green;
                         } else {
-                            col = catacurses::cyan;
+                            col = game_ui::cyan;
                         }
                         overlay_strings.emplace(
                             player_to_screen(point_bub_ms(temp_x, temp_y))
@@ -3050,17 +3049,17 @@ void cata_tiles::draw(
                     short color;
                     const short bold = 8;
                     if (temp > 40_c) {
-                        color = catacurses::red;
+                        color = game_ui::red;
                     } else if (temp > 25_c) {
-                        color = catacurses::yellow + bold;
+                        color = game_ui::yellow + bold;
                     } else if (temp > 10_c) {
-                        color = catacurses::green + bold;
+                        color = game_ui::green + bold;
                     } else if (temp > 0_c) {
-                        color = catacurses::white + bold;
+                        color = game_ui::white + bold;
                     } else if (temp > -10_c) {
-                        color = catacurses::cyan + bold;
+                        color = game_ui::cyan + bold;
                     } else {
-                        color = catacurses::blue + bold;
+                        color = game_ui::blue + bold;
                     }
                     const auto display_option = get_option<std::string>("USE_CELSIUS");
                     const int temp_value =
@@ -3081,8 +3080,7 @@ void cata_tiles::draw(
 
                     // color overlay.
                     auto block_color =
-                        visibility ? windowsPalette[catacurses::green]
-                                   : SDL_Color{192, 192, 192, 255};
+                        visibility ? windowsPalette[game_ui::green] : SDL_Color{192, 192, 192, 255};
                     block_color.a = 100;
                     color_blocks.first = SDL_BLENDMODE_BLEND;
                     color_blocks.second
@@ -3093,7 +3091,7 @@ void cata_tiles::draw(
                     overlay_strings.emplace(
                         player_to_screen(point_bub_ms(temp_x, temp_y))
                             + point(tile_width / 4, tile_height / 4),
-                        formatted_text(visibility_str, catacurses::black, direction::NORTH));
+                        formatted_text(visibility_str, game_ui::black, direction::NORTH));
                 }
 
                 static std::vector<SDL_Color> lighting_colors;
@@ -3115,7 +3113,7 @@ void cata_tiles::draw(
                     // string overlay
                     overlay_strings.emplace(
                         tile_pos + quarter_tile,
-                        formatted_text(text, catacurses::black, direction::NORTH));
+                        formatted_text(text, game_ui::black, direction::NORTH));
                 };
 
                 if (g->display_overlay_state(ACTION_DISPLAY_LIGHTING)) {
@@ -3165,7 +3163,7 @@ void cata_tiles::draw(
                         overlay_strings.emplace(
                             player_to_screen(point_bub_ms(temp_x, temp_y))
                                 + point(tile_width / 4, tile_height / 4),
-                            formatted_text(label, catacurses::black, direction::NORTH));
+                            formatted_text(label, game_ui::black, direction::NORTH));
                     }
                 }
 
@@ -3176,48 +3174,48 @@ void cata_tiles::draw(
                         const auto absorption = ov_ch.absorption_cache[ov_idx];
                         // We have 3 states of base terrain absorption, 3 states of furniture/wall
                         // provided absorption, and possibly snow.
-                        catacurses::base_color col;
+                        game_ui::base_color col;
                         SDL_Color block_color;
 
                         // Step through our most likely options.
                         if (absorption == SOUND_ABSORPTION_OPEN_FIELD) {
                             block_color = {0, 255, 0, 100}; // Light Green - Open, no sound
                                                             // absorption
-                            col = catacurses::black;
+                            col = game_ui::black;
                         } else if (absorption == SOUND_ABSORPTION_LIGHT_VEGITATION) {
                             block_color = {0, 200, 0, 100}; // Green - Light Vegitation/Farmland
-                            col = catacurses::white;
+                            col = game_ui::white;
                         } else if (absorption == SOUND_ABSORPTION_FOREST_FALL) {
                             block_color = {150, 150, 0, 100}; // Yellow - Forest-Fall
-                            col = catacurses::red;
+                            col = game_ui::red;
                         } else if (absorption == SOUND_ABSORPTION_FOREST) {
                             block_color = {0, 150, 0, 100}; // Dark Green - Forest
-                            col = catacurses::white;
+                            col = game_ui::white;
                         } else if (absorption > SOUND_ABSORPTION_WALL) {
                             block_color = {150, 50, 200, 100}; // Purple-Ish - Sound absorption
                                                                // higher than that of a wall.
                                                                // Something Funky has happened.
-                            col = catacurses::red;
+                            col = game_ui::red;
                         } else if (absorption == SOUND_ABSORPTION_WALL) {
                             block_color = {200, 0, 0, 100}; // Red - Wall
-                            col = catacurses::blue;
+                            col = game_ui::blue;
                         } else if (absorption > SOUND_ABSORPTION_THICK_BARRIER) {
                             block_color = {200, 80, 0, 100}; // Orange - Thick Barrier +
-                            col = catacurses::red;
+                            col = game_ui::red;
                         } else if (absorption == SOUND_ABSORPTION_THICK_BARRIER) {
                             block_color = {255, 130, 0, 100}; // Light Orange - Thick Barrier
-                            col = catacurses::white;
+                            col = game_ui::white;
                         } else if (absorption > SOUND_ABSORPTION_BARRIER) {
                             block_color = {0, 0, 255, 100}; // Blue - Barrier +
-                            col = catacurses::red;
+                            col = game_ui::red;
                         } else if (absorption == SOUND_ABSORPTION_BARRIER) {
                             block_color = {0, 0, 150, 100}; // Light Blue - Barrier
-                            col = catacurses::white;
+                            col = game_ui::white;
                         } else {
                             // Our remaining case is if a tile has more absorption than a forest but
                             // less than a barrier, which means snow.
                             block_color = {255, 255, 255, 255}; // White - Snow
-                            col = catacurses::black;
+                            col = game_ui::black;
                         }
                         color_blocks.first = SDL_BLENDMODE_BLEND;
                         color_blocks.second
@@ -3250,7 +3248,7 @@ void cata_tiles::draw(
                         overlay_strings.emplace(
                             player_to_screen(point_bub_ms(temp_x, temp_y))
                                 + point(tile_width / 4, tile_height / 4),
-                            formatted_text(label, catacurses::black, direction::NORTH));
+                            formatted_text(label, game_ui::black, direction::NORTH));
                     }
                 }
 
@@ -3463,7 +3461,7 @@ void cata_tiles::draw(
             draw_zone_overlay(
                 {.renderer = renderer,
                  .rect = tile_rect,
-                 .color = curses_color_to_SDL(c_light_green),
+                 .color = color_to_sdl(c_light_green),
                  .overlay_strings = overlay_strings,
                  .alpha = 128,
                  .draw_label = false});
@@ -3551,7 +3549,7 @@ void cata_tiles::draw(
                     if (more) { text += "+"; }
                     overlay_strings.emplace(
                         player_to_screen(p.pos.xy()) + point(tile_width / 2, 0),
-                        formatted_text(text, catacurses::red, direction::NORTH));
+                        formatted_text(text, game_ui::red, direction::NORTH));
                 }
             }
         }
@@ -3980,7 +3978,7 @@ void cata_tiles::draw(
                 screen_tl.y + (screen_br.y - screen_tl.y) / 2);
 
             overlay_strings.emplace(
-                center_pt, formatted_text(zone.name, catacurses::white, text_alignment::center));
+                center_pt, formatted_text(zone.name, game_ui::white, text_alignment::center));
         }
     }
 
@@ -6588,7 +6586,7 @@ void cata_tiles::draw_zones_frame(std::multimap<point, formatted_text>& overlay_
         if (zone) {
             overlay_strings.emplace(
                 player_to_screen(center_local.xy()),
-                formatted_text(zone->get_name(), catacurses::white, direction::NORTH));
+                formatted_text(zone->get_name(), game_ui::white, direction::NORTH));
         }
         return;
     }
@@ -6599,8 +6597,7 @@ void cata_tiles::draw_zones_frame(std::multimap<point, formatted_text>& overlay_
     draw_zone_overlay({
         .renderer = renderer,
         .rect = {screen_tl.x, screen_tl.y, screen_br.x - screen_tl.x, screen_br.y - screen_tl.y},
-        .color = zone ? curses_color_to_SDL(zone->get_type().obj().color())
-                      : curses_color_to_SDL(c_light_green),
+        .color = zone ? color_to_sdl(zone->get_type().obj().color()) : color_to_sdl(c_light_green),
         .overlay_strings = overlay_strings,
         .name = zone ? zone->get_name() : "",
     });
