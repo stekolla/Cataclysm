@@ -23,15 +23,15 @@ TEST_CASE("dialogue_window_handles_keyboard_input", "[npc_talk][wasm]") {
     auto restore_test_mode = restore_on_out_of_scope(test_mode);
     auto restore_screen_width = restore_on_out_of_scope(TERMX);
     auto restore_screen_height = restore_on_out_of_scope(TERMY);
-    auto restore_screen = restore_on_out_of_scope(catacurses::stdscr);
+    auto restore_screen = restore_on_out_of_scope(game_ui::screen);
     const auto restore_timeout = on_out_of_scope([timeout = inp_mngr.get_timeout()] {
         inp_mngr.set_timeout(timeout);
     });
-    const auto close_screen = on_out_of_scope([] { catacurses::endwin(); });
+    const auto close_screen = on_out_of_scope([] { game_ui::shutdown(); });
     {
         // Interface startup reloads options. Keep the test world's loaded options.
         const auto restore_options = restore_on_out_of_scope(get_options());
-        catacurses::init_interface();
+        game_ui::initialize();
     }
     TERMX = get_terminal_width();
     TERMY = get_terminal_height();

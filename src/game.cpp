@@ -556,8 +556,8 @@ void game_ui::init_ui() {
     get_options()
         .sync_terminal_dimensions(TERMX * get_scaling_factor(), TERMY * get_scaling_factor());
 #else
-    TERMY = catacurses::stdscr.height();
-    TERMX = catacurses::stdscr.width();
+    TERMY = game_ui::screen.height();
+    TERMX = game_ui::screen.width();
 
     // try to make FULL_SCREEN_HEIGHT symmetric according to TERMY
     if (TERMY % 2) {
@@ -3809,7 +3809,7 @@ shared_ptr_fast<ui_adaptor> game::create_or_get_main_ui_adaptor() {
             constexpr int MINIMAP_WIDTH = MINIMAP_HEIGHT;
             w_minimap = w_minimap_ptr = text_grid(point_zero, point(MINIMAP_WIDTH, MINIMAP_HEIGHT));
 
-            ui.position_from_window(catacurses::stdscr);
+            ui.position_from_window(game_ui::screen);
         });
         ui->mark_resize();
     }

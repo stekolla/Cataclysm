@@ -369,7 +369,7 @@ auto veh_interact::create_or_get_ui_adaptor() -> shared_ptr_fast<ui_adaptor> {
                 return;
             }
             allocate_windows();
-            current_ui.position_from_window(catacurses::stdscr);
+            current_ui.position_from_window(game_ui::screen);
         });
         current_ui->mark_resize();
         current_ui->on_redraw([this](const ui_adaptor&) {

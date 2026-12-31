@@ -1975,7 +1975,7 @@ bool handle_resize(int w, int h) {
         TERMINAL_WIDTH = WindowWidth / fontwidth / scaling_factor;
         TERMINAL_HEIGHT = WindowHeight / fontheight / scaling_factor;
         reinitialize_framebuffer(true);
-        catacurses::stdscr = text_grid(point_zero, point(TERMINAL_WIDTH, TERMINAL_HEIGHT));
+        game_ui::screen = text_grid(point_zero, point(TERMINAL_WIDTH, TERMINAL_HEIGHT));
         throwErrorIf(!SetupRenderTarget(), "SetupRenderTarget failed");
         game_ui::init_ui();
         ui_manager::screen_resized();
@@ -3669,7 +3669,7 @@ static void init_term_size_and_scaling_factor() {
 }
 
 // Basic Init, create the font, backbuffer, etc
-void catacurses::init_interface() {
+void game_ui::initialize() {
     last_input = input_event();
     inputdelay = -1;
 
@@ -3723,7 +3723,7 @@ void catacurses::init_interface() {
         throw;
     }
 
-    stdscr = newwin(get_terminal_height(), get_terminal_width(), point_zero);
+    screen = text_grid(point_zero, point(get_terminal_width(), get_terminal_height()));
     // newwin calls `new WINDOW`, and that will throw, but not return nullptr.
 
 #    if defined(__ANDROID__)
@@ -3792,7 +3792,7 @@ void tileset_loading::report_loaded_tilesets() {
 }
 
 // Ends the terminal, destroy everything
-void catacurses::endwin() {
+void game_ui::shutdown() {
     tilecontext.reset();
     overmap_tilecontext.reset();
     font.reset();

@@ -213,8 +213,8 @@ void debug_reset_ignored_messages();
 std::string capture_debugmsg_during(const std::function<void()>& func);
 
 /**
- * Should be called after catacurses::stdscr is initialized.
- * If catacurses::stdscr is available, shows all buffered debugmsg prompts,
+ * Should be called after game_ui::screen is initialized.
+ * If game_ui::screen is available, shows all buffered debugmsg prompts,
  * including any that were queued from worker threads.
  */
 void replay_buffered_debugmsg_prompts();
@@ -227,7 +227,7 @@ void flush_debug_log();
 
 /**
  * Show any debugmsg prompts that were deferred from worker threads.
- * Must be called from the main thread with catacurses::stdscr available.
+ * Must be called from the main thread with game_ui::screen available.
  */
 void drain_worker_thread_debugmsgs();
 

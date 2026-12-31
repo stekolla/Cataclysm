@@ -1298,7 +1298,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
             point(OVERMAP_LEGEND_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
 
 
-        ui.position_from_window(catacurses::stdscr);
+        ui.position_from_window(game_ui::screen);
     });
     ui.mark_resize();
 

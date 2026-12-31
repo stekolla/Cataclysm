@@ -36,7 +36,7 @@ namespace catacurses {
 
 /// @throws std::exception upon any errors. The caller should display / log it
 /// and abort the program. Only continue the program when this returned normally.
-void init_interface();
+
 
 /**
  * A wrapper over a pointer to a curses window.
@@ -101,7 +101,7 @@ using chtype = int;
 using attr_t = unsigned short;
 
 extern window newscr;
-extern window stdscr;
+
 
 window newwin(int nlines, int ncols, point begin);
 void wborder(
@@ -132,7 +132,7 @@ void init_pair(short pair, base_color f, base_color b);
 void wmove(const window& win, point p);
 void clear();
 void erase();
-void endwin();
+
 void mvwaddch(const window& win, point p, chtype ch);
 void wclear(const window& win);
 void curs_set(int visibility);
@@ -175,3 +175,9 @@ inline void catacurses::window::border(
     int left, int right, int top, int bottom, int tl, int tr, int bl, int br) const {
     wborder(*this, left, right, top, bottom, tl, tr, bl, br);
 }
+
+namespace game_ui {
+extern text_grid screen;
+void initialize();
+void shutdown();
+} // namespace game_ui

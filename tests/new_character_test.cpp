@@ -220,13 +220,13 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
     const auto restore_height = restore_on_out_of_scope(TERMY);
     const auto restore_full_width = restore_on_out_of_scope(FULL_SCREEN_WIDTH);
     const auto restore_full_height = restore_on_out_of_scope(FULL_SCREEN_HEIGHT);
-    const auto restore_screen = restore_on_out_of_scope(catacurses::stdscr);
-    const auto close_screen = on_out_of_scope([] { catacurses::endwin(); });
+    const auto restore_screen = restore_on_out_of_scope(game_ui::screen);
+    const auto close_screen = on_out_of_scope([] { game_ui::shutdown(); });
     FULL_SCREEN_WIDTH = 80;
     FULL_SCREEN_HEIGHT = 24;
     {
         const auto restore_options = restore_on_out_of_scope(get_options());
-        catacurses::init_interface();
+        game_ui::initialize();
     }
     TERMX = get_terminal_width();
     TERMY = get_terminal_height();

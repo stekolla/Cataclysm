@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <memory>
 
-catacurses::window catacurses::stdscr;
+text_grid game_ui::screen;
 std::array<cata_cursesport::pairs, 100> cata_cursesport::colorpairs; // storage for pair'ed colored
 
 static bool wmove_internal(const catacurses::window& win_, point p) {
@@ -105,7 +105,7 @@ void catacurses::wrefresh(const window& win) {
 }
 
 // Refreshes the main window, causing it to redraw on top.
-void catacurses::refresh() { return wrefresh(stdscr); }
+void catacurses::refresh() { return wrefresh(game_ui::screen); }
 
 void catacurses::doupdate() { refresh_display(); }
 
@@ -151,7 +151,7 @@ void catacurses::werase(const window& win_) {
 }
 
 // erases the main window of all text and attributes
-void catacurses::erase() { return werase(stdscr); }
+void catacurses::erase() { return werase(game_ui::screen); }
 
 // pairs up a foreground and background color and puts it into the array of pairs
 void catacurses::init_pair(const short pair, const base_color f, const base_color b) {
@@ -167,7 +167,7 @@ void catacurses::wmove(const window& win_, point p) {
 }
 
 // Clears the main window     I'm not sure if its suppose to do this?
-void catacurses::clear() { return wclear(stdscr); }
+void catacurses::clear() { return wclear(game_ui::screen); }
 
 // adds a character to the window
 void catacurses::mvwaddch(const window& win, point p, const chtype ch) {
@@ -184,8 +184,9 @@ void catacurses::wclear(const window& win_) {
         return;
     }
 
-    for (int i = 0; i < win->pos.y && i < stdscr.get<cata_cursesport::WINDOW>()->height; i++) {
-        stdscr.get<cata_cursesport::WINDOW>()->line[i].touched = true;
+    for (int i = 0; i < win->pos.y && i < game_ui::screen.get<cata_cursesport::WINDOW>()->height;
+         i++) {
+        game_ui::screen.get<cata_cursesport::WINDOW>()->line[i].touched = true;
     }
 }
 

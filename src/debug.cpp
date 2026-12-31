@@ -246,7 +246,7 @@ std::set<std::string> ignored_messages;
 } // namespace
 
 // debugmsg prompts that could not be shown immediately are buffered and replayed when
-// catacurses::stdscr is available need to use method here to ensure `buffered_prompts` vector is
+// game_ui::screen is available need to use method here to ensure `buffered_prompts` vector is
 // initialized single time
 static std::vector<buffered_prompt_info>& buffered_prompts() {
     static std::vector<buffered_prompt_info> buffered_prompts;
@@ -255,7 +255,7 @@ static std::vector<buffered_prompt_info>& buffered_prompts() {
 
 static void debug_error_prompt(
     const char* filename, const char* line, const char* funcname, const char* text, bool force) {
-    assert(catacurses::stdscr);
+    assert(game_ui::screen);
     assert(filename != nullptr);
     assert(line != nullptr);
     assert(funcname != nullptr);
@@ -291,7 +291,7 @@ static void debug_error_prompt(
     // the graphics are correct when the debug message is displayed during a
     // redraw callback.
     ui_adaptor ui(ui_adaptor::debug_message_ui{});
-    const auto init_window = [](ui_adaptor& ui) { ui.position_from_window(catacurses::stdscr); };
+    const auto init_window = [](ui_adaptor& ui) { ui.position_from_window(game_ui::screen); };
     init_window(ui);
     ui.on_screen_resize(init_window);
     const std::string message = string_format(
@@ -321,10 +321,10 @@ static void debug_error_prompt(
 #endif // TILES
     );
     ui.on_redraw([&](const ui_adaptor&) {
-        catacurses::erase();
+        game_ui::screen.clear();
         fold_and_print(
-            catacurses::stdscr, point_zero, catacurses::stdscr.width(), c_light_red, "%s", message);
-        catacurses::stdscr.present();
+            game_ui::screen, point_zero, game_ui::screen.width(), c_light_red, "%s", message);
+        game_ui::screen.present();
     });
 
 #if defined(__ANDROID__)
@@ -367,7 +367,7 @@ void replay_buffered_debugmsg_prompts() {
 }
 
 void drain_worker_thread_debugmsgs() {
-    if (!catacurses::stdscr) { return; }
+    if (!game_ui::screen) { return; }
     std::vector<buffered_prompt_info> pending;
     {
         std::lock_guard<std::mutex> lock(g_worker_prompts_mutex);

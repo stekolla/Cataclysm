@@ -41,15 +41,15 @@ struct mission_browser_ui {
     restore_on_out_of_scope<bool> restore_test_mode{test_mode};
     restore_on_out_of_scope<int> restore_screen_width{TERMX};
     restore_on_out_of_scope<int> restore_screen_height{TERMY};
-    restore_on_out_of_scope<catacurses::window> restore_screen{catacurses::stdscr};
+    restore_on_out_of_scope<catacurses::window> restore_screen{game_ui::screen};
     on_out_of_scope restore_timeout{[timeout = inp_mngr.get_timeout()] {
         inp_mngr.set_timeout(timeout);
     }};
-    on_out_of_scope close_screen{[] { catacurses::endwin(); }};
+    on_out_of_scope close_screen{[] { game_ui::shutdown(); }};
 
     mission_browser_ui() {
         const auto restore_options = restore_on_out_of_scope(get_options());
-        catacurses::init_interface();
+        game_ui::initialize();
         TERMX = get_terminal_width();
         TERMY = get_terminal_height();
         test_mode = false;

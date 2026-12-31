@@ -6,15 +6,15 @@
 #    include "output.h"
 
 catacurses::window catacurses::newscr;
-void catacurses::init_interface() {
-    stdscr = newwin(FULL_SCREEN_HEIGHT, FULL_SCREEN_WIDTH, point_zero);
-    newscr = stdscr;
+void game_ui::initialize() {
+    screen = text_grid(point_zero, point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
+    catacurses::newscr = screen;
     init_colors();
 }
 
-void catacurses::endwin() {
-    newscr = {};
-    stdscr = {};
+void game_ui::shutdown() {
+    catacurses::newscr = {};
+    screen = {};
 }
 
 // Tests inspect grid contents directly and never access the host terminal.

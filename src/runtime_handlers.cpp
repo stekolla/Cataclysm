@@ -10,6 +10,6 @@ void exit_handler(int status) {
     DynamicDataLoader::get_instance().unload_data();
     deinitDebug();
     g.reset();
-    catacurses::endwin();
+    game_ui::shutdown();
     exit(status);
 }

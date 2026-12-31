@@ -127,7 +127,7 @@ static void signal_handler(int signal) {
         bool confirmed = query_yn(_("Really Quit?  All unsaved changes will be lost."));
         inp_mngr.set_timeout(old_timeout);
         ui_manager::redraw_invalidated();
-        catacurses::doupdate();
+        refresh_display();
         if (!confirmed) { return; }
     }
     exit_handler(0);
@@ -567,7 +567,7 @@ int main(int argc, char* argv[]) {
             // set minimum FULL_SCREEN sizes
             FULL_SCREEN_WIDTH = 80;
             FULL_SCREEN_HEIGHT = 24;
-            catacurses::init_interface();
+            game_ui::initialize();
         } catch (const std::exception& err) {
             // can't use any curses function as it has not been initialized
             std::cerr << "Error while initializing the interface: " << err.what() << '\n';
@@ -629,7 +629,6 @@ int main(int argc, char* argv[]) {
 
     game_ui::init_ui();
 
-    catacurses::curs_set(0); // Invisible cursor here, because MAPBUFFER.load() is crash-prone
 
 #if !defined(_WIN32)
     struct sigaction sigIntHandler;
