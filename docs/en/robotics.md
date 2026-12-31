@@ -57,8 +57,8 @@ including wrecks placed in repair scenes. The table assumes 1× loot availabilit
 | Public works                 | Industrial utility (40%; 1–2)                                                               | Hauler or cleaner (15%; 1)            |
 | Warehouse                    | Hauler (25%; 1–2)                                                                           | Hauler (10%; 1)                       |
 | Automated logistics depot    | [Utility and security](#automated-logistics-depot)                                          | Hauler (75%)                          |
-| Robotics service center      | Industrial utility (30%; at most 1)                                                         | Skitterbot, hauler, grocery (100%)    |
-| Robotics showroom            | Grocery (100%; 1–2), extra grocery (50%; 1), skitterbot (50%; 1), security android (10%; 1) | Skitterbot (30%; 1)                   |
+| Robotics service center      | Hauler (30%; 1)                                                                             | Skitterbot, hauler, grocery (100%)    |
+| Robotics showroom            | Grocery bot (80%; 1), skitterbot (35%; 1), security android near the staff doorway (10%; 1) | Skitterbot (30%; 1)                   |
 | Robot recycling facility     | Cleaner (75%; 1)                                                                            | Two grocery bots and a hauler (100%)  |
 | Robotics manufacturing plant | [Production and test platforms](#robotics-manufacturing-plant)                              | Assembly rejects (1–3 at normal loot) |
 | Sewage treatment             | Cleaner (60%; 1–3)                                                                          | Cleaner (15%; 1)                      |
@@ -71,7 +71,9 @@ including wrecks placed in repair scenes. The table assumes 1× loot availabilit
 | Large apartment complex      | Skitterbot or grocery (15%; 1–2)                                                            | —                                     |
 | Selected modern houses       | Skitterbot (2%; 1)                                                                          | —                                     |
 
-Use a weighted nested placement with a `null` alternative for one roll per population.
+For a site with a shared difficulty, reserve each encounter against its tile allowance.
+For older maps that deploy robots together, use a weighted nested placement with a
+`null` alternative for one roll per population.
 Inside the selected chunk, guaranteed `place_monster` entries with `one_or_none` cap each
 draw at one, regardless of the monster density setting. Do not put the probability on each
 repeated monster draw. In the mall, two independent 50% grocery deployments of three each
@@ -123,6 +125,14 @@ The world remembers the authorized footprint for guards that spawn or load later
 guards retain their credentials if they leave the depot or the game is saved and reloaded.
 Authorization does not restore destroyed guards, unlock inventory, or change another depot.
 
+### Civilian robotics locations
+
+The service center, showroom and recycling facility use the
+[moderate population allowance](control-monster-spawns.md#add-a-location-specific-population).
+Each named encounter below reserves one request. The local group can use the remaining
+allowance on the same overmap tile. Regional populations roll separately. The depot and
+manufacturing plant offer more concentrated specialist stock at higher difficulty.
+
 ### Robotics service center
 
 An uncommon one-tile civilian repair shop (`s_robotics_service`). A glass entry opens
@@ -131,11 +141,12 @@ cart aisle past receiving to the marked test floor. Electronics diagnostics and
 mechanical repair face each other across the aisle. The matching roof has no
 interior access.
 
-The regular salvage is electrician's tools, mechanical tools, modules, and replacement
-assemblies. A skitterbot sits opened up at the diagnostic bench, a hauler waits beside the
-mechanical bench, and a grocery bot is staged by receiving. Staff zombies and an occasional
-hauler or cleaner can interrupt a visit. The shop does not stock intact robots or military
-equipment.
+Look for a soldering iron at diagnostics and tools in both repair bays. Specialist stock
+gets one roll each for electronic components (70%), service parts (80%) and mechanical
+assemblies (60%). A skitterbot sits opened up at the diagnostic bench, a hauler waits
+beside the mechanical bench, and a grocery bot is staged by receiving. A technician zombie
+can appear at the mechanical bench (75%) and a hauler in the test lane (30%).
+The shop does not stock intact robots or military equipment.
 
 ### Robotics showroom
 
@@ -143,9 +154,10 @@ An uncommon one-tile urban Uncanny retailer (`s_robotics_showroom`). A robotic a
 serves a breakfast table in a furnished window display. Electronics and manuals line
 the sales floor opposite the display. A shared sales and service counter separates
 the showroom from the staff workshop and locked stockroom.
-Two to four ordinary zombies share the store with live demonstration and security units.
-The locked retail stockroom rolls independently for an inactive grocery bot (65%) and skitterbot
-(35%). Consumer electronics and manuals round out the inventory, with little specialized salvage.
+The grocery bot and skitterbot demonstrations roll independently. A security android can
+appear near the staff entrance. The sales floor carries phones, consumer electronics and
+reference books. At normal loot availability the locked stockroom has a 75% chance of
+one inactive robot, either a grocery bot (65%) or a skitterbot (35%).
 
 ### Robot recycling facility
 
@@ -156,9 +168,11 @@ offers a tiny motor on the shelf and a sensor array on the counter, both accessi
 without tools. The freight lane runs past battery quarantine and two teardown
 stations to the sorting bins and metal compactor. A pair of grocery bots awaits
 disassembly at the hoists, and a broken hauler sits in receiving. Wrecks use
-ordinary item disassembly. The compactor accepts sorted metals. The conveyor
-holds a stripped chassis and scrap but does not move items. A worker zombie can
-spawn in receiving (65%) and a cleaner can appear in the freight lane (75%).
+ordinary item disassembly. Look for a soldering iron and components at circuit salvage,
+sorted materials in the bins and occasional service parts at the east teardown station.
+The compactor accepts sorted metals. The conveyor holds a stripped chassis and scrap
+but does not move items. Only the western tile gets the additional population, including
+a possible cleaner beside the compactor (75%).
 
 ### Robotics manufacturing plant
 
@@ -190,8 +204,8 @@ and ordinary loot including cores and wrecks scales with world availability.
 The [robotics groups](../../data/json/itemgroups/robotics.json) separate routine electronics
 (`robotics_electronic_components`), mechanical assemblies (`robotics_mechanical_assemblies`),
 repair stock (`robotics_service_parts`), and packaged robots (`robotics_finished_consumer`).
-Use individual item rolls when availability must be independent, as in the showroom. These
-locations do not stock military assemblies, gun modules, or Hub equipment.
+The showroom draws from the packaged robot group once at normal loot availability.
+These locations do not stock military assemblies, gun modules, or Hub equipment.
 
 Standard modules, basic AI cores, and android assemblies already feed robot construction recipes.
 Their practical uses are narrow outside robotics: `omni_wheel` is mostly for wheeled bots,

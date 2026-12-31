@@ -141,17 +141,20 @@
         "$": "f_electrical_conduit"
       },
       "place_items": [
-        { "x": 18, "y": [ 11, 13 ], "item": "tools_electronics", "chance": 45 },
-        { "x": 29, "y": [ 11, 13 ], "item": "tools_electronics", "chance": 45 }
+        { "x": 4, "y": 11, "item": "recycle_electronic", "chance": 100, "repeat": 1 },
+        { "x": 8, "y": 11, "item": "recycle_steel", "chance": 100, "repeat": 1 },
+        { "x": 11, "y": 11, "item": "recycle_copper", "chance": 100, "repeat": 1 },
+        { "x": 13, "y": 8, "item": "elecsto_diy", "chance": 100, "repeat": 1 },
+        { "x": 17, "y": 8, "item": "tools_electronics", "chance": 75, "repeat": 1 },
+        { "x": 29, "y": 11, "item": "robotics_service_parts", "chance": 30, "repeat": 1 },
+        { "x": 5, "y": 11, "item": "recycle_paper", "chance": 100, "repeat": 1 },
+        { "x": 7, "y": 11, "item": "recycle_plastic", "chance": 100, "repeat": 1 }
       ],
       "place_item": [
         { "x": 21, "y": 13, "item": "broken_grocerybot_busted", "chance": 100 },
         { "x": 38, "y": 13, "item": "broken_haulerbot", "chance": 100 },
         { "x": 26, "y": 13, "item": "broken_grocerybot", "chance": 100 },
         { "x": 22, "y": 8, "item": "android_chassis", "chance": 100 },
-        { "x": 8, "y": 11, "item": "steel_chunk", "chance": 100 },
-        { "x": 5, "y": 11, "item": "plastic_chunk", "chance": 100 },
-        { "x": 4, "y": 11, "item": "wire", "chance": 100 },
         { "x": 14, "y": 2, "item": "motor_tiny", "chance": 100 },
         { "x": 15, "y": 3, "item": "sensor_module", "chance": 100 },
         { "x": 16, "y": 8, "item": "e_scrap", "chance": 100 },
@@ -159,7 +162,8 @@
         { "x": 24, "y": 8, "item": "scrap", "chance": 100 },
         { "x": 14, "y": 13, "item": "scrap", "chance": 100 },
         { "x": 18, "y": 11, "item": "e_scrap", "chance": 100 },
-        { "x": 29, "y": 12, "item": "scrap", "chance": 100 }
+        { "x": 29, "y": 12, "item": "scrap", "chance": 100 },
+        { "x": 15, "y": 8, "item": "soldering_iron", "chance": 100 }
       ],
       "place_vehicles": [
         { "x": 39, "y": 9, "vehicle": "handjack", "rotation": 90, "chance": 100, "merge_wrecks": false, "status": 0 },
@@ -183,13 +187,29 @@
         }
       ],
       "place_monster": [
-        { "x": [ 38, 40 ], "y": [ 11, 12 ], "monster": "mon_zombie", "chance": 65, "one_or_none": true },
-        { "x": 42, "y": 18, "monster": "mon_hazmatbot", "chance": 75, "one_or_none": true }
+        {
+          "x": 9,
+          "y": 13,
+          "monster": "mon_hazmatbot",
+          "chance": 75,
+          "one_or_none": true,
+          "location_difficulty": "moderate",
+          "reserved_population": 0
+        }
       ],
       "place_toilets": [ { "x": 4, "y": 2 } ],
       "place_signs": [
         { "x": 18, "y": 0, "signage": "ROBOT DISMANTLING - We pay for scrap.  No repairs." },
         { "x": 34, "y": 10, "signage": "QUARANTINE - Damaged battery packs.  Do not charge." }
+      ],
+      "place_monsters": [
+        {
+          "x": [ 0, 23 ],
+          "y": [ 0, 23 ],
+          "monster": "DUMP_ZOMBIES",
+          "location_difficulty": "moderate",
+          "reserved_population": 1
+        }
       ]
     }
   },
