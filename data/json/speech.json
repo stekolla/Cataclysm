@@ -1567,12 +1567,6 @@
   },
   {
     "type": "speech",
-    "speaker": [ "mon_mi_go", "mon_mi_go_slaver", "mon_mi_go_myrmidon" ],
-    "sound": "\"Hold on, I want to pulp that zombie corpse.\"",
-    "volume": 65
-  },
-  {
-    "type": "speech",
     "speaker": [ "mon_mi_go_slaver", "mon_mi_go_myrmidon" ],
     "sound": "\"What did that thing just hit me with?\"",
     "volume": 60

@@ -40,7 +40,6 @@ auto user_directory() -> std::string {
     return path_info(
         {_("User Directory"), PATH_INFO::user_dir()},
         {
-            {_("user mods"), PATH_INFO::user_moddir()},
             {_("user saves"), PATH_INFO::savedir()},
             {_("user sounds"), PATH_INFO::user_sound()},
             {_("user fonts"), PATH_INFO::user_fontdir()},
@@ -60,7 +59,7 @@ auto defaults_directory() -> std::string {
             {_("font"), PATH_INFO::fontdir()},
             {_("help"), PATH_INFO::help()},
             {_("mods"), PATH_INFO::moddir()},
-            {_("default enabled mods"), PATH_INFO::mods_dev_default()},
+            {_("content catalog"), PATH_INFO::moddir() + "catalog.json"},
             {_("replacement mods"), PATH_INFO::mods_replacements()},
             {_("colors"), PATH_INFO::colors()},
             {_("font config"), PATH_INFO::fontconfig()},
@@ -81,7 +80,6 @@ auto config_directory() -> std::string {
             {_("crash"), PATH_INFO::crash()},
             {_("options"), PATH_INFO::options()},
             {_("autopickup"), PATH_INFO::autopickup()},
-            {_("user default mods"), PATH_INFO::mods_user_default()},
             {_("distraction"), PATH_INFO::distraction()},
             {_("user font config"), PATH_INFO::user_fontconfig()},
             {_("user keybindings"), PATH_INFO::user_keybindings()},

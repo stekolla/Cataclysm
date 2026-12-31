@@ -10,9 +10,12 @@
 #include "game/save_load.h"
 #include "game/savegame_format.h"
 #include "game_constants.h"
+#include "init_content.h"
+#include "json.h"
 #include "map/map.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
+#include "mod_manager.h"
 #include "path_info.h"
 #include "rng.h"
 #include "state_helpers.h"
@@ -23,8 +26,48 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
+
+TEST_CASE("saved content selection is strictly validated without rewriting it", "[data][save]") {
+    WORLDINFO info;
+    info.world_name = "selection_" + get_pid_string();
+    const auto folder = info.folder_path();
+    REQUIRE_FALSE(dir_exist(folder));
+    REQUIRE(assure_dir_exist(folder));
+    const auto cleanup = on_out_of_scope([&] { CHECK(remove_tree(folder)); });
+    const auto path = folder + "/mods.json";
+    const auto& catalog = init::content_catalog();
+    CHECK_THROWS_WITH(catalog.load_mods_list(info), Catch::Contains("mods.json"));
+    CHECK_FALSE(file_exist(path));
+
+    const auto write_selection = [&](const std::string& bytes) {
+        REQUIRE(write_to_file(path, [&](std::ostream& out) { out << bytes; }));
+    };
+    for (const std::string bytes :
+         {R"(["test_data",42])", R"(["test_data"] [])", R"(["test_data","missing_test_pack"])",
+          R"({"id":"test_data"})"}) {
+        CAPTURE(bytes);
+        write_selection(bytes);
+        CHECK_THROWS(catalog.load_mods_list(info));
+        CHECK(read_entire_file(path) == bytes);
+    }
+
+    const std::string saved = R"(["test_data","test_data"])";
+    write_selection(saved);
+    info.active_mod_order = catalog.load_mods_list(info);
+    const std::vector<mod_id> expected =
+        {mod_management::get_default_core_content_pack(), mod_id("test_data")};
+    CHECK(info.active_mod_order == expected);
+    CHECK(read_entire_file(path) == saved);
+    REQUIRE(catalog.save_mods_list(info));
+    std::istringstream stream(read_entire_file(path));
+    JsonIn input(stream);
+    std::vector<mod_id> persisted;
+    REQUIRE(input.read(persisted, true));
+    CHECK(persisted == expected);
+}
 
 TEST_CASE("failed save load blocks saving over the broken save", "[integration][save][load]") {
     clear_all_state();

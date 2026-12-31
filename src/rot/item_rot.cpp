@@ -186,7 +186,7 @@ auto item::mod_last_rot_check(time_duration processing_duration) -> void {
 }
 
 auto item::has_rotten_away() const -> bool {
-    if (is_corpse() && !can_revive()) {
+    if (is_corpse()) {
         return get_rot() > 10_days;
     } else {
         return is_food() && get_relative_rot() > 2.0;
@@ -204,7 +204,7 @@ auto item::process_rot(detached_ptr<item>&& self, const absolute_rot_process_opt
     self->update_rot(options.context);
 
     auto rotted_away = false;
-    if (self->is_corpse() && !self->can_revive()) {
+    if (self->is_corpse()) {
         rotted_away = self->rot > 10_days;
     } else {
         const auto shelf_life = self->get_shelf_life();

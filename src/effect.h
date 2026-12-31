@@ -121,6 +121,7 @@ public:
     bool get_main_parts() const;
     /** Returns the maximum duration of an effect. */
     time_duration get_max_duration() const;
+    auto get_max_intensity() const -> int { return max_intensity; }
     /** Returns the number of turns it takes for the intensity to fall by 1 or 0 if intensity isn't
      * based on duration. */
     time_duration get_int_dur_factor() const;

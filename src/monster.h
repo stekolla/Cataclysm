@@ -679,6 +679,7 @@ public:
     // If true, don't spawn loot items as part of death.
     bool no_extra_death_drops;
     int reinforcements_spawned = 0;
+    int resurrection_count = 0;
     // If true, monster dies quietly and leaves no corpse.
     bool no_corpse_quiet = false;
     // Turned to false for simulating monsters during distant missions so they don't drop in sight.

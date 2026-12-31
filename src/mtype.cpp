@@ -25,6 +25,7 @@ static const itype_id itype_meat_tainted("meat_tainted");
 static const itype_id itype_veggy("veggy");
 static const itype_id itype_veggy_tainted("veggy_tainted");
 
+static const species_id ZOMBIE("ZOMBIE");
 static const species_id MOLLUSK("MOLLUSK");
 
 mtype::mtype() {
@@ -94,6 +95,10 @@ bool mtype::has_fear_trigger(mon_trigger trigger) const { return fear[trigger]; 
 bool mtype::has_placate_trigger(mon_trigger trigger) const { return placate[trigger]; }
 
 bool mtype::in_category(const std::string& category) const { return categories.contains(category); }
+
+auto mtype::can_be_resurrected() const -> bool {
+    return in_species(ZOMBIE) && has_flag(MF_REVIVES) && !has_flag(MF_NO_NECRO);
+}
 
 bool mtype::in_species(const species_id& spec) const {
     if (spec == species_id("ALL")) { return true; }

@@ -48,6 +48,7 @@
 #include "messages.h"
 #include "mission.h"
 #include "mod_manager.h"
+#include "monattack.h"
 #include "mondeath.h"
 #include "mondefense.h"
 #include "monfaction.h"
@@ -453,6 +454,7 @@ monster::monster(const monster& source)
     last_updated = source.last_updated;
     summon_time_limit = source.summon_time_limit;
     reinforcements_spawned = source.reinforcements_spawned;
+    resurrection_count = source.resurrection_count;
     training_level = source.training_level;
     bonded_character_id = source.bonded_character_id;
     pet_bond_level = source.pet_bond_level;
@@ -3173,6 +3175,7 @@ void monster::process_turn() {
         try_upgrade(false);
     }
     Creature::process_turn();
+    if (type->in_species(FUNGUS)) { mattack::release_fungus_burst(*this); }
 }
 
 auto monster::action_move_factor() const -> int {
@@ -3250,13 +3253,8 @@ void monster::batch_turns(int n, int evolution_head_start_days) {
     }
 
     float regen = type->regenerates;
-    if (regen <= 0) {
-        if (has_flag(MF_REVIVES)) {
-            regen = 1.0f / to_turns<int>(1_hours);
-        } else if (made_of(material_id("flesh")) || made_of(material_id("veggy"))) {
-            // Most living stuff here
-            regen = 0.25f / to_turns<int>(1_hours);
-        }
+    if (regen <= 0 && (made_of(material_id("flesh")) || made_of(material_id("veggy")))) {
+        regen = 0.25f / to_turns<int>(1_hours);
     }
     if (has_effect(effect_well_fed)) { regen *= 2.0f; }
     const int heal_amount = roll_remainder(regen * n);
@@ -3673,13 +3671,14 @@ bool monster::make_fungus() {
     if (type->has_flag(MF_NO_FUNG_DMG)) {
         return true; // Returns true when monster immune to fungal damage.
     }
+    // Player-owned animals and triffids cannot become fungal hosts.
+    if (friendly == -1 || has_effect(effect_pet) || type->in_species(PLANT)) { return true; }
     if (type->fungalize_into.is_empty()) { return false; }
 
     const std::string old_name = name();
     poly(type->fungalize_into);
 
-    // A fungalized pet only stays loyal to a mycus survivor; otherwise it
-    // reverts to a wild fungus hostile to the player.
+    // Temporary allies lose their allegiance unless the survivor belongs to the Mycus.
     if (friendly != 0 && !::get_avatar().has_trait(trait_THRESH_MYCUS)
         && !::get_avatar().has_trait(trait_MYCUS_FRIEND)) {
         friendly = 0;
@@ -3816,16 +3815,9 @@ bool monster::is_nemesis() const { return has_flag(MF_NEMESIS); }
 void monster::init_from_item(const item& itm) {
     if (itm.typeId() == itype_corpse) {
         set_speed_base(get_speed_base() * 0.8);
-        const int burnt_penalty = itm.burnt;
-        hp = static_cast<int>(hp * 0.7);
-        if (itm.damage_level(4) > 0) {
-            set_speed_base(speed_base / (itm.damage_level(4) + 1));
-            hp /= itm.damage_level(4) + 1;
-        }
-
-        hp -= burnt_penalty;
-
-        // HP can be 0 or less, in this case revive_corpse will just deactivate the corpse
+        hp = itm.resurrection_hp();
+        if (itm.damage_level(4) > 0) { set_speed_base(speed_base / (itm.damage_level(4) + 1)); }
+        resurrection_count = itm.get_var("resurrection_count", 0);
         if (hp > 0 && type->has_flag(MF_REVIVES_HEALTHY)) {
             hp = get_hp_max();
             set_speed_base(type->speed);

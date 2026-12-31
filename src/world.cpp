@@ -6,6 +6,7 @@
 #include "compress.h"
 #include "debug.h"
 #include "filesystem.h"
+#include "init_content.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
 #include "mod_manager.h"
@@ -374,48 +375,13 @@ bool WORLDINFO::save() const {
         if (!saved) { return false; }
     }
 
-    if (!world_generator->get_mod_manager().save_mods_list(*this)) { return false; }
+    if (!init::content_catalog().save_mods_list(*this)) { return false; }
 
     if (!file_exist(folder_path() + "/map.sqlite3")) {
         auto* db = open_db(folder_path() + "/map.sqlite3");
         sqlite3_close(db);
     }
     return true;
-}
-
-void load_world_option(const JsonObject& jo) {
-    auto arr = jo.get_array("options");
-    if (arr.empty()) { jo.throw_error("no options specified", "options"); }
-    for (const std::string line : arr) { get_options().get_option(line).setValue("true"); }
-}
-
-// load external option from json
-void load_external_option(const JsonObject& jo) {
-    auto name = jo.get_string("name");
-    auto stype = jo.get_string("stype");
-    options_manager& opts = get_options();
-    if (!opts.has_option(name)) {
-        auto sinfo = jo.get_string("info");
-        opts.add_external(name, "external_options", stype, sinfo, sinfo);
-    }
-    options_manager::cOpt& opt = opts.get_option(name);
-    if (stype == "float") {
-        opt.setValue(static_cast<float>(jo.get_float("value")));
-    } else if (stype == "int") {
-        opt.setValue(jo.get_int("value"));
-    } else if (stype == "bool") {
-        if (jo.get_bool("value")) {
-            opt.setValue("true");
-        } else {
-            opt.setValue("false");
-        }
-    } else if (stype == "string") {
-        opt.setValue(jo.get_string("value"));
-    } else {
-        jo.throw_error("Unknown or unsupported stype for external option", "stype");
-    }
-    // Just visit this member if it exists
-    if (jo.has_member("info")) { jo.get_string("info"); }
 }
 
 namespace {

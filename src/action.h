@@ -327,7 +327,7 @@ enum action_id : int {
     ACTION_RELOAD_TILESET,
     /** Turn auto features on/off */
     ACTION_TOGGLE_AUTO_FEATURES,
-    /** Change auto pulp/butcher mode */
+    /** Toggle automatic butchering. The action ID preserves saved keybindings. */
     ACTION_TOGGLE_AUTO_PULP_BUTCHER,
     /** Turn auto mining on/off */
     ACTION_TOGGLE_AUTO_MINING,

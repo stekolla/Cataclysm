@@ -35,5 +35,25 @@
     },
     "flags": [ "FOLDABLE", "PROTRUSION", "OVER", "UNMOUNT_ON_DAMAGE", "SHOCK_IMMUNE" ],
     "breaks_into": [ { "item": "splinter", "count": [ 1, 5 ] }, { "item": "american_flag", "count": 1 } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "mounted_rainbow_flag",
+    "copy-from": "mounted_american_flag",
+    "name": { "str": "mounted rainbow pride flag" },
+    "description": "A rainbow pride flag fluttering in the breeze atop a vehicle.",
+    "color": "red",
+    "item": "rainbow_flag",
+    "breaks_into": [ { "item": "splinter", "count": [ 1, 5 ] }, { "item": "rainbow_flag", "count": 1 } ]
+  },
+  {
+    "type": "vehicle_part",
+    "id": "mounted_trans_flag",
+    "copy-from": "mounted_american_flag",
+    "name": { "str": "mounted transgender pride flag" },
+    "description": "A transgender pride flag fluttering in the breeze atop a vehicle.",
+    "color": "light_blue",
+    "item": "trans_flag",
+    "breaks_into": [ { "item": "splinter", "count": [ 1, 5 ] }, { "item": "trans_flag", "count": 1 } ]
   }
 ]

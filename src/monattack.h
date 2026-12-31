@@ -39,17 +39,11 @@ bool grow_vine(monster* z);
 bool vine(monster* z);
 bool spit_sap(monster* z);
 bool triffid_heartbeat(monster* z);
-/// Generic fungal spore-launch
+/// Warn and lock in a target tile for a delayed spore burst.
 bool fungus(monster* z);
-/// Advanced spore-launch (for mods). Uses different spore spawn formula.
-/// Spore chance will be proportionally decreased as nearby creatures count
-/// will pass the FUNGUS_SPORE_CREATURES_THRESHOLD threshold.
-bool fungus_advanced(monster* z);
-/// Used by Crazy Cataclysm; spawns SpOreos(tm).
-bool fungus_corporate(monster* z);
-/// Broadly scatter aerobics
-bool fungus_haze(monster* z);
-/// Aerobic & anaerobic, as needed
+/// Resolve a pending spore burst during lifecycle processing.
+void release_fungus_burst(monster& source);
+/// Smother nearby fires.
 bool fungus_big_blossom(monster* z);
 /// Directly inject the spores
 bool fungus_inject(monster* z);
@@ -64,8 +58,6 @@ bool fungus_fortify(monster* z);
 bool impale(monster* z);
 bool dermatik(monster* z);
 bool dermatik_growth(monster* z);
-bool fungal_trail(monster* z);
-bool plant(monster* z);
 bool disappear(monster* z);
 bool formblob(monster* z);
 bool callblobs(monster* z);

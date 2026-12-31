@@ -166,15 +166,10 @@
     "stype": "string_select",
     "scope": "global",
     "page": "general",
-    "menu_text": "Auto pulp or butcher",
-    "tooltip": "Action to perform when 'Auto pulp or butcher' is enabled.  Pulp: Pulp corpses you stand on.  - Pulp Adjacent: Also pulp corpses adjacent from you.  - Butcher: Butcher corpses you stand on.",
+    "menu_text": "Automatic butchering",
+    "tooltip": "Automatically butcher corpses you stand on when additional auto features are enabled.",
     "default": "off",
-    "items": [
-      { "value": "off", "label": { "str": "Disabled", "ctxt": "options" } },
-      { "value": "pulp", "label": "Pulp" },
-      { "value": "pulp_adjacent", "label": "Pulp Adjacent" },
-      { "value": "butcher", "label": "Butcher" }
-    ],
+    "items": [ { "value": "off", "label": { "str": "Disabled", "ctxt": "options" } }, { "value": "butcher", "label": "Butcher" } ],
     "deps": [ { "option": "AUTO_FEATURES" } ]
   },
   {

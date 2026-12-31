@@ -209,22 +209,6 @@ static void init_global_game_state(
         PATH_INFO::set_standard_filenames();
         PATH_INFO::set_config_dir(PATH_INFO::user_dir() + "config/");
 
-        const auto test_data = std::filesystem::path("tests/data/TEST_DATA");
-        if (!std::filesystem::is_regular_file(test_data / "modinfo.json")) {
-            throw std::runtime_error("Missing test fixture pack: " + test_data.string());
-        }
-        const auto test_mod = std::filesystem::path(PATH_INFO::user_moddir()) / "TEST_DATA";
-        std::filesystem::create_directories(test_mod);
-        for (const auto& entry : std::filesystem::recursive_directory_iterator(test_data)) {
-            const auto destination = test_mod / entry.path().lexically_relative(test_data);
-            if (entry.is_directory()) {
-                std::filesystem::create_directories(destination);
-            } else if (!entry.is_regular_file()
-                       || !copy_file(entry.path().string(), destination.string())) {
-                throw std::runtime_error("Could not copy test fixture: " + entry.path().string());
-            }
-        }
-
         if (!assure_dir_exist(PATH_INFO::config_dir())) {
             assert(!"Unable to make config directory.  Check permissions.");
         }
@@ -236,6 +220,7 @@ static void init_global_game_state(
 
     if (!init_locale()) { DebugLog(DL::Error, DC::Main) << "Failed to initialize process locale."; }
 
+    init::initialize_content_catalog("tests/data/TEST_DATA");
     get_options().init();
     get_options().load();
 
@@ -482,11 +467,6 @@ static auto run_tests(std::vector<const char*> arg_vec) -> int {
     }
 
     std::vector<mod_id> mods = extract_mod_selection(arg_vec);
-    mod_id def_core_mod_id = mod_management::get_default_core_content_pack();
-    if (std::find(mods.begin(), mods.end(), def_core_mod_id) == mods.end()) {
-        mods.insert(mods.begin(), def_core_mod_id); // @todo move unit test items to core
-    }
-
     option_overrides_t option_overrides_for_test_suite = extract_option_overrides(arg_vec);
 
     const bool dont_save = check_remove_flags(arg_vec, {"-D", "--drop-world"});

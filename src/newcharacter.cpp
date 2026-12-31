@@ -186,7 +186,12 @@ static void learn_spells(const profession& prof, avatar& you) {
 void Character::clear_cosmetic_traits(std::string mutation_type, trait_id new_trait) {
     for (const mutation_branch& mb : mutation_branch::get_all()) {
         if (mb.points == 0 && mb.types.contains(mutation_type)) {
-            if (has_trait(mb.id) && mb.id != new_trait) { toggle_trait(mb.id); }
+            if (mb.id == new_trait || !has_trait(mb.id)) { continue; }
+            if (has_base_trait(mb.id)) {
+                toggle_trait(mb.id);
+            } else {
+                unset_mutation(mb.id);
+            }
         }
     }
 }

@@ -46,6 +46,23 @@
     ]
   },
   {
+    "id": "rainbow_flag",
+    "type": "ARMOR",
+    "copy-from": "american_flag",
+    "name": { "str": "rainbow pride flag" },
+    "description": "A large rainbow flag with six horizontal stripes of red, orange, yellow, green, blue, and violet.  A symbol of LGBTQ+ pride.",
+    "color": "red",
+    "//": "Pride flags originally contributed by Robbietheneko."
+  },
+  {
+    "id": "trans_flag",
+    "type": "ARMOR",
+    "copy-from": "american_flag",
+    "name": { "str": "transgender pride flag" },
+    "description": "A large flag with light blue and pink stripes surrounding a white center stripe.  A symbol of transgender pride.",
+    "color": "light_blue"
+  },
+  {
     "id": "cape_fp",
     "repairs_like": "sheet",
     "type": "ARMOR",

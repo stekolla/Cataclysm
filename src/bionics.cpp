@@ -56,7 +56,6 @@
 #include "morale_types.h"
 #include "mutation.h"
 #include "npc.h"
-#include "options.h"
 #include "output.h"
 #include "overmap/overmapbuffer.h"
 #include "pimpl.h"
@@ -2614,7 +2613,6 @@ int Character::get_used_bionics_slots(const bodypart_id& bp) const {
 
 std::map<bodypart_id, int> Character::bionic_installation_issues(const bionic_id& bioid) const {
     std::map<bodypart_id, int> issues;
-    if (!get_option<bool>("CBM_SLOTS_ENABLED")) { return issues; }
     for (const std::pair<const bodypart_str_id, int>& elem : bioid->occupied_bodyparts) {
         int lacked_slots = elem.second - get_free_bionics_slots(elem.first);
         if (bioid->upgraded_bionic

@@ -375,11 +375,6 @@ bool main_menu::opening_screen() {
         return false;
     }
 
-    if (!assure_dir_exist(PATH_INFO::user_moddir())) {
-        popup(_("Unable to make user mods directory.  Check permissions."));
-        return false;
-    }
-
     if (!assure_dir_exist(PATH_INFO::savedir())) {
         popup(_("Unable to make save directory.  Check permissions."));
         return false;
@@ -626,9 +621,9 @@ bool main_menu::opening_screen() {
 }
 
 bool main_menu::new_character_tab() {
-    auto* world = world_generator->make_new_world();
-    if (world == nullptr) { return false; }
     try {
+        auto* world = world_generator->make_new_world();
+        if (world == nullptr) { return false; }
         return start_new_character(*world, [] { return g->start_game(); });
     } catch (const std::exception& err) {
         popup(_("Could not start the new game: %s"), err.what());
@@ -772,7 +767,7 @@ auto main_menu::load_character_tab() -> bool {
             return true;
         }
     } catch (const std::exception& err) {
-        debugmsg("Error: %s", err.what());
+        popup(_("Could not load %s: %s"), entry.world->world_name, err.what());
         return false;
     }
 

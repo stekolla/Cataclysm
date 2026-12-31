@@ -139,7 +139,7 @@ enum m_flag : int {
     MF_HUMAN,             // It's a live human, as long as it's alive
     MF_NO_BREATHE,        // Creature can't drown and is unharmed by gas, smoke, or poison
     MF_FLAMMABLE,         // Monster catches fire, burns, and spreads fire to nearby objects
-    MF_REVIVES,           // Monster corpse will revive after a short period of time
+    MF_REVIVES,           // Zombie corpse can be raised by a necromancer
     MF_CHITIN,            // May produce chitin when butchered
     MF_VERMIN, // Obsolete flag labeling "nuisance" or "scenery" monsters, now used to prevent
                // loading the same.
@@ -178,7 +178,7 @@ enum m_flag : int {
                         // perception + half of survival skill rounded down.
     MF_UNCANNY_DODGE,   // Monsters that have the uncanny dodge ability.
     MF_REVIVES_HEALTHY, // When revived, this monster has full hitpoints and speed
-    MF_NO_NECRO,        // This monster can't be revived by necros. It will still rise on its own.
+    MF_NO_NECRO,        // Excluded from necromancy even when REVIVES is inherited.
     MF_AVOID_DANGER_1,  // This monster will path around some dangers instead of through them.
     MF_AVOID_DANGER_2,  // This monster will path around most dangers instead of through them.
     MF_AVOID_FIRE, // This monster will path around heat-related dangers instead of through them.
@@ -549,6 +549,7 @@ public:
     std::string nname(unsigned int quantity = 1) const;
     bool has_special_attack(const std::string& attack_name) const;
     bool has_flag(m_flag flag) const;
+    auto can_be_resurrected() const -> bool;
     void set_flag(m_flag flag, bool state = true);
     bool made_of(const material_id& material) const;
     bool made_of_any(const std::set<material_id>& materials) const;

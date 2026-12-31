@@ -201,6 +201,9 @@ public:
     void add_options_android();
     void load();
     static void cache_balance_options();
+    void clear_balance_options();
+    void load_external_option(const JsonObject& jo);
+    void load_world_option(const JsonObject& jo);
     bool save();
     void show(bool ingame = false);
     void show_world_settings(WORLDINFO& draft) const;
@@ -230,11 +233,6 @@ public:
     bool android_get_default_setting(const char* settings_name, bool default_value);
 #endif
 
-
-    // add hidden external option with value
-    void add_external(
-        const std::string& sNameIn, const std::string& sPageIn, const std::string& sType,
-        const std::string& sMenuTextIn, const std::string& sTooltipIn);
 
     // add string select option
     void add(
@@ -275,6 +273,8 @@ public:
 
 private:
     options_container options;
+    // Gameplay values for the loaded content. Only player settings enter save files.
+    options_container balance_options_;
     options_container* options_before_edit_ = nullptr;
     std::optional<options_container*> world_options;
 

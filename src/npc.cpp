@@ -713,7 +713,6 @@ auto npc::clear_transient_movement_state_after_reposition() -> void {
     wanted_item_pos = tripoint_bub_ms::min();
     guard_pos = tripoint_abs_ms::min();
     goal = no_goal_point;
-    pulp_location = std::nullopt;
     fetching_item = false;
     ai_cache.sound_alerts.clear();
     ai_cache.s_abs_pos = tripoint_abs_ms::zero();
@@ -2339,7 +2338,6 @@ void npc::shift(point_rel_sm s) {
     // Bubble-space cached fields still need offsetting.
     maybe_shift(wanted_item_pos, point_rel_ms(-shift.x(), -shift.y()));
     maybe_shift(last_player_seen_pos, point_rel_ms(-shift.x(), -shift.y()));
-    maybe_shift(pulp_location, point_rel_ms(-shift.x(), -shift.y()));
     path.clear();
 }
 
@@ -3251,7 +3249,6 @@ npc_follower_rules::npc_follower_rules() {
     clear_flag(ally_rule::allow_bash);
     clear_flag(ally_rule::allow_sleep);
     set_flag(ally_rule::allow_complain);
-    set_flag(ally_rule::allow_pulp);
     clear_flag(ally_rule::close_doors);
     clear_flag(ally_rule::follow_close);
     clear_flag(ally_rule::avoid_doors);

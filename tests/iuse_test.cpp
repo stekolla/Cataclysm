@@ -1,4 +1,5 @@
 #include "../src/map/map.h"
+#include "activity_handlers.h"
 #include "avatar.h"
 #include "bodypart.h"
 #include "cached_options.h"
@@ -11,6 +12,7 @@
 #include "itype.h"
 #include "map_helpers.h"
 #include "morale_types.h"
+#include "player_activity.h"
 #include "player_helpers.h"
 #include "type_id.h"
 #include "value_ptr.h"
@@ -629,6 +631,45 @@ TEST_CASE(
         CHECK(corpse_ptr->has_flag(flag_CBM_SCANNED));
     }
     CHECK(scanner_ptr->ammo_remaining() == 90);
+}
+
+// Activity cancellation and resumption use the running game's avatar and backlog.
+TEST_CASE("haircut_applies_only_the_completed_choice", "[integration][iuse][activity]") {
+    clear_avatar();
+    const auto cleanup = on_out_of_scope([] { clear_avatar(); });
+    auto& who = get_avatar();
+    const activity_id haircut("ACT_HAIRCUT");
+    const trait_id original("hair_short");
+    const trait_id color("hair_black");
+    who.toggle_trait(original);
+    who.set_mutation(color);
+    who.assign_activity(haircut, 100, -1, -1, "hair_long");
+    who.cancel_activity();
+    CHECK(who.has_trait(original));
+    CHECK_FALSE(who.has_morale(MORALE_HAIRCUT));
+
+    SECTION("a trim preserves both traits") {
+        who.assign_activity(haircut, 100, -1, -1);
+        activity_handlers::haircut_finish(who.activity.get(), &who);
+        CHECK(who.has_trait(original));
+        CHECK(who.has_trait(color));
+    }
+    SECTION("a different style replaces only the base style") {
+        who.assign_activity(haircut, 100, -1, -1, "hair_medium");
+        activity_handlers::haircut_finish(who.activity.get(), &who);
+        CHECK_FALSE(who.has_trait(original));
+        CHECK(who.has_trait(trait_id("hair_medium")));
+        CHECK(who.has_trait(color));
+    }
+    SECTION("color replaces a cosmetic mutation without changing style") {
+        who.assign_activity(haircut, 100, -1, -1, "hair_red");
+        activity_handlers::haircut_finish(who.activity.get(), &who);
+        CHECK(who.has_trait(original));
+        CHECK_FALSE(who.has_trait(color));
+        CHECK(who.has_trait(trait_id("hair_red")));
+    }
+    CHECK_FALSE(who.has_trait(trait_id("hair_long")));
+    CHECK(who.has_morale(MORALE_HAIRCUT));
 }
 
 TEST_CASE("eyedrops", "[integration][iuse][eyedrops]") {

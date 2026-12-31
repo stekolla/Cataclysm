@@ -36,7 +36,6 @@ std::string savedir();
 std::string sokoban();
 std::string user_dir();
 std::string user_keybindings();
-std::string user_moddir();
 std::string worldoptions();
 std::string crash();
 std::string tileset_conf();
@@ -44,8 +43,6 @@ std::string gfxdir();
 std::string data_sound();
 std::string user_sound();
 std::string mods_replacements();
-std::string mods_dev_default();
-std::string mods_user_default();
 std::string soundpack_conf();
 
 std::string title(holiday current_holiday);

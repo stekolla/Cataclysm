@@ -1172,6 +1172,22 @@
   },
   {
     "type": "effect_type",
+    "id": "fungal_burst_exposure",
+    "max_intensity": 10
+  },
+  {
+    "type": "effect_type",
+    "id": "fungal_burst_eye_irritation",
+    "name": [ "Irritated eyes", "Blurred vision" ],
+    "desc": [ "Fungal spores are irritating your eyes.", "Your eyes are watering and your vision is blurred." ],
+    "rating": "bad",
+    "max_intensity": 2,
+    "max_duration": "2 turns",
+    "base_enchantments": [ { "values": [ { "value": "SIGHT_RANGE", "multiply": -0.1 } ] } ],
+    "scaling_enchantments": [ { "values": [ { "value": "SIGHT_RANGE", "multiply": -0.4 } ] } ]
+  },
+  {
+    "type": "effect_type",
     "id": "fungus",
     "apply_memorial_log": "Contracted a fungal infection.",
     "remove_memorial_log": "Cured the fungal infection.",

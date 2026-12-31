@@ -1587,16 +1587,6 @@ void npc::load(const JsonObject& data) {
         current_activity_id = activity->id();
     }
 
-    if (data.has_member("pulp_locationx")) {
-        pulp_location.emplace();
-        data.read("pulp_locationx", pulp_location->x());
-        data.read("pulp_locationy", pulp_location->y());
-        data.read("pulp_locationz", pulp_location->z());
-        // old code used tripoint_min to indicate "not a valid point"
-        if (*pulp_location == tripoint_bub_ms::zero()) { pulp_location.reset(); }
-    } else {
-        data.read("pulp_location", pulp_location);
-    }
     data.read("chair_pos", chair_pos);
     data.read("wander_pos", wander_pos);
     if (data.read("mission", misstmp)) {
@@ -1740,7 +1730,6 @@ void npc::store(JsonOut& json) const {
     json.member("guardy", guard_pos.y());
     json.member("guardz", guard_pos.z());
     json.member("current_activity_id", current_activity_id.str());
-    json.member("pulp_location", pulp_location);
     json.member("chair_pos", chair_pos);
     json.member("wander_pos", wander_pos);
     // TODO: stringid
@@ -1958,6 +1947,7 @@ auto monster::load(
     if (!plans.empty()) { goal = tripoint_bub_ms(plans.back()); }
 
     data.read("summon_time_limit", summon_time_limit);
+    resurrection_count = data.get_int("resurrection_count", 0);
     reinforcements_spawned = data.get_int("reinforcements_spawned", 0);
 
     // This is relative to the monster so it isn't invalidated by map shifting.
@@ -2083,6 +2073,7 @@ auto monster::store(JsonOut& json, bool include_local_state) const -> void {
     json.member("udder_timer", udder_timer);
 
     json.member("summon_time_limit", summon_time_limit);
+    if (resurrection_count > 0) { json.member("resurrection_count", resurrection_count); }
     if (reinforcements_spawned > 0) {
         json.member("reinforcements_spawned", reinforcements_spawned);
     }

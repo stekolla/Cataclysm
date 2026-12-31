@@ -27,7 +27,7 @@ class world;
  * - Let user decide which world to play in.
  * - Call @ref unload_data (to unload data from a
  * previously loaded world, if any)
- * - Call @ref load_data_from_path(...) repeatedly with
+ * - Call @ref load_data_files(...) repeatedly with
  * different paths for all the mods
  * of the current world.
  * - Call @ref finalize_loaded_data when all mods have been
@@ -131,24 +131,18 @@ public:
      */
     static DynamicDataLoader& get_instance();
     /**
-     * Load all data from json files located in
-     * the path (recursive).
-     * @param path Either a folder (recursively load all
-     * files with the extension .json), or a file (load only
-     * that file, don't check extension).
-     * @param src String identifier for mod this data comes from
+     * Load JSON files in the supplied order.
+     * @param files Full paths to the JSON files to load.
+     * @param base_path The content directory the files belong to.
+     * @param src Identifier for the pack this data comes from.
      * @param ui Finalization status display.
-     * @param mod_interactions Ignore or load folders under `mod_interactions`
      * @throws std::exception on all kind of errors.
      */
-    /*@{*/
-    void load_data_from_path(
-        const std::string& path, const std::string& src, loading_ui& ui,
-        const bool mod_interactions = true);
-    /*@}*/
+    void load_data_files(
+        const str_vec& files, const std::string& base_path, const std::string& src, loading_ui& ui);
     /**
      * Deletes and unloads all the data previously loaded with
-     * @ref load_data_from_path
+     * @ref load_data_files
      */
     void unload_data();
     /**
@@ -192,7 +186,7 @@ auto load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_id>& pa
 bool is_data_loaded();
 
 /**
- * Load & finalize modlist that consists of single vanilla BN core "mod".
+ * Load and finalize the core content pack.
  * @throw std::exception if the loaded data is not valid.
  */
 void load_core_bn_modfiles();
@@ -220,7 +214,8 @@ enum class check_mods_mode {
 /**
  * Check mods for errors.
  *
- * Does so by individually loading & finalizing each mod with all its dependencies.
+ * Validates the default selection together when no packs are named, then checks
+ * individual packs with their dependencies when requested.
  * @param ui structure for load progress display
  * @param opts check specific mods (or mode-selected mods if empty)
  * @param mode which mods to check when opts is empty

@@ -102,19 +102,12 @@ auto PATH_INFO::shaders() -> std::string { return datadir_value + "shaders/"; }
 auto PATH_INFO::sokoban() -> std::string { return datadir_value + "raw/" + "sokoban.txt"; }
 auto PATH_INFO::user_dir() -> std::string { return user_dir_value; }
 auto PATH_INFO::user_keybindings() -> std::string { return config_dir_value + "keybindings.json"; }
-auto PATH_INFO::user_moddir() -> std::string { return user_dir_value + "mods/"; }
 auto PATH_INFO::user_sound() -> std::string { return user_dir_value + "sound/"; }
 auto PATH_INFO::worldoptions() -> std::string { return "worldoptions.json"; }
 auto PATH_INFO::crash() -> std::string { return config_dir_value + "crash.log"; }
 auto PATH_INFO::tileset_conf() -> std::string { return "tileset.txt"; }
 auto PATH_INFO::mods_replacements() -> std::string {
     return datadir_value + "mods/" + "replacements.json";
-}
-auto PATH_INFO::mods_dev_default() -> std::string {
-    return datadir_value + "mods/" + "default.json";
-}
-auto PATH_INFO::mods_user_default() -> std::string {
-    return config_dir_value + "default_mods.json";
 }
 auto PATH_INFO::soundpack_conf() -> std::string { return "soundpack.txt"; }
 auto PATH_INFO::gfxdir() -> std::string { return gfxdir_value; }

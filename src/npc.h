@@ -284,7 +284,6 @@ enum class ally_rule : int {
     allow_bash = 1 << 5,
     allow_sleep = 1 << 6,
     allow_complain = 1 << 7,
-    allow_pulp = 1 << 8,
     close_doors = 1 << 9,
     follow_close = 1 << 10,
     avoid_doors = 1 << 11,
@@ -325,9 +324,6 @@ const std::unordered_map<std::string, ally_rule_data> ally_rule_strs = {
      {"allow_complain",
       {ally_rule::allow_complain, "<ally_rule_allow_complain_true_text>",
        "<ally_rule_allow_complain_false_text>"}},
-     {"allow_pulp",
-      {ally_rule::allow_pulp, "<ally_rule_allow_pulp_true_text>",
-       "<ally_rule_allow_pulp_false_text>"}},
      {"close_doors",
       {ally_rule::close_doors, "<ally_rule_close_doors_true_text>",
        "<ally_rule_close_doors_false_text>"}},
@@ -1075,10 +1071,6 @@ public:
     bool item_name_whitelisted(const std::string& to_match);
     bool item_whitelisted(const item& it);
 
-    /** Returns true if it finds one. */
-    bool find_corpse_to_pulp();
-    /** Returns true if it handles the turn. */
-    bool do_pulp();
     /** perform a player activity, returning true if it took up the turn */
     bool do_player_activity();
 
@@ -1241,10 +1233,6 @@ public:
     // Welp will put it as the same thing monsters put it to
     tripoint_abs_ms wander_pos = tripoint_abs_ms::zero();
     int wander_time = 0;
-    /**
-     * Location and index of the corpse we'd like to pulp (if any).
-     */
-    std::optional<tripoint_bub_ms> pulp_location;
     time_point restock;
     merchant_id merchant_override;
     std::map<std::string, std::vector<detached_ptr<item>>> commercial_stock;

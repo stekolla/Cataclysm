@@ -153,6 +153,9 @@ static const std::string flag_LIQUID("LIQUID");
 bool monster::is_wandering() const { return (goal == bub_pos()); }
 
 bool monster::is_immune_field(const field_type_id& fid) const {
+    if (fid == fd_fungal_burst || fid == fd_fungal_dust) {
+        return type->in_species(FUNGUS) || fid == fd_fungal_dust || type->fungalize_into.is_empty();
+    }
     if (fid == fd_fungal_haze) { return has_flag(MF_NO_BREATHE) || type->in_species(FUNGUS); }
     if (fid == fd_fungicidal_gas) { return !type->in_species(FUNGUS); }
     if (fid == fd_insecticidal_gas) {

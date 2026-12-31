@@ -6548,26 +6548,14 @@ bool game::revive_corpse(const tripoint_bub_ms& p, item& it) {
     }
     // If this is not here, the game may attempt to spawn a monster before the map exists,
     // leading to it querying for furniture, and crashing.
-    if (g->new_game || g->swapping_dimensions) { return false; }
+    if (g->new_game || g->swapping_dimensions || !it.can_be_resurrected()) { return false; }
     shared_ptr_fast<monster> newmon_ptr = make_shared_fast<monster>(it.get_mtype()->id);
     monster& critter = *newmon_ptr;
     critter.init_from_item(it);
-    if (critter.get_hp() < 1) {
-        // Failed reanimation due to corpse being too burned
-        return false;
-    }
-    if (it.has_flag(flag_FIELD_DRESS) || it.has_flag(flag_FIELD_DRESS_FAILED)
-        || it.has_flag(flag_QUARTERED)) {
-        // Failed reanimation due to corpse being butchered
-        return false;
-    }
-
+    if (!can_place_monster(critter, p)) { return false; }
     critter.no_extra_death_drops = true;
     critter.add_effect(effect_downed, 5_turns);
     if (critter.type->monster_weapon) { critter.add_effect(effect_monster_disarmed, 1_turns); }
-    for (detached_ptr<item>& component : it.remove_components()) {
-        critter.add_corpse_component(std::move(component));
-    }
 
     if (it.get_var("zlave") == "zlave") {
         critter.add_effect(effect_pacified, 1_turns);
@@ -6582,7 +6570,12 @@ bool game::revive_corpse(const tripoint_bub_ms& p, item& it) {
         params["creature"] = &critter;
     });
     cata::run_hooks("on_monster_spawn", [&](sol::table& params) { params["monster"] = &critter; });
-    return place_critter_at(newmon_ptr, p);
+    if (!place_critter_at(newmon_ptr, p)) { return false; }
+    ++critter.resurrection_count;
+    for (detached_ptr<item>& component : it.remove_components()) {
+        critter.add_corpse_component(std::move(component));
+    }
+    return true;
 }
 
 void static delete_cyborg_item(map& m, const tripoint_bub_ms& couch_pos, item* cyborg) {
@@ -7344,7 +7337,6 @@ bool game::npc_menu(npc& who, const bool& force) {
                         "You can configure various rules for allies that control their behavior.\n\n"
                         "Allies report danger, injuries, hunger, and other important information.\n"
                         "You can tell them to be quiet if you don't want these notifications.\n\n"
-                        "Allies can pulp zombie corpses to prevent revival. Most prefer to do this.\n\n"
                         "Allies investigate suspicious noises by default. You can disable this.\n\n"
                         "You can decide if they leave doors open while passing through them or not,"
                         "and if they go through closed doors.\n\n"
@@ -7932,7 +7924,7 @@ static void butcher_submenu(const std::vector<item*>& corpses, int corpse = -1) 
               "but still want to harvest something from the corpse. "
               " Yields are lower as you don't try to be precise, "
               "but it's useful if you don't want to set up a workshop.  "
-              "Prevents zombies from raising."),
+              "Prevents necromancers from raising the corpse."),
             msg_inv, info_on_action(BUTCHER).c_str()));
     smenu.addentry_col(
         BUTCHER_FULL, enough_light, 'b', _("Full butchery"),
@@ -9032,7 +9024,7 @@ auto game::place_player(const tripoint_bub_ms& dest_loc) -> point_rel_sm {
     }
     const auto submap_shift = (m.get_abs_sub() - origin_before_setpos);
 
-    // Auto pulp or butcher and Auto foraging
+    // Automatic butchering and foraging
     if (get_option<bool>("AUTO_FEATURES") && mostseen == 0 && !u.is_mounted()) {
         ZoneScopedN("place_player_auto_features");
         static const direction adjacentDir[8] =
@@ -9070,34 +9062,17 @@ auto game::place_player(const tripoint_bub_ms& dest_loc) -> point_rel_sm {
             for (auto& elem : adjacentDir) { forage(u.bub_pos() + displace_XY(elem)); }
         }
 
-        const std::string pulp_butcher = get_option<std::string>("AUTO_PULP_BUTCHER");
-        if (pulp_butcher == "butcher" && u.max_quality(quality_id("BUTCHER")) > INT_MIN) {
+        if (get_option<std::string>("AUTO_PULP_BUTCHER") == "butcher"
+            && u.max_quality(quality_id("BUTCHER")) > INT_MIN) {
             std::vector<item*> corpses;
 
-            for (item* const& it : m.i_at(u.bub_pos())) { corpses.push_back(it); }
+            for (item* const& it : m.i_at(u.bub_pos())) {
+                if (it->is_corpse()) { corpses.push_back(it); }
+            }
 
             if (!corpses.empty()) {
                 u.assign_activity(activity_id("ACT_BUTCHER"), 0, true);
                 for (item*& it : corpses) { u.activity->targets.emplace_back(it); }
-            }
-        } else if (pulp_butcher == "pulp" || pulp_butcher == "pulp_adjacent") {
-            const auto pulp = [&](const tripoint_bub_ms& pos) {
-                for (const auto& maybe_corpse : m.i_at(pos)) {
-                    if (maybe_corpse->is_corpse() && maybe_corpse->can_revive()
-                        && !maybe_corpse->get_mtype()->bloodType().obj().has_acid) {
-                        u.assign_activity(activity_id("ACT_PULP"), calendar::INDEFINITELY_LONG, 0);
-                        u.activity->placement = bub_to_abs(pos);
-                        u.activity->auto_resume = true;
-                        u.activity->str_values.emplace_back("auto_pulp_no_acid");
-                        return;
-                    }
-                }
-            };
-
-            if (pulp_butcher == "pulp_adjacent") {
-                for (auto& elem : adjacentDir) { pulp(u.bub_pos() + displace_XY(elem)); }
-            } else {
-                pulp(u.bub_pos());
             }
         }
     }

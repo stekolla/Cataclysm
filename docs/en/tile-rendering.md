@@ -100,7 +100,7 @@ position separately. Preserve stable lookup keys so existing saves can redraw me
 The [local map renderer](../../src/cata_tiles.cpp) searches downward through openings,
 then draws from lower levels upward in screen rows. For each row it draws terrain and
 zone coloring, then furniture, graffiti and traps. The next passes draw fields and items,
-vehicle parts, then creatures. Zone marks and revival cues follow. Sound markers, combat
+vehicle parts, then creatures. Zone marks follow. Sound markers, combat
 animations, weather, targeting and cursor art have their own passes. Weather can also
 apply a translucent color over the viewport.
 

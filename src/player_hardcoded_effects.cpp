@@ -1087,13 +1087,9 @@ void Character::hardcoded_effects(effect& it) {
                 }
             }
             if (has_trait(trait_M_SKIN3)) {
-                // Spores happen!
                 if (::get_player_map().has_flag_ter_or_furn("FUNGUS", bub_pos())) {
                     if (get_fatigue() >= 0) {
                         mod_fatigue(-5); // Local guides need less sleep on fungal soil
-                    }
-                    if (action_time_scale::once_every_this_tick(1_hours)) {
-                        spores(); // spawn some P O O F Y   B O I S
                     }
                 }
             }

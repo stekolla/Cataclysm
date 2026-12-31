@@ -482,7 +482,7 @@
   {
     "type": "item_action",
     "id": "HAIRKIT",
-    "name": { "str": "Trim the hair" }
+    "name": { "str": "Trim or style your hair" }
   },
   {
     "type": "item_action",

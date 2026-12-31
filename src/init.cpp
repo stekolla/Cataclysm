@@ -10,6 +10,7 @@
 #include "behavior.h"
 #include "bionics.h"
 #include "bodypart.h"
+#include "cata_arena.h"
 #include "cata_utility.h"
 #include "catalua.h"
 #include "catalua_impl.h"
@@ -22,7 +23,6 @@
 #include "crafting_gui.h"
 #include "creature.h"
 #include "debug.h"
-#include "dependency_tree.h"
 #include "dialogue.h"
 #include "disease.h"
 #include "effect.h"
@@ -53,7 +53,6 @@
 #include "map/emit.h"
 #include "map/field_type.h"
 #include "map/map_feature_descriptions.h"
-#include "map/mapbuffer.h"
 #include "map/mapdata.h"
 #include "mapgen/map_extras.h"
 #include "mapgen/mapgen.h"
@@ -73,13 +72,13 @@
 #include "npc.h"
 #include "npc/merchant.h"
 #include "npc_class.h"
+#include "options.h"
 #include "overlay_ordering.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
 #include "overmap/overmap_connection.h"
 #include "overmap/overmap_location.h"
 #include "overmap/overmap_special.h"
-#include "overmap/overmapbuffer.h"
 #include "panels.h"
 #include "perk.h"
 #include "profession.h"
@@ -110,23 +109,24 @@
 #include "weather/weather.h"
 #include "weather/weather_gen.h"
 #include "weather/weather_type.h"
+#include "world.h"
 #include "world_type.h"
-#include "worldfactory.h"
 
-#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <exception>
-#include <fstream>
+#include <iostream>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <ranges>
 #include <set>
-#include <sstream> // for throwing errors
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #if defined(TILES)
@@ -284,8 +284,8 @@ void DynamicDataLoader::initialize() {
     // all of the applicable types that can be loaded, along with their loading functions
     // Add to this as needed with new StaticFunctionAccessors or new ClassFunctionAccessors for new
     // applicable types Static Function Access
-    add("WORLD_OPTION", &load_world_option);
-    add("EXTERNAL_OPTION", &load_external_option);
+    add("WORLD_OPTION", [](const JsonObject& jo) { get_options().load_world_option(jo); });
+    add("EXTERNAL_OPTION", [](const JsonObject& jo) { get_options().load_external_option(jo); });
     add("OPTION", &load_ignored_type);
     add("OPTION_GROUP", &load_ignored_type);
     add("OPTION_SPACE", &load_ignored_type);
@@ -504,53 +504,18 @@ void DynamicDataLoader::initialize() {
     add("vehicle_blacklist", &vehicle_prototype::load_vehicle_blacklist);
 }
 
-void DynamicDataLoader::load_data_from_path(
-    const std::string& path, const std::string& src, loading_ui& ui, const bool mod_interactions) {
+void DynamicDataLoader::load_data_files(
+    const str_vec& files, const std::string& base_path, const std::string& src, loading_ui& ui) {
     assert(!finalized && "Can't load additional data after finalization.  Must be unloaded first.");
-    // We assume that each folder is consistent in itself,
-    // and all the previously loaded folders.
-    // E.g. the core might provide a vpart "frame-x"
-    // the first loaded mode might provide a vehicle that uses that frame
-    // But not the other way round.
 
-    // get a list of all files in the directory
-    str_vec files;
-    if (mod_interactions) {
-        std::string general_mod_interact_path = path + "/mod_interactions";
-        if (dir_exist(general_mod_interact_path)) {
-            auto& mods = world_generator->active_world->info->active_mod_order;
-            for (mod_id mod_info_id : mods) {
-                std::string mod_interact_path = general_mod_interact_path + "/" + mod_info_id.str();
-                if (dir_exist(mod_interact_path)) {
-                    str_vec mod_compat_files =
-                        get_files_from_path(".json", mod_interact_path, true, true);
-                    files.insert(files.end(), mod_compat_files.begin(), mod_compat_files.end());
-                }
-            }
-        }
-        if (files.empty()) { return; }
-    } else {
-        files = get_files_from_path_exclude(".json", "mod_interactions", path, true, true);
-    }
-
-    if (files.empty()) {
-        std::ifstream tmp(path.c_str(), std::ios::in);
-        if (tmp) {
-            // path is actually a file, don't checking the extension,
-            // assume we want to load this file anyway
-            files.push_back(path);
-        }
-    }
-    // iterate over each file
-    for (auto& files_i : files) {
-        const std::string& file = files_i;
+    for (const std::string& file : files) {
         // read the whole file into ram
         auto stream = make_shared_fast<memory_istream>(read_entire_file(file));
         loaded_data_files().insert_or_assign(file, stream);
         try {
             // parse it
             JsonIn jsin(*stream, file);
-            load_all_from_json(jsin, src, ui, path, file);
+            load_all_from_json(jsin, src, ui, base_path, file);
         } catch (const JsonError& err) { throw std::runtime_error(err.what()); }
     }
 }
@@ -698,6 +663,7 @@ void DynamicDataLoader::unload_data() {
     // holds references to Lua functions or tables.
     cata::lua_sidebar_widgets::clear_widgets();
     lua.reset();
+    get_options().clear_balance_options();
 }
 
 void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
@@ -868,30 +834,87 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
     finalized = true;
 }
 
-/**
- * Load & finalize specified content packs.
- * @param ui structure for load progress display
- * @param msg string to display whilst loading prompt
- * @param packs content packs to load in correct dependent order
- */
-static void load_and_finalize_packs(
-    loading_ui& ui, const std::string& msg, const std::vector<mod_id>& packs) {
-    ui.new_context(msg);
-    std::vector<mod_id> missing;
-    std::vector<mod_id> available;
+namespace {
 
-    for (const mod_id& e : packs) {
-        if (e.is_valid()) {
-            available.emplace_back(e);
-            ui.add_entry(e->name());
-        } else {
-            missing.push_back(e);
-        }
+struct pack_file_paths {
+    DynamicDataLoader::str_vec ordinary;
+    DynamicDataLoader::str_vec titles;
+    std::map<mod_id, DynamicDataLoader::str_vec> interactions;
+};
+
+auto scan_pack_file_paths(const std::string& root) -> pack_file_paths {
+    auto result = pack_file_paths{};
+    if (file_exist(root)) {
+        result.ordinary.push_back(root);
+        return result;
     }
 
-    for (const mod_id& e : missing) { debugmsg("unknown content pack [%s]", e); }
+    const std::string prefix = root + (root.ends_with('/') ? "" : "/") + "mod_interactions/";
+    for (std::string& file : get_files_from_path("", root, true, true)) {
+        if (file.ends_with(".title")) {
+            result.titles.push_back(std::move(file));
+            continue;
+        }
+        if (!file.ends_with(".json")) { continue; }
+        if (!file.starts_with(prefix)) {
+            result.ordinary.push_back(std::move(file));
+            continue;
+        }
+        const auto relative = std::string_view(file).substr(prefix.size());
+        const auto separator = relative.find('/');
+        if (separator != std::string_view::npos) {
+            const auto other = mod_id(std::string(relative.substr(0, separator)));
+            result.interactions[other].push_back(std::move(file));
+        }
+    }
+    return result;
+}
 
-    DynamicDataLoader& loader = DynamicDataLoader::get_instance();
+auto files_for_root(const std::string& root) -> const pack_file_paths& {
+    // Title discovery and gameplay can spell the same path differently.
+    // Retain only ordered paths for the lifetime of the immutable catalog.
+    static auto paths = std::map<std::string, pack_file_paths>{};
+    const auto key = as_norm_dir(root);
+    const auto found = paths.find(key);
+    if (found != paths.end()) { return found->second; }
+    return paths.emplace(key, scan_pack_file_paths(root)).first->second;
+}
+
+void load_pack_interactions(
+    DynamicDataLoader& loader, loading_ui& ui, const std::string& msg,
+    const std::vector<mod_id>& packs) {
+    using interaction_groups = std::vector<const DynamicDataLoader::str_vec*>;
+    auto matches = std::vector<std::pair<mod_id, interaction_groups>>{};
+    for (const mod_id& pack : packs) {
+        const auto& interactions = files_for_root(pack->path).interactions;
+        if (interactions.empty()) { continue; }
+        auto groups = interaction_groups{};
+        for (const mod_id& other : packs) {
+            if (const auto found = interactions.find(other); found != interactions.end()) {
+                groups.push_back(&found->second);
+            }
+        }
+        if (!groups.empty()) { matches.emplace_back(pack, std::move(groups)); }
+    }
+    if (matches.empty()) { return; }
+
+    ui.new_context(msg);
+    for (const auto& [pack, groups] : matches) { ui.add_entry(pack->name()); }
+    ui.show();
+    for (const auto& [pack, groups] : matches) {
+        for (const auto* files : groups) {
+            loader.load_data_files(*files, pack->path, pack.str(), ui);
+        }
+        ui.proceed();
+    }
+}
+
+// The caller has resolved the selection and unloaded any previous data.
+void load_and_finalize_packs(
+    DynamicDataLoader& loader, loading_ui& ui, const std::string& msg,
+    const std::vector<mod_id>& packs) {
+    ui.new_context(msg);
+    for (const mod_id& pack : packs) { ui.add_entry(pack->name()); }
 
 #if defined(TILES)
     // Decode images on idle threads before the mapgen weights step.
@@ -900,13 +923,11 @@ static void load_and_finalize_packs(
         &tileset_loading::discard_images_decoded_ahead);
 #endif
 
-    cata::lua_sidebar_widgets::clear_widgets();
     loader.lua = cata::make_wrapped_state();
-
-    cata::init_global_state_tables(*loader.lua, available);
+    cata::init_global_state_tables(*loader.lua, packs);
 
     ui.show();
-    for (const mod_id& mod : available) {
+    for (const mod_id& mod : packs) {
         if (mod->lua_api_version) {
             if (cata::get_lua_api_version() != *mod->lua_api_version) {
                 // The mod may be broken, but let's be user-friendly and try to load it anyway
@@ -920,23 +941,18 @@ static void load_and_finalize_packs(
 
     cata::reg_lua_icallback_actors(*loader.lua, *item_controller);
 
-    for (const mod_id& mod : available) {
-        loader.load_data_from_path(mod->path, mod.str(), ui, false);
+    for (const mod_id& mod : packs) {
+        loader.load_data_files(files_for_root(mod->path).ordinary, mod->path, mod.str(), ui);
         ui.proceed();
     }
-    ui.new_context(msg);
-    for (const mod_id& e : available) { ui.add_entry(e->name()); }
-    ui.show();
-    for (const mod_id& mod : available) {
-        loader.load_data_from_path(mod->path, mod.str(), ui, true);
-        ui.proceed();
-    }
+    load_pack_interactions(loader, ui, msg, packs);
+    options_manager::cache_balance_options();
 
     loader.finalize_loaded_data(ui);
 
     cata::resolve_extra_lua_callbacks();
 
-    for (const mod_id& mod : available) {
+    for (const mod_id& mod : packs) {
         if (mod->lua_api_version) {
             cata::set_mod_being_loaded(*loader.lua, mod);
             cata::run_mod_finalize_script(*loader.lua, mod);
@@ -952,6 +968,22 @@ static void load_and_finalize_packs(
     // when no on_mapgen_postprocess hooks are registered).
     refresh_mapgen_postprocess_hook_presence(*loader.lua);
 }
+
+void load_resolved_packs(
+    loading_ui& ui, const std::string& msg, const std::vector<mod_id>& packs,
+    const world* world = nullptr, const std::string& artifacts_file = {}) {
+    auto& loader = DynamicDataLoader::get_instance();
+    loader.unload_data();
+    try {
+        if (world) { load_artifacts(world, artifacts_file); }
+        load_and_finalize_packs(loader, ui, msg, packs);
+    } catch (...) {
+        loader.unload_data();
+        throw;
+    }
+}
+
+} // namespace
 
 auto init::load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_id>& packs) -> int {
     state.lua.script(R"(
@@ -972,145 +1004,74 @@ auto init::load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_i
     return loaded;
 }
 
-bool init::is_data_loaded() { return DynamicDataLoader::get_instance().is_data_finalized(); }
-
-static void clear_loaded_data() { DynamicDataLoader::get_instance().unload_data(); }
-
-static auto normalize_mod_load_order(std::vector<mod_id> mods) -> std::vector<mod_id> {
-    auto found = std::set<mod_id>{};
-    mods.erase(
-        std::remove_if(
-            mods.begin(), mods.end(),
-            [&found](const auto& e) {
-                if (found.contains(e)) { return true; }
-                found.insert(e);
-                return false;
-            }),
-        mods.end());
-
-    const auto core_iter = std::ranges::find_if(mods, [](const auto& e) { return e->core; });
-    if (core_iter != mods.end()) {
-        const auto core_pack = *core_iter;
-        mods.erase(core_iter);
-        mods.insert(mods.begin(), core_pack);
-    } else {
-        mods.insert(mods.begin(), mod_management::get_default_core_content_pack());
-    }
-
-    return mods;
+auto init::content_title_files(const std::string& root) -> const std::vector<std::string>& {
+    return files_for_root(root).titles;
 }
 
+bool init::is_data_loaded() { return DynamicDataLoader::get_instance().is_data_finalized(); }
+
 void init::load_content_packs(loading_ui& ui, const std::vector<mod_id>& packs) {
-    clear_loaded_data();
-    load_and_finalize_packs(ui, _("Loading content packs"), normalize_mod_load_order(packs));
+    load_resolved_packs(ui, _("Loading content packs"), content_catalog().resolve(packs));
 }
 
 void init::load_core_bn_modfiles() {
     loading_ui ui(false);
-    load_content_packs(ui, {mod_management::get_default_core_content_pack()});
+    load_content_packs(ui, {});
 }
 
 void init::load_world_modfiles(
     loading_ui& ui, const world* world, const std::string& artifacts_file) {
-    clear_loaded_data();
-
     auto& mods = world->info->active_mod_order;
-    mods = normalize_mod_load_order(mods);
-
-    // TODO: get rid of artifacts
-    load_artifacts(world, artifacts_file);
-
-    // this code does not care about mod dependencies,
-    // it assumes that those dependencies are static and
-    // are resolved during the creation of the world.
-    // That means world->active_mod_order contains a list
-    // of mods in the correct order.
-    load_and_finalize_packs(ui, _("Loading files"), mods);
+    auto resolved = content_catalog().resolve(mods);
+    load_resolved_packs(ui, _("Loading files"), resolved, world, artifacts_file);
+    mods = std::move(resolved);
 }
 
 auto init::check_mods_for_errors(
     loading_ui& ui, const std::vector<mod_id>& opts, const check_mods_mode mode) -> bool {
-    const dependency_tree& tree = world_generator->get_mod_manager().get_tree();
-
-    // Deduplicated list of mods to check
-    std::set<mod_id> to_check;
-
-    for (const mod_id& id : opts) {
-        if (!id.is_valid()) {
-            std::cerr << string_format("Unknown mod: [%s]\n", id);
-            return false;
-        }
-
-        if (!tree.is_available(id)) {
-            std::cerr << string_format(
-                "Missing dependencies: %s %s\n", id, tree.get_node(id)->s_errors());
-            return false;
-        }
-
-        to_check.emplace(id);
-    }
-
-    if (to_check.empty()) {
-        if (mode == check_mods_mode::all_mods) {
-            for (const mod_id& mod : world_generator->get_mod_manager().all_mods()) {
-                if (!mod->obsolete) { to_check.emplace(mod); }
-            }
-        } else {
-            for (const mod_id& mod : world_generator->get_mod_manager().get_default_mods()) {
-                to_check.emplace(mod);
-            }
-        }
-    }
-    // If no mode-selected mods are available then test core data only
-    if (to_check.empty()) { to_check.emplace(mod_management::get_default_core_content_pack()); }
-
-    // Ensure the last checked mod unloads before process exit so Lua-backed
-    // mapgen functions do not outlive the active Lua state.
-    on_out_of_scope clear_last_checked_data([] { clear_loaded_data(); });
-
-    for (const mod_id& id : to_check) {
-        clear_loaded_data();
-
-        world_generator->set_active_world(nullptr);
-        world_generator->init();
-        const std::vector<mod_id> mods_empty;
-        WORLDINFO* test_world = world_generator->make_new_world(mods_empty);
-        if (!test_world) {
-            std::cerr << "Failed to generate test world." << '\n';
-            return false;
-        }
-        world_generator->set_active_world(test_world);
-
-        std::cout << string_format("Checking mod %s [%s]\n", id->name(), id);
-
-        // Load all dependencies first
-        auto mods_list = tree.get_dependencies_of_X_as_strings(id);
-        // Load the mod itself
-        mods_list.push_back(id);
-
-        mods_list = normalize_mod_load_order(mods_list);
-
+    const auto& catalog = content_catalog();
+    // Release Lua-backed definitions before process exit.
+    const auto clear_last_checked_data = on_out_of_scope([] {
+        DynamicDataLoader::get_instance().unload_data();
+    });
+    const auto check = [&](const auto& resolve) {
         try {
-            load_and_finalize_packs(ui, _("Checking mods"), mods_list);
+            load_resolved_packs(ui, _("Checking content packs"), resolve());
+            return true;
         } catch (const std::exception& err) {
-            std::cerr << "Error loading data: " << err.what() << '\n';
+            std::cerr << "Error loading content: " << err.what() << '\n';
+            return false;
         }
+    };
 
-        std::string world_name = world_generator->active_world->info->world_name;
-        if (!world_generator->delete_world(world_name)) { return false; }
-
-        // TODO: Why would we need these calls?
-        MAPBUFFER.clear();
-        get_primary_overmapbuffer().clear();
+    bool success = true;
+    auto checked = std::set<mod_id>{};
+    if (opts.empty()) {
+        std::cout << "Checking default content selection\n";
+        success = check([&] {
+            auto defaults = catalog.get_default_mods();
+            // A one-pack default selection also covers that pack's individual check.
+            if (defaults.size() == 1) { checked.insert(defaults.front()); }
+            return defaults;
+        });
+        if (mode == check_mods_mode::default_mods) {
+            return success && !debug_has_error_been_observed();
+        }
     }
 
-    return !debug_has_error_been_observed();
+    const auto to_check = opts.empty() ? catalog.all_mods() : opts;
+    for (const mod_id& id : to_check) {
+        if (!checked.insert(id).second) { continue; }
+        std::cout << string_format("Checking content pack [%s]\n", id);
+        if (!check([&] { return catalog.resolve({id}); })) { success = false; }
+    }
+
+    return success && !debug_has_error_been_observed();
 }
 
 void init::load_soundpack_files(const std::string& soundpack_path) {
-    // Leverage DynamicDataLoader to load a soundpack.
-    // It's not a mod, so we avoid the regular mod loading routines.
-    // clear_loaded_data() is not needed here, tileset gets loaded on game init before any mods
+    // Sound data does not participate in pack interactions.
     loading_ui ui(false);
-    DynamicDataLoader::get_instance().load_data_from_path(soundpack_path, "sound_core", ui, false);
+    DynamicDataLoader::get_instance().load_data_files(
+        scan_pack_file_paths(soundpack_path).ordinary, soundpack_path, "sound_core", ui);
 }

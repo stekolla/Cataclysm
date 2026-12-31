@@ -3617,22 +3617,20 @@ void map::smash_items(
         if (will_explode_on_impact(power) && it->will_explode_in_fire()) {
             return item::detonate(std::move(it), p, contents);
         }
-        if (it->is_corpse()) {
-            if ((power < min_destroy_threshold || !do_destroy) && !it->can_revive()
-                && !it->get_mtype()->zombify_into) {
-                return std::move(it);
-            }
+        const bool pulpable = it->can_be_pulped();
+        if (it->is_corpse() && !pulpable && (power < min_destroy_threshold || !do_destroy)) {
+            return std::move(it);
         }
         bool is_active_explosive = it->is_active() && it->type->get_use("explosion") != nullptr;
         if (is_active_explosive && it->charges == 0) { return std::move(it); }
 
         const float material_factor = it->chip_resistance(true);
-        // Intact non-rezing get a boost
+        // Intact items resist destruction.
         const float intact_mult =
             2.0f - (static_cast<float>(it->damage_level(it->max_damage())) / it->max_damage());
         const float destroy_threshold = min_destroy_threshold + material_factor * intact_mult;
-        // For pulping, only consider material resistance. Non-rezing can only be destroyed.
-        const float pulp_threshold = it->can_revive() ? material_factor : destroy_threshold;
+        // Pulping needs less force than destroying the body outright.
+        const float pulp_threshold = pulpable ? material_factor : destroy_threshold;
         // Active explosives that will explode this turn are indestructible (they are exploding
         // "now")
         if (power < pulp_threshold) { return std::move(it); }
@@ -8676,16 +8674,7 @@ void map::draw_circle_furn(const furn_id& type, const tripoint_bub_ms& p, int ra
 }
 
 void map::add_corpse(const tripoint_bub_ms& p) {
-    detached_ptr<item> body;
-
-    const bool isReviveSpecial = one_in(10);
-
-    if (!isReviveSpecial) {
-        body = item::make_corpse();
-    } else {
-        body = item::make_corpse(mon_zombie);
-        body->set_flag(flag_REVIVE_SPECIAL);
-    }
+    auto body = one_in(10) ? item::make_corpse(mon_zombie) : item::make_corpse();
 
     place_items(item_group_id("default_zombie_clothes"), 100, p, p, true,
                 calendar::start_of_cataclysm);

@@ -118,9 +118,11 @@ void fungal_effects::fungalize(const tripoint_bub_ms& p, Creature* origin, doubl
     }
 }
 
-void fungal_effects::create_spores(const tripoint_bub_ms& p, Creature* origin) {
-    for (const auto& tmp : get_map().points_in_radius(p, 1)) {
-        fungalize(tmp, origin, fungal_opt.spore_chance);
+void fungal_effects::create_spores(const tripoint_bub_ms& p) {
+    for (const auto& tmp : m.points_in_radius(p, 1)) {
+        if (m.passable(tmp) && !m.obstructed_by_vehicle_rotation(p, tmp)) {
+            m.add_field(tmp, fd_fungal_dust, 1);
+        }
     }
 }
 

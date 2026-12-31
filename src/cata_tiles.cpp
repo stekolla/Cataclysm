@@ -117,7 +117,6 @@ static const itype_id itype_corpse("corpse");
 static const trait_id trait_INATTENTIVE("INATTENTIVE");
 
 static const std::string ITEM_HIGHLIGHT("highlight_item");
-static const std::string ZOMBIE_REVIVAL_INDICATOR("zombie_revival_indicator");
 
 static const flag_id flag_TINT_NO_FG("TINT_NO_FG");
 static const flag_id flag_TINT_NO_BG("TINT_NO_BG");
@@ -3352,9 +3351,6 @@ void cata_tiles::draw(
         zlevel_layer{true, &cata_tiles::draw_field_or_item},
         zlevel_layer{false, &cata_tiles::draw_vpart},
         zlevel_layer{true, &cata_tiles::draw_critter_at}};
-    const auto final_drawing_layers =
-        std::array{&cata_tiles::draw_zone_mark, &cata_tiles::draw_zombie_revival_indicators};
-
     const auto draw_zone_overlay_for = [&](const tile_render_info& p) {
         if (p.pos.z() != center.z()) { return; }
         const auto screen_tl = player_to_screen(p.pos.xy());
@@ -3455,9 +3451,7 @@ void cata_tiles::draw(
         ZoneScopedN("cata_tiles_draw_final_layers");
         for (tile_render_info& p : draw_points) {
             if (p.legacy_marker) { continue; }
-            for (const auto f : final_drawing_layers) {
-                (this->*f)(p.pos, p.ll, p.height_3d, p.invisible, 0);
-            }
+            draw_zone_mark(p.pos, p.ll, p.height_3d, p.invisible, 0);
         }
 
         // display number of monsters to spawn in mapgen preview
@@ -5550,33 +5544,6 @@ bool cata_tiles::draw_zone_mark(
         }
     }
 
-    return false;
-}
-
-bool cata_tiles::draw_zombie_revival_indicators(
-    const tripoint_bub_ms& pos, const lit_level /*ll*/, int& /*height_3d*/,
-    const bool (&invisible)[5], int z_drop) {
-    ZoneScoped;
-    map& here = get_map();
-    if (tileset_ptr->find_tile_type(ZOMBIE_REVIVAL_INDICATOR) && !invisible[0]
-        && !item_override.contains(pos)
-        && here.could_see_items(tripoint_bub_ms(pos), ::get_avatar())) {
-
-        const auto tile = here.get_tile_view_at(pos);
-        if (!tile) { return false; }
-        for (auto& i : tile->get_items()) {
-            if (i->is_corpse()) {
-                if (i->can_revive()
-                    || (i->get_mtype()->zombify_into && !i->has_flag(flag_PULPED))) {
-                    const tile_search_params
-                        tile{ZOMBIE_REVIVAL_INDICATOR, C_NONE, empty_string, 0, 0};
-                    return draw_from_id_string(
-                        tile, pos, std::nullopt, std::nullopt, lit_level::LIT, false, z_drop,
-                        false);
-                }
-            }
-        }
-    }
     return false;
 }
 

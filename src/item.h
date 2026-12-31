@@ -412,16 +412,10 @@ public:
      * with @ref make_corpse.
      */
     bool is_corpse() const;
-    /**
-     * Whether this is a corpse that can be revived.
-     */
-    bool can_revive() const;
-    /**
-     * Whether this corpse should revive now. Note that this function includes some randomness,
-     * the return value can differ on successive calls.
-     * @param pos The location of the item (see REVIVE_SPECIAL flag).
-     */
-    bool ready_to_revive(const tripoint_bub_ms& pos) const;
+    // Physical eligibility is independent of the caster's range and charge.
+    auto can_be_resurrected() const -> bool;
+    auto can_be_pulped() const -> bool;
+    auto resurrection_hp() const -> int;
 
     bool is_money() const;
 
@@ -2524,8 +2518,6 @@ protected:
     // Sub-functions of @ref process, they handle the processing for different
     // processing types, just to make the process function cleaner.
     // The interface is the same as for @ref process.
-    static detached_ptr<item> process_corpse(
-        detached_ptr<item>&& self, player* carrier, const tripoint_bub_ms& pos);
     static detached_ptr<item> process_litcig(
         detached_ptr<item>&& self, player* carrier, const tripoint_bub_ms& pos);
     static detached_ptr<item> process_extinguish(

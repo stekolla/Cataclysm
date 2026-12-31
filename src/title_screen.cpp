@@ -1,6 +1,7 @@
 #include "title_screen.h"
 
 #include "filesystem.h"
+#include "init_content.h"
 #include "mod_manager.h"
 #include "path_info.h"
 #include "rng.h"
@@ -159,13 +160,9 @@ auto add_title_file(
     }
 }
 
-auto get_title_files_from_root(const std::string& root) -> std::vector<std::string> {
-    return get_files_from_path(title_extension, root, true, true);
-}
-
 auto add_title_files_from_root(
     std::map<std::string, title_candidate>& candidates, const title_scan_options& opts) -> void {
-    for (const auto& path : get_title_files_from_root(opts.root)) {
+    for (const auto& path : init::content_title_files(opts.root)) {
         add_title_file(candidates, opts, path);
     }
 }
@@ -177,17 +174,6 @@ auto get_mod_search_roots(const MOD_INFORMATION& mod) -> std::vector<std::string
 
     std::ranges::sort(result);
     result.erase(std::ranges::unique(result).begin(), result.end());
-    return result;
-}
-
-auto get_installed_mods() -> std::map<mod_id, MOD_INFORMATION> {
-    auto result = std::map<mod_id, MOD_INFORMATION>{};
-    for (auto& mod : mod_management::load_mods_from(PATH_INFO::moddir())) {
-        result[mod.ident] = std::move(mod);
-    }
-    for (auto& mod : mod_management::load_mods_from(PATH_INFO::user_moddir())) {
-        result[mod.ident] = std::move(mod);
-    }
     return result;
 }
 
@@ -214,7 +200,7 @@ auto get_title_candidates(const std::vector<std::string>& languages)
          .languages = languages,
          .skip_root_language_titles = true});
 
-    for (auto& [ident, mod] : get_installed_mods()) {
+    for (const auto& [ident, mod] : init::content_catalog().available()) {
         auto mod_name = mod.name();
         if (mod_name.empty()) { mod_name = ident.str(); }
         for (const auto& root : get_mod_search_roots(mod)) {

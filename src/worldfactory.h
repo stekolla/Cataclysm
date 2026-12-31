@@ -1,6 +1,5 @@
 #pragma once
 
-#include "pimpl.h"
 #include "type_id.h"
 #include "world.h"
 
@@ -9,8 +8,6 @@
 #include <string>
 #include <vector>
 
-class JsonObject;
-class mod_manager;
 
 class worldfactory {
 public:
@@ -35,7 +32,6 @@ public:
     std::string last_character_name;
     void save_last_world_info();
 
-    auto get_mod_manager() -> mod_manager&;
     auto delete_world(const std::string& name) -> bool;
     auto delete_save(WORLDINFO& info, const save_t& save) -> bool;
     void show_active_world_mods(const std::vector<mod_id>& world_mods);
@@ -45,10 +41,6 @@ private:
 
     void load_last_world_info();
     auto add_world(std::unique_ptr<WORLDINFO> info) -> WORLDINFO*;
-    pimpl<mod_manager> mman;
 };
-
-void load_world_option(const JsonObject& jo);
-void load_external_option(const JsonObject& jo);
 
 extern std::unique_ptr<worldfactory> world_generator;

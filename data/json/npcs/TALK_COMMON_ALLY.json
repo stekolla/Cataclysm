@@ -652,16 +652,6 @@
         },
         {
           "and": [
-            { "npc_override": "allow_pulp", "yes": "  OVERRIDE: ", "no": "  " },
-            {
-              "npc_rule": "allow_pulp",
-              "yes": "<ally_rule_allow_pulp_true_text>",
-              "no": "<ally_rule_allow_pulp_false_text>"
-            }
-          ]
-        },
-        {
-          "and": [
             { "npc_override": "close_doors", "yes": "  OVERRIDE: ", "no": "  " },
             {
               "npc_rule": "close_doors",
@@ -738,11 +728,6 @@
         "truefalsetext": { "condition": { "npc_rule": "allow_complain" }, "true": "Stay quiet.", "false": "Tell me when you need something." },
         "topic": "TALK_MISC_RULES",
         "effect": { "toggle_npc_rule": "allow_complain" }
-      },
-      {
-        "truefalsetext": { "condition": { "npc_rule": "allow_pulp" }, "true": "Leave corpses alone.", "false": "Smash zombie corpses." },
-        "topic": "TALK_MISC_RULES",
-        "effect": { "toggle_npc_rule": "allow_pulp" }
       },
       {
         "truefalsetext": { "condition": { "npc_rule": "close_doors" }, "true": "Leave doors open.", "false": "Close the doors." },

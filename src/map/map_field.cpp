@@ -14,7 +14,6 @@
 #include "field_ignition_utils.h"
 #include "field_type.h"
 #include "fire.h"
-#include "fungal_effects.h"
 #include "game_constants.h"
 #include "int_id.h"
 #include "item.h"
@@ -78,6 +77,8 @@ static const bionic_id bio_heatsink("bio_heatsink");
 static const efftype_id effect_badpoison("badpoison");
 static const efftype_id effect_blind("blind");
 static const efftype_id effect_corroding("corroding");
+static const efftype_id effect_fungal_burst_exposure("fungal_burst_exposure");
+static const efftype_id effect_fungal_burst_eye_irritation("fungal_burst_eye_irritation");
 static const efftype_id effect_fungus("fungus");
 static const efftype_id effect_onfire("onfire");
 static const efftype_id effect_poison("poison");
@@ -182,8 +183,49 @@ void map::create_hot_air(const tripoint_bub_ms& p, int intensity) {
 }
 
 
-// This entire function makes very little sense. Why are the rules the way they are? Why does
-// walking into some things destroy them but not others?
+static void apply_spore_exposure(player& u, const field_type_id& field_id) {
+    if (u.is_immune_field(field_id) || u.is_immune_effect(effect_fungus)) { return; }
+
+    static const std::string last_contact_key = "fungal_spores_last_contact";
+    static const std::string last_exposure_key = "fungal_spores_last_exposure";
+    const int turn = to_turn<int>(calendar::turn);
+    if (u.get_value_as_int(last_contact_key) == turn) { return; }
+    u.set_value(last_contact_key, std::to_string(turn));
+
+    constexpr int spore_strength = 4;
+    const bool inhaled = dice(spore_strength, 3) > dice(u.get_env_resist(body_part_mouth.id()), 3);
+    const bool irritated = dice(spore_strength, 3) > dice(u.get_env_resist(body_part_eyes.id()), 3);
+    if (!inhaled && !irritated) { return; }
+
+    constexpr int recovery_turns = 5;
+    constexpr int infection_threshold = 6;
+    constexpr int maximum_exposure = 10;
+    const int last_exposure = u.get_value_as_int(last_exposure_key).value_or(turn);
+    const int clean_turns = turn > last_exposure ? turn - last_exposure - 1 : 0;
+    const int prior_exposure =
+        std::max(0, u.get_effect_int(effect_fungal_burst_exposure) - clean_turns / recovery_turns);
+    const int exposure = std::min(prior_exposure + 1, maximum_exposure);
+    u.set_value(last_exposure_key, std::to_string(turn));
+    // The duration clears the effect after recovery. Its intensity records the dose at last
+    // contact.
+    const auto recovery = time_duration::from_turns(exposure * recovery_turns + 1);
+    const auto current_duration = u.get_effect_dur(effect_fungal_burst_exposure);
+    u.add_effect(effect_fungal_burst_exposure, recovery - current_duration,
+                 bodypart_str_id::NULL_ID(), exposure);
+
+    if (inhaled && (exposure == 1 || one_in(4))) { u.cough(false); }
+    if (irritated) {
+        u.add_effect(effect_fungal_burst_eye_irritation, 2_turns, bodypart_str_id::NULL_ID(),
+                     exposure >= 2 ? 2 : 1);
+    }
+    if (exposure == 3) {
+        u.add_msg_if_player(m_warning, _("Get clear of the spores before they make you sick!"));
+    }
+    if (exposure >= infection_threshold && !u.has_effect(effect_fungus)
+        && x_in_y(exposure - infection_threshold + 1, 10)) {
+        u.add_effect(effect_fungus, 1_turns);
+    }
+}
 
 /*
 Function: step_in_field
@@ -381,6 +423,7 @@ void map::player_in_field(player& u) {
                     effect_fungus, body_part_eyes, 4, 10_minutes, bodypart_str_id::NULL_ID());
             }
         }
+        if (ft == fd_fungal_burst || ft == fd_fungal_dust) { apply_spore_exposure(u, ft); }
         if (ft == fd_dazzling) {
             if (cur.get_field_intensity() > 1 || one_in(5)) {
                 u.add_env_effect(effect_blind, body_part_eyes, 10, 10_turns);
@@ -788,6 +831,20 @@ void map::monster_in_field(monster& z) {
                 if (!z.made_of(LIQUID) && !z.made_of_any(Creature::cmat_flameres)) {
                     z.add_effect(effect_onfire, rng(12_turns, 16_turns));
                 }
+            }
+        }
+        if (cur_field_type == fd_fungal_burst && !z.type->fungalize_into.is_empty()
+            && !z.type->in_species(FUNGUS) && !z.is_pet() && z.friendly != -1) {
+            // Movement and the turn loop can both apply the field. Only consecutive
+            // turns in live spores count, even for zombies that do not breathe.
+            static const std::string contact = "fungal_burst_turn";
+            const int now = to_turn<int>(calendar::turn);
+            const auto last = z.get_value_as_int(contact);
+            if (last && *last == now - 1) {
+                z.remove_value(contact);
+                z.make_fungus();
+            } else if (last != now) {
+                z.set_value(contact, std::to_string(now));
             }
         }
         if (cur_field_type == fd_fungal_haze) {
@@ -1942,7 +1999,9 @@ auto process_fields_in_submap(
             const auto& fdata = cur.get_field_type().obj();
             const auto decay_attempt = [&](const auto) {
                 static const field_type_id unstable_ground("fd_unstable_ground");
-                if (cur.get_field_type() == unstable_ground) {
+                if (cur.get_field_type() == unstable_ground
+                    || cur.get_field_type() == fd_fungal_burst
+                    || cur.get_field_type() == fd_fungal_dust) {
                     return cur.get_field_age() >= fdata.half_life;
                 }
                 return dice(2, to_turns<int>(cur.get_field_age())) > to_turns<int>(fdata.half_life);

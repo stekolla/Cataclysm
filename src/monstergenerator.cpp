@@ -714,9 +714,6 @@ void MonsterGenerator::init_attack() {
     add_hardcoded_attack("SPIT_SAP", mattack::spit_sap);
     add_hardcoded_attack("TRIFFID_HEARTBEAT", mattack::triffid_heartbeat);
     add_hardcoded_attack("FUNGUS", mattack::fungus);
-    add_hardcoded_attack("FUNGUS_ADVANCED", mattack::fungus_advanced);
-    add_hardcoded_attack("FUNGUS_CORPORATE", mattack::fungus_corporate);
-    add_hardcoded_attack("FUNGUS_HAZE", mattack::fungus_haze);
     add_hardcoded_attack("FUNGUS_BIG_BLOSSOM", mattack::fungus_big_blossom);
     add_hardcoded_attack("FUNGUS_INJECT", mattack::fungus_inject);
     add_hardcoded_attack("FUNGUS_BRISTLE", mattack::fungus_bristle);
@@ -725,8 +722,6 @@ void MonsterGenerator::init_attack() {
     add_hardcoded_attack("FUNGUS_FORTIFY", mattack::fungus_fortify);
     add_hardcoded_attack("DERMATIK", mattack::dermatik);
     add_hardcoded_attack("DERMATIK_GROWTH", mattack::dermatik_growth);
-    add_hardcoded_attack("FUNGAL_TRAIL", mattack::fungal_trail);
-    add_hardcoded_attack("PLANT", mattack::plant);
     add_hardcoded_attack("DISAPPEAR", mattack::disappear);
     add_hardcoded_attack("FORMBLOB", mattack::formblob);
     add_hardcoded_attack("CALLBLOBS", mattack::callblobs);

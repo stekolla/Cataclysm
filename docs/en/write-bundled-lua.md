@@ -2,8 +2,8 @@
 
 Lua runs inside the game and is available to bundled content. Use the
 [repository formatter](../../build-scripts/README.md#markdown-and-lua-formatting).
-Use [Change Hairstyle](../../data/mods/change_hairstyle/preload.lua) as a small example of
-how an existing script registers an item action. The directory and API still use `mod` in some
+See the [core preload script](../../data/json/preload.lua) for examples of registering
+item actions. The directory and API still use `mod` in some
 internal names; they do not represent a third-party authoring workflow.
 
 ## Choose the implementation layer

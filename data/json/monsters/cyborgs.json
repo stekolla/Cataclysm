@@ -29,19 +29,7 @@
     "special_attacks": [ [ "PARROT", 80 ] ],
     "death_function": [ "NORMAL" ],
     "harvest": "mon_broken_cyborg",
-    "flags": [
-      "SEES",
-      "HEARS",
-      "BASHES",
-      "ATTACKMON",
-      "ELECTRONIC",
-      "NO_BREATHE",
-      "REVIVES",
-      "WARM",
-      "STUMBLES",
-      "HUMAN",
-      "NO_NECRO"
-    ]
+    "flags": [ "SEES", "HEARS", "BASHES", "ATTACKMON", "ELECTRONIC", "NO_BREATHE", "WARM", "STUMBLES", "HUMAN", "NO_NECRO" ]
   },
   {
     "id": "mon_prototype_cyborg",

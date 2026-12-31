@@ -5,6 +5,7 @@
 #include "fstream_utils.h"
 #include "game/active_world.h"
 #include "game/savegame_format.h"
+#include "init_content.h"
 #include "json.h"
 #include "mod_manager.h"
 #include "output.h"
@@ -111,13 +112,13 @@ auto worldfactory::add_world(std::unique_ptr<WORLDINFO> info) -> WORLDINFO* {
 
 auto worldfactory::make_new_world() -> WORLDINFO* {
     auto info = std::make_unique<WORLDINFO>();
-    info->active_mod_order = mman->get_default_mods();
+    info->active_mod_order = init::content_catalog().get_default_mods();
     return configure_world(*info) ? add_world(std::move(info)) : nullptr;
 }
 
 auto worldfactory::make_new_world(const std::string& seed) -> WORLDINFO* {
     auto info = std::make_unique<WORLDINFO>();
-    info->active_mod_order = mman->get_default_mods();
+    info->active_mod_order = init::content_catalog().get_default_mods();
     info->initialize_seed(seed);
     info->reset_advanced_settings();
     return add_world(std::move(info));
@@ -125,7 +126,7 @@ auto worldfactory::make_new_world(const std::string& seed) -> WORLDINFO* {
 
 auto worldfactory::make_new_world(const std::vector<mod_id>& mods) -> WORLDINFO* {
     auto info = std::make_unique<WORLDINFO>();
-    info->active_mod_order = mods;
+    info->active_mod_order = init::content_catalog().resolve(mods);
     info->initialize_seed();
     auto* registered = add_world(std::move(info));
     if (!registered->save()) {
@@ -174,7 +175,6 @@ void worldfactory::init() {
             DebugLog(DL::Error, DC::Main) << "Could not load saved game settings from " << dir;
             continue;
         }
-        mman->load_mods_list(info.get());
         all_worlds.emplace(name, std::move(info));
     }
 }
@@ -266,7 +266,6 @@ void worldfactory::save_last_world_info() {
         _("last world info"));
 }
 
-auto worldfactory::get_mod_manager() -> mod_manager& { return *mman; }
 
 void worldfactory::show_active_world_mods(const std::vector<mod_id>& world_mods) {
     uilist menu;

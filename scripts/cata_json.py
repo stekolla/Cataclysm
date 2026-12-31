@@ -5,7 +5,7 @@ import re
 import subprocess
 from pathlib import Path
 
-SPECIAL_FILES = re.compile(r"(modinfo|default|replacements|mod_tileset)\.json")
+SPECIAL_FILES = re.compile(r"(modinfo|catalog|default|replacements|mod_tileset)\.json")
 SPECIAL_TYPES = {
     "speech",
     "sound_effect",
@@ -23,14 +23,14 @@ def json_paths(paths, *, legacy=False, include_special=False):
         if path.is_file():
             if legacy and (
                 path.suffix != ".json"
-                or path.name in {"default.json", "replacements.json"}
+                or path.name in {"catalog.json", "default.json", "replacements.json"}
             ):
                 raise ValueError(f"Invalid JSON input: {path}")
             yield path
         elif path.is_dir():
             for entry in sorted(path.rglob("*.json")):
                 skipped = (
-                    entry.name in {"default.json", "replacements.json"}
+                    entry.name in {"catalog.json", "default.json", "replacements.json"}
                     if legacy
                     else not include_special and SPECIAL_FILES.search(entry.as_posix())
                 )

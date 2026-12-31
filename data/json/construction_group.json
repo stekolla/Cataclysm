@@ -1201,6 +1201,16 @@
   },
   {
     "type": "construction_group",
+    "id": "hoist_rainbow_flag",
+    "name": "Hoist Rainbow Pride Flag"
+  },
+  {
+    "type": "construction_group",
+    "id": "hoist_trans_flag",
+    "name": "Hoist Transgender Pride Flag"
+  },
+  {
+    "type": "construction_group",
     "id": "paint_grass_white",
     "name": "Paint Grass White"
   },

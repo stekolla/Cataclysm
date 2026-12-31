@@ -85,6 +85,7 @@
 #include "monster.h"
 #include "morale_types.h"
 #include "mtype.h"
+#include "mutation.h"
 #include "npc.h"
 #include "output.h"
 #include "overmap/omdata.h"
@@ -1825,7 +1826,7 @@ void activity_handlers::make_zlave_finish(player_activity* act, player* p) {
 
         p->add_msg_if_player(
             m_good,
-            _("You slice muscles and tendons, and remove body parts until you're confident the zombie won't be able to attack you when it reanimates."));
+            _("You slice muscles and tendons, and remove body parts until you're confident the zombie won't be able to attack you if a necromancer raises it."));
 
         body->set_var("zlave", "zlave");
         // take into account the chance that the body yet can regenerate not as we need.
@@ -1838,7 +1839,7 @@ void activity_handlers::make_zlave_finish(player_activity* act, player* p) {
 
         p->add_msg_if_player(
             m_warning,
-            _("You hack into the corpse and chop off some body parts.  You think the zombie won't be able to attack when it reanimates."));
+            _("You hack into the corpse and chop off some body parts.  You think the zombie won't be able to attack if a necromancer raises it."));
 
         success += rng(1, 20);
 
@@ -1948,14 +1949,7 @@ void activity_handlers::pulp_do_turn(player_activity* act, player* p) {
     int& num_corpses = act->index;
     map_stack corpse_pile = here.i_at(pos);
     for (item*& corpse : corpse_pile) {
-        const mtype* corpse_mtype = corpse->get_mtype();
-        if (!corpse->is_corpse()
-            || (!corpse_mtype->has_flag(MF_REVIVES) && !corpse_mtype->zombify_into)
-            || (std::ranges::find(act->str_values, "auto_pulp_no_acid") != act->str_values.end()
-                && corpse_mtype->bloodType().obj().has_acid)) {
-            // Don't smash non-rezing corpses //don't smash acid zombies when auto pulping
-            continue;
-        }
+        if (!corpse->can_be_pulped()) { continue; }
 
         while (corpse->damage() < corpse->max_damage()) {
             // Increase damage as we keep smashing ensuring we eventually smash the target.
@@ -4311,7 +4305,21 @@ void activity_handlers::shaving_finish(player_activity* act, player* p) {
 }
 
 void activity_handlers::haircut_finish(player_activity* act, player* p) {
-    p->add_msg_if_player(_("You give your hair a trim."));
+    if (act->name.empty()) {
+        p->add_msg_if_player(_("You give your hair a trim."));
+    } else {
+        const trait_id target(act->name);
+        if (!target.is_valid() || target->points != 0
+            || (!target->types.contains("hair_style") && !target->types.contains("hair_color"))) {
+            act->set_to_null();
+            return;
+        }
+        const bool styling = target->types.contains("hair_style");
+        p->clear_cosmetic_traits(styling ? "hair_style" : "hair_color", target);
+        if (!p->has_trait(target)) { p->toggle_trait(target); }
+        p->add_msg_if_player(
+            styling ? _("You change your hairstyle.") : _("You change your hair color."));
+    }
     p->add_morale(MORALE_HAIRCUT, 3, 3, 480_minutes, 3_minutes);
     act->set_to_null();
 }

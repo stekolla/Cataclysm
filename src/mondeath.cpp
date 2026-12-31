@@ -395,16 +395,7 @@ void mdeath::fungus(monster& z) {
     se.monfaction = z.faction.id();
     sounds::sound(se);
 
-    fungal_effects fe(*g, ::get_player_map());
-    for (const tripoint_bub_ms& sporep : ::get_player_map().points_in_radius(z.bub_pos(), 1)) {
-        if (::get_player_map().impassable(sporep)
-            && !get_map().obstructed_by_vehicle_rotation(z.bub_pos(), sporep)) {
-            continue;
-        }
-        // z is dead, don't credit it with the kill
-        // Maybe credit z's killer?
-        fe.fungalize(sporep, nullptr, fungal_opt.spore_chance);
-    }
+    fungal_effects(*g, ::get_player_map()).create_spores(z.bub_pos());
 }
 
 void mdeath::disintegrate(monster& z) {
@@ -910,6 +901,7 @@ void make_mon_corpse(monster& z, int damageLvl) {
     detached_ptr<item> corpse =
         item::make_corpse(z.type->id, calendar::turn, z.unique_name, z.get_upgrade_time());
     corpse->set_damage(damageLvl);
+    if (z.resurrection_count > 0) { corpse->set_var("resurrection_count", z.resurrection_count); }
     if (z.reinforcements_spawned > 0) {
         corpse->set_var("reinforcements_spawned", z.reinforcements_spawned);
     }

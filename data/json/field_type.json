@@ -2135,5 +2135,31 @@
     "type": "field_type",
     "half_life": "15 seconds",
     "intensity_levels": [ { "name": "unstable ground", "sym": "~", "color": "brown" } ]
+  },
+  {
+    "id": "fd_fungal_burst",
+    "type": "field_type",
+    "intensity_levels": [ { "name": "cloud of live spores", "sym": ".", "color": "cyan", "dangerous": true } ],
+    "immunity_data": { "traits": [ "M_IMMUNE" ], "body_part_env_resistance": [ [ "mouth", 15 ], [ "eyes", 15 ] ] },
+    "priority": 8,
+    "half_life": "4 turns",
+    "accelerated_decay": true,
+    "phase": "gas",
+    "display_items": false,
+    "display_field": true,
+    "looks_like": "fd_fungal_haze"
+  },
+  {
+    "id": "fd_fungal_dust",
+    "type": "field_type",
+    "intensity_levels": [ { "name": "fungal dust", "sym": ".", "color": "light_gray", "dangerous": true } ],
+    "immunity_data": { "traits": [ "M_IMMUNE" ], "body_part_env_resistance": [ [ "mouth", 15 ], [ "eyes", 15 ] ] },
+    "priority": 8,
+    "half_life": "4 turns",
+    "accelerated_decay": true,
+    "phase": "gas",
+    "display_items": false,
+    "display_field": true,
+    "looks_like": "fd_fungal_haze"
   }
 ]

@@ -1,1 +1,0 @@
-This directory contains mods included in the browser build.

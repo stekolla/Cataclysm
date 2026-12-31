@@ -23,6 +23,7 @@
 #include "game/savegame_format.h"
 #include "game_constants.h"
 #include "init.h"
+#include "init_content.h"
 #include "item.h"
 #include "json.h"
 #include "map/map.h"
@@ -30,6 +31,7 @@
 #include "map/mapbuffer_registry.h"
 #include "memorial_logger.h"
 #include "messages.h"
+#include "mod_manager.h"
 #include "monster.h"
 #include "options.h"
 #include "output.h"
@@ -82,6 +84,7 @@ auto discard_monster_map_for_loaded_bubble(map& here, const dimension_id& dimens
 } // namespace
 
 auto save_load::load_from_title(WORLDINFO& world, const save_t& save) -> bool {
+    world.active_mod_order = init::content_catalog().load_mods_list(world);
     on_out_of_scope discard_failed_session([] {
         if (get_active_world()) {
             g->discard_game_session();
@@ -129,6 +132,8 @@ auto game::reload_after_death() -> bool {
     if (!reload_requested) { return false; }
     if (has_save) {
         try {
+            auto& info = *get_active_world()->info;
+            info.active_mod_order = init::content_catalog().load_mods_list(info);
             setup();
             if (load(save) && !u.is_dead_state()) {
                 add_msg(m_info, _("Loaded your last save."));
@@ -155,15 +160,11 @@ auto game::load(const std::string& world) -> bool {
     }
 
     try {
-        world_generator->set_active_world(wptr);
-        g->setup();
-        if (!g->load(wptr->world_saves.front())) { return false; }
+        return save_load::load_from_title(*wptr, wptr->world_saves.front());
     } catch (const std::exception& err) {
         debugmsg("cannot load world '%s': %s", world, err.what());
         return false;
     }
-
-    return true;
 }
 
 auto game::load(const save_t& name) -> bool {
@@ -415,7 +416,7 @@ auto game::save(bool quitting) -> bool {
             || !save_player_data() || !get_auto_pickup().save_character()
             || !get_auto_notes_settings().save() || !get_safemode().save_character()
             || !cata::save_world_lua_state(get_active_world(), "lua_state.json")
-            || !save_uistate_data()) {
+            || !save_uistate_data() || !init::content_catalog().save_mods_list(*world->info)) {
             world->rollback_save_tx();
             return false;
         } else {
@@ -497,6 +498,16 @@ auto game::quickload() -> void {
     if (active_world == nullptr) { return; }
 
     if (active_world->info->save_exists(save_t::from_save_id(u.get_save_id()))) {
+        try {
+            if (init::content_catalog().load_mods_list(*active_world->info)
+                != active_world->info->active_mod_order) {
+                popup(_("The saved content selection has changed. Reload from the title screen."));
+                return;
+            }
+        } catch (const std::exception& err) {
+            popup(_("Could not reload: %s"), err.what());
+            return;
+        }
         // Clear all registered dimension slots before reloading (see the same pattern in
         // game::unload_ui_state() for rationale — multiple dimensions may be active).
         MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });

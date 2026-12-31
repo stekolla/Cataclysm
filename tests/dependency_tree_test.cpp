@@ -1,160 +1,65 @@
 #include "catch/catch.hpp"
 #include "dependency_tree.h"
-#include "mod_manager.h"
 #include "stringmaker.h"
 
-using t_mod_id = const char*;
-using t_mod_list = std::vector<t_mod_id>;
-using t_key_dep_map = std::map<t_mod_id, t_mod_list>;
-using t_map_entry = std::pair<t_mod_id, t_mod_list>;
+#include <vector>
 
-static auto build_map(const t_key_dep_map& m) -> std::map<mod_id, std::vector<mod_id>> {
-    std::map<mod_id, std::vector<mod_id>> ret;
-
-    for (const auto& entry : m) {
-        std::vector<mod_id> ids;
-        for (t_mod_id elem : entry.second) { ids.emplace_back(elem); }
-        ret.emplace(entry.first, ids);
-    }
-
-    return ret;
-}
-
-static auto make_tree(const t_key_dep_map& dependencies, const t_key_dep_map& conflicts)
-    -> dependency_tree {
+TEST_CASE("resolve_content_pack_selection", "[unit][dependency_tree]") {
+    const mod_id core("core");
+    const mod_id shared("shared");
+    const mod_id first("first");
+    const mod_id second("second");
+    const mod_id unrelated("unrelated");
     dependency_tree tree;
 
-    tree.init(build_map(dependencies), build_map(conflicts));
+    SECTION("Load a shared transitive dependency once and keep unrelated roots in order") {
+        tree.init(
+            {{core, {}}, {shared, {core}}, {first, {shared}}, {second, {shared}}, {unrelated, {}}},
+            {});
 
-    return tree;
-}
+        const std::vector<mod_id> expected = {core, shared, second, unrelated, first};
+        CHECK(tree.resolve({core, second, unrelated, first, second}) == expected);
+    }
 
-TEST_CASE("deptree_get_node", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {{{"a", {}}, {"b", {{"c", "d"}}}}};
+    SECTION("Move a requested dependency before its dependent") {
+        tree.init({{first, {second}}, {second, {}}}, {});
 
-    t_key_dep_map conf_map = {{{"e", {}}, {"c", {{"e", "f"}}}}};
+        const std::vector<mod_id> expected = {second, first};
+        CHECK(tree.resolve({first, second}) == expected);
+    }
 
-    dependency_tree tree = make_tree(dep_map, conf_map);
+    SECTION("Report the path to a missing pack") {
+        tree.init({{first, {second}}, {second, {shared}}, {unrelated, {}}}, {});
 
-    REQUIRE(tree.get_node(mod_id("a")));
-    REQUIRE(tree.get_node(mod_id("b")));
-    REQUIRE_FALSE(tree.get_node(mod_id("c")));
-    REQUIRE_FALSE(tree.get_node(mod_id("d")));
-    REQUIRE_FALSE(tree.get_node(mod_id("e")));
-    REQUIRE_FALSE(tree.get_node(mod_id("f")));
-}
+        CHECK_THROWS_WITH(tree.resolve({first}), Catch::Contains("first -> second -> shared"));
+        CHECK(tree.resolve({unrelated}) == std::vector<mod_id>{unrelated});
+    }
 
-TEST_CASE("deptree_basic", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {
-        {{"a", {}},
-         {"b", {}},
-         {"c", {}},
-         {"d", {{"c", "b", "a"}}},
-         {"e", {{"b", "d"}}},
-         {"f", {{"e", "d"}}}}};
+    SECTION("Report the error from an unavailable pack") {
+        tree.init({{first, {shared}}, {unrelated, {}}}, {}, {{shared, "Invalid manifest"}});
 
-    t_key_dep_map conf_map = {{{"e", {"f"}}}};
+        CHECK_THROWS_WITH(
+            tree.resolve({first}),
+            Catch::Contains("first -> shared") && Catch::Contains("Invalid manifest"));
+        CHECK(tree.resolve({unrelated}) == std::vector<mod_id>{unrelated});
+    }
 
-    dependency_tree tree = make_tree(dep_map, conf_map);
+    SECTION("Report a dependency cycle with its path from the requested pack") {
+        tree.init({{first, {second}}, {second, {shared}}, {shared, {second}}}, {});
 
-    dependency_node* node = tree.get_node(mod_id("d"));
-    REQUIRE(node);
+        CHECK_THROWS_WITH(
+            tree.resolve({first}), Catch::Contains("first -> second -> shared -> second"));
+    }
 
-    CAPTURE(node->s_errors());
-    CHECK_FALSE(node->has_errors());
-    CHECK(node->is_available());
+    SECTION("Reject a conflict between dependencies of separate requested packs") {
+        tree.init(
+            {{core, {}}, {first, {shared}}, {shared, {}}, {second, {unrelated}}, {unrelated, {}}},
+            {{unrelated, {shared}}});
 
-    CHECK(node->get_dependencies_as_strings()
-          == mod_manager::t_mod_list{{mod_id("c"), mod_id("b"), mod_id("a")}});
-
-    CHECK(node->get_dependents_as_strings() == mod_manager::t_mod_list{{mod_id("f"), mod_id("e")}});
-}
-
-TEST_CASE("deptree_missing_dependency", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {{{"a", {}}, {"c", {"e"}}, {"d", {{"c", "b", "a"}}}}};
-
-    t_key_dep_map conf_map = {};
-
-    dependency_tree tree = make_tree(dep_map, conf_map);
-
-    dependency_node* node = tree.get_node(mod_id("d"));
-    REQUIRE(node);
-
-    REQUIRE(node->has_errors());
-    CHECK(node->s_errors() == "Missing Dependency(ies): [b], [e]");
-    CHECK_FALSE(node->is_available());
-    CHECK(
-        node->get_dependencies_as_strings() == mod_manager::t_mod_list{{mod_id("c"), mod_id("a")}});
-}
-
-TEST_CASE("deptree_circular_dependency", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {
-        {{"a", {}}, {"b", {{"a", "d"}}}, {"c", {{"a", "d"}}}, {"d", {{"c", "b", "a"}}}}};
-
-    t_key_dep_map conf_map = {};
-
-    dependency_tree tree = make_tree(dep_map, conf_map);
-
-    dependency_node* node = tree.get_node(mod_id("d"));
-    REQUIRE(node);
-
-    REQUIRE(node->has_errors());
-    CHECK(node->s_errors() == "Has dependency cycle(s): /c/d/b/");
-    CHECK_FALSE(node->is_available());
-}
-
-TEST_CASE("deptree_multiple_dep_cycles", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {
-        {{"a", {"b"}},
-         {"b", {"a"}},
-         {"c", {"d"}},
-         {"d", {"c"}},
-         {"e", {"f"}},
-         {"f", {"e"}},
-         {"g", {{"a", "c", "e"}}}}};
-
-    t_key_dep_map conf_map = {};
-
-    dependency_tree tree = make_tree(dep_map, conf_map);
-
-    dependency_node* node = tree.get_node(mod_id("g"));
-    REQUIRE(node);
-
-    REQUIRE(node->has_errors());
-    CHECK(node->s_errors() == "Has dependency cycle(s): /f/e/, /d/c/, /b/a/");
-    CHECK_FALSE(node->is_available());
-}
-
-TEST_CASE("deptree_conflicting_dependency", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {
-        {{"a", {}}, {"b", {}}, {"c", {"b"}}, {"d", {{"a", "c"}}}, {"e", {"c"}}}};
-
-    t_key_dep_map conf_map = {{{"a", {"b"}}, {"e", {"d"}}}};
-
-    dependency_tree tree = make_tree(dep_map, conf_map);
-
-    dependency_node* node = tree.get_node(mod_id("d"));
-    REQUIRE(node);
-
-    REQUIRE(node->has_errors());
-    CHECK(node->s_errors() == "Has conflicting dependencies: [a] with [b]");
-    CHECK_FALSE(node->is_available());
-}
-
-TEST_CASE("deptree_complex_conflict", "[unit][dependency_tree]") {
-    t_key_dep_map dep_map = {
-        {{"a", {"b"}}, {"b", {"c"}}, {"c", {"d"}}, {"d", {"a"}}, {"e", {{"a", "b", "c", "d"}}}}};
-
-    t_key_dep_map conf_map = {{{"a", {"c"}}, {"b", {"d"}}}};
-
-    dependency_tree tree = make_tree(dep_map, conf_map);
-
-    dependency_node* node = tree.get_node(mod_id("e"));
-    REQUIRE(node);
-
-    REQUIRE(node->has_errors());
-    CHECK(node->s_errors()
-          == "Has conflicting dependencies: [a] with [c], [b] with [d]\n"
-             "Has dependency cycle(s): /d/c/b/a/");
-    CHECK_FALSE(node->is_available());
+        const std::vector<mod_id> expected = {core, shared, first};
+        CHECK(tree.resolve({core, first}) == expected);
+        CHECK_THROWS_WITH(
+            tree.resolve({core, first, second}),
+            Catch::Contains("first -> shared") && Catch::Contains("second -> unrelated"));
+    }
 }

@@ -25,7 +25,7 @@
     "vision_day": 30,
     "vision_night": 3,
     "harvest": "zombie",
-    "special_attacks": [ [ "FUNGUS", 100 ], [ "BOOMER", 20 ], [ "scratch", 20 ] ],
+    "special_attacks": [ [ "BOOMER", 20 ], [ "scratch", 20 ] ],
     "death_drops": "default_zombie_items",
     "death_function": [ "FUNGUS", "NORMAL" ],
     "burn_into": "mon_zombie_scorched",
@@ -54,9 +54,11 @@
     "armor_bullet": 3,
     "luminance": 40,
     "harvest": "exempt",
-    "special_attacks": [ [ "FUNGUS_HAZE", 25 ] ],
+    "special_attacks": [ [ "FUNGUS", 12 ] ],
     "death_function": [ "FUNGUS" ],
-    "flags": [ "HEARS", "GOODHEARING", "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE" ]
+    "flags": [ "SEES", "HEARS", "GOODHEARING", "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE" ],
+    "vision_day": 12,
+    "vision_night": 12
   },
   {
     "id": "mon_fungal_hedgerow",
@@ -121,7 +123,7 @@
     "id": "mon_fungal_wall",
     "type": "MONSTER",
     "name": { "str": "fungal wall" },
-    "description": "A veritable wall of fungus, grown as a natural defense by the fungal spire.  New spores erupt from the surface every few seconds, and tendrils constrict around it, pulling new mass into its shape.  They move with an inexorable strength that could snap limbs.",
+    "description": "A wall of dense fungus.  Thick tendrils constrict around it, pulling new mass into shape with enough force to snap limbs.",
     "default_faction": "fungus",
     "species": [ "FUNGUS" ],
     "diff": 2,
@@ -142,7 +144,7 @@
     "armor_cut": 10,
     "armor_bullet": 8,
     "harvest": "exempt",
-    "special_attacks": [ [ "FUNGUS", 10 ] ],
+    "special_attacks": [  ],
     "death_function": [ "DISINTEGRATE" ],
     "flags": [ "NOHEAD", "POISON", "NO_BREATHE", "IMMOBILE" ]
   },
@@ -151,7 +153,7 @@
     "alias": "mon_fungaloid_dormant",
     "type": "MONSTER",
     "name": { "str": "fungaloid" },
-    "description": "A pale white fungus, one meaty gray stalk supporting a bloom at the top.  Spores are periodically expelled from its gills, and a few tendrils extend from the base, allowing mobility and some basic means of defense.",
+    "description": "A pale fungus with a meaty gray stalk and a broad cap.  Its gills swell before it fires a burst of spores.  Tendrils at its base pull it slowly forward.",
     "default_faction": "fungus",
     "species": [ "FUNGUS" ],
     "diff": 2,
@@ -162,7 +164,7 @@
     "material": [ "veggy" ],
     "symbol": "F",
     "color": "light_gray",
-    "aggression": -50,
+    "aggression": 100,
     "morale": 100,
     "melee_skill": 2,
     "melee_dice": 1,
@@ -170,7 +172,7 @@
     "melee_cut": 0,
     "armor_bash": 4,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ] ],
+    "special_attacks": [ [ "FUNGUS", 12 ] ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],
@@ -179,13 +181,15 @@
       "tamer_traits": [ [ "THRESH_MYCUS" ] ]
     },
     "pet_training": { "hp_mult": 1.15, "melee_mult": 1.15, "dodge_mult": 1.1, "max_level": 3 },
-    "flags": [ "STUMBLES", "POISON", "NO_BREATHE", "NOHEAD" ]
+    "flags": [ "SEES", "STUMBLES", "POISON", "NO_BREATHE", "NOHEAD" ],
+    "vision_day": 10,
+    "vision_night": 10
   },
   {
     "id": "mon_fungaloid_queen",
     "type": "MONSTER",
     "name": { "str": "fungal spire" },
-    "description": "An enormous fungal spire, towering over the ground.  It pulsates slowly, continuously growing new defenses.",
+    "description": "An enormous fungal spire, towering over the ground.  It pulses as it draws on its reserves to regrow damaged walls.",
     "default_faction": "fungus",
     "species": [ "FUNGUS" ],
     "diff": 2,
@@ -202,16 +206,18 @@
     "armor_bash": 10,
     "armor_cut": 10,
     "armor_bullet": 8,
-    "special_attacks": [ [ "FUNGUS_SPROUT", 10 ] ],
+    "special_attacks": [ [ "FUNGUS_SPROUT", 10 ], [ "FUNGUS", 12 ] ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "harvest": "fungaloid_mass",
-    "flags": [ "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE", "QUEEN" ]
+    "flags": [ "SEES", "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE", "QUEEN" ],
+    "vision_day": 12,
+    "vision_night": 12
   },
   {
     "id": "mon_fungaloid_seeder",
     "type": "MONSTER",
     "name": { "str": "giant fungal blossom" },
-    "description": "An immense fungal blossom, towering over its surroundings.  It pulses with a soft blue glow, continuously pumping its spores into the air.",
+    "description": "An immense fungal blossom, towering over its surroundings.  It pulses with a soft blue glow.  Its broad petals can smother flames with a rush of spores.",
     "default_faction": "fungus",
     "species": [ "FUNGUS" ],
     "diff": 10,
@@ -229,10 +235,12 @@
     "armor_cut": 10,
     "armor_bullet": 8,
     "luminance": 200,
-    "special_attacks": [ [ "FUNGUS_BIG_BLOSSOM", 10 ] ],
+    "special_attacks": [ [ "FUNGUS_BIG_BLOSSOM", 10 ], [ "FUNGUS", 12 ] ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "harvest": "fungaloid_mass",
-    "flags": [ "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE", "QUEEN" ]
+    "flags": [ "SEES", "NOHEAD", "POISON", "IMMOBILE", "NO_BREATHE", "QUEEN" ],
+    "vision_day": 12,
+    "vision_night": 12
   },
   {
     "id": "mon_fungaloid_tower",
@@ -259,11 +267,13 @@
     "armor_bash": 20,
     "armor_cut": 15,
     "armor_bullet": 12,
-    "special_attacks": [ [ "FUNGUS_FORTIFY", 10 ] ],
+    "special_attacks": [ [ "FUNGUS_FORTIFY", 10 ], [ "FUNGUS", 12 ] ],
     "death_drops": "marloss_yellow_drops",
     "death_function": [ "FUNGUS", "NORMAL" ],
     "harvest": "fungaloid_mass",
-    "flags": [ "NOHEAD", "POISON", "IMMOBILE", "HARDTOSHOOT", "NO_BREATHE", "QUEEN" ]
+    "flags": [ "SEES", "NOHEAD", "POISON", "IMMOBILE", "HARDTOSHOOT", "NO_BREATHE", "QUEEN" ],
+    "vision_day": 12,
+    "vision_night": 12
   },
   {
     "id": "mon_fungaloid_young",
@@ -330,7 +340,7 @@
     "armor_bullet": 3,
     "vision_night": 5,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],
@@ -374,7 +384,7 @@
     "morale": 100,
     "melee_cut": 0,
     "harvest": "exempt",
-    "special_attacks": [ [ "PLANT", 100 ] ],
+    "special_attacks": [ [ "DISAPPEAR", 10 ] ],
     "death_function": [ "DISINTEGRATE" ],
     "flags": [ "STUMBLES", "FLIES", "POISON", "NO_BREATHE", "NOHEAD", "NOGIB" ]
   },
@@ -404,7 +414,7 @@
     "vision_day": 5,
     "vision_night": 5,
     "harvest": "zombie",
-    "special_attacks": [ [ "FUNGUS", 200 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_drops": "default_zombie_death_drops",
     "death_function": [ "NORMAL" ],
     "burn_into": "mon_zombie_scorched",
@@ -558,7 +568,7 @@
     "vision_day": 30,
     "vision_night": 5,
     "harvest": "zombie",
-    "special_attacks": [ [ "scratch", 15 ], [ "FUNGUS", 200 ] ],
+    "special_attacks": [ [ "scratch", 15 ] ],
     "death_drops": "default_zombie_children_death_drops",
     "death_function": [ "NORMAL" ],
     "burn_into": "mon_zombie_child_scorched",
@@ -594,7 +604,7 @@
     "vision_day": 3,
     "vision_night": 3,
     "harvest": "arachnid",
-    "special_attacks": [ [ "FUNGUS", 200 ] ],
+    "special_attacks": [  ],
     "death_function": [ "NORMAL", "FUNGUS" ],
     "flags": [ "SEES", "SMELLS", "POISON", "CLIMBS", "PATH_AVOID_FIRE", "PATH_AVOID_FALL" ]
   },
@@ -627,7 +637,7 @@
     "vision_day": 5,
     "vision_night": 5,
     "harvest": "arachnid",
-    "special_attacks": [ [ "FUNGAL_TRAIL", 3 ] ],
+    "special_attacks": [  ],
     "death_function": [ "NORMAL", "FUNGUS" ],
     "flags": [ "SEES", "SMELLS", "VENOM", "WEBWALK", "CLIMBS", "PATH_AVOID_FIRE" ]
   },
@@ -659,7 +669,7 @@
     "armor_bullet": 3,
     "vision_night": 10,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 }, [ "scratch", 10 ] ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 }, [ "scratch", 10 ] ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],
@@ -712,7 +722,7 @@
     "armor_bullet": 3,
     "vision_night": 5,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],
@@ -765,7 +775,7 @@
     "armor_bullet": 3,
     "vision_night": 5,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],
@@ -818,7 +828,7 @@
     "armor_bullet": 3,
     "vision_night": 5,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "starting_ammo": { "fungus_milk_raw": 40 },
     "petfood": {
@@ -873,7 +883,7 @@
     "armor_bullet": 3,
     "vision_night": 5,
     "harvest": "fungaloid",
-    "special_attacks": [ [ "FUNGUS", 30 ], { "type": "bite", "cooldown": 5 } ],
+    "special_attacks": [ { "type": "bite", "cooldown": 5 } ],
     "death_function": [ "FUNGUS", "NORMAL" ],
     "petfood": {
       "food": [ "MYCUSFOOD" ],

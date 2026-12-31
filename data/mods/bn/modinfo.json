@@ -2,13 +2,10 @@
   {
     "type": "MOD_INFO",
     "id": "bn",
-    "name": "Cataclysm",
-    "description": "Core content for Cataclysm",
-    "category": "core",
-    "core": true,
+    "name": "Cataclysm: Fault Lines",
+    "description": "Core content for Cataclysm: Fault Lines.",
     "lua_api_version": 2,
     "loading_images": [ "loading/" ],
-    "path": "../../json",
-    "conflicts": [ "Tankmod_Revived", "Heavy miners", "Mining_Mod", "NPP" ]
+    "path": "../../json"
   }
 ]

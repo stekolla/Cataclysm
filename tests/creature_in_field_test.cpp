@@ -1,5 +1,7 @@
 #include "../src/map/map.h"
 #include "avatar.h"
+#include "calendar.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
 #include "item.h"
@@ -40,6 +42,49 @@ TEST_CASE("creature_in_field", "[integration][monster],[field]") {
                 CHECK(test_monster.get_hp() == test_monster.get_hp_max());
             }
         }
+    }
+}
+
+// Field application needs a live map and registered occupants to exercise both contact paths.
+TEST_CASE("spore_contact_is_counted_once_per_turn", "[integration][field]") {
+    clear_all_state();
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    auto& here = get_map();
+    const auto live = field_type_id("fd_fungal_burst");
+    const auto dust = field_type_id("fd_fungal_dust");
+
+    SECTION("overlapping fields and repeated field processing share one survivor dose") {
+        auto& you = get_avatar();
+        const auto dose = efftype_id("fungal_burst_exposure");
+        REQUIRE(here.add_field(you.bub_pos(), live, 1));
+        REQUIRE(here.add_field(you.bub_pos(), dust, 1));
+        here.creature_in_field(you);
+        REQUIRE(you.get_effect_int(dose) == 1);
+        calendar::turn += 1_turns;
+        here.creature_in_field(you);
+        CHECK(you.get_effect_int(dose) == 2);
+    }
+
+    SECTION("only consecutive turns in live spores transform a host") {
+        const auto pos = tripoint_bub_ms(5, 5, 0);
+        auto& host = spawn_test_monster("mon_zombie", pos);
+        const auto original = host.type;
+        REQUIRE(here.add_field(pos, live, 1));
+        here.creature_in_field(host);
+        here.creature_in_field(host);
+        REQUIRE(host.type == original);
+        here.remove_field(pos, live);
+        REQUIRE(here.add_field(pos, dust, 1));
+        calendar::turn += 1_turns;
+        here.creature_in_field(host);
+        REQUIRE(host.type == original);
+        calendar::turn += 1_turns;
+        REQUIRE(here.add_field(pos, live, 1));
+        here.creature_in_field(host);
+        REQUIRE(host.type == original);
+        calendar::turn += 1_turns;
+        here.creature_in_field(host);
+        CHECK(host.type != original);
     }
 }
 

@@ -32,6 +32,7 @@
 #include "game_ui.h"
 #include "get_version.h"
 #include "init.h"
+#include "init_content.h"
 #include "input.h"
 #include "loading_ui.h"
 #include "main_menu.h"
@@ -244,7 +245,8 @@ int main(int argc, char* argv[]) {
                   return 0;
               }},
              {"--check-mods", "[mods…]",
-              "Checks the json files belonging to default or specified BN mods", section_default,
+              "Checks the json files belonging to default or specified content packs",
+              section_default,
               [&check_mods, &opts](int n, const char* params[]) -> int {
                   check_mods = true;
                   test_mode = true;
@@ -252,7 +254,7 @@ int main(int argc, char* argv[]) {
                   return 0;
               }},
              {"--check-all-mods", nullptr,
-              "Checks the json files belonging to all non-obsolete BN mods", section_default,
+              "Checks the json files belonging to all bundled content packs", section_default,
               [&check_mods, &check_mods_mode](int, const char**) -> int {
                   check_mods = true;
                   check_mods_mode = init::check_mods_mode::all_mods;
@@ -525,6 +527,12 @@ int main(int argc, char* argv[]) {
     setupDebug(DebugOutput::file);
 
     if (!init_locale()) { exit_handler(-999); }
+    try {
+        init::initialize_content_catalog();
+    } catch (const std::exception& err) {
+        report_fatal_error(err.what());
+        return EXIT_FAILURE;
+    }
 
 #if defined(CATA_SDL)
     DebugLog(DL::Info, DC::Main) << "SDL version used during compile is " << SDL_MAJOR_VERSION
@@ -630,7 +638,6 @@ int main(int argc, char* argv[]) {
 
         do {
             shared_ptr_fast<ui_adaptor> ui = g->create_or_get_main_ui_adaptor();
-            options_manager::cache_balance_options();
             while (!g->do_turn());
         } while (g->reload_after_death());
     }

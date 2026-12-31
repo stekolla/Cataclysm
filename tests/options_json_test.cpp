@@ -1,3 +1,5 @@
+#include "cached_options.h"
+#include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "json.h"
 #include "options.h"
@@ -37,9 +39,12 @@ TEST_CASE("json_option_definitions_are_loaded", "[options][json][data]") {
     CHECK(merge_threshold.hasPrerequisite());
     CHECK(merge_threshold.getPrerequisite() == "MERGE_COMESTIBLES");
 
-    auto& auto_pulp_butcher = get_options().get_option("AUTO_PULP_BUTCHER");
-    CHECK(auto_pulp_butcher.getType() == "string_select");
-    CHECK(auto_pulp_butcher.getItems().size() == 4);
+    const auto& auto_butchering = get_options().get_option("AUTO_PULP_BUTCHER");
+    CHECK(auto_butchering.getType() == "string_select");
+    const auto butchering_choices = auto_butchering.getItems();
+    REQUIRE(butchering_choices.size() == 2);
+    CHECK(butchering_choices[0].first == "off");
+    CHECK(butchering_choices[1].first == "butcher");
 
     auto& autosave_turns = get_options().get_option("AUTOSAVE_TURNS");
     CHECK(autosave_turns.hasPrerequisite());
@@ -123,4 +128,28 @@ TEST_CASE("normal_world_options_use_supported_ranges", "[options][data]") {
     CHECK(std::stod(option.getValue(true)) >= std::stod(min));
     option.setValue(too_high);
     CHECK(std::stod(option.getValue(true)) <= std::stod(max));
+}
+
+TEST_CASE("content balance overrides last only for one load", "[options][data]") {
+    auto options = get_options();
+    const auto restore_cache = restore_on_out_of_scope(fungal_opt);
+    const auto load = [&](const std::string& definition) {
+        std::istringstream stream(definition);
+        JsonIn input(stream);
+        options.load_external_option(input.get_object());
+    };
+    const auto base = R"({"name":"TEST_BALANCE","stype":"int","info":"test","value":1})";
+    const auto preference = options.get_option("SOUND_ENABLED").getValue();
+    load(base);
+    load(R"({"name":"TEST_BALANCE","stype":"int","value":2})");
+    load(R"({"name":"TEST_EXPANSION","stype":"bool","info":"test","value":true})");
+    CHECK(options.get_option("TEST_BALANCE").value_as<int>() == 2);
+    CHECK(options.has_option("TEST_EXPANSION"));
+    CHECK_THROWS_AS(
+        load(R"({"name":"SOUND_ENABLED","stype":"bool","info":"test","value":true})"), JsonError);
+    options.clear_balance_options();
+    load(base);
+    CHECK(options.get_option("TEST_BALANCE").value_as<int>() == 1);
+    CHECK_FALSE(options.has_option("TEST_EXPANSION"));
+    CHECK(options.get_option("SOUND_ENABLED").getValue() == preference);
 }

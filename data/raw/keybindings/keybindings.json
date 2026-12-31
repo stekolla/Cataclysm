@@ -3343,7 +3343,7 @@
   },
   {
     "type": "keybinding",
-    "name": "Toggle Auto Pulp/Butcher",
+    "name": "Toggle Auto Butchering",
     "category": "DEFAULTMODE",
     "id": "toggle_auto_pulp_butcher"
   },

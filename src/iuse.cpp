@@ -342,7 +342,6 @@ static const quality_id qual_LOCKPICK("LOCKPICK");
 static const auto requirement_add_fluid_grid_connection = requirement_id(
     "add_fluid_grid_connection");
 
-static const species_id FUNGUS("FUNGUS");
 static const species_id HALLUCINATION("HALLUCINATION");
 static const species_id INSECT("INSECT");
 static const species_id ZOMBIE("ZOMBIE");
@@ -578,27 +577,6 @@ int iuse::fungicide(player* p, item* it, bool, const tripoint_bub_ms&) {
             p->add_msg_if_player(m_warning, _("Your skin grows warm for a moment."));
         }
         p->remove_effect(effect_spores);
-        int spore_count = rng(1, 6);
-        for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(p->bub_pos(), 1)) {
-            if (spore_count == 0) { break; }
-            if (dest == p->bub_pos()) { continue; }
-            if (::get_player_map().passable(dest)
-                && !get_map().obstructed_by_vehicle_rotation(p->bub_pos(), dest)
-                && x_in_y(spore_count, 8)) {
-                if (monster* const mon_ptr = ::critter_at<monster>(dest)) {
-                    monster& critter = *mon_ptr;
-                    if (::get_avatar().sees(dest) && !critter.type->in_species(FUNGUS)) {
-                        add_msg(m_warning, _("The %s is covered in tiny spores!"), critter.name());
-                    }
-                    if (!critter.make_fungus()) {
-                        critter.die(p); // counts as kill by player
-                    }
-                } else {
-                    g->place_critter_at(mon_spore, dest);
-                }
-                spore_count--;
-            }
-        }
     }
     return it->type->charges_to_use();
 }
@@ -8290,8 +8268,41 @@ int iuse::hairkit(player* p, item* it, bool, const tripoint_bub_ms&) {
         p->add_msg_if_player(m_info, _("You cannot do that while mounted."));
         return 0;
     }
-    const int moves = to_moves<int>(30_minutes);
-    p->assign_activity(ACT_HAIRCUT, moves);
+    std::string target;
+    if (p->is_avatar()) {
+        uilist actions;
+        actions.title = _("Give yourself a haircut");
+        actions.filtering = false;
+        enum { trim, style, color };
+        actions.addentry(trim, true, 't', _("Trim your hair"));
+        actions.addentry(style, true, 's', _("Change hairstyle"));
+        actions.addentry(color, true, 'c', _("Change hair color"));
+        actions.query();
+        if (actions.ret < 0) { return 0; }
+
+        if (actions.ret != trim) {
+            const bool styling = actions.ret == style;
+            auto traits = get_mutations_in_type(styling ? "hair_style" : "hair_color");
+            std::erase_if(traits, [](const trait_id& id) {
+                return id->points != 0 || mutation_branch::trait_is_blacklisted(id);
+            });
+            std::ranges::sort(traits, trait_display_nocolor_sort);
+            uilist choices;
+            choices.title = styling ? _("Choose a hairstyle") : _("Choose a hair color");
+            for (const auto& id : traits) {
+                const bool current = p->has_trait(id);
+                const auto index = static_cast<int>(choices.entries.size());
+                choices.addentry(
+                    index, !current, MENU_AUTOASSIGN,
+                    current ? string_format(_("%s (current)"), id->name()) : id->name());
+            }
+            choices.query();
+            if (choices.ret < 0) { return 0; }
+            target = traits[choices.ret].str();
+        }
+    }
+    // The activity name distinguishes interrupted haircuts with different targets.
+    p->assign_activity(ACT_HAIRCUT, to_moves<int>(30_minutes), -1, INT_MIN, target);
     return it->type->charges_to_use();
 }
 

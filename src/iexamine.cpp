@@ -2416,7 +2416,7 @@ void iexamine::egg_sackws(player& p, const tripoint_bub_ms& examp) {
 void iexamine::fungus(player& p, const tripoint_bub_ms& examp) {
     map& here = get_map();
     add_msg(_("The %s crumbles into spores!"), here.furnname(examp));
-    fungal_effects(*g, here).create_spores(examp, &p);
+    fungal_effects(*g, here).create_spores(examp);
     here.furn_set(examp, f_null);
     p.moves -= 50;
 }

@@ -14,6 +14,7 @@
 #include "creature_functions.h"
 #include "creature_tracker.h"
 #include "damage.h"
+#include "data_vars.h"
 #include "debug.h"
 #include "dispersion.h"
 #include "effect.h"
@@ -23,7 +24,6 @@
 #include "explosion.h"
 #include "flag.h"
 #include "flat_set.h"
-#include "fungal_effects.h"
 #include "game.h"
 #include "game/creature_iteration.h"
 #include "game/creature_lookup.h"
@@ -77,9 +77,9 @@
 
 #include <algorithm>
 #include <array>
-#include <cassert>
 #include <climits>
 #include <cmath>
+#include <cstdint>
 #include <cstdlib>
 #include <list>
 #include <map>
@@ -199,7 +199,6 @@ static const mtype_id mon_fungal_hedgerow("mon_fungal_hedgerow");
 static const mtype_id mon_fungal_tendril("mon_fungal_tendril");
 static const mtype_id mon_fungal_wall("mon_fungal_wall");
 static const mtype_id mon_fungaloid("mon_fungaloid");
-static const mtype_id mon_fungaloid_young("mon_fungaloid_young");
 static const mtype_id mon_headless_dog_thing("mon_headless_dog_thing");
 static const mtype_id mon_hound_tindalos_afterimage("mon_hound_tindalos_afterimage");
 static const mtype_id mon_leech_blossom("mon_leech_blossom");
@@ -1271,8 +1270,7 @@ bool mattack::boomer_glow(monster* z) {
 }
 
 bool mattack::resurrect(monster* z) {
-    // Chance to recover some of our missing speed (yes this will regain
-    // loses from being revived ourselves as well).
+    // Recover speed spent on previous resurrections.
     // Multiplying by (current base speed / max speed) means that the
     // rate of speed regaining is unaffected by what our current speed is, i.e.
     // we will regain the same amount per minute at speed 50 as speed 200.
@@ -1283,14 +1281,14 @@ bool mattack::resurrect(monster* z) {
             std::min(z->type->speed, static_cast<int>(z->get_speed_base() + .1 * z->type->speed)));
     }
 
-    int raising_level = 0;
-    if (z->has_effect(effect_raising)) { raising_level = z->get_effect_int(effect_raising) * 60; }
+    constexpr int points_per_charge = 60;
+    const int max_charge = effect_raising->get_max_intensity() * points_per_charge;
+    const int raising_level = z->get_effect_int(effect_raising) * points_per_charge;
 
     bool sees_necromancer = ::get_avatar().sees(*z);
     std::vector<std::pair<tripoint_bub_ms, item*>> corpses;
     // Find all corpses that we can see within 15 tiles.
     const int range = 15;
-    bool found_eligible_corpse = false;
     int lowest_raise_score = INT_MAX;
     for (const tripoint_bub_ms& p : ::get_player_map().points_in_radius(z->bub_pos(), range)) {
         if (rl_dist(z->bub_pos(), p) > range || !g->is_empty(p)
@@ -1300,13 +1298,17 @@ bool mattack::resurrect(monster* z) {
         }
 
         for (auto& i : ::get_player_map().i_at(p)) {
-            const mtype* mt = i->get_mtype();
-            if (!(i->is_corpse() && i->can_revive() && i->is_active() && mt->has_flag(MF_REVIVES)
-                  && mt->in_species(ZOMBIE) && !mt->has_flag(MF_NO_NECRO))) {
-                continue;
+            if (!i->can_be_resurrected()) { continue; }
+            // Skip unreachable targets before charging. Stop multiplying as soon as
+            // the cost exceeds the effect's ceiling, even for a large saved count.
+            auto score =
+                static_cast<int64_t>(i->get_mtype()->hp) * (std::max(0, i->damage_level(4)) + 1)
+                + i->burnt;
+            for (int n = i->get_var("resurrection_count", 0); n > 0 && score <= max_charge; --n) {
+                score *= 2;
             }
-
-            found_eligible_corpse = true;
+            if (score > max_charge) { continue; }
+            const int raise_score = static_cast<int>(score);
             if (raising_level == 0) {
                 // Since we have a target, start charging to raise it.
                 if (sees_necromancer) {
@@ -1318,60 +1320,22 @@ bool mattack::resurrect(monster* z) {
                 }
                 return false;
             }
-            int raise_score = (i->damage_level(4) + 1) * mt->hp + i->burnt;
-            lowest_raise_score = std::min(lowest_raise_score, raise_score);
-            if (raise_score <= raising_level) { corpses.emplace_back(p, i); }
+            if (raise_score <= raising_level) {
+                corpses.emplace_back(p, i);
+            } else {
+                lowest_raise_score = std::min(lowest_raise_score, raise_score);
+            }
         }
     }
 
-    if (corpses.empty()) { // No nearby corpses
-        if (found_eligible_corpse) {
-            // There was a corpse, but we haven't charged enough.
-            if (sees_necromancer && x_in_y(1, std::sqrt(lowest_raise_score / 30.0))) {
-                add_msg(m_info, _("The %s gesticulates wildly."), z->name());
-            }
-            while (z->moves >= 0) {
-                z->add_effect(effect_raising, 1_minutes);
-                z->moves -= 100;
-                return false;
-            }
-        } else if (raising_level != 0) {
-            z->remove_effect(effect_raising);
-        }
-        // Check to see if there are any nearby living zombies to see if we should get angry
-        const bool allies = g->get_creature_if([&](const Creature& critter) {
-            const monster* const zed = dynamic_cast<const monster*>(&critter);
-            return zed && zed != z && zed->type->has_flag(MF_REVIVES)
-                && zed->type->in_species(ZOMBIE) && z->attitude_to(*zed) == Attitude::A_FRIENDLY
-                && within_target_range(z, zed, 10);
-        });
-        if (!allies) {
-            // Nobody around who we could revive, get angry
-            z->anger = 100;
-        } else {
-            // Someone is around who might die and we could revive,
-            // calm down.
-            z->anger = 5;
-        }
-        return false;
-    } else {
-        // We're reviving someone/could revive someone, calm down.
+    // Placement can still fail on terrain the raised monster cannot enter.
+    // Try another affordable body before spending any more charge.
+    while (!corpses.empty()) {
         z->anger = 5;
-    }
-
-    if (z->get_speed_base() <= z->type->speed / 2) {
-        // We can only resurrect so many times in a time period
-        // and we're currently out
-        return false;
-    }
-
-    std::pair<tripoint_bub_ms, item*> raised = random_entry(corpses);
-    // To appease static analysis
-    assert(raised.second);
-    // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage)
-    float corpse_damage = raised.second->damage_level(4);
-    // Did we successfully raise something?
-    if (g->revive_corpse(raised.first, *raised.second)) {
+        if (z->get_speed_base() <= z->type->speed / 2) { return false; }
+        const auto raised = random_entry_removed(corpses);
+        const float corpse_damage = raised.second->damage_level(4);
+        if (!g->revive_corpse(raised.first, *raised.second)) { continue; }
         ::get_player_map().i_rem(raised.first, raised.second);
         if (sees_necromancer) {
             add_msg(m_info, _("The %s gestures at a nearby corpse."), z->name());
@@ -1395,9 +1359,29 @@ bool mattack::resurrect(monster* z) {
             // We saw the necromancer but not the revival
             add_msg(m_info, _("But nothing seems to happen."));
         }
+        return true;
     }
 
-    return true;
+    if (lowest_raise_score != INT_MAX) {
+        if (sees_necromancer && x_in_y(1, std::sqrt(lowest_raise_score / 30.0))) {
+            add_msg(m_info, _("The %s gesticulates wildly."), z->name());
+        }
+        if (z->moves >= 0) {
+            z->add_effect(effect_raising, 1_minutes);
+            z->moves -= 100;
+        }
+        return false;
+    }
+
+    if (raising_level != 0) { z->remove_effect(effect_raising); }
+    // Stay back if a nearby ally could become a target upon death.
+    const bool allies = g->get_creature_if([&](const Creature& critter) {
+        const auto* zed = dynamic_cast<const monster*>(&critter);
+        return zed && zed != z && zed->type->can_be_resurrected()
+            && z->attitude_to(*zed) == Attitude::A_FRIENDLY && within_target_range(z, zed, 10);
+    });
+    z->anger = allies ? 5 : 100;
+    return false;
 }
 
 void mattack::smash_specific(monster* z, Creature* target) {
@@ -1938,145 +1922,131 @@ bool mattack::triffid_heartbeat(monster* z) {
     return true;
 }
 
+namespace {
+
+const std::string fungal_burst_attack("FUNGUS");
+const std::string fungal_burst_target("fungal_burst_target");
+const std::string fungal_burst_due("fungal_burst_due");
+constexpr auto fungal_burst_windup = 3_turns;
+constexpr int fungal_burst_range = 6;
+
+bool offering_marloss_gateway(const monster& source, const Creature& target) {
+    static const mtype_id tower("mon_fungaloid_tower");
+    if (source.type->id != tower || !target.is_avatar()) { return false; }
+    const auto& you = get_avatar();
+    return you.has_trait(trait_THRESH_MARLOSS)
+        || (you.has_trait(trait_MARLOSS) && you.has_trait(trait_MARLOSS_BLUE)
+            && !you.crossed_threshold());
+}
+
+} // namespace
+
 bool mattack::fungus(monster* z) {
-    // TODO: Infect NPCs?
-    // It takes a while
-    z->moves -= 200;
-
-    //~ the sound of a fungus releasing spores
-    sound_event se;
-    se.origin = z->bub_pos();
-    se.volume = 60;
-    se.category = sounds::sound_t::combat;
-    se.description = _("Pouf!");
-    se.from_monster = true;
-    se.monfaction = z->faction.id();
-    se.id = "misc";
-    se.variant = "puff";
-    sounds::sound(se);
-    if (::get_avatar().sees(*z)) {
-        add_msg(m_warning, _("Spores are released from the %s!"), z->name());
+    if (z->get_values_map().contains(fungal_burst_due)) { return false; }
+    const auto* target = detected_enemy(*z);
+    const auto origin = z->bub_pos();
+    const auto& here = get_player_map();
+    if (!target || offering_marloss_gateway(*z, *target) || target->bub_pos().z() != origin.z()
+        || !here.passable(target->bub_pos())
+        || !here.clear_path(origin, target->bub_pos(), fungal_burst_range, 1, INT_MAX)) {
+        return false;
     }
 
-    bool on_fungus = ::get_player_map().has_flag_ter("FUNGUS", z->bub_pos());
-    int radius = one_in(4) ? 2 : 1;
-    double spore_chance = (on_fungus ? 0.5f : 0.2f) / ((radius + 1) * (radius + 1));
-    fungal_effects fe(*g, ::get_player_map());
-    for (const tripoint_bub_ms& sporep :
-         ::get_player_map().points_in_radius(z->bub_pos(), radius)) {
-        if (sporep == z->bub_pos()) { continue; }
-        const int dist = rl_dist(z->bub_pos(), sporep);
-        if (!one_in(dist) || ::get_player_map().impassable(sporep)
-            || (dist > 1 && !::get_player_map().clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
-            continue;
-        }
+    auto target_value = std::string{};
+    if (!data_vars::json_converter<tripoint_abs_ms>{}(target->abs_pos(), target_value)) {
+        return false;
+    }
+    z->set_value(fungal_burst_target, target_value);
+    z->set_value(fungal_burst_due,
+                 std::to_string(to_turn<int>(calendar::turn + fungal_burst_windup)));
+    z->moves -= 100;
 
-        fe.fungalize(sporep, z, spore_chance);
+    const auto& you = get_avatar();
+    if (target->is_avatar()) {
+        const auto warning =
+            you.sees(*z)
+                ? string_format(
+                      _("The %s swells, preparing to release spores at your position!"), z->name())
+                : _("A burst of fungal spores is about to hit your position!");
+        add_msg(m_warning, warning);
+        g->cancel_activity_or_ignore_query(distraction_type::hostile_spotted_near, warning);
+    } else if (you.sees(*z)) {
+        add_msg(m_warning, _("The %s swells, preparing to release spores!"), z->name());
     }
 
     return true;
 }
 
-bool mattack::fungus_advanced(monster* z) {
-    // TODO: Infect NPCs?
-    // It takes a while
-    z->moves -= 200;
+void mattack::release_fungus_burst(monster& source) {
+    if (!source.get_values_map().contains(fungal_burst_due)) { return; }
+    const auto due = source.get_value_as_int(fungal_burst_due);
+    const int now = to_turn<int>(calendar::turn);
+    if (due && now < *due) { return; }
 
-    //~ the sound of a fungus releasing spores
-    sound_event se;
-    se.origin = z->bub_pos();
-    se.volume = 60;
-    se.category = sounds::sound_t::combat;
-    se.description = _("Pouf!");
-    se.from_monster = true;
-    se.monfaction = z->faction.id();
-    se.id = "misc";
-    se.variant = "puff";
-    sounds::sound(se);
-    if (::get_avatar().sees(*z)) {
-        add_msg(m_warning, _("Spores are released from the %s!"), z->name());
+    auto target = tripoint_abs_ms{};
+    const auto has_target = source.get_values_map().try_get(fungal_burst_target, target);
+    source.remove_value(fungal_burst_due);
+    source.remove_value(fungal_burst_target);
+    if (!due || !has_target || source.is_dead() || source.is_hallucination()
+        || !source.special_attack_enabled(fungal_burst_attack)) {
+        return;
     }
+    // Skip missed attacks on re-entry into the active map.
+    if (now - *due >= action_time_scale::calendar_turns_this_tick()) { return; }
+    source.reset_special(fungal_burst_attack);
 
-    // Calculating spore spawn chance
-    int radius = one_in(4) ? 2 : 1;
-    double spore_chance = fungal_opt.spore_chance;
-    double creatures_threshold = static_cast<float>(fungal_opt.advanced_creatures_threshold);
-    int creatures_nearby = static_cast<int>(g->num_creatures());
-    if (creatures_nearby > fungal_opt.advanced_creatures_threshold) {
-        // Number of creatures in the bubble and the resulting average number of spores per "Pouf!"
-        // (assuming that spore_chance is 0.25 and creatures_threshold is 25:
-        // 0-25: 2
-        // 50  : 0.5
-        // 75  : 0.22
-        // 100 : 0.125
-        // Assuming all creatures in the bubble were fungaloids (unlikely), the average number of
-        // spores per generation: 25  : 50 50  : 25 75  : 17 100 : 13
-        spore_chance *=
-            (creatures_threshold / creatures_nearby) * (creatures_threshold / creatures_nearby);
+    auto& here = get_player_map();
+    const auto center = abs_to_bub(target);
+    const auto origin = source.bub_pos();
+    if (center.z() != origin.z() || !here.inbounds(center) || !here.passable(center)
+        || !here.clear_path(origin, center, -1, 1, INT_MAX)) {
+        return;
     }
-    if (radius == 2) {
-        const double old_area = ((2 * radius + 1) * (2 * radius + 1)) - 1;
-        radius++;
-        const double new_area = ((2 * radius + 1) * (2 * radius + 1)) - 1;
-        spore_chance *= old_area / new_area;
-    }
-
-    // Applying spore launch in certain radius
-    fungal_effects fe(*g, ::get_player_map());
-    for (const tripoint_bub_ms& sporep :
-         ::get_player_map().points_in_radius(z->bub_pos(), radius)) {
-        if (sporep == z->bub_pos()) { continue; }
-        const int dist = rl_dist(z->bub_pos(), sporep);
-        if (!one_in(dist) || ::get_player_map().impassable(sporep)
-            || (dist > 1 && !::get_player_map().clear_path(z->bub_pos(), sporep, 2, 1, 10))) {
+    for (const auto& pos : here.points_in_radius(center, 1)) {
+        if (!here.inbounds(pos) || !here.passable(pos)
+            || here.obstructed_by_vehicle_rotation(center, pos)) {
             continue;
         }
-
-        fe.fungalize(sporep, z, spore_chance);
+        if (pos.x() != center.x() && pos.y() != center.y()
+            && here.impassable({pos.x(), center.y(), center.z()})
+            && here.impassable({center.x(), pos.y(), center.z()})) {
+            continue;
+        }
+        if (here.get_field_intensity(pos, fd_fungal_burst) > 0) {
+            here.set_field_age(pos, fd_fungal_burst, 0_turns);
+        } else {
+            here.add_field(pos, fd_fungal_burst, 1);
+        }
     }
 
-    return true;
-}
-
-bool mattack::fungus_corporate(monster* z) { return fungus(z); }
-
-bool mattack::fungus_haze(monster* z) {
-    //~ That spore sound again
     sound_event se;
-    se.origin = z->bub_pos();
+    se.origin = origin;
     se.volume = 60;
     se.category = sounds::sound_t::combat;
+    //~ The sound of a fungus releasing spores.
     se.description = _("Pouf!");
     se.from_monster = true;
-    se.monfaction = z->faction.id();
+    se.monfaction = source.faction.id();
     se.id = "misc";
     se.variant = "puff";
     sounds::sound(se);
-    if (::get_avatar().sees(*z)) {
-        add_msg(m_info, _("The %s pulses, and fresh fungal material bursts forth."), z->name());
+    if (get_avatar().sees(source)) {
+        add_msg(m_warning, _("The %s releases a cloud of spores!"), source.name());
     }
-    z->moves -= 150;
-    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 3)) {
-        ::get_player_map().add_field(dest, fd_fungal_haze, rng(1, 2));
-    }
-
-    return true;
 }
 
 bool mattack::fungus_big_blossom(monster* z) {
+    auto& here = get_player_map();
     bool firealarm = false;
-    const auto u_see = ::get_avatar().sees(*z);
-    // Fungal fire-suppressor! >:D
-    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 6)) {
-        if (::get_player_map().get_field_intensity(dest, fd_fire) != 0) { firealarm = true; }
-        if (firealarm) {
-            ::get_player_map().remove_field(dest, fd_fire);
-            ::get_player_map().remove_field(dest, fd_smoke);
-            ::get_player_map().add_field(dest, fd_fungal_haze, 3);
-        }
+    for (const auto& dest : here.points_in_radius(z->bub_pos(), 6)) {
+        if (here.get_field_intensity(dest, fd_fire) == 0) { continue; }
+        firealarm = true;
+        here.remove_field(dest, fd_fire);
+        here.remove_field(dest, fd_smoke);
+        here.add_field(dest, fd_fungal_dust, 1);
     }
-    // Special effects handled outside the loop
     if (firealarm) {
+        const bool u_see = get_avatar().sees(*z);
         if (u_see) {
             // Sucks up all the smoke
             add_msg(m_warning, _("The %s suddenly inhales!"), z->name());
@@ -2107,29 +2077,8 @@ bool mattack::fungus_big_blossom(monster* z) {
         se.id = "misc";
         se.variant = "exhale";
         sounds::sound(se);
-        return true;
-    } else {
-        // No fire detected, routine haze-emission
-        //~ That spore sound, much louder
-        sound_event se;
-        se.origin = z->bub_pos();
-        se.volume = 70;
-        se.category = sounds::sound_t::combat;
-        se.description = _("POUF");
-        se.from_monster = true;
-        se.monfaction = z->faction.id();
-        se.id = "misc";
-        se.variant = "puff";
-        sounds::sound(se);
-        if (u_see) {
-            add_msg(m_info, _("The %s pulses, and fresh fungal material bursts forth!"), z->name());
-        }
-        z->moves -= 150;
-        for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 12)) {
-            ::get_player_map().add_field(dest, fd_fungal_haze, rng(1, 2));
-        }
     }
-
+    // Keep fire checks on the blossom's cooldown even when no fire was found.
     return true;
 }
 
@@ -2262,24 +2211,62 @@ bool mattack::fungus_growth(monster* z) {
     return false;
 }
 
-bool mattack::fungus_sprout(monster* z) {
-    Character& player_character = get_player_character();
-    // To avoid map shift weirdness
-    bool push_player = false;
-    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
-        if (player_character.bub_pos() == dest) { push_player = true; }
-        if (monster* const wall = g->place_critter_at(mon_fungal_wall, dest)) {
-            wall->make_ally(*z);
+namespace {
+
+auto fungal_repair_threat(const monster& structure, const Creature& target) -> bool {
+    const auto origin = structure.bub_pos();
+    const auto dest = target.bub_pos();
+    return origin.z() == dest.z() && rl_dist(origin, dest) < 12 && !target.is_dead_state()
+        && structure.attitude_to(target) == Attitude::A_HOSTILE && structure.is_aware_of(target);
+}
+
+auto fungal_repair_threat(monster& structure) -> bool {
+    const auto* target = detected_enemy(structure);
+    return (target && fungal_repair_threat(structure, *target))
+        || fungal_repair_threat(structure, get_avatar());
+}
+
+struct fungal_defenses {
+    const mtype_id& type;
+    int replacement_tiles;
+    bool allow_repairs = true;
+};
+
+auto grow_fungal_defenses(monster& structure, const fungal_defenses& defenses) -> bool {
+    static const auto replacement_key = std::string("fungal_defense_replacements");
+    const auto remaining = structure.get_value_as_int(replacement_key);
+    // A missing allowance marks the first growth, which places the initial defenses for free.
+    const auto initial = !remaining.has_value();
+    if (!initial
+        && (*remaining <= 0 || !defenses.allow_repairs || !fungal_repair_threat(structure))) {
+        return false;
+    }
+
+    constexpr auto replacements_per_attack = 2;
+    const auto limit = initial ? INT_MAX : std::min(*remaining, replacements_per_attack);
+    auto placed = 0;
+    for (const auto& dest : get_player_map().points_in_radius(structure.bub_pos(), 1)) {
+        if (placed >= limit) { break; }
+        if (::critter_at(dest, true)) { continue; }
+        if (auto* defense = g->place_critter_at(defenses.type, dest)) {
+            defense->make_ally(structure);
+            ++placed;
         }
     }
 
-    if (push_player) {
-        const units::angle angle = coord_to_angle(z->bub_pos(), player_character.bub_pos());
-        add_msg(m_bad, _("You're shoved away as a fungal wall grows!"));
-        g->fling_creature(&player_character, angle, rng(10, 50));
+    if (initial) {
+        structure.set_value(replacement_key, std::to_string(defenses.replacement_tiles));
+    } else if (placed > 0) {
+        structure.set_value(replacement_key, std::to_string(*remaining - placed));
     }
 
-    return true;
+    return initial || placed > 0;
+}
+
+} // namespace
+
+bool mattack::fungus_sprout(monster* z) {
+    return grow_fungal_defenses(*z, {.type = mon_fungal_wall, .replacement_tiles = 4});
 }
 
 bool mattack::fungus_fortify(monster* z) {
@@ -2290,7 +2277,6 @@ bool mattack::fungus_fortify(monster* z) {
     Creature* target = &::get_avatar();
     bool mycus = false;
     bool peaceful = true;
-    // No nifty support effects.  Yet.  This lets it rebuild hedges.
     if (::get_avatar().has_trait(trait_THRESH_MARLOSS)
         || ::get_avatar().has_trait(trait_THRESH_MYCUS)) {
         mycus = true;
@@ -2337,26 +2323,14 @@ bool mattack::fungus_fortify(monster* z) {
         peaceful = false; // You weren't eligible.  Fight!
     }
 
-    bool fortified = false;
-    bool push_player = false; // To avoid map shift weirdness
-    for (const tripoint_bub_ms& dest : ::get_player_map().points_in_radius(z->bub_pos(), 1)) {
-        if (::get_avatar().bub_pos() == dest) { push_player = true; }
-        if (monster* const wall = g->place_critter_at(mon_fungal_hedgerow, dest)) {
-            wall->make_ally(*z);
-            fortified = true;
-        }
-    }
-    if (push_player) {
-        add_msg(m_bad, _("You're shoved away as a fungal hedgerow grows!"));
-        g->fling_creature(
-            &::get_avatar(), coord_to_angle(z->bub_pos(), ::get_avatar().bub_pos()), rng(10, 50));
-    }
+    const auto fortified = grow_fungal_defenses(
+        *z,
+        {.type = mon_fungal_hedgerow, .replacement_tiles = 8, .allow_repairs = !mycus && !peaceful});
     if (fortified || mycus || peaceful) { return true; }
-    if (!z->is_aware_of(*target)) { return false; }
+    if (!fungal_repair_threat(*z, *target)) { return false; }
 
     // TODO: De-playerize the whole block
     const int dist = rl_dist(z->bub_pos(), ::get_avatar().bub_pos());
-    if (dist >= 12) { return false; }
 
     if (dist > 3) {
         // Oops, can't reach. ):
@@ -2540,39 +2514,6 @@ bool mattack::dermatik_growth(monster* z) {
     z->poly(mon_dermatik);
 
     return false;
-}
-
-bool mattack::fungal_trail(monster* z) {
-    fungal_effects fe(*g, ::get_player_map());
-    fe.spread_fungus(z->bub_pos());
-    return false;
-}
-
-bool mattack::plant(monster* z) {
-    fungal_effects fe(*g, ::get_player_map());
-
-    // If terrain already infested there is chance for spore to become fungal stalk
-    const bool is_fungi = ::get_player_map().has_flag_ter(ter_bitflags::TFLAG_FUNGUS, z->bub_pos());
-    if (fungal_opt.young_allowed && is_fungi) {
-        const int base_chance = fungal_opt.young_spawn_base_rate;
-        const int divider = fungal_opt.young_spawn_bubble_creatures_divider;
-        if (one_in(base_chance + static_cast<int>(g->num_creatures() / divider))) {
-            add_msg(_("The %s takes seed and becomes a young fungaloid!"), z->name());
-            z->poly(mon_fungaloid_young);
-            z->mod_moves(-to_moves<int>(10_seconds)); // It takes a while
-            return false;
-        }
-    }
-
-    // Spore blows up and infest some terrain
-    if (::get_avatar().sees(*z)) { add_msg(_("The %s suddenly splits and bursts!"), z->name()); }
-    z->set_hp(0);
-    fe.spread_fungus(z->bub_pos());
-    for (const tripoint_bub_ms& p : closest_points_first(z->bub_pos(), 1)) {
-        if (!one_in(3)) { fe.fungalize(p, z); }
-    }
-
-    return true;
 }
 
 bool mattack::disappear(monster* z) {

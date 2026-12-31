@@ -92,6 +92,7 @@ void initialize(const request& req, const std::filesystem::path& user_dir) {
     std::filesystem::create_directories(PATH_INFO::config_dir());
     std::filesystem::create_directories(PATH_INFO::savedir());
     if (!init_locale()) { throw std::runtime_error("Unable to initialize locale"); }
+    init::initialize_content_catalog();
     get_options().init();
     get_options().load();
     init_colors();
@@ -907,6 +908,7 @@ auto previews() -> int {
     PATH_INFO::init_user_dir("/tmp/cataclysm-preview/");
     PATH_INFO::set_standard_filenames();
     if (!init_locale()) { throw std::runtime_error("Unable to initialize locale"); }
+    init::initialize_content_catalog();
     get_options().init();
     init_colors();
     loading_ui ui(false);

@@ -13,7 +13,7 @@
   "workspace": {
     "ignoreDir": [ "src", "build", "out", "android/app/build" ],
     "ignoreGlobs": [ "mods/**", "tests/lua/**" ],
-    "workspaceRoots": [ "data/json", "data/lua", "data/mods/change_hairstyle" ],
+    "workspaceRoots": [ "data/json", "data/lua" ],
     "moduleMap": [ { "pattern": "^\\./(.*)$", "replace": "$1" }, { "pattern": "^\\.\\./(.*)$", "replace": "$1" } ]
   },
   "diagnostics": {

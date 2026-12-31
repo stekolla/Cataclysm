@@ -1489,16 +1489,6 @@
   },
   {
     "type": "snippet",
-    "category": "<ally_rule_allow_pulp_true_text>",
-    "text": "<mypronoun> will smash nearby zombie corpses."
-  },
-  {
-    "type": "snippet",
-    "category": "<ally_rule_allow_pulp_false_text>",
-    "text": "<mypronoun> will leave zombie corpses intact."
-  },
-  {
-    "type": "snippet",
     "category": "<ally_rule_close_doors_true_text>",
     "text": "<mypronoun> will close doors after passing through."
   },

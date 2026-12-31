@@ -8040,7 +8040,7 @@ void Character::vomit() {
         add_msg_player_or_npc(
             m_bad, _("You vomit thousands of live spores!"),
             _("<npcname> vomits thousands of live spores!"));
-        fungal_effects(*g, here).fungalize(bub_pos(), this);
+        here.add_field(bub_pos(), fd_fungal_dust, 1);
     } else if (recent_meal || get_thirst() < 0) {
         add_msg_player_or_npc(m_bad, _("You throw up heavily!"), _("<npcname> throws up heavily!"));
         here.add_field(

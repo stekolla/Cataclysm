@@ -1,6 +1,5 @@
 #include "item.h"
 
-#include "action_time_scale.h"
 #include "active_tile_data_def.h"
 #include "ammo.h"
 #include "ascii_art.h"
@@ -183,7 +182,6 @@ static const skill_id skill_weapon("weapon");
 
 static const quality_id qual_JACK("JACK");
 static const quality_id qual_LIFT("LIFT");
-static const species_id ROBOT("ROBOT");
 
 static const trait_flag_str_id trait_flag_CANNIBAL("CANNIBAL");
 
@@ -523,8 +521,7 @@ detached_ptr<item> item::make_corpse(
 
     result->corpse = &mt.obj();
 
-    if (result->corpse->has_flag(MF_REVIVES)) {
-        if (one_in(20)) { result->set_flag(flag_REVIVE_SPECIAL); }
+    if (result->corpse->can_be_resurrected()) {
         result->set_var("upgrade_time", std::to_string(upgrade_time));
     }
 
@@ -2626,9 +2623,7 @@ void item::bionic_info(
     std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
     if (!is_bionic()) { return; }
 
-    // TODO: Unhide when enforcing limits
-    if (get_option<bool>("CBM_SLOTS_ENABLED")
-        && parts->test(iteminfo_parts::DESCRIPTION_CBM_SLOTS)) {
+    if (parts->test(iteminfo_parts::DESCRIPTION_CBM_SLOTS)) {
         info.emplace_back(
             "DESCRIPTION",
             list_occupied_bps(
@@ -3757,9 +3752,6 @@ nc_color item::color_in_inventory(const player& p) const {
         ret = c_light_green;
     } else if (is_active() && !is_food() && !is_food_container() && !is_corpse()) {
         // Active items show up as yellow
-        ret = c_yellow;
-    } else if (is_corpse() && (can_revive() || corpse->zombify_into) && !has_flag(flag_PULPED)) {
-        // Only reviving corpses are yellow
         ret = c_yellow;
     } else if (const item* food = get_food()) {
         const bool preserves = type->container && type->container->preserves;
@@ -5518,32 +5510,25 @@ const std::vector<itype_id>& item::brewing_results() const {
     return is_brewable() ? type->brewable->results : nulresult;
 }
 
-bool item::can_revive() const {
-    return is_corpse() && corpse->has_flag(MF_REVIVES) && damage() < max_damage()
-        && !(has_flag(flag_FIELD_DRESS) || has_flag(flag_FIELD_DRESS_FAILED)
-             || has_flag(flag_QUARTERED) || has_flag(flag_SKINNED) || has_flag(flag_PULPED));
+auto item::resurrection_hp() const -> int {
+    if (!is_corpse()) { return 0; }
+    return static_cast<int>(corpse->hp * 0.7) / (std::max(0, damage_level(4)) + 1) - burnt;
 }
 
-bool item::ready_to_revive(const tripoint_bub_ms& pos) const {
-    if (!can_revive()) { return false; }
-    if (get_map().veh_at(pos)) { return false; }
-    if (!action_time_scale::once_every_this_tick(1_seconds)) { return false; }
-    int age_in_hours = to_hours<int>(age());
-    age_in_hours -= static_cast<int>(static_cast<float>(burnt) / (volume() / 250_ml));
-    if (damage_level(4) > 0) { age_in_hours /= (damage_level(4) + 1); }
-    int rez_factor = get_option<int>("REVIVIFICATION_FREQUENCY");
-    if (age_in_hours >= rez_factor && (age_in_hours >= rez_factor * 2 || one_in(rez_factor))) {
-        // If we're a special revival zombie, wait to get up until the player is nearby.
-        const bool isReviveSpecial = has_flag(flag_REVIVE_SPECIAL);
-        if (isReviveSpecial) {
-            const int distance = rl_dist(pos, get_player_character().bub_pos());
-            if (distance > 3) { return false; }
-            if (!one_in(distance + 1)) { return false; }
-        }
+namespace {
+auto intact_corpse(const item& body) -> bool {
+    return body.is_corpse() && body.damage() < body.max_damage() && !body.has_flag(flag_PULPED)
+        && !body.has_flag(flag_FIELD_DRESS) && !body.has_flag(flag_FIELD_DRESS_FAILED)
+        && !body.has_flag(flag_QUARTERED) && !body.has_flag(flag_SKINNED);
+}
+} // namespace
 
-        return true;
-    }
-    return false;
+auto item::can_be_pulped() const -> bool {
+    return intact_corpse(*this) && (corpse->zombify_into || corpse->can_be_resurrected());
+}
+
+auto item::can_be_resurrected() const -> bool {
+    return intact_corpse(*this) && corpse->can_be_resurrected() && resurrection_hp() > 0;
 }
 
 bool item::is_money() const { return ammo_types().contains(ammotype("money")); }
@@ -8246,43 +8231,6 @@ void item::process_relic(Character* carrier) {
     relic_funcs::process_recharge(*this, carrier);
 }
 
-detached_ptr<item> item::process_corpse(
-    detached_ptr<item>&& self, player* carrier, const tripoint_bub_ms& pos) {
-    if (!self) { return std::move(self); }
-    // some corpses rez over time
-    if (self->corpse == nullptr || self->damage() >= self->max_damage()) { return std::move(self); }
-    if (self->corpse->zombify_into && self->rotten() && !self->has_flag(flag_PULPED)) {
-        self->rot -= self->get_shelf_life();
-        self->corpse = &*self->corpse->zombify_into;
-        return std::move(self);
-    }
-    if (!self->ready_to_revive(pos)) { return std::move(self); }
-    if (rng(0, self->volume() / units::legacy_volume_factor) > self->burnt
-        && g->revive_corpse(pos, *self)) {
-        if (carrier == nullptr) {
-            if (get_avatar().sees(pos)) {
-                if (self->corpse->in_species(ROBOT)) {
-                    add_msg(m_warning, _("A nearby robot has repaired itself and stands up!"));
-                } else {
-                    add_msg(m_warning, _("A nearby corpse rises and moves towards you!"));
-                }
-            }
-        } else {
-            if (self->corpse->in_species(ROBOT)) {
-                carrier->add_msg_if_player(
-                    m_warning, _("Oh dear god, a robot you're carrying has started moving!"));
-            } else {
-                carrier->add_msg_if_player(
-                    m_warning, _("Oh dear god, a corpse you're carrying has started moving!"));
-            }
-        }
-        // Destroy this corpse item
-        return detached_ptr<item>();
-    }
-
-    return std::move(self);
-}
-
 detached_ptr<item> item::process_fake_mill(
     detached_ptr<item>&& self, player* /*carrier*/, const tripoint_bub_ms& pos) {
     if (!self) { return std::move(self); }
@@ -8980,11 +8928,11 @@ detached_ptr<item> item::process_internal(
         self = process_fake_mill(std::move(self), carrier, pos);
         if (!self) { return std::move(self); }
     }
-    // Checks for rotten -> this uses world time, no need for ticks
-    if (self->is_corpse()) {
-        ZoneScopedN("item_process_corpse");
-        self = process_corpse(std::move(self), carrier, pos);
-        if (!self) { return std::move(self); }
+    // Decay can change the corpse type, but only a necromancer can raise it.
+    if (self->is_corpse() && self->corpse->zombify_into && self->rotten()
+        && self->can_be_pulped()) {
+        self->rot -= self->get_shelf_life();
+        self->corpse = &*self->corpse->zombify_into;
     }
     // Uses item counter -> ticks unneeeded
     if (self->has_flag(flag_WET)) {

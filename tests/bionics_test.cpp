@@ -1,5 +1,6 @@
 #include "avatar.h"
 #include "bionics.h"
+#include "bodypart.h"
 #include "calendar.h"
 #include "cata_utility.h"
 #include "catch/catch.hpp"
@@ -198,12 +199,27 @@ TEST_CASE("hub_bioelectric_accumulator", "[integration][bionics][hub_01]") {
     CHECK_FALSE(patient.has_effect(efftype_id("zapped")));
 }
 
-/// Fit all five implants with slot limits enabled, then reload an active build and remove
+TEST_CASE("bionic_installation_reports_insufficient_space_by_body_part", "[data][bionics]") {
+    npc patient;
+    const bodypart_id eyes("eyes");
+    const bionic_id candidate("bio_night_vision");
+    auto& installed = patient.get_bionic_collection();
+    // Fill the fixture with one-slot implants independently of the configured capacity.
+    const auto capacity = patient.get_total_bionics_slots(eyes);
+    REQUIRE(capacity > 0);
+    installed.assign(capacity, bionic(bionic_id("bio_flashlight"), 'a'));
+    const auto issues = patient.bionic_installation_issues(candidate);
+    REQUIRE(issues.size() == 1);
+    CHECK(issues.at(eyes) == 1);
+    installed.pop_back();
+    CHECK(patient.bionic_installation_issues(candidate).empty());
+}
+
+/// Fit all five implants, then reload an active build and remove
 /// implants to check that only effects from the remaining implants survive.
 TEST_CASE("hub_cybernetics_save_and_removal", "[integration][bionics][hub_01]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
-    const auto slots = override_option("CBM_SLOTS_ENABLED", "true");
     auto& patient = get_avatar();
     const auto armor = bionic_id("bio_hub_adaptive_matrix");
     const auto overdrive = bionic_id("bio_hub_neural_overdrive");

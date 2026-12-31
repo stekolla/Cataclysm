@@ -142,7 +142,6 @@ auto run_lua_npc_ai(npc& who) -> bool {
 
 } // namespace
 
-static const activity_id ACT_PULP("ACT_PULP");
 
 static const skill_id skill_firstaid("firstaid");
 
@@ -2151,11 +2150,6 @@ npc_action npc::address_needs(float danger) {
 
     if (one_in(3) && wants_to_recharge_cbm() && recharge_cbm()) { return npc_noop; }
 
-    if (one_in(3) && find_corpse_to_pulp()) {
-        if (!do_pulp()) { move_to_next(); }
-        return npc_noop;
-    }
-
     if (one_in(3) && adjust_worn()) { return npc_noop; }
 
     const auto could_sleep = [&]() {
@@ -3413,93 +3407,6 @@ void npc::drop_items(units::mass drop_weight, units::volume drop_volume, int min
         }
     }
     update_worst_item_value();
-}
-
-bool npc::find_corpse_to_pulp() {
-    Character& player_character = get_player_character();
-    if ((is_player_ally()
-         && (!rules.has_flag(ally_rule::allow_pulp) || player_character.in_vehicle))
-        || is_hallucination()) {
-        return false;
-    }
-
-    map& here = get_map();
-    // Pathing with overdraw can get expensive, limit it
-    int path_counter = 4;
-    const auto check_tile = [this, &path_counter, &here](const tripoint_bub_ms& p) -> const item* {
-        if (!here.sees_some_items(p, *this) || !sees(p)) { return nullptr; }
-
-        const map_stack items = here.i_at(p);
-        const item* found = nullptr;
-        for (const item* const& it : items) {
-            // Pulp only stuff that revives, but don't pulp acid stuff
-            // That is, if you aren't protected from this stuff!
-            if (it->can_revive()) {
-                // If the first encountered corpse bleeds something dangerous then
-                // it is not safe to bash.
-                if (is_dangerous_field(field_entry(it->get_mtype()->bloodType(), 1, 0_turns))) {
-                    return nullptr;
-                }
-
-                found = it;
-                break;
-            }
-        }
-
-        if (found != nullptr) {
-            path_counter--;
-            // Only return corpses we can path to
-            return update_path(p, false, false) ? found : nullptr;
-        }
-
-        return nullptr;
-    };
-
-    const int range = 6;
-
-    const item* corpse = nullptr;
-    if (pulp_location && square_dist(bub_pos(), *pulp_location) <= range) {
-        corpse = check_tile(*pulp_location);
-    }
-
-    // Find the old target to avoid spamming
-    const item* old_target = corpse;
-
-    if (corpse == nullptr) {
-        // If we're following the player, don't wander off to pulp corpses
-        const auto& around = is_walking_with() ? player_character.bub_pos() : bub_pos();
-        for (item*& location :
-             here.get_active_items_in_radius(around, range, special_item_type::corpse)) {
-            corpse = check_tile(location->bub_pos());
-
-            if (corpse != nullptr) {
-                pulp_location.emplace(location->bub_pos());
-                break;
-            }
-
-            if (path_counter <= 0) { break; }
-        }
-    }
-
-    if (corpse != nullptr && corpse != old_target && is_walking_with()) {
-        say(_("Hold on, I want to pulp that %s."), corpse->tname());
-    }
-
-    return corpse != nullptr;
-}
-
-bool npc::do_pulp() {
-    if (!pulp_location) { return false; }
-
-    if (rl_dist(*pulp_location, bub_pos()) > 1 || pulp_location->z() != bub_pos().z()) {
-        return false;
-    }
-    // TODO: Don't recreate the activity every time
-    int old_moves = moves;
-    assign_activity(ACT_PULP, calendar::INDEFINITELY_LONG, 0);
-    activity->placement = bub_to_abs(*pulp_location);
-    activity->do_turn(*this);
-    return moves != old_moves;
 }
 
 bool npc::do_player_activity() {

@@ -1171,9 +1171,7 @@ auto mapgen_constructor::destroy_vehicle(vehicle* veh) -> void {
 }
 
 auto mapgen_constructor::add_corpse(const point_omt_ms& p) -> void {
-    const auto revives = one_in(10);
-    auto body = revives ? item::make_corpse(mon_zombie) : item::make_corpse();
-    if (revives && body) { body->set_flag(flag_REVIVE_SPECIAL); }
+    auto body = one_in(10) ? item::make_corpse(mon_zombie) : item::make_corpse();
     put_items_from_loc(item_group_id("default_zombie_clothes"), p);
     if (one_in(3)) { put_items_from_loc(item_group_id("default_zombie_items"), p); }
     add_item_or_charges(p, std::move(body));

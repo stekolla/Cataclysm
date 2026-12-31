@@ -37,7 +37,6 @@ void active_item_cache::remove(const item* it) {
         auto& items = special_items[type];
         std::erase_if(items, [it](const auto& ref) { return ref == it; });
     };
-    remove_special(special_item_type::corpse);
     remove_special(special_item_type::bionic_scannable_corpse);
     remove_special(special_item_type::explosive);
 }
@@ -54,7 +53,6 @@ void active_item_cache::add(item& it) {
     };
     if (std::ranges::any_of(active_items, is_cached_elsewhere)) { remove(&it); }
     if (target_list.empty()) { queue.last_processed_turn = to_turn<int>(calendar::turn); }
-    if (it.can_revive()) { special_items[special_item_type::corpse].emplace_back(it); }
     if (it.is_corpse()) {
         special_items[special_item_type::bionic_scannable_corpse].emplace_back(it);
     }

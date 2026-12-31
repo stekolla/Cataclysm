@@ -1,15 +1,12 @@
 """Regression fixtures for the Python tooling."""
 
 import importlib.util
-import io
 import json
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
-from zipfile import ZipFile
 
 from cata_json import read_json, write_json
 from PIL import Image
@@ -78,50 +75,6 @@ class MigratedToolsTests(unittest.TestCase):
                 output.read_text().splitlines(),
                 ["src/renamed file.cpp", "src/reader.cpp"],
             )
-
-    def test_bundled_mod(self):
-        """Check that bundling uses the locked archive, extracts the mod and writes credits."""
-        bundler = load_script(SCRIPTS / "bundle-registry-mods.py")
-        archive = io.BytesIO()
-        with ZipFile(archive, "w") as source:
-            source.writestr("ReleaseRoot/NestedMod/modinfo.json", "[]")
-        url = "https://example.com/locked.zip"
-        locks = [
-            {"id": "demo", "version": "1", "url": url},
-            {"id": "sound", "version": "1", "url": "https://example.com/sound.zip"},
-        ]
-        registry = [
-            {
-                "id": "demo",
-                "version": "2",
-                "display_name": "Demo",
-                "source": {"extract_path": "NestedMod"},
-            },
-            {
-                "id": "sound",
-                "version": "1",
-                "display_name": "Sound",
-                "source": {},
-                "package_type": "soundpack",
-            },
-        ]
-        with (
-            TemporaryDirectory() as temp,
-            patch.object(bundler, "fetch", return_value=archive) as fetch,
-        ):
-            root = Path(temp)
-            archive.seek(0)
-            entries = list(bundler.select_entries(locks, registry, {"soundpack"}))
-            bundler.bundle(entries, root)
-            fetch.assert_called_once_with(url)
-            self.assertEqual(
-                (root / "data/mods/NestedMod/modinfo.json").read_text(), "[]"
-            )
-            self.assertIn(
-                "Demo (demo)",
-                (root / "data/mods/external-mods-CREDITS.txt").read_text(),
-            )
-            self.assertFalse((root / "data/sound").exists())
 
     def test_missing_sprite_report(self):
         """Distinguish direct, variant, inherited, and missing sprites in each report format."""

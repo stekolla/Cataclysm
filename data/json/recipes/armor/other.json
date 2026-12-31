@@ -427,5 +427,27 @@
     "autolearn": true,
     "using": [ [ "sewing_standard", 15 ], [ "drawing_tool", 20 ] ],
     "components": [ [ [ "rag", 30 ] ] ]
+  },
+  {
+    "result": "rainbow_flag",
+    "type": "recipe",
+    "category": "CC_ARMOR",
+    "subcategory": "CSC_ARMOR_OTHER",
+    "skill_used": "tailor",
+    "time": "50 m",
+    "autolearn": true,
+    "using": [ [ "sewing_standard", 15 ], [ "drawing_tool", 20 ] ],
+    "components": [ [ [ "rag", 30 ] ] ]
+  },
+  {
+    "result": "trans_flag",
+    "type": "recipe",
+    "category": "CC_ARMOR",
+    "subcategory": "CSC_ARMOR_OTHER",
+    "skill_used": "tailor",
+    "time": "50 m",
+    "autolearn": true,
+    "using": [ [ "sewing_standard", 15 ], [ "drawing_tool", 20 ] ],
+    "components": [ [ [ "rag", 30 ] ] ]
   }
 ]

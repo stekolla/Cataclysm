@@ -16,7 +16,6 @@
 #include "line.h"
 #include "map/map.h"
 #include "mapsharing.h"
-#include "mod_manager.h"
 #include "output.h"
 #include "path_info.h"
 #include "platform/browser_storage.h"
@@ -40,10 +39,9 @@
 
 #include <algorithm>
 #include <array>
-#include <cfloat>
-#include <climits>
 #include <cmath>
 #include <iterator>
+#include <limits>
 #include <locale>
 #include <ranges>
 #include <stdexcept>
@@ -457,8 +455,6 @@ void options_manager::addOptionToPage(const std::string& name, const std::string
             return;
         }
     }
-    // @TODO handle the case when an option has no valid page id (note: consider hidden external
-    // options as well)
 }
 
 auto options_manager::insert_page_item(Page& page, const PageItem& item) -> void {
@@ -500,48 +496,69 @@ static options_manager::cOpt::COPT_VALUE_TYPE get_value_type(const std::string& 
     return result != vt_map.end() ? result->second : options_manager::cOpt::CVT_UNKNOWN;
 }
 
-// add hidden external option with value
-void options_manager::add_external(
-    const std::string& sNameIn, const std::string& sPageIn, const std::string& sType,
-    const std::string& sMenuTextIn, const std::string& sTooltipIn) {
-    cOpt thisOpt;
-
-    thisOpt.sName = sNameIn;
-    thisOpt.sPage = sPageIn;
-    thisOpt.sMenuText = sMenuTextIn;
-    thisOpt.sTooltip = sTooltipIn;
-    thisOpt.sType = sType;
-    thisOpt.verbose = false;
-
-    thisOpt.eType = get_value_type(thisOpt.sType);
-
-    switch (thisOpt.eType) {
-        case cOpt::CVT_BOOL:
-            thisOpt.bSet = false;
-            thisOpt.bDefault = false;
-            break;
-        case cOpt::CVT_INT:
-            thisOpt.iMin = INT_MIN;
-            thisOpt.iMax = INT_MAX;
-            thisOpt.iDefault = 0;
-            thisOpt.iSet = 0;
-            break;
-        case cOpt::CVT_FLOAT:
-            thisOpt.fMin = -FLT_MAX;
-            thisOpt.fMax = FLT_MAX;
-            thisOpt.fDefault = 0;
-            thisOpt.fSet = 0;
-            thisOpt.fStep = 1;
-            break;
-        default:
-            // all other type-specific values have default constructors
-            break;
+void options_manager::load_external_option(const JsonObject& jo) {
+    const auto name = jo.get_string("name");
+    if (const auto setting = options.find(name);
+        setting != options.end() && setting->second.eType != cOpt::CVT_VOID) {
+        jo.throw_error("External option uses the name of a player setting", "name");
     }
 
-    thisOpt.hide = COPT_ALWAYS_HIDE;
-    addOptionToPage(sNameIn, sPageIn);
+    const auto type = jo.get_string("stype");
+    const auto previous = balance_options_.find(name);
 
-    options[sNameIn] = thisOpt;
+    cOpt opt;
+    opt.sName = name;
+    opt.sType = type == "string" ? "string_input" : type;
+    opt.eType = get_value_type(opt.sType);
+    opt.hide = COPT_ALWAYS_HIDE;
+    opt.sTooltip =
+        previous != balance_options_.end() && !jo.has_member("info")
+            ? previous->second.sTooltip
+            : jo.get_string("info");
+    opt.sMenuText = opt.sTooltip;
+    if (previous != balance_options_.end() && opt.sType != previous->second.sType) {
+        jo.throw_error("External option override must keep its original type", "stype");
+    }
+
+    if (type == "bool") {
+        opt.bSet = opt.bDefault = jo.get_bool("value");
+    } else if (type == "int") {
+        opt.iMin = std::numeric_limits<int>::lowest();
+        opt.iMax = std::numeric_limits<int>::max();
+        opt.iSet = opt.iDefault = jo.get_int("value");
+        opt.format = "%i";
+    } else if (type == "float") {
+        opt.fMin = std::numeric_limits<float>::lowest();
+        opt.fMax = std::numeric_limits<float>::max();
+        const auto value = jo.get_float("value");
+        if (!std::isfinite(value) || value < opt.fMin || value > opt.fMax) {
+            jo.throw_error("External option value is outside the float range", "value");
+        }
+        opt.fSet = opt.fDefault = static_cast<float>(value);
+        opt.fStep = 1;
+        opt.format = "%.2f";
+    } else if (type == "string") {
+        opt.sSet = opt.sDefault = jo.get_string("value");
+    } else {
+        jo.throw_error("Unknown or unsupported type for external option", "stype");
+    }
+    balance_options_.insert_or_assign(name, std::move(opt));
+}
+
+void options_manager::load_world_option(const JsonObject& jo) {
+    auto names = jo.get_array("options");
+    if (names.empty()) { jo.throw_error("No world options specified", "options"); }
+    for (const std::string name : names) {
+        const auto setting = options.find(name);
+        if (setting == options.end() || setting->second.sPage != world_default
+            || setting->second.eType != cOpt::CVT_BOOL) {
+            jo.throw_error(
+                string_format("Expected a boolean world option, got '%s'", name), "options");
+        }
+        auto override = setting->second;
+        override.bSet = true;
+        balance_options_.insert_or_assign(name, std::move(override));
+    }
 }
 
 // add string select option
@@ -1439,23 +1456,10 @@ auto options_manager::parse_option_definition_file(JsonIn& jsin) -> void {
 }
 
 auto options_manager::load_option_definitions() -> void {
-    auto files = get_files_from_path(".json", option_definitions_path(), true, true);
+    const auto files = get_files_from_path(".json", option_definitions_path(), true, true);
 
     for (const auto& file : files) {
         read_from_file_json(file, [&](JsonIn& jsin) { parse_option_definition_file(jsin); }, true);
-    }
-
-    mod_manager manager = mod_manager();
-    manager.refresh_mod_list();
-    for (const auto& mod : manager.all_mod_objects()) {
-        if (mod.load_options) {
-            files = get_files_from_path(".json", mod.options_path, true, true);
-
-            for (const auto& file : files) {
-                read_from_file_json(
-                    file, [&](JsonIn& jsin) { parse_option_definition_file(jsin); }, true);
-            }
-        }
     }
 }
 
@@ -2395,23 +2399,19 @@ void options_manager::add_options_world_default() {
                   0.1);
           });
 
-    group(
-        "world_enemies", to_translation("Enemies"),
-        to_translation("Adjust monster population, health, evolution, and revival."),
-        [&](const std::string& page) {
-            add("SPAWN_DENSITY", page, translate_marker("Monster population"),
-                translate_marker("Multiplies the density of monster spawns."), 0.5, 3.0, 1.0, 0.05);
-            add("MONSTER_RESILIENCE", page, translate_marker("Monster health"),
-                translate_marker("Percentage of base monster hit points."), 1, 1000, 100,
-                COPT_NO_HIDE, "%i%%");
-            add("MONSTER_UPGRADE_FACTOR", page, translate_marker("Monster evolution interval"),
-                translate_marker("Higher values slow monster evolution.  0 turns off evolution."),
-                0.0, 100.0, 2.0, 0.01);
-            add("REVIVIFICATION_FREQUENCY", page, translate_marker("Zombie revival interval"),
-                translate_marker(
-                    "Hours until an undamaged zombie corpse first attempts to revive.  Has no effect if revival is disabled."),
-                1, 1000, 6);
-        });
+    group("world_enemies", to_translation("Enemies"),
+          to_translation("Adjust monster population, health, and evolution."),
+          [&](const std::string& page) {
+              add("SPAWN_DENSITY", page, translate_marker("Monster population"),
+                  translate_marker("Multiplies the density of monster spawns."), 0.5, 3.0, 1.0,
+                  0.05);
+              add("MONSTER_RESILIENCE", page, translate_marker("Monster health"),
+                  translate_marker("Percentage of base monster hit points."), 1, 1000, 100,
+                  COPT_NO_HIDE, "%i%%");
+              add("MONSTER_UPGRADE_FACTOR", page, translate_marker("Monster evolution interval"),
+                  translate_marker("Higher values slow monster evolution.  0 turns off evolution."),
+                  0.0, 100.0, 2.0, 0.01);
+          });
 
     group("world_resources", to_translation("Loot and resources"),
           to_translation("Adjust scavenging, wildlife, spoilage, and merchant restocks."),
@@ -3338,38 +3338,36 @@ void options_manager::load() {
 }
 
 void options_manager::cache_balance_options() {
-    fungal_opt.young_allowed = ::get_option<bool>("MON_FUNGALOID_YOUNG_ALLOWED");
     fungal_opt.spread_on_flat_tiles_allowed = ::get_option<bool>(
         "FUNGUS_SPREAD_ON_FLAT_TILES_ALLOWED");
-    fungal_opt.young_spawn_base_rate = ::get_option<int>("MON_FUNGALOID_YOUNG_SPAWN_BASE_RATE");
-    fungal_opt.young_spawn_bubble_creatures_divider = ::get_option<int>(
-        "MON_FUNGALOID_YOUNG_SPAWN_BUBBLE_CREATURES_DIVIDER");
     fungal_opt.spore_chance = ::get_option<float>("FUNGUS_SPORE_CHANCE");
-    fungal_opt.advanced_creatures_threshold = ::get_option<int>(
-        "FUNGUS_ADVANCED_CREATURES_THRESHOLD");
     fungal_opt.spore_creatures_threshold = ::get_option<int>("FUNGUS_SPORE_CREATURES_THRESHOLD");
 }
 
+void options_manager::clear_balance_options() {
+    balance_options_.clear();
+    fungal_opt = {};
+}
 
-bool options_manager::has_option(const std::string& name) const { return options.contains(name); }
+bool options_manager::has_option(const std::string& name) const {
+    return options.contains(name) || balance_options_.contains(name);
+}
 
 options_manager::cOpt& options_manager::get_option(const std::string& name) {
-    if (!options.contains(name)) { debugmsg("requested non-existing option %s", name); }
-    if (!world_options.has_value()) {
-        // Global options contains the default for new worlds, which is good enough here.
-        return options[name];
+    if (auto value = balance_options_.find(name); value != balance_options_.end()) {
+        return value->second;
     }
-    auto& wopts = *world_options.value();
-    if (!wopts.contains(name)) {
-        auto& opt = options[name];
-        if (opt.getPage() != world_default) {
-            // Requested a non-world option, deliver it.
-            return opt;
-        }
-        // May be a new option and an old world - import default from global options.
-        wopts[name] = opt;
+    if (world_options) {
+        auto& wopts = *world_options.value();
+        if (auto value = wopts.find(name); value != wopts.end()) { return value->second; }
     }
-    return wopts[name];
+    auto [value, missing] = options.try_emplace(name);
+    if (missing) { debugmsg("requested non-existing option %s", name); }
+    if (world_options && value->second.getPage() == world_default) {
+        // An older world may need to inherit the default of a newly added setting.
+        return world_options.value()->emplace(name, value->second).first->second;
+    }
+    return value->second;
 }
 
 options_manager::options_container options_manager::get_world_defaults() const {

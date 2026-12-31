@@ -3,6 +3,31 @@
 Start with a shipped definition of the same `type`. That field selects the loader. Do not
 assume two loaders accept the same units, flags, or inheritance operations.
 
+## Register bundled content
+
+The [catalog](../../data/mods/catalog.json) selects the mandatory `bn` core. Its
+[manifest](../../data/mods/bn/modinfo.json) points to `data/json/`. Register a bundled expansion
+in `expansions` with an `id` and an optional `enabled_by_default` boolean. Put one matching
+`MOD_INFO` in `data/mods/<id>/modinfo.json`. Its `path` is relative to that directory and
+defaults to the directory itself. Keep IDs stable because saves and Lua storage use them.
+
+The [resolver](../../src/mod_manager.cpp) adds dependencies before their dependents and rejects
+conflicts. Defaults apply to new worlds. Existing worlds require `mods.json` and keep every
+resolved pack on their next save. Record intentional retirements in
+[replacements.json](../../data/mods/replacements.json) as an array containing the old ID and,
+if applicable, the replacement ID.
+
+Inactive packs can supply title art. Only active packs load definitions, balance values and
+[Lua scripts](write-bundled-lua.md#script-lifecycle). Put conditional JSON under
+`mod_interactions/<other-id>/` in the content directory. The [loader](../../src/init.cpp)
+applies matching groups after ordinary files in resolved pack order. Restart after adding,
+moving or renaming files because the loader caches paths.
+
+The [test runner](../../tests/test_main.cpp) loads the core, requested packs and their
+dependencies, then the [test fixtures](../../tests/data/TEST_DATA/modinfo.json). The game's
+`--check-mods` validates the default selection together without fixtures. `--check-all-mods`
+also checks each registered pack with its dependencies.
+
 ## `copy-from` and resolution
 
 Use `copy-from` only where the loader supports it. An `abstract` can provide inherited values

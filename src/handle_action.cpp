@@ -891,8 +891,7 @@ static void smash() {
 
     bool should_pulp = false;
     for (const item* const& it : here.i_at(smashp)) {
-        if (it->is_corpse() && it->damage() < it->max_damage()
-            && (it->can_revive() || it->get_mtype()->zombify_into)) {
+        if (it->can_be_pulped()) {
             if (it->get_mtype()->bloodType()->has_acid) {
                 if (query_yn(_("Are you sure you want to pulp an acid filled corpse?"))) {
                     should_pulp = true;
@@ -2890,7 +2889,7 @@ bool game::handle_action() {
             case ACTION_TOGGLE_AUTO_PULP_BUTCHER:
                 get_options().get_option("AUTO_PULP_BUTCHER").setNext();
                 get_options().save();
-                //~ Auto Pulp/Pulp Adjacent/Butcher is now set to x
+                //~ Automatic butchering is now set to the selected mode
                 add_msg(_("%s is now set to %s."),
                         get_options().get_option("AUTO_PULP_BUTCHER").getMenuText(),
                         get_options().get_option("AUTO_PULP_BUTCHER").getValueName());

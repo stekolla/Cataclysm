@@ -483,16 +483,171 @@ TEST_CASE(
     CHECK(reloaded->get_special_attack_cooldown("RESURRECT") == 60);
 
     auto& here = get_map();
-    auto corpse = item::make_corpse(mtype_id("mon_zombie"), calendar::turn);
-    REQUIRE(corpse->can_revive());
-    corpse->activate();
     restore_on_out_of_scope restore_new_game(g->new_game);
     g->new_game = false;
-    here.add_item_or_charges(corpse_pos, std::move(corpse));
-    reloaded->add_effect(efftype_id("raising"), 1_minutes, bodypart_str_id::NULL_ID(), 10);
+    const auto zombie_type = mtype_id("mon_zombie");
+    const auto raising = efftype_id("raising");
+    const auto kill_zombie = [](monster& victim) {
+        victim.set_hp(0);
+        victim.die(nullptr);
+        g->cleanup_dead();
+    };
+    kill_zombie(spawn_test_monster(zombie_type.str(), corpse_pos));
+    const auto corpse_at = [&]() -> item* {
+        for (auto* it : here.i_at(corpse_pos)) {
+            if (it->is_corpse()) { return it; }
+        }
+        return nullptr;
+    };
+    const auto* corpse = corpse_at();
+    REQUIRE(corpse);
+    REQUIRE(corpse->can_be_resurrected());
+    REQUIRE(corpse->damage_level(4) == 0);
+    const int first_charge = divide_round_up(zombie_type->hp, 60);
+    const int second_charge = divide_round_up(2 * zombie_type->hp, 60);
+    REQUIRE(first_charge < second_charge);
+    reloaded->add_effect(raising, 1_minutes, bodypart_str_id::NULL_ID(), first_charge);
     REQUIRE(mattack::resurrect(reloaded));
-    REQUIRE(critter_at<monster>(corpse_pos));
-    CHECK(critter_at<monster>(corpse_pos)->type->id == mtype_id("mon_zombie"));
+    auto* raised = critter_at<monster>(corpse_pos);
+    REQUIRE(raised);
+    CHECK(raised->type->id == zombie_type);
+    CHECK(raised->resurrection_count == 1);
+    CHECK(raised->no_extra_death_drops);
+    CHECK_FALSE(corpse_at());
+
+    std::ostringstream serialized_monster;
+    JsonOut monster_out(serialized_monster);
+    raised->serialize(monster_out);
+    std::istringstream monster_stream(serialized_monster.str());
+    JsonIn monster_in(monster_stream);
+    monster loaded_zombie;
+    loaded_zombie.deserialize(monster_in);
+    CHECK(loaded_zombie.resurrection_count == 1);
+
+    here.i_clear(corpse_pos);
+    kill_zombie(*raised);
+    const auto* second_corpse = corpse_at();
+    REQUIRE(second_corpse);
+    CHECK(here.i_at(corpse_pos).size() == 1);
+    std::ostringstream serialized_corpse;
+    JsonOut corpse_out(serialized_corpse);
+    second_corpse->serialize(corpse_out);
+    std::istringstream corpse_stream(serialized_corpse.str());
+    JsonIn corpse_in(corpse_stream);
+    auto loaded_corpse = item::make_corpse(zombie_type, calendar::turn);
+    loaded_corpse->deserialize(corpse_in);
+    here.i_clear(corpse_pos);
+    REQUIRE_FALSE(here.add_item_or_charges(corpse_pos, std::move(loaded_corpse)));
+
+    auto& necromancer = spawn_test_monster("mon_zombie_necro", origin + tripoint_south);
+    const auto try_raise = [&](int charge) {
+        necromancer.remove_effect(raising);
+        necromancer.add_effect(raising, 1_minutes, bodypart_str_id::NULL_ID(), charge);
+        return mattack::resurrect(&necromancer);
+    };
+    CHECK_FALSE(try_raise(second_charge - 1));
+    REQUIRE(corpse_at());
+    CHECK_FALSE(critter_at<monster>(corpse_pos));
+    REQUIRE(try_raise(second_charge));
+    const auto* raised_again = critter_at<monster>(corpse_pos);
+    REQUIRE(raised_again);
+    CHECK(raised_again->resurrection_count == 2);
+    CHECK_FALSE(corpse_at());
+}
+
+// Resurrection checks both the live creature tracker and map item stacks.
+TEST_CASE("necromancer_charge_follows_viable_corpses", "[integration][monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    restore_on_out_of_scope restore_new_game(g->new_game);
+    g->new_game = false;
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+
+    const auto origin = tripoint_bub_ms(60, 60, 0);
+    const auto first = origin + tripoint_east;
+    const auto second = origin + tripoint_south;
+    auto& caster = spawn_test_monster("mon_zombie_necro", origin);
+    auto& here = get_map();
+    const auto zombie = mtype_id("mon_zombie");
+    const auto raising = efftype_id("raising");
+    REQUIRE_FALSE(here.add_item_or_charges(first, item::make_corpse(zombie, calendar::turn)));
+    caster.set_moves(0);
+    REQUIRE_FALSE(mattack::resurrect(&caster));
+    REQUIRE(caster.has_effect(raising));
+    caster.remove_effect(raising);
+    caster.add_effect(raising, 1_minutes, bodypart_str_id::NULL_ID(), 100);
+    here.i_at(first).only_item().set_flag(flag_id("PULPED"));
+    SECTION("charge can be spent on another corpse") {
+        REQUIRE_FALSE(here.add_item_or_charges(second, item::make_corpse(zombie, calendar::turn)));
+        REQUIRE(mattack::resurrect(&caster));
+        CHECK(critter_at<monster>(second));
+        CHECK_FALSE(critter_at<monster>(first));
+        CHECK_FALSE(caster.has_effect(raising));
+    }
+    SECTION("destroyed or butchered targets cannot consume charge") {
+        auto burned = item::make_corpse(zombie, calendar::turn);
+        burned->burnt = zombie->hp;
+        REQUIRE_FALSE(burned->can_be_resurrected());
+        REQUIRE_FALSE(here.add_item_or_charges(second, std::move(burned)));
+        auto butchered = item::make_corpse(zombie, calendar::turn);
+        butchered->set_flag(flag_id("FIELD_DRESS"));
+        REQUIRE_FALSE(butchered->can_be_resurrected());
+        REQUIRE_FALSE(here.add_item_or_charges(second, std::move(butchered)));
+        CHECK_FALSE(mattack::resurrect(&caster));
+        CHECK_FALSE(caster.has_effect(raising));
+        CHECK_FALSE(critter_at<monster>(second));
+    }
+    SECTION("excluded and unaffordable corpses do not retain charge") {
+        auto unaffordable = item::make_corpse(zombie, calendar::turn);
+        unaffordable->set_var("resurrection_count", std::numeric_limits<int>::max());
+        REQUIRE_FALSE(here.add_item_or_charges(second, std::move(unaffordable)));
+        const auto casters = {mtype_id("mon_zombie_necro"), mtype_id("mon_skeleton_necro")};
+        for (const auto& type : casters) {
+            auto corpse = item::make_corpse(type, calendar::turn);
+            CHECK_FALSE(corpse->can_be_resurrected());
+            REQUIRE_FALSE(here.add_item_or_charges(second, std::move(corpse)));
+        }
+        CHECK_FALSE(mattack::resurrect(&caster));
+        CHECK_FALSE(caster.has_effect(raising));
+        CHECK_FALSE(critter_at<monster>(second));
+        CHECK(here.i_at(second).size() == 3);
+    }
+}
+
+// Item processing needs the live map and must leave the creature tracker untouched.
+TEST_CASE(
+    "corpse_processing_changes_type_without_spawning_monsters",
+    "[integration][monster][zombie_encounter]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    restore_on_out_of_scope restore_turn(calendar::turn);
+    restore_on_out_of_scope restore_new_game(g->new_game);
+    const auto tick = action_time_scale::scoped_calendar_turns_this_tick(1);
+    calendar::turn = calendar::start_of_cataclysm + 2_days;
+    g->new_game = false;
+    build_test_map(ter_id("t_floor"));
+    move_player_out_of_the_way();
+
+    const auto pos = tripoint_bub_ms(60, 60, 0);
+    const auto birthday = calendar::start_of_cataclysm;
+    const auto zombie = mtype_id("mon_zombie");
+    for (const auto& type : {zombie, mtype_id("mon_broken_cyborg")}) {
+        auto corpse = item::make_corpse(type, birthday);
+        corpse = item::process(std::move(corpse), nullptr, pos, false, 1);
+        REQUIRE(corpse);
+        CHECK(corpse->get_mtype()->id == type);
+        CHECK_FALSE(critter_at<monster>(pos));
+    }
+
+    auto feral = item::make_corpse(mtype_id("mon_feral_human_pipe"), birthday);
+    CHECK_FALSE(feral->can_be_resurrected());
+    feral->set_relative_rot(1.1);
+    feral = item::process(std::move(feral), nullptr, pos, false, 1);
+    REQUIRE(feral);
+    CHECK(feral->get_mtype()->id == zombie);
+    CHECK(feral->can_be_resurrected());
+    CHECK_FALSE(critter_at<monster>(pos));
 }
 
 /// Verify that mixed damage gets the ward only after ordinary absorption of physical hits.
@@ -670,7 +825,7 @@ TEST_CASE(
     bool found_corpse = false;
     for (const auto* item : get_map().i_at(origin)) {
         if (item->is_corpse()) {
-            CHECK_FALSE(item->can_revive());
+            CHECK_FALSE(item->can_be_resurrected());
             found_corpse = true;
         }
     }

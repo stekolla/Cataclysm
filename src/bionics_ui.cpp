@@ -12,7 +12,6 @@
 #include "itype.h"
 #include "make_static.h"
 #include "map/map.h"
-#include "options.h"
 #include "output.h"
 #include "string_formatter.h"
 #include "translations.h"
@@ -150,7 +149,7 @@ void append_fuel_details(std::string& text, const bionic& bio, Character& who) {
     }
 }
 
-auto bionic_details(const bionic& bio, Character& who, bool slots_enabled) -> std::string {
+auto bionic_details(const bionic& bio, Character& who) -> std::string {
     const auto& data = bio.info();
     std::string text = string_format(_("State: %s"), bionic_state(bio));
     text += "\n";
@@ -180,7 +179,7 @@ auto bionic_details(const bionic& bio, Character& who, bool slots_enabled) -> st
     }
     text += "\n\n" + data.description.translated();
     append_fuel_details(text, bio, who);
-    if (slots_enabled && !data.occupied_bodyparts.empty()) {
+    if (!data.occupied_bodyparts.empty()) {
         text += "\n\n";
         text += _("Installation");
         for (const auto& [part, slots] : data.occupied_bodyparts) {
@@ -249,7 +248,6 @@ nc_color get_bionic_text_color(const bionic& bio, bool highlighted) {
 
 void show_bionics_ui(Character& who) {
     auto& bionics = who.get_bionic_collection();
-    const bool slots_enabled = get_option<bool>("CBM_SLOTS_ENABLED");
     detail_list
         menu(_("Bionics"), "BIONICS", {{{0, {}}, _("No bionics installed."), {}}},
              {.list_percent = 40, .local_shortcuts = true});
@@ -286,7 +284,7 @@ void show_bionics_ui(Character& who) {
                 {.id = index,
                  .label = std::move(label),
                  .detail_title = name,
-                 .details = bionic_details(bio, who, slots_enabled),
+                 .details = bionic_details(bio, who),
                  .color = get_bionic_text_color(bio, false),
                  .shortcut = shortcut});
         }
@@ -344,17 +342,15 @@ void show_bionics_ui(Character& who) {
              return false;
          },
          selected});
-    if (slots_enabled) {
-        menu.add_action(
-            {"BIONIC_SLOTS", to_translation("Body slots"), [&](std::optional<int>) {
-                 std::string text = _("Total bionic slot usage");
-                 for (const auto& part : who.get_all_body_parts()) {
-                     text += "\n" + slot_usage(who, part);
-                 }
-                 popup("%s", text);
-                 return false;
-             }});
-    }
+    menu.add_action(
+        {"BIONIC_SLOTS", to_translation("Body slots"), [&](std::optional<int>) {
+             std::string text = _("Total bionic slot usage");
+             for (const auto& part : who.get_all_body_parts()) {
+                 text += "\n" + slot_usage(who, part);
+             }
+             popup("%s", text);
+             return false;
+         }});
 
     refresh();
     while (true) {
