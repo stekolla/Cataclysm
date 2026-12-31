@@ -181,7 +181,6 @@ int scaling_factor;
 static SDL_Joystick* joystick; // Only one joystick for now.
 
 static std::vector<text_row> terminal_framebuffer;
-static std::weak_ptr<grid_storage> last_grid;
 
 //***********************************
 // Window functions      *
@@ -573,7 +572,6 @@ static void invalidate_framebuffer(std::vector<text_row>& framebuffer) {
 }
 
 void cata_tiles::invalidate_preview_cells(point origin, point size) {
-    last_grid.reset();
     if (terminal_framebuffer.empty()) { return; }
     const int width = terminal_framebuffer.front().chars.size();
     const int height = terminal_framebuffer.size();
@@ -586,7 +584,6 @@ void cata_tiles::invalidate_preview_cells(point origin, point size) {
 }
 
 void reinitialize_framebuffer(const bool force_invalidate) {
-    last_grid.reset();
     static int prev_height = -1;
     static int prev_width = -1;
     const auto new_height = TERMINAL_HEIGHT;
@@ -1374,8 +1371,6 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
 static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid) {
     auto* win = grid.get();
     const point offset(win->pos.x * fontwidth, win->pos.y * fontheight);
-    // A different grid may have obscured unchanged rows since this grid was last visible.
-    const bool same_grid = last_grid.lock() == grid;
     auto& framebuffer = terminal_framebuffer;
 
     // TODO: Get this from UTF system to make sure it is exactly the kind of space we need
@@ -1383,7 +1378,9 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
 
     bool update = false;
     for (int j = 0; j < win->height; j++) {
-        if (same_grid && !win->line[j].touched) { continue; }
+        // A frame can update its scrollbar after a child grid drew the header.
+        // Only publish rows the owner wrote since the last presentation.
+        if (!win->line[j].touched) { continue; }
 
         const int fby = win->pos.y + j;
         if (fby >= static_cast<int>(framebuffer.size())) {
@@ -1500,13 +1497,11 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
             }
         }
     }
-    last_grid = grid;
     return update;
 }
 
 static void prepare_draw() {
     if (clear_display_buffer_before_redraw) {
-        last_grid.reset();
         clear_display_buffer_before_redraw = false;
         SetRenderTarget(renderer, display_buffer);
         ClearScreen();

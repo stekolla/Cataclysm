@@ -53,3 +53,50 @@ TEST_CASE("grid_resolves_bright_palette_colors", "[data][text_grid]") {
     CHECK(grid.cell_at(point_east)->FG == game_ui::red);
     CHECK(grid.cell_at(point_east)->BG == game_ui::black);
 }
+
+#if defined(__EMSCRIPTEN__)
+#    include "cata_utility.h"
+#    include "input.h"
+#    include "options.h"
+#    include "output.h"
+#    include "sdl_wrappers.h"
+#    include "sdltiles.h"
+
+#    include <array>
+
+TEST_CASE("grid_frame_update_preserves_child_rows", "[wasm][text_grid]") {
+    const auto restore_screen = restore_on_out_of_scope(game_ui::screen);
+    const auto restore_options = restore_on_out_of_scope(get_options());
+    const auto restore_timeout = on_out_of_scope([timeout = inp_mngr.get_timeout()] {
+        inp_mngr.set_timeout(timeout);
+    });
+    const auto close_screen = on_out_of_scope([] { game_ui::shutdown(); });
+    game_ui::initialize();
+    clear_sdl_display_buffer();
+    const auto sample = [] {
+        const SDL_Rect pixel{0, 0, 1, 1};
+        const SDL_Surface_Ptr surface(SDL_RenderReadPixels(get_sdl_renderer().get(), &pixel));
+        REQUIRE(surface);
+        std::array<Uint8, 3> rgb{};
+        Uint8 alpha = 0;
+        REQUIRE(SDL_ReadSurfacePixel(surface.get(), 0, 0, &rgb[0], &rgb[1], &rgb[2], &alpha));
+        return rgb;
+    };
+    const text_grid frame(point_zero, point(4, 3));
+    const text_grid header(point_zero, point(4, 1));
+    frame.clear();
+    frame.present();
+    const auto background = sample();
+    const auto color = nc_color::from_color_pair_index(9);
+    header.print(point_zero, color, " ");
+    header.present();
+    const auto foreground = sample();
+    CHECK(foreground != background);
+    frame.print(point(0, 2), color, " ");
+    frame.present();
+    CHECK(sample() == foreground);
+    frame.clear();
+    frame.present();
+    CHECK(sample() == background);
+}
+#endif
