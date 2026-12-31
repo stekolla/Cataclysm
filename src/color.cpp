@@ -606,3 +606,22 @@ std::list<std::pair<std::string, std::string>> get_note_color_names() {
 
     return color_list;
 }
+
+// Palette indices and style flags are shared by the browser and headless tests.
+static constexpr int blink_mask = 0x00000800; /* Added characters are blinking. */
+static constexpr int bold_mask = 0x00002000;  /* Added characters are bold. */
+static constexpr int pair_mask = 0x03fe0000;  /* Color bits */
+
+nc_color nc_color::from_color_pair_index(const int index) {
+    return nc_color(index << 17 & pair_mask);
+}
+
+int nc_color::to_color_pair_index() const { return (attribute_value & pair_mask) >> 17; }
+
+nc_color nc_color::bold() const { return nc_color(attribute_value | bold_mask); }
+
+bool nc_color::is_bold() const { return attribute_value & bold_mask; }
+
+nc_color nc_color::blink() const { return nc_color(attribute_value | blink_mask); }
+
+bool nc_color::is_blink() const { return attribute_value & blink_mask; }
