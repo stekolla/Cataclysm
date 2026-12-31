@@ -1378,8 +1378,8 @@ void benchmark(const int max_difference, bench_kind kind) {
 
     DebugLog(DL::Info, DC::Main)
         << bench_name << ":\n"
-        << "\n| USE_TILES |  RENDERER | FRAMEBUFFER_ACCEL | USE_COLOR_MODULATED_TEXTURES | FPS |"
-        << "\n|:---:|:---:|:---:|:---:|:---:|\n| " << get_option<bool>("USE_TILES") << " | " <<
+        << "\n| RENDERER | FRAMEBUFFER_ACCEL | USE_COLOR_MODULATED_TEXTURES | FPS |"
+        << "\n|:---:|:---:|:---:|:---:|\n| " <<
 #if !defined(__ANDROID__)
         get_option<std::string>("RENDERER") << " | " <<
 #else

@@ -4,10 +4,14 @@
 #    include "cata_tiles.h"
 #    include "cata_utility.h"
 #    include "catch/catch.hpp"
+#    include "options.h"
+#    include "options_helpers.h"
+#    include "overlay_ordering.h"
 #    include "sdl_geometry.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
 #    include "tile_helpers.h"
+#    include "tileset_loading.h"
 
 #    include <memory>
 #    include <vector>
@@ -49,6 +53,40 @@ TEST_CASE("iso_tile_context_keeps_iso_after_ortho_context_loads", "[tiles][iso][
 }
 
 #    if defined(__EMSCRIPTEN__)
+TEST_CASE("tileset_pair_recovers_at_startup_and_rolls_back_a_failed_reload", "[tiles][wasm]") {
+    using namespace tileset_loading;
+    const auto restore_projection = restore_on_out_of_scope(tile_iso);
+    const auto restore_order = restore_on_out_of_scope(tileset_mutation_overlay_ordering);
+    const auto restore_sets = restore_on_out_of_scope(TILESETS);
+    tile_context_fixture fixture(/*alias_overmap_context=*/true);
+    REQUIRE(fixture.valid());
+    const override_option local("TILES", "HitButton_iso");
+    const override_option overmap("OVERMAP_TILES", default_id);
+    const override_option force("FORCE_TILESET_RELOAD", "false");
+    REQUIRE(get_option<std::string>("TILES") == "HitButton_iso");
+    // Use the small test atlas for the default and simulate a missing selection.
+    TILESETS.at(default_id) = TILESETS.at("ASCIITiles");
+    TILESETS.erase("HitButton_iso");
+    load_pair(load_mode::precheck);
+    CHECK(get_option<std::string>("TILES") == default_id);
+    CHECK(tilecontext == overmap_tilecontext);
+    load_pair(load_mode::world);
+    CHECK(tilecontext->current_tileset()->get_tileset_id() == default_id);
+
+    const auto previous = tilecontext;
+    get_options().get_option("TILES").setValue("ASCIITiles");
+    load_pair(load_mode::change);
+    CHECK(tilecontext != overmap_tilecontext);
+    CHECK(overmap_tilecontext == previous);
+
+    const auto working = tilecontext;
+    TILESETS.erase(default_id);
+    CHECK_THROWS_AS(load_pair(load_mode::reload), std::runtime_error);
+    CHECK(tilecontext == working);
+    CHECK(overmap_tilecontext == previous);
+    CHECK(use_tiles);
+}
+
 /// The browser must load the complete bundled desktop tileset, not just its metadata.
 /// Load it through a real SDL tile context to catch missing sprites or texture errors.
 TEST_CASE("browser_default_tileset_loads", "[tiles][wasm]") {

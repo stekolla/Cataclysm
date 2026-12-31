@@ -1488,7 +1488,7 @@ static void draw(
     bool show_explored, bool fast_scroll, input_context* inp_ctxt, const draw_data_t& data,
     grids_draw_data& grids_data) {
     draw_om_sidebar(g->w_omlegend, center, orig, blink, fast_scroll, inp_ctxt, data);
-    if (!use_tiles || !use_tiles_overmap) {
+    if (!use_tiles) {
         draw_ascii(ui, g->w_overmap, center, orig, blink, show_explored, fast_scroll, inp_ctxt,
                    data, grids_data);
     } else {
@@ -1961,9 +1961,6 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
 
     ui_adaptor ui;
     ui.on_screen_resize([](ui_adaptor& ui) {
-        /**
-         * Handle possibly different overmap font size
-         */
         OVERMAP_LEGEND_WIDTH = clamp(TERMX / 5, 28, 55);
         OVERMAP_WINDOW_HEIGHT = TERMY;
         OVERMAP_WINDOW_WIDTH = TERMX - OVERMAP_LEGEND_WIDTH;
@@ -1991,7 +1988,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     ictxt.register_action("CONFIRM");
     ictxt.register_action("LEVEL_UP");
     ictxt.register_action("LEVEL_DOWN");
-    if (use_tiles && use_tiles_overmap) {
+    if (use_tiles) {
         ictxt.register_action("ZOOM_OUT");
         ictxt.register_action("ZOOM_IN");
     }

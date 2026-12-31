@@ -21,14 +21,9 @@ extern std::shared_ptr<cata_tiles> tilecontext;
 extern std::shared_ptr<cata_tiles> overmap_tilecontext;
 extern std::array<SDL_Color, color_loader<SDL_Color>::COLOR_NAMES_COUNT> windowsPalette;
 
-// This function may refresh the screen, so it should not be used where tiles
-// may be displayed. Actually, this is supposed to be called from init.cpp,
-// and only from there.
-void load_tileset();
 void rescale_tileset(float size);
 bool save_screenshot(const std::string& file_path);
 void toggle_fullscreen_window();
-extern void repoint_overmap_tilecontext();
 struct window_dimensions {
     point scaled_font_size;
     point window_pos_cell;

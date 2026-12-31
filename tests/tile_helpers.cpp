@@ -32,7 +32,6 @@ struct tile_context_fixture::impl {
     int saved_fontwidth = 0;
     int saved_fontheight = 0;
     bool saved_use_tiles = false;
-    bool saved_use_tiles_overmap = false;
     bool installed_renderer = false;
     bool globals_installed = false;
 };
@@ -78,7 +77,6 @@ tile_context_fixture::tile_context_fixture(const bool alias_overmap_context)
     pimpl_->saved_tilecontext = std::exchange(tilecontext, pimpl_->tiles);
     pimpl_->saved_overmap_tilecontext = std::exchange(overmap_tilecontext, pimpl_->overmap_tiles);
     pimpl_->saved_use_tiles = std::exchange(use_tiles, true);
-    pimpl_->saved_use_tiles_overmap = std::exchange(use_tiles_overmap, true);
     pimpl_->globals_installed = true;
     valid_ = true;
 }
@@ -94,7 +92,6 @@ tile_context_fixture::~tile_context_fixture() {
         tilecontext = std::move(pimpl_->saved_tilecontext);
         overmap_tilecontext = std::move(pimpl_->saved_overmap_tilecontext);
         use_tiles = pimpl_->saved_use_tiles;
-        use_tiles_overmap = pimpl_->saved_use_tiles_overmap;
     }
     // destroy tile contexts before the renderer, and the renderer before the window
     pimpl_->overmap_tiles.reset();

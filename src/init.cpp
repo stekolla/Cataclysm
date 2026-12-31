@@ -779,7 +779,7 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Enchantments"), &enchantment::finalize_all},
         {_("Perks"), &perk::finalize_all},
 #if defined(TILES)
-        {_("Tileset"), &load_tileset},
+        {_("Tileset"), &tileset_loading::report_loaded_tilesets},
 #endif
     }};
 
@@ -904,7 +904,7 @@ static void load_and_finalize_packs(
     DynamicDataLoader& loader = DynamicDataLoader::get_instance();
 
 #if defined(TILES)
-    // The tileset loads last, but decoding its images can start now on idle threads.
+    // Decode images on idle threads before the mapgen weights step.
     tileset_loading::decode_images_ahead();
     const auto discard_tileset_images = on_out_of_scope(
         &tileset_loading::discard_images_decoded_ahead);

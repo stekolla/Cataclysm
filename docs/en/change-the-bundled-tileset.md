@@ -8,14 +8,31 @@ remain separate from upstream art, use [built-in overlays](add-game-sprites.md).
 
 Start [the browser game](../../build-scripts/README.md#build-and-run). In a world, press
 `Esc`, open **Options** → **Graphics** and set **Choose tileset** to **Dusk (preview)**.
-Leave **Choose overmap tileset** on **UNDEAD_PEOPLE (NEW VERSION)**. Close the menu and
-save the changes. To compare the same scene, switch **Choose tileset** back to that value.
+The preview is available only for the local map. Close the menu and save the changes.
+To compare the same scene, switch **Choose tileset** back to **UNDEAD_PEOPLE (NEW VERSION)**.
 
 The preview covers parts of a starting shelter, a neighborhood, a house and a grocery.
 It has its own [tile definitions](../../gfx/cataclysm_dusk/tile_config.json). Missing
 art can resolve through `looks_like` or show the shared magenta-and-black checkerboard. Some
 layers, including equipment, can disappear. Check the actual gear and inventory when
 reviewing a scene. The renderer does not fill the gaps with sprites from the other set.
+
+## Check loading and recovery
+
+Both world views require graphical tiles. Older profiles can still contain `USE_TILES`
+and `USE_TILES_OVERMAP`. The game ignores those settings and drops them on the next
+options save. Text labels, combat text and the vehicle interaction diagram keep their
+own presentation.
+
+The game checks dimensions at startup and loads the sheets with the active world.
+An unavailable selection falls back to Undead People for the affected view. If the
+default also fails, check the tileset and asset named in the error, restore the
+missing files and retry. Clearing the browser profile cannot repair packaged art.
+
+An interactive change or forced reload prepares both views before switching. If either
+fails, both keep their previous tilesets. Matching selections share one context.
+For testing, switch from the default to the preview and back, checking overmap zoom,
+map zoom, annotations and the return to gameplay each time.
 
 ## Extend Dusk in batches
 
@@ -111,7 +128,8 @@ rendering until after the switch.
    Check zoom, asset size, load time and redraw performance. Repeat with only the new
    base art available. Shared game data and intentional Dusk fallbacks should suffice.
 6. **Switch only after parity.** Update the asset mounts and visual roots, both map
-   [defaults](../../src/options.cpp), [browser smoke checks](../../scripts/run-wasm-tests.py),
+   [choices](../../src/options.cpp), the [recovery default](../../src/tileset_loading.h),
+   [browser smoke checks](../../scripts/run-wasm-tests.py),
    [tileset tests](../../tests/cata_tiles_iso_test.cpp), the default inputs to the
    [coverage tool](../../scripts/tileset_missing_items.py) and the
    [editor preference](../../utilities/map-editor/frontend/src/renderer.ts).

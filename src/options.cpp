@@ -31,6 +31,7 @@
 #include "string_formatter.h"
 #include "string_input_popup.h"
 #include "string_utils.h"
+#include "tileset_loading.h"
 #include "title_screen.h"
 #include "translations.h"
 #include "ui/settings_list.h"
@@ -1294,10 +1295,8 @@ std::vector<options_manager::id_and_option> options_manager::build_tilesets_list
         if (!std::ranges::contains(result, id)) { result.emplace_back(id); }
     }
 
-    // Default values
     if (result.empty()) {
-        result.emplace_back("hoder", to_translation("Hoder's"));
-        result.emplace_back("deon", to_translation("Deon's"));
+        result.emplace_back(tileset_loading::default_id, to_translation("Undead People"));
     }
     return result;
 }
@@ -2031,7 +2030,7 @@ void options_manager::add_options_graphics() {
                 translate_marker("Set the font width.  Requires restart."), 8, 100, 8,
                 COPT_CURSES_HIDE);
 
-            static auto font_size_options = std::array<std::array<std::string, 3>, 8>{
+            static auto font_size_options = std::array<std::array<std::string, 3>, 5>{
                 {{"FONT_HEIGHT", translate_marker("Font height"),
                   translate_marker("Set the font height.  Requires restart.")},
                  {"FONT_SIZE", translate_marker("Font size"),
@@ -2041,13 +2040,7 @@ void options_manager::add_options_graphics() {
                  {"MAP_FONT_HEIGHT", translate_marker("Map font height"),
                   translate_marker("Set the map font height.  Requires restart.")},
                  {"MAP_FONT_SIZE", translate_marker("Map font size"),
-                  translate_marker("Set the map font size.  Requires restart.")},
-                 {"OVERMAP_FONT_WIDTH", translate_marker("Overmap font width"),
-                  translate_marker("Set the overmap font width.  Requires restart.")},
-                 {"OVERMAP_FONT_HEIGHT", translate_marker("Overmap font height"),
-                  translate_marker("Set the overmap font height.  Requires restart.")},
-                 {"OVERMAP_FONT_SIZE", translate_marker("Overmap font size"),
-                  translate_marker("Set the overmap font size.  Requires restart.")}}};
+                  translate_marker("Set the map font size.  Requires restart.")}}};
             for (auto&& [option, option_name, option_desc] : font_size_options) {
                 add(option, page_id, option_name, option_desc, 8, 100, 16, COPT_CURSES_HIDE);
             }
@@ -2062,10 +2055,6 @@ void options_manager::add_options_graphics() {
 
     add_empty_line();
 
-    add("USE_TILES", graphics, translate_marker("Use tiles"),
-        translate_marker("If true, replaces some TTF rendered text with tiles."), true,
-        COPT_CURSES_HIDE);
-
 #if defined(__ANDROID__)
     const auto default_colored_lighting = false;
 #else
@@ -2074,34 +2063,25 @@ void options_manager::add_options_graphics() {
     add("COLORED_LIGHTING", graphics, translate_marker("Colored lighting"),
         translate_marker("If true, map tiles and entities can be tinted by colored light sources."),
         default_colored_lighting, COPT_CURSES_HIDE);
-    get_option("COLORED_LIGHTING").setPrerequisite("USE_TILES");
 
-    const auto default_tileset = "UNDEAD_PEOPLE_BASE";
+    auto sets = build_tilesets_list();
     add("TILES", graphics, translate_marker("Choose tileset"),
-        translate_marker("Choose the tileset you want to use."), build_tilesets_list(),
-        default_tileset, COPT_CURSES_HIDE); // populate the options dynamically
+        translate_marker("Choose the tileset for the local map."), sets,
+        tileset_loading::default_id, COPT_CURSES_HIDE);
 
-    get_option("TILES").setPrerequisite("USE_TILES");
-
-    add("USE_TILES_OVERMAP", graphics, translate_marker("Use tiles to display overmap"),
-        translate_marker(
-            "If true, replaces some TTF-rendered text with tiles for overmap display."),
-        true, COPT_CURSES_HIDE);
-
-    get_option("USE_TILES_OVERMAP").setPrerequisite("USE_TILES");
-
+    // The preview currently contains local map art only.
+    std::erase_if(sets, [](const auto& set) { return set.first == "cataclysm_dusk"; });
+    if (sets.empty()) {
+        sets.emplace_back(tileset_loading::default_id, to_translation("Undead People"));
+    }
     add("OVERMAP_TILES", graphics, translate_marker("Choose overmap tileset"),
-        translate_marker("Choose the overmap tileset you want to use."), build_tilesets_list(),
-        default_tileset, COPT_CURSES_HIDE); // populate the options dynamically
-
-    get_option("OVERMAP_TILES").setPrerequisite("USE_TILES_OVERMAP");
+        translate_marker("Choose the tileset you want to use for the overmap."), sets,
+        tileset_loading::default_id, COPT_CURSES_HIDE);
 
     add("VEHICLE_EDIT_TILES", graphics, translate_marker("Graphical vehicle display"),
         translate_marker(
             "If true, the vehicle interaction screen will display vehicle parts using graphical tiles instead of ASCII symbols."),
         true, COPT_CURSES_HIDE);
-
-    get_option("VEHICLE_EDIT_TILES").setPrerequisite("USE_TILES");
 
     add("USE_CHARACTER_PREVIEW", graphics, translate_marker("Enable character preview window"),
         translate_marker(
@@ -2109,13 +2089,9 @@ void options_manager::add_options_graphics() {
             "Use the displayed bindings to change the outfit preview or zoom in Identity."),
         true, COPT_CURSES_HIDE);
 
-    get_option("USE_CHARACTER_PREVIEW").setPrerequisite("USE_TILES");
-
     add("LOADING_SCREEN_IMAGES", graphics, translate_marker("Loading screen images"),
         translate_marker("If true, shows loading splash images when available."), true,
         COPT_CURSES_HIDE);
-
-    get_option("LOADING_SCREEN_IMAGES").setPrerequisite("USE_TILES");
 
     add("LOADING_PROGRESS_COMPACT", graphics, translate_marker("Compact loading progress bar"),
         translate_marker(
@@ -2144,8 +2120,6 @@ void options_manager::add_options_graphics() {
         translate_marker(
             "If true, enables tileset-defined character sprite modifications based on movement state (crouching, running, etc.)."),
         true, COPT_CURSES_HIDE);
-
-    get_option("STATE_MODIFIERS").setPrerequisite("USE_TILES");
 
     add_empty_line();
 
@@ -2926,70 +2900,6 @@ void options_manager::add_options_android() {
 #endif
 }
 
-#if defined(TILES)
-// Helper method to isolate #ifdeffed tiles code.
-static void refresh_tiles(
-    bool used_tiles_changed, bool pixel_minimap_height_changed, bool ingame,
-    bool force_tile_change) {
-    if (used_tiles_changed) {
-        // Disable UIs below to avoid accessing the tile context during loading.
-        ui_adaptor dummy(ui_adaptor::disable_uis_below{});
-        // try and keep SDL calls limited to source files that deal specifically with them
-        const auto tilesName = get_option<std::string>("TILES");
-        const auto omTilesName = get_option<std::string>("OVERMAP_TILES");
-        try {
-            tilecontext->reinit();
-            std::vector<mod_id> dummy;
-
-            tilecontext->load_tileset(
-                tilesName, ingame ? world_generator->active_world->info->active_mod_order : dummy,
-                /*precheck=*/false,
-                /*force=*/force_tile_change,
-                /*pump_events=*/true);
-            // game_ui::init_ui is called when zoom is changed
-            g->reset_zoom();
-            g->mark_main_ui_adaptor_resize();
-            tilecontext->do_tile_loading_report([](const std::string& str) {
-                DebugLog(DL::Info, DC::Main) << str;
-            });
-        } catch (const std::exception& err) {
-            popup(_("Loading the tileset failed: %s"), err.what());
-            use_tiles = false;
-            use_tiles_overmap = false;
-        }
-        if (tilesName == omTilesName) {
-            overmap_tilecontext = tilecontext;
-        } else {
-            try {
-                repoint_overmap_tilecontext();
-                std::vector<mod_id> dummy;
-
-                overmap_tilecontext->load_tileset(
-                    omTilesName,
-                    ingame ? world_generator->active_world->info->active_mod_order : dummy,
-                    /*precheck=*/false,
-                    /*force=*/force_tile_change,
-                    /*pump_events=*/true);
-                // game_ui::init_ui is called when zoom is changed
-                g->reset_zoom();
-                g->mark_main_ui_adaptor_resize();
-                overmap_tilecontext->do_tile_loading_report([](const std::string& str) {
-                    DebugLog(DL::Info, DC::Main) << str;
-                });
-            } catch (const std::exception& err) {
-                popup(_("Loading the overmap tileset failed: %s"), err.what());
-                use_tiles = false;
-                use_tiles_overmap = false;
-            }
-        }
-    } else if (ingame && pixel_minimap_option && pixel_minimap_height_changed) {
-        g->mark_main_ui_adaptor_resize();
-    }
-}
-#else
-static void refresh_tiles(bool, bool, bool, bool) {}
-#endif // TILES
-
 namespace {
 
 auto option_description(const options_manager::cOpt& option) -> std::string {
@@ -3186,7 +3096,7 @@ void options_manager::show(bool ingame) {
 
     // Look for changes
     bool options_changed = false;
-    bool used_tiles_changed = false;
+    bool tileset_changed = false;
     bool pixel_minimap_changed = false;
     bool force_tile_change = false;
     bool colored_lighting_changed = false;
@@ -3200,28 +3110,19 @@ void options_manager::show(bool ingame) {
                 || iter.first == "PIXEL_MINIMAP_SCALE_TO_FIT") {
                 pixel_minimap_changed = true;
 
+            } else if (iter.first == "TILES" || iter.first == "OVERMAP_TILES") {
+                tileset_changed = true;
             } else if (
-                iter.first == "TILES" || iter.first == "USE_TILES" || iter.first == "STATICZEFFECT"
-                || iter.first == "MEMORY_MAP_MODE" || iter.first == "OVERMAP_TILES"
+                iter.first == "STATICZEFFECT" || iter.first == "MEMORY_MAP_MODE"
                 || iter.first == "NIGHT_VISION_COLOR" || iter.first == "NIGHT_VISION_DEFAULT_COLOR"
                 || iter.first == "ENHANCED_NIGHT_VISION_COLOR"
                 || iter.first == "ENHANCED_NIGHT_VISION_DEFAULT_COLOR") {
-                used_tiles_changed = true;
-                if (iter.first == "STATICZEFFECT" || iter.first == "MEMORY_MAP_MODE"
-                    || iter.first == "NIGHT_VISION_COLOR"
-                    || iter.first == "NIGHT_VISION_DEFAULT_COLOR"
-                    || iter.first == "ENHANCED_NIGHT_VISION_COLOR"
-                    || iter.first == "ENHANCED_NIGHT_VISION_DEFAULT_COLOR") {
-                    force_tile_change = true;
-                }
+                force_tile_change = true;
             }
-            if (iter.first == "COLORED_LIGHTING" || iter.first == "USE_TILES") {
-                colored_lighting_changed = true;
-            }
+            if (iter.first == "COLORED_LIGHTING") { colored_lighting_changed = true; }
         }
     }
     const auto save_changes = options_changed && query_yn(_("Save changes?"));
-    options_before_edit_ = nullptr;
     const auto terminal_size_changed =
         save_changes
         && (OPTIONS_OLD.at("TERMINAL_X") != OPTIONS.at("TERMINAL_X")
@@ -3234,15 +3135,36 @@ void options_manager::show(bool ingame) {
             ui_manager::redraw();
             refresh_display();
 
+#if defined(TILES)
+            if (tileset_changed || force_tile_change) {
+                ui_adaptor loading(ui_adaptor::disable_uis_below{});
+                try {
+                    tileset_loading::load_pair(
+                        force_tile_change
+                            ? tileset_loading::load_mode::reload
+                            : tileset_loading::load_mode::change);
+                } catch (const std::exception& err) {
+                    OPTIONS.at("TILES") = OPTIONS_OLD.at("TILES");
+                    OPTIONS.at("OVERMAP_TILES") = OPTIONS_OLD.at("OVERMAP_TILES");
+                    ::popup(_("Keeping the previous tilesets. %s"), err.what());
+                }
+                g->reapply_zoom();
+                g->mark_main_ui_adaptor_resize();
+            } else if (ingame && pixel_minimap_option && pixel_minimap_changed) {
+                g->mark_main_ui_adaptor_resize();
+            }
+#else
+            (void)tileset_changed;
+            (void)force_tile_change;
+            (void)pixel_minimap_changed;
+#endif
+            options_before_edit_ = nullptr;
             options_saved = save();
             if (ingame && colored_lighting_changed) {
                 ::get_player_map().invalidate_lightmap_caches();
             }
             g->on_options_changed();
         } else {
-            used_tiles_changed = false;
-            pixel_minimap_changed = false;
-            colored_lighting_changed = false;
             OPTIONS = OPTIONS_OLD;
         }
     }
@@ -3267,7 +3189,6 @@ void options_manager::show(bool ingame) {
     (void)terminal_size_changed;
 #endif
 
-    refresh_tiles(used_tiles_changed, pixel_minimap_changed, ingame, force_tile_change);
     if (options_saved) { browser_storage::flush_with_feedback(); }
 }
 
@@ -3304,8 +3225,10 @@ void options_manager::deserialize(JsonIn& jsin) {
         joOptions.allow_omitted_members();
 
         const auto stored_name = joOptions.get_string("name");
-        if (stored_name == "SKILL_RUST" || stored_name == "NO_NPC_FOOD"
-            || stored_name == "NO_VITAMINS" || stored_name.starts_with("SPAWN_RATE_")) {
+        if (stored_name == "USE_TILES" || stored_name == "USE_TILES_OVERMAP"
+            || stored_name.starts_with("OVERMAP_FONT_") || stored_name == "SKILL_RUST"
+            || stored_name == "NO_NPC_FOOD" || stored_name == "NO_VITAMINS"
+            || stored_name.starts_with("SPAWN_RATE_")) {
             continue;
         }
         const auto name = migrateOptionName(stored_name);
@@ -3350,13 +3273,9 @@ void options_manager::cache_to_globals() {
     display_object_ids = ::get_option<bool>("SHOW_IDS");
     trigdist = ::get_option<bool>("CIRCLEDIST");
 #if defined(TILES)
-    use_tiles = ::get_option<bool>("USE_TILES");
-    colored_lighting = use_tiles && ::get_option<bool>("COLORED_LIGHTING");
-    use_tiles_overmap = ::get_option<bool>("USE_TILES_OVERMAP");
+    colored_lighting = ::get_option<bool>("COLORED_LIGHTING");
 #else
-    use_tiles = false;
     colored_lighting = false;
-    use_tiles_overmap = false;
 #endif
     use_pinyin_search = ::get_option<bool>("USE_PINYIN_SEARCH");
     log_from_top = ::get_option<std::string>("LOG_FLOW") == "new_top";

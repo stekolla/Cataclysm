@@ -76,6 +76,8 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
       {"name":"DEF_CHAR_NAME","value":"Maribel Hearn"},
       {"name":"SOUND_ENABLED","value":"false"},
       {"name":"SPAWN_RATE_weapons","value":"0.0"},
+      {"name":"USE_TILES","value":"false"},
+      {"name":"USE_TILES_OVERMAP","value":"false"},
       {"name":"SKILL_RUST","value":"vanilla"}
     ])";
     JsonIn saved_options_input(saved_options);
@@ -83,6 +85,8 @@ TEST_CASE("jsonized_options_keep_existing_saved_values", "[options][json][data]"
 
     CHECK(default_character_name.getValue(true) == "Maribel Hearn");
     CHECK(sound_enabled.getValue(true) == "false");
+    CHECK_FALSE(get_options().has_option("USE_TILES"));
+    CHECK_FALSE(get_options().has_option("USE_TILES_OVERMAP"));
     CHECK_FALSE(get_options().has_option("SKILL_RUST"));
     CHECK_FALSE(get_options().has_option("SPAWN_RATE_weapons"));
 

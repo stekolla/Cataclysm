@@ -450,13 +450,10 @@ tile_type& tileset::create_tile_type(const std::string& id, tile_type&& new_tile
 void cata_tiles::load_tileset(
     const std::string& tileset_id, const std::vector<mod_id>& mod_list, const bool precheck,
     const bool force, const bool pump_events) {
-    if (!force && tileset_ptr && !get_option<bool>("FORCE_TILESET_RELOAD")
-        && tileset_ptr->get_tileset_id() == tileset_id && tileset_mod_list_stamp == mod_list) {
+    if (!force && !get_option<bool>("FORCE_TILESET_RELOAD")
+        && has_loaded_tileset(tileset_id, mod_list)) {
         return;
     }
-    // TODO: move into clear or somewhere else.
-    // reset the overlay ordering from the previous loaded tileset
-    tileset_mutation_overlay_ordering.clear();
 
     // Load the tileset into a separate instance and only set this->tileset_ptr
     // when the loading has succeeded.
@@ -473,9 +470,10 @@ void cata_tiles::load_tileset(
     minimap->set_type(tile_iso ? pixel_minimap_type::iso : pixel_minimap_type::ortho);
 }
 
-void cata_tiles::reinit() {
-    set_draw_scale(16);
-    RenderClear(renderer);
+bool cata_tiles::has_loaded_tileset(const std::string& id, const std::vector<mod_id>& mods) const {
+    // Only a full load stamps the ID. A precheck supplies dimensions for layout.
+    return tileset_ptr && !id.empty() && tileset_ptr->get_tileset_id() == id
+        && tileset_mod_list_stamp == mods;
 }
 
 static void get_tile_information(
@@ -1890,18 +1888,11 @@ void tileset_loader::load(
     std::string tileset_root;
 
     const auto tset_iter = TILESETS.find(tileset_id);
-    if (tset_iter != TILESETS.end()) {
-        tileset_root = tset_iter->second;
-        dbg(DL::Info) << '"' << tileset_id << '"'
-                      << " tileset: found config file path: " << tileset_root;
-        get_tile_information(
-            tileset_root + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
-        dbg(DL::Info) << "Current tileset is: " << tileset_id;
-    } else {
-        dbg(DL::Error) << "Tileset \"" << tileset_id << "\" from options is invalid";
-        json_conf = PATH_INFO::defaulttilejson();
-        tileset_path = PATH_INFO::defaulttilepng();
+    if (tset_iter == TILESETS.end()) {
+        throw std::runtime_error(string_format(_("Unknown tileset '%s'."), tileset_id));
     }
+    tileset_root = tset_iter->second;
+    get_tile_information(tileset_root + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
 
     std::string json_path = tileset_root + '/' + json_conf;
     std::string img_path = tileset_root + '/' + tileset_path;
@@ -1932,6 +1923,10 @@ void tileset_loader::load(
         ts.prevent_occlusion_max_dist = 0.0f;
     }
 
+    if (ts.tile_width <= 0 || ts.tile_height <= 0 || ts.tile_pixelscale <= 0
+        || ts.tile_width * ts.tile_pixelscale < 1 || ts.tile_height * ts.tile_pixelscale < 1) {
+        config.throw_error("Invalid tile dimensions or pixelscale");
+    }
     if (precheck) {
         config.allow_omitted_members();
         return;
@@ -2008,6 +2003,7 @@ void tileset_loader::load(
         }
     }
 
+    if (ts.tile_ids.empty()) { config.throw_error("Tileset contains no usable tiles"); }
     // Append after validating authored indices so invalid references stay invalid.
     add_missing_sprite();
     ensure_default_item_highlight();
@@ -2057,7 +2053,7 @@ auto tileset_loading::decode_images_ahead() -> void {
     const auto tileset_id = get_option<std::string>("TILES");
     decode_tileset_images_ahead(tilecontext.get(), tileset_id);
     const auto overmap_tileset_id = get_option<std::string>("OVERMAP_TILES");
-    if (use_tiles_overmap && overmap_tileset_id != tileset_id) {
+    if (overmap_tileset_id != tileset_id) {
         decode_tileset_images_ahead(overmap_tilecontext.get(), overmap_tileset_id);
     }
 }
@@ -2065,12 +2061,7 @@ auto tileset_loading::decode_images_ahead() -> void {
 auto tileset_loading::discard_images_decoded_ahead() -> void { pending_images().clear(); }
 
 auto tileset_loading::load_for_active_world() -> void {
-    if (!tilecontext || !use_tiles) { return; }
-    tilecontext->load_tileset(
-        get_option<std::string>("TILES"), world_generator->active_world->info->active_mod_order,
-        /*precheck=*/false,
-        /*force=*/false,
-        /*pump_events=*/true);
+    if (tilecontext) { load_pair(load_mode::world); }
 }
 
 void tileset_loader::load_internal(
@@ -2104,6 +2095,9 @@ void tileset_loader::load_internal(
             }
             sprite_width = tile_part_def.get_int("sprite_width", ts.tile_width);
             sprite_height = tile_part_def.get_int("sprite_height", ts.tile_height);
+            if (sprite_width <= 0 || sprite_height <= 0) {
+                tile_part_def.throw_error("Invalid sprite dimensions");
+            }
             // Now load the tile definitions for the loaded tileset image.
             sprite_offset.x = tile_part_def.get_int("sprite_offset_x", 0);
             sprite_offset.y = tile_part_def.get_int("sprite_offset_y", 0);
@@ -2166,7 +2160,7 @@ void tileset_loader::load_internal(
 
     // allows a tileset to override the order of mutation images being applied to a character
     if (config.has_array("overlay_ordering")) {
-        load_overlay_ordering_into_array(config, tileset_mutation_overlay_ordering);
+        load_overlay_ordering_into_array(config, ts.overlay_ordering);
     }
 
     // offset should be the total number of sprites loaded from every tileset image

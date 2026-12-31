@@ -355,9 +355,10 @@ private:
     };
 
     std::string tileset_id;
+    std::map<std::string, int> overlay_ordering;
 
-    int tile_width;
-    int tile_height;
+    int tile_width = 0;
+    int tile_height = 0;
     int zlevel_height = 0;
     bool iso = false;
     float prevent_occlusion_min_dist = 0.0f;
@@ -425,6 +426,7 @@ public:
     auto is_iso() const -> bool { return iso; }
     auto get_prevent_occlusion_min_dist() const -> float { return prevent_occlusion_min_dist; }
     auto get_prevent_occlusion_max_dist() const -> float { return prevent_occlusion_max_dist; }
+    const auto& get_overlay_ordering() const { return overlay_ordering; }
     const std::string& get_tileset_id() const { return tileset_id; }
 
     texture_result get_or_default(
@@ -1047,11 +1049,7 @@ public:
     void load_tileset(
         const std::string& tileset_id, const std::vector<mod_id>& mod_list, bool precheck = false,
         bool force = false, bool pump_events = false);
-    /**
-     * Reinitializes the current tileset, like @ref init, but using the original screen information.
-     * @throw std::exception On any error.
-     */
-    void reinit();
+    bool has_loaded_tileset(const std::string& id, const std::vector<mod_id>& mods) const;
 
     int get_tile_height() const { return tile_height; }
     int get_tile_width() const { return tile_width; }

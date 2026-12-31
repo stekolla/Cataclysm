@@ -23,15 +23,11 @@ void font_loader::load_throws(const std::string& path) {
         } else {
             config.read("map_typeface", map_typeface);
         }
-        if (config.has_string("overmap_typeface")) {
-            overmap_typeface.emplace_back(config.get_string("overmap_typeface"));
-        } else {
-            config.read("overmap_typeface", overmap_typeface);
-        }
+        // Older browser profiles specify an independent character-grid overmap font.
+        if (config.has_member("overmap_typeface")) { config.get_member("overmap_typeface"); }
 
         ensure_unifont_loaded(typeface);
         ensure_unifont_loaded(map_typeface);
-        ensure_unifont_loaded(overmap_typeface);
 
     } catch (const std::exception& err) {
         throw std::runtime_error(

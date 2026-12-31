@@ -239,6 +239,7 @@ class computer;
 
 #if defined(TILES)
 #    include "cata_tiles.h"
+#    include "tileset_loading.h"
 #endif // TILES
 
 #if !(defined(_WIN32) || defined(TILES))
@@ -599,45 +600,15 @@ void game::reload_tileset([[maybe_unused]] const std::function<void(std::string)
 #if defined(TILES)
     // Disable UIs below to avoid accessing the tile context during loading.
     ui_adaptor ui(ui_adaptor::disable_uis_below{});
-    const auto tilesName = get_option<std::string>("TILES");
-    const auto omTilesName = get_option<std::string>("OVERMAP_TILES");
-    const auto saved_zoom = g->get_zoom();
     try {
-        tilecontext->reinit();
-        std::vector<mod_id> dummy;
-        tilecontext->load_tileset(
-            tilesName,
-            world_generator->active_world
-                ? world_generator->active_world->info->active_mod_order
-                : dummy,
-            /*precheck=*/false,
-            /*force=*/true,
-            /*pump_events=*/true);
-        tilecontext->do_tile_loading_report(out);
-    } catch (const std::exception& err) { popup(_("Loading the tileset failed: %s"), err.what()); }
-    if (tilesName == omTilesName) {
-        overmap_tilecontext = tilecontext;
-    } else {
-        try {
-            repoint_overmap_tilecontext();
-            std::vector<mod_id> dummy;
-            overmap_tilecontext->load_tileset(
-                omTilesName,
-                world_generator->active_world
-                    ? world_generator->active_world->info->active_mod_order
-                    : dummy,
-                /*precheck=*/false,
-                /*force=*/true,
-                /*pump_events=*/true);
-            overmap_tilecontext->do_tile_loading_report(out);
-        } catch (const std::exception& err) {
-            popup(_("Loading the overmap tileset failed: %s"), err.what());
-        }
+        tileset_loading::load_pair(tileset_loading::load_mode::reload);
+    } catch (const std::exception& err) {
+        popup(_("Keeping the previous tilesets. %s"), err.what());
+        return;
     }
-    // Reload resets the tile context scale to its default; reapply the previous zoom explicitly
-    // even when the numeric zoom value did not change.
-    tileset_zoom = saved_zoom;
-    rescale_tileset(tileset_zoom);
+    tilecontext->do_tile_loading_report(out);
+    if (overmap_tilecontext != tilecontext) { overmap_tilecontext->do_tile_loading_report(out); }
+    reapply_zoom();
     g->mark_main_ui_adaptor_resize();
 #endif // TILES
 }
@@ -7820,9 +7791,7 @@ void game::zoom_in_overmap() {
 
 auto game::reapply_overmap_zoom() -> void {
 #if defined(TILES)
-    // a failed in-game tileset reload can leave a context with no tileset loaded
-    if (use_tiles && use_tiles_overmap && overmap_tilecontext
-        && overmap_tilecontext->current_tileset()) {
+    if (use_tiles && overmap_tilecontext && overmap_tilecontext->current_tileset()) {
         overmap_tilecontext->set_draw_scale(overmap_tileset_zoom);
     }
 #endif

@@ -1827,8 +1827,7 @@ auto edit_identity(avatar& u, creation_selection& selection, draft_status& draft
     host.max_controls_width = 52;
 #if defined(TILES)
     character_preview_window preview;
-    const bool show_preview =
-        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
+    const bool show_preview = get_option<bool>("USE_CHARACTER_PREVIEW");
     const on_out_of_scope cleanup([&] {
         if (show_preview) { preview.clear(); }
     });
@@ -1993,8 +1992,7 @@ auto review_character(
     sheet.confirm_exit = host.confirm_exit;
 #if defined(TILES)
     character_preview_window preview;
-    const bool show_preview =
-        get_option<bool>("USE_CHARACTER_PREVIEW") && get_option<bool>("USE_TILES");
+    const bool show_preview = get_option<bool>("USE_CHARACTER_PREVIEW");
     const on_out_of_scope cleanup([&] {
         if (show_preview) { preview.clear(); }
     });

@@ -9,7 +9,6 @@ bool log_activity_skip_state = false;
 bool use_tiles = false;
 bool colored_lighting = false;
 bool use_pinyin_search = false;
-bool use_tiles_overmap = false;
 bool log_from_top;
 int message_ttl;
 int message_cooldown;

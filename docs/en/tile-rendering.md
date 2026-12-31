@@ -180,7 +180,10 @@ the per-layer exceptions, opacity, lighting and visibility decisions.
 
 ## Other views to check
 
-The [overmap](../../src/sdltiles.cpp) has its own tileset option, terrain type IDs,
+The browser uses tiles for both maps. See
+[loading and recovery](change-the-bundled-tileset.md#check-loading-and-recovery)
+for switching and legacy settings. The [overmap](../../src/sdltiles.cpp) has its own
+tileset option, terrain type IDs,
 connections, roads, weather, notes, path and mission markers. Explored terrain can
 use the low-light filter. Transparent overmap tiles can expose levels below them.
 The [pixel minimap](../../src/pixel_minimap.cpp) derives map colors separately.

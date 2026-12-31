@@ -29,6 +29,7 @@
 #    include "npc.h"
 #    include "options.h"
 #    include "output.h"
+#    include "overlay_ordering.h"
 #    include "overmap/note_label_utils.h"
 #    include "overmap/om_direction.h"
 #    include "overmap/overmap_label.h"
@@ -49,6 +50,7 @@
 #    include "sdl_wrappers.h"
 #    include "sdlsound.h"
 #    include "string_formatter.h"
+#    include "tileset_loading.h"
 #    include "ui_manager.h"
 #    include "uistate.h"
 #    include "wcwidth.h"
@@ -84,6 +86,10 @@
 #        include <emscripten.h>
 
 namespace {
+EM_JS(void, browser_startup_error, (const char* message), {
+    Module.onAbort(UTF8ToString(message));
+});
+
 EM_JS(bool, browser_fullscreen, (), { return Boolean(document.fullscreenElement); });
 
 auto browser_canvas_size() -> point {
@@ -138,7 +144,6 @@ palette_array windowsPalette;
 
 static Font_Ptr font;
 static Font_Ptr map_font;
-static Font_Ptr overmap_font;
 
 static SDL_Window_Ptr window;
 static SDL_Renderer_Ptr renderer;
@@ -175,7 +180,6 @@ static SDL_Joystick* joystick; // Only one joystick for now.
 
 using cata_cursesport::cursecell;
 using cata_cursesport::curseline;
-static std::vector<curseline> oversized_framebuffer;
 static std::vector<curseline> terminal_framebuffer;
 static std::weak_ptr<void> winBuffer; // tracking last drawn window to fix the framebuffer
 static int fontScaleBuffer;           // tracking zoom levels to fix framebuffer w/tiles
@@ -183,10 +187,6 @@ static int fontScaleBuffer;           // tracking zoom levels to fix framebuffer
 //***********************************
 // Non-curses, Window functions      *
 //***********************************
-
-static bool operator==(const cata_cursesport::WINDOW* const lhs, const catacurses::window& rhs) {
-    return lhs == rhs.get();
-}
 
 static void ClearScreen() {
     const auto& background = windowsPalette[catacurses::black];
@@ -580,6 +580,7 @@ void cata_tiles::invalidate_preview_cells(point origin, point size) {
     const int width = terminal_framebuffer.front().chars.size();
     const int height = terminal_framebuffer.size();
     const auto end = origin + size;
+    origin = point(std::max(origin.x, 0), std::max(origin.y, 0));
     size = point(std::min(end.x, width), std::min(end.y, height)) - origin;
     if (size.x > 0 && size.y > 0) {
         invalidate_framebuffer(terminal_framebuffer, origin, size.x, size.y);
@@ -589,75 +590,17 @@ void cata_tiles::invalidate_preview_cells(point origin, point size) {
 void reinitialize_framebuffer(const bool force_invalidate) {
     static int prev_height = -1;
     static int prev_width = -1;
-    // Re-initialize the framebuffer with new values.
-    const auto new_height = std::max(
-        {TERMINAL_HEIGHT, OVERMAP_WINDOW_HEIGHT, TERRAIN_WINDOW_HEIGHT});
-    const auto new_width = std::max({TERMINAL_WIDTH, OVERMAP_WINDOW_WIDTH, TERRAIN_WINDOW_WIDTH});
+    const auto new_height = TERMINAL_HEIGHT;
+    const auto new_width = TERMINAL_WIDTH;
     if (new_height != prev_height || new_width != prev_width) {
         prev_height = new_height;
         prev_width = new_width;
-        oversized_framebuffer.resize(new_height);
-        for (int i = 0; i < new_height; i++) {
-            oversized_framebuffer[i].chars.assign(new_width, cursecell(""));
-        }
         terminal_framebuffer.resize(new_height);
         for (int i = 0; i < new_height; i++) {
             terminal_framebuffer[i].chars.assign(new_width, cursecell(""));
         }
     } else if (force_invalidate) {
-        invalidate_framebuffer(oversized_framebuffer);
         invalidate_framebuffer(terminal_framebuffer);
-    }
-}
-
-static void invalidate_framebuffer_proportion(cata_cursesport::WINDOW* win) {
-    const int oversized_width =
-        std::max(TERMX, std::max(OVERMAP_WINDOW_WIDTH, TERRAIN_WINDOW_WIDTH));
-    const int oversized_height =
-        std::max(TERMY, std::max(OVERMAP_WINDOW_HEIGHT, TERRAIN_WINDOW_HEIGHT));
-
-    // check if the framebuffers/windows have been prepared yet
-    if (oversized_height == 0 || oversized_width == 0) { return; }
-    if (!g || win == nullptr) { return; }
-    if (win == g->w_overmap || win == g->w_terrain) { return; }
-
-    // track the dimensions for conversion
-    const point termpixel(win->pos.x * font->width, win->pos.y * font->height);
-    const int termpixel_x2 = termpixel.x + win->width * font->width - 1;
-    const int termpixel_y2 = termpixel.y + win->height * font->height - 1;
-
-    if (map_font != nullptr && map_font->width != 0 && map_font->height != 0) {
-        const int mapfont_x = termpixel.x / map_font->width;
-        const int mapfont_y = termpixel.y / map_font->height;
-        const int mapfont_x2 = std::min(termpixel_x2 / map_font->width, oversized_width - 1);
-        const int mapfont_y2 = std::min(termpixel_y2 / map_font->height, oversized_height - 1);
-        const int mapfont_width = mapfont_x2 - mapfont_x + 1;
-        const int mapfont_height = mapfont_y2 - mapfont_y + 1;
-        invalidate_framebuffer(
-            oversized_framebuffer, point(mapfont_x, mapfont_y), mapfont_width, mapfont_height);
-    }
-
-    if (overmap_font != nullptr && overmap_font->width != 0 && overmap_font->height != 0) {
-        const int overmapfont_x = termpixel.x / overmap_font->width;
-        const int overmapfont_y = termpixel.y / overmap_font->height;
-        const int overmapfont_x2 =
-            std::min(termpixel_x2 / overmap_font->width, oversized_width - 1);
-        const int overmapfont_y2 =
-            std::min(termpixel_y2 / overmap_font->height, oversized_height - 1);
-        const int overmapfont_width = overmapfont_x2 - overmapfont_x + 1;
-        const int overmapfont_height = overmapfont_y2 - overmapfont_y + 1;
-        invalidate_framebuffer(
-            oversized_framebuffer, point(overmapfont_x, overmapfont_y), overmapfont_width,
-            overmapfont_height);
-    }
-}
-
-// clear the framebuffer when werase is called on certain windows that don't use the main terminal
-// font
-void cata_cursesport::handle_additional_window_clear(WINDOW* win) {
-    if (!g) { return; }
-    if (win == g->w_terrain || win == g->w_overmap) {
-        invalidate_framebuffer(oversized_framebuffer);
     }
 }
 
@@ -1397,40 +1340,8 @@ static bool draw_window(Font_Ptr& font, const catacurses::window& w, point offse
         ::winBuffer.lock().get());
     if (!fontScaleBuffer) { fontScaleBuffer = tilecontext->get_tile_width(); }
     const int fontScale = tilecontext->get_tile_width();
-    // This creates a problem when map_font is different from the regular font
-    // Specifically when showing the overmap
-    // And in some instances of screen change, i.e. inventory.
-    bool oldWinCompatible = false;
-
-    // clear the oversized buffer proportionally
-    invalidate_framebuffer_proportion(win);
-
-    // use the oversize buffer when dealing with windows that can have a different font than the
-    // main text font
-    bool use_oversized_framebuffer = g && (w == g->w_terrain || w == g->w_overmap);
-
-    std::vector<curseline>& framebuffer =
-        use_oversized_framebuffer ? oversized_framebuffer : terminal_framebuffer;
-
-    /*
-    Let's try to keep track of different windows.
-    A number of windows are coexisting on the screen, so don't have to interfere.
-
-    g->w_terrain, g->w_minimap, g->w_HP, g->w_status, g->w_status2, g->w_messages,
-     g->w_location, and g->w_minimap, can be buffered if either of them was
-     the previous window.
-
-    g->w_overmap and g->w_omlegend are likewise.
-
-    Everything else works on strict equality because there aren't yet IDs for some of them.
-    */
-    if (g && (w == g->w_terrain || w == g->w_minimap)) {
-        if (winBuffer == g->w_terrain || winBuffer == g->w_minimap) { oldWinCompatible = true; }
-    } else if (g && (w == g->w_overmap || w == g->w_omlegend)) {
-        if (winBuffer == g->w_overmap || winBuffer == g->w_omlegend) { oldWinCompatible = true; }
-    } else {
-        if (win == winBuffer) { oldWinCompatible = true; }
-    }
+    const bool oldWinCompatible = win == winBuffer;
+    auto& framebuffer = terminal_framebuffer;
 
     // TODO: Get this from UTF system to make sure it is exactly the kind of space we need
     static const std::string space_string = " ";
@@ -1679,46 +1590,16 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
             x_offset = width;
         }
 
-        invalidate_framebuffer(
-            terminal_framebuffer, win->pos, TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT);
+        cata_tiles::invalidate_preview_cells(
+            win->pos, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
 
         update = true;
-    } else if (g && w == g->w_terrain && map_font) {
-        // When the terrain updates, predraw a black space around its edge
-        // to keep various former interface elements from showing through the gaps
-
-        // calculate width differences between map_font and font
-        int partial_width = std::
-            max(TERRAIN_WINDOW_TERM_WIDTH * fontwidth - TERRAIN_WINDOW_WIDTH * map_font->width, 0);
-        int partial_height = std::max(
-            TERRAIN_WINDOW_TERM_HEIGHT * fontheight - TERRAIN_WINDOW_HEIGHT * map_font->height, 0);
-        // Gap between terrain and lower window edge
-        if (partial_height > 0) {
-            geometry->rect(
-                renderer,
-                point(win->pos.x * map_font->width,
-                      (win->pos.y + TERRAIN_WINDOW_HEIGHT) * map_font->height),
-                TERRAIN_WINDOW_WIDTH * map_font->width + partial_width, partial_height,
-                color_as_sdl(catacurses::black));
-        }
-        // Gap between terrain and sidebar
-        if (partial_width > 0) {
-            geometry->rect(
-                renderer,
-                point((win->pos.x + TERRAIN_WINDOW_WIDTH) * map_font->width,
-                      win->pos.y * map_font->height),
-                partial_width, TERRAIN_WINDOW_HEIGHT * map_font->height + partial_height,
-                color_as_sdl(catacurses::black));
-        }
-        // Special font for the terrain window
-        update = draw_window(map_font, w);
-    } else if (g && w == g->w_overmap && use_tiles && use_tiles_overmap) {
+    } else if (g && w == g->w_overmap && use_tiles) {
         overmap_tilecontext
             ->draw_om(win->pos, overmap_ui::redraw_info.center, overmap_ui::redraw_info.blink);
+        cata_tiles::invalidate_preview_cells(
+            win->pos, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
         update = true;
-    } else if (g && w == g->w_overmap && overmap_font) {
-        // Special font for the terrain window
-        update = draw_window(overmap_font, w);
     } else if (g && w == g->w_pixel_minimap && pixel_minimap_option) {
         // ensure the space the minimap covers is "dirtied".
         // this is necessary when it's the only part of the sidebar being drawn
@@ -1734,7 +1615,6 @@ void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
         update = true;
 
     } else {
-        // Either not using tiles (tilecontext) or not the w_terrain window.
         update = draw_window(font, w);
     }
     if (update) { needupdate = true; }
@@ -3753,9 +3633,6 @@ void catacurses::init_interface() {
     fl.map_fontsize = get_option<int>("MAP_FONT_SIZE");
     fl.map_fontwidth = get_option<int>("MAP_FONT_WIDTH");
     fl.map_fontheight = get_option<int>("MAP_FONT_HEIGHT");
-    fl.overmap_fontsize = get_option<int>("OVERMAP_FONT_SIZE");
-    fl.overmap_fontwidth = get_option<int>("OVERMAP_FONT_WIDTH");
-    fl.overmap_fontheight = get_option<int>("OVERMAP_FONT_HEIGHT");
     ::fontwidth = fl.fontwidth;
     ::fontheight = fl.fontheight;
 
@@ -3764,42 +3641,15 @@ void catacurses::init_interface() {
     WinCreate();
 
     dbg(DL::Info) << "Initializing SDL Tiles context";
-    tilecontext = std::make_shared<cata_tiles>(renderer, geometry);
-    const auto tilesName = get_option<std::string>("TILES");
-    const auto omTilesName = get_option<std::string>("OVERMAP_TILES");
     try {
-        std::vector<mod_id> dummy;
-        tilecontext->load_tileset(
-            tilesName, dummy,
-            /*precheck=*/true,
-            /*force=*/false,
-            /*pump_events=*/true);
+        tileset_loading::load_pair(tileset_loading::load_mode::precheck);
     } catch (const std::exception& err) {
-        dbg(DL::Error) << "failed to check for tileset: " << err.what();
-        // use_tiles is the cached value of the USE_TILES option.
-        // most (all?) code refers to this to see if cata_tiles should be used.
-        // Setting it to false disables this from getting used.
-        use_tiles = false;
+#    if defined(__EMSCRIPTEN__)
+        browser_startup_error(err.what());
+#    endif
+        throw;
     }
-    if (tilesName == omTilesName) {
-        overmap_tilecontext = tilecontext;
-    } else {
-        try {
-            overmap_tilecontext = std::make_shared<cata_tiles>(renderer, geometry);
-            std::vector<mod_id> dummy;
-            overmap_tilecontext->load_tileset(
-                omTilesName, dummy,
-                /*precheck=*/true,
-                /*force=*/false,
-                /*pump_events=*/true);
-        } catch (const std::exception& err) {
-            dbg(DL::Error) << "failed to check for overmap tileset: " << err.what();
-            // use_tiles is the cached value of the USE_TILES option.
-            // most (all?) code refers to this to see if cata_tiles should be used.
-            // Setting it to false disables this from getting used.
-            use_tiles = false;
-        }
-    }
+    use_tiles = true;
     color_loader<SDL_Color>().load(windowsPalette);
     init_colors();
 
@@ -3813,13 +3663,9 @@ void catacurses::init_interface() {
         map_font = std::make_unique<FontFallbackList>(
             renderer, format, fl.map_fontwidth, fl.map_fontheight, windowsPalette, fl.map_typeface,
             fl.map_fontsize, fl.fontblending);
-        overmap_font = std::make_unique<FontFallbackList>(
-            renderer, format, fl.overmap_fontwidth, fl.overmap_fontheight, windowsPalette,
-            fl.overmap_typeface, fl.overmap_fontsize, fl.fontblending);
     } catch (std::exception& e) {
         font.reset();
         map_font.reset();
-        overmap_font.reset();
         throw;
     }
 
@@ -3833,44 +3679,72 @@ void catacurses::init_interface() {
 #    endif
 }
 
-// This is supposed to be called from init.cpp, and only from there.
-void load_tileset() {
-    if (!tilecontext || !use_tiles) { return; }
-    const auto tilesName = get_option<std::string>("TILES");
-    const auto omTilesName = get_option<std::string>("OVERMAP_TILES");
-    tilecontext->load_tileset(
-        tilesName, world_generator->active_world->info->active_mod_order,
-        /*precheck=*/false,
-        /*force=*/false,
-        /*pump_events=*/true);
-    tilecontext->do_tile_loading_report([](const std::string& str) {
-        DebugLog(DL::Info, DC::Main) << str;
-    });
+void tileset_loading::load_pair(load_mode mode) {
+    const bool precheck = mode == load_mode::precheck;
+    const bool recover = precheck || mode == load_mode::world;
+    const bool force = mode == load_mode::reload || get_option<bool>("FORCE_TILESET_RELOAD");
+    const std::vector<mod_id> empty;
+    const auto& mods =
+        !precheck && world_generator && world_generator->active_world
+            ? world_generator->active_world->info->active_mod_order
+            : empty;
+    auto local_id = get_option<std::string>("TILES");
+    auto overmap_id = get_option<std::string>("OVERMAP_TILES");
 
-    if (tilesName == omTilesName) {
-        overmap_tilecontext = tilecontext;
-    } else {
-        if (overmap_tilecontext) {
-            overmap_tilecontext = std::make_shared<cata_tiles>(renderer, geometry);
-            overmap_tilecontext->load_tileset(
-                omTilesName, world_generator->active_world->info->active_mod_order,
-                /*precheck=*/false,
-                /*force=*/false,
-                /*pump_events=*/true);
-            overmap_tilecontext->do_tile_loading_report([](const std::string& str) {
-                DebugLog(DL::Info, DC::Main) << str;
-            });
+    // Keep the active pair available to resize and redraw handlers while decoding.
+    std::shared_ptr<cata_tiles> local;
+    const auto prepare = [&](const std::string& id) {
+        if (local && id == local_id) { return local; }
+        if (!force && !precheck) {
+            for (const auto& current : {tilecontext, overmap_tilecontext}) {
+                if (current && current->has_loaded_tileset(id, mods)) { return current; }
+            }
         }
+        auto candidate = std::make_shared<cata_tiles>(renderer, geometry);
+        candidate->load_tileset(id, mods, precheck, force, /*pump_events=*/true);
+        return candidate;
+    };
+    const auto load = [&](std::string& id) {
+        for (;;) {
+            try {
+                return prepare(id);
+            } catch (const std::exception& err) {
+                if (!recover || id == default_id) {
+                    throw std::runtime_error(
+                        string_format(_("Could not load tileset '%s': %s"), id, err.what()));
+                }
+                dbg(DL::Warn) << "Failed to load " << id << ": " << err.what() << ". Retrying with "
+                              << default_id;
+                id = default_id;
+            }
+        }
+    };
+    local = load(local_id);
+    auto overmap = load(overmap_id);
+    tileset_mutation_overlay_ordering = local->current_tileset()->get_overlay_ordering();
+    tilecontext = std::move(local);
+    overmap_tilecontext = std::move(overmap);
+    tile_iso = tilecontext->tile_iso;
+    if (recover) {
+        get_options().get_option("TILES").setValue(local_id);
+        get_options().get_option("OVERMAP_TILES").setValue(overmap_id);
     }
+}
+
+void tileset_loading::report_loaded_tilesets() {
+    if (!tilecontext) { return; }
+    const auto report = [](const std::string& str) { DebugLog(DL::Info, DC::Main) << str; };
+    tilecontext->do_tile_loading_report(report);
+    if (overmap_tilecontext != tilecontext) { overmap_tilecontext->do_tile_loading_report(report); }
 }
 
 // Ends the terminal, destroy everything
 void catacurses::endwin() {
+    use_tiles = false;
     tilecontext.reset();
     overmap_tilecontext.reset();
     font.reset();
     map_font.reset();
-    overmap_font.reset();
     WinDestroy();
 }
 
@@ -3970,19 +3844,9 @@ static window_dimensions get_window_dimensions(
         // tiles might have different dimensions than standard font
         dim.scaled_font_size.x = tilecontext->get_tile_width();
         dim.scaled_font_size.y = tilecontext->get_tile_height();
-    } else if (map_font && g && win == g->w_terrain) {
-        // map font (if any) might differ from standard font
-        dim.scaled_font_size.x = map_font->width;
-        dim.scaled_font_size.y = map_font->height;
-    } else if (overmap_font && g && win == g->w_overmap) {
-        if (use_tiles && use_tiles_overmap) {
-            // tiles might have different dimensions than standard font
-            dim.scaled_font_size.x = overmap_tilecontext->get_tile_width();
-            dim.scaled_font_size.y = overmap_tilecontext->get_tile_height();
-        } else {
-            dim.scaled_font_size.x = overmap_font->width;
-            dim.scaled_font_size.y = overmap_font->height;
-        }
+    } else if (use_tiles && g && win == g->w_overmap) {
+        dim.scaled_font_size.x = overmap_tilecontext->get_tile_width();
+        dim.scaled_font_size.y = overmap_tilecontext->get_tile_height();
     } else {
         dim.scaled_font_size.x = fontwidth;
         dim.scaled_font_size.y = fontheight;
@@ -4073,7 +3937,7 @@ std::optional<tripoint_bub_ms> input_context::get_coordinates(
     point_bub_ms p;
     const auto iso =
         capture_win == g->w_overmap
-            ? use_tiles_overmap && overmap_tilecontext && overmap_tilecontext->tile_iso
+            ? overmap_tilecontext && overmap_tilecontext->tile_iso
             : tile_iso;
     if (iso && use_tiles) {
         const float win_mid_x = win_min.x + win_size.x / 2.0f;
@@ -4107,17 +3971,13 @@ static int map_font_height() {
 }
 
 static int overmap_font_width() {
-    if (use_tiles && overmap_tilecontext && use_tiles_overmap) {
-        return overmap_tilecontext->get_tile_width();
-    }
-    return (overmap_font ? overmap_font.get() : font.get())->width;
+    if (use_tiles && overmap_tilecontext) { return overmap_tilecontext->get_tile_width(); }
+    return fontwidth;
 }
 
 static int overmap_font_height() {
-    if (use_tiles && overmap_tilecontext && use_tiles_overmap) {
-        return overmap_tilecontext->get_tile_height();
-    }
-    return (overmap_font ? overmap_font.get() : font.get())->height;
+    if (use_tiles && overmap_tilecontext) { return overmap_tilecontext->get_tile_height(); }
+    return fontheight;
 }
 
 void to_map_font_dim_width(int& w) { w = (w * fontwidth) / map_font_width(); }
@@ -4159,9 +4019,6 @@ bool save_screenshot(const std::string& file_path) {
     return ok;
 }
 
-void repoint_overmap_tilecontext() {
-    overmap_tilecontext = std::make_shared<cata_tiles>(renderer, geometry);
-}
 #    ifdef _WIN32
 HWND getWindowHandle() {
     return static_cast<HWND>(SDL_GetPointerProperty(

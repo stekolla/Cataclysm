@@ -127,6 +127,7 @@ SIZE_STATE = """(() => {
               pixelWidth: canvas.width, pixelHeight: canvas.height,
               terminalWidth: Number(option("TERMINAL_X")), terminalHeight: Number(option("TERMINAL_Y")),
               fontWidth: Number(option("FONT_WIDTH")), fontHeight: Number(option("FONT_HEIGHT")),
+              hasMapSwitches: options.some(entry => ["USE_TILES", "USE_TILES_OVERMAP"].includes(entry.name)),
               tiles: option("TILES"), overmapTiles: option("OVERMAP_TILES"),
               bundledTiles: FS.readdir("/gfx").filter(name => name !== "." && name !== "..")
             })};
@@ -138,6 +139,7 @@ SAVE_LEGACY_PROFILE = """(async () => {
         for (const option of options) {
           if (option.name === "TILES" || option.name === "OVERMAP_TILES") option.value = "retrodays";
         }
+        options.push({name: "USE_TILES", value: "false"}, {name: "USE_TILES_OVERMAP", value: "false"});
         FS.writeFile(path, JSON.stringify(options));
         FS.writeFile("/userdata/resize-test-preserved", "preserved");
         if (!await flushBrowserSaves()) throw new Error("Could not save legacy test profile");
@@ -166,6 +168,7 @@ def check_game_size(devtools, width, height, scale):
                 and state["pixelHeight"] == expected_height * scale
                 and state["terminalWidth"] == expected_width // font_width
                 and state["terminalHeight"] == expected_height // font_height
+                and not state["hasMapSwitches"]
                 and state["tiles"] == state["overmapTiles"] == "UNDEAD_PEOPLE_BASE"
                 and sorted(state["bundledTiles"]) == [
                     "MSX++UnDeadPeopleEdition",
