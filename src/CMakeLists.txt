@@ -56,7 +56,7 @@ add_subdirectory(sol)
 set_source_files_properties(utils/version.cpp PROPERTIES
     INCLUDE_DIRECTORIES "${CMAKE_BINARY_DIR}/generated")
 
-# Function to setup common properties for both tiles and curses targets
+# Function to setup common properties for both browser and headless targets
 function(setup_common_target_properties target_name)
     if (CATA_DEVELOPMENT_BUILD AND NOT CATA_DEV_CXX_OPT STREQUAL "")
         target_compile_options(${target_name} PUBLIC
@@ -201,48 +201,11 @@ if (TILES)
     endif ()
 endif ()
 
-# Build curses version if requested
-if (CURSES)
-    add_library(cataclysm-common OBJECT
-            ${CATACLYSM_SOURCES}
-            ${CATACLYSM_HEADERS})
+if (CATA_TESTS_ONLY)
+    add_library(cataclysm-common OBJECT ${CATACLYSM_SOURCES} ${CATACLYSM_HEADERS})
     target_include_directories(cataclysm-common INTERFACE ${CMAKE_SOURCE_DIR}/src)
-
-    if (NOT CATA_TESTS_ONLY)
-        if (WIN32)
-            add_executable(cataclysm
-                    ${MAIN_CPP}
-                    ${MESSAGES_CPP}
-                    ${RESOURCE_RC})
-        else ()
-            add_executable(cataclysm
-                    ${MAIN_CPP}
-                    ${MESSAGES_CPP})
-        endif ()
-    endif ()
-
     setup_common_target_properties(cataclysm-common)
-
-    # Curses-specific setup
-    target_include_directories(cataclysm-common PUBLIC ${CURSES_INCLUDE_DIR})
-    target_link_libraries(cataclysm-common PUBLIC ${CURSES_LIBRARIES})
-    if (CATA_SDL)
-        link_sdl_core(cataclysm-common)
-    endif()
-    if (SOUND)
-        link_sdl_mixer(cataclysm-common)
-    endif()
-    if (NOT CATA_TESTS_ONLY)
-        target_link_libraries(cataclysm PRIVATE cataclysm-common)
-    endif ()
-
     if (CATA_SHADERS)
         add_dependencies(cataclysm-common cata_shaders)
-    endif ()
-
-    if (NOT CATA_TESTS_ONLY)
-        if (COMMAND cata_copy_windows_lavapipe_runtime)
-            cata_copy_windows_lavapipe_runtime(cataclysm)
-        endif()
     endif ()
 endif ()

@@ -1,13 +1,11 @@
 #pragma once
 
+#include "ui/grid_storage.h"
+
+#include <array>
+#include <string>
 #include <utility>
-#if defined(TILES) || defined(_WIN32)
-
-#    include "ui/grid_storage.h"
-
-#    include <array>
-#    include <string>
-#    include <vector>
+#include <vector>
 
 namespace catacurses {
 class window;
@@ -46,5 +44,3 @@ int projected_window_height();
 bool handle_resize(int w, int h);
 void resize_term(int cell_w, int cell_h);
 int get_scaling_factor();
-
-#endif

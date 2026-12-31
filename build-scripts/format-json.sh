@@ -40,7 +40,6 @@ cmake_args=(
     -DCATA_FORMAT_TARGETS=OFF
     -DTESTS=OFF
     -DTILES=OFF
-    -DCURSES=OFF
     -DSOUND=OFF
 )
 

@@ -1,15 +1,14 @@
-#if defined(TILES) || defined(_WIN32)
-#    include "cursesport.h"
+#include "cursesport.h"
 
-#    include "catacharset.h"
-#    include "color.h"
-#    include "cursesdef.h"
-#    include "game_ui.h"
-#    include "output.h"
-#    include "wcwidth.h"
+#include "catacharset.h"
+#include "color.h"
+#include "cursesdef.h"
+#include "game_ui.h"
+#include "output.h"
+#include "wcwidth.h"
 
-#    include <cstdint>
-#    include <memory>
+#include <cstdint>
+#include <memory>
 
 catacurses::window catacurses::stdscr;
 std::array<cata_cursesport::pairs, 100> cata_cursesport::colorpairs; // storage for pair'ed colored
@@ -248,5 +247,3 @@ void catacurses::wattroff(const window& win_, int) {
 }
 
 void catacurses::waddch(const window& win, const chtype ch) { wprintw(win, string_from_int(ch)); }
-
-#endif

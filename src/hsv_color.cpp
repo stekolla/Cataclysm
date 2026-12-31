@@ -9,7 +9,9 @@
 #if defined(TILES)
 #    include "sdl_utils.h"
 #else
-#    include "ncurses_def.h"
+#    include "color.h"
+#    include "color_loader.h"
+#    include "cursesport.h"
 #endif
 
 static std::unordered_map<RGBColor, std::string> named_colors = {};
@@ -80,11 +82,39 @@ std::string RGBColor::friendly_name() const {
     return similar_name;
 }
 
+#if !defined(TILES)
+template <> RGBColor color_loader<RGBColor>::from_rgb(const int r, const int g, const int b) {
+    RGBColor result;
+    result.b = b;    // Blue
+    result.g = g;    // Green
+    result.r = r;    // Red
+    result.a = 0xFF; // Opaque
+    return result;
+}
+
+
+static auto grid_color_to_rgb(const nc_color& color) -> RGBColor {
+    const int pair_id = color.to_color_pair_index();
+    const auto pair = cata_cursesport::colorpairs[pair_id];
+
+    int palette_index = pair.FG != 0 ? pair.FG : pair.BG;
+
+    if (color.is_bold()) { palette_index += color_loader<RGBColor>::COLOR_NAMES_COUNT / 2; }
+    static const auto palette = [] {
+        std::array<RGBColor, color_loader<RGBColor>::COLOR_NAMES_COUNT> colors{};
+        color_loader<RGBColor>().load(colors);
+        return colors;
+    }();
+    return palette[palette_index];
+}
+
+#endif
+
 auto curses_color_to_RGB(const nc_color& color) -> RGBColor {
 #if defined(TILES)
     return curses_color_to_SDL(color);
 #else
-    return ncurses::color_to_RGB(color);
+    return grid_color_to_rgb(color);
     ;
 #endif
 }

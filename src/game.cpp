@@ -533,20 +533,11 @@ void game::load_static_data() {
     get_distraction_manager().load();
 }
 
-#if !(defined(_WIN32) || defined(TILES))
-// in ncurses_def.cpp
-void check_encoding();
-void ensure_term_size();
-#endif
-
 void game_ui::init_ui() {
     // clear the screen
     static bool first_init = true;
 
     if (first_init) {
-#if !(defined(_WIN32) || defined(TILES))
-        check_encoding();
-#endif
 
         first_init = false;
 
@@ -565,8 +556,6 @@ void game_ui::init_ui() {
     get_options()
         .sync_terminal_dimensions(TERMX * get_scaling_factor(), TERMY * get_scaling_factor());
 #else
-    ensure_term_size();
-
     TERMY = getmaxy(catacurses::stdscr);
     TERMX = getmaxx(catacurses::stdscr);
 

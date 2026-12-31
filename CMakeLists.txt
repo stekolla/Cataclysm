@@ -30,7 +30,6 @@ cmake_dependent_option(DYNAMIC_ATLAS
     "Enable dynamic atlas generation" ON
     TILES OFF
 )
-option(CURSES "Build curses version." "ON")
 option(SOUND "Support for in-game sounds & music." "OFF")
 option(BACKTRACE "Support for printing stack backtraces on crash" "ON")
 option(LIBBACKTRACE "Print backtrace with libbacktrace." "OFF")
@@ -38,7 +37,7 @@ option(DYNAMIC_LINKING
         "Use dynamic linking. Or use static to remove MinGW dependency instead." "ON")
 option(JSON_FORMAT "Build JSON formatter" "OFF")
 option(CATA_TOOLING_ONLY "Build standalone repository tools without the game" "OFF")
-option(CATA_TESTS_ONLY "Build the Linux curses test executable without the game" "OFF")
+option(CATA_TESTS_ONLY "Build the Linux headless test executable without the game" "OFF")
 option(CATA_CLANG_TIDY_PLUGIN "Build Cata's custom clang-tidy plugin" "OFF")
 option(CATA_CCACHE "Try to find and build with ccache" "ON")
 option(TESTS "Compile Cata's tests" "ON")
@@ -113,11 +112,11 @@ if (NOT EMSCRIPTEN AND CATA_TOOLING_ONLY)
 endif()
 
 if (CATA_TESTS_ONLY)
-    if (EMSCRIPTEN OR NOT TESTS OR NOT CURSES OR TILES OR SOUND OR CATA_SDL OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-        message(FATAL_ERROR "The test-only native configuration is supported on Linux with curses tests only.")
+    if (EMSCRIPTEN OR NOT TESTS OR TILES OR SOUND OR CATA_SDL OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        message(FATAL_ERROR "The test-only native configuration is supported on Linux with headless tests only.")
     endif()
-elseif (NOT EMSCRIPTEN OR NOT TILES OR CURSES OR SOUND)
-    message(FATAL_ERROR "The supported game target is browser tiles with curses and sound disabled. Use the wasm-tiles configure preset.")
+elseif (NOT EMSCRIPTEN OR NOT TILES OR SOUND)
+    message(FATAL_ERROR "The supported game target is browser tiles with sound disabled. Use the wasm-tiles configure preset.")
 endif()
 
 if (TESTS)
@@ -252,11 +251,6 @@ else ()
     endif ()
 endif ()
 
-# Can't compile curses and tiles build's at same time
-if (TILES)
-    set(CURSES OFF)
-endif ()
-
 if ((TILES OR SOUND) AND NOT CATA_TESTS_ONLY)
     set(CATA_SDL ON CACHE BOOL
         "Link SDL3 core for GPU platform services used by existing game targets." FORCE)
@@ -282,7 +276,6 @@ message(STATUS "GIT_BINARY                    : ${GIT_EXECUTABLE}")
 message(STATUS "DYNAMIC_LINKING               : ${DYNAMIC_LINKING}")
 message(STATUS "TILES                         : ${TILES}")
 message(STATUS "DYNAMIC_ATLAS                 : ${DYNAMIC_ATLAS}")
-message(STATUS "CURSES                        : ${CURSES}")
 message(STATUS "SOUND                         : ${SOUND}")
 message(STATUS "BACKTRACE                     : ${BACKTRACE}")
 message(STATUS "LIBBACKTRACE                  : ${LIBBACKTRACE}")
@@ -477,24 +470,6 @@ if (TILES)
                  See build-scripts/README.md for details and more info.")
     endif ()
     add_definitions(-DTILES)
-endif ()
-
-if (CURSES)
-    # Find the ncurses library for a text based compile
-    message(STATUS "Searching for Curses library --")
-    set(CURSES_NEED_NCURSES TRUE)
-    set(CURSES_NEED_WIDE TRUE)
-    find_package(Curses)
-    if (NOT CURSES_FOUND)
-        message(FATAL_ERROR
-                "This project requires ncurses to be installed to be compiled in text-only mode. \
-                Please install the ncurses development libraries, \
-                or try compiling with -DTILES=1 for a graphical compilation. \
-                See CMake compiling guide for details and more info.")
-    endif ()
-    if (NOT DYNAMIC_LINKING)
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DNCURSES_STATIC")
-    endif ()
 endif ()
 
 if (SOUND)

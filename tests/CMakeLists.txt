@@ -6,8 +6,8 @@ file(GLOB CATACLYSM_TEST_SOURCES CONFIGURE_DEPENDS
 set(CATCH2_COMPILE_OPTIONS $<$<CXX_COMPILER_ID:Clang>:-Wno-c2y-extensions>)
 
 if (CATA_TESTS_ONLY)
-    if (EMSCRIPTEN OR NOT CURSES OR TILES OR SOUND OR CATA_SDL)
-        message(FATAL_ERROR "Native tests require the Linux curses test-only configuration.")
+    if (EMSCRIPTEN OR TILES OR SOUND OR CATA_SDL)
+        message(FATAL_ERROR "Native tests require the Linux headless test-only configuration.")
     endif()
 
     add_executable(cata_test ${CATACLYSM_TEST_SOURCES})
@@ -28,7 +28,7 @@ if (CATA_TESTS_ONLY)
         NAME integration
         COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 --integration-tests
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
-elseif (EMSCRIPTEN AND TILES AND NOT CURSES)
+elseif (EMSCRIPTEN AND TILES)
     add_executable(cata_test-tiles ${CATACLYSM_TEST_SOURCES})
     target_link_libraries(cata_test-tiles PRIVATE cataclysm-tiles-common)
     target_compile_options(cata_test-tiles PRIVATE ${CATCH2_COMPILE_OPTIONS})
