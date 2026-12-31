@@ -394,7 +394,7 @@ class equipment_browser: private inventory_browser::browser_frame {
         order.assign(who.worn.begin(), who.worn.end());
         ready.clear();
         for (auto* holder : order) {
-            if (!holder->is_holster() || holder->is_bandolier()) { continue; }
+            if (!Character::is_ready_holder(*holder)) { continue; }
             for (auto* content : holder->contents.all_items_top()) {
                 ready.push_back({content, group::ready, holder});
             }
@@ -1188,13 +1188,6 @@ class equipment_browser: private inventory_browser::browser_frame {
                 }
             } else {
                 examine_item_menu::dispatch(*it, action);
-                if (action == "REASSIGN" && it->invlet) {
-                    for (const auto& entry : ready) {
-                        if (entry.target != it && entry.target->invlet == it->invlet) {
-                            entry.target->invlet = 0;
-                        }
-                    }
-                }
             }
         }
         if (who.activity) { return false; }
@@ -1268,16 +1261,10 @@ class equipment_browser: private inventory_browser::browser_frame {
             if (action == "LOOKUP_HOTKEY" || action == "ANY_INPUT") {
                 const int key = inventory_browser::lookup_key(context, action);
                 if (!key) { continue; }
-                auto* found = who.invlet_to_item(key);
-                if (found && !who.is_worn(*found) && !who.is_wielding(*found)) { continue; }
-                // Inventory indexes top-level items only.
-                if (!found) {
-                    const auto match = std::ranges::find_if(ready, [&](const row& entry) {
-                        return entry.target->invlet == key;
-                    });
-                    if (match != ready.end()) { found = match->target; }
-                }
-                if (found) {
+                auto* found = who.manual_hotkey_owner(key);
+                if (found
+                    && (who.is_worn(*found) || who.is_wielding(*found)
+                        || std::ranges::find(ready, found, &row::target) != ready.end())) {
                     if (std::ranges::find(rows, found, &row::target) == rows.end()) {
                         filtered = false;
                     }

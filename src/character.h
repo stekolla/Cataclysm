@@ -1275,6 +1275,9 @@ public:
      * the player does not have such an item with that invlet. Don't use this on npcs.
      * Only use the invlet in the user interface, otherwise always use the item position. */
     item* invlet_to_item(int invlet);
+    // Manual hotkeys also cover direct Ready contents of worn gear.
+    auto manual_hotkey_owner(int key) -> item*;
+    static auto is_ready_holder(const item& holder) -> bool;
 
     // Returns the item with a given inventory position.
     item& i_at(int position);

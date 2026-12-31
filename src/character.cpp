@@ -2501,6 +2501,22 @@ item* Character::invlet_to_item(const int linvlet) {
     return invlet_item;
 }
 
+auto Character::is_ready_holder(const item& holder) -> bool {
+    return holder.is_holster() && !holder.is_bandolier();
+}
+
+auto Character::manual_hotkey_owner(int key) -> item* {
+    if (!key) { return nullptr; }
+    if (auto* owner = invlet_to_item(key)) { return owner; }
+    for (auto* holder : worn) {
+        if (!is_ready_holder(*holder)) { continue; }
+        for (auto* content : holder->contents.all_items_top()) {
+            if (content->invlet == key) { return content; }
+        }
+    }
+    return nullptr;
+}
+
 // Negative positions indicate weapon/clothing, 0 & positive indicate inventory
 const item& Character::i_at(int position) const {
     if (position == -1) { return primary_weapon(); }
@@ -2547,7 +2563,7 @@ void Character::inv_reassign_item(item& it, char key) {
     if (key == it.invlet || (key && !inv_chars.valid(key))) { return; }
     if (it.invlet) { inv.assigned_invlet.erase(it.invlet); }
     if (key) {
-        if (auto* previous = invlet_to_item(key)) { previous->invlet = 0; }
+        if (auto* previous = manual_hotkey_owner(key)) { previous->invlet = 0; }
         inv.assigned_invlet[key] = it.typeId();
     }
     it.invlet = key;
@@ -2567,12 +2583,12 @@ void Character::inv_update_invlet(item& it) {
     const auto& reserved = inv.assigned_invlet;
     const auto existing = reserved.find(it.invlet);
     if (existing != reserved.end() && existing->second == it.typeId()) {
-        const auto* owner = invlet_to_item(it.invlet);
+        const auto* owner = manual_hotkey_owner(it.invlet);
         if (!owner || owner == &it) { return; }
     }
     it.invlet = 0;
     for (const auto& [key, type] : reserved) {
-        if (type == it.typeId() && !invlet_to_item(key)) {
+        if (type == it.typeId() && !manual_hotkey_owner(key)) {
             it.invlet = key;
             return;
         }

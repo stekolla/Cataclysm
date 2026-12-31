@@ -2,6 +2,7 @@
 #include "catch/catch.hpp"
 #include "game_inventory.h"
 #include "item.h"
+#include "item_contents.h"
 #include "json.h"
 
 #include <sstream>
@@ -68,6 +69,33 @@ TEST_CASE("Manual inventory letters", "[integration][invlet]") {
         REQUIRE(loaded.invlet_to_item('w'));
         CHECK(loaded.invlet_to_item('w')->is_favorite);
         CHECK(loaded.inv_assigned_invlet().at('w') == first.typeId());
+    }
+    SECTION("a Ready hotkey stays on the selected magazine across restacking") {
+        auto gear = item::spawn("chestpouch");
+        auto& holder = *gear;
+        holder.put_in(item::spawn("stanag30"));
+        holder.put_in(item::spawn("stanag30"));
+        survivor.worn.push_back(std::move(gear));
+        survivor.reset_encumbrance();
+        const auto contents = holder.contents.all_items_top();
+        REQUIRE(contents.size() == 2);
+        game_menus::inv::reassign_letter(survivor, *contents[1], 'm');
+        auto& spare = survivor.i_add(item::spawn("stanag30"));
+        survivor.inv_restack();
+        CHECK(survivor.invlet_to_item('m') == nullptr);
+        CHECK(survivor.manual_hotkey_owner('m') == contents[1]);
+        CHECK(contents[0]->invlet == 0);
+        CHECK(contents[1]->invlet == 'm');
+        CHECK(spare.invlet == 0);
+
+        game_menus::inv::reassign_letter(survivor, spare, 'm');
+        survivor.inv_restack();
+        CHECK(survivor.manual_hotkey_owner('m') == &spare);
+        CHECK(contents[1]->invlet == 0);
+        game_menus::inv::reassign_letter(survivor, spare, 0);
+        survivor.inv_restack();
+        CHECK(survivor.manual_hotkey_owner('m') == nullptr);
+        CHECK_FALSE(survivor.inv_assigned_invlet().contains('m'));
     }
     SECTION("partial charge split leaves one binding") {
         auto& ammo = survivor.i_add(item::spawn("9mm", calendar::turn, 20));
