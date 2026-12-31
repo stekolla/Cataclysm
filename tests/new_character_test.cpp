@@ -32,7 +32,12 @@
 #    include "catacharset.h"
 #    include "input.h"
 #    include "options.h"
+#    include "options_helpers.h"
 #    include "output.h"
+#    include "sdl_wrappers.h"
+#    include "sdltiles.h"
+#    include "tileset_loading.h"
+#    include "ui_manager.h"
 
 #    include <SDL3/SDL.h>
 #endif
@@ -227,10 +232,22 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
     {
         const auto restore_options = restore_on_out_of_scope(get_options());
         game_ui::initialize();
+        tileset_loading::load_pair(tileset_loading::load_mode::world);
     }
     TERMX = get_terminal_width();
     TERMY = get_terminal_height();
     test_mode = false;
+    const override_option preview("USE_CHARACTER_PREVIEW", "true");
+    // World loading starts with a blank background when loading images are disabled.
+    const auto blank_background = [] {
+        background_pane background;
+        ui_manager::redraw();
+        const SDL_Surface_Ptr pixels(SDL_RenderReadPixels(get_sdl_renderer().get(), nullptr));
+        REQUIRE(pixels);
+        const auto* start = static_cast<const Uint8*>(pixels->pixels);
+        return std::vector<Uint8>(start, start + pixels->pitch * pixels->h);
+    };
+    const auto blank = blank_background();
 
     const auto create = [](std::vector<std::string> keys, profession_id expected, bool customized) {
         CAPTURE(expected, customized);
@@ -264,6 +281,7 @@ TEST_CASE("character_creation_can_navigate_back_and_begin", "[wasm][new_characte
         }
     };
     create({"\t"}, profession::generic(), false);
+    CHECK(std::ranges::equal(blank_background(), blank));
     const auto back = utf32_to_utf8(KEY_BTAB);
     create(
         {"j",

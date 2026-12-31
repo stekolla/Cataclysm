@@ -317,6 +317,8 @@ void character_preview_window::display(const profession* preview_profession) con
         ->display_avatar_preview_with_overlays(
             *character->as_avatar(), pos, show_clothes,
             preview_profession ? *preview_profession : *character->prof);
+    // The sprite overwrote blank cells that the next screen may also leave blank.
+    cata_tiles::invalidate_preview_cells(w_preview.origin(), point(ncols_width, nlines_width));
 }
 
 void character_preview_window::clear() const {
