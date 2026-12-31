@@ -43,7 +43,6 @@ auto user_directory() -> std::string {
             {_("user mods"), PATH_INFO::user_moddir()},
             {_("user saves"), PATH_INFO::savedir()},
             {_("user sounds"), PATH_INFO::user_sound()},
-            {_("user graphics"), PATH_INFO::user_gfx()},
             {_("user fonts"), PATH_INFO::user_fontdir()},
             {_("user memorials"), PATH_INFO::memorialdir()},
         });

@@ -1,4 +1,4 @@
-import { type Cell, get, type Layer, type Point, type Tile, type TilesetEntry } from "./api";
+import { type Cell, get, type Layer, type Point, type Tile } from "./api";
 import { neighbors } from "./editor";
 
 type SpriteList = number | number[] | { weight: number; sprite: number | number[] }[];
@@ -267,6 +267,85 @@ export class Renderer {
             next = this.definitions.byId.get(next)?.parent;
         }
     }
+    private spriteCommands(
+        graphic: Graphic,
+        layer: SpriteDraw["layer"],
+        id: string,
+        rotation: number,
+        isSubtile: boolean,
+        r: number,
+        raised: number,
+    ): SpriteDraw[] {
+        const commands: SpriteDraw[] = [];
+        for (const mode of ["bg", "fg"] as const) {
+            const ids = choose(graphic[mode], r);
+            const sprite = ids[rotation % ids.length];
+            const sheet = this.normalized?.sheets.find(sheet => sprite >= sheet.start && sprite < sheet.end);
+            if (!sheet) continue;
+            const index = sprite - sheet.start;
+            const sw = sheet.widthPerSprite;
+            const sh = sheet.heightPerSprite;
+            commands.push({
+                file: sheet.file,
+                sx: (index % sheet.columns) * sw,
+                sy: Math.floor(index / sheet.columns) * sh,
+                sw,
+                sh,
+                x: graphic.offsetX,
+                y: graphic.offsetY - (mode === "fg" ? raised : 0),
+                width: sw * graphic.scale,
+                height: sh * graphic.scale * this.height / this.width,
+                radians: ids.length === 1 && (mode === "fg" || (graphic.rotates && !isSubtile))
+                    ? -rotation * Math.PI / 2
+                    : 0,
+                layer,
+                id,
+            });
+        }
+        return commands;
+    }
+    private drawSprite(ctx: CanvasRenderingContext2D, sprite: SpriteDraw, x: number, y: number): boolean {
+        const img = this.images.get(sprite.file);
+        if (!img) return false;
+        const { sx, sy, sw, sh, width, height, radians } = sprite;
+        ctx.save();
+        ctx.translate(x + sprite.x + width / 2, y + sprite.y + height / 2);
+        ctx.rotate(radians);
+        ctx.drawImage(img, sx, sy, sw, sh, -width / 2, -height / 2, width, height);
+        ctx.restore();
+        return true;
+    }
+    drawOvermap(ctx: CanvasRenderingContext2D, id: string, raw: string, x: number, y: number): boolean {
+        let graphic = this.normalized?.graphics.get(id);
+        if (!graphic) return false;
+        const suffix = raw.slice(id.length + 1);
+        let rotation = graphic.rotates ? Math.max(0, ["north", "west", "south", "east"].indexOf(suffix)) : 0;
+        let isSubtile = false;
+        if (graphic.subtiles.size) {
+            // The native suffix names a dead end's closed direction.
+            const deadEnds: Record<string, string> = { end_south: "n", end_west: "e", end_north: "s", end_east: "w" };
+            const sides = deadEnds[suffix] ?? (suffix === "isolated" ? "" : suffix);
+            if (/^[sewn]*$/.test(sides)) {
+                const mask = ["s", "e", "w", "n"].reduce(
+                    (mask, side, i) => mask | (sides.includes(side) ? 1 << i : 0),
+                    0,
+                );
+                const [name, angle] = connections[mask];
+                const subtile = graphic.subtiles.get(name);
+                if (subtile) {
+                    graphic = subtile;
+                    rotation = angle;
+                    isSubtile = true;
+                }
+            }
+        }
+        const commands = this.spriteCommands(graphic, "terrain", id, rotation, isSubtile, 0, 0);
+        let drawn = false;
+        for (const sprite of commands) {
+            if (this.drawSprite(ctx, sprite, x, y)) drawn = true;
+        }
+        return drawn;
+    }
     sprites(p: Point, read: CellReader, visibility: Display = both): SpriteDraw[] {
         const cell = read(p);
         if (!cell) return [];
@@ -280,31 +359,7 @@ export class Renderer {
             rotation: number,
             isSubtile = false,
         ) => {
-            for (const mode of ["bg", "fg"] as const) {
-                const ids = choose(graphic[mode], r);
-                const sprite = ids[rotation % ids.length];
-                const sheet = this.normalized?.sheets.find(sheet => sprite >= sheet.start && sprite < sheet.end);
-                if (!sheet) continue;
-                const index = sprite - sheet.start;
-                const sw = sheet.widthPerSprite;
-                const sh = sheet.heightPerSprite;
-                commands.push({
-                    file: sheet.file,
-                    sx: (index % sheet.columns) * sw,
-                    sy: Math.floor(index / sheet.columns) * sh,
-                    sw,
-                    sh,
-                    x: graphic.offsetX,
-                    y: graphic.offsetY - (mode === "fg" ? raised : 0),
-                    width: sw * graphic.scale,
-                    height: sh * graphic.scale * this.height / this.width,
-                    radians: ids.length === 1 && (mode === "fg" || (graphic.rotates && !isSubtile))
-                        ? -rotation * Math.PI / 2
-                        : 0,
-                    layer,
-                    id,
-                });
-            }
+            commands.push(...this.spriteCommands(graphic, layer, id, rotation, isSubtile, r, raised));
             raised += graphic.height3d;
         };
         for (const layer of ["terrain", "furniture"] as const) {
@@ -359,17 +414,7 @@ export class Renderer {
             }
             for (const sprite of commands) {
                 if (sprite.layer !== layer) continue;
-                const img = this.images.get(sprite.file);
-                if (!img) continue;
-                const { sx, sy, sw, sh, width, height, radians } = sprite;
-                const dx = x + sprite.x;
-                const dy = y + sprite.y;
-                ctx.save();
-                ctx.translate(dx + width / 2, dy + height / 2);
-                ctx.rotate(radians);
-                ctx.drawImage(img, sx, sy, sw, sh, -width / 2, -height / 2, width, height);
-                ctx.restore();
-                shown.add(layer);
+                if (this.drawSprite(ctx, sprite, x, y)) shown.add(layer);
             }
             if (base && !shown.has(layer)) this.placeholder(ctx, x, y, layer, cell[layer]!, cell.symbol);
         }
@@ -419,20 +464,18 @@ export class Renderer {
     }
 }
 
-export function pickTileset(sets: TilesetEntry[]) {
-    return sets.find(set => set.id === "cataclysm_dusk")?.id
-        ?? sets.find(set => set.id === "MSX++UnDeadPeopleEdition")?.id
-        ?? sets.find(set => /retrodays(?!\+)/i.test(set.id))?.id
-        ?? sets[0]?.id;
+export async function loadDusk(definitions = new TileDefinitions(), view: "local" | "overmap" = "local") {
+    const renderer = new Renderer(await get<RawTileset>("tileset", { view }), definitions);
+    return [renderer, await renderer.load()] as const;
 }
 
-export async function renderMapPNG(key: string, tileset?: string): Promise<string> {
-    const [{ cells, width, height }, id] = await Promise.all([
+export async function renderMapPNG(key: string): Promise<string> {
+    const [{ cells, width, height }, [renderer, warning]] = await Promise.all([
         get<import("./api").MapDocument>("map", { key }),
-        tileset || get<TilesetEntry[]>("tilesets").then(pickTileset),
+        loadDusk(),
     ]);
-    const renderer = new Renderer(id ? await get<RawTileset>("tileset", { id }) : undefined);
-    await Promise.all([renderer.load(), renderer.definitions.loadCells(cells.flat())]);
+    if (warning) throw new Error(warning);
+    await renderer.definitions.loadCells(cells.flat());
     return renderPNG(renderer, width, height, ({ x, y }) => cells[y]?.[x]);
 }
 

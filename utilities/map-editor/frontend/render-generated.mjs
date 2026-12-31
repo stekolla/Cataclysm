@@ -13,9 +13,8 @@ const help = `Usage: node render-generated.mjs --input EXPORT.json --output MAP.
   --alignment MODE absolute or relative (align B to A's facility origin)
   --crop X,Y,X,Y   Crop to inclusive map-square bounds (in Map A coordinates when aligned)
   --overlays LIST  Comma-separated overlay names, e.g. segments,doors,walkability
-  --tileset ID     Select an alternate game tileset
   --constructed    Input is a JSON object of construction floor previews keyed by z level
-  --review         Frame each generated floor to its occupied cells and require a working tileset
+  --review         Frame each generated floor to its occupied cells and require Dusk artwork
   --port PORT      Running map editor port (default: 8765)
   --help           Show this message`;
 
@@ -39,7 +38,6 @@ async function main() {
             "all-floors": { type: "boolean" },
             crop: { type: "string" },
             overlays: { type: "string" },
-            tileset: { type: "string" },
             constructed: { type: "boolean" },
             review: { type: "boolean" },
             port: { type: "string", default: "8765" },
@@ -104,12 +102,6 @@ async function main() {
         }
         if (args.constructed) {
             await page.waitForFunction(() => typeof window.renderConstructionPNG === "function");
-            if (args.tileset !== undefined) {
-                await page.locator("#tileset").selectOption(args.tileset, { timeout: 5000 });
-                await page.waitForFunction(() =>
-                    !document.querySelector("#asset-warning").textContent.startsWith("Loading tileset")
-                );
-            }
             const floors = JSON.parse(await readFile(args.input, "utf8"));
             const levels = Object.keys(floors).map(Number).sort((a, b) => b - a);
             if (!levels.length) throw new Error("No construction floors to render.");
@@ -150,10 +142,6 @@ async function main() {
         }
         const ready = () => page.waitForFunction(() => !document.querySelector("#download").disabled);
         await ready();
-        if (args.tileset !== undefined) {
-            await page.locator("#tileset").selectOption(args.tileset, { timeout: 5000 });
-            await ready();
-        }
         const warning = await page.locator("#asset-warning").textContent();
         if (args.review && warning) throw new Error(warning);
         if (warning) console.error(`map-editor: ${warning}`);

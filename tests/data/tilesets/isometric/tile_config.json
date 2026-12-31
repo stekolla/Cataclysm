@@ -1,0 +1,8 @@
+{
+  "tile_info": [
+    { "width": 16, "height": 16, "iso": true }
+  ],
+  "tiles-new": [
+    { "file": "tile.png", "tiles": [ { "id": "unknown", "fg": 0 } ] }
+  ]
+}

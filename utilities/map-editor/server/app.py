@@ -21,6 +21,7 @@ from .generation import Acceptance, Generation, Manual, Resume, Revision, RoomPi
 from .generation import Message as DesignMessage
 from .locations import location, locations, overlay
 from .mapgen import MAX_CELLS
+from .overmap_art import OvermapArt
 from .repository import ConflictError, Repository
 from .tilesets import Tilesets
 
@@ -79,7 +80,8 @@ class AssistantRequest(MapEdit):
 def create_app(root=None, *, render_port=None):
     require_model(load=True)
     repo = Repository(root)
-    atlases = Tilesets(repo.root, repo.tile_overlays)
+    atlases = Tilesets(repo.root)
+    overmap_art = OvermapArt(repo)
     generation = Generation(repo, render_port=render_port)
     previews = generation.room_library.engine
 
@@ -137,7 +139,7 @@ def create_app(root=None, *, render_port=None):
     def refresh():
         nonlocal atlases
         repo.refresh()
-        atlases = Tilesets(repo.root, repo.tile_overlays)
+        atlases = Tilesets(repo.root)
         return status()
 
     @app.get("/api/maps")
@@ -166,17 +168,13 @@ def create_app(root=None, *, render_port=None):
               limit: Annotated[int, Query(ge=1, le=10000)] = 100):
         return repo.tiles(q, layer, limit)
 
-    @app.get("/api/tilesets")
-    def tilesets():
-        return atlases.list()
-
     @app.get("/api/tileset")
-    def tileset(id: str):
-        return atlases.get(id)
+    def tileset(view: Literal["local", "overmap"] = "local"):
+        return atlases.get(view)
 
     @app.get("/api/atlas")
-    def atlas(id: str, file: str):
-        return FileResponse(atlases.atlas(id, file), media_type="image/png")
+    def atlas(view: Literal["local", "overmap"], file: str):
+        return FileResponse(atlases.atlas(view, file), media_type="image/png")
 
     @app.post("/api/validate")
     def validate(edit: MapEdit):
@@ -193,6 +191,14 @@ def create_app(root=None, *, render_port=None):
     @app.post("/api/new")
     def new_map(info: NewMap):
         return repo.create(**info.model_dump())
+
+    @app.get("/api/overmap-art")
+    def overmap_art_sites():
+        return overmap_art.list()
+
+    @app.get("/api/overmap-art/site")
+    def overmap_art_views(key: str):
+        return overmap_art.views(key)
 
     @app.get("/api/locations")
     def find_locations(q: str = ""):

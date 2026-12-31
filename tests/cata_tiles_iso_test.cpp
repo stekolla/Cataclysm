@@ -7,21 +7,17 @@
 #    include "game_ui.h"
 #    include "map/map.h"
 #    include "map_memory.h"
-#    include "options.h"
-#    include "options_helpers.h"
 #    include "output.h"
-#    include "overlay_ordering.h"
 #    include "sdl_geometry.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
 #    include "tile_helpers.h"
-#    include "tileset_loading.h"
 #    include "ui/map_viewport.h"
 
 #    include <array>
 #    include <map>
 #    include <memory>
-#    include <vector>
+#    include <string>
 
 TEST_CASE("map_viewport_picks_relative_to_scaled_sidebar", "[tiles][wasm]") {
     map_viewport view{point(80, 16), point(320, 192), point(32, 32), point(5, 3), 2, false};
@@ -43,25 +39,23 @@ TEST_CASE("map_viewport_picks_relative_to_scaled_sidebar", "[tiles][wasm]") {
 }
 
 // Checks that each tile context keeps the projection of its own tileset.
-// Loads HitButton_iso into the map context, then ASCIITiles (ortho) into a separate
-// overmap context, as OVERMAP_TILES does. Moving one tile east must still move the
-// iso context's screen position right by half and up by a quarter tile width,
-// and the input projection must still follow the map context.
+// Loads isometric and orthographic fixtures into separate contexts. Moving one
+// tile east must shift the iso context right by half the tile width and up by
+// a quarter. The input projection still follows the local map.
 TEST_CASE("iso_tile_context_keeps_iso_after_ortho_context_loads", "[tiles][iso][wasm]") {
     tile_context_fixture fixture(/*alias_overmap_context=*/true);
     if (!fixture.valid()) {
         WARN("skipped: this environment cannot set up a headless tile context");
         return;
     }
-    const std::vector<mod_id> no_mods;
     auto& map_tiles = *tilecontext;
     map_tiles.load_tileset(
-        "HitButton_iso", no_mods, /*precheck=*/false, /*force=*/true,
+        "tests/data/tilesets/isometric", /*precheck=*/false, /*force=*/true,
         /*pump_events=*/false);
     GeometryRenderer_Ptr geometry = std::make_unique<DefaultGeometryRenderer>();
     auto overmap_tiles = cata_tiles(get_sdl_renderer(), geometry);
     overmap_tiles.load_tileset(
-        "ASCIITiles", no_mods, /*precheck=*/false, /*force=*/true,
+        "tests/data/tilesets/orthographic", /*precheck=*/false, /*force=*/true,
         /*pump_events=*/false);
 
     CHECK(game_ui::isometric_map());
@@ -116,47 +110,14 @@ TEST_CASE("legacy_memory_has_a_distinct_tile_marker", "[tiles][wasm]") {
     CHECK(you.memory_at(pos) == map_memory_kind::legacy_symbol);
 }
 
-TEST_CASE("tileset_pair_recovers_at_startup_and_rolls_back_a_failed_reload", "[tiles][wasm]") {
-    using namespace tileset_loading;
-    const auto restore_order = restore_on_out_of_scope(tileset_mutation_overlay_ordering);
-    const auto restore_sets = restore_on_out_of_scope(TILESETS);
-    tile_context_fixture fixture(/*alias_overmap_context=*/true);
-    REQUIRE(fixture.valid());
-    const override_option local("TILES", "HitButton_iso");
-    const override_option overmap("OVERMAP_TILES", local_default_id);
-    const override_option force("FORCE_TILESET_RELOAD", "false");
-    REQUIRE(get_option<std::string>("TILES") == "HitButton_iso");
-    // Use the small test atlas for the default and simulate a missing selection.
-    TILESETS.at(local_default_id) = TILESETS.at("ASCIITiles");
-    TILESETS.erase("HitButton_iso");
-    load_pair(load_mode::precheck);
-    CHECK(get_option<std::string>("TILES") == local_default_id);
-    CHECK(tilecontext == overmap_tilecontext);
-    load_pair(load_mode::world);
-    CHECK(tilecontext->current_tileset()->get_tileset_id() == local_default_id);
-
-    const auto previous = tilecontext;
-    get_options().get_option("TILES").setValue("ASCIITiles");
-    load_pair(load_mode::change);
-    CHECK(tilecontext != overmap_tilecontext);
-    CHECK(overmap_tilecontext == previous);
-
-    const auto working = tilecontext;
-    TILESETS.erase(local_default_id);
-    CHECK_THROWS_AS(load_pair(load_mode::reload), std::runtime_error);
-    CHECK(tilecontext == working);
-    CHECK(overmap_tilecontext == previous);
-}
-
-/// Load both browser defaults and the previous selection through a real SDL tile context.
+/// Load both packaged Dusk atlases through SDL.
 TEST_CASE("browser_default_tileset_loads", "[tiles][wasm]") {
     tile_context_fixture fixture(/*alias_overmap_context=*/true);
     REQUIRE(fixture.valid());
-    const auto no_mods = std::vector<mod_id>();
-    for (const auto* id : {"cataclysm_dusk", "cataclysm_dusk_overmap", "UNDEAD_PEOPLE_BASE"}) {
+    for (const auto* id : {"cataclysm_dusk", "cataclysm_dusk_overmap"}) {
         CAPTURE(id);
         tilecontext->load_tileset(
-            id, no_mods, /*precheck=*/false, /*force=*/true,
+            std::string("gfx/") + id, /*precheck=*/false, /*force=*/true,
             /*pump_events=*/false);
         REQUIRE(tilecontext->current_tileset());
         CHECK(tilecontext->current_tileset()->get_tileset_id() == id);

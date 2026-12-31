@@ -18534,6 +18534,172 @@
       ]
     },
     {
+      "file": "components.png",
+      "//": "range 10253 to 10268",
+      "tiles": [
+        { "id": "backing_strip", "fg": 10253, "rotates": false },
+        { "id": "chitin_panel", "fg": 10254, "rotates": false },
+        { "id": "composite_panel", "fg": 10255, "rotates": false },
+        { "id": "hardened_panel", "fg": 10256, "rotates": false },
+        { "id": "impact_pad", "fg": 10257, "rotates": false },
+        { "id": "insulation_panel", "fg": 10258, "rotates": false },
+        { "id": "kevlar_panel", "fg": 10259, "rotates": false },
+        { "id": "leather_panel", "fg": 10260, "rotates": false },
+        { "id": "pocket_assembly", "fg": 10261, "rotates": false },
+        { "id": "quilted_pad", "fg": 10262, "rotates": false }
+      ]
+    },
+    {
+      "file": "pride.png",
+      "//": "range 10269 to 10348",
+      "tiles": [
+        { "id": "trans_flag", "fg": 10315, "rotates": false },
+        { "id": "overlay_worn_trans_flag", "fg": 10341, "rotates": false },
+        { "id": "overlay_wielded_trans_flag", "fg": 10329, "rotates": false },
+        { "id": "f_trans_flag_metal", "fg": 10316, "rotates": false },
+        { "id": "f_trans_flag_wood", "fg": 10317, "rotates": false },
+        {
+          "id": "vp_mounted_trans_flag",
+          "fg": 10308,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "rainbow_flag", "fg": 10312, "rotates": false },
+        { "id": "overlay_worn_rainbow_flag", "fg": 10340, "rotates": false },
+        { "id": "overlay_wielded_rainbow_flag", "fg": 10328, "rotates": false },
+        { "id": "f_rainbow_flag_metal", "fg": 10313, "rotates": false },
+        { "id": "f_rainbow_flag_wood", "fg": 10314, "rotates": false },
+        {
+          "id": "vp_mounted_rainbow_flag",
+          "fg": 10307,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "aromantic_flag", "fg": 10269, "rotates": false },
+        { "id": "overlay_worn_aromantic_flag", "fg": 10330, "rotates": false },
+        { "id": "overlay_wielded_aromantic_flag", "fg": 10318, "rotates": false },
+        { "id": "f_aromantic_flag_metal", "fg": 10270, "rotates": false },
+        { "id": "f_aromantic_flag_wood", "fg": 10271, "rotates": false },
+        {
+          "id": "vp_mounted_aromantic_flag",
+          "fg": 10296,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "asexual_flag", "fg": 10272, "rotates": false },
+        { "id": "overlay_worn_asexual_flag", "fg": 10331, "rotates": false },
+        { "id": "overlay_wielded_asexual_flag", "fg": 10319, "rotates": false },
+        { "id": "f_asexual_flag_metal", "fg": 10273, "rotates": false },
+        { "id": "f_asexual_flag_wood", "fg": 10274, "rotates": false },
+        {
+          "id": "vp_mounted_asexual_flag",
+          "fg": 10297,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "bisexual_flag", "fg": 10278, "rotates": false },
+        { "id": "overlay_worn_bisexual_flag", "fg": 10333, "rotates": false },
+        { "id": "overlay_wielded_bisexual_flag", "fg": 10321, "rotates": false },
+        { "id": "f_bisexual_flag_metal", "fg": 10279, "rotates": false },
+        { "id": "f_bisexual_flag_wood", "fg": 10280, "rotates": false },
+        {
+          "id": "vp_mounted_bisexual_flag",
+          "fg": 10299,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "intersex_flag", "fg": 10290, "rotates": false },
+        { "id": "overlay_worn_intersex_flag", "fg": 10337, "rotates": false },
+        { "id": "overlay_wielded_intersex_flag", "fg": 10325, "rotates": false },
+        { "id": "f_intersex_flag_metal", "fg": 10291, "rotates": false },
+        { "id": "f_intersex_flag_wood", "fg": 10292, "rotates": false },
+        {
+          "id": "vp_mounted_intersex_flag",
+          "fg": 10304,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "lesbian_flag", "fg": 10293, "rotates": false },
+        { "id": "overlay_worn_lesbian_flag", "fg": 10338, "rotates": false },
+        { "id": "overlay_wielded_lesbian_flag", "fg": 10326, "rotates": false },
+        { "id": "f_lesbian_flag_metal", "fg": 10294, "rotates": false },
+        { "id": "f_lesbian_flag_wood", "fg": 10295, "rotates": false },
+        {
+          "id": "vp_mounted_lesbian_flag",
+          "fg": 10305,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "enby_flag", "fg": 10281, "rotates": false },
+        { "id": "overlay_worn_enby_flag", "fg": 10334, "rotates": false },
+        { "id": "overlay_wielded_enby_flag", "fg": 10322, "rotates": false },
+        { "id": "f_enby_flag_metal", "fg": 10282, "rotates": false },
+        { "id": "f_enby_flag_wood", "fg": 10283, "rotates": false },
+        {
+          "id": "vp_mounted_enby_flag",
+          "fg": 10301,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "pansexual_flag", "fg": 10309, "rotates": false },
+        { "id": "overlay_worn_pansexual_flag", "fg": 10339, "rotates": false },
+        { "id": "overlay_wielded_pansexual_flag", "fg": 10327, "rotates": false },
+        { "id": "f_pansexual_flag_metal", "fg": 10310, "rotates": false },
+        { "id": "f_pansexual_flag_wood", "fg": 10311, "rotates": false },
+        {
+          "id": "vp_mounted_pansexual_flag",
+          "fg": 10306,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "gay_flag", "fg": 10284, "rotates": false },
+        { "id": "overlay_worn_gay_flag", "fg": 10335, "rotates": false },
+        { "id": "overlay_wielded_gay_flag", "fg": 10323, "rotates": false },
+        { "id": "f_gay_flag_metal", "fg": 10285, "rotates": false },
+        { "id": "f_gay_flag_wood", "fg": 10286, "rotates": false },
+        {
+          "id": "vp_mounted_gay_flag",
+          "fg": 10302,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "genderfluid_flag", "fg": 10287, "rotates": false },
+        { "id": "overlay_worn_genderfluid_flag", "fg": 10336, "rotates": false },
+        { "id": "overlay_wielded_genderfluid_flag", "fg": 10324, "rotates": false },
+        { "id": "f_genderfluid_flag_metal", "fg": 10288, "rotates": false },
+        { "id": "f_genderfluid_flag_wood", "fg": 10289, "rotates": false },
+        {
+          "id": "vp_mounted_genderfluid_flag",
+          "fg": 10303,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        },
+        { "id": "autism_flag", "fg": 10275, "rotates": false },
+        { "id": "overlay_worn_autism_flag", "fg": 10332, "rotates": false },
+        { "id": "overlay_wielded_autism_flag", "fg": 10320, "rotates": false },
+        { "id": "f_autism_flag_metal", "fg": 10276, "rotates": false },
+        { "id": "f_autism_flag_wood", "fg": 10277, "rotates": false },
+        {
+          "id": "vp_mounted_autism_flag",
+          "fg": 10298,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 10300 } ]
+        }
+      ]
+    },
+    {
       "file": "fallback.png",
       "tiles": [  ],
       "ascii": [

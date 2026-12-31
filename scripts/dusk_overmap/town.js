@@ -384,6 +384,50 @@
         }
     }
 
+    // Both families face north. The pharmacy's light parapet and medical sign
+    // distinguish its compact shape from the grocery's long striped awning.
+    // Keep each roof ID aligned with the outline of its matching floor.
+    function pharmacy(stepped) {
+        base(pave);
+        r(0, 0, 32, 7, "#8a9591");
+        const top = stepped ? 9 : 5;
+        if (stepped) panel(2, 4, 12, 14, "#497f83", silver, "#264b55");
+        panel(2, top, 28, 29 - top, "#497f83", silver, "#264b55");
+        panel(10, top - 2, 12, 11, "#1b5255", teal, "#16333e");
+        r(14, top, 4, 7, bone);
+        r(12, top + 2, 8, 3, bone);
+        for (const x of stepped ? [7, 23] : [6, 23]) {
+            panel(x, 17, 4, 4, slate, silver, deep);
+        }
+    }
+
+    function grocery(sideWing) {
+        base("#657273");
+        r(0, 0, 32, sideWing ? 10 : 8, "#7d8781");
+        const top = sideWing ? 9 : 6;
+        const left = sideWing ? 4 : 3;
+        if (sideWing) panel(1, 17, 10, 9, "#967557", "#dfb780", "#685140");
+        panel(left, top, 28 - left, 30 - top, "#967557", "#dfb780", "#685140");
+        for (let y = top + 9; y < 26; y += 3) {
+            dash(left + 3, y, 23 - left, "#b29168");
+        }
+        r(left + 1, top - 3, 25 - left, 6, ink);
+        for (let x = left + 2; x < 25; x += 3) {
+            const stripe = (x - left - 2) % 6 ? "#d7d7b0" : "#80a06b";
+            r(x, top - 2, 3, 4, stripe);
+        }
+        dash(left + 3, top + 2, 22 - left, "#516b4b");
+    }
+
+    for (const [keys, draw] of [
+        [["s_pharm", "s_pharm_roof"], () => pharmacy(false)],
+        [["s_pharm_1", "s_pharm_roof_1"], () => pharmacy(true)],
+        [["s_grocery", "s_grocery_roof"], () => grocery(true)],
+        [["s_grocery_1", "s_grocery_roof_1"], () => grocery(false)],
+    ]) {
+        replaceArt(keys, draw, { rotates: true });
+    }
+
     claim(
         standaloneIds(["fuel station", "gas station"]),
         () => {

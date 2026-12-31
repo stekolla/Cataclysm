@@ -51,7 +51,6 @@
           </select></label>
           <details class="view-menu">
             <summary>View</summary>
-            <label>Tileset <select id="tileset"></select></label>
             <label>Ghost floor <select id="ghost"><option value="">None</option></select></label>
             <fieldset>
               <legend>Visible layers</legend>
@@ -102,6 +101,14 @@
               <label>Cell Y <input name="y" type="number" value="0" required></label></div>
             <button>Add segment</button>
           </form>
+        </details>
+        <details id="overmap-art-panel">
+          <summary>Overmap artwork</summary>
+          <label>Find artwork <input id="overmap-art-query" type="search" placeholder="Location name"></label>
+          <label>Location <select id="overmap-art-site" disabled></select></label>
+          <label>Floor or chunk <select id="overmap-art-view" disabled></select></label>
+          <canvas id="overmap-art-preview" hidden role="img" aria-label="Assembled Dusk overmap artwork"></canvas>
+          <p id="overmap-art-status" role="status"></p>
         </details>
       </aside>
       <aside class="workspace-drawer" id="palette-pane" aria-label="Tile palette" hidden>

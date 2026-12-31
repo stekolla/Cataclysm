@@ -91,7 +91,7 @@ class ConflictError(ValueError):
 
 
 MAP_IDS = {"overmap": "om_terrain", "nested": "nested_mapgen_id", "update": "update_mapgen_id"}
-INDEX_TYPES = {"gate", "palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "region_settings",
+INDEX_TYPES = {"gate", "palette", "terrain", "furniture", "overmap_terrain", "overmap_special", "city_building", "region_settings",
                "overmap_location", "overmap_connection"}
 PLACEMENT_TYPES = {
     "place_npcs": ("npc",), "place_monster": ("MONSTER",),
@@ -186,7 +186,6 @@ class Repository:
             maps = {}
             maps_by_id = defaultdict(list)
             reuse_entries = []
-            overlays = []
             warnings = []
             design = DesignIndex()
             for path in json_paths([self.root / "data/json"], include_special=True):
@@ -203,7 +202,6 @@ class Repository:
                     if not isinstance(kind, str):
                         continue
                     if kind == "mod_tileset":
-                        overlays.append(entry)
                         continue
                     design.add({"file": file, "index": index}, entry)
                     if ("reuse" in entry or "nested_mapgen_id" in entry
@@ -273,12 +271,6 @@ class Repository:
             self.design = design
             self.warnings = warnings
             self.tile_catalog = self._catalog()
-            # Keep each group intact. Sprite numbers span all its sheets.
-            self.tile_overlays = [
-                group for group in overlays
-                if any(ident in self.tile_catalog for sheet in group.get("tiles-new", ())
-                       for tile in sheet.get("tiles", ()) for ident in ids(tile.get("id")))
-            ]
             self.structural_families = {key: structural_family(tile, self.tile_catalog)
                                         for key, tile in self.tile_catalog.items()}
             self.map_locations = self._map_locations()

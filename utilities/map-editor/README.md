@@ -1,7 +1,7 @@
 # Cataclysm: Fault Lines visual map editor
 
 The map editor is a local contributor tool. It reads the checkout's
-[core JSON](../../data/json) and [tilesets](../../gfx) directly. It does not build or run the
+[core JSON](../../data/json) and [Dusk artwork](../../gfx) directly. It does not build or run the
 game or edit saves.
 
 - **New locations and substantial redesigns:** Use [explicit construction](#explicit-construction)
@@ -31,8 +31,8 @@ and edit source maps on the canvas. The canvas tools need no AI provider credent
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
-The editor and CLI renders default to Dusk, matching the browser local map. Use
-**More → View** to switch tilesets, show a ghost floor, or toggle visible layers.
+The editor and CLI renders use Dusk, matching the browser local map. Use
+**More → View** to show a ghost floor or toggle visible layers.
 
 Search maps by source filename, overmap terrain, nested mapgen ID, or update ID. For example:
 
@@ -44,6 +44,10 @@ Search maps by source filename, overmap terrain, nested mapgen ID, or update ID.
 
 The location browser shows resolvable floors and source boundaries. Ambiguous segments are
 reported rather than guessed; place such segments manually by source key and cell offset.
+Open **Overmap artwork** in the map browser to see a location assembled from Dusk's
+overmap sprites. Choose a location and floor or procedural chunk. The preview uses the same
+placement index as overmap artwork generation and shows the authored orientation. Review
+procedural joins and placement variants in game.
 Use **More → Updates** to compare a base map with supported operations from a selected
 `update_mapgen`; for example, `tacoma_open_bar`. On a multi-tile map, inspect a cell in the
 overmap tile you want to preview. This is an overlay, not a quest simulation or a change to
@@ -276,7 +280,7 @@ access routes, then add `--crop=-24,0,-1,23` (replace with inclusive absolute ma
 coordinates within your export) to capture a room or boundary at full sprite detail. Use
 `--floor=-1` to select a basement floor. Supported
 overlay names are `monsters`, `items`, `vehicles`, `npcs`, `fields`, `traps`, `doors`,
-`walkability`, `segments`, `vertical`, and `roads`. `--tileset ID` selects an alternate atlas;
+`walkability`, `segments`, `vertical`, and `roads`.
 `--port PORT` selects a different loopback server port. Images larger than 4096 pixels on an
 axis are scaled to fit; crop if you need source-scale pixels. The command writes only new PNGs
 and does not overwrite existing files.

@@ -1,9 +1,8 @@
 # How the browser renders map tiles
 
-Use this guide when drawing or reviewing a replacement for the bundled tileset in
-**Cataclysm: Fault Lines**. For source files and packing, see
-[Change the bundled tileset](change-the-bundled-tileset.md). For the visual direction, see
-[Dusk](dusk-ascii-art.md).
+Use this guide when drawing or reviewing Dusk artwork for **Cataclysm: Fault Lines**. For
+source files, palette guidance and packing, see
+[Change the bundled tileset](change-the-bundled-tileset.md).
 
 ## Start with the unlit art
 
@@ -49,9 +48,9 @@ answer three different questions before sprite selection.
 | Shadowcasting    | Rays determine where sight or local light reaches. A door can block a beam when angled sunlight is off.                                                                                                                                                                                                                                 |
 | Angled sunlight  | The [performance option](../../data/json/options/performance.json) `FOV_3D_OCCLUSION` defaults off. When enabled during daylight, sky tests consider floors and opaque cells. Shadows fall west in the morning and east in the afternoon. Length is limited at low sun angles. Scattered and artificial light can still reach the cell. |
 | Low-light filter | The renderer calls this effect `shadow`. It reduces the value of a visible sprite and removes hue.                                                                                                                                                                                                                                      |
-| Contact shadow   | [Undead People](../../gfx/MSX++UnDeadPeopleEdition/tile_config.json) shares a translucent black `bg` between the player, NPCs and many monsters. It anchors their feet. No per-sprite silhouette is projected onto neighboring cells.                                                                                                   |
+| Contact shadow   | A short, translucent patch can anchor actors at their feet. The renderer draws the patch with the associated layers. It projects no per-sprite silhouette onto neighboring cells.                                                                                                                                                       |
 
-For a replacement, draw a reusable contact patch aligned to the feet. Leave it off clothing
+If a sprite needs a contact shadow, align a reusable patch to its feet. Leave it off clothing
 and weapon overlays so equipping several items cannot stack several shadows.
 
 ## Visibility, memory and darkness
@@ -208,15 +207,13 @@ selected zone uses yellow. Land-use codes, scent strength and grid numbers are t
 overlays on the terrain sprites. Grid numbers stay stable while panning. Active grids
 have yellow highlights and inactive grids have blue highlights.
 
-See
-[loading and recovery](change-the-bundled-tileset.md#check-loading-and-recovery)
-for switching and legacy settings. The [overmap](../../src/sdltiles.cpp) has its own
-tileset option, terrain type IDs,
-connections, roads, weather, notes, path and mission markers. Explored terrain can
+The [overmap renderer](../../src/sdltiles.cpp) loads a separate Dusk atlas with its own
+terrain type IDs, connections, roads, weather, notes, path and mission markers. Favorite-item
+notes use a dedicated sprite key so artwork for terrain with the same ID stays intact. Explored terrain can
 use the low-light filter. Transparent overmap tiles can expose levels below them.
 The [pixel minimap](../../src/pixel_minimap.cpp) derives map colors separately.
 Changing the atlas alone does not recolor it. A character preview bypasses local
 light sources. A [map editor preview](../../utilities/map-editor/frontend/src/renderer.ts)
 can check a footprint or seam, but cannot establish the player's sight or lighting.
 
-For a switch, follow the [replacement checklist](change-the-bundled-tileset.md#replace-the-bundled-art).
+For coverage and illustration review, see [Dusk validation](dusk-validation.md).

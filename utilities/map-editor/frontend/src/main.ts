@@ -13,7 +13,6 @@ import {
     type Preview,
     type Segment,
     type Tile,
-    type TilesetEntry,
 } from "./api";
 import {
     area,
@@ -37,7 +36,8 @@ import {
 import { bounds, type EditingPlacement, Editor, flood, line, placementKey, pointKey, rectangle } from "./editor";
 import { inspectAsset, setupEnginePreview } from "./engine-preview";
 import { GenerationPanel, type LocationDraft, type MapCheckpoint, type RoomPlan, spaceLabel } from "./generation";
-import { pickTileset, type RawTileset, Renderer, renderMapPNG, TileDefinitions } from "./renderer";
+import { setupOvermapArt } from "./overmap-art";
+import { loadDusk, Renderer, renderMapPNG, TileDefinitions } from "./renderer";
 import { type View, Viewport } from "./viewport";
 
 declare global {
@@ -459,13 +459,18 @@ async function hydrate(docs: MapDocument[]) {
     viewport.request();
 }
 let tilesetRequest = 0;
-async function changeTileset(id: string) {
+async function initDusk() {
     const request = ++tilesetRequest;
-    const next = new Renderer(id ? await get<RawTileset>("tileset", { id }) : undefined, definitions);
-    const warning = await next.load();
-    if (request !== tilesetRequest) return;
-    renderer = next;
-    tilesetWarning = warning;
+    try {
+        const [next, warning] = await loadDusk(definitions);
+        if (request !== tilesetRequest) return;
+        renderer = next;
+        tilesetWarning = warning;
+    } catch (error) {
+        if (request !== tilesetRequest) return;
+        renderer = new Renderer(undefined, definitions);
+        tilesetWarning = errMessage(error);
+    }
     viewport.fit();
     renderTiles();
     renderWarnings();
@@ -1072,7 +1077,6 @@ onChange("shape-tool", () => {
     el<HTMLDetailsElement>("more-menu").open = false;
     chooseTool(shape);
 });
-onChange("tileset", () => run(() => changeTileset(value("tileset"))));
 onChange("update", refreshControls);
 onInput("erase-terrain", refreshControls);
 for (const key of ["terrain", "furniture", "grid", "placements", "annotations"] as const) {
@@ -1228,7 +1232,7 @@ click("refresh", () =>
             baseWarnings = status.warnings;
             updateMaps = [];
             definitions = new TileDefinitions();
-            await Promise.all([searchMaps(), searchLocations(), searchTiles(), initTilesets()]);
+            await Promise.all([searchMaps(), searchLocations(), searchTiles(), initDusk()]);
             notice("Repository index refreshed. Reload to read source changes.");
             renderWarnings();
         })
@@ -1502,21 +1506,6 @@ window.addEventListener("beforeunload", event => {
     if (editor.dirty) event.preventDefault();
 });
 
-async function initTilesets() {
-    const list = await get<TilesetEntry[]>("tilesets");
-    const node = select("tileset");
-    const previous = node.value;
-    node.replaceChildren(...list.map(set => option(set.name, set.id)), option("Symbol fallback", ""));
-    node.value = list.some(set => set.id === previous) ? previous : pickTileset(list) ?? "";
-    try {
-        await changeTileset(node.value);
-    } catch (error) {
-        node.value = "";
-        await changeTileset("");
-        tilesetWarning = errMessage(error);
-        renderWarnings();
-    }
-}
 renderInspector();
 renderLocations();
 refreshControls();
@@ -1528,4 +1517,5 @@ run(() =>
         refreshControls();
     })
 );
-run(initTilesets);
+run(initDusk);
+setupOvermapArt();

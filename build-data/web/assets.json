@@ -1,7 +1,6 @@
 {
   "mounts": [
     "data@/data",
-    "gfx/MSX++UnDeadPeopleEdition@/gfx/MSX++UnDeadPeopleEdition",
     "gfx/cataclysm_dusk@/gfx/cataclysm_dusk",
     "gfx/cataclysm_dusk_overmap@/gfx/cataclysm_dusk_overmap"
   ],
@@ -9,7 +8,6 @@
     "data/cataicon.ico",
     "data/font",
     "data/title",
-    "gfx/MSX++UnDeadPeopleEdition",
     "gfx/cataclysm_dusk",
     "gfx/cataclysm_dusk_overmap"
   ]

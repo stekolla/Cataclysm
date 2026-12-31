@@ -1,0 +1,662 @@
+status,id,fallback,chain,file
+looks_like_only,2byarm_guard,arm_splint,2byarm_guard > arm_splint,data/json/items/armor/arms_armor.json
+looks_like_only,2byshin_guard,leg_splint,2byshin_guard > leg_splint,data/json/items/armor/legs_armor.json
+looks_like_only,aep_suit,hazmat_suit,aep_suit > hazmat_suit,data/json/items/armor/suits_protection.json
+looks_like_only,AID_bio_alarm,data_card,AID_bio_alarm > data_card,data/json/items/software.json
+looks_like_only,AID_bio_armor_arms,data_card,AID_bio_armor_arms > data_card,data/json/items/software.json
+looks_like_only,AID_bio_armor_legs,data_card,AID_bio_armor_legs > data_card,data/json/items/software.json
+looks_like_only,AID_bio_blood_anal,data_card,AID_bio_blood_anal > data_card,data/json/items/software.json
+looks_like_only,AID_bio_blood_filter,data_card,AID_bio_blood_filter > data_card,data/json/items/software.json
+looks_like_only,AID_bio_climate,data_card,AID_bio_climate > data_card,data/json/items/software.json
+looks_like_only,AID_bio_flashlight,data_card,AID_bio_flashlight > data_card,data/json/items/software.json
+looks_like_only,AID_bio_geiger,data_card,AID_bio_geiger > data_card,data/json/items/software.json
+looks_like_only,AID_bio_heatsink,data_card,AID_bio_heatsink > data_card,data/json/items/software.json
+looks_like_only,AID_bio_infolink,data_card,AID_bio_infolink > AID_bio_power_storage_mkII > data_card,data/json/items/software.json
+looks_like_only,AID_bio_magnet,data_card,AID_bio_magnet > data_card,data/json/items/software.json
+looks_like_only,AID_bio_power_armor_interface,data_card,AID_bio_power_armor_interface > data_card,data/json/items/software.json
+looks_like_only,AID_bio_power_storage,data_card,AID_bio_power_storage > data_card,data/json/items/software.json
+looks_like_only,AID_bio_power_storage_mkII,data_card,AID_bio_power_storage_mkII > data_card,data/json/items/software.json
+looks_like_only,AID_bio_railgun,data_card,AID_bio_railgun > data_card,data/json/items/software.json
+looks_like_only,AID_bio_shotgun,data_card,AID_bio_shotgun > data_card,data/json/items/software.json
+looks_like_only,AID_bio_soporific,data_card,AID_bio_soporific > data_card,data/json/items/software.json
+looks_like_only,AID_bio_syringe,data_card,AID_bio_syringe > data_card,data/json/items/software.json
+looks_like_only,AID_bio_tattoo_led,data_card,AID_bio_tattoo_led > data_card,data/json/items/software.json
+looks_like_only,AID_bio_ups,data_card,AID_bio_ups > data_card,data/json/items/software.json
+looks_like_only,AID_bio_weight,data_card,AID_bio_weight > data_card,data/json/items/software.json
+looks_like_only,alexandrite_dental_grill,gold_dental_grill,alexandrite_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_bracelet,gold_bracelet,alexandrite_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_cufflinks,cufflinks,alexandrite_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_earring,gold_ear,alexandrite_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_pendant_necklace,gold_necklace,alexandrite_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_ring,gold_ring,alexandrite_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_gold_tiara,crown_golden,alexandrite_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_bracelet,platinum_bracelet,alexandrite_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_cufflinks,cufflinks,alexandrite_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_earring,platinum_ear,alexandrite_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_pendant_necklace,platinum_necklace,alexandrite_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_ring,platinum_ring,alexandrite_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_platinum_tiara,crown_golden,alexandrite_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_bracelet,silver_bracelet,alexandrite_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_cufflinks,cufflinks,alexandrite_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_earring,silver_ear,alexandrite_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_pendant_necklace,silver_necklace,alexandrite_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_ring,silver_ring,alexandrite_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,alexandrite_silver_tiara,crown_golden,alexandrite_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_dental_grill,gold_dental_grill,amethyst_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_bracelet,gold_bracelet,amethyst_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_cufflinks,cufflinks,amethyst_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_earring,gold_ear,amethyst_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_pendant_necklace,gold_necklace,amethyst_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_ring,gold_ring,amethyst_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_gold_tiara,crown_golden,amethyst_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_bracelet,platinum_bracelet,amethyst_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_cufflinks,cufflinks,amethyst_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_earring,platinum_ear,amethyst_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_pendant_necklace,platinum_necklace,amethyst_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_ring,platinum_ring,amethyst_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_platinum_tiara,crown_golden,amethyst_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_bracelet,silver_bracelet,amethyst_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_cufflinks,cufflinks,amethyst_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_earring,silver_ear,amethyst_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_pendant_necklace,silver_necklace,amethyst_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_ring,silver_ring,amethyst_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,amethyst_silver_tiara,crown_golden,amethyst_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_dental_grill,gold_dental_grill,aquamarine_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_bracelet,gold_bracelet,aquamarine_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_cufflinks,cufflinks,aquamarine_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_earring,gold_ear,aquamarine_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_pendant_necklace,gold_necklace,aquamarine_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_ring,gold_ring,aquamarine_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_gold_tiara,crown_golden,aquamarine_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_bracelet,platinum_bracelet,aquamarine_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_cufflinks,cufflinks,aquamarine_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_earring,platinum_ear,aquamarine_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_pendant_necklace,platinum_necklace,aquamarine_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_ring,platinum_ring,aquamarine_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_platinum_tiara,crown_golden,aquamarine_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_bracelet,silver_bracelet,aquamarine_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_cufflinks,cufflinks,aquamarine_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_earring,silver_ear,aquamarine_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_pendant_necklace,silver_necklace,aquamarine_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_ring,silver_ring,aquamarine_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,aquamarine_silver_tiara,crown_golden,aquamarine_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,armguard_acidchitin,armguard_hard,armguard_acidchitin > armguard_chitin > armguard_hard,data/json/items/armor/arms_armor.json
+looks_like_only,armguard_bronze,armguard_hard,armguard_bronze > armguard_metal > armguard_hard,data/json/items/armor/arms_armor.json
+looks_like_only,armguard_chitin,armguard_hard,armguard_chitin > armguard_hard,data/json/items/armor/arms_armor.json
+looks_like_only,armguard_metal,armguard_hard,armguard_metal > armguard_hard,data/json/items/armor/arms_armor.json
+looks_like_only,armguard_paper,armguard_larmor,armguard_paper > armguard_larmor,data/json/items/armor/arms_armor.json
+looks_like_only,armor_acidchitin,armor_larmor,armor_acidchitin > armor_chitin > armor_larmor,data/json/items/armor/suits_protection.json
+looks_like_only,armor_carbonplate,armor_lightplate,armor_carbonplate > armor_lightplate,data/json/items/armor/suits_protection.json
+looks_like_only,armor_chitin,armor_larmor,armor_chitin > armor_larmor,data/json/items/armor/suits_protection.json
+looks_like_only,armor_lamellar_plated,chainmail_vest,armor_lamellar_plated > chainmail_vest,data/json/items/armor/torso_armor.json
+looks_like_only,armor_lightplate_superalloy,armor_lightplate,armor_lightplate_superalloy > armor_lightplate,data/json/items/armor/suits_protection.json
+looks_like_only,armor_plate_superalloy,armor_plate,armor_plate_superalloy > armor_plate,data/json/items/armor/suits_protection.json
+looks_like_only,armor_scavenger,armor_nomad,armor_scavenger > armor_nomad,data/json/items/armor/suits_protection.json
+looks_like_only,armored_helmet_liner,helmet_liner,armored_helmet_liner > helmet_liner,data/json/items/armor/helmets.json
+looks_like_only,backpack_giant,backpack,backpack_giant > backpack,data/json/items/armor/storage.json
+looks_like_only,bag_in_a_box,box_large,bag_in_a_box > box_large,data/json/items/containers.json
+looks_like_only,bandolier_grenade,bandolier_rifle,bandolier_grenade > bandolier_rifle,data/json/items/armor/bandolier.json
+looks_like_only,battery_test,battery,battery_test > battery,data/json/items/battery.json
+looks_like_only,battletorch_done,bat,battletorch_done > bat,data/json/items/melee/bludgeons.json
+looks_like_only,bearskin_hat,hat_fur,bearskin_hat > hat_fur,data/json/items/armor/hats.json
+looks_like_only,blackberry_bush,t_shrub_blackberry,blackberry_bush > t_shrub_blackberry,data/json/items/terrain.json
+looks_like_only,blackberry_bush_h,t_shrub_blackberry_harvested,blackberry_bush_h > t_shrub_blackberry_harvested,data/json/items/terrain.json
+looks_like_only,blue_topaz_dental_grill,gold_dental_grill,blue_topaz_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_bracelet,gold_bracelet,blue_topaz_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_cufflinks,cufflinks,blue_topaz_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_earring,gold_ear,blue_topaz_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_pendant_necklace,gold_necklace,blue_topaz_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_ring,gold_ring,blue_topaz_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_gold_tiara,crown_golden,blue_topaz_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_platinum_bracelet,platinum_bracelet,blue_topaz_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_platinum_pendant_necklace,platinum_necklace,blue_topaz_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_platinum_ring,platinum_ring,blue_topaz_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_platinum_tiara,crown_golden,blue_topaz_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_bracelet,silver_bracelet,blue_topaz_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_cufflinks,cufflinks,blue_topaz_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_earring,silver_ear,blue_topaz_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_pendant_necklace,silver_necklace,blue_topaz_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_ring,silver_ring,blue_topaz_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,blue_topaz_silver_tiara,crown_golden,blue_topaz_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,blueberry_bush,t_shrub_blueberry,blueberry_bush > t_shrub_blueberry,data/json/items/terrain.json
+looks_like_only,blueberry_bush_h,t_shrub_blueberry_harvested,blueberry_bush_h > t_shrub_blueberry_harvested,data/json/items/terrain.json
+looks_like_only,bookplate,armor_scrapsuit,bookplate > armor_scrapsuit,data/json/items/armor/torso_armor.json
+looks_like_only,boots_acidchitin,boots,boots_acidchitin > boots_chitin > boots_bone > boots,data/json/items/armor/boots.json
+looks_like_only,boots_bone,boots,boots_bone > boots,data/json/items/armor/boots.json
+looks_like_only,boots_chitin,boots,boots_chitin > boots_bone > boots,data/json/items/armor/boots.json
+looks_like_only,boots_fsurvivor,boots_combat,boots_fsurvivor > boots_combat,data/json/items/armor/boots.json
+looks_like_only,boots_h20survivor,boots_bunker,boots_h20survivor > boots_bunker,data/json/items/armor/boots.json
+looks_like_only,boots_hsurvivor,boots_combat,boots_hsurvivor > boots_combat,data/json/items/armor/boots.json
+looks_like_only,boots_plate_superalloy,boots_plate,boots_plate_superalloy > boots_plate,data/json/items/armor/boots.json
+looks_like_only,boots_sasurvivor,boots_combat,boots_sasurvivor > boots_hsurvivor > boots_combat,data/json/items/armor/boots.json
+looks_like_only,boots_wsurvivor,boots_fur,boots_wsurvivor > boots_fur,data/json/items/armor/boots.json
+looks_like_only,bucket_helmet,helmet_plate,bucket_helmet > helmet_plate,data/json/items/armor/helmets.json
+looks_like_only,cabin_chemist_alpha_case,briefcase,cabin_chemist_alpha_case > briefcase,data/json/npcs/cabin_chemist/chemist_missions.json
+looks_like_only,cabin_chemist_trial_records,black_box_transcript,cabin_chemist_trial_records > black_box_transcript,data/json/npcs/cabin_chemist/chemist_missions.json
+looks_like_only,carbon_boots,boots_plate,carbon_boots > boots_plate,data/json/items/armor/boots.json
+looks_like_only,carbon_buckler,shield_banded,carbon_buckler > shield_buckler > shield_banded,data/json/items/armor/shields.json
+looks_like_only,carbon_gloves,gloves_plate,carbon_gloves > gloves_plate,data/json/items/armor/gloves.json
+looks_like_only,carbon_helmet,helmet_barbute,carbon_helmet > helmet_barbute,data/json/items/armor/helmets.json
+looks_like_only,carbon_shield,shield_riot,carbon_shield > shield_riot,data/json/items/armor/shields.json
+looks_like_only,chainmail_suit_faraday,chainmail_suit,chainmail_suit_faraday > chainmail_suit,data/json/items/armor/suits_protection.json
+looks_like_only,character_sheet,survnote,character_sheet > survnote,data/json/items/newspaper.json
+looks_like_only,chestwrap_leather,chestwrap,chestwrap_leather > chestwrap,data/json/items/armor/undergarment.json
+looks_like_only,chestwrap_wool,chestwrap,chestwrap_wool > chestwrap,data/json/items/armor/undergarment.json
+looks_like_only,citrine_dental_grill,gold_dental_grill,citrine_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_bracelet,gold_bracelet,citrine_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_cufflinks,cufflinks,citrine_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_earring,gold_ear,citrine_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_pendant_necklace,gold_necklace,citrine_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_ring,gold_ring,citrine_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,citrine_gold_tiara,crown_golden,citrine_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_bracelet,platinum_bracelet,citrine_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_cufflinks,cufflinks,citrine_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_earring,platinum_ear,citrine_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_pendant_necklace,platinum_necklace,citrine_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_ring,platinum_ring,citrine_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,citrine_platinum_tiara,crown_golden,citrine_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_bracelet,silver_bracelet,citrine_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_cufflinks,cufflinks,citrine_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_earring,silver_ear,citrine_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_pendant_necklace,silver_necklace,citrine_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_ring,silver_ring,citrine_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,citrine_silver_tiara,crown_golden,citrine_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,classified_file_docmission,record_accounting,classified_file_docmission > record_accounting,data/json/items/generic.json
+looks_like_only,corpse_bloody,corpse,corpse_bloody > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_child_calm,corpse,corpse_child_calm > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_child_gunned,corpse,corpse_child_gunned > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_gunned,corpse,corpse_gunned > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_half_beheaded,corpse,corpse_half_beheaded > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_halved_upper,corpse,corpse_halved_upper > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_oldwoman_jewelry,corpse,corpse_oldwoman_jewelry > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_painful,corpse,corpse_painful > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_scorched,corpse,corpse_scorched > corpse,data/json/items/corpses/corpses.json
+looks_like_only,corpse_stabbed,corpse,corpse_stabbed > corpse,data/json/items/corpses/corpses.json
+looks_like_only,crown_golden_survivor,crown_golden,crown_golden_survivor > crown_golden,data/json/items/armor/misc.json
+looks_like_only,death_note,survnote,death_note > survnote,data/json/items/newspaper.json
+looks_like_only,DEBUG_hammer,hammer,DEBUG_hammer > hammer,data/json/enchantments.json
+looks_like_only,debug_nutrition,can_spam,debug_nutrition > can_spam,data/json/items/comestibles/meat_dishes.json
+looks_like_only,diamond_gold_bracelet,gold_bracelet,diamond_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,diamond_gold_cufflinks,cufflinks,diamond_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,diamond_gold_earring,gold_ear,diamond_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,diamond_gold_pendant_necklace,gold_necklace,diamond_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,diamond_gold_tiara,crown_golden,diamond_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,diamond_platinum_bracelet,platinum_bracelet,diamond_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,diamond_platinum_cufflinks,cufflinks,diamond_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,diamond_platinum_pendant_necklace,platinum_necklace,diamond_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,diamond_platinum_ring,platinum_ring,diamond_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_bracelet,silver_bracelet,diamond_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_cufflinks,cufflinks,diamond_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_earring,silver_ear,diamond_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_pendant_necklace,silver_necklace,diamond_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_ring,silver_ring,diamond_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,diamond_silver_tiara,crown_golden,diamond_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,emerald_dental_grill,gold_dental_grill,emerald_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_bracelet,gold_bracelet,emerald_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_cufflinks,cufflinks,emerald_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_earring,gold_ear,emerald_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_pendant_necklace,gold_necklace,emerald_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_ring,gold_ring,emerald_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,emerald_gold_tiara,crown_golden,emerald_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_bracelet,platinum_bracelet,emerald_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_cufflinks,cufflinks,emerald_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_earring,platinum_ear,emerald_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_pendant_necklace,platinum_necklace,emerald_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_ring,platinum_ring,emerald_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,emerald_platinum_tiara,crown_golden,emerald_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_bracelet,silver_bracelet,emerald_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_cufflinks,cufflinks,emerald_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_earring,silver_ear,emerald_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_pendant_necklace,silver_necklace,emerald_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_ring,silver_ring,emerald_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,emerald_silver_tiara,crown_golden,emerald_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,ergometer,f_ergometer,ergometer > f_ergometer,data/json/items/furniture.json
+looks_like_only,fake_3d_printer,3d_printer_basic,fake_3d_printer > 3d_printer_basic,data/json/items/fake.json
+looks_like_only,fake_3d_printer_advanced,3d_printer_advanced,fake_3d_printer_advanced > 3d_printer_advanced,data/json/items/fake.json
+looks_like_only,fake_autoclave,autoclave,fake_autoclave > autoclave,data/json/items/fake.json
+looks_like_only,fake_centrifuge,microcentrifuge,fake_centrifuge > microcentrifuge,data/json/items/fake.json
+looks_like_only,fake_chemistry_set,chemistry_set_basic,fake_chemistry_set > chemistry_set_basic,data/json/items/fake.json
+looks_like_only,fake_cloning_vat_item,fetus,fake_cloning_vat_item > fetus,data/json/items/fake.json
+looks_like_only,fake_gridanalytical_set,analytical_set_basic,fake_gridanalytical_set > analytical_set_basic,data/json/items/fake.json
+looks_like_only,fake_gridcoffeemaker,coffeemaker,fake_gridcoffeemaker > coffeemaker,data/json/items/fake.json
+looks_like_only,fake_gridcon_mix,con_mix,fake_gridcon_mix > con_mix,data/json/items/fake.json
+looks_like_only,fake_griddna_editor,dna_editor,fake_griddna_editor > dna_editor,data/json/items/fake.json
+looks_like_only,fake_gridmicrocentrifuge,microcentrifuge,fake_gridmicrocentrifuge > microcentrifuge,data/json/items/fake.json
+looks_like_only,fake_gridsolderingiron,soldering_iron,fake_gridsolderingiron > soldering_iron,data/json/items/fake.json
+looks_like_only,fake_gridwater_purifier,water_purifier,fake_gridwater_purifier > water_purifier,data/json/items/fake.json
+looks_like_only,flip_flops_exp,flip_flops,flip_flops_exp > flip_flops,data/json/items/armor/boots.json
+looks_like_only,fluid_preserved_brain,jar_3l_glass_sealed,fluid_preserved_brain > jar_3l_glass_sealed,data/json/items/generic.json
+looks_like_only,footrags_leather,socks,footrags_leather > socks,data/json/items/armor/boots.json
+looks_like_only,footrags_wool,socks_wool,footrags_wool > socks_wool,data/json/items/armor/boots.json
+looks_like_only,fsurvivor_suit,survivor_suit,fsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+looks_like_only,garnet_dental_grill,gold_dental_grill,garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_bracelet,gold_bracelet,garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_cufflinks,cufflinks,garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_earring,gold_ear,garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_pendant_necklace,gold_necklace,garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_ring,gold_ring,garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,garnet_gold_tiara,crown_golden,garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_bracelet,platinum_bracelet,garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_cufflinks,cufflinks,garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_earring,platinum_ear,garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_pendant_necklace,platinum_necklace,garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_ring,platinum_ring,garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,garnet_platinum_tiara,crown_golden,garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_bracelet,silver_bracelet,garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_cufflinks,cufflinks,garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_earring,silver_ear,garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_pendant_necklace,silver_necklace,garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_ring,silver_ring,garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,garnet_silver_tiara,crown_golden,garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,gauntlets_acidchitin,gauntlets_larmor,gauntlets_acidchitin > gauntlets_chitin > gauntlets_larmor,data/json/items/armor/gloves.json
+looks_like_only,gauntlets_chitin,gauntlets_larmor,gauntlets_chitin > gauntlets_larmor,data/json/items/armor/gloves.json
+looks_like_only,genome_drive,usb_drive,genome_drive > usb_drive,data/json/items/generic.json
+looks_like_only,genome_drive_black_rat,usb_drive,genome_drive_black_rat > genome_drive > usb_drive,data/json/items/generic.json
+looks_like_only,genome_drive_wolf_mutant_huge,usb_drive,genome_drive_wolf_mutant_huge > genome_drive > usb_drive,data/json/items/generic.json
+looks_like_only,glaive_bone,makeshift_halberd,glaive_bone > makeshift_halberd,data/json/items/melee/spears_and_polearms.json
+looks_like_only,glove_jackson,gloves_leather,glove_jackson > gloves_leather,data/json/items/armor/gloves.json
+looks_like_only,gloves_bag,gloves_wraps,gloves_bag > gloves_wraps,data/json/items/armor/gloves.json
+looks_like_only,gloves_fsurvivor,fire_gauntlets,gloves_fsurvivor > fire_gauntlets,data/json/items/armor/gloves.json
+looks_like_only,gloves_h20survivor,gloves_rubber,gloves_h20survivor > gloves_rubber,data/json/items/armor/swimming.json
+looks_like_only,gloves_hsurvivor,fire_gauntlets,gloves_hsurvivor > fire_gauntlets,data/json/items/armor/gloves.json
+looks_like_only,gloves_plate_superalloy,gloves_plate,gloves_plate_superalloy > gloves_plate,data/json/items/armor/gloves.json
+looks_like_only,gloves_sasurvivor,fire_gauntlets,gloves_sasurvivor > gloves_hsurvivor > fire_gauntlets,data/json/items/armor/gloves.json
+looks_like_only,gloves_survivor_fingerless,gloves_lsurvivor,gloves_survivor_fingerless > gloves_lsurvivor,data/json/items/armor/gloves.json
+looks_like_only,gloves_wool_fingerless,gloves_fingerless,gloves_wool_fingerless > gloves_fingerless,data/json/items/armor/gloves.json
+looks_like_only,gloves_wraps_leather,gloves_wraps,gloves_wraps_leather > gloves_wraps,data/json/items/armor/gloves.json
+looks_like_only,gloves_wraps_wool,gloves_wraps,gloves_wraps_wool > gloves_wraps,data/json/items/armor/gloves.json
+looks_like_only,gloves_wsurvivor,gloves_winter,gloves_wsurvivor > gloves_winter,data/json/items/armor/gloves.json
+looks_like_only,grape_bush,t_shrub_grape,grape_bush > t_shrub_grape,data/json/items/terrain.json
+looks_like_only,grape_bush_h,t_shrub_grape_harvested,grape_bush_h > t_shrub_grape_harvested,data/json/items/terrain.json
+looks_like_only,gridautoclave,autoclave,gridautoclave > autoclave,data/json/items/fake.json
+looks_like_only,h20survivor_suit,wetsuit,h20survivor_suit > wetsuit,data/json/items/armor/swimming.json
+looks_like_only,HAADF_t_substrate,file,HAADF_t_substrate > log_immersion27 > file,data/json/items/generic.json
+looks_like_only,heavybag,f_punching_bag,heavybag > f_punching_bag,data/json/items/furniture.json
+looks_like_only,helm_trench,helmet_scrap,helm_trench > helmet_scrap,data/json/items/armor/ballistic_armor.json
+looks_like_only,helmet_acidchitin,helmet_larmor,helmet_acidchitin > helmet_chitin > helmet_larmor,data/json/items/armor/helmets.json
+looks_like_only,helmet_barbute_superalloy,helmet_barbute,helmet_barbute_superalloy > helmet_barbute,data/json/items/armor/helmets.json
+looks_like_only,helmet_chitin,helmet_larmor,helmet_chitin > helmet_larmor,data/json/items/armor/helmets.json
+looks_like_only,helmet_hsurvivor,helmet_survivor,helmet_hsurvivor > helmet_survivor,data/json/items/armor/helmets.json
+looks_like_only,helmet_plate_superalloy,helmet_plate,helmet_plate_superalloy > helmet_plate,data/json/items/armor/helmets.json
+looks_like_only,helmet_sasurvivor,helmet_survivor,helmet_sasurvivor > helmet_hsurvivor > helmet_survivor,data/json/items/armor/helmets.json
+looks_like_only,hood_fsurvivor,hood_survivor,hood_fsurvivor > hood_survivor,data/json/items/armor/hoods.json
+looks_like_only,hood_h20survivor,wetsuit_hood,hood_h20survivor > wetsuit_hood,data/json/items/armor/swimming.json
+looks_like_only,hood_lsurvivor,hood_survivor,hood_lsurvivor > hood_survivor,data/json/items/armor/hoods.json
+looks_like_only,hood_wsurvivor,hood_survivor,hood_wsurvivor > hood_survivor,data/json/items/armor/hoods.json
+looks_like_only,hoodie_drugrug,wool_hoodie,hoodie_drugrug > wool_hoodie,data/json/items/armor/torso_clothes.json
+looks_like_only,hsurvivor_suit,survivor_suit,hsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+looks_like_only,hub_energy_photonics_assembly,briefcase,hub_energy_photonics_assembly > briefcase,data/json/items/mission/hub_energy.json
+looks_like_only,hub_recon_receiver,receiver,hub_recon_receiver > receiver,data/json/npcs/robofac/robotics_trials.json
+looks_like_only,hub_recon_recorder,mp3,hub_recon_recorder > mp3,data/json/npcs/robofac/robotics_trials.json
+looks_like_only,hub_regen_core,robot_controls,hub_regen_core > hub_robotics_control_module > robot_controls,data/json/npcs/robofac/robotics_trials.json
+looks_like_only,hub_robotics_control_module,robot_controls,hub_robotics_control_module > robot_controls,data/json/npcs/robofac/NPC_Dr_Nadia_Sokolov.json
+looks_like_only,hub_shoggoth_records,black_box_transcript,hub_shoggoth_records > black_box_transcript,data/json/items/mission/hub_xenoscience.json
+looks_like_only,huckleberry_bush,t_shrub_huckleberry,huckleberry_bush > t_shrub_huckleberry,data/json/items/terrain.json
+looks_like_only,huckleberry_bush_h,t_shrub_huckleberry_harvested,huckleberry_bush_h > t_shrub_huckleberry_harvested,data/json/items/terrain.json
+looks_like_only,iggaak,sunglasses,iggaak > sunglasses,data/json/items/armor/eyewear.json
+looks_like_only,jacket_leather_bone,jacket_leather_mod,jacket_leather_bone > jacket_leather_mod,data/json/items/armor/torso_armor.json
+looks_like_only,jamadhar,knuckle_katar,jamadhar > knuckle_katar,data/json/items/melee/unarmed_weapons.json
+looks_like_only,jamadhar_carbon,knuckle_katar,jamadhar_carbon > jamadhar > knuckle_katar,data/json/items/melee/unarmed_weapons.json
+looks_like_only,javelin_bag,quiver,javelin_bag > quiver,data/json/items/armor/ammo_pouch.json
+looks_like_only,jerrypack,backpack,jerrypack > backpack,data/json/items/armor/storage.json
+looks_like_only,katar_carbon,katar,katar_carbon > katar,data/json/items/melee/unarmed_weapons.json
+looks_like_only,keffiyeh,scarf,keffiyeh > scarf,data/json/items/armor/scarfs.json
+looks_like_only,kilt_leather,kilt,kilt_leather > kilt,data/json/items/armor/legs_clothes.json
+looks_like_only,kirpan_cheap,kirpan,kirpan_cheap > kirpan,data/json/items/melee/swords_and_blades.json
+looks_like_only,knife_triffid,knife_stinger,knife_triffid > knife_stinger,data/json/items/melee/swords_and_blades.json
+looks_like_only,landough_calrisean,jar_glass_sealed,landough_calrisean > jar_glass_sealed,data/json/npcs/refugee_center/surface_refugees/NPC_Dana_Nunez.json
+looks_like_only,leg_warmers_f,leg_warmers,leg_warmers_f > leg_warmers,data/json/items/armor/undergarment.json
+looks_like_only,legguard_paper,legguard_hard,legguard_paper > legguard_hard,data/json/items/armor/legs_armor.json
+looks_like_only,log_immersion27,file,log_immersion27 > file,data/json/items/generic.json
+looks_like_only,loincloth_leather,loincloth,loincloth_leather > loincloth,data/json/items/armor/legs_clothes.json
+looks_like_only,loincloth_wool,loincloth,loincloth_wool > loincloth,data/json/items/armor/legs_clothes.json
+looks_like_only,long_undertop_sleeveless,long_undertop,long_undertop_sleeveless > long_undertop,data/json/items/armor/undergarment.json
+looks_like_only,lsurvivor_suit,survivor_suit,lsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+looks_like_only,makeshift_bayonet,spike,makeshift_bayonet > spike,data/json/items/gunmod/underbarrel.json
+looks_like_only,makeshift_headwrap,mask_ski,makeshift_headwrap > mask_ski,data/json/items/armor/masks.json
+looks_like_only,makeshift_knapsack,ragpouch,makeshift_knapsack > ragpouch,data/json/items/armor/storage.json
+looks_like_only,makeshift_sling,ragpouch,makeshift_sling > ragpouch,data/json/items/armor/storage.json
+looks_like_only,marloss_scarf,scarf,marloss_scarf > scarf,data/json/items/armor/scarfs.json
+looks_like_only,money_pile,money_bundle,money_pile > money_bundle,data/json/items/generic.json
+looks_like_only,mre_accessory,mre_beef_box,mre_accessory > mre_beef_box,data/json/items/comestibles/mre.json
+looks_like_only,mre_dessert,mre_beef_box,mre_dessert > mre_beef_box,data/json/items/comestibles/mre.json
+looks_like_only,nodachi_carbon,nodachi,nodachi_carbon > nodachi,data/json/items/melee/swords_and_blades.json
+looks_like_only,oldguard_armor,ballistic_vest_heavy,oldguard_armor > ballistic_vest_heavy,data/json/items/armor/ballistic_armor.json
+looks_like_only,opal_gold_bracelet,gold_bracelet,opal_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,opal_gold_cufflinks,cufflinks,opal_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,opal_gold_earring,gold_ear,opal_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,opal_gold_pendant_necklace,gold_necklace,opal_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,opal_gold_ring,gold_ring,opal_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,opal_gold_tiara,crown_golden,opal_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_bracelet,platinum_bracelet,opal_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_cufflinks,cufflinks,opal_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_earring,platinum_ear,opal_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_pendant_necklace,platinum_necklace,opal_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_ring,platinum_ring,opal_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,opal_platinum_tiara,crown_golden,opal_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_bracelet,silver_bracelet,opal_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_cufflinks,cufflinks,opal_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_earring,silver_ear,opal_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_pendant_necklace,silver_necklace,opal_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_ring,silver_ring,opal_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,opal_silver_tiara,crown_golden,opal_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,peanut_bush,t_shrub_peanut,peanut_bush > t_shrub_peanut,data/json/items/terrain.json
+looks_like_only,peanut_bush_h,t_shrub_peanut_harvested,peanut_bush_h > t_shrub_peanut_harvested,data/json/items/terrain.json
+looks_like_only,pearl_gold_bracelet,gold_bracelet,pearl_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,pearl_gold_cufflinks,cufflinks,pearl_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,pearl_gold_earring,gold_ear,pearl_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,pearl_gold_pendant_necklace,gold_necklace,pearl_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,pearl_gold_ring,gold_ring,pearl_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,pearl_gold_tiara,crown_golden,pearl_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_bracelet,platinum_bracelet,pearl_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_cufflinks,cufflinks,pearl_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_earring,platinum_ear,pearl_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_pendant_necklace,platinum_necklace,pearl_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_ring,platinum_ring,pearl_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,pearl_platinum_tiara,crown_golden,pearl_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_bracelet,silver_bracelet,pearl_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_cufflinks,cufflinks,pearl_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_earring,silver_ear,pearl_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_pendant_necklace,silver_necklace,pearl_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_ring,silver_ring,pearl_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,pearl_silver_tiara,crown_golden,pearl_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,peridot_dental_grill,gold_dental_grill,peridot_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_bracelet,gold_bracelet,peridot_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_cufflinks,cufflinks,peridot_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_earring,gold_ear,peridot_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_pendant_necklace,gold_necklace,peridot_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_ring,gold_ring,peridot_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,peridot_gold_tiara,crown_golden,peridot_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_bracelet,platinum_bracelet,peridot_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_cufflinks,cufflinks,peridot_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_earring,platinum_ear,peridot_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_pendant_necklace,platinum_necklace,peridot_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_ring,platinum_ring,peridot_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,peridot_platinum_tiara,crown_golden,peridot_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_bracelet,silver_bracelet,peridot_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_cufflinks,cufflinks,peridot_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_earring,silver_ear,peridot_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_pendant_necklace,silver_necklace,peridot_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_ring,silver_ring,peridot_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,peridot_silver_tiara,crown_golden,peridot_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,physics_anomaly_description,file,physics_anomaly_description > file,data/json/items/generic.json
+looks_like_only,physics_anomaly_epsilon,file,physics_anomaly_epsilon > physics_anomaly_description > file,data/json/items/generic.json
+looks_like_only,pot_xlhelmet,pot_helmet,pot_xlhelmet > pot_helmet,data/json/items/armor/helmets.json
+looks_like_only,power_armor_ammo_pouch,ammo_pouch,power_armor_ammo_pouch > ammo_pouch,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_ammo_satchel,ammo_satchel,power_armor_ammo_satchel > ammo_satchel,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_ammo_satchel_leg,ammo_satchel_leg,power_armor_ammo_satchel_leg > ammo_satchel_leg,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_axe_ring,axe_ring,power_armor_axe_ring > axe_ring,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_back_holster,back_holster,power_armor_back_holster > back_holster,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_baldric,baldric,power_armor_baldric > baldric,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_bscabbard,bscabbard,power_armor_bscabbard > bscabbard,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_chest_rig,chestrig,power_armor_chest_rig > chestrig,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_grenade_pouch,grenade_pouch,power_armor_grenade_pouch > grenade_pouch,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_holster,holster,power_armor_holster > holster,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_legpouch_large,legpouch_large,power_armor_legpouch_large > legpouch_large,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_mag_satchel_leg,mag_satchel_leg,power_armor_mag_satchel_leg > mag_satchel_leg,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_scabbard,scabbard,power_armor_scabbard > scabbard,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_sheath,sheath,power_armor_sheath > sheath,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_sholster,sholster,power_armor_sholster > sholster,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_shoulder_holster,shoulder_holster,power_armor_shoulder_holster > shoulder_holster,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_shoulder_pouch,shoulder_pouch,power_armor_shoulder_pouch > shoulder_pouch,data/json/items/armor/power_armor.json
+looks_like_only,power_armor_XL_holster,XL_holster,power_armor_XL_holster > XL_holster,data/json/items/armor/power_armor.json
+looks_like_only,quiver_birchbark_atlatl,quiver_birchbark,quiver_birchbark_atlatl > quiver_birchbark,data/json/items/armor/ammo_pouch.json
+looks_like_only,raspberry_bush,t_shrub_raspberry,raspberry_bush > t_shrub_raspberry,data/json/items/terrain.json
+looks_like_only,raspberry_bush_h,t_shrub_raspberry_harvested,raspberry_bush_h > t_shrub_raspberry_harvested,data/json/items/terrain.json
+looks_like_only,report_t_substrate,file,report_t_substrate > log_immersion27 > file,data/json/items/generic.json
+looks_like_only,roller_shoes_on,sneakers,roller_shoes_on > sneakers,data/json/items/armor/boots.json
+looks_like_only,ruby_dental_grill,gold_dental_grill,ruby_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_bracelet,gold_bracelet,ruby_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_cufflinks,cufflinks,ruby_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_earring,gold_ear,ruby_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_pendant_necklace,gold_necklace,ruby_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_ring,gold_ring,ruby_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,ruby_gold_tiara,crown_golden,ruby_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_bracelet,platinum_bracelet,ruby_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_cufflinks,cufflinks,ruby_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_earring,platinum_ear,ruby_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_pendant_necklace,platinum_necklace,ruby_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_ring,platinum_ring,ruby_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,ruby_platinum_tiara,crown_golden,ruby_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_bracelet,silver_bracelet,ruby_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_cufflinks,cufflinks,ruby_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_earring,silver_ear,ruby_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_pendant_necklace,silver_necklace,ruby_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_ring,silver_ring,ruby_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,ruby_silver_tiara,crown_golden,ruby_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,saddlebag_small_quadruped,dump_pouch,saddlebag_small_quadruped > dump_pouch,data/json/items/armor/pets_small_quadruped_armor.json
+looks_like_only,sai_weapon,tanto,sai_weapon > tanto,data/json/items/melee/unarmed_weapons.json
+looks_like_only,salsurvivor_suit,survivor_suit,salsurvivor_suit > lsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+looks_like_only,salt_lick,adobe_brick,salt_lick > adobe_brick,data/json/items/generic.json
+looks_like_only,sapphire_dental_grill,gold_dental_grill,sapphire_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_bracelet,gold_bracelet,sapphire_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_cufflinks,cufflinks,sapphire_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_earring,gold_ear,sapphire_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_pendant_necklace,gold_necklace,sapphire_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_ring,gold_ring,sapphire_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_gold_tiara,crown_golden,sapphire_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_bracelet,platinum_bracelet,sapphire_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_cufflinks,cufflinks,sapphire_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_earring,platinum_ear,sapphire_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_pendant_necklace,platinum_necklace,sapphire_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_ring,platinum_ring,sapphire_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_platinum_tiara,crown_golden,sapphire_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_bracelet,silver_bracelet,sapphire_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_cufflinks,cufflinks,sapphire_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_earring,silver_ear,sapphire_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_pendant_necklace,silver_necklace,sapphire_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_ring,silver_ring,sapphire_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,sapphire_silver_tiara,crown_golden,sapphire_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,sasurvivor_suit,survivor_suit,sasurvivor_suit > hsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+looks_like_only,scrap_trader_shipping_manifest,record_accounting,scrap_trader_shipping_manifest > record_accounting,data/json/npcs/scrap_trader/scrap_trader_missions.json
+looks_like_only,shark_suit_faraday,chainmail_hauberk,shark_suit_faraday > chainmail_hauberk,data/json/items/armor/swimming.json
+looks_like_only,sheath_birchbark,sheath,sheath_birchbark > sheath,data/json/items/armor/sheath.json
+looks_like_only,shield_bronze,shield_banded,shield_bronze > shield_banded,data/json/items/armor/shields.json
+looks_like_only,shield_buckler,shield_banded,shield_buckler > shield_banded,data/json/items/armor/shields.json
+looks_like_only,shield_buckler_superalloy,shield_banded,shield_buckler_superalloy > shield_buckler > shield_banded,data/json/items/armor/shields.json
+looks_like_only,shield_kevlar,shield_leather,shield_kevlar > shield_leather,data/json/items/armor/shields.json
+looks_like_only,shield_kevlar_large,shield_leather_large,shield_kevlar_large > shield_leather_large,data/json/items/armor/shields.json
+looks_like_only,shield_scute,shield_leather_large,shield_scute > shield_leather_large,data/json/items/armor/shields.json
+looks_like_only,shield_spiked_large,shield_banded_large,shield_spiked_large > shield_banded_large,data/json/items/armor/shields.json
+looks_like_only,shield_targe_wooden,shield_wooden,shield_targe_wooden > shield_wooden,data/json/items/armor/shields.json
+looks_like_only,shield_welded_composite,shield_welded,shield_welded_composite > shield_welded_hard > shield_welded,data/json/items/armor/shields.json
+looks_like_only,shield_welded_hard,shield_welded,shield_welded_hard > shield_welded,data/json/items/armor/shields.json
+looks_like_only,shield_welded_superalloy,shield_welded,shield_welded_superalloy > shield_welded,data/json/items/armor/shields.json
+looks_like_only,shoes_birchbark,clogs,shoes_birchbark > clogs,data/json/items/armor/boots.json
+looks_like_only,shoes_bowling,dress_shoes,shoes_bowling > dress_shoes,data/json/items/armor/boots.json
+looks_like_only,skirt_armor_plate,skirt_armor,skirt_armor_plate > skirt_armor,data/json/items/armor/legs_armor.json
+looks_like_only,sleeping_bag_fur,sleeping_bag,sleeping_bag_fur > sleeping_bag,data/json/items/armor/misc.json
+looks_like_only,sleeping_bag_fur_roll,sleeping_bag_roll,sleeping_bag_fur_roll > sleeping_bag_roll,data/json/items/armor/misc.json
+looks_like_only,sleeveless_duster_survivor,duster_survivor,sleeveless_duster_survivor > duster_survivor,data/json/items/armor/coats.json
+looks_like_only,sleeveless_trenchcoat_survivor,duster_survivor,sleeveless_trenchcoat_survivor > sleeveless_duster_survivor > duster_survivor,data/json/items/armor/coats.json
+looks_like_only,sockmitts,mittens,sockmitts > mittens,data/json/items/armor/gloves.json
+looks_like_only,socks_bag,socks,socks_bag > socks,data/json/items/armor/boots.json
+looks_like_only,socks_bowling,socks,socks_bowling > socks,data/json/items/armor/boots.json
+looks_like_only,spike_staff,i_staff,spike_staff > i_staff,data/json/items/melee/bludgeons.json
+looks_like_only,stillsuit,jumpsuit,stillsuit > jumpsuit,data/json/items/armor/suits_protection.json
+looks_like_only,stockings_snake_tail,leg_warmers,stockings_snake_tail > stockings_tent_legs > leg_warmers,data/json/items/armor/boots.json
+looks_like_only,stockings_snake_tail_fur,leg_warmers,stockings_snake_tail_fur > stockings_snake_tail > stockings_tent_legs > leg_warmers,data/json/items/armor/boots.json
+looks_like_only,stockings_snake_tail_leather,leg_warmers,stockings_snake_tail_leather > stockings_snake_tail > stockings_tent_legs > leg_warmers,data/json/items/armor/boots.json
+looks_like_only,stockings_snake_tail_wool,leg_warmers,stockings_snake_tail_wool > stockings_snake_tail > stockings_tent_legs > leg_warmers,data/json/items/armor/boots.json
+looks_like_only,stockings_tent_arms,arm_warmers,stockings_tent_arms > arm_warmers,data/json/items/armor/gloves.json
+looks_like_only,stockings_tent_legs,leg_warmers,stockings_tent_legs > leg_warmers,data/json/items/armor/boots.json
+looks_like_only,stone_pouch,ammo_satchel,stone_pouch > ammo_satchel,data/json/items/armor/bandolier.json
+looks_like_only,strawberry_bush,t_shrub_strawberry,strawberry_bush > t_shrub_strawberry,data/json/items/terrain.json
+looks_like_only,strawberry_bush_h,t_shrub_strawberry_harvested,strawberry_bush_h > t_shrub_strawberry_harvested,data/json/items/terrain.json
+looks_like_only,survivor_belt_notools,holster,survivor_belt_notools > holster,data/json/items/armor/belts.json
+looks_like_only,survivor_hiking_backpack,backpack,survivor_hiking_backpack > backpack,data/json/items/armor/storage.json
+looks_like_only,survivor_runner_pack,backpack,survivor_runner_pack > backpack,data/json/items/armor/storage.json
+looks_like_only,sword_cane,rapier,sword_cane > rapier,data/json/items/melee/swords_and_blades.json
+looks_like_only,sword_crude,sword_wood,sword_crude > sword_wood,data/json/items/melee/swords_and_blades.json
+looks_like_only,sword_metal,longsword,sword_metal > longsword,data/json/items/melee/swords_and_blades.json
+looks_like_only,sword_nail,sword_wood,sword_nail > sword_wood,data/json/items/melee/swords_and_blades.json
+looks_like_only,tabi_gi,socks,tabi_gi > socks,data/json/items/armor/boots.json
+looks_like_only,table_pool,f_pool_table,table_pool > f_pool_table,data/json/items/furniture.json
+looks_like_only,tacoma_barton_goggles,goggles_welding,tacoma_barton_goggles > goggles_welding,data/json/npcs/tacoma_ranch/tacoma_third_man.json
+looks_like_only,tacoma_grain_manifest,record_accounting,tacoma_grain_manifest > record_accounting,data/json/npcs/tacoma_ranch/tacoma_bitter_harvest.json
+looks_like_only,tacoma_hoist_docket,paper,tacoma_hoist_docket > paper,data/json/npcs/tacoma_ranch/tacoma_third_man.json
+looks_like_only,tacoma_keene_records,record_accounting,tacoma_keene_records > record_accounting,data/json/npcs/tacoma_ranch/tacoma_last_seeds.json
+looks_like_only,tacoma_keene_seeds,can_food,tacoma_keene_seeds > can_food,data/json/npcs/tacoma_ranch/tacoma_last_seeds.json
+looks_like_only,test_enchanted_hawkeye,glasses_bal,test_enchanted_hawkeye > glasses_bal,data/json/items/armor/eyewear.json
+looks_like_only,tin_plate,ceramic_plate,tin_plate > ceramic_plate,data/json/items/generic/dining_kitchen.json
+looks_like_only,tinfoil_hat,hat_cotton,tinfoil_hat > hat_cotton,data/json/items/armor/hats.json
+looks_like_only,tourmaline_dental_grill,gold_dental_grill,tourmaline_dental_grill > garnet_dental_grill > gold_dental_grill,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_bracelet,gold_bracelet,tourmaline_gold_bracelet > garnet_gold_bracelet > gold_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_cufflinks,cufflinks,tourmaline_gold_cufflinks > garnet_gold_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_earring,gold_ear,tourmaline_gold_earring > garnet_gold_earring > gold_ear,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_pendant_necklace,gold_necklace,tourmaline_gold_pendant_necklace > garnet_gold_pendant_necklace > gold_necklace,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_ring,gold_ring,tourmaline_gold_ring > garnet_gold_ring > gold_ring,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_gold_tiara,crown_golden,tourmaline_gold_tiara > garnet_gold_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_bracelet,platinum_bracelet,tourmaline_platinum_bracelet > garnet_platinum_bracelet > platinum_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_cufflinks,cufflinks,tourmaline_platinum_cufflinks > garnet_platinum_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_earring,platinum_ear,tourmaline_platinum_earring > garnet_platinum_earring > platinum_ear,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_pendant_necklace,platinum_necklace,tourmaline_platinum_pendant_necklace > garnet_platinum_pendant_necklace > platinum_necklace,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_ring,platinum_ring,tourmaline_platinum_ring > garnet_platinum_ring > platinum_ring,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_platinum_tiara,crown_golden,tourmaline_platinum_tiara > garnet_platinum_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_bracelet,silver_bracelet,tourmaline_silver_bracelet > garnet_silver_bracelet > silver_bracelet,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_cufflinks,cufflinks,tourmaline_silver_cufflinks > garnet_silver_cufflinks > cufflinks,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_earring,silver_ear,tourmaline_silver_earring > garnet_silver_earring > silver_ear,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_pendant_necklace,silver_necklace,tourmaline_silver_pendant_necklace > garnet_silver_pendant_necklace > silver_necklace,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_ring,silver_ring,tourmaline_silver_ring > garnet_silver_ring > silver_ring,data/json/items/armor/jewelry.json
+looks_like_only,tourmaline_silver_tiara,crown_golden,tourmaline_silver_tiara > garnet_silver_tiara > crown_golden,data/json/items/armor/jewelry.json
+looks_like_only,trade_writ_lumberyard,mag_glam,trade_writ_lumberyard > mag_glam,data/json/items/fluff.json
+looks_like_only,trade_writ_scrap,mag_glam,trade_writ_scrap > mag_glam,data/json/items/fluff.json
+looks_like_only,treadmill,f_treadmill,treadmill > f_treadmill,data/json/items/furniture.json
+looks_like_only,weightbench,f_exercise,weightbench > f_exercise,data/json/items/furniture.json
+looks_like_only,wsurvivor_suit,survivor_suit,wsurvivor_suit > survivor_suit,data/json/items/armor/suits_protection.json
+missing,2h_flail_steel,,,data/json/items/melee/bludgeons.json
+missing,2h_flail_wood,,,data/json/items/melee/bludgeons.json
+missing,acidchitin_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,acidchitin_armor_small_quadruped,,,data/json/items/armor/pets_small_quadruped_armor.json
+missing,ammolink223,,,data/json/items/generic/ammolink.json
+missing,ammolink25mm,,,data/json/items/ammo/tankammo.json
+missing,ammolink277,,,data/json/items/generic/ammolink.json
+missing,ammolink3006,,,data/json/items/generic/ammolink.json
+missing,ammolink308,,,data/json/items/generic/ammolink.json
+missing,ammolink40mm,,,data/json/items/generic/ammolink.json
+missing,ammolink50,,,data/json/items/generic/ammolink.json
+missing,ammolink762R,,,data/json/items/generic/ammolink.json
+missing,arcade,,,data/json/items/furniture.json
+missing,atgm_spent,,,data/json/items/generic/casing.json
+missing,atomic_pseudo_churn,,,data/json/items/tool/cooking.json
+missing,bagh_nakha,,,data/json/items/melee/unarmed_weapons.json
+missing,ballmachine,,,data/json/items/furniture.json
+missing,base_ceramic_dish,,,data/json/items/generic/dining_kitchen.json
+missing,base_cookpot,,,data/json/items/generic/dining_kitchen.json
+missing,base_glass_dish,,,data/json/items/generic/dining_kitchen.json
+missing,base_plastic_dish,,,data/json/items/generic/dining_kitchen.json
+missing,base_tin_dish,,,data/json/items/generic/dining_kitchen.json
+missing,base_toiletries,,,data/json/items/generic/bathroom_house.json
+missing,battleship,,,data/json/items/fluff.json
+missing,billybass,,,data/json/items/furniture.json
+missing,blunt_lit,,,data/json/items/generic.json
+missing,butter_churn,,,data/json/items/tool/cooking.json
+missing,butterfly_swords,,,data/json/items/melee/swords_and_blades.json
+missing,cards_magic,,,data/json/items/fluff.json
+missing,catan,,,data/json/items/fluff.json
+missing,cestus,,,data/json/items/melee/unarmed_weapons.json
+missing,cestus_tooth,,,data/json/items/melee/unarmed_weapons.json
+missing,chainmail_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,chainmail_armor_small_quadruped,,,data/json/items/armor/pets_small_quadruped_armor.json
+missing,chaos_dagger,,,data/json/artifact/debug_artifacts.json
+missing,chaos_dagger_on,,,data/json/artifact/debug_artifacts.json
+missing,checkers,,,data/json/items/fluff.json
+missing,chess,,,data/json/items/fluff.json
+missing,chitin_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,chitin_armor_small_quadruped,,,data/json/items/armor/pets_small_quadruped_armor.json
+missing,cig_lit,,,data/json/items/generic.json
+missing,cigar_lit,,,data/json/items/generic.json
+missing,clairvoyance_plus_plus_rod,,,data/json/items/fake.json
+missing,clairvoyance_plus_rod,,,data/json/items/fake.json
+missing,clay_pot_flower,,,data/json/items/generic.json
+missing,clue,,,data/json/items/fluff.json
+missing,debug_pacifist_enchantment,,,data/json/artifact/debug_artifacts.json
+missing,debug_pain_enchantment,,,data/json/artifact/debug_artifacts.json
+missing,debug_trait_enchantment,,,data/json/artifact/debug_artifacts.json
+missing,digital_3d_printing_guide,,,data/json/items/digital_media.json
+missing,digital_advanced_trap_blueprints,,,data/json/items/digital_trap_blueprints.json
+missing,digital_archery_blueprints,,,data/json/items/digital_weapon_blueprints.json
+missing,digital_bartender_drinks_list,,,data/json/items/digital_media.json
+missing,digital_basic_trap_blueprints,,,data/json/items/digital_trap_blueprints.json
+missing,digital_blade_blueprints,,,data/json/items/digital_weapon_blueprints.json
+missing,digital_camera_photo_collection,,,data/json/items/digital_media.json
+missing,digital_character_sheet,,,data/json/items/digital_media.json
+missing,digital_chemical_synthesis_sheet,,,data/json/items/digital_media.json
+missing,digital_cooking_recipe_archive,,,data/json/items/digital_media.json
+missing,digital_electronic_blueprints,,,data/json/items/digital_media.json
+missing,digital_firearm_blueprints,,,data/json/items/digital_weapon_blueprints.json
+missing,digital_genome_sample,,,data/json/items/digital_media.json
+missing,digital_hello_world,,,data/json/items/digital_media.json
+missing,digital_home_video,,,data/json/items/digital_media.json
+missing,digital_mechanical_trap_blueprints,,,data/json/items/digital_trap_blueprints.json
+missing,digital_music_collection,,,data/json/items/digital_media.json
+missing,digital_nft_artwork,,,data/json/items/digital_media.json
+missing,digital_nft_collectible,,,data/json/items/digital_media.json
+missing,digital_nft_real_estate,,,data/json/items/digital_media.json
+missing,digital_piercing_weapon_blueprints,,,data/json/items/digital_weapon_blueprints.json
+missing,digital_radio_archive,,,data/json/items/digital_media.json
+missing,digital_saved_email,,,data/json/items/digital_media.json
+missing,digital_saved_flier,,,data/json/items/digital_media.json
+missing,digital_saved_news,,,data/json/items/digital_media.json
+missing,digital_scanned_text,,,data/json/items/digital_media.json
+missing,digital_science_recipe_archive,,,data/json/items/digital_media.json
+missing,digital_tailoring_recipe_archive,,,data/json/items/digital_media.json
+missing,digital_voice_memo,,,data/json/items/digital_media.json
+missing,digital_workshop_tool_plans,,,data/json/items/digital_media.json
+missing,dnd,,,data/json/items/fluff.json
+missing,dp12_aux_shotgun,,,data/json/items/gunmod/underbarrel.json
+missing,drinking_hat,,,data/json/items/armor/hats.json
+missing,fertilizer,,,data/json/items/generic.json
+missing,g_warhammer,,,data/json/items/fluff.json
+missing,g_warhammer40k,,,data/json/items/fluff.json
+missing,generic_no_ammo,,,data/json/items/ammo.json
+missing,glass_macuahuitl,,,data/json/items/melee/swords_and_blades.json
+missing,homewrecker,,,data/json/items/melee/bludgeons.json
+missing,joint_lit,,,data/json/items/generic.json
+missing,kevlar_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,khopesh,,,data/json/items/melee/swords_and_blades.json
+missing,ksg_aux_shotgun,,,data/json/items/gunmod/underbarrel.json
+missing,ksg25_aux_shotgun,,,data/json/items/gunmod/underbarrel.json
+missing,lajatang,,,data/json/items/melee/swords_and_blades.json
+missing,leatherbone_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,leatherbone_armor_small_quadruped,,,data/json/items/armor/pets_small_quadruped_armor.json
+missing,leg_warmers_xlf,,,data/json/items/armor/boots.json
+missing,makeshift_scythe_war,,,data/json/items/melee/spears_and_polearms.json
+missing,metabolism,,,data/json/items/generic.json
+missing,mjolnir,,,data/json/items/melee/bludgeons.json
+missing,monopoly,,,data/json/items/fluff.json
+missing,movie_poster,,,data/json/items/newspaper.json
+missing,mut_quills,,,data/json/items/gun/bio.json
+missing,necropolis_leaflet,,,data/json/items/newspaper.json
+missing,nonsensoleum,,,data/json/items/generic.json
+missing,pack_basket,,,data/json/items/armor/storage.json
+missing,pictionary,,,data/json/items/fluff.json
+missing,pinball,,,data/json/items/furniture.json
+missing,plastic_bag_vac,,,data/json/items/containers.json
+missing,plate_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,pool_ball,,,data/json/items/generic/toys_and_sports.json
+missing,radiant_blade,,,data/json/items/melee/swords_and_blades.json
+missing,railroad_track_small,,,data/json/items/generic.json
+missing,razor_macuahuitl,,,data/json/items/melee/swords_and_blades.json
+missing,rubber_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,sandwich_generic,,,data/json/items/comestibles/sandwich.json
+missing,scorecard,,,data/json/items/generic/toys_and_sports.json
+missing,scythe_war,,,data/json/items/melee/spears_and_polearms.json
+missing,software,,,data/json/items/software.json
+missing,software_blood_data,,,data/json/items/software.json
+missing,software_cryptow,,,data/json/items/software.json
+missing,software_electronics_reference,,,data/json/items/software.json
+missing,software_lab_data,,,data/json/items/software.json
+missing,software_train_data,,,data/json/items/software.json
+missing,spiked_boxing,,,data/json/items/melee/unarmed_weapons.json
+missing,stab_plate,,,data/json/items/armor/ballistic_armor.json
+missing,strippole,,,data/json/items/furniture.json
+missing,superalloy_armor_medium_quadruped,,,data/json/items/armor/pets_medium_quadruped_armor.json
+missing,superalloy_armor_small_quadruped,,,data/json/items/armor/pets_small_quadruped_armor.json
+missing,sword_xiphos,,,data/json/items/melee/swords_and_blades.json
+missing,table_roul,,,data/json/items/furniture.json
+missing,testcomest,,,data/json/items/comestibles/other.json
+missing,tooth_leiomano,,,data/json/items/melee/swords_and_blades.json
+missing,ts12_aux_shotgun,,,data/json/items/gunmod/underbarrel.json
+missing,ts12_aux_shotgun2,,,data/json/items/gunmod/underbarrel.json
+missing,upstest,,,data/json/items/gunmod/barrel.json

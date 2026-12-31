@@ -7,13 +7,11 @@
 #    include "sdl_geometry.h"
 #    include "sdl_wrappers.h"
 #    include "sdltiles.h"
-#    include "type_id.h"
 #    include "ui/game_ui_constants.h"
 
 #    include <SDL3/SDL.h>
 #    include <exception>
 #    include <utility>
-#    include <vector>
 
 // defined in sdltiles.cpp with no header declaration (cata_tiles.cpp redeclares them
 // the same way); set_draw_scale divides by them and only init_interface() sets them
@@ -49,13 +47,13 @@ tile_context_fixture::tile_context_fixture(const bool alias_overmap_context)
         set_sdl_renderer(std::move(renderer));
         pimpl_->installed_renderer = true;
     }
-    // smallest shipped tileset; the tests only assert relative scale changes
-    const std::vector<mod_id> no_mods;
+    // Test art provides dimensions and one fallback sprite.
+    constexpr auto fixture_directory = "tests/data/tilesets/orthographic";
     try {
         pimpl_->geometry = std::make_unique<DefaultGeometryRenderer>();
         pimpl_->tiles = std::make_shared<cata_tiles>(get_sdl_renderer(), pimpl_->geometry);
         pimpl_->tiles->load_tileset(
-            "ASCIITiles", no_mods, /*precheck=*/false, /*force=*/true,
+            fixture_directory, /*precheck=*/false, /*force=*/true,
             /*pump_events=*/false);
         if (alias_overmap_context) {
             pimpl_->overmap_tiles = pimpl_->tiles;
@@ -63,7 +61,7 @@ tile_context_fixture::tile_context_fixture(const bool alias_overmap_context)
             pimpl_->overmap_tiles =
                 std::make_shared<cata_tiles>(get_sdl_renderer(), pimpl_->geometry);
             pimpl_->overmap_tiles->load_tileset(
-                "ASCIITiles", no_mods, /*precheck=*/false,
+                fixture_directory, /*precheck=*/false,
                 /*force=*/true, /*pump_events=*/false);
         }
     } catch (const std::exception&) {

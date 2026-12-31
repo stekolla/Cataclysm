@@ -246,6 +246,10 @@ dialog::backdrop { background: #080e14b8; }
     border-radius: .4rem;
     box-shadow: 0 .3rem 1rem #0009;
 }
+#overmap-art-panel select { width: 100%; min-width: 0; }
+#overmap-art-preview { display: block; max-width: 100%; height: auto; margin-top: .4rem; image-rendering: pixelated; }
+#overmap-art-preview[hidden], #overmap-art-status:empty { display: none; }
+#overmap-art-status { margin: .3rem 0; font-size: .82rem; }
 main > #inspector-pane { inset: auto calc(var(--conversation-width) + .5rem) 2.65rem auto; }
 .drawer-heading, .map-strip, .map-preview-bar { display: flex; justify-content: space-between; align-items: center; gap: .45rem; }
 .drawer-heading { margin-bottom: .45rem; }

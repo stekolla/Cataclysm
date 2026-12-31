@@ -3740,53 +3740,28 @@ void game_ui::initialize() {
 
 void tileset_loading::load_pair(load_mode mode) {
     const bool precheck = mode == load_mode::precheck;
-    const bool recover = precheck || mode == load_mode::world;
     const bool force = mode == load_mode::reload || get_option<bool>("FORCE_TILESET_RELOAD");
-    const std::vector<mod_id> empty;
-    const auto& mods =
-        !precheck && world_generator && world_generator->active_world
-            ? world_generator->active_world->info->active_mod_order
-            : empty;
-    auto local_id = get_option<std::string>("TILES");
-    auto overmap_id = get_option<std::string>("OVERMAP_TILES");
-
     // Keep the active pair available to resize and redraw handlers while decoding.
-    std::shared_ptr<cata_tiles> local;
-    const auto prepare = [&](const std::string& id) {
-        if (local && id == local_id) { return local; }
-        if (!force && !precheck) {
-            for (const auto& current : {tilecontext, overmap_tilecontext}) {
-                if (current && current->has_loaded_tileset(id, mods)) { return current; }
+    const auto prepare =
+        [&](const std::shared_ptr<cata_tiles>& current, const std::string& directory) {
+            if (!force && !precheck && current && current->has_loaded_tileset(directory)) {
+                return current;
             }
-        }
-        auto candidate = std::make_shared<cata_tiles>(renderer, geometry);
-        candidate->load_tileset(id, mods, precheck, force, /*pump_events=*/true);
-        return candidate;
-    };
-    const auto load = [&](std::string& id, const char* default_id) {
-        for (;;) {
+            auto candidate = std::make_shared<cata_tiles>(renderer, geometry);
             try {
-                return prepare(id);
+                candidate->load_tileset(directory, precheck, force, /*pump_events=*/!precheck);
             } catch (const std::exception& err) {
-                if (!recover || id == default_id) {
-                    throw std::runtime_error(
-                        string_format(_("Could not load tileset '%s': %s"), id, err.what()));
-                }
-                dbg(DL::Warn) << "Failed to load " << id << ": " << err.what() << ". Retrying with "
-                              << default_id;
-                id = default_id;
+                throw std::runtime_error(
+                    string_format(_("Could not load Dusk atlas '%s': %s"), directory, err.what()));
             }
-        }
-    };
-    local = load(local_id, local_default_id);
-    auto overmap = load(overmap_id, overmap_default_id);
+            return candidate;
+        };
+
+    auto local = prepare(tilecontext, local_map_path());
+    auto overmap = prepare(overmap_tilecontext, overmap_path());
     tileset_mutation_overlay_ordering = local->current_tileset()->get_overlay_ordering();
     tilecontext = std::move(local);
     overmap_tilecontext = std::move(overmap);
-    if (recover) {
-        get_options().get_option("TILES").setValue(local_id);
-        get_options().get_option("OVERMAP_TILES").setValue(overmap_id);
-    }
 }
 
 void tileset_loading::report_loaded_tilesets() {

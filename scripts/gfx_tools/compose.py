@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 Merge all tile entries and PNGs in a compositing tileset directory into
-a tile_config.json and tilesheet .png file(s) ready for use in BN.
+a tile_config.json and tilesheet .png file(s) ready for use in Cataclysm: Fault Lines.
 
 Examples:
 
-    %(prog)s /gfx/Retrodays/
-    %(prog)s --use-all gfx/MSX++UndeadPeopleEdition/
+    %(prog)s out/art-source/
+    %(prog)s --use-all out/art-source/ out/packed/
 
 By default, output is written back to the source directory. Pass an output
 directory as the last argument to place output files there instead. The

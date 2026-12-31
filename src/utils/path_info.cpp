@@ -70,8 +70,6 @@ auto PATH_INFO::config_dir() -> std::string { return config_dir_value; }
 auto PATH_INFO::datadir() -> std::string { return datadir_value; }
 auto PATH_INFO::debug() -> std::string { return config_dir_value + "debug.log"; }
 auto PATH_INFO::defaultsounddir() -> std::string { return datadir_value + "sound"; }
-auto PATH_INFO::defaulttilejson() -> std::string { return "tile_config.json"; }
-auto PATH_INFO::defaulttilepng() -> std::string { return "tinytile.png"; }
 auto PATH_INFO::fontconfig() -> std::string { return datadir_value + "raw/" + "fonts.json"; }
 auto PATH_INFO::user_fontconfig() -> std::string { return config_dir_value + "fonts.json"; }
 auto PATH_INFO::fontdir() -> std::string { return datadir_value + "font/"; }
@@ -103,7 +101,6 @@ auto PATH_INFO::savedir() -> std::string {
 auto PATH_INFO::shaders() -> std::string { return datadir_value + "shaders/"; }
 auto PATH_INFO::sokoban() -> std::string { return datadir_value + "raw/" + "sokoban.txt"; }
 auto PATH_INFO::user_dir() -> std::string { return user_dir_value; }
-auto PATH_INFO::user_gfx() -> std::string { return user_dir_value + "gfx/"; }
 auto PATH_INFO::user_keybindings() -> std::string { return config_dir_value + "keybindings.json"; }
 auto PATH_INFO::user_moddir() -> std::string { return user_dir_value + "mods/"; }
 auto PATH_INFO::user_sound() -> std::string { return user_dir_value + "sound/"; }

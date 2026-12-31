@@ -25,55 +25,46 @@ def note_sprites(work, folder, reserved):
                 direct[key] = tile
         start += columns * (image.height // height)
 
-    items, abstract, ignored = load_items([ROOT / "data/json"])
+    items, abstract, ignored = load_items([ROOT / "data/json", ROOT / "data/mods"])
     resolved = resolve_items(items, abstract)
     targets = {
-        k for k, (_, fake) in resolved.items() if not fake and not k.startswith("mon_")
+        k
+        for k, (_, fake) in resolved.items()
+        if not fake and items[k].kind != "MONSTER"
     }
-    targets.update(
+    extras = set(
         x["looks_like"] for x in definitions(work, "map_extra") if x["looks_like"]
     )
     missing = []
     grouped = defaultdict(list)
-    for key in sorted(targets):
-        if key in reserved:
-            missing.append((key, "uses existing overmap key"))
+    for key in sorted(targets | extras):
+        labels = []
+        if key in targets:
+            labels.append("dusk_item_" + key)
+        if key in extras and key not in reserved:
+            labels.append(key)
+        if not labels:
+            # Map extras may deliberately name an existing overmap terrain.
             continue
+        if reserved.intersection(labels):
+            raise ValueError(f"Note name collision {labels}")
         match, _ = lookup(key, resolved, direct, {})
         tile = direct.get(match, {})
         frame = tile.get("fg", tile.get("bg"))
-        if not frame:
+        if frame is None:
             if key in ignored:
                 missing.append(
                     (key, "internal weapon or ammunition without a ground sprite")
                 )
-            elif items.get(key) and items[key].path.endswith(
-                "clothing_components.json"
-            ):
-                grouped[None].append(key)
             else:
                 raise ValueError(f"Unresolved note sprite {key}")
             continue
         while isinstance(frame, (list, dict)):
             frame = frame[0] if isinstance(frame, list) else frame["sprite"]
-        grouped[frame].append(key)
+        grouped[frame].extend(labels)
 
     entries = []
     for frame, keys in grouped.items():
-        if frame is None:
-            # Bundled clothing components have no free-standing item art.
-            # Use a stitched fabric patch rather than a missing-tile marker.
-            from PIL import ImageDraw
-
-            canvas = Image.new("RGBA", (32, 32))
-            draw = ImageDraw.Draw(canvas)
-            draw.rectangle((5, 7, 26, 25), fill="#567687", outline="#081922", width=2)
-            for x in range(9, 24, 4):
-                for y in [10, 21]:
-                    draw.line((x, y, x + 1, y), fill="#fff1cc")
-            canvas.save(folder / "note_patch.png")
-            entries.append(dict(id=keys, fg="note_patch", rotates=False))
-            continue
         offset = max(i for i in sheets if i <= frame)
         image, columns, width, height = sheets[offset]
         y, x = divmod(frame - offset, columns)

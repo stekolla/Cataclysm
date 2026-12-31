@@ -101,33 +101,45 @@ def terrain_key(raw, data):
     return base
 
 
-def placements(work, data):
+def placement_index(definition_sets, terrain_ids):
+    """Resolve placement sources shared by artwork generation and the map editor."""
     uses = defaultdict(list)
     sites = {}
     for kind in ["city_building", "overmap_special"]:
-        for entry in definitions(work, kind):
+        for entry in definition_sets[kind]:
             name = entry["id"]
-            cells = entry["overmaps"] or []
+            cells = entry.get("overmaps") or []
             mutable = isinstance(cells, dict)
             positions = []
             for cell in cells.values() if mutable else cells:
                 raw = cell["overmap"]
-                key = terrain_key(raw, data)
+                key = terrain_key(raw, terrain_ids)
                 pos = cell.get("point")
                 positions.append([key, pos, raw])
                 uses[key].append([name, pos, raw])
                 for variant, weight in cell.get("overmap_variants", []):
                     if weight:
-                        uses[terrain_key(variant, data)].append([name, pos, variant])
+                        uses[terrain_key(variant, terrain_ids)].append(
+                            [name, pos, variant]
+                        )
             sites[kind + "/" + name] = {
                 "positions": positions,
                 "modules": dict(zip(cells, positions)) if mutable else {},
-                "nested": entry["place_nested"],
-                "variants": [c for c in cells if c.get("overmap_variants")]
-                if not mutable
-                else [],
-                "phases": entry["phases"],
-                "flags": entry["flags"],
+                "nested": entry.get("place_nested"),
+                "variants": [
+                    c
+                    for c in (cells.values() if mutable else cells)
+                    if c.get("overmap_variants")
+                ],
+                "module_variants": {
+                    name: cell["overmap_variants"]
+                    for name, cell in cells.items()
+                    if cell.get("overmap_variants")
+                }
+                if mutable
+                else {},
+                "phases": entry.get("phases"),
+                "flags": entry.get("flags"),
             }
 
     # Record nested origins in the parent's coordinate system. A mutable
@@ -150,5 +162,16 @@ def placements(work, data):
 
     for site, info in sites.items():
         nested_uses(info, [0, 0, 0], [site])
+    return sites, uses
+
+
+def placements(work, data):
+    sites, uses = placement_index(
+        {
+            kind: definitions(work, kind)
+            for kind in ["city_building", "overmap_special"]
+        },
+        data,
+    )
     (work / "placements.json").write_text(json.dumps(sites, indent=2))
     return uses

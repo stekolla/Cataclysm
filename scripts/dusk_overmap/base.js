@@ -26,13 +26,38 @@ function tree(x, y, t = 0) {
     }
     dash(x, y - 7, 1, t ? lichen : pine);
 }
-function woods(k) {
+function woods(k, crown = tree) {
     base([meadow, "#304e45", fir, "#284b50"][k]);
     if (k === 3) for (let i = 0; i < 13; i++) dash(rnd(30), rnd(32), 4, "#478283");
     for (let j = 0; j < 3; j++)
         for (let i = 0; i < 3; i++)
             if (k === 2 || rnd(10) < (k === 1 ? 7 : 4))
-                tree(i * 10 + 5 + rnd(3) - 1, j * 10 + 7 + rnd(2), rnd(5) === 1);
+                crown(i * 10 + 5 + rnd(3) - 1, j * 10 + 7 + rnd(2), rnd(5) === 1);
+}
+function forestCanopy(dense) {
+    base(dense ? fir : "#304e45", 24);
+    // Scatter different crown sizes around a coarse set of clearings. Keep
+    // small shapes on the edges so adjacent tiles read as one forest.
+    const crowns = [];
+    const count = dense ? 19 : 11;
+    for (let attempt = 0; attempt < 80 && crowns.length < count; attempt++) {
+        const x = rnd(32),
+            y = rnd(32);
+        if (crowns.some(([cx, cy]) => (x - cx) ** 2 + (y - cy) ** 2 < 20)) continue;
+        crowns.push([x, y, 3 + rnd(4), rnd(5)]);
+    }
+    crowns.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, width, kind] of crowns) {
+        if (kind < 2 && width >= 5) {
+            tree(x, y, kind);
+            continue;
+        }
+        const height = width === 6 ? 4 : 3;
+        oval(x + 1, y + 2, width, height + 1, "#1c3936");
+        oval(x, y, width, height, kind < 3 ? "#456b55" : "#527859");
+        oval(x - 1, y - 1, width - 2, height - 1, kind < 3 ? "#678660" : "#789365");
+        dash(x - 1, y - 2, width - 2, kind === 4 ? "#99a56d" : "#819666");
+    }
 }
 function variant(keys, n, draw, rotates = false) {
     const fg = seq(n).map((i) => {
@@ -55,10 +80,10 @@ variant(group("field"), 4, () => {
 });
 variant(
     group("forest").filter((i) => !i.includes("thick")),
-    3,
-    () => woods(1),
+    12,
+    () => forestCanopy(false),
 );
-variant(["forest_thick", "special_forest_thick"], 3, () => woods(2));
+variant(["forest_thick", "special_forest_thick"], 12, () => forestCanopy(true));
 variant(["forest_water"], 2, () => woods(3));
 add(
     group("farm field"),
@@ -164,18 +189,36 @@ function roadSurface(mask, kind) {
 
 function route(m, k) {
     const rail = k === "railroad" || k === "subway",
-        und = ["sewer", "subway", "ants", "acid_ants"].includes(k),
-        trail = k === "forest_trail";
-    if (trail) woods(1);
-    else base(und ? "#242f3b" : meadow);
-    if (!rail && !trail && !und) return roadSurface(m, k);
+        und = ["sewer", "subway", "ants", "acid_ants"].includes(k);
+    if (k === "forest_trail") {
+        // The whole tile rotates with the path. Keep crowns free of upright trunks.
+        woods(1, (x, y, pale) => {
+            oval(x, y, 5, 5, "#1c3936");
+            oval(x, y, 4, 4, pale ? "#527859" : "#456b55");
+            oval(x, y, 3, 3, pale ? "#789365" : "#678660");
+            dash(x - 1, y, 3, pale ? "#99a56d" : "#819666");
+        });
+        // A single narrow footpath. Dirt roads keep wider shoulders and
+        // paired wheel ruts, even where both run through woodland.
+        routeBand(m, 3, "#52533d");
+        routeBand(m, 2, "#a29158");
+        for (const a of [1, 2, 4, 8]) {
+            if (!(m & a)) continue;
+            const start = a === 1 || a === 2 ? 22 : 6;
+            if (a === 1 || a === 8) r(15, start, 1, 3, "#bca76a");
+            else dash(start, 15, 3, "#bca76a");
+        }
+        return;
+    }
+    base(und ? "#242f3b" : meadow);
+    if (!rail && !und) return roadSurface(m, k);
     const w = rail ? 3 : 2;
     routeBand(m, w + 2, ink);
-    routeBand(m, w + 1, rail ? "#655248" : und ? slate : "#746349");
+    routeBand(m, w + 1, rail ? "#655248" : slate);
     routeBand(
         m,
         w,
-        trail ? "#ba985f" : k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar,
+        k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar,
     );
     if (rail) {
         for (let a of [1, 2, 4, 8])

@@ -130,7 +130,6 @@
 #include <vector>
 
 #if defined(TILES)
-#    include "mod_tileset.h"
 #    include "tileset_loading.h"
 #endif
 
@@ -503,12 +502,6 @@ void DynamicDataLoader::initialize() {
     add("named_color", &RGBColor::load_named_color);
     add("perk", &perk::load_perks);
     add("vehicle_blacklist", &vehicle_prototype::load_vehicle_blacklist);
-#if defined(TILES)
-    add("mod_tileset", &load_mod_tileset);
-#else
-    // No TILES - no tilesets
-    add("mod_tileset", &load_ignored_type);
-#endif
 }
 
 void DynamicDataLoader::load_data_from_path(
@@ -700,9 +693,6 @@ void DynamicDataLoader::unload_data() {
     zone_type::reset_zones();
     RGBColor::unload_names();
     perk::reset();
-#if defined(TILES)
-    reset_mod_tileset();
-#endif
 
     // Has to be cleaned last in case one of the above data collections
     // holds references to Lua functions or tables.

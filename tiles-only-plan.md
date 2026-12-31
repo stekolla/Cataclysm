@@ -2,7 +2,8 @@
 
 Historical implementation plan against `b5634bb7`. The follow-up migration replaced
 catacurses with the [shared text grid](docs/en/ui-components.md#draw-a-component-on-the-text-grid).
-The remaining sections describe the original plan.
+[Dusk](docs/en/change-the-bundled-tileset.md) now supplies both maps. The remaining
+sections describe the original plan, including the retired pack choices.
 
 The browser already builds with
 `TILES` enabled. The remaining work is to guarantee graphical world rendering when

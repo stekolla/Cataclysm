@@ -44,8 +44,37 @@ const serve = async (page: Page, options: { ai?: boolean; generation?: (route: R
                 );
                 break;
             }
-            case "tilesets":
-                json = [];
+            case "tileset": {
+                const overmap = url.searchParams.get("view") === "overmap";
+                json = {
+                    config: {
+                        tile_info: [{ width: 16, height: 16 }],
+                        "tiles-new": [{
+                            file: "base.png",
+                            tiles: overmap ? [{ id: "building", fg: 0, rotates: true }] : [],
+                        }],
+                    },
+                    atlases: overmap ? { "base.png": { width: 16, height: 16, url: "/api/atlas" } } : {},
+                };
+                break;
+            }
+            case "atlas":
+                return route.fulfill({
+                    contentType: "image/svg+xml",
+                    body:
+                        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"8\" fill=\"red\"/></svg>",
+                });
+            case "overmap-art":
+                json = [{ key: "overmap_special/Compound", name: "Compound" }];
+                break;
+            case "overmap-art/site":
+                json = {
+                    views: [{
+                        label: "Floor 0",
+                        cells: [["building", [-1, 0], "building"], ["building", [1, 0], "building"]],
+                    }, { label: "Floor -1", cells: [["building", [1, 3], "building_east"]] }],
+                    partial: false,
+                };
                 break;
             case "locations":
                 json = [{ id: "Compound", floors: [0, -1] }];
@@ -949,4 +978,27 @@ test("fixture stock previews edits before applying the draft version", async ({ 
     await page.locator("#stock-apply").click();
     await expect.poll(() => saved).toBe(true);
     expect(errors).toEqual([]);
+});
+
+test("overmap art assembles the selected floor and keeps unoccupied cells blank", async ({ page }) => {
+    await serve(page);
+    await page.getByRole("button", { name: "Open", exact: true }).click();
+    await page.locator("#overmap-art-panel summary").click();
+    const canvas = page.getByRole("img", { name: "Compound · Floor 0 · Dusk overmap artwork" });
+    await expect(canvas).toBeVisible();
+    const pixels = await canvas.evaluate((node: HTMLCanvasElement) => {
+        const context = node.getContext("2d")!;
+        return [0, 16, 32].map(x => context.getImageData(x, 0, 1, 1).data[3]);
+    });
+    expect(pixels).toEqual([255, 0, 255]);
+    await page.locator("#overmap-art-view").selectOption({ label: "Floor -1" });
+    await expect(canvas).toBeHidden();
+    const lower = page.getByRole("img", { name: "Compound · Floor -1 · Dusk overmap artwork" });
+    await expect(lower).toHaveAttribute("width", "16");
+    expect(
+        await lower.evaluate((node: HTMLCanvasElement) => {
+            const context = node.getContext("2d")!;
+            return [2, 12].map(x => context.getImageData(x, 2, 1, 1).data[3]);
+        }),
+    ).toEqual([0, 255]);
 });

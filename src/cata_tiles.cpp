@@ -42,7 +42,6 @@
 #    include "map/submap.h"
 #    include "map/submap_load_manager.h"
 #    include "map_memory.h"
-#    include "mod_tileset.h"
 #    include "monster.h"
 #    include "monstergenerator.h"
 #    include "mtype.h"
@@ -94,6 +93,7 @@
 #    include <cmath>
 #    include <cstddef>
 #    include <cstdint>
+#    include <filesystem>
 #    include <fstream>
 #    include <future>
 #    include <iterator>
@@ -450,10 +450,10 @@ tile_type& tileset::create_tile_type(const std::string& id, tile_type&& new_tile
 }
 
 void cata_tiles::load_tileset(
-    const std::string& tileset_id, const std::vector<mod_id>& mod_list, const bool precheck,
-    const bool force, const bool pump_events) {
+    const std::string& tileset_directory, const bool precheck, const bool force,
+    const bool pump_events) {
     if (!force && !get_option<bool>("FORCE_TILESET_RELOAD")
-        && has_loaded_tileset(tileset_id, mod_list)) {
+        && has_loaded_tileset(tileset_directory)) {
         return;
     }
 
@@ -461,9 +461,9 @@ void cata_tiles::load_tileset(
     // when the loading has succeeded.
     std::unique_ptr<tileset> new_tileset_ptr = std::make_unique<tileset>();
     tileset_loader loader(*new_tileset_ptr, renderer);
-    loader.load(tileset_id, precheck, /*pump_events=*/pump_events);
+    loader.load(tileset_directory, precheck, /*pump_events=*/pump_events);
     tileset_ptr = std::move(new_tileset_ptr);
-    tileset_mod_list_stamp = mod_list;
+    loaded_tileset_directory = precheck ? std::string{} : tileset_directory;
     tile_iso = tileset_ptr->is_iso();
 
     set_draw_scale(16);
@@ -471,52 +471,31 @@ void cata_tiles::load_tileset(
     minimap->set_type(tile_iso ? pixel_minimap_type::iso : pixel_minimap_type::ortho);
 }
 
-bool cata_tiles::has_loaded_tileset(const std::string& id, const std::vector<mod_id>& mods) const {
-    // Only a full load stamps the ID. A precheck supplies dimensions for layout.
-    return tileset_ptr && !id.empty() && tileset_ptr->get_tileset_id() == id
-        && tileset_mod_list_stamp == mods;
+bool cata_tiles::has_loaded_tileset(const std::string& directory) const {
+    // Only a full load stamps the directory. A precheck supplies dimensions for layout.
+    return tileset_ptr && !directory.empty() && loaded_tileset_directory == directory;
 }
 
 static void get_tile_information(
     const std::string& config_path, std::string& json_path, std::string& tileset_path) {
-    const std::string default_json = PATH_INFO::defaulttilejson();
-    const std::string default_tileset = PATH_INFO::defaulttilepng();
-
     // Get JSON and TILESET vars from config
     const auto reader = [&](std::istream& fin) {
-        while (!fin.eof()) {
-            std::string sOption;
-            fin >> sOption;
-
-            if (sOption.empty()) {
-                getline(fin, sOption);
-            } else if (sOption[0] == '#') {
-                // Skip comment
-                getline(fin, sOption);
-            } else if (sOption.find("JSON") != std::string::npos) {
+        std::string key;
+        while (fin >> key) {
+            if (key == "JSON:") {
                 fin >> json_path;
-                dbg(DL::Info) << "JSON path set to [" << json_path << "].";
-            } else if (sOption.find("TILESET") != std::string::npos) {
+            } else if (key == "TILESET:") {
                 fin >> tileset_path;
-                dbg(DL::Info) << "TILESET path set to [" << tileset_path << "].";
             } else {
-                getline(fin, sOption);
+                std::string remainder;
+                getline(fin, remainder);
             }
         }
     };
 
-    if (!read_from_file(config_path, reader)) {
-        json_path = default_json;
-        tileset_path = default_tileset;
-    }
-
-    if (json_path.empty()) {
-        json_path = default_json;
-        dbg(DL::Info) << "JSON set to default [" << json_path << "].";
-    }
-    if (tileset_path.empty()) {
-        tileset_path = default_tileset;
-        dbg(DL::Info) << "TILESET set to default [" << tileset_path << "].";
+    if (!read_from_file(config_path, reader, /*optional=*/true) || json_path.empty()
+        || tileset_path.empty()) {
+        throw std::runtime_error("Invalid tileset configuration: " + config_path);
     }
 }
 
@@ -1883,24 +1862,19 @@ std::optional<tile_search_result> cata_tiles::tile_type_search(const tile_search
 }
 
 void tileset_loader::load(
-    const std::string& tileset_id, const bool precheck, const bool pump_events) {
+    const std::string& tileset_directory, const bool precheck, const bool pump_events) {
+    const auto tileset_id = std::filesystem::path(tileset_directory).filename().string();
     std::string json_conf;
     std::string tileset_path;
-    std::string tileset_root;
+    get_tile_information(
+        tileset_directory + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
 
-    const auto tset_iter = TILESETS.find(tileset_id);
-    if (tset_iter == TILESETS.end()) {
-        throw std::runtime_error(string_format(_("Unknown tileset '%s'."), tileset_id));
-    }
-    tileset_root = tset_iter->second;
-    get_tile_information(tileset_root + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
+    const std::string json_path = tileset_directory + '/' + json_conf;
+    const std::string img_path = tileset_directory + '/' + tileset_path;
 
-    std::string json_path = tileset_root + '/' + json_conf;
-    std::string img_path = tileset_root + '/' + tileset_path;
-
-    dbg(DL::Info) << "Attempting to Load JSON file " << json_path;
+    dbg(DL::Info) << "Attempting to load tile info JSON " << json_path;
     if (!file_exist(json_path)) {
-        throw std::runtime_error(std::string("Failed to open tile info json: ") + json_path);
+        throw std::runtime_error("Failed to open tile info JSON: " + json_path);
     }
     // Tile configs are big; reading from memory lets the JSON parser scan them directly.
     memory_istream config_file(read_entire_file(json_path));
@@ -1938,51 +1912,7 @@ void tileset_loader::load(
 #    endif
     // Load tile information if available.
     offset = 0;
-    load_internal(config, tileset_root, img_path, pump_events);
-
-    // Load mod tilesets if available
-    for (const mod_tileset& mts : all_mod_tilesets) {
-        // Set sprite_id offset to separate from other tilesets.
-        sprite_id_offset = offset;
-        tileset_root = mts.get_base_path();
-        json_path = mts.get_full_path();
-
-        if (!mts.is_compatible(tileset_id)) {
-            dbg(DL::Info) << "Mod tileset in \"" << json_path << "\" is not compatible.";
-            continue;
-        }
-        dbg(DL::Info) << "Attempting to Load JSON file " << json_path;
-        if (!file_exist(json_path)) {
-            throw std::runtime_error(std::string("Failed to open tile info json: ") + json_path);
-        }
-        memory_istream mod_config_file(read_entire_file(json_path));
-
-        JsonIn mod_config_json(mod_config_file);
-
-        const auto mark_visited = [](const JsonObject& jobj) {
-            // These fields have been visited in load_mod_tileset
-            jobj.get_string_array("compatibility");
-        };
-
-        int num_in_file = 1;
-        if (mod_config_json.test_array()) {
-            for (const JsonObject& mod_config : mod_config_json.get_array()) {
-                if (mod_config.get_string("type") == "mod_tileset") {
-                    if (num_in_file == mts.num_in_file()) {
-                        mark_visited(mod_config);
-                        load_internal(mod_config, tileset_root, img_path, pump_events);
-                        break;
-                    }
-                    num_in_file++;
-                }
-                mod_config.allow_omitted_members();
-            }
-        } else {
-            JsonObject mod_config = mod_config_json.get_object();
-            mark_visited(mod_config);
-            load_internal(mod_config, tileset_root, img_path, pump_events);
-        }
-    }
+    load_internal(config, tileset_directory, img_path, pump_events);
 
     // loop through all tile ids and eliminate empty/invalid things
     for (auto it = ts.tile_ids.begin(); it != ts.tile_ids.end();) {
@@ -2018,23 +1948,22 @@ void tileset_loader::load(
 
 namespace {
 
-/// Starts decoding the images of tileset `tileset_id`, unless `context` has it loaded already.
-auto decode_tileset_images_ahead(const cata_tiles* const context, const std::string& tileset_id)
+/// Starts decoding the atlas images unless `context` has already loaded them.
+auto decode_tileset_images_ahead(const cata_tiles* const context, const std::string& tileset_root)
     -> void {
+    const auto tileset_id = std::filesystem::path(tileset_root).filename().string();
     const auto* const current = context == nullptr ? nullptr : context->current_tileset();
     if (current != nullptr && current->get_tileset_id() == tileset_id) {
         // Loaded already. Should it get reloaded anyway, the images are decoded then.
         return;
     }
-    const auto tset_iter = TILESETS.find(tileset_id);
-    if (tset_iter == TILESETS.end()) { return; }
-    const auto& tileset_root = tset_iter->second;
     auto json_conf = std::string{};
     auto tileset_path = std::string{};
-    get_tile_information(tileset_root + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
-    const auto json_path = tileset_root + '/' + json_conf;
-    if (!file_exist(json_path)) { return; }
     try {
+        get_tile_information(
+            tileset_root + '/' + PATH_INFO::tileset_conf(), json_conf, tileset_path);
+        const auto json_path = tileset_root + '/' + json_conf;
+        if (!file_exist(json_path)) { return; }
         memory_istream config_file(read_entire_file(json_path));
         JsonIn config_json(config_file);
         const auto config = config_json.get_object();
@@ -2042,21 +1971,25 @@ auto decode_tileset_images_ahead(const cata_tiles* const context, const std::str
         if (config.has_array("tiles-new")) {
             ::decode_images_ahead(tilesheet_image_paths(config, tileset_root));
         }
-    } catch (const JsonError&) {
+    } catch (const std::runtime_error&) {
         // Loading the tileset reports what is wrong with its config.
     }
 }
 
 } // namespace
 
+auto tileset_loading::local_map_path() -> std::string {
+    return PATH_INFO::gfxdir() + "cataclysm_dusk";
+}
+
+auto tileset_loading::overmap_path() -> std::string {
+    return PATH_INFO::gfxdir() + "cataclysm_dusk_overmap";
+}
+
 auto tileset_loading::decode_images_ahead() -> void {
     if (!tilecontext || !overmap_tilecontext) { return; }
-    const auto tileset_id = get_option<std::string>("TILES");
-    decode_tileset_images_ahead(tilecontext.get(), tileset_id);
-    const auto overmap_tileset_id = get_option<std::string>("OVERMAP_TILES");
-    if (overmap_tileset_id != tileset_id) {
-        decode_tileset_images_ahead(overmap_tilecontext.get(), overmap_tileset_id);
-    }
+    decode_tileset_images_ahead(tilecontext.get(), local_map_path());
+    decode_tileset_images_ahead(overmap_tilecontext.get(), overmap_path());
 }
 
 auto tileset_loading::discard_images_decoded_ahead() -> void { pending_images().clear(); }
@@ -2156,9 +2089,6 @@ void tileset_loader::load_internal(
         load_tilejson_from_file(config);
         offset = size;
     }
-    // If neither tiles-new nor tiles is present, this is a tints-only mod_tileset
-    // Skip tile loading and continue to process tints, overlay_ordering, etc.
-
     // allows a tileset to override the order of mutation images being applied to a character
     if (config.has_array("overlay_ordering")) {
         load_overlay_ordering_into_array(config, ts.overlay_ordering);
@@ -2584,7 +2514,7 @@ void tileset_loader::load_tile_spritelists(
         if (g_array.test_int()) {
             std::vector<int> v;
             for (const int entry : g_array) {
-                const int sprite_id = entry + sprite_id_offset;
+                const int sprite_id = entry;
                 if (sprite_id >= 0) { v.push_back(sprite_id); }
             }
             vs.add(v, 1);
@@ -2601,13 +2531,13 @@ void tileset_loader::load_tile_spritelists(
                 }
                 // int sprite means one sprite
                 if (vo.has_int("sprite")) {
-                    const int sprite_id = vo.get_int("sprite") + sprite_id_offset;
+                    const int sprite_id = vo.get_int("sprite");
                     if (sprite_id >= 0) { v.push_back(sprite_id); }
                 }
                 // array sprite means rotations
                 else if (vo.has_array("sprite")) {
                     for (const int entry : vo.get_array("sprite")) {
-                        const int sprite_id = entry + sprite_id_offset;
+                        const int sprite_id = entry;
                         if (sprite_id >= 0) { v.push_back(sprite_id); }
                     }
                 }
@@ -2620,7 +2550,7 @@ void tileset_loader::load_tile_spritelists(
     }
     // json int indicates a single sprite id
     else if (entry.has_int(objname) && entry.get_int(objname) >= 0) {
-        vs.add(std::vector<int>({entry.get_int(objname) + sprite_id_offset}), 1);
+        vs.add(std::vector<int>({entry.get_int(objname)}), 1);
     }
 }
 
@@ -2659,7 +2589,7 @@ void tileset_loader::load_state_modifiers(const JsonObject& config) {
             } else if (tile_entry.has_int("fg")) {
                 const int fg_val = tile_entry.get_int("fg");
                 if (fg_val >= 0) {
-                    tile.fg_sprite = fg_val + sprite_id_offset;
+                    tile.fg_sprite = fg_val;
                 } else {
                     tile.fg_sprite = std::nullopt;
                 }
@@ -6803,7 +6733,9 @@ void cata_tiles::get_tile_values_with_ter(
 }
 
 void cata_tiles::do_tile_loading_report(const std::function<void(std::string)>& out) {
-    out("Loaded tileset: " + get_option<std::string>("TILES"));
+    if (!tileset_ptr) { return; }
+    out("Loaded tileset: " + tileset_ptr->get_tileset_id());
+    if (this == overmap_tilecontext.get()) { return; }
 
     if (!init::is_data_loaded()) {
         // There's nothing to do anymore without the core data.

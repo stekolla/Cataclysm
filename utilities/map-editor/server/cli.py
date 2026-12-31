@@ -22,15 +22,14 @@ HOST = "127.0.0.1"
 PNG_HEADER = b"\x89PNG\r\n\x1a\n"
 RENDER_SCRIPT = """
 const { chromium } = require('@playwright/test');
-const [url, key, tileset] = process.argv.slice(1);
+const [url, key] = process.argv.slice(1);
 (async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || undefined });
     try {
         const page = await browser.newPage();
         await page.goto(url);
         await page.waitForFunction(() => typeof window.renderMapPNG === 'function');
-        const data = await page.evaluate(([key, tileset]) =>
-            window.renderMapPNG(key, tileset || undefined), [key, tileset]);
+        const data = await page.evaluate(key => window.renderMapPNG(key), key);
         process.stdout.write(data);
     } finally {
         await browser.close();
@@ -72,7 +71,6 @@ def _parser():
     preview.add_argument("--parameters", type=json.loads, default={}, help="special parameter values as JSON strings")
     render = command("render", "render an existing map with the browser renderer", map_id=True)
     render.add_argument("--output", type=Path, required=True)
-    render.add_argument("--tileset")
     command("validate", "validate an existing map document", map_id=True)
     tiles = command("search-tiles", "search terrain and furniture")
     tiles.add_argument("--query", required=True)
@@ -131,7 +129,7 @@ def _render_server(root):
             worker.join(timeout=5)
 
 
-def _render(root, key, tileset, output):
+def _render(root, key, output):
     if not (FRONTEND / "dist/index.html").is_file():
         raise ValueError("Frontend is not built; start ./map-editor first to prepare it.")
     try:
@@ -139,7 +137,7 @@ def _render(root, key, tileset, output):
         browser_env.pop("OPENAI_API_KEY", None)
         with _render_server(root) as url:
             result = subprocess.run(
-                ["node", "-e", RENDER_SCRIPT, "--", url, key, tileset or ""],
+                ["node", "-e", RENDER_SCRIPT, "--", url, key],
                 cwd=FRONTEND,
                 env=browser_env,
                 capture_output=True,
@@ -418,7 +416,7 @@ def _run(args):
 
         return asyncio.run(preview())
     if args.command == "render":
-        return _render(args.root, key, args.tileset, args.output)
+        return _render(args.root, key, args.output)
     doc = repo.document(key)
     if args.command == "inspect":
         return doc

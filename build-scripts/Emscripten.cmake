@@ -78,8 +78,7 @@ function(cata_configure_web_target target)
         set(test_exit_runtime -sEXIT_RUNTIME=1)
         cata_web_package(cataclysm-test-assets
             "${CMAKE_SOURCE_DIR}/tests/data/TEST_DATA@/tests/data/TEST_DATA"
-            "${CMAKE_SOURCE_DIR}/gfx/ASCIITileset@/gfx/ASCIITileset"
-            "${CMAKE_SOURCE_DIR}/gfx/HitButton_iso@/gfx/HitButton_iso")
+            "${CMAKE_SOURCE_DIR}/tests/data/tilesets@/tests/data/tilesets")
         add_dependencies(${target} cataclysm-test-assets)
     endif()
 

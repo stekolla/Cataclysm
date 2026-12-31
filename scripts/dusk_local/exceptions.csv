@@ -1,0 +1,1460 @@
+category,key,reuse,reason
+bionic,overlay_mutation_afs_bio_dopamine_stimulators,,Implant has no independent character layer
+bionic,overlay_mutation_afs_bio_missiles,,Implant has no independent character layer
+bionic,overlay_mutation_bio_adrenaline,,Implant has no independent character layer
+bionic,overlay_mutation_bio_ads,,Implant has no independent character layer
+bionic,overlay_mutation_bio_alarm,,Implant has no independent character layer
+bionic,overlay_mutation_bio_atomic_battery,,Implant has no independent character layer
+bionic,overlay_mutation_bio_blade,,Implant has no independent character layer
+bionic,overlay_mutation_bio_blaster,,Implant has no independent character layer
+bionic,overlay_mutation_bio_blood_anal,,Implant has no independent character layer
+bionic,overlay_mutation_bio_blood_filter,,Implant has no independent character layer
+bionic,overlay_mutation_bio_carbon,,Implant has no independent character layer
+bionic,overlay_mutation_bio_chain_lightning,,Implant has no independent character layer
+bionic,overlay_mutation_bio_claws,,Implant has no independent character layer
+bionic,overlay_mutation_bio_climate,,Implant has no independent character layer
+bionic,overlay_mutation_bio_cloak,,Implant has no independent character layer
+bionic,overlay_mutation_bio_cqb,,Implant has no independent character layer
+bionic,overlay_mutation_bio_dex_enhancer,,Implant has no independent character layer
+bionic,overlay_mutation_bio_digestion,,Implant has no independent character layer
+bionic,overlay_mutation_bio_dis_acid,,Implant has no independent character layer
+bionic,overlay_mutation_bio_dis_shock,,Implant has no independent character layer
+bionic,overlay_mutation_bio_drain,,Implant has no independent character layer
+bionic,overlay_mutation_bio_earplugs,,Implant has no independent character layer
+bionic,overlay_mutation_bio_electrosense,,Implant has no independent character layer
+bionic,overlay_mutation_bio_electrosense_bscanner,,Implant has no independent character layer
+bionic,overlay_mutation_bio_electrosense_voltmeter,,Implant has no independent character layer
+bionic,overlay_mutation_bio_emp_armgun,,Implant has no independent character layer
+bionic,overlay_mutation_bio_ethanol,,Implant has no independent character layer
+bionic,overlay_mutation_bio_faraday,,Implant has no independent character layer
+bionic,overlay_mutation_bio_fingerhack,,Implant has no independent character layer
+bionic,overlay_mutation_bio_flashbang,,Implant has no independent character layer
+bionic,overlay_mutation_bio_fuel_cell_gasoline,,Implant has no independent character layer
+bionic,overlay_mutation_bio_fuel_cell_hydrogen,,Implant has no independent character layer
+bionic,overlay_mutation_bio_gas_remover,,Implant has no independent character layer
+bionic,overlay_mutation_bio_geiger,,Implant has no independent character layer
+bionic,overlay_mutation_bio_grossfood,,Implant has no independent character layer
+bionic,overlay_mutation_bio_ground_sonar,,Implant has no independent character layer
+bionic,overlay_mutation_bio_heat_absorb,,Implant has no independent character layer
+bionic,overlay_mutation_bio_hub_adaptive_matrix,,Implant has no independent character layer
+bionic,overlay_mutation_bio_hub_bioelectric_accumulator,,Implant has no independent character layer
+bionic,overlay_mutation_bio_hub_gravitic_repulsor,,Implant has no independent character layer
+bionic,overlay_mutation_bio_hub_neural_overdrive,,Implant has no independent character layer
+bionic,overlay_mutation_bio_hub_regenerative_matrix,,Implant has no independent character layer
+bionic,overlay_mutation_bio_infolink,,Implant has no independent character layer
+bionic,overlay_mutation_bio_int_enhancer,,Implant has no independent character layer
+bionic,overlay_mutation_bio_itchy,,Implant has no independent character layer
+bionic,overlay_mutation_bio_laser,,Implant has no independent character layer
+bionic,overlay_mutation_bio_leaky,,Implant has no independent character layer
+bionic,overlay_mutation_bio_leukocyte,,Implant has no independent character layer
+bionic,overlay_mutation_bio_lighter,,Implant has no independent character layer
+bionic,overlay_mutation_bio_lockpick,,Implant has no independent character layer
+bionic,overlay_mutation_bio_magnet,,Implant has no independent character layer
+bionic,overlay_mutation_bio_membrane,,Implant has no independent character layer
+bionic,overlay_mutation_bio_memory,,Implant has no independent character layer
+bionic,overlay_mutation_bio_metabolics,,Implant has no independent character layer
+bionic,overlay_mutation_bio_minirose,,Implant has no independent character layer
+bionic,overlay_mutation_bio_monowire,,Implant has no independent character layer
+bionic,overlay_mutation_bio_nanobots,,Implant has no independent character layer
+bionic,overlay_mutation_bio_night,,Implant has no independent character layer
+bionic,overlay_mutation_bio_night_vision,,Implant has no independent character layer
+bionic,overlay_mutation_bio_noise,,Implant has no independent character layer
+bionic,overlay_mutation_bio_nostril,,Implant has no independent character layer
+bionic,overlay_mutation_bio_painkiller,,Implant has no independent character layer
+bionic,overlay_mutation_bio_perpetual_test,,Implant has no independent character layer
+bionic,overlay_mutation_bio_portal_tap,,Implant has no independent character layer
+bionic,overlay_mutation_bio_power_storage,,Implant has no independent character layer
+bionic,overlay_mutation_bio_power_storage_mkII,,Implant has no independent character layer
+bionic,overlay_mutation_bio_power_weakness,,Implant has no independent character layer
+bionic,overlay_mutation_bio_probability_travel,,Implant has no independent character layer
+bionic,overlay_mutation_bio_purifier_active,,Implant has no independent character layer
+bionic,overlay_mutation_bio_radscrubber,,Implant has no independent character layer
+bionic,overlay_mutation_bio_railgun,,Implant has no independent character layer
+bionic,overlay_mutation_bio_razors,,Implant has no independent character layer
+bionic,overlay_mutation_bio_reactoroverride,,Implant has no independent character layer
+bionic,overlay_mutation_bio_recycler,,Implant has no independent character layer
+bionic,overlay_mutation_bio_remote,,Implant has no independent character layer
+bionic,overlay_mutation_bio_resonator,,Implant has no independent character layer
+bionic,overlay_mutation_bio_scent_mask,,Implant has no independent character layer
+bionic,overlay_mutation_bio_shakes,,Implant has no independent character layer
+bionic,overlay_mutation_bio_shock,,Implant has no independent character layer
+bionic,overlay_mutation_bio_shock_absorber,,Implant has no independent character layer
+bionic,overlay_mutation_bio_shockwave,,Implant has no independent character layer
+bionic,overlay_mutation_bio_shotgun,,Implant has no independent character layer
+bionic,overlay_mutation_bio_sleep_shutdown,,Implant has no independent character layer
+bionic,overlay_mutation_bio_sleepy,,Implant has no independent character layer
+bionic,overlay_mutation_bio_soporific,,Implant has no independent character layer
+bionic,overlay_mutation_bio_spasm,,Implant has no independent character layer
+bionic,overlay_mutation_bio_speed,,Implant has no independent character layer
+bionic,overlay_mutation_bio_stiff,,Implant has no independent character layer
+bionic,overlay_mutation_bio_storage,,Implant has no independent character layer
+bionic,overlay_mutation_bio_str_enhancer,,Implant has no independent character layer
+bionic,overlay_mutation_bio_synaptic_regen,,Implant has no independent character layer
+bionic,overlay_mutation_bio_syringe,,Implant has no independent character layer
+bionic,overlay_mutation_bio_taste_blocker,,Implant has no independent character layer
+bionic,overlay_mutation_bio_tattoo_led,,Implant has no independent character layer
+bionic,overlay_mutation_bio_teleport,,Implant has no independent character layer
+bionic,overlay_mutation_bio_thumbs,,Implant has no independent character layer
+bionic,overlay_mutation_bio_time_freeze,,Implant has no independent character layer
+bionic,overlay_mutation_bio_tools,,Implant has no independent character layer
+bionic,overlay_mutation_bio_trip,,Implant has no independent character layer
+bionic,overlay_mutation_bio_uncanny_dodge,,Implant has no independent character layer
+bionic,overlay_mutation_bio_underwater_propellers,,Implant has no independent character layer
+bionic,overlay_mutation_bio_voice,,Implant has no independent character layer
+bionic,overlay_mutation_bio_water_extractor,,Implant has no independent character layer
+bionic,overlay_mutation_bio_weight,,Implant has no independent character layer
+bionic,overlay_mutation_bn_bio_solar,,Implant has no independent character layer
+bionic,overlay_mutation_debug_bio_fuel_cell,,Implant has no independent character layer
+effect_type,overlay_effect_BGSS_Cop_3_earlymeeting,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_BGSS_EVACUEE_1_earlymeeting,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_BGSS_EVACUEE_3_earlymeeting,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_BGSS_Merc_haswhisky,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_accumulated_mutagen,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_acid_burn_pain,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_acid_burn_pain_light,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_adrenaline,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_adrenaline_comedown,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_adrenaline_mycus,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_ai_controlled,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_ai_waiting,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_alarm_clock,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_allow_sleep,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_amigara,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_antibiotic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_antibiotic_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_antitoxin,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_for_item,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_personal_info,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_to_follow,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_to_hint,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_to_lead,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_to_socialize,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asked_to_train,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_assisted,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_asthma,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_attention,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bad_food_ennui,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_badpoison,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bandaged,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_beartrap,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_beggar_has_eaten,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bite,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bleed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bleed_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_blind,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_blisters,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bloated,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bloodworms,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_blue_aura_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_boomered,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bouldering,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bouldering_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_bounced,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_brainworms,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_catch_up,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cig,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_clairvoyance_plus,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cocaine_alertness,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cocaine_high,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cold,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cold_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_command_buff,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_common_cold,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_contacts,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_corroding,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cough_aggravated_asthma,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cough_suppress,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_countdown,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_crushed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cureall,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_cureall_lesser,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_currently_busy,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dana_baking_sold,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dana_barter_fail,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dana_barter_success,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dana_sourdough_revival,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_darkness,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dashing,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_datura,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dazed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dazed_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_deaf,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_debug_clairvoyance,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_debug_feather_fall,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_debug_full_protection,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_debug_irradiation,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_debug_knowledge,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_depressants,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dermatik,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_disabled,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_disinfected,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_docile,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_downed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_downed_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_dragging,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_drone_marker,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_drunk,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_drunk_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_earphones,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_emp,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_evil,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_evil_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_eyebot_depleted,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_fearparalyze,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_feral_infighting_punishment,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_feral_killed_recently,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_fetid_goop,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_flu,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_flushot,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_foodpoison,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_formication,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_frostbite,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_frostbite_recovery,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_fungal_rage,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_fungus,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_gave_quest_item,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_glare,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_glare_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_glowing,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_glowing_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_glowy_led,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_got_checked,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_grabbed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_grabbing,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_grown_of_fuse,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_hallu,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_happy,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_harnessed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_has_bag,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_has_og_comm_freq,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_has_prospectus,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_haslight,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_health_supplement_cooldown,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_heart_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_heating_bionic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_heavysnare,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_high,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_high_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_hit_by_player,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_hot,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_hot_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_hot_speed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_ignore_fall_damage,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_in_pit,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_infected,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_infection,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_insulted_luo,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_invisibility,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_iodine,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_irradiated,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_jetinjector,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lactaid,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_laserlocked,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_leashed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_led_by_leash,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lightsnare,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lumbermill_waiting_for_log,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lumbermill_waiting_for_wood_beam,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lumbermill_waiting_for_wood_panel,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lumbermill_waiting_for_wood_sheet,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_lying_down,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_magnesium,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_masked_scent,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_melatonin,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_mending,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_meth,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_migo_atmosphere,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_milked,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_mon_mitosis,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_monster_armor,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_monster_disarmed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_monster_saddled,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_motor_seizure,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_music,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_mutating,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_narcosis,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_nausea,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_nausea_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_no_ammo,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_no_sight,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_npc_fire_bad,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_npc_flee_player,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_npc_run_away,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_npc_said,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_npc_suspend,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_null,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_on_roof,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_onfire,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_operating,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pacified,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_paid,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_paincysts,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_panacea,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_paralyzepoison,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pblue,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pet,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pet_bonding,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pkill,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pkill1,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pkill2,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pkill3,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pkill_l,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_player_BGSS_SAIDNO,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_player_BGSS_SAIDYES,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_player_rude_BGSS_RELIGIOUS_1_FAITH1,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_playing_instrument,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_playing_instrument_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_poison,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_poison_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_pushed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_raising,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_rat,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_recently_coughed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_recover,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_relax_gas,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_ridden,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_riding,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_robot_shutdown,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_run,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_sad,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_sap,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_shakes,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_sheared,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_shrieking,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_shrieking_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_sleep,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_slept_through_alarm,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_slimed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_smoke,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_snow_glare,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_spores,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_stim,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_stim_overdose,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_stimpack,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_strong_antibiotic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_strong_antibiotic_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_stung,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_stunned,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_supercharged,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tapeworm,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_targeted,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_teargas,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_teargas_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_teleglow,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_temporary_alertness,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_temporary_sedation,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tetanus,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_thirsty,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tied,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tired_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_antiasthmatic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_anticonvulsant_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_antinarcoleptic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_flumed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_prozac,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_prozac_bad,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_prozac_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_thorazine,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_thorazine_bad,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_thorazine_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_xanax,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_took_xanax_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_toxin_buildup,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tpollen,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_tummy_tablet,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_given_berry,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_met_Jenny_Forcette,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_met_food_guard,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_met_godco_cook,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_offered_marloss_meal,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_sold_to_Draco,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_u_trade_food_guard,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_under_operation,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_valium,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_vanessa_haircut_in_progress,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_vanessa_shave_in_progress,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_venom_dmg,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_venom_weaken,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_visuals,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_visuals_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_was_laserlocked,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_weak_antibiotic,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_weak_antibiotic_visible,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_webbed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_weed_high,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_well_fed,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_well_rested,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_winded,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_winded_emote,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_zapped,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_zombie_conductive_empowerment,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_zombie_frenzy,,Status shown by gameplay feedback without a separate body layer
+effect_type,overlay_effect_zombie_skeletal_ward,,Status shown by gameplay feedback without a separate body layer
+field_type,fd_acid_vent,,Invisible field controller or ambient effect
+field_type,fd_cold_air1,,Invisible field controller or ambient effect
+field_type,fd_cold_air2,,Invisible field controller or ambient effect
+field_type,fd_cold_air3,,Invisible field controller or ambient effect
+field_type,fd_cold_air4,,Invisible field controller or ambient effect
+field_type,fd_hot_air1,,Invisible field controller or ambient effect
+field_type,fd_hot_air2,,Invisible field controller or ambient effect
+field_type,fd_hot_air3,,Invisible field controller or ambient effect
+field_type,fd_hot_air4,,Invisible field controller or ambient effect
+field_type,fd_migo_atmosphere,,Invisible field controller or ambient effect
+field_type,fd_null,,Invisible field controller or ambient effect
+field_type,fd_push_items,,Invisible field controller or ambient effect
+field_type,fd_shadow,,Invisible field controller or ambient effect
+field_type,fd_shock_vent,,Invisible field controller or ambient effect
+furniture,f_artifact_analyzer_console,t_console,Same visible construction
+furniture,f_bathtub_money,f_bathtub,Same visible construction
+furniture,f_beaver_dam,t_wall_log,Same visible construction
+furniture,f_chair_folding,f_chair,Same visible construction
+furniture,f_concrete_lump,f_boulder_medium,Same visible construction
+furniture,f_console_broken_table,t_console_broken,Same visible construction
+furniture,f_console_table,t_console,Same visible construction
+furniture,f_decorative_tree,t_tree_pine,Same visible construction
+furniture,f_earthbag_wall,f_sandbag_wall,Same visible construction
+furniture,f_fake_bench_hands,,Internal furniture marker
+furniture,f_lake_detritus,f_leaves_pile,Same visible construction
+furniture,f_lake_eelgrass,f_cattails_harvested,Same visible construction
+furniture,f_lake_hornwort,f_chamomile,Same visible construction
+furniture,f_lake_liverwort,f_burdock,Same visible construction
+furniture,f_no_item,,Internal furniture marker
+furniture,f_region_flower,,Regional substitution
+furniture,f_region_flower_decorative,,Regional substitution
+furniture,f_region_water_plant,,Regional substitution
+furniture,f_region_weed,,Regional substitution
+furniture,f_rvoven,f_oven,Same visible construction
+furniture,f_seat_airplane,f_armchair,Same visible construction
+furniture,f_street_light_rewired,f_street_light,Same visible construction
+furniture,f_street_light_rewired_off,f_street_light,Same visible construction
+furniture,f_street_light_rewired_on,f_street_light,Same visible construction
+furniture,f_turbine_unit,f_wind_mill_active,Same visible construction
+furniture,f_water_wheel_turbine,t_generator_broken,Same visible construction
+furniture,f_water_wheel_unit,f_water_mill_active,Same visible construction
+furniture,f_wind_turbine_rotor,vp_heavy_duty_military_rotor,Same visible construction
+item,22_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,acid_artillery,,Internal weapon or ammunition represented by its actor or launcher
+item,acid_artillery_shell,,Internal weapon or ammunition represented by its actor or launcher
+item,afs_bionic_rocket,,Internal weapon or ammunition represented by its actor or launcher
+item,anomaly_thrown_rock,,Internal weapon or ammunition represented by its actor or launcher
+item,barb_launcher,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_blade_weapon,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_blaster_gun,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_claws_weapon,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_emp_gun,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_laser_gun,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_lightning,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_shotgun_gun,,Internal weapon or ammunition represented by its actor or launcher
+item,bio_wire_weapon,,Internal weapon or ammunition represented by its actor or launcher
+item,emp_frond,,Internal weapon or ammunition represented by its actor or launcher
+item,feral_human_thrown_rock,,Internal weapon or ammunition represented by its actor or launcher
+item,feral_jackboot_gun,,Internal weapon or ammunition represented by its actor or launcher
+item,feral_pa_boss_grenade,,Internal weapon or ammunition represented by its actor or launcher
+item,ksub2000_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,laser_cannon_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,m14ebr_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,m16a4_monster,,Internal weapon or ammunition represented by its actor or launcher
+item,m16a4_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,m1a_monster,,Internal weapon or ammunition represented by its actor or launcher
+item,m2browning_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,mark19_turret_fake,,Internal weapon or ammunition represented by its actor or launcher
+item,pseudo_m203,,Internal weapon or ammunition represented by its actor or launcher
+item,radiant_triffid_boss_sunray,,Internal weapon or ammunition represented by its actor or launcher
+item,talon_m249,,Internal weapon or ammunition represented by its actor or launcher
+item,tank_gun_auto_monster,,Internal weapon or ammunition represented by its actor or launcher
+item,zombie_swat_thrown_teargas,,Internal weapon or ammunition represented by its actor or launcher
+mutation,overlay_mutation_ACIDBLOOD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ACIDPROOF,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ADDICTIVE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ADRENALINE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_AGORAPHOBIA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ALBINO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ALCMET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_AMORPHOUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_AMPHIBIAN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANIMALDISCORD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANIMALDISCORD2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANIMALEMPATH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANIMALEMPATH2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTENNAE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTIFRUIT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTIJUNK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTIJUNK2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTIWHEAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ANTLERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARACHNID_ARMS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARACHNID_ARMS_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARM_FEATHERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARM_TENTACLES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARM_TENTACLES_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ARM_TENTACLES_8,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ASTHMA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BADBACK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BADCARDIO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BADHEARING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BADKNEES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BADTEMPER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BARBS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BARK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAK_HUM,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAK_PECK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAUTIFUL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAUTIFUL2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEAUTIFUL3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BEE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BENDY1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BENDY2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BENDY3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Burger_Flipper_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Codger,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Confused_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Cop_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Cop_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Cop_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Criminal_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Criminal_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Cyborg_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Dreamer,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_5,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Evacuee_6,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_FEMA_Evacuee_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Grad_Student_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Gung_Ho_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Gung_Ho_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Gung_Ho_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_High_School_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Hospital_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Hospital_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Hospital_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Hunter_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Hunter_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Lab_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Left_for_Dead_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Left_for_Dead_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Lost_Partner_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Lost_Partner_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Nerd_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_No_Past_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_No_Past_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_No_Past_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_No_Past_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_No_Past_5,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Out_of_Town_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Out_of_Town_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Prepper_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Prepper_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Prisoner_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Professor_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Religious_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Religious_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Rural_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Rural_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Scavenger_Merc_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Scientist_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Scientist_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Soldier_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Soldier_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BGSS_Wedding_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BIOLUM1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BIOLUM2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BIRD_EYE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BLIND,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BODYHAIR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BOVINE_BULK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BOVINE_BULK2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BRAWLER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_BURROW,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CANINE_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CANNIBAL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CARNIVORE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CARRY_PERMIT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CENOBITE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CEPH_EYES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CEPH_VISION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CF_HAIR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHAOTIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHAOTIC_BAD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHEMIMBALANCE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHIMERAARMOR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN_FUR2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHITIN_FUR3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CHLOROMORPH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAUSTROPHOBIA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS_RETRACT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS_RETRACT_active,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS_ST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLAWS_TENTACLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLUMSY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CLUTTER_INTOLERANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_COLDBLOOD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_COLDBLOOD2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_COLDBLOOD3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_COLDBLOOD4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_COMPOUND_EYES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_CRAFTY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEAF,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_BIONICS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_CLOAK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_HS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_HT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_INFINITE_SPEED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_LS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_MIND_CONTROL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_NIGHTVISION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_NOCLIP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_NODMG,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_NOSCENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_NOTEMP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_SILENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_STAMINA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_STORAGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEBUG_WEIGHTLESSNESS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEFORMED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEFORMED2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEFORMED3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEFT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_ALPHA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_DOWN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_DOWN_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_UP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_UP_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_UP_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DEX_UP_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DISIMMUNE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DISORGANIZED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DISRESISTANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_DOWN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EAGLEEYED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EASYSLEEPER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EASYSLEEPER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EATDEAD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EATHEALTH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EATPOISON,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ELECTRORECEPTORS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ELFAEYES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ELFA_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ELFA_FNV,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ELFA_NV,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ENCH_UNCANNY_DODGE_EFFECT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_EYEBULGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Agriculture0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Agriculture0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Agriculture1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Agriculture1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Agriculture2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biochemistry0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biochemistry0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biochemistry1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biochemistry1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biochemistry2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biology0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biology0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biology1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biology1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Biology2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Bookkeeping0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Bookkeeping0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Bookkeeping1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Bookkeeping1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Bookkeeping2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Botany0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Botany0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Botany1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Botany1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Botany2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Chemistry0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Chemistry0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Chemistry1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Chemistry1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Chemistry2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Culinary0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Culinary0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Culinary1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Culinary1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Culinary2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Electrical0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Electrical0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Electrical1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Electrical1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Electrical2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Mechanical0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Mechanical0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Mechanical1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Mechanical1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Mechanical2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Software0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Software0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Software1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Software1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Software2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Structural0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Structural0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Structural1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Structural1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Eng_Structural2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Entomology0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Entomology0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Entomology1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Entomology1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Entomology2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Geology0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Geology0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Geology1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Geology1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Geology2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Medicine0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Medicine0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Medicine1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Medicine1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Medicine2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Mycology0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Mycology0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Mycology1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Mycology1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Mycology2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Physics0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Physics0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Physics1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Physics1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Physics2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Psychology0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Psychology0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Psychology1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Psychology1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Psychology2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Sanitation0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Sanitation0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Sanitation1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Sanitation1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Sanitation2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Teaching0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Teaching0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Teaching1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Teaching1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Teaching2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Veterinary0Fake1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Veterinary0Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Veterinary1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Veterinary1Fake2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_Exp_Veterinary2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_3DAYSTUBBLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_ANCHOR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_BEARD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_CHEVRON,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_CHIN_CURTAIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_CHIN_STRAP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_CHIN_STRIP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_CIRCLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_GOATEE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_GUNSLINGER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_HANDLEBAR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_HORSESHOE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_JAW_SCRUFF,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_MUSTACHE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_MUTTONCHOPS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_NECKBEARD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_NONE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_PENCIL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_ROYALE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_SHENANDOAH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_SHORTBOXED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_SIDEBURNS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_SOUL_PATCH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_TOOTHBRUSH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_VANDYKE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_WALRUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_WIZENED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FACIAL_HAIR_ZAPPA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FANGS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FANGS_SPIDER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FASTHEALER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FASTHEALER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FASTLEARNER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FASTREADER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FAST_REFLEXES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FEATHERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FELINE_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FELINE_FLEXIBILITY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FELINE_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FEL_EYE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FEL_NV,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FEYHEARING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLEET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLEET2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLIMSY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLIMSY2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLIMSY3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FLOWERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FORGETFUL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FORKED_TONGUE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FRESHWATEROSMOSIS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GILLS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GILLS_CEPH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GIZZARD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GLASSJAW,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GOODCARDIO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GOODCARDIO2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GOODHEARING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GOURMAND,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GRAZER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GROWL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GUNNUT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_GUNSHY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HAIRROOTS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HAIR_BALD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HALLUCINATION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HAS_NEMESIS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HATES_BOOKS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HEADBUMPS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HEAVYSLEEPER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HEAVYSLEEPER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HERBIVORE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HIBERNATE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HISS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HOARDER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HOLLOW_BONES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HOOVES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HORNS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HORNS_CURLED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HORNS_POINTED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HUGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HUGE_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HUNGER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HUNGER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HUNGER3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_HYPEROPIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ILLITERATE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INATTENTIVE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INCISORS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INCONSPICUOUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INFIMMUNE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INFRARED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INFRESIST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INK_GLANDS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INSECT_ARMS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INSECT_ARMS_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INSECT_RESERVOIR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INSOMNIA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_ALPHA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_DOWN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_DOWN_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_SLIME,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_UP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_UP_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_UP_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_INT_UP_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_JITTERY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_KILLER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LACTOSE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LARGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LARGE_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LASER_GUIDED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LEAVES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LEAVES2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LEAVES3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LEG_TENTACLES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LEG_TENT_BRACE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIAR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIGHTEATER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIGHTFUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIGHTSTEP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIGHTWEIGHT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIGHT_BONES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIZ_EYE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LIZ_IR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LOVES_BOOKS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LUPINE_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LUPINE_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_LYNX_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MANDIBLES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARLOSS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARLOSS_AVOID,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARLOSS_BLUE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARLOSS_YELLOW,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_ARTS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_ARTS2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_ARTS3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_ARTS4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_ARTS5,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MARTIAL_FENCING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MASOCHIST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MASOCHIST_MED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MEATARIAN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MEMBRANE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MET_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MILLIONAIRE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MINOTAUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MOODSWINGS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MORE_PAIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MORE_PAIN2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MORE_PAIN3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MOUSE_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MOUTH_FLAPS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MOUTH_TENTACLES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUTAGEN_AVOID,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUTE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUT_JUNKIE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUT_TOUGH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUT_TOUGH2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUT_TOUGH3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUZZLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUZZLE_BEAR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUZZLE_LONG,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MUZZLE_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MYCUS_FRIEND,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_MYOPIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_BLOOM,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_BLOSSOMS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_DEFENDER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_DEPENDENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_FERTILE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_IMMUNE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_PROVENANCE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_SKIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_SKIN2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_SKIN3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_M_SPORES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NAILS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NARCOLEPTIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NAUSEA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NIGHTVISION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NIGHTVISION2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NIGHTVISION3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NOMAD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NOMAD2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NOMAD3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NONADDICTIVE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NOPAIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NO_RANGED_CRIT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NO_THIRST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_BRANDY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_CONSTRUCTION_LEV_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_CONSTRUCTION_LEV_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_MISSION_LEV_1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_RUM,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_STARTING_NPC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_STATIC_NPC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NPC_WHISKEY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_NYCTOPHOBIA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_OPTIMISTIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_OUTDOORSMAN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PACIFIST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PACKMULE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PADDED_FEET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAINREC1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAINREC2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAINREC3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAINRESIST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAINRESIST_TROGLO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PALE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PARAIMMUNE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PARKOUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PATCHSKIN1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PATCHSKIN2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAWS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAWS_LARGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PAWS_LITTLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PERSISTENCE_HUNTER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PERSISTENCE_HUNTER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_ALPHA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_DOWN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_DOWN_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_SLIME,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_SLIME_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_UP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_UP_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_UP_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PER_UP_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PHEROMONE_INSECT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PHEROMONE_MAMMAL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PLANTSKIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_POISONOUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_POISONOUS2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_POISRESIST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PONDEROUS1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PONDEROUS2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PONDEROUS3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PRED1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PRED2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PRED3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PRED4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PRETTY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROBOSCIS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_AUTODOC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_BOXER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_CHURL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_CYBERCOP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_DICEMASTER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_FED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_FERAL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_FOODP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_HELI_PILOT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_IRS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_KNIGHT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_MA_BLACK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_MA_ORANGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_MED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_MILITARY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_PD_DET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_POLICE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_SKATER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_SWAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROF_SWIMMER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROJUNK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PROJUNK2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PSYCHOPATH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_PYROMANIA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_QUICK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_QUILLS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RABBIT_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RABBIT_FEET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RABBIT_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RABBIT_NOSE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RADIOACTIVE1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RADIOACTIVE2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RADIOACTIVE3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RADIOGENIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RAP_TALONS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_REGEN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_REGEN_LIZ,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROBUST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROOTS1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROOTS2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROOTS3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROSEBUDS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROT1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROT2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_ROT3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_RUMINANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SABER_TEETH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SAPIOVORE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SAPROPHAGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SAPROVORE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SAVANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SAVINGS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SCALES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SCHIZOPHRENIC,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SEESLEEP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SELFAWARE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHARKTEETH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHELL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHELL2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHOUT1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHOUT2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SHOUT3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_DARK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_LIGHT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_LIGHTER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_MEDIUM,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_OLIVE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_PINK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_ROUGH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SKIN_TAN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLEEK_SCALES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLEEPY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLEEPY2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLIMESPAWNER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLIME_HANDS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLIMY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLIT_NOSTRILS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWHEALER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWHEALER2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWHEALER3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWLEARNER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWREADER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SLOWRUNNER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMALL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMALL2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMALL2_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMALL_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMELLY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SMELLY2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SNAKE_COILS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SNARL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SNOUT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SORES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SPINES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SPIRITUAL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SPOTS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STIMBOOST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STOCKY_TROGLO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STRONGBACK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STRONGSTOMACH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STRONG_LEGS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_ALPHA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_DOWN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_DOWN_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_UP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_UP_2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_UP_3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STR_UP_4,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_STYLISH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SUBDERMALARMOR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SUNBURN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_SUNLIGHT_DEPENDENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TABLEMANNERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_CATTLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_CLUB,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_FIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_FLUFFY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_LONG,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_RABBIT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_RAPTOR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_SNAKE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_SNAKE_OK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_STING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_STUB,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TAIL_THICK,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TALONS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TERRIFYING,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THICKSKIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THICK_SCALES,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THINSKIN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THIRST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THIRST2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THIRST3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THORNS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_ALPHA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_BEAST,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_BIRD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_CATTLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_CEPHALOPOD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_CHIMERA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_ELFA,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_FELINE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_FISH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_INSECT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_LIZARD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_LUPINE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_MARLOSS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_MEDICAL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_MOUSE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_MYCUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_PLANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_RABBIT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_RAPTOR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_SERPENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_SLIME,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_SPIDER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_TROGLOBITE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_THRESH_URSINE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOLERANCE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOUGH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOUGH2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOUGH3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOUGH_FEET,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TOXICFLESH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TRANSPIRATION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TREE_COMMUNION,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TRIGGERHAPPY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TROGLO,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TROGLO2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TROGLO3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_TRUTHTELLER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_UGLY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_UNOBSERVANT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_UNSTABLE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_UNSTYLISH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_URSINE_EARS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_URSINE_EYE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_URSINE_FUR,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VEGETARIAN,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VINES1,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VINES2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VINES3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VISCOUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_VOMITOUS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WAKEFUL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WAKEFUL2,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WAKEFUL3,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WATERSLEEP,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WAYFARER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WAYFARER_SELF,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEAKSCENT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEAKSTOMACH,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEBBED,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_BRIDGE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_RAPPEL,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_ROPE,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_SPINNER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_WALKER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WEB_WEAVER,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WHISKERS,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WHISKERS_RAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WINGS_BAT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WINGS_BIRD,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WINGS_BUTTERFLY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WINGS_INSECT,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WINGS_STUB,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_WOOLALLERGY,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_amber,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_blue,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_brown,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_gray,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_green,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_hazel,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_red,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_eye_violet,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_black,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_blond,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_brown,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_crewcut,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_cropped,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_fro,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_gray,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_light_brown,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_long,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_medium,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_mohawk,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_overflowing,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_parted,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_platinum_blond,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_ponytail,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_red,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_short,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_swept,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_treated,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_hair_white,,Uses the base character silhouette without an extra mutation layer
+mutation,overlay_mutation_seer_mark,,Uses the base character silhouette without an extra mutation layer
+terrain,t_adobe_brick_floor,t_thconc_floor,Same visible construction
+terrain,t_adobe_brick_floor_noroof,t_thconc_floor,Same visible construction
+terrain,t_airbridge_metal,t_grate,Same visible construction
+terrain,t_airbridge_wood,t_grate,Same visible construction
+terrain,t_alluvial_deposit,t_bog_iron,Same visible construction
+terrain,t_ballistic_door_glass_c,t_reinforced_door_glass_c,Same visible construction
+terrain,t_ballistic_door_glass_o,t_reinforced_door_glass_o,Same visible construction
+terrain,t_ballistic_glass,t_reinforced_glass,Same visible construction
+terrain,t_bridge,t_pavement,Same visible construction
+terrain,t_bulkhead_floor,t_metal_floor,Same visible construction
+terrain,t_bulkhead_floor_underwater,t_metal_floor,Same visible construction
+terrain,t_bulkhead_floor_underwater_no_roof,t_metal_floor,Same visible construction
+terrain,t_carpet_concrete,t_carpet_red,Same visible construction
+terrain,t_carpet_metal,t_carpet_yellow,Same visible construction
+terrain,t_chickenwire_fence,t_chainfence,Same visible construction
+terrain,t_chickenwire_gate_c,t_chaingate_c,Same visible construction
+terrain,t_chickenwire_gate_o,t_chaingate_o,Same visible construction
+terrain,t_clay_bog,t_mud,Same visible construction
+terrain,t_concrete_dock_deep_pile,t_concrete_wall,Same visible construction
+terrain,t_concrete_y,t_pavement_y,Same visible construction
+terrain,t_deck_coating_no_roof,t_pavement,Same visible construction
+terrain,t_deck_coating_no_roof_r,t_floor_red,Same visible construction
+terrain,t_deck_coating_no_roof_y,t_pavement_y,Same visible construction
+terrain,t_dock,t_floor,Same visible construction
+terrain,t_dock_deep_pile,t_column,Same visible construction
+terrain,t_door_bar_o,t_door_metal_o,Same visible construction
+terrain,t_door_boarded_damaged,t_door_b,Same visible construction
+terrain,t_door_boarded_peep,t_door_boarded,Same visible construction
+terrain,t_door_glass_frosted_o,t_door_glass_o,Same visible construction
+terrain,t_door_glass_gray_o,t_door_glass_o,Same visible construction
+terrain,t_door_glass_lab_c,t_door_glass_c,Same visible construction
+terrain,t_door_glass_lab_o,t_door_glass_o,Same visible construction
+terrain,t_door_glass_white_o,t_door_glass_o,Same visible construction
+terrain,t_door_gray_frame,t_door_frame,Same visible construction
+terrain,t_door_green_frame,t_door_frame,Same visible construction
+terrain,t_door_lab_b,t_door_b,Same visible construction
+terrain,t_door_lab_c,t_door_c,Same visible construction
+terrain,t_door_lab_frame,t_door_frame,Same visible construction
+terrain,t_door_lab_o,t_door_o,Same visible construction
+terrain,t_door_makeshift_c,t_door_c,Same visible construction
+terrain,t_door_makeshift_o,t_door_o,Same visible construction
+terrain,t_door_metal_bulkhead_o,t_door_metal_o,Same visible construction
+terrain,t_door_metal_c_peep,t_door_metal_c,Same visible construction
+terrain,t_door_metal_lab_c,t_door_metal_c,Same visible construction
+terrain,t_door_metal_lab_o,t_door_metal_o,Same visible construction
+terrain,t_door_metal_locked_o_underwater,t_door_metal_locked_o,Same visible construction
+terrain,t_door_metal_locked_underwater,t_door_metal_locked,Same visible construction
+terrain,t_door_red_frame,t_door_frame,Same visible construction
+terrain,t_door_white_frame,t_door_frame,Same visible construction
+terrain,t_drill_string,t_little_column,Same visible construction
+terrain,t_fence_metal,t_metal_railing,Same visible construction
+terrain,t_floating_plastic_sand,t_sand,Same visible construction
+terrain,t_floor_brood_fake,,Open air
+terrain,t_fortification_domestic_P,t_wall_P,Same visible construction
+terrain,t_fortification_domestic_b,t_wall_b,Same visible construction
+terrain,t_fortification_domestic_g,t_wall_g,Same visible construction
+terrain,t_fortification_domestic_p,t_wall_p,Same visible construction
+terrain,t_fortification_domestic_r,t_wall_r,Same visible construction
+terrain,t_fortification_domestic_w,t_wall_w,Same visible construction
+terrain,t_fortification_domestic_y,t_wall_y,Same visible construction
+terrain,t_gate_metal_c,t_fencegate_c,Same visible construction
+terrain,t_gate_metal_o,t_fencegate_o,Same visible construction
+terrain,t_grave,t_dirtmound,Same visible construction
+terrain,t_grave_new,t_dirtmound,Same visible construction
+terrain,t_junk_floor,t_scrap_floor,Same visible construction
+terrain,t_lake_bed,t_sand,Same visible construction
+terrain,t_lake_bed_concrete,t_concrete,Same visible construction
+terrain,t_lake_bed_concrete_yellow,t_pavement_y,Same visible construction
+terrain,t_lake_moss,t_moss,Same visible construction
+terrain,t_lgtn_arrest,t_machinery_electronic,Same visible construction
+terrain,t_linoleum_gray_no_roof,t_linoleum_gray,Same visible construction
+terrain,t_linoleum_white_no_roof,t_linoleum_white,Same visible construction
+terrain,t_mdoor_frame,t_door_frame,Same visible construction
+terrain,t_metal_dock,t_metal_floor,Same visible construction
+terrain,t_metal_dock_deep,t_grate,Same visible construction
+terrain,t_metal_flat_roof,t_flat_roof,Same visible construction
+terrain,t_metal_floor_no_roof,t_metal_floor,Same visible construction
+terrain,t_metal_floor_underwater,t_metal_floor,Same visible construction
+terrain,t_metal_grate_window,t_window_bars,Same visible construction
+terrain,t_metal_grate_window_noglass,t_window_bars,Same visible construction
+terrain,t_metal_grate_window_with_curtain,t_window_bars_curtains,Same visible construction
+terrain,t_metal_grate_window_with_curtain_noglass,t_window_bars_curtains,Same visible construction
+terrain,t_metal_grate_window_with_curtain_open,t_window_bars_domestic,Same visible construction
+terrain,t_metal_grate_window_with_curtain_open_noglass,t_window_bars_domestic,Same visible construction
+terrain,t_metal_pontoon_dp,t_grate,Same visible construction
+terrain,t_metal_railing_underwater,t_metal_railing,Same visible construction
+terrain,t_ocean_bed,t_sand,Same visible construction
+terrain,t_od_metal_floor,t_metal_floor,Same visible construction
+terrain,t_oil_circ_brkr_l,t_machinery_electronic,Same visible construction
+terrain,t_oil_circ_brkr_s,t_machinery_electronic,Same visible construction
+terrain,t_open_air,,Open air
+terrain,t_open_air_rooved,,Open air
+terrain,t_pavement_bg_dp,t_pavement,Same visible construction
+terrain,t_pavement_hw_air,t_pavement,Same visible construction
+terrain,t_pavement_y_bg_dp,t_pavement_y,Same visible construction
+terrain,t_pavement_y_hw_air,t_pavement_y,Same visible construction
+terrain,t_pillar,t_column,Same visible construction
+terrain,t_plastic_window,t_window_no_curtains,Same visible construction
+terrain,t_plastic_window_open,t_window_no_curtains_open,Same visible construction
+terrain,t_plastic_window_with_curtain,t_curtains,Same visible construction
+terrain,t_plastic_window_with_curtain_open,t_window_open,Same visible construction
+terrain,t_plastic_window_with_curtain_open_window_closed,t_window_domestic,Same visible construction
+terrain,t_rdoor_b,t_door_b,Same visible construction
+terrain,t_rdoor_boarded,t_door_boarded,Same visible construction
+terrain,t_rdoor_boarded_damaged,t_door_b,Same visible construction
+terrain,t_rdoor_c,t_door_c,Same visible construction
+terrain,t_rdoor_o,t_door_o,Same visible construction
+terrain,t_real_fake_air,,Open air
+terrain,t_region_grass,,Regional substitution
+terrain,t_region_groundcover,,Regional substitution
+terrain,t_region_groundcover_barren,,Regional substitution
+terrain,t_region_groundcover_forest,,Regional substitution
+terrain,t_region_groundcover_swamp,,Regional substitution
+terrain,t_region_groundcover_urban,,Regional substitution
+terrain,t_region_shrub,,Regional substitution
+terrain,t_region_shrub_decorative,,Regional substitution
+terrain,t_region_shrub_fruit,,Regional substitution
+terrain,t_region_soil,,Regional substitution
+terrain,t_region_tree,,Regional substitution
+terrain,t_region_tree_evergreen,,Regional substitution
+terrain,t_region_tree_fruit,,Regional substitution
+terrain,t_region_tree_nut,,Regional substitution
+terrain,t_region_tree_shade,,Regional substitution
+terrain,t_reinforced_door_glass_lab_c,t_reinforced_door_glass_c,Same visible construction
+terrain,t_reinforced_door_glass_lab_o,t_reinforced_door_glass_o,Same visible construction
+terrain,t_reinforced_plastic_window,t_window_no_curtains,Same visible construction
+terrain,t_reinforced_plastic_window_open,t_window_no_curtains_open,Same visible construction
+terrain,t_reinforced_plastic_window_with_curtain,t_curtains,Same visible construction
+terrain,t_reinforced_plastic_window_with_curtain_open,t_window_open,Same visible construction
+terrain,t_reinforced_plastic_window_with_curtain_open_window_closed,t_window_domestic,Same visible construction
+terrain,t_rock_border,t_rock,Same visible construction
+terrain,t_rock_roof,t_rock_floor,Same visible construction
+terrain,t_secretdoor_metal_c,t_wall_metal,Same visible construction
+terrain,t_sidewalk_bg_dp,t_sidewalk,Same visible construction
+terrain,t_sidewalk_hw_air,t_sidewalk,Same visible construction
+terrain,t_splitrail_fence,t_fence,Same visible construction
+terrain,t_splitrail_fencegate_c,t_fencegate_c,Same visible construction
+terrain,t_splitrail_fencegate_o,t_fencegate_o,Same visible construction
+terrain,t_stairs_down_no_roof,t_stairs_down,Same visible construction
+terrain,t_stairs_down_underwater,t_stairs_down,Same visible construction
+terrain,t_stairs_up_underwater,t_stairs_up,Same visible construction
+terrain,t_station_disc,t_machinery_electronic,Same visible construction
+terrain,t_tar_flat_roof,t_flat_roof,Same visible construction
+terrain,t_tempered_glass_open,t_window_no_curtains_open,Same visible construction
+terrain,t_tempered_glass_window,t_window_no_curtains,Same visible construction
+terrain,t_tempered_glass_with_curtain,t_curtains,Same visible construction
+terrain,t_tempered_glass_with_curtain_open,t_window_open,Same visible construction
+terrain,t_tempered_glass_with_curtain_open_window_closed,t_window_domestic,Same visible construction
+terrain,t_thatch_roof,t_flat_roof,Same visible construction
+terrain,t_tile_flat_roof,t_flat_roof,Same visible construction
+terrain,t_underwater_drill_string,t_little_column,Same visible construction
+terrain,t_wall_bulkhead,t_wall_metal,Same visible construction
+terrain,t_wall_bulkhead_underwater,t_wall_metal,Same visible construction
+terrain,t_window_boarded_noglass,t_window_boarded,Same visible construction
+terrain,t_window_reinforced,t_window_boarded,Same visible construction
+trap,tr_concrete_wall_door_lab_res_8_NE,,Concealed trigger
+trap,tr_concrete_wall_door_lab_res_8_NW,,Concealed trigger
+trap,tr_downspout_funnel,,Concealed trigger
+trap,tr_drain,,Concealed trigger
+trap,tr_glow,,Concealed trigger
+trap,tr_hum,,Concealed trigger
+trap,tr_lab_security_corridor_a,,Concealed trigger
+trap,tr_lab_security_corridor_b,,Concealed trigger
+trap,tr_ledge,,Absent trap or terrain boundary
+trap,tr_light_on_MUT_SE_2,,Concealed trigger
+trap,tr_light_on_lab_security_z0N_A,,Concealed trigger
+trap,tr_light_on_lab_security_z0N_B,,Concealed trigger
+trap,tr_light_on_lab_security_z0S_A,,Concealed trigger
+trap,tr_light_on_lab_security_z0S_B,,Concealed trigger
+trap,tr_light_on_res_8_NE,,Concealed trigger
+trap,tr_light_on_res_8_NW,,Concealed trigger
+trap,tr_light_on_res_8_SE,,Concealed trigger
+trap,tr_light_on_res_8_SW,,Concealed trigger
+trap,tr_light_on_res_8_SW_2,,Concealed trigger
+trap,tr_microlab_nether_glass_shift,,Concealed trigger
+trap,tr_microlab_portal_elevator_physics_shift,,Concealed trigger
+trap,tr_microlab_shifting_hall,,Concealed trigger
+trap,tr_microlab_shifting_hall_2,,Concealed trigger
+trap,tr_null,,Absent trap or terrain boundary
+trap,tr_shadow,,Concealed trigger
+trap,tr_snake,,Concealed trigger
+trap,tr_temple_toggle,,Concealed trigger
+wielded,overlay_wielded_22_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_25mm_autocannon,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_25mm_autocannon_sawn,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_25mm_cannon_crude,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_25mm_rotary_cannon,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_acid_artillery,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_acid_sniper,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_acid_spit,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_acid_spray,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_anomaly_thrown_rock,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_atgm_turret,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_barb_launcher,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_emp_frond,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_feral_human_thrown_rock,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_feral_jackboot_gun,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_feral_pa_boss_grenade,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_ftk93,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_hellfire_launcher,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_howitzer_gun,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_howitzer_gun_crude,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_ksub2000_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_laser_cannon_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_m14ebr_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_m16a4_monster,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_m16a4_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_m1a_monster,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_m2browning_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_mark19_turret_fake,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_migo_bio_gun,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_monster_emp_gun,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_monster_scrap_gun,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_mut_quills,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_pseudo_m203,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_radiant_triffid_boss_sunray,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_talon_m249,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_auto,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_auto_monster,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_crude,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_crude_105mm,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_manual,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_tank_gun_manual_105mm,,Mounted or actor weapon without a handheld layer
+wielded,overlay_wielded_zombie_swat_thrown_teargas,,Mounted or actor weapon without a handheld layer
+worn,overlay_worn_saddlebag_small_quadruped,,Animal equipment
+worn,overlay_worn_stab_plate,,Armor insert

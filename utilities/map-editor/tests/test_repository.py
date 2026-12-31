@@ -285,14 +285,15 @@ def test_http_path_boundaries_and_ai_credentials(checkout, monkeypatch):
 
 def test_bundled_assets_and_real_map_previews():
     repo = Repository()
-    tilesets = Tilesets(ROOT, repo.tile_overlays)
-    bundled = "MSX++UnDeadPeopleEdition"
-    config = tilesets.get(bundled)
+    tilesets = Tilesets(ROOT)
+    config = tilesets.get()
     parts = config["config"]["tiles-new"]
     assert config["atlases"][parts[0]["file"]]["width"] > config["config"]["tile_info"][0]["width"]
-    assert any(part.get("overlay_start") for part in parts)
-    with pytest.raises(ValueError, match="Unknown atlas"):
-        tilesets.atlas(bundled, "../../README.md")
+    assert set(tilesets.configs) == {"local", "overmap"}
+    assert tilesets.get("overmap")["atlases"]
+    assert tilesets.atlas("local", parts[0]["file"]).parent == ROOT / "gfx/cataclysm_dusk"
+    with pytest.raises(ValueError, match="Unknown Dusk atlas"):
+        tilesets.atlas("local", "../../README.md")
     assert repo.maps("hub 01", 1)[0]["id"].startswith("robofachq_")
     for id_, width in (("robofachq_surface_entrance", 96), ("evac_center_11", 120)):
         doc = repo.document(id_)

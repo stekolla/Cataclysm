@@ -1,6 +1,6 @@
 import "./style.css";
 import "./generated.css";
-import { type Bounds, get, type Point, type TilesetEntry } from "./api";
+import { type Bounds, get, type Point } from "./api";
 import { click, create, el, enabled, errMessage, input, onChange, option, select, show, text } from "./dom";
 import {
     emptyFloor,
@@ -25,7 +25,7 @@ import {
     renderGeneratedPNG,
     type Screenshot,
 } from "./generated-render";
-import { pickTileset, type RawTileset, Renderer, TileDefinitions } from "./renderer";
+import { loadDusk, Renderer, TileDefinitions } from "./renderer";
 import { worldPlans } from "./world-plans";
 
 const definitions = new TileDefinitions();
@@ -37,7 +37,6 @@ let view: MapView = "a";
 let z = 0;
 let selected: Point | undefined;
 let assetsPending = true;
-let assetRequest = 0;
 const fileRequest = { a: 0, b: 0 };
 let traceRequest = 0;
 const traces = new WeakMap<GeneratedMap, ReturnType<typeof parseTrace>>();
@@ -392,46 +391,27 @@ async function openFile(file: File | Promise<File>, side: "a" | "b", worldPrevie
 
 worldPlans(file => openFile(file, "a", true));
 
-async function changeTileset(id: string) {
-    const request = ++assetRequest;
+async function initDusk() {
     assetsPending = true;
     syncControls();
-    text("asset-warning", id ? "Loading tileset…" : "");
+    text("asset-warning", "Loading Dusk artwork…");
     try {
-        const next = new Renderer(id ? await get<RawTileset>("tileset", { id }) : undefined, definitions);
-        const warning = await next.load();
-        if (request !== assetRequest) return;
+        const [next, warning] = await loadDusk(definitions);
         renderer = next;
-        text("asset-warning", warning || (id ? "" : "No tileset selected; showing tile markers."));
+        text("asset-warning", warning);
         fit();
     } catch (error) {
-        if (request === assetRequest) text("asset-warning", `Tileset could not be loaded: ${errMessage(error)}`);
+        text("asset-warning", `Dusk artwork could not be loaded: ${errMessage(error)}`);
     } finally {
-        if (request === assetRequest) {
-            assetsPending = false;
-            syncControls();
-        }
-    }
-}
-
-async function loadTilesets() {
-    try {
-        const sets = await get<TilesetEntry[]>("tilesets");
-        const node = select("tileset");
-        node.append(...sets.map(set => option(set.name, set.id)));
-        node.value = pickTileset(sets) ?? "";
-        await changeTileset(node.value);
-    } catch (error) {
         assetsPending = false;
         syncControls();
-        text("asset-warning", `Tilesets unavailable; showing tile markers. ${errMessage(error)}`);
     }
 }
 
 async function screenshot(options: Screenshot = { overlays: [...overlays] }) {
     const extent = bounds();
     const renderedFloor = options.floor ?? z;
-    if (!extent || assetsPending) throw new Error("Load an export and wait for its tileset before capturing.");
+    if (!extent || assetsPending) throw new Error("Load an export and wait for Dusk artwork before capturing.");
     const display = displayed(renderedFloor, options.view ?? view);
     if (!display?.floor) throw new Error("The requested floor or comparison view is not available.");
     const activeRenderer = renderer;
@@ -450,7 +430,7 @@ declare global {
 window.renderGeneratedPNG = screenshot;
 window.renderReviewPNG = options => screenshot({ ...options, review: true });
 window.renderConstructionPNG = async (floor, crop) => {
-    await tilesetsReady;
+    await duskReady;
     const warning = el("asset-warning").textContent;
     if (warning) throw new Error(warning);
     return renderConstructionPNG(floor, renderer, crop);
@@ -520,7 +500,6 @@ onChange("view", () => {
     chooseFloor(z);
 });
 onChange("floor", () => chooseFloor(Number(select("floor").value)));
-onChange("tileset", () => void changeTileset(select("tileset").value));
 click("fit", fit);
 click("zoom-in", () => zoom(1.25));
 click("zoom-out", () => zoom(.8));
@@ -611,7 +590,7 @@ canvas.addEventListener("keydown", event => {
     inspect();
 });
 
-const tilesetsReady = loadTilesets();
+const duskReady = initDusk();
 const draft = new URLSearchParams(location.search).get("draft");
 const revision = new URLSearchParams(location.search).get("revision");
 if (draft && /^[0-9a-f]{32}$/.test(draft) && revision && /^\d+$/.test(revision)) {

@@ -5,9 +5,8 @@
 #    include <memory>
 
 /// RAII fixture: real cata_tiles contexts on a hidden-window software SDL renderer,
-/// with the local and overmap tile contexts
-/// switched over for the test's scope and restored on destruction.
-/// alias_overmap_context mirrors the stock TILES == OVERMAP_TILES shared-context setup.
+/// with the local and overmap contexts restored on destruction.
+/// alias_overmap_context lets tests share a renderer context between the views.
 class tile_context_fixture {
 public:
     explicit tile_context_fixture(bool alias_overmap_context);

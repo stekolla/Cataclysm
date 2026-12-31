@@ -63,7 +63,6 @@
 #include <sstream>
 #include <string>
 
-std::map<std::string, std::string> TILESETS;   // All found tilesets: <name, tileset_dir>
 std::map<std::string, std::string> SOUNDPACKS; // All found soundpacks: <name, soundpack_dir>
 
 struct debug_log_level {
@@ -1255,43 +1254,6 @@ static std::vector<options_manager::id_and_option> build_resource_list(
     return resource_names;
 }
 
-std::vector<options_manager::id_and_option> options_manager::load_tilesets_from(
-    const std::string& path) {
-    // Use local map as build_resource_list will clear the first parameter
-    std::map<std::string, std::string> local_tilesets;
-    auto tileset_names =
-        build_resource_list(local_tilesets, "tileset", path, PATH_INFO::tileset_conf());
-
-    // Copy found tilesets
-    TILESETS.insert(local_tilesets.begin(), local_tilesets.end());
-
-    return tileset_names;
-}
-
-std::vector<options_manager::id_and_option> options_manager::build_tilesets_list() {
-    // Clear tilesets
-    TILESETS.clear();
-    std::vector<id_and_option> result;
-
-    // Load from data directory
-    std::vector<options_manager::id_and_option> data_tilesets = load_tilesets_from(
-        PATH_INFO::gfxdir());
-    result.insert(result.end(), data_tilesets.begin(), data_tilesets.end());
-
-    // Load from user directory
-    std::vector<options_manager::id_and_option> user_tilesets = load_tilesets_from(
-        PATH_INFO::user_gfx());
-    for (const options_manager::id_and_option& id : user_tilesets) {
-        if (!std::ranges::contains(result, id)) { result.emplace_back(id); }
-    }
-
-    if (result.empty()) {
-        result.emplace_back(tileset_loading::local_default_id, to_translation("Dusk"));
-        result.emplace_back(tileset_loading::overmap_default_id, to_translation("Dusk Overmap"));
-    }
-    return result;
-}
-
 std::vector<options_manager::id_and_option> options_manager::load_soundpack_from(
     const std::string& path) {
     // build_resource_list will clear &resource_option - first param
@@ -2054,15 +2016,6 @@ void options_manager::add_options_graphics() {
     add("COLORED_LIGHTING", graphics, translate_marker("Colored lighting"),
         translate_marker("If true, map tiles and entities can be tinted by colored light sources."),
         default_colored_lighting, COPT_HEADLESS_HIDE);
-
-    auto sets = build_tilesets_list();
-    add("TILES", graphics, translate_marker("Choose tileset"),
-        translate_marker("Choose the tileset for the local map."), sets,
-        tileset_loading::local_default_id, COPT_HEADLESS_HIDE);
-
-    add("OVERMAP_TILES", graphics, translate_marker("Choose overmap tileset"),
-        translate_marker("Choose the tileset you want to use for the overmap."), sets,
-        tileset_loading::overmap_default_id, COPT_HEADLESS_HIDE);
 
     add("VEHICLE_EDIT_TILES", graphics, translate_marker("Graphical vehicle display"),
         translate_marker(
@@ -3082,7 +3035,6 @@ void options_manager::show(bool ingame) {
 
     // Look for changes
     bool options_changed = false;
-    bool tileset_changed = false;
     bool pixel_minimap_changed = false;
     bool force_tile_change = false;
     bool colored_lighting_changed = false;
@@ -3096,8 +3048,6 @@ void options_manager::show(bool ingame) {
                 || iter.first == "PIXEL_MINIMAP_SCALE_TO_FIT") {
                 pixel_minimap_changed = true;
 
-            } else if (iter.first == "TILES" || iter.first == "OVERMAP_TILES") {
-                tileset_changed = true;
             } else if (
                 iter.first == "STATICZEFFECT" || iter.first == "MEMORY_MAP_MODE"
                 || iter.first == "NIGHT_VISION_COLOR" || iter.first == "NIGHT_VISION_DEFAULT_COLOR"
@@ -3122,16 +3072,11 @@ void options_manager::show(bool ingame) {
             refresh_display();
 
 #if defined(TILES)
-            if (tileset_changed || force_tile_change) {
+            if (force_tile_change) {
                 ui_adaptor loading(ui_adaptor::disable_uis_below{});
                 try {
-                    tileset_loading::load_pair(
-                        force_tile_change
-                            ? tileset_loading::load_mode::reload
-                            : tileset_loading::load_mode::change);
+                    tileset_loading::load_pair(tileset_loading::load_mode::reload);
                 } catch (const std::exception& err) {
-                    OPTIONS.at("TILES") = OPTIONS_OLD.at("TILES");
-                    OPTIONS.at("OVERMAP_TILES") = OPTIONS_OLD.at("OVERMAP_TILES");
                     ::popup(_("Keeping the previous tilesets. %s"), err.what());
                 }
                 g->reapply_zoom();
@@ -3140,7 +3085,6 @@ void options_manager::show(bool ingame) {
                 g->mark_main_ui_adaptor_resize();
             }
 #else
-            (void)tileset_changed;
             (void)force_tile_change;
             (void)pixel_minimap_changed;
 #endif
@@ -3211,10 +3155,10 @@ void options_manager::deserialize(JsonIn& jsin) {
         joOptions.allow_omitted_members();
 
         const auto stored_name = joOptions.get_string("name");
-        if (stored_name == "USE_TILES" || stored_name == "USE_TILES_OVERMAP"
-            || stored_name.starts_with("OVERMAP_FONT_") || stored_name == "SKILL_RUST"
-            || stored_name == "NO_NPC_FOOD" || stored_name == "NO_VITAMINS"
-            || stored_name.starts_with("SPAWN_RATE_")) {
+        if (stored_name == "TILES" || stored_name == "OVERMAP_TILES" || stored_name == "USE_TILES"
+            || stored_name == "USE_TILES_OVERMAP" || stored_name.starts_with("OVERMAP_FONT_")
+            || stored_name == "SKILL_RUST" || stored_name == "NO_NPC_FOOD"
+            || stored_name == "NO_VITAMINS" || stored_name.starts_with("SPAWN_RATE_")) {
             continue;
         }
         const auto name = migrateOptionName(stored_name);

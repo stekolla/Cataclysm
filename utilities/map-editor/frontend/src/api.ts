@@ -43,7 +43,6 @@ export type Tile = {
     connects_to: string[];
     parent?: string;
 };
-export type TilesetEntry = { id: string; name: string };
 export type Location = { id: string; floors: number[] };
 export type Segment = Point & { key: string; label: string };
 export type Floor = { segments: Segment[]; warnings: string[] };

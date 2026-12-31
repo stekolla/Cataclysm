@@ -2812,7 +2812,7 @@ bool game::handle_action() {
 
             case ACTION_OPEN_HHG:
                 if (!get_option<std::string>("HHG_URL").empty()) {
-                    open_url(get_option<std::string>("HHG_URL") + std::string("/?t=UNDEAD_PEOPLE"));
+                    open_url(get_option<std::string>("HHG_URL"));
                 } else {
                     add_msg(m_bad, _("Invalid Hitchhiker's Guide URL specified!"));
                 }

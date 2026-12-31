@@ -1,0 +1,2 @@
+JSON: tile_config.json
+TILESET: tile.png

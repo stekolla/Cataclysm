@@ -13,7 +13,6 @@
 .generated-viewer #empty { padding: 1rem; }
 .generated-viewer [hidden] { display: none !important; }
 .generated-viewer input[type="file"] { width: min(15rem, 58vw); }
-.generated-viewer #tileset { max-width: min(20rem, 58vw); }
 .generated-viewer #overlays { padding: 0; margin: 0; border: none; }
 .generated-viewer #inspection, .generated-viewer #generation, .generated-viewer #comparison-status,
 .generated-viewer footer { overflow-wrap: anywhere; }

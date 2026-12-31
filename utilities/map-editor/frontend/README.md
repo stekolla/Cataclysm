@@ -20,5 +20,5 @@ previews target the overmap tile containing the inspected cell and never change 
 The assistant is optional and available for one map
 at a time; accepting a proposal stages an undoable edit without saving.
 
-For headless export, `window.renderMapPNG(key, tilesetId?)` returns a PNG data URL of the
+For headless export, `window.renderMapPNG(key)` returns a PNG data URL of the
 saved definition using the same orthographic renderer, without viewport overlays or edits.

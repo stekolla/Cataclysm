@@ -28,9 +28,7 @@ public:
     };
 
 private:
-    static std::vector<id_and_option> build_tilesets_list();
     static std::vector<id_and_option> build_soundpacks_list();
-    static std::vector<id_and_option> load_tilesets_from(const std::string& path);
     static std::vector<id_and_option> load_soundpack_from(const std::string& path);
 
     void enable_json(const std::string& var);
@@ -368,11 +366,6 @@ private:
 
 bool use_narrow_sidebar(); // short-circuits to on if terminal is too small
 
-/** A mapping(string:string) that stores all tileset values.
- * Firsts string is tileset NAME from config.
- * Second string is directory that contain tileset.
- */
-extern std::map<std::string, std::string> TILESETS;
 /** A mapping(string:string) that stores all soundpack values.
  * Firsts string is soundpack NAME from config.
  * Second string is directory that contains soundpack.

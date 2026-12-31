@@ -511,7 +511,6 @@ private:
     int sprite_height = 0;
 
     int offset = 0;
-    int sprite_id_offset = 0;
     int size = 0;
 
     int R = 0;
@@ -585,13 +584,13 @@ public:
     tileset_loader(tileset& ts, const SDL_Renderer_Ptr& r): ts(ts), renderer(r) {}
     /**
      * @throw std::exception On any error.
-     * @param tileset_id Ident of the tileset, as it appears in the options.
-     * @param precheck If tue, only loads the meta data of the tileset (tile dimensions).
+     * @param tileset_directory Directory containing tileset.txt.
+     * @param precheck If true, only loads the metadata of the tileset (tile dimensions).
      * @param pump_events Handle window events and refresh the screen when necessary.
      *        Please ensure that the tileset is not accessed when this method is
      *        executing if you set it to true.
      */
-    void load(const std::string& tileset_id, bool precheck, bool pump_events = false);
+    void load(const std::string& tileset_directory, bool precheck, bool pump_events = false);
 };
 
 enum class text_alignment : int {
@@ -1038,10 +1037,8 @@ public:
 
 public:
     /**
-     * Initialize the current tileset (load tile images, load mapping), using the current
-     * tileset as it is set in the options.
-     * @param tileset_id Ident of the tileset, as it appears in the options.
-     * @param mod_list List of active world mods, for correct caching behavior.
+     * Load the tile images and mappings from a tileset directory.
+     * @param tileset_directory Directory containing tileset.txt.
      * @param precheck If true, only loads the meta data of the tileset (tile dimensions).
      * @param force If true, forces loading the tileset even if it is already loaded.
      * @param pump_events Handle window events and refresh the screen when necessary.
@@ -1050,9 +1047,9 @@ public:
      * @throw std::exception On any error.
      */
     void load_tileset(
-        const std::string& tileset_id, const std::vector<mod_id>& mod_list, bool precheck = false,
-        bool force = false, bool pump_events = false);
-    bool has_loaded_tileset(const std::string& id, const std::vector<mod_id>& mods) const;
+        const std::string& tileset_directory, bool precheck = false, bool force = false,
+        bool pump_events = false);
+    bool has_loaded_tileset(const std::string& directory) const;
 
     int get_tile_height() const { return tile_height; }
     int get_tile_width() const { return tile_width; }
@@ -1098,8 +1095,8 @@ protected:
     const GeometryRenderer_Ptr& geometry;
     /** Currently loaded tileset. */
     std::unique_ptr<tileset> tileset_ptr;
-    /** List of mods with which @ref tileset_ptr was loaded. */
-    std::vector<mod_id> tileset_mod_list_stamp;
+    /** Empty until the atlas has been loaded beyond its dimension check. */
+    std::string loaded_tileset_directory;
 
     int tile_height = 0;
     int tile_width = 0;

@@ -1,99 +1,60 @@
 # Add game sprites
 
-When an entity needs a sprite that the bundled Undead People tileset does not provide and
-`looks_like` is not a suitable fallback, add the sprite under
-[`data/json/external_tileset`](../../data/json/external_tileset). Keep these additions
-separate from the upstream tileset so an upstream update does not overwrite project-specific art.
+Dusk is the built-in artwork for **Cataclysm: Fault Lines**. Start with the game ID and
+identify the states where players see it. Reuse an existing sprite when it communicates the
+same information. Give a state its own art when its silhouette, orientation, or interaction
+needs to be distinguishable.
 
-The overlay JSON type is `mod_tileset`, an internal format also used by the base game.
-[`armor.json`](../../data/json/external_tileset/armor.json) uses this structure:
+1. Find the family in the editable [local Dusk sources](../../scripts/dusk_local/) or
+   [overmap sources](../../scripts/dusk_overmap/). Include all visible layers and states in
+   the change. An item may show different artwork on the ground, worn, wielded, or in an
+   automatic overmap note.
+2. Draw the sprite or map the new ID explicitly to shared art. For example, add an ID to
+   the existing drawing's source entry when a new insulated pad looks the same as another
+   pad on the ground. Record the reason for any exemption. See the
+   [Dusk validation guide](dusk-validation.md) for the merge checks.
+3. Rebuild the local atlas, then rebuild the overmap when the change affects its markers or
+   terrain. Keep source and generated changes together. Follow the
+   [generation commands and style guide](change-the-bundled-tileset.md).
+4. Check the sprite in context at game scale. Include an assembled before and after
+   preview when a multi-cell overmap location changes.
 
-```json
-[
-  {
-    "type": "mod_tileset",
-    "compatibility": ["UNDEAD_PEOPLE_BASE", "UNDEAD_PEOPLE"],
-    "tiles-new": [
-      {
-        "file": "external_tileset/armor.png",
-        "tiles": [
-          {
-            "id": "overlay_wielded_power_armor_helmet_basic",
-            "fg": 16,
-            "bg": 0,
-            "rotates": true
-          }
-        ]
-      }
-    ]
-  }
-]
-```
+## State modifiers
 
-## `compatibility`
-
-List the internal tileset IDs for which the overlay applies. An overlay is loaded only if its
-list contains the selected base tileset ID.
-
-## `tiles-new`
-
-Use the same spritesheet format as [`tile_config`](change-the-bundled-tileset.md#tile_config). For base-game
-overlays the sprite path is relative to the data root, as in `external_tileset/armor.png`.
-Verify new sprites in the [browser build](../../build-scripts/README.md).
-
-## `state-modifiers`
-
-Overlay sheets can define UV-based sprite modifications for character states. A group with the
-same `id` as a group in the base tileset replaces the base definition.
+A local Dusk sheet can define UV maps that change character poses without authoring a copy
+of every piece of worn equipment. Put a `state-modifiers` array alongside `tiles` inside a
+`tiles-new` sheet entry. This example uses the unmodified sprite while walking and indices
+1 and 2 for crouching and running.
 
 ```json
 {
-  "type": "mod_tileset",
-  "compatibility": ["UNDEAD_PEOPLE_BASE", "UNDEAD_PEOPLE"],
-  "tiles-new": [
+  "file": "poses.png",
+  "tiles": [],
+  "state-modifiers": [
     {
-      "file": "external_tileset/uv-tiles.png",
-      "tiles": [],
-      "state-modifiers": [
-        {
-          "id": "movement_mode",
-          "override": false,
-          "use_offset": false,
-          "tiles": [
-            { "id": "walk", "fg": null },
-            { "id": "crouch", "fg": 1 },
-            { "id": "run", "fg": 2 }
-          ]
-        }
+      "id": "movement_mode",
+      "override": false,
+      "use_offset": false,
+      "tiles": [
+        { "id": "walk", "fg": null },
+        { "id": "crouch", "fg": 1 },
+        { "id": "run", "fg": 2 }
       ]
     }
   ]
 }
 ```
 
-The `state-modifiers` array goes inside a `tiles-new` entry alongside `tiles`. Each modifier group requires:
-
-| Field        | Type   | Description                                                 |
-| ------------ | ------ | ----------------------------------------------------------- |
-| `id`         | string | Group identifier (`movement_mode`, `downed`, `lying_down`). |
-| `override`   | bool   | Skip lower-priority groups when this state is active.       |
-| `use_offset` | bool   | `true` for offset mode, `false` for normalized UV mode.     |
-| `tiles`      | array  | State-to-sprite mappings.                                   |
-
-See [pose variants](change-the-bundled-tileset.md#pose-variants) for the difference between
-offset and normalized UV maps and for images of the rendered result.
+Set `override` to skip lower-priority groups when the state is active. Set `use_offset`
+when the channels encode offsets from a neutral texture. Otherwise they describe
+absolute UV coordinates. Check the [pose variants](change-the-bundled-tileset.md#pose-variants)
+against the rendered layers.
 
 ## Mutation sprites
 
-Change [base overlay ordering](../../data/json/mutations/mutation_ordering.json)
-when a mutation or bionic sprite should layer differently across tilesets. Within
-`overlay_ordering`, `id` can be a string or a list of IDs that share an order. Lower values
-draw first; unlisted IDs use `9999`. The selected tileset can override a base ID's order.
-Check the result in the [browser build](../../build-scripts/README.md) with the overlapping
-sprites equipped or active.
-
-The inherited ear and tail overlays illustrate when an overlay can replace a base sprite:
-
-| Before                                                                    | After                                                                           |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| ![Base mutation sprites](assets/alternative_external_mutation_before.png) | ![Replacement mutation sprites](assets/alternative_external_mutation_after.png) |
+Use ordered character overlays for mutations and bionics. Change the
+[base overlay ordering](../../data/json/mutations/mutation_ordering.json) when a
+mutation or bionic should draw above or below another. Within `overlay_ordering`,
+`id` can be a string or a list of IDs that share an order. Lower values draw first.
+Unlisted IDs use `9999`. Check the result in the [browser build](../../build-scripts/README.md)
+with the overlapping sprites equipped or active.

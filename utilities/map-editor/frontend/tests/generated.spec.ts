@@ -34,7 +34,6 @@ async function serve(page: Page, url = "/generated.html") {
         if (path === `/api/generation/${nativeDraft}/native` && searchParams.get("revision") === "4") {
             return route.fulfill({ json: raw });
         }
-        if (path === "/api/tilesets") return route.fulfill({ json: [{ id: "set", name: "Fixture atlas" }] });
         if (path === "/api/tileset") {
             return route.fulfill({
                 json: {

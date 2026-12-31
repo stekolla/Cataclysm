@@ -214,7 +214,7 @@ TEST_CASE("loading_image_can_be_covered_before_the_splash_closes", "[wasm][text_
         // Supply a bundled test texture without relying on world-specific image selection.
         loading_image_selection_state selection;
         selection.lookup_attempted = true;
-        selection.paths = {"gfx/ASCIITileset/ASCIITiles.png"};
+        selection.paths = {"tests/data/tilesets/orthographic/tile.png"};
         const loading_image_splash splash(selection);
         ui_manager::redraw();
         REQUIRE_FALSE(std::ranges::equal(grid_pixels(screen), blank));

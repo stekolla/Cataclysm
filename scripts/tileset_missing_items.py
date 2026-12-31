@@ -21,6 +21,7 @@ TYPES = {
     "COMESTIBLE",
     "CONTAINER",
     "ENGINE",
+    "FUEL",
     "GENERIC",
     "GUN",
     "GUNMOD",
@@ -46,6 +47,7 @@ class Definition:
     parent: str | None
     looks_like: str | None
     fake: bool
+    kind: str = ""
 
 
 def display_path(path):
@@ -163,6 +165,7 @@ def load_items(inputs):
                 entry.get("copy-from"),
                 entry.get("looks_like"),
                 ident == "fake_item" or "PSEUDO" in strings(flags),
+                entry["type"],
             )
     return items, abstracts, ignored
 

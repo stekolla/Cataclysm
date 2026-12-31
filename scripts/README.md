@@ -14,7 +14,10 @@ Run any script with `--help` for its command-line options.
 
 - `python3 scripts/tileset.py --pack SOURCE [OUTPUT]` composes a tileset atlas.
 - `python3 scripts/tileset.py --unpack TILESET` extracts sprites and tile definitions.
-- `python3 scripts/tileset_missing_items.py` reports missing sprites.
+- `python3 scripts/tileset_missing_items.py` reports item and creature lookups.
+- `python3 -B scripts/check_dusk.py --base main` checks the bundled artwork and location
+  reviews. See [Dusk validation](../docs/en/dusk-validation.md) for dependencies and individual
+  checks.
 - `python3 scripts/affected_files.py -o affected_files.txt` lists files for clang-tidy.
 - `python3 scripts/migrations/3312.migrate_legacy_unit.py --paths data/json data/mods`
   converts legacy unit fields in place.

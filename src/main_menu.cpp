@@ -395,11 +395,6 @@ bool main_menu::opening_screen() {
         return false;
     }
 
-    if (!assure_dir_exist(PATH_INFO::user_gfx())) {
-        popup(_("Unable to make graphics directory.  Check permissions."));
-        return false;
-    }
-
     std::optional<int> os_bitness = get_os_bitness();
     std::optional<int> game_bitness = game_info::bitness();
     if (os_bitness && *os_bitness == 64 && game_bitness && *game_bitness == 32) {
