@@ -35,7 +35,7 @@ The build output is at `out/build/wasm-tiles/web` inside Docker. With
 on the host, separate from host builds in `out/build`.
 
 The browser build uses CPU compute and defaults to [Dusk](../docs/en/change-the-bundled-tileset.md#choose-a-tileset)
-for the local map and Undead People for the overmap. The game fills the browser viewport and
+for the local map and Dusk Overmap for the overmap. The game fills the browser viewport and
 resizes with it. If the viewport is smaller than the game's minimum UI size, scroll to reach
 the rest of the game. Saved choices remain active while the selected tilesets are available.
 Unavailable selections fall back to the corresponding map defaults.

@@ -2091,7 +2091,7 @@ void options_manager::add_options_graphics() {
 
     add("OVERMAP_TILES", graphics, translate_marker("Choose overmap tileset"),
         translate_marker("Choose the overmap tileset you want to use."), build_tilesets_list(),
-        "UNDEAD_PEOPLE_BASE", COPT_CURSES_HIDE); // populate the options dynamically
+        "cataclysm_dusk_overmap", COPT_CURSES_HIDE); // populate the options dynamically
 
     get_option("OVERMAP_TILES").setPrerequisite("USE_TILES_OVERMAP");
 

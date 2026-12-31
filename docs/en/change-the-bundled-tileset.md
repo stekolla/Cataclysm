@@ -1,8 +1,8 @@
 # Change the bundled tileset
 
 The browser uses [Dusk](../../gfx/cataclysm_dusk/tileset.txt) for the local map and
-Undead People for the overmap by default. For project-owned sprites that should
-remain separate from upstream art, use [built-in overlays](add-game-sprites.md).
+[Dusk Overmap](../../gfx/cataclysm_dusk_overmap/tileset.txt) for the overmap by default.
+For project-owned sprites that should remain separate from upstream art, use [built-in overlays](add-game-sprites.md).
 
 ## Choose a tileset
 
@@ -10,12 +10,78 @@ Start [the browser game](../../build-scripts/README.md#build-and-run). In a worl
 `Esc` and open **Options** → **Graphics**. Existing profiles keep their saved choices.
 Set **Choose tileset** to **Dusk** to switch the local map, or select
 **UNDEAD_PEOPLE (NEW VERSION)** to compare the same scene. **Choose overmap tileset**
-controls the overmap independently. Close the menu and save the changes.
+controls the overmap independently. Set it to **Dusk Overmap** to switch an existing
+profile. Both selectors share a list. Use **Dusk Overmap** only for the overmap.
+Close the menu and save the changes.
 
 Dusk has its own [tile definitions](../../gfx/cataclysm_dusk/tile_config.json). Missing
 art can resolve through `looks_like`, a colored glyph or an unknown marker. Some missing
 layers, including equipment, can disappear. Check the actual gear and inventory when
 reviewing a scene. The renderer does not fill the gaps with sprites from the other set.
+
+## Extend the Dusk overmap
+
+Use the [overmap atlas](../../gfx/cataclysm_dusk_overmap/atlas.png) and its
+[tile definitions](../../gfx/cataclysm_dusk_overmap/tile_config.json). Overmap terrain and
+local items can share IDs such as `rock`, so keep the packs separate. New locations
+without dedicated art can display inherited art, glyphs or an unknown marker.
+
+- Draw at 32 × 32 per overmap terrain cell (OMT). Keep silhouettes readable when the
+  game dims explored terrain. Leave room for notes, routes, characters and the cursor.
+- Use base terrain IDs. The [renderer](../../src/sdltiles.cpp) selects orientation and
+  connections. For linear terrain supply the six shapes shown by `road`. Keep joins
+  centered and check crossings, dead ends and road class changes.
+- For a fixed site, read the placement coordinates, facing and level for every cell.
+  The hospital's north-facing ground floor runs from `hospital_3` to `hospital_1` across
+  its first row. Slice the footprint at cell boundaries and let the game rotate each
+  piece. Keep each piece legible with its neighbors hidden. Use interchangeable modules
+  where a layout can change or the same ID appears in multiple positions.
+
+### Rebuild the overmap
+
+Run the [generator](../../scripts/dusk_overmap/generate.py) from the checkout root with
+Node.js 22.2 or newer and Python 3.10 or newer with Pillow. Keep the local Dusk pack in
+place. It supplies the ASCII fallback sheet and art for dropped-item and map event notes.
+
+```sh
+python3 -B scripts/dusk_overmap/generate.py
+```
+
+Each run prints its own output directory under `out/`. Check `coverage.csv` for terrain
+lookups, `reuse.json` for shared designs, `placements.json` for site coordinates and
+variants, and `note_exceptions.json` for shared keys or missing sources. Compare
+`district.png` and the fixed floors and modular chunks in `proofs/` with the intended
+designs. Use `navigation.png` to compare marker contrast across backgrounds,
+`connections.png` for all 16 network masks and `weather.png` for weather states.
+These sheets use the first visual variant. Areas
+outside the footprint stay blank. Procedural joins, large expanding sites, nested
+placements and seasonal or built-in overrides need separate review in the game.
+
+The [drawing sources](../../scripts/dusk_overmap/) run in the order listed in
+`generate.py`. Use `claim` for unassigned IDs and `replaceArt` for deliberate overrides.
+The [footprint generator](../../scripts/dusk_overmap/footprints.js) simplifies terrain
+rows from the first available layout into roof shapes. Inspect entrances and borders,
+especially where rooms vary. Add distinct landmark illustrations or modular pieces if
+the outline obscures the function or exposes something hidden. Keep route markers and
+notes separate. Ordinary terrain is opaque to avoid revealing an unseen lower level.
+
+Run `python3 -B scripts/dusk_overmap/generate.py --install` to rebuild and copy the
+verified sheets and configuration to `gfx/cataclysm_dusk_overmap`. The tool checks
+packed pixels and mappings. Review the result in a loaded world before changing
+defaults. Recheck the trailer park lane, the hive, the prison with and without its
+hidden level, the base perimeter and the gaps around the nuclear plant. Compare
+new and saved choices with [refreshed assets](../../build-scripts/README.md#refresh-browser-assets).
+
+### Known limits and future locations
+
+A repeating terrain ID such as `hive` cannot select a unique center. Use seamless
+art and record cases where a different center would help. An automatic note and a
+terrain that share an ID, such as `rock`, resolve to the same sprite. Terrain takes
+precedence. Review any future change to note lookup separately.
+
+Keep the existing single mobile home, three-cell trailer park and modular park
+distinct. A compact park with multiple trailers in a single cell would require
+separate location design, placement and artwork in a future batch.
 
 ## Extend Dusk in batches
 
@@ -68,7 +134,7 @@ character. Select the tileset in the current browser profile.
 
 ## Replace the bundled art
 
-Both tilesets are still in use. Before retiring either one, verify that its replacement
+Before retiring a tileset, verify that its replacement
 covers the relevant map views under the existing [rendering rules](tile-rendering.md).
 Keep lighting, visibility, item display and vehicle behavior consistent across the switch.
 

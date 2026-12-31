@@ -49,15 +49,14 @@ TEST_CASE("iso_tile_context_keeps_iso_after_ortho_context_loads", "[tiles][iso][
 }
 
 #    if defined(__EMSCRIPTEN__)
-/// Load both browser defaults, including all their textures.
-/// Load it through a real SDL tile context to catch missing sprites or texture errors.
+/// Load both browser defaults and the previous selection through a real SDL tile context.
 TEST_CASE("browser_default_tileset_loads", "[tiles][wasm]") {
     const auto saved_tile_iso = tile_iso;
     const on_out_of_scope restore_tile_iso([&] { tile_iso = saved_tile_iso; });
     tile_context_fixture fixture(/*alias_overmap_context=*/true);
     REQUIRE(fixture.valid());
     const auto no_mods = std::vector<mod_id>();
-    for (const auto* id : {"cataclysm_dusk", "UNDEAD_PEOPLE_BASE"}) {
+    for (const auto* id : {"cataclysm_dusk", "cataclysm_dusk_overmap", "UNDEAD_PEOPLE_BASE"}) {
         CAPTURE(id);
         tilecontext->load_tileset(
             id, no_mods, /*precheck=*/false, /*force=*/true,
