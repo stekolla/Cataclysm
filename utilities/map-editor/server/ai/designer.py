@@ -885,7 +885,7 @@ def review_prompt(prompt):
     """Native images carry the layout. Keep observed use and exceptions alongside them."""
     result = {k: v for k, v in prompt.items() if k in {
         "brief", "revision", "difficulty", "issue", "experiment", "impact", "site_contract",
-        "surroundings", "frontage_observed", "structural_review", "signs", "lot_evidence", "direction",
+        "surroundings", "frontage_observed", "structural_review", "signs", "lot_evidence", "direction", "fixture_access",
         "reward_paths", "current_primary_rewards", "verify_after_changes", "outstanding_architecture",
         "provisions", "floor_bounds", "revision_scope", "planned_activities_absent", "registered_connections",
     }}
@@ -1408,6 +1408,8 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
     )
     if history is not None:
         options["history"] = history
+    if model is development.SiteVerdict and not local_repair:
+        options["review_crops"] = context.get("_review_crops", [])
     if model is development.FurnishDrawing and "_furnish" in context and "inspect_drawing" in handlers:
         request = Furnisher(**options, check=context["_furnish"], render=context.get("_render_reference"))
     elif model is development.ComposeArea and "check_area" in handlers:

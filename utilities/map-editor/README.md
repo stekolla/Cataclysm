@@ -883,7 +883,21 @@ The reviewer evaluates the generated floors directly against the brief, setting
 and difficulty. It sees compact room summaries, approach and reward evidence,
 and a sample of contents alongside the floor images. It receives no full
 construction plan or asset catalogs.
-It can accept the result without findings. The draft retains the last four
+
+During the ordinary site review, the editor flags operational fixtures with no
+clear working position reachable beside them. It checks individual appliances
+separately. One usable position is enough for a continuous workbench or a machine
+with a known footprint. This check covers access on foot. It cannot establish
+which side a machine faces or whether a blockage is intentional.
+
+The reviewer gets each warning in text. When time and tokens permit, the same
+request includes up to two room details alongside the full floors. Rooms with
+the most blocked fixtures take priority. One remaining slot can show a busy
+operational room without warnings. Missing details do not stop review.
+After changing game data directly, [check the affected areas again](../../docs/en/place-a-location-on-the-overmap.md#check-manual-edits-after-export).
+
+Warnings alone never block export or start a repair. The reviewer can accept
+the result without findings. The draft retains the last four
 detailed reviews and a revision history for diagnosis.
 
 - A blocking finding identifies an unmet explicit requirement. The designer must

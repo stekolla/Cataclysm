@@ -29,6 +29,24 @@ For networks, terrain-dependent variants and mutable sites, the editor can expor
 using existing native map generators. Verify the world placement separately from the
 connections inside the footprint. Avoid registering a second copy of a unique site.
 
+### Check manual edits after export
+
+The editor reviews the draft before integration. For areas changed during the merge,
+check the result again in the game.
+
+- Record which edits are in the draft and which exist only in game data. Preserve
+  the latter when merging a new export.
+- [Generate a fresh view](game-inspect.md#generate-inspect-and-export) of the changed
+  area. Trace a clear path from the entrance to each affected appliance or workstation
+  without stepping over chairs. Check that stock still lands on its intended furniture.
+- Check each changed vehicle opening across its full width. Preserve the walls at
+  both ends. Paired winches belong on opposite faces of the same end post. Keep the
+  approaches clear and verify a route on foot with the gate closed. A deliberately
+  one-sided control can serve a secured area.
+- [Check changed interactions in the browser](game-inspect.md#replay-a-natural-result-in-the-browser).
+  Operate each affected control and confirm that the entire intended opening moves
+  while neighboring doors stay put.
+
 ### Replace an existing layout
 
 Before exporting, trace the original with [`data_query.py location` and `refs`](data-query.md#trace-and-validate-locations).

@@ -2296,6 +2296,48 @@ def site_verdict():
                 building_completeness="Service bench", brief_and_observable_evidence="Clear approach", findings=[])
 
 
+def test_fixture_evidence_is_advisory_and_crops_use_only_spare_tokens(designed_site, site_verdict, monkeypatch):
+    repo, geometry, draft, program = study_inputs(designed_site)
+    draft.functional_program = program
+    draft.construction_plan = Plan.model_validate(geometry)
+    draft.stage = development.REVIEW
+    warning = {"room": "inside", "z": 0, "at": [6, 8], "fixture": "f_sink", "reason": "No clear approach"}
+    monkeypatch.setattr(design_evidence, "fixture_access", lambda site: ([warning], None))
+    sketch, context = development.context(repo, draft)
+    model = development.submission_model(draft)
+    assert model is development.SiteVerdict
+    png = PNG_HEADER + b"0" * 8 + pack(">II", 480, 240)
+    floor = FloorImage(0, (0, 0, 23, 23), "native generated", png)
+    crop = FloorImage(0, (2, 5, 8, 10), "Room detail for inside", png)
+    context["_floor_images"] = [floor]
+    context["_review_crops"] = [crop]
+
+    def review(tokens, expected_images):
+        budget = Budget(Limits(tokens=tokens), lambda _: None, construction=True)
+
+        def respond(**request):
+            fields, content = decision_prompt(request)
+            assert fields["fixture_access"] == [warning]
+            assert len(content) == 2 * expected_images
+            assert "Native generated" in content[0]["text"]
+            if expected_images == 2:
+                assert "Room detail for inside" in content[2]["text"]
+            assert request["max_output_tokens"] == 6000
+            return stream(site_verdict)
+
+        verdict = asyncio.run(designer.decide(runner_for(respond), repo, draft.stage, model, context, sketch, budget))
+        assert budget.calls == 1 and context["_floor_images"] == [floor]
+        return verdict
+
+    review(120_000, 2)
+    crop.png = PNG_HEADER + b"0" * 8 + pack(">II", 2048, 2048)
+    verdict = review(16_000, 1)
+    monkeypatch.setattr(design_evidence, "fixture_access", lambda site: ([], None))
+    assert "fixture_access" not in development.context(repo, draft)[1]
+    development.apply_verdict(draft, context["_site"], verdict)
+    assert draft.stage == development.PRESENT and not draft.review_findings
+
+
 def test_older_draft_keeps_verdict_and_discards_retired_review_fields(site_verdict):
     previous = {**site_verdict, "response_to_blind_read": "Agreed"}
     draft = Draft.model_validate_json(json.dumps({
@@ -5553,7 +5595,7 @@ def test_drawn_equipment_registration_and_correction(furnished_registration):
 
 def test_equipment_access_uses_whole_footprint(designed_site):
     repo, geometry = designed_site
-    repo.design.add({}, {"type": "vehicle", "id": "station", "//design": {"roles": ["surface"]}})
+    repo.design.add({}, {"type": "vehicle", "id": "station", "//design": {"roles": ["surface", "machine_tool"]}})
     repo.vehicle_footprints["station"] = {(0, 0), (-1, 0)}
     spec = {"space": "inside", "prototype": "station", "at": [7, 9], "rotation": 90, "status": 0}
     rule = {"any_of": ["surface"], "working_access": 2}
@@ -5569,6 +5611,16 @@ def test_equipment_access_uses_whole_footprint(designed_site):
     geometry["arrangements"] = [{"name": "block", "space": "inside", "anchors": [[6, 8]],
                                  "parts": [{"asset": "f_chair", "rect": [0, 0, 0, 1]}]}]
     assert not coverage()
+    # One working tile beside the far end still suffices for the advisory check.
+    def warnings(**changes):
+        site = Construction(repo, Plan(**geometry, equipment=[{**spec, **changes}]))
+        return design_evidence.fixture_access(site)[0]
+
+    assert not warnings()
+    geometry["arrangements"].append({"name": "last seat", "space": "inside", "anchors": [[7, 7]],
+                                     "parts": [{"asset": "f_chair", "at": [0, 0]}]})
+    assert [finding["fixture"] for finding in warnings()] == ["station"]
+    assert not warnings(chance=90)
 
 
 def test_region_registration_respects_installations(furnished_registration, monkeypatch):

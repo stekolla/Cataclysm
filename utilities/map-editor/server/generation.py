@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+from collections import Counter
 from io import BytesIO
 from zipfile import ZIP_DEFLATED, ZipFile
 from contextlib import AsyncExitStack
@@ -909,6 +910,76 @@ def area_crops(site, focus, bounds):
         xs, ys = zip(*points)
         a, b, c, d = bounds[z]
         yield z, (max(a, min(xs) - 1), max(b, min(ys) - 1), min(c, max(xs) + 1), min(d, max(ys) + 1))
+
+
+def review_crop_targets(site, findings, busy_room, bounds):
+    """Choose up to two room views in addition to the full floors."""
+    counts = Counter()
+    points = {}
+    for finding in findings:
+        x, y = finding["at"][:2]
+        key = (finding["z"], y, x)
+        room = finding["room"]
+        counts[room] += 1
+        points[room] = min(points.get(room, key), key)
+    flagged = sorted(counts, key=lambda room: (-counts[room], points[room], room))
+    rooms = [*flagged, busy_room] if busy_room and busy_room not in counts else flagged
+    seen = set(bounds.items())
+    added = 0
+    for room in rooms:
+        if not site.sketch.regions.get(room):
+            continue
+        (z, (left, top, right, bottom)), = area_crops(site, [room], bounds)
+        if room in points:
+            _, y, x = points[room]
+        else:
+            x, y, _ = site.approaches[room]
+        # Match the 24-cell detail query limit. Keep the room perimeter if it fits.
+        x = min(max(left, x - 12), max(left, right - 23))
+        y = min(max(top, y - 12), max(top, bottom - 23))
+        crop = z, (x, y, min(x + 23, right), min(y + 23, bottom))
+        if crop in seen:
+            continue
+        seen.add(crop)
+        yield room, crop
+        added += 1
+        if added == 2:
+            return
+
+
+async def render_review_crops(context, render, budget, cancelled):
+    # Share a short rendering allowance and leave time for the required review.
+    deadline = time.monotonic() + min(10, budget.remaining() - 30)
+
+    def remaining():
+        return min(deadline - time.monotonic(), budget.remaining() - 30)
+
+    if cancelled():
+        raise InterruptedError("Generation cancelled.")
+    if remaining() <= 0:
+        return []
+    images = []
+    for room, crop in review_crop_targets(
+        context["_site"], context.get("fixture_access", ()), context["_busy_room"], context["floor_bounds"],
+    ):
+        time_left = remaining()
+        if time_left <= 0:
+            break
+        try:
+            rendered = await asyncio.wait_for(
+                asyncio.to_thread(render, crop, remaining=remaining), timeout=time_left,
+            )
+        except (SpatialError, TimeoutError) as error:
+            LOG.debug("Optional review image for %s unavailable: %s", room, error)
+            rendered = []
+        if cancelled():
+            raise InterruptedError("Generation cancelled.")
+        for image in rendered:
+            if (image.z, image.bounds) == crop:
+                image.source = f"Room detail for {room}"
+                images.append(image)
+                break
+    return images
 
 
 def preview_furnishings(repo, draft, cancelled):
@@ -1938,7 +2009,7 @@ class Generation:
             staged.unlink(missing_ok=True)
         draft.native_capture_revision = revision
 
-    def render_floors(self, draft, bounds, *, budget, capture=None, origin=(0, 0, 0), crop=None):
+    def render_floors(self, draft, bounds, *, budget, capture=None, origin=(0, 0, 0), crop=None, remaining=None):
         if capture is None:
             with self.repo.lock:
                 site = development.construct(self.repo, draft)
@@ -1947,7 +2018,7 @@ class Generation:
         else:
             source = capture
         return render_floor_images(self.repo.root, source, bounds, port=self.render_port, origin=origin,
-                                   crop=crop, remaining=budget.remaining)
+                                   crop=crop, remaining=remaining or budget.remaining)
 
     async def sample_construction(self, outputs, seed, budget, **selection):
         return await asyncio.wait_for(
@@ -2358,10 +2429,13 @@ class Generation:
                                     native = json.loads(await asyncio.to_thread(capture.read_bytes))
                                     context["_native_capture"] = native
                                 origin = tuple(native["generation"]["origin"]) if native else (0, 0, 0)
-                                render = lambda crop=None: self.render_floors(
-                                    draft, bounds, budget=budget, capture=capture if native else None,
-                                    origin=origin, crop=crop,
-                                )
+
+                                def render(crop=None, *, remaining=None):
+                                    return self.render_floors(
+                                        draft, bounds, budget=budget, capture=capture if native else None,
+                                        origin=origin, crop=crop, remaining=remaining,
+                                    )
+
                                 context["_render_floors"] = render
                                 if stage == development.REVIEW:
                                     if review_images is None:
@@ -2418,6 +2492,10 @@ class Generation:
                             model = development.submission_model(draft)
                         else:
                             model = SEMANTIC_MODELS.get(stage) or MODELS[stage]
+                        if model is development.SiteVerdict and "_busy_room" in context:
+                            context["_review_crops"] = await render_review_crops(
+                                context, context["_render_floors"], budget, cancelled,
+                            )
                         context["_reference_policy"] = for_draft(draft)
                         run.update("Waiting for the designer")
                         run.request = asyncio.create_task(

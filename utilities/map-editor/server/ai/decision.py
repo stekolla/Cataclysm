@@ -275,6 +275,7 @@ class Decision(AbstractCapability):
     components: bool
     resolve: Callable[[Model], Model]
     include_encounters: bool = True
+    review_crops: list[FloorImage] = field(default_factory=list)
     history: DecisionHistory = field(default_factory=DecisionHistory)
     disabled: set[str] = field(default_factory=set)
 
@@ -485,9 +486,23 @@ class Decision(AbstractCapability):
         available = request_context.model_request_parameters.tool_defs
         tools = [{"type": "function", "name": t.name, "description": t.description, "strict": t.strict,
                   "parameters": t.parameters_json_schema} for t in available.values()]
-        self.weights = input_weights(self.history.fields, request_context.messages, self.instructions, tools)
-        size = sum(self.weights.values())
-        self.estimate = size // 3 if self.construction else size
+        # Add details to this request only. Drop the lowest priority view first to
+        # preserve the output allowance, full floors and text even on a retry.
+        crops = self.review_crops
+        while True:
+            messages = request_context.messages
+            if crops:
+                content = [_encode({"room_views": "Details from the same floors."})]
+                for image in crops:
+                    content.extend(image_input(image))
+                messages = [*messages, ModelRequest(parts=[UserPromptPart(content)])]
+            self.weights = input_weights(self.history.fields, messages, self.instructions, tools)
+            size = sum(self.weights.values())
+            self.estimate = size // 3 if self.construction else size
+            if not crops or self.estimate + self.output_limit <= self.budget.limits.tokens - self.budget.budget_tokens:
+                request_context.messages = messages
+                break
+            crops = crops[:-1]
         maximum = self.budget.request(self.estimate, output_limit=self.output_limit)
         request_context.model_settings = {
             "openai_store": False, "max_tokens": maximum,

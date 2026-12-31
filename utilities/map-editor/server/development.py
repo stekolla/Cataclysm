@@ -2436,6 +2436,10 @@ def _context(repo, draft, rules):
     if stage == REVIEW:
         data["lot_evidence"] = design_evidence.lot_evidence(site)
         data["registered_connections"] = spatial_observations.registered_links(site)
+        if submission_model(draft) is SiteVerdict:
+            findings, data["_busy_room"] = design_evidence.fixture_access(site)
+            if findings:
+                data["fixture_access"] = findings
     if stage in {POPULATE, REVIEW}:
         data["spatial_evidence"] = design_evidence.spatial_evidence(site)
     if stage in {SCENE, REVIEW}:

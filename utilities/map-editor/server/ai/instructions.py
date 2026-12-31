@@ -487,6 +487,13 @@ def _review(model, context):
         "construct_furnishings, stock to construct_population, ground or equipment to storytelling. "
         "Preserve property access and the user's scope.",
     )
+    if model is dev.SiteVerdict and (context.get("fixture_access") or context.get("_review_crops")):
+        guide.judgment += (
+            "\nCheck fixture_access and any room close-ups against the full floors. The plan may lack a "
+            "clear path to a working position. Consider intended obstructions and alternate ways to use the "
+            "equipment. A busy room can work well. Identify a specific impaired task before suggesting an edit. "
+            "An access warning alone never requires a change."
+        )
     if context.get("verify_after_changes"):
         guide.judgment += (
             "\nVerify the requested outcomes on the current map and check for regressions. Accept equivalent "
