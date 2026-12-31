@@ -7,6 +7,7 @@
         }
     writeFileSync(new URL("entries.json", out), JSON.stringify(tiles, null, 2) + "\n");
     writeFileSync(new URL("../../owners.json", out), JSON.stringify(Object.fromEntries(owners)));
+    writeFileSync(new URL("../../illustrations.json", out), JSON.stringify(siteDrawings, null, 2));
     const missing = ids.filter((k) => k && !seen.has(k));
     writeFileSync(
         new URL("../../gaps.json", out),

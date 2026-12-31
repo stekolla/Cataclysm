@@ -59,6 +59,15 @@ placements and seasonal or built-in overrides need separate review in the game.
 
 The [drawing sources](../../scripts/dusk_overmap/) run in the order listed in
 `generate.py`. Use `claim` for unassigned IDs and `replaceArt` for deliberate overrides.
+For a fixed location, use [illustrate](../../scripts/dusk_overmap/sites.js) to draw
+one composition across the occupied floor closest to ground level. Coordinates start
+at the top left of its bounding box in pixels. The generator cuts 32 × 32 pieces and
+undoes the placement rotation for each one. Use `include` to limit the design to
+publicly identifiable terrain. Repeated IDs retain their existing art unless listed
+in `modules`, which uses the first occurrence as the shared design. Check
+`illustrations.json` for newly painted IDs, earlier sites that supply shared pieces,
+and retained cells. Inspect the full assembled previews in `proofs/` for each variant.
+
 The [footprint generator](../../scripts/dusk_overmap/footprints.js) simplifies terrain
 rows from the first available layout into roof shapes. Inspect entrances and borders,
 especially where rooms vary. Add distinct landmark illustrations or modular pieces if

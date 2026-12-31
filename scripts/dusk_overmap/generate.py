@@ -28,6 +28,13 @@ PARTS = (
     "town",
     "industry",
     "other",
+    "sites",
+    "civic",
+    "plants",
+    "countryside",
+    "transit",
+    "districts",
+    "compounds",
     "sample",
     "export",
 )

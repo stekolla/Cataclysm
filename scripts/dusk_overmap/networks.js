@@ -9,28 +9,10 @@
     const cropSoil = "#67583f";
     const grassEdge = "#7c956d";
 
-    function routeBand(mask, halfWidth, color) {
-        const edge = 16 - halfWidth;
-        const width = halfWidth * 2;
-        r(edge, edge, width, width, color);
-        if (mask & 1) r(edge, 16, width, 16, color);
-        if (mask & 2) r(16, edge, 16, width, color);
-        if (mask & 4) r(0, edge, 16, width, color);
-        if (mask & 8) r(edge, 0, width, 16, color);
-    }
-
     function countryRoad(mask, forest, paved) {
         if (forest) woods(1);
         else base();
-        routeBand(mask, 7, ink);
-        routeBand(mask, 6, paved ? chalk : dirt);
-        routeBand(mask, 5, paved ? tar : "#ad9367");
-        if (paved) {
-            for (let i = 1; i < 32; i += 8) {
-                if (mask & (i < 16 ? 8 : 1)) r(15, i, 2, 4, gold);
-                if (mask & (i < 16 ? 4 : 2)) r(i, 15, 4, 2, gold);
-            }
-        }
+        roadSurface(mask, paved ? "om_rural_road_small" : "dirt_road");
     }
 
     // Match the actual road sides of north-facing rural and agricultural mapgen.

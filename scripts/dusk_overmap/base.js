@@ -114,26 +114,68 @@ add("unknown unknown_overmap_terrain", () => {
     base(deep);
     stamp([" ggg ", "g   g", "   g ", "  g  ", "     ", "  g  "], 14, 13);
 });
+function routeBand(mask, z, c) {
+    r(16 - z, 16 - z, z * 2, z * 2, c);
+    if (mask & 1) r(16 - z, 16, z * 2, 16, c);
+    if (mask & 8) r(16 - z, 0, z * 2, 16, c);
+    if (mask & 2) r(16, 16 - z, 16, z * 2, c);
+    if (mask & 4) r(0, 16 - z, 16, z * 2, c);
+}
+
+// Match road_profile's unmarked local, dashed collector and solid arterial.
+// Each stripe follows the connected shape through bends and stops at the curb.
+function roadSurface(mask, kind) {
+    const band = (width, color) => routeBand(mask, width, color);
+    if (kind === "dirt_road") {
+        band(6, "#392f29");
+        band(5, "#96633e");
+        band(4, "#ddb172");
+        band(2, "#b38152");
+    } else if (kind === "om_rural_road_small") {
+        band(6, ink);
+        band(5, "#83959b");
+        band(4, "#506575");
+    } else if (kind === "om_rural_road_major") {
+        band(12, ink);
+        band(11, "#c9cebb");
+        band(9, "#1b2939");
+        band(3, gold);
+        band(1, "#392e25");
+        // Leave the crossing open instead of tracing a box around the junction.
+        if ([7, 11, 13, 14, 15].includes(mask)) r(11, 11, 10, 10, "#1b2939");
+    } else {
+        band(9, ink);
+        band(8, chalk);
+        band(7, tar);
+        // At 8 px the renderer samples just outside the two center pixels.
+        // Keep a softer rim on the dash so both sampling phases see it.
+        for (const i of [2, 10, 18, 26]) {
+            if (mask & (i < 16 ? 8 : 1)) {
+                r(14, i, 4, 4, "#b79965");
+                r(15, i, 2, 4, "#ebc582");
+            }
+            if (mask & (i < 16 ? 4 : 2)) {
+                r(i, 14, 4, 4, "#b79965");
+                r(i, 15, 4, 2, "#ebc582");
+            }
+        }
+    }
+}
+
 function route(m, k) {
-    let rail = k === "railroad" || k === "subway",
+    const rail = k === "railroad" || k === "subway",
         und = ["sewer", "subway", "ants", "acid_ants"].includes(k),
-        trail = k === "forest_trail",
-        dirt = k === "dirt_road",
-        w = rail ? 3 : trail || und ? 2 : dirt ? 4 : k.endsWith("small") ? 5 : k === "road" ? 7 : 9;
+        trail = k === "forest_trail";
     if (trail) woods(1);
     else base(und ? "#242f3b" : meadow);
-    function band(z, c) {
-        r(16 - z, 16 - z, z * 2, z * 2, c);
-        if (m & 1) r(16 - z, 16, z * 2, 16, c);
-        if (m & 8) r(16 - z, 0, z * 2, 16, c);
-        if (m & 2) r(16, 16 - z, 16, z * 2, c);
-        if (m & 4) r(0, 16 - z, 16, z * 2, c);
-    }
-    band(w + 2, ink);
-    band(w + 1, rail ? "#655248" : und ? slate : trail || dirt ? "#746349" : chalk);
-    band(
+    if (!rail && !trail && !und) return roadSurface(m, k);
+    const w = rail ? 3 : 2;
+    routeBand(m, w + 2, ink);
+    routeBand(m, w + 1, rail ? "#655248" : und ? slate : "#746349");
+    routeBand(
+        m,
         w,
-        trail || dirt ? "#ba985f" : k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar,
+        trail ? "#ba985f" : k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar,
     );
     if (rail) {
         for (let a of [1, 2, 4, 8])
@@ -147,12 +189,7 @@ function route(m, k) {
                     for (let b of [14, 17])
                         r(a === 1 || a === 8 ? b : p, a === 1 || a === 8 ? p : b, 1, 1, silver);
                 }
-    } else if (!und && !trail && !dirt)
-        for (let i of [1, 9, 17, 25]) {
-            let c = w === 9 ? gold : "#d3bb85";
-            if (m & (i < 16 ? 8 : 1)) r(15, i, 2, 4, c);
-            if (m & (i < 16 ? 4 : 2)) r(i, 15, 4, 2, c);
-        }
+    }
 }
 const forms = { unconnected: 0, corner: 3, edge: 9, end_piece: 1, t_connection: 7, center: 15 };
 for (let k of [
@@ -166,16 +203,16 @@ for (let k of [
     });
     tiles.push({ id: k, fg: additional_tiles[2].fg, multitile: true, rotates: true, additional_tiles });
 }
-for (let [id, m] of [
-    ["hiway_ns", 9],
-    ["hiway_ew", 6],
-    ["road_nesw_manhole 4way_road", 15],
-    ["dirt_road dirt_road_forest", 9],
-    ["dirt_road_3way dirt_road_3way_forest", 7],
-    ["dirt_road_turn dirt_road_turn_forest", 5],
-    ["dirt_road_4way", 15],
+for (const [id, mask, kind] of [
+    ["hiway_ns", 9, "om_rural_road_major"],
+    ["hiway_ew", 6, "om_rural_road_major"],
+    ["road_nesw_manhole 4way_road", 15, "road"],
+    ["dirt_road dirt_road_forest", 9, "dirt_road"],
+    ["dirt_road_3way dirt_road_3way_forest", 7, "dirt_road"],
+    ["dirt_road_turn dirt_road_turn_forest", 5, "dirt_road"],
+    ["dirt_road_4way", 15, "dirt_road"],
 ])
-    add(id, () => route(m, id.startsWith("dirt") ? "dirt_road" : "road"), { rotates: true });
+    add(id, () => route(mask, kind), { rotates: true });
 for (let k of ["bridge bridge_road", "railroad_bridge", "bridgehead_ground bridgehead_ramp"])
     add(
         k,

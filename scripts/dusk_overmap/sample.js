@@ -104,6 +104,36 @@ png(new URL("../../district.png", out), scene, 2);
     for (const [y, [key]] of networks.entries())
         for (let mask = 0; mask < 16; mask++) place(mask, y, key, 0, mask, joins);
     png(new URL("../../connections.png", out), joins, 2);
+    // Compare road classes along the same bend, straight and junction.
+    const roads = blank(32 * 8, 32 * 8);
+    for (const [i, key] of [
+        "dirt_road",
+        "om_rural_road_small",
+        "road",
+        "om_rural_road_major",
+    ].entries()) {
+        const layout = [
+            [6, 15, 6, 6, 6, 5, 3, 6],
+            [0, 9, 0, 0, 0, 10, 12, 0],
+        ];
+        const fixed = {
+            6: [key, 1],
+            9: [key, 0],
+            15: ["dirt_road_4way", 0],
+            5: ["dirt_road_turn", 0],
+            3: ["dirt_road_turn", 1],
+            10: ["dirt_road_turn", 2],
+            12: ["dirt_road_turn", 3],
+        };
+        for (const [row, masks] of layout.entries())
+            for (const [x, mask] of masks.entries()) {
+                const y = i * 2 + row;
+                if (!mask) place(x, y, "field", 0, null, roads);
+                else if (i === 0) place(x, y, ...fixed[mask], null, roads);
+                else place(x, y, key, 0, mask, roads);
+            }
+    }
+    png(new URL("../../roads.png", out), roads, 2);
     const conditions = read("weather_type")
         .map((r) => r.definition.id)
         .filter((k) => k !== "null");
@@ -133,14 +163,15 @@ for (const [name, { positions }] of Object.entries(assemblies)) {
     const floors = new Set(positions.filter(([, p]) => p).map(([, p]) => p[2]));
     for (const z of floors) {
         const cells = positions.filter(([, p]) => p && p[2] === z);
-        if (cells.length < 2 || cells.length > 300) continue;
+        if (cells.length < 2) continue;
         const xs = cells.map(([, p]) => p[0]),
             ys = cells.map(([, p]) => p[1]);
         const x0 = Math.min(...xs),
             y0 = Math.min(...ys),
             w = Math.max(...xs) - x0 + 1,
             h = Math.max(...ys) - y0 + 1;
-        if (w * h > 400) continue;
+        // Skip the world boundary, which encloses an entire overmap.
+        if (w * h > 1024) continue;
         const sheet = blank(w * 32, h * 32);
         for (const [key, [x, y], raw] of cells) {
             const entry = unique.get(key);
