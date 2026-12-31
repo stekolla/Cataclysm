@@ -42,23 +42,23 @@ void live_view::show(const tripoint_bub_ms& p) {
             const visibility_variables& cache = get_map().get_visibility_variables_cache();
             int line_out = START_LINE;
             // HACK: using dummy window to get the window height without refreshing.
-            win = catacurses::newwin(1, width, point_zero);
+            win = text_grid(point_zero, point(width, 1));
             look_around::print_tile_info(mouse_position, win, line_out, line_limit, cache);
             const int live_view_box_height =
                 std::min(max_height, std::max(line_out + 2, MIN_BOX_HEIGHT));
 
-            win = catacurses::
-                newwin(live_view_box_height, width, point(sidebar_right ? TERMX - width : 0, 0));
+            win = text_grid(
+                point(sidebar_right ? TERMX - width : 0, 0), point(width, live_view_box_height));
             ui.position_from_window(win);
         });
         ui->on_redraw([this](const ui_adaptor&) {
-            werase(win);
+            win.clear();
             const visibility_variables& cache = get_map().get_visibility_variables_cache();
             int line_out = START_LINE;
-            look_around::print_tile_info(mouse_position, win, line_out, getmaxy(win) - 2, cache);
+            look_around::print_tile_info(mouse_position, win, line_out, win.height() - 2, cache);
             draw_border(win);
             center_print(win, 0, c_white, _("< <color_green>Mouse View</color> >"));
-            wnoutrefresh(win);
+            win.present();
         });
     }
     // Always mark ui for resize as the required box height may have changed.

@@ -20,6 +20,6 @@ public:
 private:
     tripoint_bub_ms mouse_position;
 
-    catacurses::window win;
+    text_grid win;
     std::unique_ptr<ui_adaptor> ui;
 };

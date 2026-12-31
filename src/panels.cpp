@@ -243,10 +243,10 @@ auto should_render_lua_widget(const cata::lua_sidebar_widgets::widget_entry& wid
 }
 
 auto draw_lua_widget_panel(
-    const cata::lua_sidebar_widgets::widget_entry& widget, const catacurses::window& w) -> void {
-    werase(w);
-    const auto window_height = getmaxy(w);
-    const auto window_width = getmaxx(w);
+    const cata::lua_sidebar_widgets::widget_entry& widget, const text_grid& w) -> void {
+    w.clear();
+    const auto window_height = w.height();
+    const auto window_width = w.width();
     const auto lines = get_lua_widget_lines(widget, window_width, window_height);
     const auto layout_id = panel_manager::get_manager().get_current_layout_id();
     const auto add_leading_space = layout_id == "labels" || layout_id == "labels-narrow";
@@ -261,18 +261,18 @@ auto draw_lua_widget_panel(
             w, point(0, static_cast<int>(idx)), cur_color, line.color, display_text,
             report_color_error::no);
     });
-    wnoutrefresh(w);
+    w.present();
 }
 
 auto make_lua_widget_panel(const cata::lua_sidebar_widgets::widget_entry& widget, const int width)
     -> window_panel {
     const auto panel_name = lua_panel_name(widget);
     const auto widget_id = widget.id;
-    auto draw_func = [widget_id](avatar&, const catacurses::window& w) {
+    auto draw_func = [widget_id](avatar&, const text_grid& w) {
         const auto* entry = cata::lua_sidebar_widgets::find_widget(widget_id);
         if (entry == nullptr) {
-            werase(w);
-            wnoutrefresh(w);
+            w.clear();
+            w.present();
             return;
         }
         draw_lua_widget_panel(*entry, w);
@@ -290,8 +290,8 @@ auto make_lua_widget_panel(const cata::lua_sidebar_widgets::widget_entry& widget
 
 // constructor
 window_panel::window_panel(
-    std::function<void(avatar&, const catacurses::window&)> draw_func, const std::string& nm,
-    int ht, int wd, bool default_toggle_, std::function<bool()> render_func, bool force_draw) {
+    std::function<void(avatar&, const text_grid&)> draw_func, const std::string& nm, int ht, int wd,
+    bool default_toggle_, std::function<bool()> render_func, bool force_draw) {
     draw = std::move(draw_func);
     name = nm;
     height = ht;
@@ -333,7 +333,7 @@ void window_panel::draw_at(avatar& player, point origin, int rows) const {
         return;
     }
 #endif
-    draw(player, catacurses::newwin(rows, width, origin));
+    draw(player, text_grid(origin, point(width, rows)));
 }
 
 int window_panel::get_height() const {
@@ -352,7 +352,7 @@ int window_panel::get_width() const { return width; }
 std::string window_panel::get_name() const { return name; }
 
 void overmap_ui::draw_overmap_chunk(
-    const catacurses::window& w_minimap, const avatar& you, const tripoint_abs_omt& global_omt,
+    const text_grid& w_minimap, const avatar& you, const tripoint_abs_omt& global_omt,
     point start_input, const int width, const int height) {
     auto& player_character = get_avatar();
     const point_abs_omt curs = global_omt.xy();
@@ -443,14 +443,14 @@ void overmap_ui::draw_overmap_chunk(
 }
 
 
-static void draw_minimap(const avatar& u, const catacurses::window& w_minimap) {
+static void draw_minimap(const avatar& u, const text_grid& w_minimap) {
     const tripoint_abs_omt curs = u.abs_omt_pos();
     overmap_ui::draw_overmap_chunk(w_minimap, u, curs, point(-1, -1), 7, 7);
 }
 
 
-static void decorate_panel(const std::string& name, const catacurses::window& w) {
-    werase(w);
+static void decorate_panel(const std::string& name, const text_grid& w) {
+    w.clear();
     draw_border(w);
 
     static const char* title_prefix = " ";
@@ -458,7 +458,7 @@ static void decorate_panel(const std::string& name, const catacurses::window& w)
     static const char* title_suffix = " ";
     static const std::string full_title =
         string_format("%s%s%s", title_prefix, title, title_suffix);
-    const int start_pos = center_text_pos(full_title, 0, getmaxx(w) - 1);
+    const int start_pos = center_text_pos(full_title, 0, w.width() - 1);
     mvwprintz(w, point(start_pos, 0), c_white, title_prefix);
     wprintz(w, c_light_red, title);
     wprintz(w, c_white, title_suffix);
@@ -892,9 +892,9 @@ static int get_int_digits(const int& digits) {
 // panels code
 // ===============================
 
-static void draw_limb_health(avatar& u, const catacurses::window& w, const bodypart_str_id& bp) {
+static void draw_limb_health(avatar& u, const text_grid& w, const bodypart_str_id& bp) {
     static auto print_symbol_num =
-        [](const catacurses::window& w, int num, const std::string& sym, const nc_color& color) {
+        [](const text_grid& w, int num, const std::string& sym, const nc_color& color) {
             while (num-- > 0) { wprintz(w, color, sym); }
         };
 
@@ -936,22 +936,22 @@ static void draw_limb_health(avatar& u, const catacurses::window& w, const bodyp
     }
 }
 
-static void draw_limb2(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_limb2(avatar& u, const text_grid& w) {
+    w.clear();
     // print limb health
     int i = 0;
     for (const bodypart_id& bp : u.get_all_body_parts(true)) {
         const std::string str = body_part_hp_bar_ui_text(bp);
         if (i % 2 == 0) {
-            wmove(w, point(0, i / 2));
+            w.set_cursor(point(0, i / 2));
         } else {
-            wmove(w, point(11, i / 2));
+            w.set_cursor(point(11, i / 2));
         }
         wprintz(w, u.limb_color(bp.id(), true, true, true), str);
         if (i % 2 == 0) {
-            wmove(w, point(5, i / 2));
+            w.set_cursor(point(5, i / 2));
         } else {
-            wmove(w, point(16, i / 2));
+            w.set_cursor(point(16, i / 2));
         }
         draw_limb_health(u, w, bp.id());
 
@@ -982,11 +982,11 @@ static void draw_limb2(avatar& u, const catacurses::window& w) {
     const auto pwr = power_stat(u);
     mvwprintz(w, point(31 - utf8_width(pwr.second), 1), pwr.first, pwr.second);
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_stats(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_stats(avatar& u, const text_grid& w) {
+    w.clear();
     nc_color stat_clr = str_string(u).first;
     mvwprintz(w, point_zero, c_light_gray, _("STR"));
     int stat = u.get_str();
@@ -1003,7 +1003,7 @@ static void draw_stats(avatar& u, const catacurses::window& w) {
     stat = u.get_per();
     mvwprintz(w, point(25, 0), c_light_gray, _("PER"));
     mvwprintz(w, point(stat < 10 ? 30 : 29, 0), stat_clr, stat < 100 ? std::to_string(stat) : "99+");
-    wnoutrefresh(w);
+    w.present();
 }
 
 static nc_color move_mode_color(avatar& u) {
@@ -1063,8 +1063,8 @@ static std::string get_sound(const avatar& u) {
     }
     return snd;
 }
-static void draw_stealth(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_stealth(avatar& u, const text_grid& w) {
+    w.clear();
     mvwprintz(w, point_zero, c_light_gray, _("Speed"));
     mvwprintz(w, point(7, 0), value_color(u.get_speed()), "%s", u.get_speed());
     nc_color move_color = move_mode_color(u);
@@ -1078,10 +1078,10 @@ static void draw_stealth(avatar& u, const catacurses::window& w) {
         mvwprintz(w, point(30 - utf8_width(snd), 0), u.volume != 0 ? c_yellow : c_light_gray, snd);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_time_graphic(const catacurses::window& w) {
+static void draw_time_graphic(const text_grid& w) {
     std::vector<std::pair<char, nc_color>> vGlyphs;
     vGlyphs.emplace_back('_', c_red);
     vGlyphs.emplace_back('_', c_cyan);
@@ -1124,8 +1124,8 @@ static void draw_time_graphic(const catacurses::window& w) {
     wprintz(w, c_white, "]");
 }
 
-static void draw_time(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_time(const avatar& u, const text_grid& w) {
+    w.clear();
     // display date
     mvwprintz(w, point_zero, c_light_gray, calendar::name_season(season_of_year(calendar::turn)));
     std::string day = std::to_string(day_of_season<int>(calendar::turn) + 1);
@@ -1134,7 +1134,7 @@ static void draw_time(const avatar& u, const catacurses::window& w) {
     if (u.has_watch()) {
         mvwprintz(w, point(11, 0), c_light_gray, to_string_time_of_day(calendar::turn));
     } else if (::get_avatar().abs_pos().z() >= 0) {
-        wmove(w, point(11, 0));
+        w.set_cursor(point(11, 0));
         draw_time_graphic(w);
     } else {
         // NOLINTNEXTLINE(cata-text-style): the question mark does not end a sentence
@@ -1145,11 +1145,11 @@ static void draw_time(const avatar& u, const catacurses::window& w) {
     nc_color clr = c_white;
     print_colored_text(w, point(27, 0), clr, c_white, get_moon_graphic());
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_needs_compact(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_needs_compact(const avatar& u, const text_grid& w) {
+    w.clear();
 
     auto hunger_pair = u.get_hunger_description();
     mvwprintz(w, point_zero, hunger_pair.second, hunger_pair.first);
@@ -1169,7 +1169,7 @@ static void draw_needs_compact(const avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(17, 2), c_light_gray, _("Focus"));
     mvwprintz(w, point(24, 2), focus_color(u.focus_pool), std::to_string(u.focus_pool));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
 static std::string carry_weight_string(const avatar& u) {
@@ -1207,8 +1207,8 @@ static auto get_volume_color(const avatar& u) -> nc_color {
     }
 }
 
-static void draw_weightvolume_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weightvolume_classic(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point_zero, c_light_gray, _("Weight:"));
     mvwprintz(w, point(8, 0), get_weight_color(u), carry_weight_string(u));
@@ -1217,12 +1217,12 @@ static void draw_weightvolume_classic(const avatar& u, const catacurses::window&
     mvwprintz(w, point(23, 0), c_light_gray, _("Volume:"));
     mvwprintz(w, point(30, 0), get_volume_color(u), carry_volume_string(u));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
 
-static void draw_weightvolume_compact(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weightvolume_compact(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point_zero, c_light_gray, _("Weight:"));
     mvwprintz(w, point(8, 0), get_weight_color(u), carry_weight_string(u));
@@ -1231,11 +1231,11 @@ static void draw_weightvolume_compact(const avatar& u, const catacurses::window&
     mvwprintz(w, point(0, 1), c_light_gray, _("Volume:"));
     mvwprintz(w, point(8, 1), get_volume_color(u), carry_volume_string(u));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_weightvolume_narrow(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weightvolume_narrow(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Wgt  :"));
     mvwprintz(w, point(8, 0), get_weight_color(u), carry_weight_string(u));
@@ -1244,11 +1244,11 @@ static void draw_weightvolume_narrow(const avatar& u, const catacurses::window& 
     mvwprintz(w, point(1, 1), c_light_gray, _("Vol  :"));
     mvwprintz(w, point(8, 1), get_volume_color(u), carry_volume_string(u));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_limb_narrow(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_limb_narrow(avatar& u, const text_grid& w) {
+    w.clear();
     int ny2 = 0;
     int i = 0;
     for (const bodypart_id& bp : u.get_all_body_parts(true)) {
@@ -1261,20 +1261,20 @@ static void draw_limb_narrow(avatar& u, const catacurses::window& w) {
             ny = ny2;
             nx = 8;
         }
-        wmove(w, point(nx, ny));
+        w.set_cursor(point(nx, ny));
         draw_limb_health(u, w, bp.id());
 
-        wmove(w, point(nx - 7, ny));
+        w.set_cursor(point(nx - 7, ny));
         std::string str = body_part_hp_bar_ui_text(bp);
         str = left_justify(str, 5);
         wprintz(w, u.limb_color(bp.id(), true, true, true), str + ":");
         i++;
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_limb_wide(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_limb_wide(avatar& u, const text_grid& w) {
+    w.clear();
     int i = 0;
     for (const bodypart_id& bp : u.get_all_body_parts(true)) {
         int offset = i * 15;
@@ -1287,11 +1287,11 @@ static void draw_limb_wide(avatar& u, const catacurses::window& w) {
         draw_limb_health(u, w, bp.id());
         i++;
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_char_narrow(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_char_narrow(avatar& u, const text_grid& w) {
+    w.clear();
     std::pair<nc_color, int> morale_pair = morale_stat(u);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Sound:"));
@@ -1329,11 +1329,11 @@ static void draw_char_narrow(avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(26, 0), morale_pair.first, "%s", smiley);
     mvwprintz(w, point(26, 1), focus_color(u.get_speed()), "%s", u.get_speed());
     mvwprintz(w, point(26, 2), move_color, "%s", movecost);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_char_wide(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_char_wide(avatar& u, const text_grid& w) {
+    w.clear();
     std::pair<nc_color, int> morale_pair = morale_stat(u);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Sound:"));
@@ -1368,11 +1368,11 @@ static void draw_char_wide(avatar& u, const catacurses::window& w) {
 
     mvwprintz(w, point(23, 1), focus_color(u.get_speed()), "%s", u.get_speed());
     mvwprintz(w, point(38, 1), move_color, "%s", movecost);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_stat_narrow(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_stat_narrow(avatar& u, const text_grid& w) {
+    w.clear();
 
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Str  :"));
@@ -1395,11 +1395,11 @@ static void draw_stat_narrow(avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(19, 2), c_light_gray, _("Safe :"));
     mvwprintz(w, point(8, 2), pwr_pair.first, "%s", pwr_pair.second);
     mvwprintz(w, point(26, 2), safe_color(), g->safe_mode ? _("On") : _("Off"));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_stat_wide(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_stat_wide(avatar& u, const text_grid& w) {
+    w.clear();
 
     mvwprintz(w, point_east, c_light_gray, _("Str  :"));
     mvwprintz(w, point_south_east, c_light_gray, _("Int  :"));
@@ -1420,17 +1420,17 @@ static void draw_stat_wide(avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(31, 1), c_light_gray, _("Safe :"));
     mvwprintz(w, point(38, 0), pwr_pair.first, "%s", pwr_pair.second);
     mvwprintz(w, point(38, 1), safe_color(), g->safe_mode ? _("On") : _("Off"));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_loc_labels(const avatar& u, const catacurses::window& w, bool minimap) {
-    werase(w);
+static void draw_loc_labels(const avatar& u, const text_grid& w, bool minimap) {
+    w.clear();
     // display location
     const oter_id& cur_ter = ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos());
     tripoint_abs_omt coord = u.abs_omt_pos();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Place: "));
-    wprintz(w, c_white, utf8_truncate(cur_ter->get_name(), getmaxx(w) - 13));
+    wprintz(w, c_white, utf8_truncate(cur_ter->get_name(), w.width() - 13));
     // display coordinates
     mvwprintz(w, point(1, 1), c_light_gray, _("X,Y,Z: "));
     if (get_option<std::string>("OVERMAP_COORDINATE_FORMAT") == "subdivided") {
@@ -1476,56 +1476,50 @@ static void draw_loc_labels(const avatar& u, const catacurses::window& w, bool m
         mvwprintz(w, point(1, 5), c_light_gray, _("Time : ???"));
     }
     if (minimap) {
-        const int offset = getmaxx(w) - 6;
+        const int offset = w.width() - 6;
         const tripoint_abs_omt curs = u.abs_omt_pos();
         overmap_ui::draw_overmap_chunk(w, u, curs, point(offset, -1), 5, 5);
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_loc_narrow(const avatar& u, const catacurses::window& w) {
-    draw_loc_labels(u, w, false);
-}
+static void draw_loc_narrow(const avatar& u, const text_grid& w) { draw_loc_labels(u, w, false); }
 
-static void draw_loc_wide(const avatar& u, const catacurses::window& w) {
-    draw_loc_labels(u, w, false);
-}
+static void draw_loc_wide(const avatar& u, const text_grid& w) { draw_loc_labels(u, w, false); }
 
-static void draw_loc_wide_map(const avatar& u, const catacurses::window& w) {
-    draw_loc_labels(u, w, true);
-}
+static void draw_loc_wide_map(const avatar& u, const text_grid& w) { draw_loc_labels(u, w, true); }
 
-static void draw_moon_narrow(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_moon_narrow(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Moon : %s"), get_moon());
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 1), c_light_gray, _("Temp : %s"), get_temp(u));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_moon_wide(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_moon_wide(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Moon : %s"), get_moon());
     mvwprintz(w, point(23, 0), c_light_gray, _("Temp : %s"), get_temp(u));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_weapon_labels(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weapon_labels(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Wield:"));
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 1), c_light_gray, _("Style:"));
     trim_and_print(
-        w, point(8, 0), getmaxx(w) - 8, c_light_gray, character_funcs::fmt_wielded_weapon(u));
+        w, point(8, 0), w.width() - 8, c_light_gray, character_funcs::fmt_wielded_weapon(u));
     mvwprintz(w, point(8, 1), c_light_gray, "%s", u.martial_arts_data->selected_style_name(u));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_weightvolume_labels(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weightvolume_labels(const avatar& u, const text_grid& w) {
+    w.clear();
 
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Wgt  :"));
@@ -1548,11 +1542,11 @@ static void draw_weightvolume_labels(const avatar& u, const catacurses::window& 
         mvwprintz(w, point(30, 0), c_light_gray, volume_string);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_needs_narrow(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_needs_narrow(const avatar& u, const text_grid& w) {
+    w.clear();
     std::pair<std::string, nc_color> hunger_pair = u.get_hunger_description();
     std::pair<std::string, nc_color> thirst_pair = u.get_thirst_description();
     std::pair<std::string, nc_color> rest_pair = u.get_fatigue_description();
@@ -1570,11 +1564,11 @@ static void draw_needs_narrow(const avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(8, 2), rest_pair.second, rest_pair.first);
     mvwprintz(w, point(8, 3), pain_pair.second, pain_pair.first);
     mvwprintz(w, point(8, 4), temp_pair.first, temp_pair.second);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_needs_labels(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_needs_labels(const avatar& u, const text_grid& w) {
+    w.clear();
     std::pair<std::string, nc_color> hunger_pair = u.get_hunger_description();
     std::pair<std::string, nc_color> thirst_pair = u.get_thirst_description();
     std::pair<std::string, nc_color> rest_pair = u.get_fatigue_description();
@@ -1593,11 +1587,11 @@ static void draw_needs_labels(const avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(30, 1), hunger_pair.second, hunger_pair.first);
     mvwprintz(w, point(1, 2), c_light_gray, _("Heat :"));
     mvwprintz(w, point(8, 2), temp_pair.first, temp_pair.second);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_sound_labels(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_sound_labels(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Sound:"));
     if (!u.is_deaf()) {
@@ -1605,11 +1599,11 @@ static void draw_sound_labels(const avatar& u, const catacurses::window& w) {
     } else {
         mvwprintz(w, point(8, 0), c_red, _("Deaf!"));
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_sound_narrow(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_sound_narrow(const avatar& u, const text_grid& w) {
+    w.clear();
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Sound:"));
     if (!u.is_deaf()) {
@@ -1617,22 +1611,21 @@ static void draw_sound_narrow(const avatar& u, const catacurses::window& w) {
     } else {
         mvwprintz(w, point(8, 0), c_red, _("Deaf!"));
     }
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_env_compact(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_env_compact(avatar& u, const text_grid& w) {
+    w.clear();
 
     draw_minimap(u, w);
     // wielded item
     trim_and_print(
-        w, point(8, 0), getmaxx(w) - 8, c_light_gray, character_funcs::fmt_wielded_weapon(u));
+        w, point(8, 0), w.width() - 8, c_light_gray, character_funcs::fmt_wielded_weapon(u));
     // style
     mvwprintz(w, point(8, 1), c_light_gray, "%s", u.martial_arts_data->selected_style_name(u));
     // location
-    mvwprintz(
-        w, point(8, 2), c_white,
-        utf8_truncate(ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos())->get_name(), getmaxx(w) - 8));
+    mvwprintz(w, point(8, 2), c_white,
+              utf8_truncate(ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos())->get_name(), w.width() - 8));
     // weather
     const weather_manager& weather = get_weather();
     if (::get_avatar().abs_pos().z() < 0) {
@@ -1659,11 +1652,11 @@ static void draw_env_compact(avatar& u, const catacurses::window& w) {
         mvwprintz(w, point(31 - utf8_width(temp), 5), c_light_gray, temp);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void render_wind(avatar& u, const catacurses::window& w, const std::string& formatstr) {
-    werase(w);
+static void render_wind(avatar& u, const text_grid& w, const std::string& formatstr) {
+    w.clear();
     mvwprintz(w, point_zero, c_light_gray,
               //~ translation should not exceed 5 console cells
               string_format(formatstr, left_justify(_("Wind"), 5)));
@@ -1674,22 +1667,20 @@ static void render_wind(avatar& u, const catacurses::window& w, const std::strin
         g->is_sheltered(u.bub_pos()));
     mvwprintz(w, point(8, 0), get_wind_color(windpower),
               get_wind_desc(windpower) + " " + get_wind_arrow(weather.winddirection));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_wind(avatar& u, const catacurses::window& w) { render_wind(u, w, "%s: "); }
+static void draw_wind(avatar& u, const text_grid& w) { render_wind(u, w, "%s: "); }
 
-static void draw_wind_padding(avatar& u, const catacurses::window& w) {
-    render_wind(u, w, " %s: ");
-}
+static void draw_wind_padding(avatar& u, const text_grid& w) { render_wind(u, w, " %s: "); }
 
-static void draw_health_classic(avatar& u, const catacurses::window& w) {
+static void draw_health_classic(avatar& u, const text_grid& w) {
     static std::array<bodypart_id, 6> part = {
         {bodypart_id("head"), bodypart_id("torso"), bodypart_id("arm_l"), bodypart_id("arm_r"),
          bodypart_id("leg_l"), bodypart_id("leg_r")}};
 
 
-    werase(w);
+    w.clear();
 
     draw_minimap(u, w);
 
@@ -1697,9 +1688,9 @@ static void draw_health_classic(avatar& u, const catacurses::window& w) {
     int i = 0;
     for (const bodypart_id& bp : u.get_all_body_parts(true)) {
         const std::string str = body_part_hp_bar_ui_text(part[i]);
-        wmove(w, point(8, i));
+        w.set_cursor(point(8, i));
         wprintz(w, u.limb_color(part[i].id(), true, true, true), str);
-        wmove(w, point(14, i));
+        w.set_cursor(point(14, i));
         draw_limb_health(u, w, bp.id());
         i++;
     }
@@ -1770,11 +1761,11 @@ static void draw_health_classic(avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(8, 6), c_light_gray, _("POWER"));
     mvwprintz(w, point(14, 6), pair.first, pair.second);
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_armor_padding(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_armor_padding(const avatar& u, const text_grid& w) {
+    w.clear();
     nc_color color = c_light_gray;
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), color, _("Head :"));
@@ -1784,18 +1775,18 @@ static void draw_armor_padding(const avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(1, 3), color, _("Legs :"));
     mvwprintz(w, point(1, 4), color, _("Feet :"));
 
-    unsigned int max_length = getmaxx(w) - 8;
+    unsigned int max_length = w.width() - 8;
     print_colored_text(w, point(8, 0), color, color, get_armor(u, bodypart_id("head"), max_length));
     print_colored_text(w, point(8, 1), color, color, get_armor(u, bodypart_id("torso"), max_length));
     print_colored_text(w, point(8, 2), color, color, get_armor(u, bodypart_id("arm_r"), max_length));
     print_colored_text(w, point(8, 3), color, color, get_armor(u, bodypart_id("leg_r"), max_length));
     print_colored_text(
         w, point(8, 4), color, color, get_armor(u, bodypart_id("foot_r"), max_length));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_armor(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_armor(const avatar& u, const text_grid& w) {
+    w.clear();
     nc_color color = c_light_gray;
     mvwprintz(w, point_zero, color, _("Head :"));
     // NOLINTNEXTLINE(cata-use-named-point-constants)
@@ -1804,14 +1795,14 @@ static void draw_armor(const avatar& u, const catacurses::window& w) {
     mvwprintz(w, point(0, 3), color, _("Legs :"));
     mvwprintz(w, point(0, 4), color, _("Feet :"));
 
-    unsigned int max_length = getmaxx(w) - 7;
+    unsigned int max_length = w.width() - 7;
     print_colored_text(w, point(7, 0), color, color, get_armor(u, bodypart_id("head"), max_length));
     print_colored_text(w, point(7, 1), color, color, get_armor(u, bodypart_id("torso"), max_length));
     print_colored_text(w, point(7, 2), color, color, get_armor(u, bodypart_id("arm_r"), max_length));
     print_colored_text(w, point(7, 3), color, color, get_armor(u, bodypart_id("leg_r"), max_length));
     print_colored_text(
         w, point(7, 4), color, color, get_armor(u, bodypart_id("foot_r"), max_length));
-    wnoutrefresh(w);
+    w.present();
 }
 static std::string get_armor_comp(const avatar& u, bodypart_id bp) {
     for (auto it = u.worn.rbegin(); it != u.worn.rend(); ++it) {
@@ -1829,8 +1820,8 @@ static std::string get_armor_comp(const avatar& u, bodypart_id bp) {
     return "-";
 }
 
-static void draw_armor_comp(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_armor_comp(const avatar& u, const text_grid& w) {
+    w.clear();
     nc_color color = c_light_gray;
     mvwprintz(w, point_zero, color, _("H:"));
     mvwprintz(w, point(5, 0), color, _("T:"));
@@ -1842,34 +1833,34 @@ static void draw_armor_comp(const avatar& u, const catacurses::window& w) {
     print_colored_text(w, point(12, 0), color, color, get_armor_comp(u, bodypart_id("arm_r")));
     print_colored_text(w, point(17, 0), color, color, get_armor_comp(u, bodypart_id("leg_r")));
     print_colored_text(w, point(22, 0), color, color, get_armor_comp(u, bodypart_id("foot_r")));
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_messages(avatar&, const catacurses::window& w) {
-    werase(w);
-    int line = getmaxy(w) - 2;
-    int maxlength = getmaxx(w);
+static void draw_messages(avatar&, const text_grid& w) {
+    w.clear();
+    int line = w.height() - 2;
+    int maxlength = w.width();
     Messages::display_messages(w, 1, 0 /*topline*/, maxlength - 1, line);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_messages_classic(avatar&, const catacurses::window& w) {
-    werase(w);
-    int line = getmaxy(w) - 2;
-    int maxlength = getmaxx(w);
+static void draw_messages_classic(avatar&, const text_grid& w) {
+    w.clear();
+    int line = w.height() - 2;
+    int maxlength = w.width();
     Messages::display_messages(w, 0, 0 /*topline*/, maxlength, line);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_compass(avatar&, const catacurses::window& w) {
-    werase(w);
+static void draw_compass(avatar&, const text_grid& w) {
+    w.clear();
     g->mon_info(w);
-    wnoutrefresh(w);
+    w.present();
 }
 
 
-static void draw_simple_compass(avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_simple_compass(avatar& u, const text_grid& w) {
+    w.clear();
 
     // Use the cached per-direction counts from mon_info_update() rather than
     // rebuilding a creature vector every frame.  Indices: 0=N 1=NE 2=E 3=SE
@@ -1889,18 +1880,18 @@ static void draw_simple_compass(avatar& u, const catacurses::window& w) {
     }
 
     mvwprintz(w, point(0, 0), c_white, enemies_text);
-    wnoutrefresh(w);
+    w.present();
 }
 
 
-static void draw_compass_padding(avatar&, const catacurses::window& w) {
-    werase(w);
+static void draw_compass_padding(avatar&, const text_grid& w) {
+    w.clear();
     g->mon_info(w, 1);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_veh_compact(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_veh_compact(const avatar& u, const text_grid& w) {
+    w.clear();
 
     // vehicle display
     vehicle* veh = g->remoteveh();
@@ -1937,11 +1928,11 @@ static void draw_veh_compact(const avatar& u, const catacurses::window& w) {
         }
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_veh_padding(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_veh_padding(const avatar& u, const text_grid& w) {
+    w.clear();
 
     // vehicle display
     vehicle* veh = g->remoteveh();
@@ -1978,11 +1969,11 @@ static void draw_veh_padding(const avatar& u, const catacurses::window& w) {
         }
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_veh_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_veh_classic(const avatar& u, const text_grid& w) {
+    w.clear();
 
     // vehicle display
     vehicle* veh = g->remoteveh();
@@ -2019,33 +2010,33 @@ static void draw_veh_classic(const avatar& u, const catacurses::window& w) {
         }
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_ai_goal(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_ai_goal(const avatar& u, const text_grid& w) {
+    w.clear();
     behavior::tree needs;
     needs.add(&string_id<behavior::node_t>("npc_needs").obj());
     behavior::character_oracle_t player_oracle(&u);
     std::string current_need = needs.tick(&player_oracle);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_gray, _("Goal: %s"), current_need);
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_location_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_location_classic(const avatar& u, const text_grid& w) {
+    w.clear();
 
     mvwprintz(w, point_zero, c_light_gray, _("Location:"));
     mvwprintz(
         w, point(10, 0), c_white,
-        utf8_truncate(ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos())->get_name(), getmaxx(w) - 13));
+        utf8_truncate(ACTIVE_OVERMAP_BUFFER.ter(u.abs_omt_pos())->get_name(), w.width() - 13));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_weather_classic(avatar&, const catacurses::window& w) {
-    werase(w);
+static void draw_weather_classic(avatar&, const text_grid& w) {
+    w.clear();
 
     if (::get_avatar().abs_pos().z() < 0) {
         mvwprintz(w, point_zero, c_light_gray, _("Underground"));
@@ -2058,11 +2049,11 @@ static void draw_weather_classic(avatar&, const catacurses::window& w) {
     nc_color clr = c_white;
     print_colored_text(w, point(38, 0), clr, c_white, get_moon_graphic());
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_lighting_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_lighting_classic(const avatar& u, const text_grid& w) {
+    w.clear();
 
     const std::pair<std::string, nc_color> ll = get_light_level(
         character_funcs::fine_detail_vision_mod(get_avatar()));
@@ -2076,15 +2067,15 @@ static void draw_lighting_classic(const avatar& u, const catacurses::window& w) 
         mvwprintz(w, point(31, 0), c_red, _("Deaf!"));
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_weapon_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weapon_classic(const avatar& u, const text_grid& w) {
+    w.clear();
 
     mvwprintz(w, point_zero, c_light_gray, _("Weapon  :"));
     trim_and_print(
-        w, point(10, 0), getmaxx(w) - 24, c_light_gray, character_funcs::fmt_wielded_weapon(u));
+        w, point(10, 0), w.width() - 24, c_light_gray, character_funcs::fmt_wielded_weapon(u));
 
     // Print in sidebar currently used martial style.
     const std::string style = u.martial_arts_data->selected_style_name(u);
@@ -2094,16 +2085,16 @@ static void draw_weapon_classic(const avatar& u, const catacurses::window& w) {
         mvwprintz(w, point(31, 0), style_color, style);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
 
-static void draw_weapon_classic_alt(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_weapon_classic_alt(const avatar& u, const text_grid& w) {
+    w.clear();
 
     mvwprintz(w, point_zero, c_light_gray, _("Weapon:"));
     trim_and_print(
-        w, point(8, 0), getmaxx(w) - 2, c_light_gray, character_funcs::fmt_wielded_weapon(u));
+        w, point(8, 0), w.width() - 2, c_light_gray, character_funcs::fmt_wielded_weapon(u));
 
     // Print in sidebar currently used martial style.
     const std::string style = u.martial_arts_data->selected_style_name(u);
@@ -2115,11 +2106,11 @@ static void draw_weapon_classic_alt(const avatar& u, const catacurses::window& w
         mvwprintz(w, point(8, 1), style_color, style);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_time_classic(const avatar& u, const catacurses::window& w) {
-    werase(w);
+static void draw_time_classic(const avatar& u, const text_grid& w) {
+    w.clear();
 
     // display date
     mvwprintz(w, point_zero, c_white, calendar::name_season(season_of_year(calendar::turn)) + ",");
@@ -2129,7 +2120,7 @@ static void draw_time_classic(const avatar& u, const catacurses::window& w) {
     if (u.has_watch()) {
         mvwprintz(w, point(15, 0), c_light_gray, to_string_time_of_day(calendar::turn));
     } else if (::get_avatar().abs_pos().z() >= 0) {
-        wmove(w, point(15, 0));
+        w.set_cursor(point(15, 0));
         draw_time_graphic(w);
     } else {
         // NOLINTNEXTLINE(cata-text-style): the question mark does not end a sentence
@@ -2142,23 +2133,23 @@ static void draw_time_classic(const avatar& u, const catacurses::window& w) {
         mvwprintz(w, point(31, 0), c_light_gray, _("Temp : ") + temp);
     }
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_hint(const avatar&, const catacurses::window& w) {
-    werase(w);
+static void draw_hint(const avatar&, const text_grid& w) {
+    w.clear();
     std::string press = press_x(ACTION_TOGGLE_PANEL_ADM);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
     mvwprintz(w, point(1, 0), c_light_green, press);
     mvwprintz(w, point(2 + utf8_width(press), 0), c_white, _("to open sidebar options"));
 
-    wnoutrefresh(w);
+    w.present();
 }
 
 static void print_mana(
-    const player& u, const catacurses::window& w, const std::string& fmt_string, const int j1,
-    const int j2, const int j3, const int j4) {
-    werase(w);
+    const player& u, const text_grid& w, const std::string& fmt_string, const int j1, const int j2,
+    const int j3, const int j4) {
+    w.clear();
 
     auto mana_pair = mana_stat(u);
     const std::string mana_string = string_format(
@@ -2171,22 +2162,22 @@ static void print_mana(
     nc_color gray = c_light_gray;
     print_colored_text(w, point_zero, gray, gray, mana_string);
 
-    wnoutrefresh(w);
+    w.present();
 }
 
-static void draw_mana_classic(const player& u, const catacurses::window& w) {
+static void draw_mana_classic(const player& u, const text_grid& w) {
     print_mana(u, w, "%s: %s %s: %s", -8, -5, 20, -5);
 }
 
-static void draw_mana_compact(const player& u, const catacurses::window& w) {
+static void draw_mana_compact(const player& u, const text_grid& w) {
     print_mana(u, w, "%s %s %s %s", 4, -5, 12, -5);
 }
 
-static void draw_mana_narrow(const player& u, const catacurses::window& w) {
+static void draw_mana_narrow(const player& u, const text_grid& w) {
     print_mana(u, w, " %s: %s %s : %s", -5, -5, 9, -5);
 }
 
-static void draw_mana_wide(const player& u, const catacurses::window& w) {
+static void draw_mana_wide(const player& u, const text_grid& w) {
     print_mana(u, w, " %s: %s %s : %s", -5, -5, 13, -5);
 }
 
@@ -2593,7 +2584,7 @@ void panel_manager::show_adm() {
     g->show_panel_adm = true;
     ::game_ui::invalidate_main_ui_adaptor();
 
-    catacurses::window w;
+    text_grid w;
 
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -2601,8 +2592,8 @@ void panel_manager::show_adm() {
         const auto layout_rows = static_cast<int>(layouts.size());
         const auto desired_rows = std::max(panel_rows, layout_rows);
         const auto window_height = std::clamp(desired_rows + 1, 21, TERMY - 2);
-        w = catacurses::
-            newwin(window_height, 75, point((TERMX / 2) - 38, (TERMY / 2) - (window_height / 2)));
+        w = text_grid(
+            point((TERMX / 2) - 38, (TERMY / 2) - (window_height / 2)), point(75, window_height));
 
         ui.position_from_window(w);
     });
@@ -2611,7 +2602,7 @@ void panel_manager::show_adm() {
     ui.on_redraw([&](const ui_adaptor&) {
         auto& panels = layouts[current_layout_id];
 
-        werase(w);
+        w.clear();
         decorate_panel(_("SIDEBAR OPTIONS"), w);
 
         for (std::pair<size_t, size_t> row_indx : row_indices) {
@@ -2643,9 +2634,9 @@ void panel_manager::show_adm() {
         int col_offset = 0;
         for (i = 0; i < current_col; i++) { col_offset += column_widths[i]; }
         mvwprintz(w, point(1 + (col_offset), current_row + 1), c_yellow, ">>");
-        const auto divider_height = getmaxy(w) - 2;
-        mvwvline(w, point(column_widths[0], 1), 0, divider_height);
-        mvwvline(w, point(column_widths[0] + column_widths[1], 1), 0, divider_height);
+        const auto divider_height = w.height() - 2;
+        w.vertical_line(point(column_widths[0], 1), 0, divider_height);
+        w.vertical_line(point(column_widths[0] + column_widths[1], 1), 0, divider_height);
 
         col_offset = column_widths[0] + 2;
         int col_width = column_widths[1] - 4;
@@ -2659,7 +2650,7 @@ void panel_manager::show_adm() {
                   trunc_ellipse(ctxt.get_desc("QUIT"), col_width) + ":");
         mvwprintz(w, point(col_offset, 6), c_white, _("Exit"));
 
-        wnoutrefresh(w);
+        w.present();
     });
 
     while (!exit) {

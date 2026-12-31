@@ -22,8 +22,8 @@ enum face_type : int { face_human = 0, face_bird, face_bear, face_cat, num_face_
 
 namespace overmap_ui {
 void draw_overmap_chunk(
-    const catacurses::window& w_minimap, const avatar& you, const tripoint_abs_omt& global_omt,
-    point start, int width, int height);
+    const text_grid& w_minimap, const avatar& you, const tripoint_abs_omt& global_omt, point start,
+    int width, int height);
 } // namespace overmap_ui
 
 bool default_render();
@@ -31,8 +31,8 @@ bool default_render();
 class window_panel {
 public:
     window_panel(
-        std::function<void(avatar&, const catacurses::window&)> draw_func, const std::string& nm,
-        int ht, int wd, bool default_toggle_, std::function<bool()> render_func = default_render,
+        std::function<void(avatar&, const text_grid&)> draw_func, const std::string& nm, int ht,
+        int wd, bool default_toggle_, std::function<bool()> render_func = default_render,
         bool force_draw = false);
 
     void draw_at(avatar& player, point origin, int rows) const;
@@ -45,7 +45,7 @@ public:
     bool always_draw;
 
 private:
-    std::function<void(avatar&, const catacurses::window&)> draw;
+    std::function<void(avatar&, const text_grid&)> draw;
     int height;
     int width;
     bool default_toggle;

@@ -27,7 +27,7 @@ void Messages::deactivate() {}
 auto Messages::size() -> size_t { return 0; }
 auto Messages::has_undisplayed_messages() -> bool { return false; }
 void Messages::display_messages() {}
-void Messages::display_messages(const catacurses::window&, int, int, int, int) {}
+void Messages::display_messages(const text_grid&, int, int, int, int) {}
 void Messages::serialize(JsonOut&) {}
 void Messages::deserialize(const JsonObject&) {}
 

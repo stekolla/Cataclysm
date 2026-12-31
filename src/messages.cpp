@@ -357,14 +357,14 @@ private:
     int w_x = 0;
     int w_y = 0;
     int w_width = 0;
-    int w_height = 0;     // Main window position
-    catacurses::window w; // Main window
+    int w_height = 0; // Main window position
+    text_grid w;      // Main window
 
     int w_fh_x = 0;
     int w_fh_y = 0;
     int w_fh_width = 0;
-    int w_fh_height = 0;              // Filter help window position
-    catacurses::window w_filter_help; // Filter help window
+    int w_fh_height = 0;     // Filter help window position
+    text_grid w_filter_help; // Filter help window
 
     std::vector<std::string> help_text; // Folded filter help text
 
@@ -431,7 +431,7 @@ void Messages::dialog::init_first_time() {
 void Messages::dialog::init(ui_adaptor& ui) {
     set_size();
 
-    w = catacurses::newwin(w_height, w_width, point(w_x, w_y));
+    w = text_grid(point(w_x, w_y), point(w_width, w_height));
 
     if (first_init) { init_first_time(); }
 
@@ -449,7 +449,7 @@ void Messages::dialog::init(ui_adaptor& ui) {
     help_text = filter_help_text(w_fh_width - border_width * 2);
     w_fh_height = static_cast<int>(help_text.size()) + border_width * 2;
     w_fh_y = w_y + w_height - w_fh_height;
-    w_filter_help = catacurses::newwin(w_fh_height, w_fh_width, point(w_fh_x, w_fh_y));
+    w_filter_help = text_grid(point(w_fh_x, w_fh_y), point(w_fh_width, w_fh_height));
 
     // Initialize filter input
     filter.window(
@@ -477,7 +477,7 @@ void Messages::dialog::init(ui_adaptor& ui) {
 }
 
 void Messages::dialog::show() {
-    werase(w);
+    w.clear();
     draw_border(w, border_color);
 
     scrollbar()
@@ -532,15 +532,14 @@ void Messages::dialog::show() {
             // Print line brackets to mark ranges of time
             if (printing_range) {
                 const size_t last_line = log_from_top ? line - 1 : line + 1;
-                wattron(w, bracket_color);
-                mvwaddch(w, point(border_width + time_width - 1, border_width + last_line),
-                         LINE_XOXO);
-                wattroff(w, bracket_color);
+                w.set_color(bracket_color);
+                w.put(point(border_width + time_width - 1, border_width + last_line), LINE_XOXO);
+                w.reset_color();
             }
-            wattron(w, bracket_color);
-            mvwaddch(w, point(border_width + time_width - 1, border_width + line),
-                     log_from_top ? LINE_XXOO : LINE_OXXO);
-            wattroff(w, bracket_color);
+            w.set_color(bracket_color);
+            w.put(point(border_width + time_width - 1, border_width + line),
+                  log_from_top ? LINE_XXOO : LINE_OXXO);
+            w.reset_color();
             printing_range = true;
         }
 
@@ -549,9 +548,9 @@ void Messages::dialog::show() {
     }
 
     if (filtering) {
-        wnoutrefresh(w);
+        w.present();
         // Print the help text
-        werase(w_filter_help);
+        w_filter_help.clear();
         draw_border(w_filter_help, border_color);
         for (size_t line = 0; line < help_text.size(); ++line) {
             nc_color col = filter_help_color;
@@ -561,7 +560,7 @@ void Messages::dialog::show() {
         mvwprintz(w_filter_help, point(border_width, w_fh_height - 1), border_color, "< ");
         mvwprintz(w_filter_help, point(w_fh_width - border_width - 2, w_fh_height - 1),
                   border_color, " >");
-        wnoutrefresh(w_filter_help);
+        w_filter_help.present();
 
         // This line is preventing this method from being const
         filter.query(false, true); // Draw only
@@ -577,7 +576,7 @@ void Messages::dialog::show() {
             mvwprintz(w, point(border_width, w_height - 1), border_color, "< %s >", filter_str);
             mvwprintz(w, point(border_width + 2, w_height - 1), filter_color, "%s", filter_str);
         }
-        wnoutrefresh(w);
+        w.present();
     }
 }
 
@@ -780,8 +779,7 @@ void Messages::display_messages() {
 }
 
 void Messages::display_messages(
-    const catacurses::window& ipk_target, const int left, const int top, const int right,
-    const int bottom) {
+    const text_grid& ipk_target, const int left, const int top, const int right, const int bottom) {
     if (!size()) { return; }
 
     const int maxlength = right - left;
@@ -802,9 +800,7 @@ void Messages::display_messages(
 
             for (const std::string& folded : foldstring(message_text, maxlength)) {
                 if (line > bottom) { break; }
-                // Redrawing line to ensure new messages similar to previous
-                // messages will not be missed by screen readers
-                wredrawln(ipk_target, line, 1);
+
                 nc_color col_out = col;
                 print_colored_text(ipk_target, point(left, line++), col_out, col, folded);
             }
@@ -831,9 +827,7 @@ void Messages::display_messages(
             const auto folded_rend = folded_strings.rend();
             for (auto string_iter = folded_strings.rbegin();
                  string_iter != folded_rend && line >= top; ++string_iter, line--) {
-                // Redrawing line to ensure new messages similar to previous
-                // messages will not be missed by screen readers
-                wredrawln(ipk_target, line, 1);
+
                 nc_color col_out = col;
                 print_colored_text(ipk_target, point(left, line), col_out, col, *string_iter);
             }
