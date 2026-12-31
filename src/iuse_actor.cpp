@@ -24,7 +24,6 @@
 #include "character_functions.h"
 #include "character_id.h"
 #include "cloning_utils.h"
-#include "clothing_mod.h"
 #include "crafting.h"
 #include "creature.h"
 #include "debug.h"
@@ -87,6 +86,7 @@
 #include "recipe_dictionary.h"
 #include "reload/reload.h"
 #include "reload/reload_ui.h"
+#include "repair_menu.h"
 #include "requirements.h"
 #include "rng.h"
 #include "skill.h"
@@ -3045,10 +3045,6 @@ bool repair_item_actor::can_use_tool(const player& p, const item& tool, bool pri
         }
         return false;
     }
-    if (!character_funcs::can_see_fine_details(p)) {
-        if (print_msg) { p.add_msg_if_player(m_info, _("You can't see to do that!")); }
-        return false;
-    }
     if (!tool.units_sufficient(p)) {
         if (print_msg) {
             p.add_msg_if_player(m_info, _("Your tool does not have enough charges to do that."));
@@ -3060,8 +3056,11 @@ bool repair_item_actor::can_use_tool(const player& p, const item& tool, bool pri
 }
 
 int repair_item_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
+    if (p.is_avatar()) {
+        repair_menu::pick(*p.as_avatar(), it);
+        return 0;
+    }
     if (!can_use_tool(p, it, true)) { return 0; }
-
     p.assign_activity(ACT_REPAIR_ITEM, 0, p.get_item_position(&it), INT_MIN);
     // We also need to store the repair actor subtype in the activity
     p.activity->str_values.push_back(type);
@@ -3367,12 +3366,38 @@ static bool damage_item(player& pl, item* fix) {
     return false;
 }
 
-repair_item_actor::attempt_hint repair_item_actor::repair(player& pl, item& tool, item& fix) const {
+bool repair_item_actor::supports(const item& fix, repair_type action, int level) const {
+    const bool variable = fix.has_flag(flag_VARSIZE);
+    const auto& who = get_player_character();
+    const bool small = who.get_size() == creature_size::tiny;
+    switch (action) {
+        case RT_REPAIR:
+            return fix.damage() > 0;
+        case RT_REFIT:
+            return variable && !fix.has_flag(flag_FIT);
+        case RT_DOWNSIZING:
+        case RT_UPSIZING:
+            return variable && !fix.has_flag(flag_OVERSIZE)
+                && fix.get_sizing(who) != item::sizing::ignore
+                && small != fix.has_flag(flag_UNDERSIZE) && small == (action == RT_DOWNSIZING);
+        case RT_REINFORCE:
+            return fix.damage() <= 0 && fix.damage() > fix.min_damage() && fix.reinforceable()
+                && !fix.has_flag(flag_PRIMITIVE_RANGED_WEAPON);
+        case RT_PRACTICE:
+            return level <= trains_skill_to;
+        default:
+            return false;
+    }
+}
+repair_item_actor::attempt_hint repair_item_actor::repair(
+    player& pl, item& tool, item& fix, repair_type selected) const {
     if (!can_use_tool(pl, tool, true)) { return AS_CANT_USE_TOOL; }
     if (!can_repair_target(pl, fix, true)) { return AS_CANT; }
 
     const int current_skill_level = pl.get_skill_level(used_skill);
-    const auto action = default_action(fix, current_skill_level);
+    const auto action =
+        selected == RT_NOTHING ? default_action(fix, current_skill_level) : selected;
+    if (selected != RT_NOTHING && !supports(fix, selected, current_skill_level)) { return AS_CANT; }
     const auto chance = repair_chance(pl, fix, action);
     int practice_amount = std::max(repair_recipe_difficulty(pl, fix, true), 1);
     float roll_value = rng_float(0.0, 1.0);
@@ -4727,286 +4752,8 @@ void sew_advanced_actor::load(const JsonObject& obj) {
 }
 
 int sew_advanced_actor::use(player& p, item& it, bool, const tripoint_bub_ms&) const {
-    if (p.is_npc()) { return 0; }
-    if (p.is_mounted()) {
-        p.add_msg_if_player(m_info, _("You cannot do that while mounted."));
-        return 0;
-    }
-    if (p.is_underwater()) {
-        p.add_msg_if_player(m_info, _("You can't do that while underwater."));
-        return 0;
-    }
-
-    if (!character_funcs::can_see_fine_details(p)) {
-        add_msg(m_info, _("You can't see to sew!"));
-        return 0;
-    }
-
-    auto filter = [this](const item& itm) {
-        return itm.is_armor() && !itm.is_firearm() && itm.made_of_any(materials);
-    };
-    // note: if !p.is_npc() then p is avatar.
-    item* loc = game_menus::inv::
-        titled_filter_menu(filter, *p.as_avatar(), _("Enhance which clothing?"), "", 1);
-    if (!loc) {
-        p.add_msg_if_player(m_info, _("You do not have that item!"));
-        return 0;
-    }
-    item& mod = *loc;
-    if (&mod == &it) {
-        p.add_msg_if_player(
-            m_info, _("This can be used to repair or modify other items, not itself."));
-        return 0;
-    }
-
-    // Gives us an item with the mod added or removed (toggled)
-    const auto modded_copy = [](const item& proto, const flag_id& mod_type) {
-        item* mcopy = item::spawn_temporary(proto);
-        if (mcopy->has_own_flag(mod_type) == 0) {
-            mcopy->set_flag(mod_type);
-        } else {
-            mcopy->unset_flag(mod_type);
-        }
-
-        return mcopy;
-    };
-
-    // Cache available materials
-    std::map<itype_id, bool> has_enough;
-    const int items_needed = mod.volume() / 750_ml + 1;
-    const inventory& crafting_inv = p.crafting_inventory();
-    // Go through all discovered repair items and see if we have any of them available
-    for (auto cm : clothing_mods::get_all()) {
-        auto item_string = cm.item_string;
-
-        if (cm.use_base_material) {
-            for (auto& mat : mod.made_of()) {
-                if (materials.contains(mat) && mat.obj().repaired_with() != itype_id::NULL_ID()) {
-                    item_string = mat.obj().repaired_with();
-                    break;
-                }
-            }
-        }
-
-        has_enough[item_string] =
-            item::count_by_charges(item_string)
-                ? crafting_inv.has_charges(item_string, items_needed)
-                : crafting_inv.has_amount(item_string, items_needed);
-    }
-
-    int mod_count = 0;
-    for (auto& cm : clothing_mods::get_all()) { mod_count += mod.has_own_flag(cm.flag); }
-
-    // We need extra thread to lose it on bad rolls
-    const int thread_needed = mod.volume() / 125_ml + 10;
-
-    std::vector<std::string> valid_mods;
-    if (mod.find_armor_data()) { valid_mods = mod.find_armor_data()->valid_mods; }
-
-    if (mod.has_flag(flag_VARSIZE) && !mod.has_flag(flag_OVERSIZE)) {
-        valid_mods.push_back("resized_large");
-    }
-    if (!mod.has_flag(flag_UNDERSIZE) && mod.has_flag(flag_OVERSIZE)) {
-        valid_mods.push_back("resized_small");
-    }
-
-    const auto get_compare_color =
-        [&](const int before, const int after, const bool higher_is_better) {
-            return before == after
-                     ? c_unset
-                     : ((after > before) == higher_is_better ? c_light_green : c_red);
-        };
-    const auto get_volume_compare_color =
-        [&](const units::volume& before, const units::volume& after, const bool higher_is_better) {
-            return before == after
-                     ? c_unset
-                     : ((after > before) == higher_is_better ? c_light_green : c_red);
-        };
-    const auto format_desc_string =
-        [&](const std::string& label, const int before, const int after,
-            const bool higher_is_better) {
-            return colorize(string_format("%s: %d->%d\n", label, before, after),
-                            get_compare_color(before, after, higher_is_better));
-        };
-
-    uilist tmenu;
-    tmenu.text = _("How do you want to modify it?");
-
-    int index = 0;
-    for (auto cm : clothing_mods) {
-        auto obj = cm.obj();
-        item& temp_item = *modded_copy(mod, obj.flag);
-        temp_item.update_clothing_mod_val();
-
-        bool enab = false;
-        std::string prompt;
-        const auto tolower = [](std::string t) {
-            if (t.empty()) { return t; }
-            auto text = utf8_to_wstr(_(t));
-            text.front() = std::tolower(text.front(), std::locale());
-            return wstr_to_utf8(text);
-        };
-        const bool already_resized =
-            mod.has_flag(flag_resized_large) || mod.has_flag(flag_resized_small);
-        auto item_string = obj.item_string;
-
-        if (obj.use_base_material) {
-            for (auto& mat : mod.made_of()) {
-                if (materials.contains(mat) && mat.obj().repaired_with() != itype_id::NULL_ID()) {
-                    item_string = mat.obj().repaired_with();
-                    break;
-                }
-            }
-        }
-
-        if (!mod.has_own_flag(obj.flag)) {
-            // Mod not already present, check if modification is possible
-            if (obj.restricted
-                && std::find(valid_mods.begin(), valid_mods.end(), obj.flag.str())
-                       == valid_mods.end()
-                && std::find(valid_mods.begin(), valid_mods.end(), obj.id.str())
-                       == valid_mods.end()) {
-                //~ %1$s: modification desc, %2$s: mod name
-                prompt = string_format(
-                    _("Can't %1$s (incompatible with %2$s)"), tolower(obj.implement_prompt),
-                    mod.tname(1, false));
-            } else if ((obj.flag == flag_resized_large || obj.flag == flag_resized_small)
-                       && already_resized) {
-                //~ %1$s: modification desc
-                prompt =
-                    string_format(_("Can't %1$s (already resized)"), tolower(obj.implement_prompt));
-            } else if (it.ammo_remaining() < thread_needed) {
-                //~ %1$s: modification desc, %2$d: number of charges needed
-                prompt = string_format(
-                    _("Can't %1$s (need %2$d charges loaded)"), tolower(obj.implement_prompt),
-                    thread_needed);
-            } else if (!has_enough[item_string]) {
-                //~ %1$s: modification desc, %2$d: number of items needed, %3$s: items needed
-                prompt = string_format(
-                    _("Can't %1$s (need %2$d %3$s)"), tolower(obj.implement_prompt), items_needed,
-                    item::nname(item_string, items_needed));
-            } else {
-                // Modification is possible unless we're wearing it and doing so would make it not
-                // fit
-                if (p.is_worn(mod) && !p.can_wear(temp_item).success()) {
-                    prompt = string_format(
-                        _("Can't %s while wearing it"), tolower(obj.implement_prompt));
-                } else {
-                    enab = true;
-                    //~ %1$s: modification desc, %2$d: number of items needed, %3$s: items needed,
-                    //%4$s: number of charges needed
-                    prompt = string_format(
-                        _("%1$s (%2$d %3$s and %4$d charges)"), tolower(obj.implement_prompt),
-                        items_needed, item::nname(item_string, items_needed), thread_needed);
-                }
-            }
-
-        } else {
-            // Mod already present, give option to destroy, unless we're wearing it and doing so
-            // would make it not fit
-            if (p.is_worn(mod) && !p.can_wear(temp_item).success()) {
-                prompt = string_format(_("Can't %s while wearing it"), tolower(obj.destroy_prompt));
-            } else {
-                enab = true;
-                prompt = _(obj.destroy_prompt);
-            }
-        }
-        std::string desc;
-        desc += format_desc_string(_("Bash"), mod.bash_resist(), temp_item.bash_resist(), true);
-        desc += format_desc_string(_("Cut"), mod.cut_resist(), temp_item.cut_resist(), true);
-        desc += format_desc_string(
-            _("Ballistic"), mod.bullet_resist(), temp_item.bullet_resist(), true);
-        desc += format_desc_string(_("Acid"), mod.acid_resist(), temp_item.acid_resist(), true);
-        desc += format_desc_string(_("Fire"), mod.fire_resist(), temp_item.fire_resist(), true);
-        desc += format_desc_string(_("Warmth"), mod.get_warmth(), temp_item.get_warmth(), true);
-        desc += format_desc_string(
-            _("Encumbrance"), mod.get_avg_encumber(p), temp_item.get_avg_encumber(p), false);
-        auto before = mod.get_storage();
-        auto after = temp_item.get_storage();
-        desc += colorize(
-            string_format("%s: %s %s->%s %s\n", _("Storage"), format_volume(before),
-                          volume_units_abbr(), format_volume(after), volume_units_abbr()),
-            get_volume_compare_color(before, after, true));
-
-        tmenu.addentry_desc(index++, enab, MENU_AUTOASSIGN, prompt, desc);
-    }
-    tmenu.textwidth = 80;
-    tmenu.desc_enabled = true;
-    tmenu.query();
-    const int choice = tmenu.ret;
-
-    if (choice < 0 || choice >= static_cast<int>(clothing_mods.size())) { return 0; }
-
-    // The mod player picked
-    const flag_id& the_mod = clothing_mods[choice].obj().flag;
-
-    // If the picked mod already exists, player wants to destroy it
-    if (mod.has_own_flag(the_mod)) {
-        if (query_yn(_("Are you sure?  You will not gain any materials back."))) {
-            mod.unset_flag(the_mod);
-        }
-        mod.update_clothing_mod_val();
-
-        return 0;
-    }
-
-    std::vector<item_comp> comps;
-
-    auto item_string = clothing_mods[choice].obj().item_string;
-
-    if (clothing_mods[choice].obj().use_base_material) {
-        for (auto& mat : mod.made_of()) {
-            if (materials.contains(mat) && mat.obj().repaired_with() != itype_id::NULL_ID()) {
-                item_string = mat.obj().repaired_with();
-                break;
-            }
-        }
-    }
-
-    comps.emplace_back(item_string, items_needed);
-
-    // TODO: this may take up to 2 minutes, and so should start an activity instead
-    p.moves -= to_moves<int>(30_seconds * character_funcs::fine_detail_vision_mod(p));
-    p.practice(used_skill, items_needed * 3 + 3);
-    /** @EFFECT_TAILOR randomly improves clothing modification efforts */
-    int rn = dice(3, 2 + p.get_skill_level(used_skill)); // Skill
-    /** @EFFECT_DEX randomly improves clothing modification efforts */
-    rn += rng(0, p.dex_cur / 2); // Dexterity
-    /** @EFFECT_PER randomly improves clothing modification efforts */
-    rn += rng(0, p.per_cur / 2); // Perception
-    rn -= mod_count * 10;        // Other mods
-
-    if (rn <= 8) {
-        const std::string startdurability = mod.durability_indicator(true);
-        const auto destroyed = mod.inc_damage();
-        const std::string resultdurability = mod.durability_indicator(true);
-        p.add_msg_if_player(
-            m_bad, _("You damage your %s trying to modify it!  ( %s-> %s)"), mod.tname(1, false),
-            startdurability, resultdurability);
-        if (destroyed) {
-            p.add_msg_if_player(m_bad, _("You destroy it!"));
-            p.i_rem_keep_contents(p.get_item_position(&mod));
-        }
-        return thread_needed / 2;
-    } else if (rn <= 10) {
-        p.add_msg_if_player(
-            m_bad, _("You fail to modify the clothing, and you waste charges and materials."));
-        p.consume_items(comps, 1, is_crafting_component);
-        return thread_needed;
-    } else if (rn <= 14) {
-        p.add_msg_if_player(
-            m_mixed, _("You modify your %s, but waste a lot of charges."), mod.tname());
-        p.consume_items(comps, 1, is_crafting_component);
-        mod.set_flag(the_mod);
-        mod.update_clothing_mod_val();
-        return thread_needed;
-    }
-
-    p.add_msg_if_player(m_good, _("You modify your %s!"), mod.tname());
-    mod.set_flag(the_mod);
-    mod.update_clothing_mod_val();
-    p.consume_items(comps, 1, is_crafting_component);
-    return thread_needed / 2;
+    if (p.is_avatar()) { repair_menu::pick(*p.as_avatar(), it); }
+    return 0;
 }
 
 std::unique_ptr<iuse_actor> sew_advanced_actor::clone() const {

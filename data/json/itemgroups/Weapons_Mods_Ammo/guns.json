@@ -828,7 +828,8 @@
       "activities": [ "armory_storage" ],
       "storage_roles": [ "secure_storage" ],
       "placement": "restricted",
-      "reward_tier": "progression"
+      "reward_tier": "progression",
+      "location_functions": [ "military_research" ]
     }
   },
   {

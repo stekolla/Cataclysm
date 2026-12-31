@@ -39,6 +39,10 @@ namespace examine_item_menu {
 auto dispatch(item& itm, const std::string& action) -> bool {
     auto& you = get_avatar();
     if (!you.has_item(itm)) { return false; }
+    if (action == "MEND") {
+        avatar_action::mend(you, &itm);
+        return !!you.activity;
+    }
     if (action == "WIELD") {
         avatar_action::wield(itm);
     } else if (action == "WEAR") {
@@ -86,7 +90,10 @@ auto applicable(const avatar& you, const item& it, std::string_view action) -> b
                });
     }
     if (action == "UNLOAD") { return item_funcs::can_be_unloaded(it); }
-    if (action == "MEND") { return !it.faults.empty() || !it.faults_potential().empty(); }
+    if (action == "MEND") {
+        return it.is_armor() || !it.repaired_with().empty() || !it.faults.empty()
+            || !it.faults_potential().empty() || !it.gunmods().empty();
+    }
     if (action == "SALVAGE") { return it.is_salvageable(); }
     if (action == "DISASSEMBLE") { return !!recipe_dictionary::get_uncraft(it.typeId()); }
     return true;
@@ -556,8 +563,9 @@ hint_rating rate_action_unload(const avatar& /*you*/, const item& it) {
 }
 
 hint_rating rate_action_mend(const avatar& /*you*/, const item& it) {
-    // TODO: check also if item damage could be repaired via a tool
-    if (!it.faults.empty()) { return hint_rating::good; }
+    if (it.is_armor() || !it.repaired_with().empty() || !it.faults.empty()) {
+        return hint_rating::good;
+    }
     return it.faults_potential().empty() ? hint_rating::cant : hint_rating::iffy;
 }
 

@@ -1,0 +1,12 @@
+[
+  {
+    "type": "requirement",
+    "id": "sealing_tape",
+    "components": [ [ [ "duct_tape", 10 ] ] ]
+  },
+  {
+    "type": "requirement",
+    "id": "camo_paint",
+    "components": [ [ [ "g_paint", 5 ] ] ]
+  }
+]

@@ -2485,6 +2485,17 @@ void item::repair_info(
     std::vector<iteminfo>& info, const iteminfo_query* parts, int /*batch*/, bool /*debug*/) const {
     if (!parts->test(iteminfo_parts::DESCRIPTION_REPAIREDWITH)) { return; }
     insert_separation_line(info);
+    if (type->armor) {
+        for (const auto& op : clothing_mods::get_all()) {
+            if (op.installed(*this)) {
+                info.emplace_back(
+                    "DESCRIPTION", string_format(_("Fitted: %s"), _(op.implement_prompt)));
+            }
+        }
+        if (const int levels = clothing_mods::backing(*this)) {
+            info.emplace_back("DESCRIPTION", string_format(_("Backing levels: %d"), levels));
+        }
+    }
     const std::vector<itype_id>& rep = sorted_lex(repaired_with());
     if (!rep.empty()) {
         info.emplace_back(
@@ -4648,6 +4659,9 @@ units::mass item::weight(bool include_contents, bool integral) const {
     }
 
     if (has_flag(flag_REDUCED_WEIGHT)) { ret *= 0.75; }
+    if (type->armor) {
+        ret += units::from_gram(static_cast<int>(get_clothing_mod_val(clothing_mod_type_mass)));
+    }
 
     // if this is a gun apply all of its gunmods' weight multipliers
     if (is_gun()) {
@@ -5262,6 +5276,7 @@ int item::get_env_resist(int override_base_resist) const {
     int resist_filter = get_var("overwrite_env_resist", 0);
     int resist = std::max({resist_base, resist_filter, override_base_resist});
 
+    resist += get_clothing_mod_val(clothing_mod_type_environment);
     return std::lround(resist * get_relative_health());
 }
 
@@ -9376,10 +9391,8 @@ const cata::value_ptr<islot_comestible>& item::get_comestible() const {
 }
 
 bool item::has_clothing_mod() const {
-    for (const clothing_mod& cm : clothing_mods::get_all()) {
-        if (has_own_flag(cm.flag)) { return true; }
-    }
-    return false;
+    return has_var("fitted_armor") || has_var("fitted_lining") || has_var("fitted_treatment")
+        || has_var("fitted_utility") || has_var("fitted_size") || has_var("backing_levels");
 }
 
 namespace {
@@ -9407,9 +9420,17 @@ void item::update_clothing_mod_val() {
     for (const clothing_mod_type& type : clothing_mods::all_clothing_mod_types) {
         float tmp = 0.0;
         for (const clothing_mod& cm : clothing_mods::get_all_with(type)) {
-            if (has_own_flag(cm.flag)) { tmp += cm.get_mod_val(type, *this); }
+            if (cm.installed(*this)) { tmp += cm.get_mod_val(type, *this); }
         }
-        set_var(get_clothing_mod_val_key(type), tmp);
+        if (type == clothing_mod_type_mass) {
+            tmp += clothing_mods::backing(*this) * 100 * clothing_mods::units_for(*this);
+        }
+        if (type == clothing_mod_type_encumbrance) { tmp += clothing_mods::backing(*this) * 3; }
+        if (tmp != 0) {
+            set_var(get_clothing_mod_val_key(type), tmp);
+        } else {
+            erase_var(get_clothing_mod_val_key(type));
+        }
     }
 }
 

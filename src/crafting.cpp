@@ -13,6 +13,7 @@
 #include "catalua_sol.h"
 #include "character.h"
 #include "character_functions.h"
+#include "clothing_mod.h"
 #include "color.h"
 #include "craft_command.h"
 #include "crafting_gui.h"
@@ -127,14 +128,11 @@ static bool crafting_allowed(const Character& who, const recipe& rec) {
     return true;
 }
 
-float lighting_crafting_speed_multiplier(const Character& who, const recipe& rec) {
-    if (rec.has_flag(flag_BLIND_NO_EFFECT) || character_funcs::can_see_fine_details(who)) {
+static float work_light(const Character& who, int skill_bonus, const recipe* rec) {
+    if ((rec && rec->has_flag(flag_BLIND_NO_EFFECT))
+        || character_funcs::can_see_fine_details(who)) {
         return 1.0f;
     }
-
-    const SkillLevelMap& char_skills = who.get_all_skills();
-    int skill_bonus = char_skills.exceeds_recipe_requirements(rec);
-
     // This value whould be within [0,1]
     const float darkness =
         (character_funcs::fine_detail_vision_mod(who) - character_funcs::FINE_VISION_THRESHOLD)
@@ -160,20 +158,20 @@ float lighting_crafting_speed_multiplier(const Character& who, const recipe& rec
         return std::max(0.05f, result);
     };
 
-    if (rec.has_flag(flag_BLIND_IMPOSSIBLE)) {
+    if (rec && rec->has_flag(flag_BLIND_IMPOSSIBLE)) {
         // Auto-blocks at minimal light (~0.5 darkness) or worse
         if (darkness >= 0.5f) { return 0.0f; }
         // In good light: 100% base penalty means mathematically blocks at full dark
         // No explicit blocking - relies on mathematical blocking (result <= 0)
         // deficit_scale=5 gives steep falloff with deficit
         return calc_light_with_blocking(1000.0f, 1.0f, 5.0f);
-    } else if (rec.has_flag(flag_BLIND_NEARLY_IMPOSSIBLE)) {
+    } else if (rec && rec->has_flag(flag_BLIND_NEARLY_IMPOSSIBLE)) {
         // Very harsh: blocks at deficit >= 3*darkness, 25% base at full dark
         return calc_light_with_blocking(3.0f, 0.75f, 10.0f);
-    } else if (rec.has_flag(flag_BLIND_HARD)) {
+    } else if (rec && rec->has_flag(flag_BLIND_HARD)) {
         // Harsh: blocks at deficit >= 6*darkness, 40% base at full dark
         return calc_light_with_blocking(6.0f, 0.60f, 14.0f);
-    } else if (rec.has_flag(flag_BLIND_EASY)) {
+    } else if (rec && rec->has_flag(flag_BLIND_EASY)) {
         // Lenient: blocks at deficit >= 20*darkness, 75% base at full dark
         return calc_light_with_blocking(20.0f, 0.25f, 27.0f);
     } else {
@@ -182,7 +180,12 @@ float lighting_crafting_speed_multiplier(const Character& who, const recipe& rec
     }
 }
 
-float morale_crafting_speed_multiplier(const Character& who, const recipe& rec) {
+float lighting_crafting_speed_multiplier(const Character& who, const recipe& rec) {
+    return work_light(who, who.get_all_skills().exceeds_recipe_requirements(rec), &rec);
+}
+
+static float work_morale(
+    const Character& who, const std::map<skill_id, int>& skills, const recipe* rec = nullptr) {
     int morale = who.get_morale_level();
     if (morale >= 0) {
         // No bonus for being happy yet
@@ -192,8 +195,11 @@ float morale_crafting_speed_multiplier(const Character& who, const recipe& rec) 
     // Harder jobs are more frustrating, even when skilled
     // For each skill where skill=difficulty, multiply effective morale by 200%
     float morale_mult =
-        std::max(1.0f, 2.0f * rec.difficulty / std::max(1, who.get_skill_level(rec.skill_used)));
-    for (const std::pair<const skill_id, int>& pr : rec.required_skills) {
+        rec && rec->skill_used
+            ? std::max(1.0f,
+                       2.0f * rec->difficulty / std::max(1, who.get_skill_level(rec->skill_used)))
+            : 1.0f;
+    for (const auto& pr : skills) {
         morale_mult *=
             std::max(1.0f, 2.0f * pr.second / std::max(1, who.get_skill_level(pr.first)));
     }
@@ -203,6 +209,10 @@ float morale_crafting_speed_multiplier(const Character& who, const recipe& rec) 
 
     return 1.0f / morale_effect;
 }
+float morale_crafting_speed_multiplier(const Character& who, const recipe& rec) {
+    return work_morale(who, rec.required_skills, &rec);
+}
+
 
 template <typename T> static float lerped_multiplier(const T& value, const T& low, const T& high) {
     // No effect if less than allowed value
@@ -292,12 +302,8 @@ struct crafting_speed_factors {
     }
 };
 
-crafting_speed_factors calculate_crafting_speed(
-    const Character& who, const recipe& rec, float bench,
-    std::optional<float> tools_override = std::nullopt) {
-    const auto light = lighting_crafting_speed_multiplier(who, rec);
-    const auto morale = morale_crafting_speed_multiplier(who, rec);
-    const auto tools = tools_override ? *tools_override : crafting_tools_speed_multiplier(who, rec);
+crafting_speed_factors work_speed(
+    const Character& who, float light, float morale, float bench, float tools) {
     const auto traits = who.mutation_value("crafting_speed_modifier");
     const int speed_option = get_option<int>("CRAFTING_SPEED_MULT");
     const auto game_option = speed_option == 0 ? 9999 : 100.0f / speed_option;
@@ -306,10 +312,48 @@ crafting_speed_factors calculate_crafting_speed(
     total += who.bonus_from_enchantments(base, enchantment_value_id("CRAFTING_SPEED"));
     return {light, bench, morale, tools, traits, game_option, base, total};
 }
+crafting_speed_factors calculate_crafting_speed(
+    const Character& who, const recipe& rec, float bench,
+    std::optional<float> tools_override = std::nullopt) {
+    const auto light = lighting_crafting_speed_multiplier(who, rec);
+    const auto morale = morale_crafting_speed_multiplier(who, rec);
+    const auto tools = tools_override ? *tools_override : crafting_tools_speed_multiplier(who, rec);
+    return work_speed(who, light, morale, bench, tools);
+}
 } // namespace
 
 float crafting_speed_multiplier(const Character& who, const recipe& rec, bool) {
     return calculate_crafting_speed(who, rec, 1.0f).total;
+}
+
+crafting::time_estimate crafting::estimate_work(
+    const Character& who, const item& target, int moves, const std::map<skill_id, int>& skills,
+    float tools) {
+    int margin = 0;
+    for (const auto& [id, level] : skills) {
+        margin = std::min(margin, who.get_skill_level(id) - level);
+    }
+    const auto bench = find_best_bench(who, target);
+    const auto speed = work_speed(
+        who, work_light(who, margin, nullptr), work_morale(who, skills),
+        workbench_crafting_speed_multiplier(target, bench), tools);
+    const float factor =
+        speed.bench_blocks_crafting() || speed.morale_blocks_crafting()
+            ? 0.0f
+            : std::max(0.0f, speed.total);
+    return {
+        moves,
+        factor > 0 ? std::max(1, static_cast<int>(std::ceil(moves / factor))) : 0,
+        factor,
+        speed.light,
+        speed.bench,
+        speed.morale,
+        speed.tools,
+        speed.traits,
+        speed.game_option,
+        speed.before_enchantments ? speed.total / speed.before_enchantments : 1.0f,
+        1.0f,
+        speed.morale_blocks_crafting()};
 }
 
 crafting::time_estimate crafting::estimate_time(
@@ -417,6 +461,13 @@ void Character::craft(const tripoint_bub_ms& loc) {
     const recipe* rec = select_crafting_recipe(batch_size, *this);
     if (rec) {
         if (crafting_allowed(*this, *rec)) { make_craft(rec->ident(), batch_size, loc); }
+    }
+}
+
+void crafting::craft_component(Character& who, const recipe& selected, int quantity) {
+    const auto* rec = select_crafting_recipe(quantity, who, &selected);
+    if (rec && crafting_allowed(who, *rec)) {
+        who.make_craft(rec->ident(), quantity, tripoint_bub_ms::zero());
     }
 }
 
@@ -2099,6 +2150,12 @@ static bool prompt_disassemble_single(avatar& you, item* target, bool interactiv
         return false;
     }
 
+    for (const auto& mod : clothing_mods::get_all()) {
+        if (mod.recover && mod.installed(*target)
+            && !query_yn(_("Strip fitted armor first to recover its parts. Disassemble anyway?"))) {
+            return false;
+        }
+    }
     disass_prompt_result res = prompt_disassemble_in_seq(you, *target, interactive, false);
 
     if (!res.success) { return false; }

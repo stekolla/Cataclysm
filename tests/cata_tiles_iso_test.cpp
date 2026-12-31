@@ -123,17 +123,17 @@ TEST_CASE("tileset_pair_recovers_at_startup_and_rolls_back_a_failed_reload", "[t
     tile_context_fixture fixture(/*alias_overmap_context=*/true);
     REQUIRE(fixture.valid());
     const override_option local("TILES", "HitButton_iso");
-    const override_option overmap("OVERMAP_TILES", default_id);
+    const override_option overmap("OVERMAP_TILES", local_default_id);
     const override_option force("FORCE_TILESET_RELOAD", "false");
     REQUIRE(get_option<std::string>("TILES") == "HitButton_iso");
     // Use the small test atlas for the default and simulate a missing selection.
-    TILESETS.at(default_id) = TILESETS.at("ASCIITiles");
+    TILESETS.at(local_default_id) = TILESETS.at("ASCIITiles");
     TILESETS.erase("HitButton_iso");
     load_pair(load_mode::precheck);
-    CHECK(get_option<std::string>("TILES") == default_id);
+    CHECK(get_option<std::string>("TILES") == local_default_id);
     CHECK(tilecontext == overmap_tilecontext);
     load_pair(load_mode::world);
-    CHECK(tilecontext->current_tileset()->get_tileset_id() == default_id);
+    CHECK(tilecontext->current_tileset()->get_tileset_id() == local_default_id);
 
     const auto previous = tilecontext;
     get_options().get_option("TILES").setValue("ASCIITiles");
@@ -142,25 +142,27 @@ TEST_CASE("tileset_pair_recovers_at_startup_and_rolls_back_a_failed_reload", "[t
     CHECK(overmap_tilecontext == previous);
 
     const auto working = tilecontext;
-    TILESETS.erase(default_id);
+    TILESETS.erase(local_default_id);
     CHECK_THROWS_AS(load_pair(load_mode::reload), std::runtime_error);
     CHECK(tilecontext == working);
     CHECK(overmap_tilecontext == previous);
 }
 
-/// The browser must load the complete bundled desktop tileset, not just its metadata.
-/// Load it through a real SDL tile context to catch missing sprites or texture errors.
+/// Load both browser defaults and the previous selection through a real SDL tile context.
 TEST_CASE("browser_default_tileset_loads", "[tiles][wasm]") {
     tile_context_fixture fixture(/*alias_overmap_context=*/true);
     REQUIRE(fixture.valid());
     const auto no_mods = std::vector<mod_id>();
-    tilecontext->load_tileset(
-        "UNDEAD_PEOPLE_BASE", no_mods, /*precheck=*/false, /*force=*/true,
-        /*pump_events=*/false);
-    REQUIRE(tilecontext->current_tileset());
-    CHECK(tilecontext->current_tileset()->get_tileset_id() == "UNDEAD_PEOPLE_BASE");
-    CHECK(tilecontext->get_tile_width() > 0);
-    CHECK(tilecontext->get_tile_height() > 0);
+    for (const auto* id : {"cataclysm_dusk", "cataclysm_dusk_overmap", "UNDEAD_PEOPLE_BASE"}) {
+        CAPTURE(id);
+        tilecontext->load_tileset(
+            id, no_mods, /*precheck=*/false, /*force=*/true,
+            /*pump_events=*/false);
+        REQUIRE(tilecontext->current_tileset());
+        CHECK(tilecontext->current_tileset()->get_tileset_id() == id);
+        CHECK(tilecontext->get_tile_width() > 0);
+        CHECK(tilecontext->get_tile_height() > 0);
+    }
 
     SECTION("missing world art resolves to one drawable marker") {
         const auto missing = tilecontext->tile_type_search(

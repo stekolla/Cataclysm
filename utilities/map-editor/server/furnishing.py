@@ -34,8 +34,17 @@ class Plant(Model):
     seed: Name
 
 
-Native = Annotated[Toilet | Vending | Plant, Field(discriminator="kind")]
-NATIVE_OPERATIONS = {"toilet": "place_toilets", "vending": "place_vendingmachines", "plant": "sealed_item"}
+class Sign(Model):
+    kind: Literal["sign"]
+    signage: Description = Field(pattern=r"\S")
+
+    def furniture(self):
+        return "f_sign", ()
+
+
+Native = Annotated[Toilet | Vending | Plant | Sign, Field(discriminator="kind")]
+NATIVE_OPERATIONS = {"toilet": "place_toilets", "vending": "place_vendingmachines", "plant": "sealed_item",
+                     "sign": "place_signs"}
 
 
 class Part(Model):

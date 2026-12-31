@@ -942,6 +942,7 @@ class equipment_browser: private inventory_browser::browser_frame {
             context.register_action(action);
         }
         if (who.is_avatar()) {
+            context.register_action("MEND", to_translation("Repair & Modify"));
             context.register_action("WIELD");
             context.register_action("RELOAD", to_translation("Reload"));
             context.register_action("ACTIVATE", to_translation("Activate"));
@@ -1062,6 +1063,9 @@ class equipment_browser: private inventory_browser::browser_frame {
                      : entry->section == group::wielded
                          ? to_translation("Unwield")
                          : to_translation("Wield")});
+                if (examine_item_menu::applicable(you, *target(), "MEND")) {
+                    result.push_back({"MEND", to_translation("Repair & Modify")});
+                }
                 if (examine_item_menu::applicable(you, *target(), "RELOAD")) {
                     result.push_back({"RELOAD", to_translation("Reload")});
                 }

@@ -2,7 +2,8 @@
 
 namespace tileset_loading {
 
-inline constexpr char default_id[] = "UNDEAD_PEOPLE_BASE";
+inline constexpr char local_default_id[] = "cataclysm_dusk";
+inline constexpr char overmap_default_id[] = "cataclysm_dusk_overmap";
 
 enum class load_mode { precheck, world, change, reload };
 

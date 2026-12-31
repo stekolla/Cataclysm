@@ -335,35 +335,8 @@ void add_recipe_branch(
 }
 } // namespace
 
-static std::vector<std::string> recipe_info(
-    const recipe& recp, const availability& avail, Character& crafter, const std::string& qry_comps,
-    int batch_size, int fold_width, bool show_alternatives) {
+std::string crafting::describe_time(const time_estimate& estimate) {
     std::ostringstream oss;
-    oss << colorize(recp.result_name(), c_white) << "\n\n";
-    const auto estimate = crafting::estimate_time(crafter, recp, batch_size);
-    if (estimate.light <= 0.0f) {
-        oss << colorize(_("Too dark to craft"), c_light_red);
-    } else if (estimate.morale_blocks_crafting) {
-        oss << colorize(_("Morale is too low to craft"), c_light_red);
-    } else {
-        oss << (avail.can_craft && estimate.combined_speed > 0.0f
-                    ? colorize(_("Can craft"), c_green)
-                    : colorize(_("Not currently craftable"), c_light_red));
-    }
-    oss << "\n\n";
-    const bool primary_skill = !recp.skill_used.is_null() && recp.difficulty > 0;
-    if (primary_skill || !recp.required_skills.empty()) {
-        oss << colorize(_("Required skills"), c_white) << "\n";
-        const auto skill_line = [&](const skill_id& skill, int needed) {
-            oss << "  "
-                << catalogue::
-                       skill_requirement(skill->name(), crafter.get_skill_level(skill), needed)
-                << "\n";
-        };
-        if (primary_skill) { skill_line(recp.skill_used, recp.difficulty); }
-        for (const auto& [skill, needed] : recp.required_skills) { skill_line(skill, needed); }
-        oss << "\n";
-    }
     const auto format_time = [](int moves) {
         return to_string(time_duration::from_turns(moves / to_moves<int>(1_turns)));
     };
@@ -396,6 +369,38 @@ static std::vector<std::string> recipe_info(
             << modifiers << '\n';
     }
 
+    return oss.str();
+}
+static std::vector<std::string> recipe_info(
+    const recipe& recp, const availability& avail, Character& crafter, const std::string& qry_comps,
+    int batch_size, int fold_width, bool show_alternatives) {
+    std::ostringstream oss;
+    oss << colorize(recp.result_name(), c_white) << "\n\n";
+    const auto estimate = crafting::estimate_time(crafter, recp, batch_size);
+    if (estimate.light <= 0.0f) {
+        oss << colorize(_("Too dark to craft"), c_light_red);
+    } else if (estimate.morale_blocks_crafting) {
+        oss << colorize(_("Morale is too low to craft"), c_light_red);
+    } else {
+        oss << (avail.can_craft && estimate.combined_speed > 0.0f
+                    ? colorize(_("Can craft"), c_green)
+                    : colorize(_("Not currently craftable"), c_light_red));
+    }
+    oss << "\n\n";
+    const bool primary_skill = !recp.skill_used.is_null() && recp.difficulty > 0;
+    if (primary_skill || !recp.required_skills.empty()) {
+        oss << colorize(_("Required skills"), c_white) << "\n";
+        const auto skill_line = [&](const skill_id& skill, int needed) {
+            oss << "  "
+                << catalogue::
+                       skill_requirement(skill->name(), crafter.get_skill_level(skill), needed)
+                << "\n";
+        };
+        if (primary_skill) { skill_line(recp.skill_used, recp.difficulty); }
+        for (const auto& [skill, needed] : recp.required_skills) { skill_line(skill, needed); }
+        oss << "\n";
+    }
+    oss << crafting::describe_time(estimate);
     const int makes = recp.makes_amount();
     if (makes > 1 || batch_size > 1) { oss << string_format(_("Makes: %d\n"), makes * batch_size); }
     if (const auto savings = recp.batch_savings_string(); !savings.empty()) {
@@ -515,7 +520,8 @@ static input_context make_crafting_context(bool highlight_unread_recipes) {
     return ctxt;
 }
 
-const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
+const recipe* select_crafting_recipe(
+    int& batch_size_out, Character& crafter, const recipe* initial) {
     bool show_alternatives = false;
     static bool craftable_only = false;
     struct {
@@ -611,7 +617,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     text_grid w_data;
     text_grid w_iteminfo;
     std::optional<menu_style::menu_layout> layout;
-    bool batch = false;
+    bool batch = initial != nullptr;
     const auto footer = [&](const translation& confirm, bool leaf, bool show_filter, int width) {
         std::vector<action_hint> hints;
         if (!confirm.empty()) { hints.push_back({"CONFIRM", confirm}); }
@@ -677,7 +683,8 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     catalogue::tree tree;
     std::set<std::string> search_collapsed;
     std::string previous_filter;
-    std::string preferred_focus;
+    std::string preferred_focus =
+        initial ? "batch/" + std::to_string(std::clamp(batch_size_out, 1, 50)) : "";
     std::string batch_origin;
     std::vector<const recipe*> current;
     std::vector<availability> available;
@@ -688,7 +695,7 @@ const recipe* select_crafting_recipe(int& batch_size_out, Character& crafter) {
     bool done = false;
     bool show_hidden = false;
     size_t num_hidden = 0;
-    const recipe* chosen = nullptr;
+    const recipe* chosen = initial;
 
     const inventory& crafting_inv = crafter.crafting_inventory();
     const std::vector<npc*> helpers = character_funcs::get_crafting_helpers(crafter);

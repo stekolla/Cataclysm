@@ -11,7 +11,7 @@ from unicodedata import combining, normalize
 from cata_json import json_paths, read_entries, read_json
 
 ROOT = Path(__file__).resolve().parent.parent
-TILESETS = ["gfx/MSX++UnDeadPeopleEdition", "data/json/external_tileset", "data/mods"]
+TILESETS = ["gfx/cataclysm_dusk"]
 TYPES = {
     "AMMO",
     "ARMOR",

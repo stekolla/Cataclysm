@@ -3739,7 +3739,7 @@ void tileset_loading::load_pair(load_mode mode) {
         candidate->load_tileset(id, mods, precheck, force, /*pump_events=*/true);
         return candidate;
     };
-    const auto load = [&](std::string& id) {
+    const auto load = [&](std::string& id, const char* default_id) {
         for (;;) {
             try {
                 return prepare(id);
@@ -3754,8 +3754,8 @@ void tileset_loading::load_pair(load_mode mode) {
             }
         }
     };
-    local = load(local_id);
-    auto overmap = load(overmap_id);
+    local = load(local_id, local_default_id);
+    auto overmap = load(overmap_id, overmap_default_id);
     tileset_mutation_overlay_ordering = local->current_tileset()->get_overlay_ordering();
     tilecontext = std::move(local);
     overmap_tilecontext = std::move(overmap);

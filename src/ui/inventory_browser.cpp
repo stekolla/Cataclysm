@@ -55,6 +55,7 @@ auto make_context() -> input_context {
     context.register_action("TEXT_SCROLL_DOWN", to_translation("Scroll details down"));
     context.register_action("ACTIVATE", to_translation("Activate"));
     context.register_action("RELOAD", to_translation("Reload"));
+    context.register_action("MEND", to_translation("Repair & Modify"));
     context.register_action("DROP", to_translation("Drop"));
     context.register_action("unload_all", to_translation("Unload all"));
     context.register_action("ANY_INPUT");
@@ -377,6 +378,9 @@ class browser: private inventory_browser::browser_frame {
             }
             if (all || examine_item_menu::applicable(you, *it, "ACTIVATE")) {
                 keys.push_back({"ACTIVATE", to_translation("Use")});
+            }
+            if (all || examine_item_menu::applicable(you, *it, "MEND")) {
+                keys.push_back({"MEND", to_translation("Repair & Modify")});
             }
             keys.push_back({"DROP", to_translation("Drop")});
             keys.push_back({"TOGGLE_FAVORITE", to_translation("Favorite")});

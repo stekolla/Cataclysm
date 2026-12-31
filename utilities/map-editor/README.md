@@ -31,7 +31,7 @@ and edit source maps on the canvas. The canvas tools need no AI provider credent
 Run it only on a trusted workstation: the loopback server lets local clients edit this
 checkout.
 
-The editor and CLI renders default to UndeadPeople, matching the Wasm tiles build. Use
+The editor and CLI renders default to Dusk, matching the browser local map. Use
 **More → View** to switch tilesets, show a ghost floor, or toggle visible layers.
 
 Search maps by source filename, overmap terrain, nested mapgen ID, or update ID. For example:
@@ -883,7 +883,21 @@ The reviewer evaluates the generated floors directly against the brief, setting
 and difficulty. It sees compact room summaries, approach and reward evidence,
 and a sample of contents alongside the floor images. It receives no full
 construction plan or asset catalogs.
-It can accept the result without findings. The draft retains the last four
+
+During the ordinary site review, the editor flags operational fixtures with no
+clear working position reachable beside them. It checks individual appliances
+separately. One usable position is enough for a continuous workbench or a machine
+with a known footprint. This check covers access on foot. It cannot establish
+which side a machine faces or whether a blockage is intentional.
+
+The reviewer gets each warning in text. When time and tokens permit, the same
+request includes up to two room details alongside the full floors. Rooms with
+the most blocked fixtures take priority. One remaining slot can show a busy
+operational room without warnings. Missing details do not stop review.
+After changing game data directly, [check the affected areas again](../../docs/en/place-a-location-on-the-overmap.md#check-manual-edits-after-export).
+
+Warnings alone never block export or start a repair. The reviewer can accept
+the result without findings. The draft retains the last four
 detailed reviews and a revision history for diagnosis.
 
 - A blocking finding identifies an unmet explicit requirement. The designer must
@@ -1162,6 +1176,8 @@ and openings, so revisions use ordinary geometry. A standalone opening accepts t
 same `gate` field. Match its starting terrain to the control's native `door` or `floor`.
 Frame both ends with allowed posts. The low jamb is west or north, the high jamb
 east or south. Each named face needs a free cell beside that post for a handle.
+Pair interior and exterior winches at the same end. Clear furniture from both
+handle positions and their approaches. Keep the post and adjoining walls intact.
 Construction checks the entire native straight run from every handle, including
 other walls that could cause a handle to operate unintended tiles.
 
@@ -1189,6 +1205,11 @@ arrival-side handle for direct vehicle access. A manually operated fence gate ne
 a reversible transition to traversable terrain. For a secured yard with an interior
 winch, end the approach on the apron and plan a separate way inside.
 
+For an enclosed vehicle bay, register a single controlled opening across the entire
+roller door as in the example above. Reserve the jambs and handle positions in the drawing.
+Provide a separate personnel route while the shutter is down. The designer checks for
+banks of pedestrian doors at vehicle work areas and for pedestrian doors on vehicle access.
+
 Omit `opening` (or set it to `null`) when access leads directly into an open space:
 
 ```json
@@ -1214,8 +1235,10 @@ below, through ground level. Keep that column clear of doors, windows and
 other fixtures. It does not create a roof. A ground-only plan can use an
 individual `t_gutter_downspout` fixture beside an exterior wall.
 
-For marked stalls, specify `parking` at the top level of the plan, including for
-multilevel sites. This example uses a north-side `drive` access in vehicular or
+Reserve plain pavement in the drawing. For marked stalls, specify `parking` at the
+top level of the plan, including for multilevel sites. Construction checks for hand-painted
+stall patterns that bypass parking clearance and vehicle checks.
+This example uses a north-side `drive` access in vehicular or
 shared mode with span `[3, 7]` and an approach at `[5, 2]`.
 
 ```json
@@ -1233,7 +1256,8 @@ shared mode with span `[3, 7]` and an approach at `[5, 2]`.
 ```
 
 `at` is the northwest corner of the striped rectangle on z=0. Default `width` and
-`depth` are four clear cells by six per stall. Adjacent stalls share a stripe.
+`depth` are four clear cells by six per stall. Four is the minimum clear width.
+Adjacent stalls share one stripe, so seven standard stalls take 36 cells across.
 The example paints stripes at x=0, 5 and 10 from y=5 through 10 and a five-cell
 `aisle` on the `entry` side at y=0 through 4. Number bays from zero west to east
 or north to south. Vehicles face into the bay unless `backed_in` is true. Each
@@ -1472,8 +1496,14 @@ approaches must be clear, cardinally adjacent to furniture in that instance, and
 via their named route. Even furniture the game allows characters to step on does not count
 as clear floor.
 
-Ordinary furniture compiles to the mapgen palette. For a toilet with water, use `f_toilet`
-and `"native": { "kind": "toilet" }` on its part; optionally specify `amount` in charges.
+Ordinary furniture compiles to the mapgen palette. Place signs sparingly where a
+visitor needs a direction, procedure or warning. Let furnishings identify ordinary rooms.
+For a readable `f_sign`, include the actual message on its paint stroke or part, e.g.
+`"native": { "kind": "sign", "signage": "Shut off the pump before opening the valve." }`.
+The compiler exports `place_signs`. The designer reviews the messages and locations together.
+
+For a toilet with water, use `f_toilet` and `"native": { "kind": "toilet" }` on its part.
+Optionally specify `amount` in charges.
 For a stocked reinforced vending machine, use `f_vending_reinforced` and
 `"native": { "kind": "vending", "reinforced": true, "item_group": "vending_medicine" }`.
 For furniture flagged `PLANT`, specify a seed on the part, such as

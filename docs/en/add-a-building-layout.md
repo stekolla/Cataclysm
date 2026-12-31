@@ -154,6 +154,11 @@ Don't scatter rewards uniformly or require an encounter in every room. Place thr
 they make sense, such as a security robot in a controlled test bay, and let sightlines,
 doors, and alternate approaches shape how the player meets them.
 
+Let the fixtures and work surfaces show what each room is for. Reserve signs for a
+decision at a junction, a specific hazard or a procedure someone needs on the spot.
+Check the whole site for repeated warnings. Supply the actual message on a native `sign`
+furnishing so the editor exports `place_signs`. An ordinary sign fixture alone has no text.
+
 ### Place items, monsters, and vehicles
 
 Use [draft population](../../utilities/map-editor/README.md#populate-a-furnished-draft)
@@ -164,9 +169,12 @@ choose the [stock vehicle](define-a-stock-vehicle.md) or weighted vehicle group 
 The game provides ordinary background populations automatically. Author only
 location-specific additions, not a second set of generic background creatures.
 For marked parking, use the [construction plan](../../utilities/map-editor/README.md#explicit-construction)
-to lay out stalls, their aisle and optional parked prototypes. The editor exports those
-vehicles as native mapgen placements. Add weighted groups and other vehicle placements
-during native integration.
+to lay out stalls, their aisle and optional parked prototypes. Leave at least four clear
+asphalt tiles between stripes. Adjacent stalls share one stripe. Use one continuous metal
+roller door with a mechanical winch for a closed garage bay. Check each control from
+its intended side and provide a way in on foot while the shutter is down.
+The editor exports parked vehicles as native mapgen placements. Add weighted groups
+and other vehicle placements during native integration.
 Use `item` (palette) or `place_item` (coordinates) for exact items. The game scales
 ordinary loot even at 100% chance. A placement draws its `repeat` once, including zero.
 Each attempt selects a target within the authored bounds. Extra loot uses those same

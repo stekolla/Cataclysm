@@ -2,115 +2,449 @@
   {
     "type": "clothing_mod",
     "id": "leather_padded",
-    "flag": "leather_padded",
-    "item": "leather",
-    "implement_prompt": "Pad with leather",
-    "destroy_prompt": "Destroy leather padding",
+    "category": "armor",
+    "implement_prompt": "Layered leather",
+    "support": 1,
+    "difficulty": 2,
+    "minutes": 30,
+    "item": "leather_panel",
+    "recover": true,
+    "effects": [ "leather_padded" ],
     "mod_value": [
-      { "type": "bash", "value": 1, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 1, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 1, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 2, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 2 },
+      { "type": "cut", "value": 4 },
+      { "type": "bullet", "value": 1 },
+      { "type": "encumbrance", "value": 2 },
+      { "type": "warmth", "value": 4 },
+      { "type": "mass", "value": 600 }
+    ],
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
-    "id": "steel_padded",
-    "flag": "steel_padded",
-    "item": "steel_armor",
-    "implement_prompt": "Pad with steel",
-    "destroy_prompt": "Destroy steel padding",
-    "restricted": true,
+    "id": "hardened_leather",
+    "category": "armor",
+    "implement_prompt": "Hardened leather",
+    "support": 1,
+    "difficulty": 3,
+    "minutes": 45,
+    "item": "hardened_panel",
+    "recover": true,
     "mod_value": [
-      { "type": "bash", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 2.5, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 5, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 4 },
+      { "type": "cut", "value": 6 },
+      { "type": "bullet", "value": 2 },
+      { "type": "encumbrance", "value": 4 },
+      { "type": "warmth", "value": 3 },
+      { "type": "mass", "value": 900 }
+    ],
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
-    "id": "hard_steel_padded",
-    "flag": "hard_steel_padded",
-    "item": "hard_steel_armor",
-    "implement_prompt": "Pad with hard steel",
-    "destroy_prompt": "Destroy hard steel padding",
-    "restricted": true,
+    "id": "chitin_paneling",
+    "category": "armor",
+    "implement_prompt": "Chitin",
+    "support": 1,
+    "difficulty": 4,
+    "minutes": 60,
+    "item": "chitin_panel",
+    "recover": true,
     "mod_value": [
-      { "type": "bash", "value": 2, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 3.5, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 3.5, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 6, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 5 },
+      { "type": "cut", "value": 8 },
+      { "type": "bullet", "value": 3 },
+      { "type": "encumbrance", "value": 5 },
+      { "type": "warmth", "value": 2 },
+      { "type": "mass", "value": 1200 }
+    ],
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
-    "id": "alloy_padded",
-    "flag": "alloy_padded",
-    "item": "alloy_sheet",
-    "implement_prompt": "Pad with superalloy",
-    "destroy_prompt": "Destroy superalloy padding",
-    "restricted": true,
+    "id": "mail_paneling",
+    "category": "armor",
+    "implement_prompt": "Riveted mail",
+    "support": 2,
+    "difficulty": 4,
+    "minutes": 60,
+    "item": "link_sheet",
+    "recover": true,
+    "metal": true,
     "mod_value": [
-      { "type": "bash", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 2.5, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 4, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 2 },
+      { "type": "cut", "value": 14 },
+      { "type": "bullet", "value": 3 },
+      { "type": "encumbrance", "value": 6 },
+      { "type": "warmth", "value": 2 },
+      { "type": "mass", "value": 3000 }
+    ],
+    "skill": "tailor",
+    "secondary_skill": "fabrication",
+    "secondary_level": 2
   },
   {
     "type": "clothing_mod",
     "id": "kevlar_padded",
-    "flag": "kevlar_padded",
-    "item": "kevlar_plate",
-    "implement_prompt": "Pad with Kevlar",
-    "destroy_prompt": "Destroy Kevlar padding",
+    "category": "armor",
+    "implement_prompt": "Flexible Kevlar",
+    "support": 1,
+    "difficulty": 5,
+    "minutes": 60,
+    "item": "kevlar_panel",
+    "recover": true,
+    "effects": [ "kevlar_padded" ],
     "mod_value": [
-      { "type": "bash", "value": 1, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 2, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 3, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 2 },
+      { "type": "cut", "value": 7 },
+      { "type": "bullet", "value": 15 },
+      { "type": "encumbrance", "value": 5 },
+      { "type": "warmth", "value": 5 },
+      { "type": "mass", "value": 900 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "steel_padded",
+    "category": "armor",
+    "implement_prompt": "Articulated steel",
+    "support": 2,
+    "difficulty": 5,
+    "minutes": 90,
+    "item": "steel_armor",
+    "recover": true,
+    "metal": true,
+    "effects": [ "steel_padded" ],
+    "mod_value": [
+      { "type": "bash", "value": 9 },
+      { "type": "cut", "value": 11 },
+      { "type": "bullet", "value": 8 },
+      { "type": "encumbrance", "value": 9 },
+      { "type": "warmth", "value": 3 },
+      { "type": "mass", "value": 3000 }
+    ],
+    "skill": "tailor",
+    "secondary_skill": "fabrication",
+    "secondary_level": 2
+  },
+  {
+    "type": "clothing_mod",
+    "id": "hard_steel_padded",
+    "category": "armor",
+    "implement_prompt": "Hardened steel",
+    "support": 2,
+    "difficulty": 6,
+    "minutes": 120,
+    "item": "hard_steel_armor",
+    "recover": true,
+    "metal": true,
+    "effects": [ "hard_steel_padded" ],
+    "mod_value": [
+      { "type": "bash", "value": 7 },
+      { "type": "cut", "value": 14 },
+      { "type": "bullet", "value": 16 },
+      { "type": "encumbrance", "value": 11 },
+      { "type": "warmth", "value": 3 },
+      { "type": "mass", "value": 4500 }
+    ],
+    "skill": "tailor",
+    "secondary_skill": "fabrication",
+    "secondary_level": 2
+  },
+  {
+    "type": "clothing_mod",
+    "id": "composite_paneling",
+    "category": "armor",
+    "implement_prompt": "Ceramic composite",
+    "support": 2,
+    "difficulty": 6,
+    "minutes": 90,
+    "item": "composite_panel",
+    "recover": true,
+    "mod_value": [
+      { "type": "bash", "value": 4 },
+      { "type": "cut", "value": 9 },
+      { "type": "bullet", "value": 23 },
+      { "type": "encumbrance", "value": 9 },
+      { "type": "warmth", "value": 5 },
+      { "type": "mass", "value": 2400 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "alloy_padded",
+    "category": "armor",
+    "implement_prompt": "Superalloy",
+    "support": 2,
+    "difficulty": 6,
+    "minutes": 90,
+    "item": "alloy_sheet",
+    "recover": true,
+    "metal": true,
+    "effects": [ "alloy_padded" ],
+    "mod_value": [
+      { "type": "bash", "value": 9 },
+      { "type": "cut", "value": 11 },
+      { "type": "bullet", "value": 8 },
+      { "type": "encumbrance", "value": 6 },
+      { "type": "warmth", "value": 2 },
+      { "type": "mass", "value": 1800 }
+    ],
+    "skill": "tailor",
+    "secondary_skill": "fabrication",
+    "secondary_level": 2
   },
   {
     "type": "clothing_mod",
     "id": "carbon_fiber_padded",
-    "flag": "carbon_fiber_padded",
+    "category": "armor",
+    "implement_prompt": "Carbon fiber weave",
+    "support": 1,
+    "difficulty": 4,
+    "minutes": 60,
     "item": "carbon_fiber_filament",
-    "implement_prompt": "Permeate with carbon fiber",
-    "destroy_prompt": "Destroy carbon fiber weave",
+    "count": 30,
+    "effects": [ "carbon_fiber_padded" ],
     "mod_value": [
-      { "type": "bash", "value": 2.5, "proportion": [ "thickness" ] },
-      { "type": "cut", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "bullet", "value": 3.5, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 3, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
+      { "type": "bash", "value": 4 },
+      { "type": "cut", "value": 7 },
+      { "type": "bullet", "value": 4 },
+      { "type": "encumbrance", "value": 3 },
+      { "type": "warmth", "value": 1 },
+      { "type": "mass", "value": 450 }
+    ],
+    "skill": "tailor",
+    "powered_skill": "computer",
+    "powered_level": 3
   },
   {
     "type": "clothing_mod",
-    "id": "furred",
-    "flag": "furred",
-    "item": "cured_pelt",
-    "implement_prompt": "Line it with fur",
-    "destroy_prompt": "Destroy fur lining",
+    "id": "quilted",
+    "category": "lining",
+    "implement_prompt": "Quilted lining",
+    "support": 0,
+    "difficulty": 1,
+    "minutes": 20,
+    "item": "quilted_pad",
     "mod_value": [
-      { "type": "encumbrance", "value": 1 },
-      { "type": "encumbrance", "value": 4, "proportion": [ "coverage" ] },
-      { "type": "warmth", "value": 35, "proportion": [ "coverage" ] }
-    ]
+      { "type": "bash", "value": 2 },
+      { "type": "encumbrance", "value": 2 },
+      { "type": "warmth", "value": 8 },
+      { "type": "mass", "value": 450 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "impact",
+    "category": "lining",
+    "implement_prompt": "Impact lining",
+    "support": 1,
+    "difficulty": 3,
+    "minutes": 40,
+    "item": "impact_pad",
+    "skintight": false,
+    "mod_value": [
+      { "type": "bash", "value": 4 },
+      { "type": "encumbrance", "value": 3 },
+      { "type": "warmth", "value": 5 },
+      { "type": "mass", "value": 600 }
+    ],
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
     "id": "wooled",
-    "flag": "wooled",
+    "category": "lining",
+    "implement_prompt": "Wool lining",
+    "support": 0,
+    "difficulty": 2,
+    "minutes": 30,
     "item": "felt_patch",
-    "implement_prompt": "Line it with wool",
-    "destroy_prompt": "Destroy wool lining",
+    "count": 2,
+    "effects": [ "wooled" ],
+    "mod_value": [ { "type": "encumbrance", "value": 2 }, { "type": "warmth", "value": 20 }, { "type": "mass", "value": 450 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "furred",
+    "category": "lining",
+    "implement_prompt": "Fur lining",
+    "support": 0,
+    "difficulty": 2,
+    "minutes": 40,
+    "item": "cured_pelt",
+    "count": 3,
+    "effects": [ "furred" ],
+    "mod_value": [ { "type": "encumbrance", "value": 4 }, { "type": "warmth", "value": 35 }, { "type": "mass", "value": 900 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "synthetic",
+    "category": "lining",
+    "implement_prompt": "Synthetic lining",
+    "support": 0,
+    "difficulty": 4,
+    "minutes": 40,
+    "item": "insulation_panel",
+    "mod_value": [ { "type": "encumbrance", "value": 1 }, { "type": "warmth", "value": 20 }, { "type": "mass", "value": 300 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "nomex_padded",
+    "category": "lining",
+    "implement_prompt": "Heat-resistant lining",
+    "support": 0,
+    "difficulty": 4,
+    "minutes": 45,
+    "item": "nomex",
+    "count": 3,
+    "effects": [ "nomex_padded" ],
+    "mod_value": [
+      { "type": "encumbrance", "value": 2 },
+      { "type": "warmth", "value": 5 },
+      { "type": "mass", "value": 300 },
+      { "type": "fire", "value": 8 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "rain",
+    "category": "treatment",
+    "implement_prompt": "Rain treatment",
+    "support": 0,
+    "difficulty": 1,
+    "minutes": 15,
+    "supplies": "waterproofing",
+    "effects": [ "RAINPROOF" ],
+    "mod_value": [ { "type": "warmth", "value": 1 }, { "type": "mass", "value": 50 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "waterproof",
+    "category": "treatment",
+    "implement_prompt": "Waterproof coating",
+    "support": 0,
+    "difficulty": 3,
+    "minutes": 30,
+    "item": "neoprene",
+    "supplies": "waterproofing",
+    "effects": [ "WATERPROOF", "RAINPROOF" ],
+    "mod_value": [ { "type": "encumbrance", "value": 1 }, { "type": "warmth", "value": 3 }, { "type": "mass", "value": 150 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "retardant",
+    "category": "treatment",
+    "implement_prompt": "Flame retardant",
+    "support": 0,
+    "difficulty": 2,
+    "minutes": 20,
+    "item": "chem_potassium_alum",
+    "count": 20,
+    "mod_value": [ { "type": "mass", "value": 100 }, { "type": "fire", "value": 4 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "chemical",
+    "category": "treatment",
+    "implement_prompt": "Chemical coating",
+    "support": 0,
+    "difficulty": 3,
+    "minutes": 30,
+    "item": "chunk_rubber",
+    "supplies": "adhesive",
     "mod_value": [
       { "type": "encumbrance", "value": 1 },
-      { "type": "encumbrance", "value": 3, "proportion": [ "coverage" ] },
-      { "type": "warmth", "value": 20, "proportion": [ "coverage" ] }
-    ]
+      { "type": "warmth", "value": 2 },
+      { "type": "mass", "value": 200 },
+      { "type": "acid", "value": 5 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "sealed",
+    "category": "treatment",
+    "implement_prompt": "Environmental sealing",
+    "support": 0,
+    "difficulty": 4,
+    "minutes": 45,
+    "item": "neoprene",
+    "supplies": "sealing_tape",
+    "mod_value": [
+      { "type": "encumbrance", "value": 1 },
+      { "type": "warmth", "value": 3 },
+      { "type": "mass", "value": 200 },
+      { "type": "environment", "value": 3 }
+    ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "abrasion",
+    "category": "treatment",
+    "implement_prompt": "Abrasion treatment",
+    "support": 0,
+    "difficulty": 3,
+    "minutes": 30,
+    "item": "nylon",
+    "supplies": "adhesive",
+    "effects": [ "STURDY" ],
+    "mod_value": [ { "type": "mass", "value": 100 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "camouflage",
+    "category": "treatment",
+    "implement_prompt": "Low-light camouflage",
+    "support": 0,
+    "difficulty": 3,
+    "minutes": 30,
+    "item": "k_paint",
+    "count": 10,
+    "min_torso": 80,
+    "supplies": "camo_paint",
+    "effects": [ "LOW_LIGHT_CAMO" ],
+    "mod_value": [ { "type": "mass", "value": 50 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "pocketed",
+    "category": "utility",
+    "implement_prompt": "Extra pockets",
+    "support": 0,
+    "difficulty": 1,
+    "minutes": 20,
+    "item": "pocket_assembly",
+    "count": 2,
+    "effects": [ "pocketed" ],
+    "mod_value": [ { "type": "encumbrance", "value": 1 }, { "type": "mass", "value": 150 }, { "type": "storage", "value": 8 } ],
+    "skill": "tailor"
+  },
+  {
+    "type": "clothing_mod",
+    "id": "cargo",
+    "category": "utility",
+    "implement_prompt": "Cargo pockets",
+    "support": 1,
+    "difficulty": 3,
+    "minutes": 40,
+    "item": "pocket_assembly",
+    "count": 4,
+    "mod_value": [ { "type": "encumbrance", "value": 3 }, { "type": "mass", "value": 350 }, { "type": "storage", "value": 20 } ],
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
@@ -119,9 +453,13 @@
     "item": "rag",
     "implement_prompt": "Resize to fit abnormally large mutated anatomy",
     "destroy_prompt": "Undo resizing for mutated anatomy",
-    "restricted": true,
     "use_base_material": true,
-    "mod_value": [ { "type": "encumbrance", "value": 10, "proportion": [ "coverage" ] } ]
+    "mod_value": [ { "type": "encumbrance", "value": 10, "scale_by_coverage": true } ],
+    "category": "size",
+    "minutes": 1,
+    "difficulty": 1,
+    "metal": false,
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
@@ -130,20 +468,27 @@
     "item": "rag",
     "implement_prompt": "Resize to fit abnormally small mutants",
     "destroy_prompt": "Undo resizing for small mutants",
-    "restricted": true,
     "use_base_material": true,
-    "mod_value": [ { "type": "encumbrance", "value": 10, "proportion": [ "coverage" ] } ]
+    "mod_value": [ { "type": "encumbrance", "value": 10, "scale_by_coverage": true } ],
+    "category": "size",
+    "minutes": 1,
+    "difficulty": 1,
+    "metal": false,
+    "skill": "tailor"
   },
   {
     "type": "clothing_mod",
-    "//": "There are separate versions for welders to use. Internally, either version of the resize mod applies the same flag, and having the flag applies the effects of all clothing mods sharing it, so only one version of each resize mod should have encumbrance.",
-    "//2": "TODO: Phase this out in favor of allowing a clothing mod to choose its raw material based on what the target clothing is made of.",
     "id": "resized_large_metal",
     "flag": "resized_large",
     "item": "scrap",
     "implement_prompt": "Resize to fit abnormally large mutated anatomy",
     "destroy_prompt": "Undo resizing for mutated anatomy",
-    "restricted": true
+    "category": "size",
+    "minutes": 1,
+    "difficulty": 1,
+    "metal": true,
+    "skill": "fabrication",
+    "mod_value": [ { "type": "encumbrance", "value": 10, "scale_by_coverage": true } ]
   },
   {
     "type": "clothing_mod",
@@ -152,30 +497,11 @@
     "item": "scrap",
     "implement_prompt": "Resize to fit abnormally small mutants",
     "destroy_prompt": "Undo resizing for small mutants",
-    "restricted": true
-  },
-  {
-    "type": "clothing_mod",
-    "id": "nomex_padded",
-    "flag": "nomex_padded",
-    "item": "nomex",
-    "implement_prompt": "Pad with Nomex",
-    "destroy_prompt": "Destroy Nomex padding",
-    "mod_value": [
-      { "type": "fire", "value": 3, "proportion": [ "thickness" ] },
-      { "type": "encumbrance", "value": 0.5, "round_up": true, "proportion": [ "thickness", "coverage" ] }
-    ]
-  },
-  {
-    "type": "clothing_mod",
-    "id": "pocketed",
-    "flag": "pocketed",
-    "item": "rag",
-    "implement_prompt": "Add pockets",
-    "destroy_prompt": "Remove pockets",
-    "mod_value": [
-      { "type": "encumbrance", "value": 1, "round_up": true, "proportion": [ "volume", "coverage" ] },
-      { "type": "storage", "value": 1, "round_up": true, "proportion": [ "volume" ] }
-    ]
+    "category": "size",
+    "minutes": 1,
+    "difficulty": 1,
+    "metal": true,
+    "skill": "fabrication",
+    "mod_value": [ { "type": "encumbrance", "value": 10, "scale_by_coverage": true } ]
   }
 ]

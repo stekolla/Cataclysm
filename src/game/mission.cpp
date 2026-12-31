@@ -225,12 +225,21 @@ void mission::assign(avatar& u) {
                  player_id.get_value());
         return;
     }
+    const bool starting = status == mission_status::yet_to_start;
+    if (starting && !npc_id.is_valid() && !type->stages.front().objective.mission_parameters) {
+        set_dimension(u.get_dimension());
+    }
+    const bool missing_target = starting && type->prepare_target && !type->prepare_target(this);
+    if (missing_target && npc_id.is_valid()) { return; }
+
     player_id = u.getID();
     u.on_mission_assignment(*this);
-    if (status == mission_status::yet_to_start) {
-        if (!npc_id.is_valid() && !type->stages.front().objective.mission_parameters) {
-            set_dimension(u.get_dimension());
-        }
+    if (missing_target) {
+        // A scripted assignment without a giver has no offer to return to.
+        fail();
+        return;
+    }
+    if (starting) {
         const kill_tracker& kills = ::get_kill_tracker();
         if (type->goal == MGOAL_KILL_MONSTER_TYPE && monster_type != mtype_id::NULL_ID()) {
             kill_count_to_reach = kills.kill_count(monster_type) + monster_kill_goal;

@@ -2376,6 +2376,12 @@ dialogue_result dialogue::select_response(
     const bool success = chosen.trial.roll(*this);
     const auto& effects = success ? chosen.success : chosen.failure;
     const auto next = effects.apply(*this);
+    if (next.id == "TALK_MISSION_ACCEPTED" && beta->chatbin.mission_selected
+        && !beta->chatbin.mission_selected->is_assigned()) {
+        append_npc_line(window, *this,
+                        _("I can't confirm the location right now. Ask me again later."), cur_item);
+        return {dialogue_action::stay, topic, true};
+    }
     if (done || (next.id == "TALK_DONE" && beta->turned_hostile())
         || (chosen.reply && (beta->is_enemy() || next.id == "TALK_DONE"))) {
         return {dialogue_action::forced_end, talk_topic("TALK_DONE"), true};
@@ -2918,7 +2924,11 @@ void talk_effect_fun_t::set_add_mission(const std::string& mission_id) {
         npc& p = *d.beta;
         mission* miss = mission::reserve_new(mission_type_id(mission_id), p.getID());
         miss->assign(get_avatar());
-        p.chatbin.missions_assigned.push_back(miss);
+        if (miss->is_assigned()) {
+            p.chatbin.missions_assigned.push_back(miss);
+        } else {
+            p.add_new_mission(miss);
+        }
     };
 }
 

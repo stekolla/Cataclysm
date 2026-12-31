@@ -51,7 +51,8 @@ class Repo:
     def tile(self, tile_id):
         if tile_id not in ("t_wall", "t_floor", "f_desk"):
             raise ValueError("not safe to reveal")
-        return {"id": tile_id, "layer": "terrain" if tile_id.startswith("t_") else "furniture"}
+        return {"id": tile_id, "layer": "terrain" if tile_id.startswith("t_") else "furniture",
+                "//design": {"placement": "normal", "roles": [], "contexts": ["universal"]}}
 
 
 def payload(**updates):
@@ -192,6 +193,7 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
             return stream(concept)
 
         run_decision = runner_for(respond)
+        repo = Repo()
         context = {"brief": "Build a depot.", "references": []}
         activities = []
         budget = Budget(Limits(tokens=8000), lambda _: None,
@@ -199,7 +201,7 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(designer, "MAX_STAGE_LOOKUPS", 1), patch.dict(
             os.environ, {"MAP_EDITOR_OPENAI_MODEL": assistant.DEFAULT_MODEL},
         ):
-            result = await designer.decide(run_decision, Repo(), "concept", Concept, context, None, budget)
+            result = await designer.decide(run_decision, repo, "concept", Concept, context, None, budget)
 
         self.assertEqual(result.model_dump(), concept)
         self.assertEqual(budget.calls, 2)
@@ -223,7 +225,9 @@ class DesignerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(json.loads(call["arguments"]), {"kind": "furniture", "id": "f_desk"})
         self.assertEqual(result["type"], "function_call_output")
         self.assertEqual(result["call_id"], call["call_id"])
-        self.assertEqual(json.loads(result["output"]), {"result": {"id": "f_desk"}, "remaining_lookups": 0})
+        self.assertEqual(json.loads(result["output"]), {
+            "result": {"id": "f_desk", "design": repo.tile("f_desk")["//design"]}, "remaining_lookups": 0,
+        })
 
 
 class AssistantTests(unittest.IsolatedAsyncioTestCase):

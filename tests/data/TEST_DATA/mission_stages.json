@@ -1,6 +1,28 @@
 [
   {
     "type": "mission_definition",
+    "id": "MISSION_TEST_OPTIONAL_MARKER",
+    "name": "Test optional marker",
+    "difficulty": 0,
+    "value": 0,
+    "goal": "MGOAL_GO_TO_TYPE",
+    "destination": "test_seeded_reservation_marker",
+    "start": { "assign_mission_target": { "om_terrain": "test_seeded_reservation_marker", "search_range": 8, "z": -1 } }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_TEST_TARGET_OFFER",
+    "name": "Test destination",
+    "difficulty": 0,
+    "value": 0,
+    "goal": "MGOAL_GO_TO",
+    "start": {
+      "assign_mission_target": { "om_terrain": "test_seeded_reservation_marker", "om_special": "test_mission_floors", "search_range": 8, "z": -1 },
+      "effect": { "set_mission_var": "started", "value": "yes" }
+    }
+  },
+  {
+    "type": "mission_definition",
     "id": "MISSION_TEST_LUA_EFFECTS",
     "name": "Run named Lua effects",
     "difficulty": 0,

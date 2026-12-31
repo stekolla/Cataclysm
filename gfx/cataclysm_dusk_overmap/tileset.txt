@@ -1,0 +1,4 @@
+NAME: cataclysm_dusk_overmap
+VIEW: Dusk Overmap
+JSON: tile_config.json
+TILESET: atlas.png

@@ -9,8 +9,8 @@
     "looks_like": "s_garage",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
     "access_openings": [
-      { "side": "north", "range": [ 4, 8 ], "mode": "pedestrian" },
-      { "side": "north", "range": [ 21, 23 ], "mode": "pedestrian" }
+      { "side": "north", "range": [ 5, 6 ], "mode": "pedestrian" },
+      { "side": "north", "range": [ 11, 13 ], "mode": "pedestrian" }
     ]
   },
   {
@@ -22,10 +22,7 @@
     "color": "yellow",
     "looks_like": "s_electronics",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_LUXURY" ] },
-    "access_openings": [
-      { "side": "north", "range": [ 10, 11 ], "mode": "pedestrian" },
-      { "side": "south", "range": [ 8, 9 ], "mode": "pedestrian" }
-    ]
+    "access_openings": [ { "side": "north", "range": [ 15, 16 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -57,7 +54,7 @@
     "color": "light_blue",
     "looks_like": "warehouse",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
-    "access_openings": [ { "side": "north", "range": [ 6, 8 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "north", "range": [ 14, 16 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -69,7 +66,7 @@
     "color": "light_blue",
     "looks_like": "warehouse",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
-    "access_openings": [ { "side": "north", "range": [ 7, 11 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "north", "range": [ 17, 21 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -97,7 +94,7 @@
     "name": "robotics manufacturing plant",
     "looks_like": "warehouse",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
-    "access_openings": [ { "side": "east", "range": [ 21, 21 ], "mode": "pedestrian" } ]
+    "access_openings": [  ]
   },
   {
     "type": "overmap_terrain",
@@ -106,7 +103,7 @@
     "name": "robotics manufacturing plant",
     "looks_like": "warehouse",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
-    "access_openings": [ { "side": "south", "range": [ 7, 16 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 9, 13 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -115,7 +112,10 @@
     "name": "robotics manufacturing plant",
     "looks_like": "warehouse",
     "extend": { "flags": [ "SOURCE_ELECTRONICS", "SOURCE_FABRICATION" ] },
-    "access_openings": [ { "side": "south", "range": [ 18, 19 ], "mode": "pedestrian" } ]
+    "access_openings": [
+      { "side": "south", "range": [ 8, 9 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 21, 23 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",

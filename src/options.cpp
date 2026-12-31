@@ -1286,7 +1286,8 @@ std::vector<options_manager::id_and_option> options_manager::build_tilesets_list
     }
 
     if (result.empty()) {
-        result.emplace_back(tileset_loading::default_id, to_translation("Undead People"));
+        result.emplace_back(tileset_loading::local_default_id, to_translation("Dusk"));
+        result.emplace_back(tileset_loading::overmap_default_id, to_translation("Dusk Overmap"));
     }
     return result;
 }
@@ -2057,16 +2058,11 @@ void options_manager::add_options_graphics() {
     auto sets = build_tilesets_list();
     add("TILES", graphics, translate_marker("Choose tileset"),
         translate_marker("Choose the tileset for the local map."), sets,
-        tileset_loading::default_id, COPT_HEADLESS_HIDE);
+        tileset_loading::local_default_id, COPT_HEADLESS_HIDE);
 
-    // The preview currently contains local map art only.
-    std::erase_if(sets, [](const auto& set) { return set.first == "cataclysm_dusk"; });
-    if (sets.empty()) {
-        sets.emplace_back(tileset_loading::default_id, to_translation("Undead People"));
-    }
     add("OVERMAP_TILES", graphics, translate_marker("Choose overmap tileset"),
         translate_marker("Choose the tileset you want to use for the overmap."), sets,
-        tileset_loading::default_id, COPT_HEADLESS_HIDE);
+        tileset_loading::overmap_default_id, COPT_HEADLESS_HIDE);
 
     add("VEHICLE_EDIT_TILES", graphics, translate_marker("Graphical vehicle display"),
         translate_marker(

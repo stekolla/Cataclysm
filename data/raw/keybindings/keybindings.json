@@ -4502,7 +4502,7 @@
     "id": "MEND",
     "type": "keybinding",
     "category": "INVENTORY_ITEM",
-    "name": "Mend",
+    "name": "Repair & Modify",
     "bindings": [ { "input_method": "keyboard", "key": "m" } ]
   },
   {
@@ -4989,5 +4989,33 @@
     "id": "END",
     "category": "NEW_CHAR_PROFESSIONS",
     "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "category": "INVENTORY",
+    "id": "MEND",
+    "name": "Repair & Modify",
+    "bindings": [ { "input_method": "keyboard", "key": "m" } ]
+  },
+  {
+    "type": "keybinding",
+    "category": "SORT_ARMOR",
+    "id": "MEND",
+    "name": "Repair & Modify",
+    "bindings": [ { "input_method": "keyboard", "key": "m" } ]
+  },
+  {
+    "type": "keybinding",
+    "category": "REPAIR_MODIFY",
+    "id": "SWITCH_TOOL",
+    "name": "Switch tool",
+    "bindings": [ { "input_method": "keyboard", "key": "t" } ]
+  },
+  {
+    "type": "keybinding",
+    "category": "REPAIR_MODIFY",
+    "id": "CRAFT_COMPONENT",
+    "name": "Craft component",
+    "bindings": [ { "input_method": "keyboard", "key": "c" } ]
   }
 ]

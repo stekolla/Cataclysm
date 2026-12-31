@@ -402,7 +402,7 @@ export class Renderer {
         };
         this.draw(ctx, { x: 0, y: 0 }, p => !p.x && !p.y ? cell : undefined, 0, 0);
     }
-    private placeholder(ctx: CanvasRenderingContext2D, x: number, y: number, layer: Layer, id: string, symbol: string) {
+    private placeholder(ctx: CanvasRenderingContext2D, x: number, y: number, layer: Layer, id: string, symbol = "") {
         if (layer === "terrain") {
             ctx.fillStyle = "#2a253b";
             ctx.fillRect(x, y, this.width, this.height);
@@ -420,7 +420,8 @@ export class Renderer {
 }
 
 export function pickTileset(sets: TilesetEntry[]) {
-    return sets.find(set => set.id === "MSX++UnDeadPeopleEdition")?.id
+    return sets.find(set => set.id === "cataclysm_dusk")?.id
+        ?? sets.find(set => set.id === "MSX++UnDeadPeopleEdition")?.id
         ?? sets.find(set => /retrodays(?!\+)/i.test(set.id))?.id
         ?? sets[0]?.id;
 }

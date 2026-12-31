@@ -64,7 +64,8 @@ Run this recipe in a disposable browser profile. Pick a new `run` name for repea
 run=hub-access-$(date +%Y%m%d-%H%M%S)
 out=out/browser/$run
 mkdir -p "$out"
-./browser scenario hub-access-turn-in > "$out/scenario.json"
+./browser scenario hub-access-turn-in --seed 12345 --city-size 8 --city-spacing 4 > "$out/scenario.json"
+jq -e '.state.mission.status == "active" and .state.mission.target.z == -1' "$out/scenario.json"
 door=$(jq -r '.state.doors[0] | [.x,.y,.z] | join(",")' "$out/scenario.json")
 mission=MISSION_ROBOFAC_INTERCOM_3
 clearance=npctalk_var_hub01_security_clearance
@@ -75,7 +76,8 @@ clearance=npctalk_var_hub01_security_clearance
 ```
 
 1. Go to the mission target. `./browser game mission goto "$mission"` can bypass transit.
-   Recover the photonic circuitry template from the target area using the normal pickup UI.
+   Confirm the target is in the collapsed office tower basement and the tower's surface
+   is at ground level. Recover the photonic circuitry template using the normal pickup UI.
    Return to the surface intercom with `./browser game npc robofac_intercom`.
 2. Open `./browser game talk robofac_intercom` and select the actual report and turn-in
    responses with `./browser press`. `./browser game state` lists the current responses;

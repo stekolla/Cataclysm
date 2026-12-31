@@ -702,8 +702,8 @@
     "refuel_fires": true,
     "auto_needs": true,
     "morale_blocked": true,
-    "complex_moves": { "bench": true, "light": true, "speed": true, "skills": true, "qualities": true },
-    "bubble_size_effect": "idle"
+    "bubble_size_effect": "idle",
+    "special": true
   },
   {
     "id": "ACT_GUNMOD_ADD",
@@ -1028,5 +1028,15 @@
     "verbose_tooltip": false,
     "verb": "assisting",
     "//": "assistance activity for npcs"
+  },
+  {
+    "type": "activity_type",
+    "id": "ACT_MODIFY_CLOTHING",
+    "verb": "modifying clothing",
+    "rooted": true,
+    "special": true,
+    "auto_needs": true,
+    "bubble_size_effect": "idle",
+    "no_resume": true
   }
 ]

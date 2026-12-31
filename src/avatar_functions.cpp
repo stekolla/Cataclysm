@@ -20,6 +20,7 @@
 #include "options.h"
 #include "output.h"
 #include "player_activity.h"
+#include "repair_menu.h"
 #include "skill.h"
 #include "trap.h"
 #include "vehicle/veh_type.h"
@@ -204,143 +205,33 @@ void mend_item(avatar& you, item& obj, bool interactive) {
         return;
     }
 
-    auto inv = you.crafting_inventory();
-
-    struct mending_option {
-        fault_id fault;
-        std::reference_wrapper<const mending_method> method;
-        bool doable;
-    };
-
-    std::vector<mending_option> mending_options;
-
-    auto& faults(obj.faults);
-    for (const auto& mod : obj.gunmods()) { faults.insert(mod->faults.begin(), mod->faults.end()); }
-    for (const fault_id& f : faults) {
-        for (const auto& m : f->mending_methods()) {
-            mending_option opt{f, m.second, true};
-            for (const auto& sk : m.second.skills) {
-                if (you.get_skill_level(sk.first) < sk.second) {
-                    opt.doable = false;
-                    break;
-                }
-            }
-            opt.doable =
-                opt.doable
-                && m.second.requirements->can_make_with_inventory(inv, is_crafting_component);
-            mending_options.emplace_back(opt);
-        }
-    }
-
-    if (mending_options.empty()) {
-        if (interactive) {
-            add_msg(m_info, _("The %s doesn't have any faults to mend."), obj.tname());
-            if (obj.damage() > 0) {
-                const std::set<itype_id>& rep = obj.repaired_with();
-                if (!rep.empty()) {
-                    const std::string repair_options = enumerate_as_string(
-                        rep.begin(), rep.end(), [](const itype_id& e) { return item::nname(e); },
-                        enumeration_conjunction::or_);
-
-                    add_msg(m_info,
-                            _("It is damaged, and could be repaired with %s.  "
-                              "%s to use one of those items."),
-                            repair_options, press_x(ACTION_USE));
-                }
-            }
-        }
+    if (interactive) {
+        repair_menu::open(you, obj);
         return;
     }
-
-    int sel = 0;
-    if (interactive) {
-        uilist menu;
-        menu.text = _("Mend which fault?");
-        menu.desc_enabled = true;
-        menu.desc_lines_hint = 0; // Let uilist handle description height
-
-        constexpr int fold_width = 80;
-
-        for (const mending_option& opt : mending_options) {
-            const mending_method& method = opt.method;
-            const nc_color col = opt.doable ? c_white : c_light_gray;
-
-            auto reqs = method.requirements.obj();
-            auto tools = reqs.get_folded_tools_list(fold_width, col, inv);
-            auto comps =
-                reqs.get_folded_components_list(fold_width, col, inv, is_crafting_component);
-
-            std::string descr;
-            if (method.turns_into) {
-                descr += string_format(
-                    _("Turns into: <color_cyan>%s</color>\n"), method.turns_into->obj().name());
+    auto start = [&](item& owner) {
+        for (const auto& f : owner.faults) {
+            for (const auto& [id, method] : f->mending_methods()) {
+                for (const auto& [skill, level] : method.skills) {
+                    if (you.get_skill_level(skill) < level) { return true; }
+                }
+                if (method.requirements->can_make_with_inventory(
+                        you.crafting_inventory(), is_crafting_component)) {
+                    you.assign_activity(activity_id("ACT_MEND_ITEM"), to_moves<int>(method.time));
+                    you.activity->name = f.str();
+                    you.activity->str_values.emplace_back(id);
+                    you.activity->targets.emplace_back(&owner);
+                }
+                return true;
             }
-            if (method.also_mends) {
-                descr += string_format(
-                    _("Also mends: <color_cyan>%s</color>\n"), method.also_mends->obj().name());
-            }
-            descr += string_format(
-                _("Time required: <color_cyan>%s</color>\n"), to_string_approx(method.time));
-            if (method.skills.empty()) {
-                descr += string_format(_("Skills: <color_cyan>none</color>\n"));
-            } else {
-                descr += string_format(
-                    _("Skills: %s\n"),
-                    enumerate_as_string(
-                        method.skills.begin(), method.skills.end(),
-                        [&](const std::pair<skill_id, int>& sk) -> std::string {
-                            if (you.get_skill_level(sk.first) >= sk.second) {
-                                return string_format(
-                                    pgettext(
-                                        "skill requirement",
-                                        //~ %1$s: skill name, %2$s: current skill level, %3$s:
-                                        // required skill level
-                                        "<color_cyan>%1$s</color> <color_green>(%2$d/%3$d)</color>"),
-                                    sk.first->name(), you.get_skill_level(sk.first), sk.second);
-                            } else {
-                                return string_format(
-                                    pgettext(
-                                        "skill requirement",
-                                        //~ %1$s: skill name, %2$s: current skill level, %3$s:
-                                        // required skill level
-                                        "<color_cyan>%1$s</color> <color_yellow>(%2$d/%3$d)</color>"),
-                                    sk.first->name(), you.get_skill_level(sk.first), sk.second);
-                            }
-                        }));
-            }
-
-            for (const std::string& line : tools) { descr += line + "\n"; }
-            for (const std::string& line : comps) { descr += line + "\n"; }
-
-            const std::string desc = method.description + "\n\n" + colorize(descr, col);
-            menu.addentry_desc(-1, true, -1, method.name.translated(), desc);
         }
-        menu.query();
-        if (menu.ret < 0) {
-            add_msg(_("Never mind."));
-            return;
-        }
-        sel = menu.ret;
-    }
-
-    if (sel >= 0) {
-        const mending_option& opt = mending_options[sel];
-        if (!opt.doable) {
-            if (interactive) {
-                add_msg(m_info, _("You are currently unable to mend the %s this way."),
-                        obj.tname());
-            }
-            return;
-        }
-
-        const mending_method& method = opt.method;
-        you.assign_activity(activity_id("ACT_MEND_ITEM"), to_moves<int>(method.time));
-        you.activity->name = opt.fault.str();
-        you.activity->str_values.emplace_back(method.id);
-        you.activity->targets.emplace_back(&obj);
+        return false;
+    };
+    if (start(obj)) { return; }
+    for (auto* mod : obj.gunmods()) {
+        if (start(*mod)) { return; }
     }
 }
-
 
 static bool has_mod(const item& gun, const item& mod) {
     for (const item* toolmod : gun.gunmods()) {

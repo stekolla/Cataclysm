@@ -496,6 +496,86 @@ def spatial_evidence(site):
     return result
 
 
+# Include equipment people operate at close range. Passive infrastructure, ordinary storage and
+# fixtures with ambiguous use (such as a counter or a desk) do not warrant access findings.
+OPERATIONAL_ROLES = frozenset({
+    "additive_manufacturing_equipment", "artifact_analysis", "automated_assembly_equipment",
+    "beverage_equipment", "charging_station", "chemical_analysis", "control_station",
+    "cooking_appliance", "dishwasher", "dryer", "electronics_workstation", "fermentation_equipment",
+    "food_preservation_equipment", "forging_equipment", "freezer", "fuel_dispenser", "furnace",
+    "genetic_equipment", "industrial_processing_equipment", "kiln", "lab_bench", "machine_tool",
+    "medical_imaging", "milking_equipment", "precision_cutting_equipment", "recycling_equipment",
+    "refrigerator", "reloading_equipment", "sample_freezer", "sample_processing",
+    "sterilization_equipment", "surgical_equipment", "vending_machine", "washbasin",
+    "washing_machine", "weapon_maintenance_equipment", "welding_equipment", "woodworking_machine",
+    "workbench",
+})
+CONTINUOUS_WORK_SURFACES = {"lab_bench", "workbench"}
+
+
+def fixture_access(site):
+    """Return advisory access findings and one unflagged room worth a close view."""
+    repo = site.sketch.repo
+
+    @cache
+    def roles(kind, ident):
+        meta = repo.design.metadata(kind, ident)
+        if meta.get("placement") in ("normal", "restricted"):
+            return OPERATIONAL_ROLES.intersection(meta["roles"])
+        return frozenset()
+
+    # A working position may be in another room. It counts only if its named route reaches it
+    # and it directly adjoins the fixture being reviewed.
+    working_positions = {a.point for a in site.furnishings.approaches
+                         if a.point in site.named_reach.get(a.spec.route, ())}
+    reachable_positions = set().union(*site.approach_cells.values(), working_positions)
+    equipment = defaultdict(list)
+    for spec in site.plan.equipment:
+        if spec.chance == 100 and spec.status == 0 and roles("vehicle", spec.prototype):
+            z = site.approaches[spec.space][2]
+            equipment[spec.space].append(
+                (spec.prototype, (*spec.at, z), site.installations[spec.model_dump_json()])
+            )
+
+    findings = []
+    candidates = []
+    for room, cells in sorted(site.sketch.regions.items()):
+        reachable = site.approach_cells[room]
+        z = site.approaches[room][2]
+        operations = list(equipment[room])
+        surfaces = {}
+        for p in sorted(cells):
+            tile = site.sketch.cells[p]
+            if tile.furniture:
+                asset = tile.furniture
+                fixture_roles = roles("furniture", asset)
+                if fixture_roles & CONTINUOUS_WORK_SURFACES:
+                    surfaces[p[:2]] = asset
+                elif fixture_roles:
+                    operations.append((asset, p, (p,)))
+            elif roles("terrain", tile.terrain) or "CONSOLE" in repo.tile_catalog[tile.terrain]["flags"]:
+                operations.append((tile.terrain, p, (p,)))
+        for asset, _, group in furniture_examples.groups(surfaces):
+            footprint = {(*p, z) for p in group}
+            operations.append((asset, min(footprint), footprint))
+
+        blocked = []
+        for asset, (x, y, _), footprint in sorted(operations, key=lambda op: (op[1], op[0])):
+            neighbors = {n for p in footprint for n in nearby(p)}.difference(footprint)
+            # A clear tile directly across an open dividing edge is also a usable approach.
+            if neighbors.isdisjoint(reachable_positions):
+                blocked.append({
+                    "room": room, "z": z, "at": [x, y], "fixture": asset,
+                    "reason": "No reachable clear tile beside the fixture.",
+                })
+        findings.extend(blocked)
+        if not blocked and len(operations) >= 2:
+            # Prefer the least open rooms, then more equipment. Location breaks ties predictably.
+            x, y, _ = min(cells)
+            candidates.append((len(reachable) / len(cells), -len(operations), z, y, x, room))
+    return findings, min(candidates)[-1] if candidates else None
+
+
 def lot_evidence(site):
     """Include the ground between and beyond named spaces, even on irregular properties."""
     ground = {p for p in site.sketch.cells if p[2] == 0}
