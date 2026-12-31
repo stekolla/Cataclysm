@@ -221,7 +221,7 @@ private:
     std::weak_ptr<ui_adaptor> adaptor;
 
     // UI caches
-    mutable catacurses::window win;
+    mutable text_grid win;
     mutable std::vector<std::string> folded_msg;
     mutable std::vector<button> buttons;
     mutable std::vector<std::string> hints;

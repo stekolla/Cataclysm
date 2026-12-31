@@ -73,9 +73,9 @@ void string_input_popup::create_window() {
     text_viewport::scroll(description_offset, 0, description_lines.size(), description_rows);
     const int height = description_rows + hints.size() + 3;
     const point origin((TERMX - width) / 2, (TERMY - height) / 2);
-    w_full = catacurses::newwin(height, width, origin);
+    w_full = text_grid(origin, point(width, height));
     w_title_and_entry =
-        catacurses::newwin(1, field_width + 1, origin + point(2, description_rows + 1));
+        text_grid(origin + point(2, description_rows + 1), point(field_width + 1, 1));
     _startx = 0;
     _starty = 0;
     _endx = field_width;
@@ -128,12 +128,12 @@ void string_input_popup::show_history(utf8_wrapper& ret) {
         hmenu.w_height_setup = [&]() -> int {
             // number of lines that make up the menu window: 2*border+entries
             int height = 2 + hmenu.entries.size();
-            if (getbegy(w_full) < height) { height = std::max(getbegy(w_full), 4); }
+            if (w_full.origin().y < height) { height = std::max(w_full.origin().y, 4); }
             return height;
         };
-        hmenu.w_x_setup = [&](int) -> int { return getbegx(w_full); };
+        hmenu.w_x_setup = [&](int) -> int { return w_full.origin().x; };
         hmenu.w_y_setup = [&](const int height) -> int {
-            return std::max(getbegy(w_full) - height, 0);
+            return std::max(w_full.origin().y - height, 0);
         };
 
         bool finished = false;
@@ -204,16 +204,16 @@ void string_input_popup::update_input_history(utf8_wrapper& ret, bool up) {
 void string_input_popup::draw(
     ui_adaptor* const ui, const utf8_wrapper& ret, const utf8_wrapper& edit) {
     if (!custom_window) {
-        werase(w_full);
-        werase(w_title_and_entry);
+        w_full.clear();
+        w_title_and_entry.clear();
         menu_style::draw_frame(w_full, frame_title, BORDER_COLOR, _title_color);
         text_viewport::
-            draw(w_full, point(1, 1), getmaxx(w_full) - 3, description_rows, description_lines,
+            draw(w_full, point(1, 1), w_full.width() - 3, description_rows, description_lines,
                  description_offset, _desc_color);
         mvwputch(w_full, point(1, description_rows + 1), menu_style::description(), '[');
         mvwputch(w_full, point(_endx + 3, description_rows + 1), menu_style::description(), ']');
         draw_action_hints(w_full, point(1, description_rows + 2), hints, hints.size());
-        wnoutrefresh(w_full);
+        w_full.present();
     }
 
     const int scrmax = std::max(0, _endx - _startx);
@@ -245,7 +245,7 @@ void string_input_popup::draw(
     const utf8_wrapper ds(ret.substr_display(shift, scrmax));
     int start_x_edit = _startx;
     // Clear the line
-    mvwprintw(w_title_and_entry, point(_startx, _starty), std::string(std::max(0, scrmax), ' '));
+    w_title_and_entry.print(point(_startx, _starty), std::string(std::max(0, scrmax), ' '));
     // Print the whole input string in default color
     mvwprintz(w_title_and_entry, point(_startx, _starty), _string_color, "%s", ds.c_str());
     size_t sx = ds.display_width();
@@ -289,13 +289,13 @@ void string_input_popup::draw(
         mvwprintz(w_title_and_entry, point(start_x_edit, _starty), _cursor_color, "%s",
                   preview.c_str());
     }
-    wnoutrefresh(w_title_and_entry);
+    w_title_and_entry.present();
 
     if (ui) {
         ui->set_cursor(w_title_and_entry, cursor_pos);
     } else {
-        wmove(w_title_and_entry, cursor_pos);
-        wnoutrefresh(w_title_and_entry);
+        w_title_and_entry.set_cursor(cursor_pos);
+        w_title_and_entry.present();
     }
 }
 
@@ -492,7 +492,7 @@ const std::string& string_input_popup::query_string(
     return _text;
 }
 
-string_input_popup& string_input_popup::window(const catacurses::window& w, point start, int endx) {
+string_input_popup& string_input_popup::window(const text_grid& w, point start, int endx) {
     if (!custom_window && this->w_full) {
         // default window already created
         return *this;
@@ -502,7 +502,7 @@ string_input_popup& string_input_popup::window(const catacurses::window& w, poin
     _starty = start.y;
     _endx = endx;
     custom_window = true;
-    this->w_full = catacurses::newwin(1, _endx - _startx, point(getbegx(w) + _startx, _starty));
+    this->w_full = text_grid(point(w.origin().x + _startx, _starty), point(_endx - _startx, 1));
     return *this;
 }
 

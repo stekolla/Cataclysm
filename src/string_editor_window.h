@@ -25,9 +25,9 @@ class ui_adaptor;
 class string_editor_window {
 private:
     /*window it is shown in*/
-    catacurses::window _win;
+    text_grid _win;
     /*callback to create a window during initialization and after screen resize*/
-    std::function<catacurses::window()> _create_window;
+    std::function<text_grid()> _create_window;
     /*max X and Y size*/
     point _max;
     /*current text*/
@@ -59,10 +59,9 @@ public:
         std::string title = {};
     };
 
+    string_editor_window(const std::function<text_grid()>& create_window, const std::string& text);
     string_editor_window(
-        const std::function<catacurses::window()>& create_window, const std::string& text);
-    string_editor_window(
-        const std::function<catacurses::window()>& create_window, const std::string& text,
+        const std::function<text_grid()>& create_window, const std::string& text,
         const string_editor_window_options& options);
     ~string_editor_window();
 

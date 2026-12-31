@@ -222,7 +222,7 @@ void query_popup::init() const {
     const int win_height = fullscr ? height_limit : message_rows + button_rows + hint_rows + 2;
     const int win_x = (TERMX - win_width) / 2;
     const int win_y = ontop ? 0 : (TERMY - win_height) / 2;
-    win = catacurses::newwin(win_height, win_width, point(win_x, win_y));
+    win = text_grid(point(win_x, win_y), point(win_width, win_height));
 
     std::shared_ptr<ui_adaptor> ui = adaptor.lock();
     if (ui) { ui->position_from_window(win); }

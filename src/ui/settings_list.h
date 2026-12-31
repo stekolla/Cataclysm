@@ -92,7 +92,7 @@ public:
 
     struct page_host {
         int header_rows;
-        std::function<void(const catacurses::window&)> draw_frame;
+        std::function<void(const text_grid&)> draw_frame;
         std::function<bool()> confirm_exit;
         command on_resize = {};
         command draw_overlay = {};

@@ -37,7 +37,7 @@ class string_input_popup;
 class ui_adaptor;
 struct input_event;
 
-catacurses::window new_centered_win(int nlines, int ncols);
+text_grid new_centered_win(int nlines, int ncols);
 
 /**
  * mvwzstr: line of text with horizontal offset and color
@@ -157,7 +157,7 @@ struct uilist_entry {
  *   void refresh( uilist *menu ) {
  *       if( menu->selected >= 0 && static_cast<size_t>( menu->selected ) < game_z.size() ) {
  *           mvwprintz( menu->window, 0, 0, c_red, "( %s )",game_z[menu->selected]->name() );
- *           wnoutrefresh( menu->window );
+ *           menu->window.present();
  *       }
  *   }
  * }
@@ -400,7 +400,7 @@ public:
     // TODO make private
     std::vector<std::string> textformatted;
 
-    catacurses::window window;
+    text_grid window;
     int w_x;
     int w_y;
     int w_width;

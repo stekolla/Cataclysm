@@ -79,8 +79,8 @@ private:
     int description_offset = 0;
 
     bool custom_window = false;
-    catacurses::window w_full;
-    catacurses::window w_title_and_entry;
+    text_grid w_full;
+    text_grid w_title_and_entry;
 
     std::unique_ptr<input_context> ctxt_ptr;
     input_context* ctxt = nullptr;
@@ -178,7 +178,7 @@ public:
      * This method only has effect before the default window is initialized.
      * After that calls to this method are just ignored.
      */
-    string_input_popup& window(const catacurses::window& w, point start, int endx);
+    string_input_popup& window(const text_grid& w, point start, int endx);
     /**
      * Set / get the input context that is used to gather user input.
      * The class will create its own context if none is set here.

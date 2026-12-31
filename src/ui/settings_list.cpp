@@ -393,7 +393,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
             return result;
         };
 
-    auto window = catacurses::window{};
+    auto window = text_grid{};
     std::optional<menu_style::menu_layout> presentation;
     auto label_width = 0;
     auto desc_offset = 0;
@@ -475,7 +475,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         }
         const int height = presentation ? presentation->height : TERMY;
         const auto origin = point((TERMX - width) / 2, (TERMY - height) / 2);
-        window = catacurses::newwin(height, width, origin);
+        window = text_grid(origin, point(width, height));
         if (host && host->on_resize) { host->on_resize(); }
         adaptor.position_from_window(window);
     });
@@ -486,7 +486,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
         const int list_top = controls.y;
         const auto value_x = controls.x + label_width + 2;
         const auto value_width = controls.x + controls.width - value_x;
-        werase(window);
+        window.clear();
         if (host) {
             host->draw_frame(window);
             menu_style::draw_structure(window, *presentation);
@@ -599,7 +599,7 @@ auto settings_list::run_menu(const command& on_page_change, const page_host* hos
                     footer.width),
                 footer.height);
         }
-        wnoutrefresh(window);
+        window.present();
         if (host && host->draw_overlay) { host->draw_overlay(); }
     });
     ui.mark_resize();

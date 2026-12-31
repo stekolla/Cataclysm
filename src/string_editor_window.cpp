@@ -163,9 +163,8 @@ auto build_lua_syntax_tokens(const std::string_view line) -> std::vector<lua_syn
     return tokens;
 }
 
-auto print_syntax_line(const catacurses::window& win, const point& pos, const std::string& line)
-    -> void {
-    wmove(win, pos);
+auto print_syntax_line(const text_grid& win, const point& pos, const std::string& line) -> void {
+    win.set_cursor(pos);
     const auto tokens = build_lua_syntax_tokens(line);
     for (auto i = std::string::size_type{0}; i < tokens.size(); ++i) {
         const auto& token = tokens[i];
@@ -301,13 +300,13 @@ point folded_text::codepoint_coordinates(int cpt_idx, bool zero_x) const {
 }
 
 string_editor_window::string_editor_window(
-    const std::function<catacurses::window()>& create_window, const std::string& text) {
+    const std::function<text_grid()>& create_window, const std::string& text) {
     _create_window = create_window;
     _utext = utf8_wrapper(text);
 }
 
 string_editor_window::string_editor_window(
-    const std::function<catacurses::window()>& create_window, const std::string& text,
+    const std::function<text_grid()>& create_window, const std::string& text,
     const string_editor_window_options& options)
     : string_editor_window(create_window, text) {
     _show_line_numbers = options.show_line_numbers;
@@ -486,7 +485,7 @@ std::pair<bool, std::string> string_editor_window::query_string() {
     auto hints = std::vector<std::string>{};
     const auto layout = [&] {
         const int inset = _title.empty() ? 0 : 1;
-        _max.x = getmaxx(_win) - 2 * inset;
+        _max.x = _win.width() - 2 * inset;
         if (inset > 0) {
             hints = format_action_hints(
                 *ctxt,
@@ -495,10 +494,10 @@ std::pair<bool, std::string> string_editor_window::query_string() {
                  {"TEXT.PAGE_UP", to_translation("Page up")},
                  {"TEXT.PAGE_DOWN", to_translation("Page down")}},
                 _max.x);
-            const auto max_hints = std::max(0, getmaxy(_win) - 3);
+            const auto max_hints = std::max(0, _win.height() - 3);
             if (static_cast<int>(hints.size()) > max_hints) { hints.resize(max_hints); }
         }
-        _max.y = getmaxy(_win) - 2 * inset - static_cast<int>(hints.size());
+        _max.y = _win.height() - 2 * inset - static_cast<int>(hints.size());
         refold = true;
     };
     ui.on_screen_resize([&](ui_adaptor& ui) {
@@ -535,13 +534,13 @@ std::pair<bool, std::string> string_editor_window::query_string() {
             }
             reposition = false;
         }
-        werase(_win);
+        _win.clear();
         if (!_title.empty()) {
             menu_style::draw_frame(_win, _title, BORDER_COLOR, menu_style::text());
             draw_action_hints(_win, point(1, _max.y + 1), hints, hints.size());
         }
         print_editor(ui);
-        wnoutrefresh(_win);
+        _win.present();
     });
 
 #if defined(__ANDROID__)

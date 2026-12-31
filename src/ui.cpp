@@ -32,11 +32,11 @@
 #    include <SDL3/SDL.h>
 #endif
 
-catacurses::window new_centered_win(int nlines, int ncols) {
+text_grid new_centered_win(int nlines, int ncols) {
     int height = std::min(nlines, TERMY);
     int width = std::min(ncols, TERMX);
     point pos((TERMX - width) / 2, (TERMY - height) / 2);
-    return catacurses::newwin(height, width, pos);
+    return text_grid(pos, point(width, height));
 }
 
 /**
@@ -142,9 +142,9 @@ void uilist::init() {
     textwidth = MENU_AUTOASSIGN; // if unset, folds according to w_width
     title.clear(); // Makes use of the top border, no folding, sets min width if w_width is auto
     keypress = 0;  // last keypress from (int)getch()
-    window = catacurses::window(); // our window
-    keymap.clear();                // keymap[int] == index, for entries[index]
-    selected = 0;                  // current highlight, for entries[index]
+    window = text_grid(); // our window
+    keymap.clear();       // keymap[int] == index, for entries[index]
+    selected = 0;         // current highlight, for entries[index]
     entries.clear(); // uilist_entry(int returnval, bool enabled, int keycode, std::string text, ...
                      // TODO: submenu stuff)
     started = false; // set to true when width and key calculations are done, and window is
@@ -704,7 +704,7 @@ void uilist::setup() {
         w_y = w_y_setup.fun(w_height);
     }
 
-    window = catacurses::newwin(w_height, w_width, point(w_x, w_y));
+    window = text_grid(point(w_x, w_y), point(w_width, w_height));
     if (!window) { abort(); }
 
     if (!started) { filterlist(); }
@@ -745,7 +745,7 @@ void uilist::apply_scrollbar(int rendered_count) {
 void uilist::show(ui_adaptor& ui) {
     if (!started) { setup(); }
 
-    werase(window);
+    window.clear();
     menu_style::
         draw_frame(window, title, border_color, title_color, _color_error, pad_left, pad_right);
 
@@ -753,7 +753,7 @@ void uilist::show(ui_adaptor& ui) {
     int estart = 1;
     if (text_lines > 0) {
         for (int i = 0; i < text_lines; i++) {
-            trim_and_print(window, point(2, 1 + i), getmaxx(window) - 4, text_color, _color_error,
+            trim_and_print(window, point(2, 1 + i), window.width() - 4, text_color, _color_error,
                            "%s", textformatted[i]);
         }
 
@@ -902,12 +902,12 @@ void uilist::show(ui_adaptor& ui) {
     }
     apply_scrollbar(rendered_count);
 
-    wnoutrefresh(window);
+    window.present();
     if (callback != nullptr) { callback->refresh(this); }
 
     if (cursor_pos) {
-        wmove(window, cursor_pos.value());
-        wnoutrefresh(window);
+        window.set_cursor(cursor_pos.value());
+        window.present();
     }
 }
 
@@ -1114,7 +1114,7 @@ void uilist::query(bool loop, int timeout) {
  * cleanup
  */
 void uilist::reset() {
-    window = catacurses::window();
+    window = text_grid();
     init();
 }
 

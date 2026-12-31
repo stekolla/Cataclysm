@@ -542,8 +542,8 @@ void multiline_editor() {
 }
 
 void scrolling_text() {
-    catacurses::window frame;
-    catacurses::window body;
+    text_grid frame;
+    text_grid body;
     scrolling_text_view view(body);
     const auto sample = sample_paragraphs(36);
     input_context context(gallery_context);
@@ -553,13 +553,13 @@ void scrolling_text() {
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& adaptor) {
         frame = new_centered_win(TERMY - 2, std::min(76, TERMX - 2));
-        body = catacurses::newwin(
-            getmaxy(frame) - 4, getmaxx(frame) - 2, point(getbegx(frame), getbegy(frame) + 1));
+        body = text_grid(point(frame.origin().x, frame.origin().y + 1),
+                         point(frame.width() - 2, frame.height() - 4));
         view.set_text(sample);
         adaptor.position_from_window(frame);
     });
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(frame);
+        frame.clear();
         menu_style::draw_frame(frame, _("Scrollable text"), BORDER_COLOR, menu_style::text());
         const auto lines = format_action_hints(
             context,
@@ -568,9 +568,9 @@ void scrolling_text() {
              {"DOWN", to_translation("Scroll down")},
              {"PAGE_UP", to_translation("Page up")},
              {"PAGE_DOWN", to_translation("Page down")}},
-            getmaxx(frame) - 4);
-        draw_action_hints(frame, point(2, getmaxy(frame) - 3), lines, 2);
-        wnoutrefresh(frame);
+            frame.width() - 4);
+        draw_action_hints(frame, point(2, frame.height() - 3), lines, 2);
+        frame.present();
         view.draw(menu_style::text());
     });
     ui.mark_resize();
@@ -592,7 +592,7 @@ void scrolling_text() {
 }
 
 void presentation_primitives() {
-    catacurses::window frame;
+    text_grid frame;
     input_context context(gallery_context);
     context.register_action("QUIT");
     ui_adaptor ui;
@@ -601,7 +601,7 @@ void presentation_primitives() {
         adaptor.position_from_window(frame);
     });
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(frame);
+        frame.clear();
         menu_style::
             draw_frame(frame, _("Presentation primitives"), BORDER_COLOR, menu_style::text());
         mvwprintz(frame, point(2, 2), menu_style::text(), "%s", _("Left: normal"));
@@ -612,14 +612,14 @@ void presentation_primitives() {
         const auto [bar, color] = get_bar(60, 100, 10);
         mvwprintz(frame, point(2, 7), color, _("Status: %s"), bar);
         fold_and_print(
-            frame, point(2, 9), getmaxx(frame) - 4, menu_style::description(),
+            frame, point(2, 9), frame.width() - 4, menu_style::description(),
             _("This paragraph uses the standard wrapping helper. It illustrates how "
               "longer explanatory text breaks across character cells inside the "
               "available width."));
         const auto hints =
-            format_action_hints(context, {{"QUIT", to_translation("Back")}}, getmaxx(frame) - 4);
-        draw_action_hints(frame, point(2, getmaxy(frame) - 2), hints, 1);
-        wnoutrefresh(frame);
+            format_action_hints(context, {{"QUIT", to_translation("Back")}}, frame.width() - 4);
+        draw_action_hints(frame, point(2, frame.height() - 2), hints, 1);
+        frame.present();
     });
     ui.mark_resize();
     do { ui_manager::redraw(); } while (context.handle_input() != "QUIT");
@@ -632,22 +632,22 @@ void stress_settings() {
     menu.select(menu.add_row(
         {_("A deliberately long setting label that exceeds the label column"), editable_text(value),
          long_description}));
-    auto panel = catacurses::window{};
+    auto panel = text_grid{};
     menu.run_in_page({
         .header_rows = 1,
         .draw_frame =
-            [](const catacurses::window& w) {
+            [](const text_grid& w) {
                 menu_style::
                     draw_frame(w, _("Layout stress: settings"), BORDER_COLOR, menu_style::text());
             },
         .confirm_exit = [] { return true; },
-        .on_resize = [&] { panel = catacurses::newwin(5, 22, point(TERMX - 23, 1)); },
+        .on_resize = [&] { panel = text_grid(point(TERMX - 23, 1), point(22, 5)); },
         .draw_overlay =
             [&] {
-                werase(panel);
+                panel.clear();
                 menu_style::draw_frame(panel, _("Preview"), BORDER_COLOR, menu_style::text());
-                trim_and_print(panel, point(1, 2), getmaxx(panel) - 2, menu_style::text(), value);
-                wnoutrefresh(panel);
+                trim_and_print(panel, point(1, 2), panel.width() - 2, menu_style::text(), value);
+                panel.present();
             },
         .right_panel_width = 24,
     });
@@ -679,25 +679,25 @@ void compact_customization() {
                  picker.query();
                  if (picker.ret >= 0) { hair = picker.ret; }
              }}});
-    auto preview = catacurses::window{};
+    auto preview = text_grid{};
     menu.run_in_page({
         .header_rows = 1,
         .draw_frame =
-            [](const catacurses::window& window) {
+            [](const text_grid& window) {
                 menu_style::draw_frame(window, _("Compact customization"), BORDER_COLOR, c_white);
             },
         .confirm_exit = [] { return true; },
         .on_resize =
             [&] {
-                preview = catacurses::newwin(7, 21, point(std::min(form_width, TERMX - 23) + 1, 1));
+                preview = text_grid(point(std::min(form_width, TERMX - 23) + 1, 1), point(21, 7));
             },
         .draw_overlay =
             [&] {
-                werase(preview);
+                preview.clear();
                 menu_style::draw_frame(preview, _("Preview"), BORDER_COLOR, c_white);
                 trim_and_print(preview, point(1, 2), 19, c_white, name);
                 trim_and_print(preview, point(1, 4), 19, c_light_gray, values[hair]);
-                wnoutrefresh(preview);
+                preview.present();
             },
         .right_panel_width = 23,
         .max_controls_width = form_width,
@@ -745,12 +745,12 @@ void embedded_detail_sample() {
     menu.run_in_page({
         .header_rows = 2,
         .draw_frame =
-            [](const catacurses::window& w) {
+            [](const text_grid& w) {
                 menu_style::
                     draw_frame(w, _("Embedded detail list"), BORDER_COLOR, menu_style::text());
                 menu_style::draw_divider(w, 1, BORDER_COLOR);
                 trim_and_print(
-                    w, point(getmaxx(w) - 24, 3), 22, menu_style::text(), _("Preview area"));
+                    w, point(w.width() - 24, 3), 22, menu_style::text(), _("Preview area"));
             },
         .confirm_exit = [] { return query_yn(_("Leave this sample?")); },
         .right_panel_width = 24,
@@ -857,7 +857,7 @@ void grouped_details(detail_list::selection_mode mode) {
         menu.run_in_page({
             .header_rows = 1,
             .draw_frame =
-                [](const catacurses::window& window) {
+                [](const text_grid& window) {
                     menu_style::
                         draw_frame(window, _("Grouped detail browser"), BORDER_COLOR, c_white);
                 },
@@ -900,7 +900,7 @@ void grouped_settings_details() {
     menu.run_in_page({
         .header_rows = 1,
         .draw_frame =
-            [](const catacurses::window& window) {
+            [](const text_grid& window) {
                 menu_style::
                     draw_frame(window, _("Grouped settings with details"), BORDER_COLOR, c_white);
             },
@@ -1000,7 +1000,7 @@ void hierarchical_catalogue() {
           "TEXT_SCROLL_DOWN", "CONFIRM", "QUIT", "HELP_KEYBINDINGS"}) {
         context.register_action(action);
     }
-    catacurses::window window;
+    text_grid window;
     int rows = 0;
     int offset = 0;
     int details_offset = 0;
@@ -1041,13 +1041,12 @@ void hierarchical_catalogue() {
              .footer_rows = hints,
              .panes = {{40, 8}, {60, 12}}});
         rows = layout ? layout->panes[0].content.height : 0;
-        window =
-            catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+        window = text_grid(point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
         ui.position_from_window(window);
     });
     ui.on_redraw([&](ui_adaptor& ui) {
         if (!layout) { return menu_style::draw_unavailable(window); }
-        werase(window);
+        window.clear();
         menu_style::draw_menu(window, *layout, _("Hierarchical catalogue"));
         const auto* focused = tree.focused();
         const auto& list_pane = layout->panes[0];
@@ -1084,7 +1083,7 @@ void hierarchical_catalogue() {
         draw_action_hints(
             window, menu_style::origin(footer),
             format_action_hints(context, hints_for(false), footer.width), footer.height);
-        wnoutrefresh(window);
+        window.present();
     });
     ui.mark_resize();
 
@@ -1159,8 +1158,8 @@ void shared_menu_layout() {
     bool footer = true;
     std::optional<menu_style::menu_layout> layout;
     std::vector<std::string> formatted;
-    catacurses::window window;
-    catacurses::window item_window;
+    text_grid window;
+    text_grid item_window;
     ui_adaptor ui;
     ui.on_screen_resize([&](ui_adaptor& ui) {
         const int width = std::min(narrow ? 44 : 100, TERMX);
@@ -1180,18 +1179,18 @@ void shared_menu_layout() {
         layout = menu_style::calculate_menu_layout(spec);
         const int height = layout ? layout->height : TERMY;
         const point origin((TERMX - width) / 2, (TERMY - height) / 2);
-        window = catacurses::newwin(height, width, origin);
+        window = text_grid(origin, point(width, height));
         item_window = {};
         if (layout && layout->panes.size() == 3) {
             const auto& pane = layout->panes.back().interior;
             item_window =
-                catacurses::newwin(pane.height, pane.width, origin + menu_style::origin(pane));
+                text_grid(origin + menu_style::origin(pane), point(pane.width, pane.height));
         }
         ui.position_from_window(window);
     });
     ui.on_redraw([&](const ui_adaptor&) {
         if (!layout) { return menu_style::draw_unavailable(window); }
-        werase(window);
+        window.clear();
         menu_style::draw_menu(window, *layout, _("Shared menu layout"));
         menu_style::draw_menu_tabs(window, *layout, tabs);
         if (summary) {
@@ -1208,7 +1207,7 @@ void shared_menu_layout() {
         }
         draw_action_hints(
             window, menu_style::origin(layout->footer), formatted, layout->footer.height);
-        wnoutrefresh(window);
+        window.present();
         if (item_window) {
             item_info_data data(_("Sample item"), "", {}, {});
             data.without_getch = true;
