@@ -20,6 +20,7 @@
 #    include "sdltiles.h"
 #    include "type_id.h"
 #    include "ui/game_ui_constants.h"
+#    include "ui/grid_overlay.h"
 #    include "ui/grid_renderer.h"
 #    include "ui/pane_layout.h"
 
@@ -311,14 +312,13 @@ void character_preview_window::display(const profession* preview_profession) con
                    show_clothes ? _("Outfit: On") : _("Outfit: Off"));
     w_preview.present();
 
-    // Drawing character itself
+    const grid_overlay overlay(w_preview);
+    if (!overlay) { return; }
     const auto pos = calc_character_pos();
     char_preview_adapter::convert(&*tilecontext)
         ->display_avatar_preview_with_overlays(
             *character->as_avatar(), pos, show_clothes,
             preview_profession ? *preview_profession : *character->prof);
-    // The sprite overwrote blank cells that the next screen may also leave blank.
-    cata_tiles::invalidate_preview_cells(w_preview.origin(), point(ncols_width, nlines_width));
 }
 
 void character_preview_window::clear() const {

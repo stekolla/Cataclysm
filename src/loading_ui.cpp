@@ -15,6 +15,7 @@
 #include "thread_pool.h"
 #include "translations.h"
 #include "ui.h"
+#include "ui/grid_overlay.h"
 #include "ui_manager.h"
 #include "utils/algo.h"
 #include "worldfactory.h"
@@ -413,6 +414,8 @@ auto loading_image_splash::draw_current_loading_image() -> bool {
             }
             const auto& renderer = get_sdl_renderer();
             const auto render_state_guard = sdl_render_state_guard(renderer);
+            const auto overlay = grid_overlay::full_display();
+            if (!overlay) { return false; }
             clear_sdl_display_buffer();
             SDL_FRect fRect{};
             SDL_RectToFRect(&*rect, &fRect);

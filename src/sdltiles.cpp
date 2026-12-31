@@ -49,6 +49,7 @@
 #    include "sdlsound.h"
 #    include "string_formatter.h"
 #    include "tileset_loading.h"
+#    include "ui/grid_overlay.h"
 #    include "ui/grid_renderer.h"
 #    include "ui/grid_storage.h"
 #    include "ui/map_viewport.h"
@@ -571,7 +572,41 @@ static void invalidate_framebuffer(std::vector<text_row>& framebuffer) {
     for (text_row& i : framebuffer) { std::fill_n(i.chars.begin(), i.chars.size(), text_cell("")); }
 }
 
-void cata_tiles::invalidate_preview_cells(point origin, point size) {
+grid_overlay::grid_overlay(point origin, point size)
+    : grid_overlay(origin, size,
+                   SDL_Rect{origin.x * fontwidth, origin.y * fontheight, size.x * fontwidth,
+                            size.y * fontheight}) {}
+
+grid_overlay::grid_overlay(const text_grid& grid)
+    : grid_overlay(grid.origin(), point(grid.width(), grid.height())) {}
+
+grid_overlay grid_overlay::full_display() {
+    const auto pixels = get_sdl_display_buffer_size();
+    return grid_overlay(
+        point_zero, point(TERMINAL_WIDTH, TERMINAL_HEIGHT), SDL_Rect{0, 0, pixels.x, pixels.y});
+}
+
+grid_overlay::grid_overlay(point origin, point size, SDL_Rect bounds): origin(origin), size(size) {
+    if (!renderer || SDL_RectEmpty(&bounds)) { return; }
+    clipped = SDL_RenderClipEnabled(renderer.get());
+    if (clipped) {
+        if (!SDL_GetRenderClipRect(renderer.get(), &previous)) {
+            printErrorIf(true, "SDL_GetRenderClipRect failed");
+            return;
+        }
+        SDL_Rect intersection{};
+        if (!SDL_GetRectIntersection(&previous, &bounds, &intersection)) { return; }
+        bounds = intersection;
+    }
+    active = SDL_SetRenderClipRect(renderer.get(), &bounds);
+    printErrorIf(!active, "SDL_SetRenderClipRect failed");
+}
+
+grid_overlay::~grid_overlay() {
+    if (!active) { return; }
+    printErrorIf(!SDL_SetRenderClipRect(renderer.get(), clipped ? &previous : nullptr),
+                 "SDL_SetRenderClipRect failed");
+    needupdate = true;
     if (terminal_framebuffer.empty()) { return; }
     const int width = terminal_framebuffer.front().chars.size();
     const int height = terminal_framebuffer.size();
@@ -601,7 +636,8 @@ void reinitialize_framebuffer(const bool force_invalidate) {
 }
 
 void clear_window_area(const text_grid& grid) {
-    cata_tiles::invalidate_preview_cells(grid.origin(), point(grid.width(), grid.height()));
+    const grid_overlay overlay(grid);
+    if (!overlay) { return; }
     const auto area = get_window_dimensions(grid);
     geometry->rect(renderer, area.window_pos_pixel, area.window_size_pixel.x,
                    area.window_size_pixel.y, color_as_sdl(game_ui::black));
@@ -815,16 +851,7 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
     const int width = size.x;
     const int height = size.y;
 
-    {
-        // set clipping to prevent drawing over stuff we shouldn't
-        SDL_Rect clipRect = {dest.x, dest.y, width, height};
-        printErrorIf(!SDL_SetRenderClipRect(renderer.get(), &clipRect),
-                     "SDL_SetRenderClipRect failed");
-
-        // fill render area with black to prevent artifacts where no new pixels are drawn
-        geometry
-            ->rect(renderer, point{clipRect.x, clipRect.y}, clipRect.w, clipRect.h, SDL_Color());
-    }
+    geometry->rect(renderer, dest, width, height, SDL_Color());
 
     point s;
     get_window_tile_counts(width, height, s.x, s.y);
@@ -1364,8 +1391,6 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             draw_point.y += fontheight + padding;
         }
     }
-
-    printErrorIf(!SDL_SetRenderClipRect(renderer.get(), nullptr), "SDL_SetRenderClipRect failed");
 }
 
 static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid) {
@@ -1528,6 +1553,10 @@ void draw_local_map() {
     if (!tilecontext || !g->terrain_origin) { return; }
     prepare_draw();
     const auto view = local_viewport();
+    // Keep the clip through the color blocks and outlined labels at the map edges.
+    const grid_overlay
+        overlay(*g->terrain_origin, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
+    if (!overlay) { return; }
     // color blocks overlay; drawn on top of tiles and on top of overlay strings (if any).
     color_block_overlay_container color_blocks;
 
@@ -1617,11 +1646,6 @@ void draw_local_map() {
         prev_coord = coord;
         x_offset = width;
     }
-
-    cata_tiles::invalidate_preview_cells(
-        *g->terrain_origin, point(TERRAIN_WINDOW_TERM_WIDTH, TERRAIN_WINDOW_TERM_HEIGHT));
-
-    needupdate = true;
 }
 
 static auto overmap_viewport() -> map_viewport {
@@ -1638,15 +1662,17 @@ void draw_overmap() {
     if (!overmap_tilecontext) { return; }
     prepare_draw();
     const auto viewport = overmap_viewport();
+    const grid_overlay
+        overlay(point_zero, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
+    if (!overlay) { return; }
     overmap_tilecontext->draw_om(viewport.origin, viewport.size, overmap_ui::redraw_info);
-    cata_tiles::invalidate_preview_cells(
-        point_zero, point(OVERMAP_WINDOW_TERM_WIDTH, OVERMAP_WINDOW_TERM_HEIGHT));
-    needupdate = true;
 }
 
 void draw_pixel_minimap(point origin, point size) {
     if (!tilecontext) { return; }
     prepare_draw();
+    const grid_overlay overlay(origin, size);
+    if (!overlay) { return; }
     const auto area = get_window_dimensions(origin, size);
     const auto pixels = area.window_size_pixel;
     geometry
@@ -1654,8 +1680,6 @@ void draw_pixel_minimap(point origin, point size) {
     tilecontext->draw_minimap(
         area.window_pos_pixel, tripoint_bub_ms(get_avatar().bub_pos().xy(), g->ter_view_p.z()),
         pixels.x, pixels.y);
-    cata_tiles::invalidate_preview_cells(origin, size);
-    needupdate = true;
 }
 
 void game_ui::present_grid(const std::shared_ptr<grid_storage>& grid) {

@@ -44,8 +44,8 @@
 #endif
 #include "ui_manager.h"
 #if defined(__EMSCRIPTEN__)
-#    include "cata_tiles.h"
 #    include "sdltiles.h"
+#    include "ui/grid_overlay.h"
 
 #    include <emscripten.h>
 #endif
@@ -294,8 +294,9 @@ auto main_menu::print_menu() -> void {
 #if defined(__EMSCRIPTEN__)
     if (title_texture) {
         const SDL_FRect target{0, 0, static_cast<float>(size.x), static_cast<float>(size.y)};
-        SDL_RenderTexture(get_sdl_renderer().get(), title_texture.get(), nullptr, &target);
-        cata_tiles::invalidate_preview_cells(point_zero, point(width, divider));
+        if (const grid_overlay overlay{point_zero, point(width, divider)}) {
+            SDL_RenderTexture(get_sdl_renderer().get(), title_texture.get(), nullptr, &target);
+        }
     }
 #endif
     display_sub_menu(sel1, point(selected_x, divider - 1));

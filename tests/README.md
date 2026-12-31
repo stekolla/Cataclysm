@@ -11,7 +11,8 @@ screens that consume SDL events and for tile rendering.
 
 Run `./test unit '[text_grid]'` for text placement, clipping and shared storage.
 Run `./test data '[text_grid]'` for palette checks after color initialization.
-Run `./test wasm 'grid_frame_update_preserves_child_rows'` to verify that updating a scrollbar leaves the header above it intact.
+Run `./test wasm '[text_grid]'` for partial frame updates, nested clipping, map edges,
+vehicle previews and loading images.
 See [the grid tests](text_grid_test.cpp) for examples.
 
 ## Run focused checks

@@ -75,6 +75,7 @@
 #    include "trap.h"
 #    include "travel/travel_destination.h"
 #    include "type_id.h"
+#    include "ui/grid_overlay.h"
 #    include "ui/text_grid.h"
 #    include "ui/zone_editor.h"
 #    include "utils/memory_stream.h"
@@ -2729,16 +2730,7 @@ void cata_tiles::draw(
 #    endif
 
     ZoneScoped;
-    {
-        // set clipping to prevent drawing over stuff we shouldn't
-        SDL_Rect clipRect = {dest.x, dest.y, width, height};
-        printErrorIf(!SDL_SetRenderClipRect(renderer.get(), &clipRect),
-                     "SDL_SetRenderClipRect failed");
-
-        // fill render area with black to prevent artifacts where no new pixels are drawn
-        geometry->rect(renderer, point{clipRect.x, clipRect.y}, clipRect.w, clipRect.h,
-                       SDL_Color{0, 0, 0, 255});
-    }
+    geometry->rect(renderer, dest, width, height, SDL_Color{0, 0, 0, 255});
 
     point s;
     get_window_tile_counts(width, height, s.x, s.y);
@@ -3981,8 +3973,6 @@ void cata_tiles::draw(
                 center_pt, formatted_text(zone.name, game_ui::white, text_alignment::center));
         }
     }
-
-    printErrorIf(!SDL_SetRenderClipRect(renderer.get(), nullptr), "SDL_SetRenderClipRect failed");
 }
 
 bool cata_tiles::terrain_requires_animation() const {
@@ -4003,28 +3993,12 @@ void cata_tiles::display_character(const Character& ch, point origin, point size
     }
     if (tile_width > bounds.w || tile_height > bounds.h) { return; }
 
-    const bool was_clipped = SDL_RenderClipEnabled(renderer.get());
-    SDL_Rect previous_clip{};
-    if (was_clipped && !SDL_GetRenderClipRect(renderer.get(), &previous_clip)) {
-        printErrorIf(true, "SDL_GetRenderClipRect failed");
-        return;
-    }
-    SDL_Rect clip = bounds;
-    if (was_clipped && !SDL_GetRectIntersection(&bounds, &previous_clip, &clip)) { return; }
-    if (!SDL_SetRenderClipRect(renderer.get(), &clip)) {
-        printErrorIf(true, "SDL_SetRenderClipRect failed");
-        return;
-    }
-    const auto restore_clip = on_out_of_scope([&] {
-        printErrorIf(!SDL_SetRenderClipRect(renderer.get(), was_clipped ? &previous_clip : nullptr),
-                     "SDL_SetRenderClipRect failed");
-    });
+    const grid_overlay overlay(origin, size);
+    if (!overlay) { return; }
     const point_bub_ms
         p(bounds.x + (bounds.w - tile_width) / 2, bounds.y + (bounds.h - tile_height) / 2);
     int height_3d = 0;
     draw_entity_with_overlays(ch, tripoint_bub_ms(p, 0), lit_level::BRIGHT, height_3d, true);
-    // The text cache does not know these pixels were replaced by sprites.
-    invalidate_preview_cells(origin, size);
 }
 
 void cata_tiles::draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height) {

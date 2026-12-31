@@ -8,7 +8,7 @@
 #    include "output.h"
 #    include "sdltiles.h"
 #    include "ui/game_ui_constants.h"
-#    include "ui/grid_renderer.h"
+#    include "ui/grid_overlay.h"
 #    include "units_utility.h"
 #    include "veh_type.h"
 #    include "vehicle.h"
@@ -19,16 +19,6 @@
 
 // Local empty string for tile_search_params
 static const std::string empty_string;
-
-// These functions are also defined in character_preview.cpp
-// We provide our own static definitions here to avoid duplicate symbols
-static auto termx_to_pixel_value() -> int {
-    return projected_window_width() / TERMX / get_scaling_factor();
-}
-
-static auto termy_to_pixel_value() -> int {
-    return projected_window_height() / TERMY / get_scaling_factor();
-}
 
 /**
  * Adapter class to access protected members of cata_tiles.
@@ -119,13 +109,6 @@ public:
 
 void vehicle_preview_window::prepare(const text_grid& win) {
     w_preview = win;
-    win_pos = point(win.origin().x, win.origin().y);
-    win_cols = win.width();
-    win_lines = win.height();
-
-    termx_pixels = termx_to_pixel_value();
-    termy_pixels = termy_to_pixel_value();
-
     if (!saved_original_zoom) {
         // Cache the current game zoom once; prepare() is called every redraw.
         original_zoom = g ? g->get_zoom() : DEFAULT_TILESET_ZOOM;
@@ -136,10 +119,8 @@ void vehicle_preview_window::prepare(const text_grid& win) {
 }
 
 auto vehicle_preview_window::calc_window_center_pixels() const -> point {
-    // Calculate center of window in pixel coordinates
-    const int center_x = win_pos.x * termx_pixels + (win_cols * termx_pixels) / 2;
-    const int center_y = win_pos.y * termy_pixels + (win_lines * termy_pixels) / 2;
-    return point(center_x, center_y);
+    const auto area = get_window_dimensions(w_preview);
+    return area.window_pos_pixel + area.window_size_pixel / 2;
 }
 
 void vehicle_preview_window::zoom_in() {
@@ -186,16 +167,8 @@ void vehicle_preview_window::display(
     const int tile_w = tilecontext->get_tile_width();
     const int tile_h = tilecontext->get_tile_height();
 
-    // Calculate window bounds in pixels for clipping
-    const int win_left = win_pos.x * termx_pixels;
-    const int win_top = win_pos.y * termy_pixels;
-    const int win_width = win_cols * termx_pixels;
-    const int win_height = win_lines * termy_pixels;
-
-    // Set SDL clip rectangle to prevent drawing outside the window bounds
-    const SDL_Renderer_Ptr& renderer = get_sdl_renderer();
-    SDL_Rect clip_rect = {win_left, win_top, win_width, win_height};
-    SDL_SetRenderClipRect(renderer.get(), &clip_rect);
+    const grid_overlay overlay(w_preview);
+    if (!overlay) { return; }
 
     // Get all parts that should be displayed (one per tile)
     const std::vector<int> structural_parts = veh.all_standalone_parts();
@@ -231,19 +204,12 @@ void vehicle_preview_window::display(
 
     // Draw cursor at center (current cursor position)
     draw_cursor_at_pixel(center_px);
-
-    // Clear the clip rectangle
-    SDL_SetRenderClipRect(renderer.get(), nullptr);
 }
 
 vehicle_preview_window::~vehicle_preview_window() { clear(); }
 
 void vehicle_preview_window::clear() {
     if (saved_original_zoom) { tilecontext->set_draw_scale(original_zoom); }
-
-    // Ensure clip rectangle is cleared
-    const auto& renderer = get_sdl_renderer();
-    SDL_SetRenderClipRect(renderer.get(), nullptr);
 }
 
 #endif // TILES

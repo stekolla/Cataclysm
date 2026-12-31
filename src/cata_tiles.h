@@ -681,7 +681,8 @@ public:
 
     void on_options_changed();
 
-    /** Draw to screen */
+    /// The caller keeps a grid_overlay active through the map and any deferred labels
+    /// and color blocks, so all passes share the same clip.
     void draw(
         point dest, const tripoint_bub_ms& center, int width, int height,
         std::multimap<point, formatted_text>& overlay_strings,
@@ -692,7 +693,6 @@ public:
 
     /** Simply displays character on a screen with given X,Y position **/
     void display_character(const Character& ch, point origin, point size);
-    static void invalidate_preview_cells(point origin, point size);
 
     /** Minimap functionality */
     void draw_minimap(point dest, const tripoint_bub_ms& center, int width, int height);

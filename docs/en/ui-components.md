@@ -115,6 +115,13 @@ so redraw callbacks should read the current grid. Use [formatted output](../../s
 for color tags, wrapping and truncation. Present the finished grid in the redraw callback.
 The renderer publishes only changed rows. When a dialog closes, the UI manager invalidates the underlying views so their callbacks can redraw the covered cells.
 
+For direct SDL drawing over text, create a [grid_overlay](../../src/ui/grid_overlay.h)
+after presenting the grid. Pass the grid or a cell origin and size. Skip drawing if the
+scope evaluates to false. Keep all sprites, highlights and labels inside the scope.
+It clips to the intersection with the parent clip, restores that clip on exit and
+invalidates the covered cells for the next grid redraw. Use `grid_overlay::full_display()`
+for a splash image in physical display pixels.
+
 See the [auto pickup editor](../../src/auto_pickup.cpp) for an example with several grids.
 World maps use [tile viewports](tile-rendering.md#other-views-to-check).
 

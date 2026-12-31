@@ -52,16 +52,6 @@ private:
     // The window we're rendering into (for bounds calculation)
     text_grid w_preview;
 
-    // Window position in terminal units
-    point win_pos;
-    // Window size in terminal units
-    int win_cols = 0;
-    int win_lines = 0;
-
-    // Pixel dimensions of a terminal cell
-    int termx_pixels = 0;
-    int termy_pixels = 0;
-
     // Zoom settings
     static constexpr int MIN_ZOOM = 8;
     static constexpr int MAX_ZOOM = 64;
