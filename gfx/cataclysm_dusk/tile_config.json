@@ -65,12 +65,12 @@
           ]
         },
         {
-          "id": [ "t_concrete", "t_thconc_floor" ],
+          "id": [ "t_concrete", "t_thconc_floor", "t_strconc_floor", "t_strconc_floor_no_roof" ],
           "rotates": false,
           "fg": [ { "weight": 1, "sprite": 2 }, { "weight": 1, "sprite": 3 }, { "weight": 1, "sprite": 4 } ]
         },
         {
-          "id": "t_floor",
+          "id": [ "t_floor", "t_floor_noroof", "t_floor_olight" ],
           "rotates": false,
           "fg": [
             { "weight": 1, "sprite": 5 },
@@ -725,9 +725,19 @@
           "rotates": false,
           "bg": 25
         },
-        { "id": "t_door_metal_o", "fg": 263, "rotates": false, "bg": 3 },
-        { "id": "t_door_metal_c", "fg": 262, "rotates": false, "bg": 3 },
-        { "id": "t_door_b", "fg": 259, "rotates": false, "bg": 7 },
+        {
+          "id": [ "t_door_metal_o", "t_door_metal_locked_o", "t_door_metal_o_peep" ],
+          "fg": 263,
+          "rotates": false,
+          "bg": 3
+        },
+        {
+          "id": [ "t_door_metal_c", "t_door_metal_locked", "t_door_metal_interior_locked", "t_door_metal_pickable" ],
+          "fg": 262,
+          "rotates": false,
+          "bg": 3
+        },
+        { "id": [ "t_door_b", "t_door_b_peep" ], "fg": 259, "rotates": false, "bg": 7 },
         { "id": [ "t_window_boarded", "t_door_boarded" ], "fg": 277, "rotates": false, "bg": 7 },
         { "id": [ "t_window_frame", "t_window_frame_domestic" ], "fg": 279, "rotates": false, "bg": 7 },
         { "id": [ "t_window_empty", "t_window_empty_domestic" ], "fg": 278, "rotates": false, "bg": 7 },
@@ -820,7 +830,7 @@
           "bg": 10
         },
         {
-          "id": "t_wall_glass",
+          "id": [ "t_wall_glass", "t_wall_glass_alarm" ],
           "rotates": false,
           "fg": [
             { "weight": 1, "sprite": 230 },
@@ -842,8 +852,8 @@
           "fg": 195,
           "bg": 7
         },
-        { "id": "t_door_locked_peep", "rotates": false, "fg": 197, "bg": 7 },
-        { "id": "t_door_o", "rotates": false, "fg": 198, "bg": 7 },
+        { "id": [ "t_door_locked_peep", "t_door_c_peep" ], "rotates": false, "fg": 197, "bg": 7 },
+        { "id": [ "t_door_o", "t_door_o_peep" ], "rotates": false, "fg": 198, "bg": 7 },
         { "id": "t_gutter_downspout", "rotates": false, "fg": 215, "bg": 35 },
         { "id": "t_atm", "rotates": false, "fg": 160, "bg": 35 },
         { "id": "t_console_broken", "rotates": false, "fg": 193, "bg": 35 },
@@ -1010,7 +1020,11 @@
         { "id": "flashlight", "fg": 389, "rotates": false },
         { "id": "fire_ax", "fg": 388, "rotates": false },
         { "id": "backpack", "fg": 384, "rotates": false },
-        { "id": "corpse", "fg": 386, "rotates": false },
+        {
+          "id": [ "corpse", "corpse_generic_human", "corpse_generic_male", "corpse_generic_female" ],
+          "fg": 386,
+          "rotates": false
+        },
         { "id": "bottle_plastic_small", "rotates": false, "fg": 486 },
         { "id": "pills_sleep", "rotates": false, "fg": 464 },
         { "id": "tailors_kit", "rotates": false, "fg": 484 },
@@ -1774,6 +1788,2049 @@
       "sprite_offset_x": 0,
       "sprite_offset_y": -32,
       "tiles": [ { "id": "f_street_light", "rotates": false, "fg": 776 } ]
+    },
+    {
+      "file": "town.png",
+      "//": "range 777 to 1048",
+      "tiles": [
+        {
+          "id": "t_adobe_brick_wall",
+          "fg": 847,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 862, "bg": 2 },
+            { "id": "corner", "fg": [ 850, 857, 859, 852 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 854, 858, 861, 860 ], "bg": 2 },
+            { "id": "edge", "fg": [ 856, 853 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 848, 849, 855, 851 ], "bg": 2 },
+            { "id": "unconnected", "fg": 847, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_rock_wall",
+          "fg": 954,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 969, "bg": 2 },
+            { "id": "corner", "fg": [ 957, 964, 966, 959 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 961, 965, 968, 967 ], "bg": 2 },
+            { "id": "edge", "fg": [ 963, 960 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 955, 956, 962, 958 ], "bg": 2 },
+            { "id": "unconnected", "fg": 954, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_wall_wood",
+          "fg": 1022,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 1037, "bg": 2 },
+            { "id": "corner", "fg": [ 1025, 1032, 1034, 1027 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 1029, 1033, 1036, 1035 ], "bg": 2 },
+            { "id": "edge", "fg": [ 1031, 1028 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 1023, 1024, 1030, 1026 ], "bg": 2 },
+            { "id": "unconnected", "fg": 1022, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_wall_log",
+          "fg": 1006,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 1021, "bg": 2 },
+            { "id": "corner", "fg": [ 1009, 1016, 1018, 1011 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 1013, 1017, 1020, 1019 ], "bg": 2 },
+            { "id": "edge", "fg": [ 1015, 1012 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 1007, 1008, 1014, 1010 ], "bg": 2 },
+            { "id": "unconnected", "fg": 1006, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_strconc_wall",
+          "fg": 990,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 1005, "bg": 2 },
+            { "id": "corner", "fg": [ 993, 1000, 1002, 995 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 997, 1001, 1004, 1003 ], "bg": 2 },
+            { "id": "edge", "fg": [ 999, 996 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 991, 992, 998, 994 ], "bg": 2 },
+            { "id": "unconnected", "fg": 990, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_privacy_fence",
+          "fg": 915,
+          "bg": 10,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 930, "bg": 10 },
+            { "id": "corner", "fg": [ 918, 925, 927, 920 ], "bg": 10 },
+            { "id": "t_connection", "fg": [ 922, 926, 929, 928 ], "bg": 10 },
+            { "id": "edge", "fg": [ 924, 921 ], "bg": 10 },
+            { "id": "end_piece", "fg": [ 916, 917, 923, 919 ], "bg": 10 },
+            { "id": "unconnected", "fg": 915, "bg": 10 }
+          ]
+        },
+        {
+          "id": "t_railing",
+          "fg": 933,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 948, "bg": 2 },
+            { "id": "corner", "fg": [ 936, 943, 945, 938 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 940, 944, 947, 946 ], "bg": 2 },
+            { "id": "edge", "fg": [ 942, 939 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 934, 935, 941, 937 ], "bg": 2 },
+            { "id": "unconnected", "fg": 933, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_glass_railing",
+          "fg": 879,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 894, "bg": 2 },
+            { "id": "corner", "fg": [ 882, 889, 891, 884 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 886, 890, 893, 892 ], "bg": 2 },
+            { "id": "edge", "fg": [ 888, 885 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 880, 881, 887, 883 ], "bg": 2 },
+            { "id": "unconnected", "fg": 879, "bg": 2 }
+          ]
+        },
+        {
+          "id": "t_screened_porch_wall",
+          "fg": 973,
+          "bg": 7,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 988, "bg": 7 },
+            { "id": "corner", "fg": [ 976, 983, 985, 978 ], "bg": 7 },
+            { "id": "t_connection", "fg": [ 980, 984, 987, 986 ], "bg": 7 },
+            { "id": "edge", "fg": [ 982, 979 ], "bg": 7 },
+            { "id": "end_piece", "fg": [ 974, 975, 981, 977 ], "bg": 7 },
+            { "id": "unconnected", "fg": 973, "bg": 7 }
+          ]
+        },
+        {
+          "id": "t_gutter",
+          "fg": 896,
+          "bg": 2,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "center", "fg": 911, "bg": 2 },
+            { "id": "corner", "fg": [ 899, 906, 908, 901 ], "bg": 2 },
+            { "id": "t_connection", "fg": [ 903, 907, 910, 909 ], "bg": 2 },
+            { "id": "edge", "fg": [ 905, 902 ], "bg": 2 },
+            { "id": "end_piece", "fg": [ 897, 898, 904, 900 ], "bg": 2 },
+            { "id": "unconnected", "fg": 896, "bg": 2 }
+          ]
+        },
+        { "id": "t_carpet_yellow", "fg": 865, "rotates": false },
+        { "id": "t_carpet_purple", "fg": 864, "rotates": false },
+        { "id": "t_carpet_green", "fg": 863, "rotates": false },
+        { "id": "t_shingle_flat_roof", "fg": 989, "rotates": false },
+        { "id": "t_flat_roof", "fg": 869, "rotates": false },
+        { "id": "t_glass_roof", "fg": 895, "rotates": false },
+        { "id": "t_gutter_drop", "fg": 912, "rotates": false, "bg": 2 },
+        { "id": [ "t_floor_waxed", "t_floor_wax", "t_floor_waxed_y" ], "fg": 873, "rotates": false },
+        { "id": "t_floor_red", "fg": 872, "rotates": false },
+        { "id": "t_floor_green", "fg": 871, "rotates": false },
+        { "id": "t_floor_blue", "fg": 870, "rotates": false },
+        { "id": "t_privacy_fencegate_c", "fg": 931, "rotates": false, "bg": 10 },
+        { "id": "t_privacy_fencegate_o", "fg": 932, "rotates": false, "bg": 10 },
+        { "id": "t_screen_door_c", "fg": 971, "rotates": false, "bg": 7 },
+        { "id": "t_screen_door_o", "fg": 972, "rotates": false, "bg": 7 },
+        { "id": "t_column", "fg": 866, "rotates": false, "bg": 2 },
+        { "id": "t_gates_mech_control", "fg": 877, "rotates": false, "bg": 2 },
+        { "id": [ "t_gas_pump", "t_gas_pump_a" ], "fg": 874, "rotates": false, "bg": 2 },
+        { "id": "t_diesel_pump", "fg": 867, "rotates": false, "bg": 2 },
+        { "id": "t_gas_pump_smashed", "fg": 875, "rotates": false, "bg": 2 },
+        { "id": "t_diesel_pump_smashed", "fg": 868, "rotates": false, "bg": 2 },
+        { "id": "f_floor_lamp", "fg": 806, "rotates": false },
+        { "id": "f_floor_lamp_off", "fg": 807, "rotates": false },
+        { "id": "f_floor_lamp_on", "fg": 808, "rotates": false },
+        { "id": "f_bigmirror", "fg": 786, "rotates": false },
+        { "id": "f_bigmirror_b", "fg": 787, "rotates": false },
+        { "id": "f_entertainment_center", "fg": 800, "rotates": false },
+        { "id": "f_wardrobe", "fg": 837, "rotates": false },
+        { "id": "f_glass_cabinet", "fg": 814, "rotates": false },
+        { "id": "f_filing_cabinet", "fg": 805, "rotates": false },
+        { "id": "f_file_cabinet", "fg": 804, "rotates": false },
+        { "id": "f_workbench", "fg": 842, "rotates": false },
+        { "id": "f_warehouse_shelf", "fg": 838, "rotates": false },
+        { "id": "f_clothing_rail", "fg": 792, "rotates": false },
+        { "id": "f_shower", "fg": 830, "rotates": false },
+        { "id": "f_dishwasher", "fg": 795, "rotates": false },
+        { "id": "f_water_heater", "fg": 840, "rotates": false },
+        { "id": "f_home_furnace", "fg": 818, "rotates": false },
+        { "id": "f_woodstove", "fg": 841, "rotates": false },
+        { "id": "f_chimney", "fg": 791, "rotates": false },
+        { "id": "f_water_dispenser", "fg": 839, "rotates": false },
+        { "id": "f_vending_c", "fg": 834, "rotates": false },
+        { "id": "f_vending_o", "fg": 835, "rotates": false },
+        { "id": "f_aut_gas_console", "fg": 780, "rotates": false },
+        { "id": "f_aut_gas_console_o", "fg": 781, "rotates": false },
+        { "id": "f_displaycase", "fg": 796, "rotates": false },
+        { "id": "f_displaycase_b", "fg": 797, "rotates": false },
+        { "id": "f_displaycase_o", "fg": 798, "rotates": false },
+        { "id": "f_freezer", "fg": 809, "rotates": false },
+        { "id": "f_freezer_on", "fg": 811, "rotates": false },
+        { "id": "f_freezer_off", "fg": 810, "rotates": false },
+        { "id": "f_fridge_on", "fg": 813, "rotates": false },
+        { "id": "f_fridge_off", "fg": 812, "rotates": false },
+        { "id": [ "f_gunsafe_c", "f_gunsafe_ml", "f_gunsafe_mj" ], "fg": 815, "rotates": false },
+        { "id": "f_gunsafe_o", "fg": 816, "rotates": false },
+        { "id": "f_safe_c", "fg": 827, "rotates": false },
+        { "id": "f_safe_o", "fg": 828, "rotates": false },
+        { "id": "f_crate_o", "fg": 793, "rotates": false },
+        { "id": "f_birdbath", "fg": 788, "rotates": false },
+        { "id": "f_deckchair", "fg": 794, "rotates": false },
+        { "id": "f_piano", "fg": 821, "rotates": false },
+        { "id": "f_pool_table", "fg": 822, "rotates": false },
+        { "id": "f_speaker_cabinet", "fg": 832, "rotates": false },
+        { "id": "f_beaded_door", "fg": 783, "rotates": false },
+        { "id": "f_beaded_door_o", "fg": 784, "rotates": false },
+        { "id": "t_little_column", "fg": 913, "rotates": false, "bg": 2 },
+        { "id": [ "t_reinforced_glass", "t_laminated_glass" ], "fg": 951, "rotates": false, "bg": 2 },
+        { "id": "t_reinforced_glass_shutter", "fg": 952, "rotates": false, "bg": 2 },
+        { "id": "t_reinforced_glass_shutter_open", "fg": 953, "rotates": false, "bg": 2 },
+        { "id": [ "t_reinforced_door_glass_c", "t_laminated_door_glass_c" ], "fg": 949, "rotates": false, "bg": 2 },
+        { "id": [ "t_reinforced_door_glass_o", "t_laminated_door_glass_o" ], "fg": 950, "rotates": false, "bg": 7 },
+        { "id": "t_window_stained_green", "fg": 1039, "rotates": false, "bg": 2 },
+        { "id": "t_window_stained_red", "fg": 1040, "rotates": false, "bg": 2 },
+        { "id": "t_window_stained_blue", "fg": 1038, "rotates": false, "bg": 2 },
+        { "id": "t_gas_tank", "fg": 876, "rotates": false, "bg": 2 },
+        { "id": "t_sandbox", "fg": 970, "rotates": false, "bg": 10 },
+        { "id": "f_recycle_bin", "fg": 824, "rotates": false },
+        { "id": "f_barricade_road", "fg": 782, "rotates": false },
+        { "id": "f_sandbag_wall", "fg": 829, "rotates": false },
+        { "id": "f_brazier", "fg": 789, "rotates": false },
+        { "id": "f_eyewash", "fg": 803, "rotates": false },
+        { "id": "f_drill_press", "fg": 799, "rotates": false },
+        { "id": "f_hydraulic_press", "fg": 819, "rotates": false },
+        { "id": "f_heavy_lathe", "fg": 817, "rotates": false },
+        { "id": "t_plut_generator", "fg": 914, "rotates": false, "bg": 2 },
+        { "id": "t_generator_broken", "fg": 878, "rotates": false, "bg": 2 },
+        { "id": "f_arcfurnace_empty", "fg": 779, "rotates": false },
+        { "id": "f_vent_pipe", "fg": 836, "rotates": false },
+        { "id": "f_roof_turbine_vent", "fg": 825, "rotates": false },
+        { "id": "f_small_satelitte_dish", "fg": 831, "rotates": false },
+        { "id": "f_TV_antenna", "fg": 777, "rotates": false },
+        { "id": "f_cellphone_booster", "fg": 790, "rotates": false },
+        { "id": "f_air_conditioner", "fg": 778, "rotates": false },
+        { "id": "f_treadmill", "fg": 833, "rotates": false },
+        { "id": "f_ergometer", "fg": 801, "rotates": false },
+        { "id": "f_exercise", "fg": 802, "rotates": false },
+        { "id": "f_punching_bag", "fg": 823, "rotates": false },
+        { "id": "mon_haulerbot", "fg": 844, "rotates": false, "bg": 546 },
+        { "id": "mon_turret_riot", "fg": 845, "rotates": false, "bg": 546 },
+        { "id": "mon_turret_searchlight", "fg": 846, "rotates": false, "bg": 546 },
+        { "id": "f_rubble", "fg": 826, "rotates": false },
+        { "id": "f_wreckage", "fg": 843, "rotates": false },
+        { "id": "f_ladder", "fg": 820, "rotates": false },
+        { "id": "f_bed_frame", "fg": 785, "rotates": false }
+      ]
+    },
+    {
+      "file": "wardrobe.png",
+      "//": "range 1049 to 1352",
+      "tiles": [
+        { "id": "longshirt", "fg": 1131, "rotates": false },
+        { "id": [ "tshirt", "tshirt_text", "tshirt_tour" ], "fg": 1334, "rotates": false },
+        {
+          "id": [ "overlay_worn_tshirt", "overlay_worn_tshirt_text", "overlay_worn_tshirt_tour" ],
+          "fg": 1280,
+          "rotates": false
+        },
+        { "id": "striped_shirt", "fg": 1322, "rotates": false },
+        { "id": "overlay_worn_striped_shirt", "fg": 1270, "rotates": false },
+        { "id": "dress_shirt", "fg": 1084, "rotates": false },
+        { "id": "overlay_worn_dress_shirt", "fg": 1190, "rotates": false },
+        { "id": "tank_top", "fg": 1328, "rotates": false },
+        { "id": "overlay_worn_tank_top", "fg": 1275, "rotates": false },
+        { "id": "sweater", "fg": 1326, "rotates": false },
+        { "id": "overlay_worn_sweater", "fg": 1273, "rotates": false },
+        { "id": "sweatshirt", "fg": 1327, "rotates": false },
+        { "id": "overlay_worn_sweatshirt", "fg": 1274, "rotates": false },
+        { "id": "hoodie", "fg": 1117, "rotates": false },
+        { "id": "overlay_worn_hoodie", "fg": 1226, "rotates": false },
+        { "id": "wool_hoodie", "fg": 1342, "rotates": false },
+        { "id": "overlay_worn_wool_hoodie", "fg": 1289, "rotates": false },
+        { "id": "jacket_army", "fg": 1118, "rotates": false },
+        { "id": "overlay_worn_jacket_army", "fg": 1227, "rotates": false },
+        { "id": "jacket_light", "fg": 1122, "rotates": false },
+        { "id": "overlay_worn_jacket_light", "fg": 1232, "rotates": false },
+        { "id": [ "jacket_leather", "jacket_leather_mod" ], "fg": 1121, "rotates": false },
+        { "id": [ "overlay_worn_jacket_leather", "overlay_worn_jacket_leather_mod" ], "fg": 1231, "rotates": false },
+        { "id": "jacket_jean", "fg": 1120, "rotates": false },
+        { "id": "overlay_worn_jacket_jean", "fg": 1230, "rotates": false },
+        { "id": "jacket_flannel", "fg": 1119, "rotates": false },
+        { "id": "overlay_worn_jacket_flannel", "fg": 1229, "rotates": false },
+        { "id": "coat_lab", "fg": 1077, "rotates": false },
+        { "id": "overlay_worn_coat_lab", "fg": 1184, "rotates": false },
+        { "id": "trenchcoat", "fg": 1333, "rotates": false },
+        { "id": "overlay_worn_trenchcoat", "fg": 1279, "rotates": false },
+        { "id": "coat_rain", "fg": 1078, "rotates": false },
+        { "id": "overlay_worn_coat_rain", "fg": 1185, "rotates": false },
+        { "id": "cassock", "fg": 1072, "rotates": false },
+        { "id": "overlay_worn_cassock", "fg": 1181, "rotates": false },
+        { "id": "thawb", "fg": 1329, "rotates": false },
+        { "id": "overlay_worn_thawb", "fg": 1276, "rotates": false },
+        { "id": "coat_winter", "fg": 1079, "rotates": false },
+        { "id": "overlay_worn_coat_winter", "fg": 1186, "rotates": false },
+        { "id": "winter_jacket_army", "fg": 1340, "rotates": false },
+        { "id": "overlay_worn_winter_jacket_army", "fg": 1287, "rotates": false },
+        { "id": [ "suit", "tux" ], "fg": 1323, "rotates": false },
+        { "id": [ "overlay_worn_suit", "overlay_worn_tux" ], "fg": 1271, "rotates": false },
+        { "id": "blazer", "fg": 1059, "rotates": false },
+        { "id": "overlay_worn_blazer", "fg": 1167, "rotates": false },
+        { "id": [ "ballistic_vest_esapi", "kevlar" ], "fg": 1052, "rotates": false },
+        { "id": [ "overlay_worn_ballistic_vest_esapi", "overlay_worn_kevlar" ], "fg": 1159, "rotates": false },
+        { "id": "jumpsuit", "fg": 1124, "rotates": false },
+        { "id": "overlay_worn_jumpsuit", "fg": 1233, "rotates": false },
+        { "id": "thermal_suit", "fg": 1330, "rotates": false },
+        { "id": "overlay_worn_thermal_suit", "fg": 1277, "rotates": false },
+        { "id": "under_armor", "fg": 1335, "rotates": false },
+        { "id": "overlay_worn_under_armor", "fg": 1281, "rotates": false },
+        { "id": "polo_shirt", "fg": 1299, "rotates": false },
+        { "id": "overlay_worn_polo_shirt", "fg": 1250, "rotates": false },
+        { "id": "jeans", "fg": 1123, "rotates": false },
+        { "id": "pants", "fg": 1292, "rotates": false },
+        { "id": "overlay_worn_pants", "fg": 1246, "rotates": false },
+        { "id": "pants_cargo", "fg": 1294, "rotates": false },
+        { "id": "overlay_worn_pants_cargo", "fg": 1248, "rotates": false },
+        { "id": "pants_army", "fg": 1293, "rotates": false },
+        { "id": "overlay_worn_pants_army", "fg": 1247, "rotates": false },
+        { "id": "winter_pants_army", "fg": 1341, "rotates": false },
+        { "id": "overlay_worn_winter_pants_army", "fg": 1288, "rotates": false },
+        { "id": "shorts", "fg": 1307, "rotates": false },
+        { "id": "overlay_worn_shorts", "fg": 1256, "rotates": false },
+        { "id": "shorts_cargo", "fg": 1308, "rotates": false },
+        { "id": "overlay_worn_shorts_cargo", "fg": 1257, "rotates": false },
+        { "id": "shorts_denim", "fg": 1309, "rotates": false },
+        { "id": "overlay_worn_shorts_denim", "fg": 1258, "rotates": false },
+        { "id": "breeches", "fg": 1071, "rotates": false },
+        { "id": "overlay_worn_breeches", "fg": 1179, "rotates": false },
+        { "id": "striped_pants", "fg": 1321, "rotates": false },
+        { "id": "overlay_worn_striped_pants", "fg": 1269, "rotates": false },
+        { "id": [ "stockings", "stockings_wool" ], "fg": 1319, "rotates": false },
+        { "id": [ "overlay_worn_stockings", "overlay_worn_stockings_wool" ], "fg": 1266, "rotates": false },
+        { "id": "pants_leather", "fg": 1295, "rotates": false },
+        { "id": "overlay_worn_pants_leather", "fg": 1269, "rotates": false },
+        { "id": "long_underpants", "fg": 1130, "rotates": false },
+        { "id": "overlay_worn_long_underpants", "fg": 1239, "rotates": false },
+        { "id": "boxer_shorts", "fg": 1067, "rotates": false },
+        { "id": "overlay_worn_boxer_shorts", "fg": 1175, "rotates": false },
+        { "id": "boxer_briefs", "fg": 1066, "rotates": false },
+        { "id": "overlay_worn_boxer_briefs", "fg": 1174, "rotates": false },
+        { "id": "boy_shorts", "fg": 1069, "rotates": false },
+        { "id": "overlay_worn_boy_shorts", "fg": 1177, "rotates": false },
+        { "id": "under_armor_shorts", "fg": 1336, "rotates": false },
+        { "id": "overlay_worn_under_armor_shorts", "fg": 1282, "rotates": false },
+        { "id": "panties", "fg": 1291, "rotates": false },
+        { "id": "overlay_worn_panties", "fg": 1245, "rotates": false },
+        { "id": "bikini_bottom", "fg": 1057, "rotates": false },
+        { "id": "overlay_worn_bikini_bottom", "fg": 1165, "rotates": false },
+        { "id": "bikini_top", "fg": 1058, "rotates": false },
+        { "id": "overlay_worn_bikini_top", "fg": 1166, "rotates": false },
+        { "id": "bra", "fg": 1070, "rotates": false },
+        { "id": "overlay_worn_bra", "fg": 1178, "rotates": false },
+        { "id": "sports_bra", "fg": 1318, "rotates": false },
+        { "id": "overlay_worn_sports_bra", "fg": 1265, "rotates": false },
+        { "id": "chestwrap", "fg": 1074, "rotates": false },
+        { "id": "overlay_worn_chestwrap", "fg": 1183, "rotates": false },
+        { "id": "slippers", "fg": 1314, "rotates": false },
+        { "id": "overlay_worn_slippers", "fg": 1262, "rotates": false },
+        { "id": "straw_sandals", "fg": 1320, "rotates": false },
+        { "id": "overlay_worn_straw_sandals", "fg": 1268, "rotates": false },
+        { "id": "sneakers", "fg": 1315, "rotates": false },
+        { "id": "lowtops", "fg": 1132, "rotates": false },
+        { "id": "overlay_worn_lowtops", "fg": 1240, "rotates": false },
+        { "id": "dress_shoes", "fg": 1085, "rotates": false },
+        { "id": "overlay_worn_dress_shoes", "fg": 1191, "rotates": false },
+        { "id": "boots", "fg": 1060, "rotates": false },
+        { "id": "overlay_worn_boots", "fg": 1168, "rotates": false },
+        { "id": "boots_hiking", "fg": 1062, "rotates": false },
+        { "id": "overlay_worn_boots_hiking", "fg": 1170, "rotates": false },
+        { "id": "boots_combat", "fg": 1061, "rotates": false },
+        { "id": "overlay_worn_boots_combat", "fg": 1169, "rotates": false },
+        { "id": "boots_steel", "fg": 1064, "rotates": false },
+        { "id": "overlay_worn_boots_steel", "fg": 1172, "rotates": false },
+        { "id": "boots_rubber", "fg": 1063, "rotates": false },
+        { "id": "overlay_worn_boots_rubber", "fg": 1171, "rotates": false },
+        { "id": "boots_winter", "fg": 1065, "rotates": false },
+        { "id": "overlay_worn_boots_winter", "fg": 1173, "rotates": false },
+        { "id": [ "socks", "socks_ankle" ], "fg": 1316, "rotates": false },
+        { "id": [ "overlay_worn_socks", "overlay_worn_socks_ankle" ], "fg": 1263, "rotates": false },
+        { "id": [ "socks_wool", "socks_thick" ], "fg": 1317, "rotates": false },
+        { "id": [ "overlay_worn_socks_wool", "overlay_worn_socks_thick" ], "fg": 1264, "rotates": false },
+        { "id": [ "gloves_liner", "gloves_liner_wool" ], "fg": 1096, "rotates": false },
+        { "id": [ "overlay_worn_gloves_liner", "overlay_worn_gloves_liner_wool" ], "fg": 1203, "rotates": false },
+        { "id": "gloves_wool", "fg": 1099, "rotates": false },
+        { "id": "overlay_worn_gloves_wool", "fg": 1207, "rotates": false },
+        { "id": "gloves_work", "fg": 1100, "rotates": false },
+        { "id": "overlay_worn_gloves_work", "fg": 1208, "rotates": false },
+        { "id": "gloves_leather", "fg": 1095, "rotates": false },
+        { "id": "overlay_worn_gloves_leather", "fg": 1201, "rotates": false },
+        { "id": "gloves_tactical", "fg": 1098, "rotates": false },
+        { "id": "overlay_worn_gloves_tactical", "fg": 1206, "rotates": false },
+        { "id": [ "gloves_fingerless", "gloves_fingerless_mod" ], "fg": 1094, "rotates": false },
+        {
+          "id": [ "overlay_worn_gloves_fingerless", "overlay_worn_gloves_fingerless_mod" ],
+          "fg": 1200,
+          "rotates": false
+        },
+        { "id": "gloves_medical", "fg": 1097, "rotates": false },
+        { "id": "overlay_worn_gloves_medical", "fg": 1204, "rotates": false },
+        { "id": "wristwatch", "fg": 1343, "rotates": false },
+        { "id": "overlay_worn_wristwatch", "fg": 1290, "rotates": false },
+        { "id": "diving_watch", "fg": 1083, "rotates": false },
+        { "id": "overlay_worn_diving_watch", "fg": 1189, "rotates": false },
+        { "id": "game_watch", "fg": 1091, "rotates": false },
+        { "id": "overlay_worn_game_watch", "fg": 1198, "rotates": false },
+        { "id": "gold_watch", "fg": 1102, "rotates": false },
+        { "id": "overlay_worn_gold_watch", "fg": 1210, "rotates": false },
+        { "id": "silver_watch", "fg": 1311, "rotates": false },
+        { "id": "overlay_worn_silver_watch", "fg": 1260, "rotates": false },
+        { "id": "hat_ball", "fg": 1105, "rotates": false },
+        { "id": [ "hat_boonie", "hat_hunting" ], "fg": 1106, "rotates": false },
+        { "id": [ "overlay_worn_hat_boonie", "overlay_worn_hat_hunting" ], "fg": 1213, "rotates": false },
+        { "id": "hat_knit", "fg": 1109, "rotates": false },
+        { "id": "overlay_worn_hat_knit", "fg": 1217, "rotates": false },
+        { "id": "kufi", "fg": 1127, "rotates": false },
+        { "id": "overlay_worn_kufi", "fg": 1236, "rotates": false },
+        { "id": "hat_fur", "fg": 1107, "rotates": false },
+        { "id": "overlay_worn_hat_fur", "fg": 1215, "rotates": false },
+        { "id": "hat_hard", "fg": 1108, "rotates": false },
+        { "id": "overlay_worn_hat_hard", "fg": 1216, "rotates": false },
+        { "id": "helmet_army", "fg": 1111, "rotates": false },
+        { "id": "overlay_worn_helmet_army", "fg": 1219, "rotates": false },
+        { "id": "helmet_steel", "fg": 1114, "rotates": false },
+        { "id": "overlay_worn_helmet_steel", "fg": 1223, "rotates": false },
+        { "id": "helmet_liner", "fg": 1112, "rotates": false },
+        { "id": "overlay_worn_helmet_liner", "fg": 1221, "rotates": false },
+        { "id": "helmet_motor", "fg": 1113, "rotates": false },
+        { "id": "overlay_worn_helmet_motor", "fg": 1222, "rotates": false },
+        { "id": "firehelmet", "fg": 1089, "rotates": false },
+        { "id": "overlay_worn_firehelmet", "fg": 1196, "rotates": false },
+        { "id": [ "glasses_eye", "glasses_reading", "glasses_bifocal" ], "fg": 1092, "rotates": false },
+        { "id": [ "glasses_safety", "glasses_bal" ], "fg": 1093, "rotates": false },
+        { "id": [ "overlay_worn_glasses_safety", "overlay_worn_glasses_bal" ], "fg": 1199, "rotates": false },
+        { "id": "goggles_welding", "fg": 1101, "rotates": false },
+        { "id": "overlay_worn_goggles_welding", "fg": 1209, "rotates": false },
+        { "id": [ "sunglasses", "fancy_sunglasses", "aviators", "fitover_sunglasses" ], "fg": 1325, "rotates": false },
+        {
+          "id": [
+            "overlay_worn_sunglasses",
+            "overlay_worn_fancy_sunglasses",
+            "overlay_worn_aviators",
+            "overlay_worn_fitover_sunglasses"
+          ],
+          "fg": 1272,
+          "rotates": false
+        },
+        { "id": "daypack", "fg": 1081, "rotates": false },
+        { "id": "overlay_worn_daypack", "fg": 1187, "rotates": false },
+        { "id": "backpack_leather", "fg": 1051, "rotates": false },
+        { "id": "overlay_worn_backpack_leather", "fg": 1158, "rotates": false },
+        { "id": [ "molle_pack", "backpack_tactical_large", "rucksack" ], "fg": 1136, "rotates": false },
+        {
+          "id": [ "overlay_worn_molle_pack", "overlay_worn_backpack_tactical_large", "overlay_worn_rucksack" ],
+          "fg": 1244,
+          "rotates": false
+        },
+        { "id": "backpack_hiking", "fg": 1050, "rotates": false },
+        { "id": "overlay_worn_backpack_hiking", "fg": 1157, "rotates": false },
+        { "id": "slingpack", "fg": 1313, "rotates": false },
+        { "id": "overlay_worn_slingpack", "fg": 1261, "rotates": false },
+        { "id": "purse", "fg": 1300, "rotates": false },
+        { "id": "overlay_worn_purse", "fg": 1251, "rotates": false },
+        { "id": "duffelbag", "fg": 1086, "rotates": false },
+        { "id": "overlay_worn_duffelbag", "fg": 1192, "rotates": false },
+        { "id": "fanny", "fg": 1088, "rotates": false },
+        { "id": "overlay_worn_fanny", "fg": 1195, "rotates": false },
+        { "id": "dive_bag", "fg": 1082, "rotates": false },
+        { "id": "overlay_worn_dive_bag", "fg": 1188, "rotates": false },
+        { "id": "golf_bag", "fg": 1103, "rotates": false },
+        { "id": "overlay_worn_golf_bag", "fg": 1211, "rotates": false },
+        { "id": [ "quiver_large", "quiver" ], "fg": 1301, "rotates": false },
+        { "id": [ "overlay_worn_quiver_large", "overlay_worn_quiver" ], "fg": 1252, "rotates": false },
+        { "id": [ "suitcase_l", "suitcase_m" ], "fg": 1324, "rotates": false },
+        { "id": "plastic_shopping_bag", "fg": 1297, "rotates": false },
+        { "id": "holster", "fg": 1115, "rotates": false },
+        { "id": "overlay_worn_holster", "fg": 1224, "rotates": false },
+        { "id": "sheath", "fg": 1306, "rotates": false },
+        { "id": "overlay_worn_sheath", "fg": 1255, "rotates": false },
+        { "id": "scabbard", "fg": 1303, "rotates": false },
+        { "id": "overlay_worn_scabbard", "fg": 1253, "rotates": false },
+        { "id": [ "legpouch", "legpouch_large" ], "fg": 1129, "rotates": false },
+        { "id": [ "overlay_worn_legpouch", "overlay_worn_legpouch_large" ], "fg": 1238, "rotates": false },
+        { "id": "flintlock_pouch", "fg": 1090, "rotates": false },
+        { "id": "overlay_worn_flintlock_pouch", "fg": 1197, "rotates": false },
+        { "id": "shoulder_holster", "fg": 1310, "rotates": false },
+        { "id": "overlay_worn_shoulder_holster", "fg": 1259, "rotates": false },
+        { "id": "police_belt", "fg": 1298, "rotates": false },
+        { "id": "overlay_worn_police_belt", "fg": 1249, "rotates": false },
+        { "id": "webbing_belt", "fg": 1339, "rotates": false },
+        { "id": "overlay_worn_webbing_belt", "fg": 1286, "rotates": false },
+        { "id": "tool_belt", "fg": 1331, "rotates": false },
+        { "id": "overlay_worn_tool_belt", "fg": 1278, "rotates": false },
+        { "id": "leather_belt", "fg": 1128, "rotates": false },
+        { "id": "overlay_worn_leather_belt", "fg": 1237, "rotates": false },
+        { "id": "grenadebandolier", "fg": 1104, "rotates": false },
+        { "id": "overlay_worn_grenadebandolier", "fg": 1212, "rotates": false },
+        { "id": "bandolier_pistol", "fg": 1054, "rotates": false },
+        { "id": "overlay_worn_bandolier_pistol", "fg": 1162, "rotates": false },
+        { "id": "bandolier_shotgun", "fg": 1055, "rotates": false },
+        { "id": "overlay_worn_bandolier_shotgun", "fg": 1163, "rotates": false },
+        { "id": "bandana", "fg": 1053, "rotates": false },
+        { "id": "overlay_worn_bandana", "fg": 1160, "rotates": false },
+        { "id": "mask_dust", "fg": 1133, "rotates": false },
+        { "id": "overlay_worn_mask_dust", "fg": 1241, "rotates": false },
+        { "id": "mask_filter", "fg": 1134, "rotates": false },
+        { "id": "overlay_worn_mask_filter", "fg": 1242, "rotates": false },
+        { "id": "mask_gas", "fg": 1135, "rotates": false },
+        { "id": "overlay_worn_mask_gas", "fg": 1243, "rotates": false },
+        { "id": [ "knit_scarf", "knit_scarf_loose" ], "fg": 1126, "rotates": false },
+        { "id": [ "overlay_worn_knit_scarf", "overlay_worn_knit_scarf_loose" ], "fg": 1235, "rotates": false },
+        { "id": [ "scarf", "scarf_loose" ], "fg": 1304, "rotates": false },
+        { "id": [ "overlay_worn_scarf", "overlay_worn_scarf_loose" ], "fg": 1254, "rotates": false },
+        { "id": "wearable_light", "fg": 1337, "rotates": false },
+        { "id": "overlay_worn_wearable_light", "fg": 1284, "rotates": false },
+        { "id": "wearable_light_on", "fg": 1338, "rotates": false },
+        { "id": "overlay_worn_wearable_light_on", "fg": 1285, "rotates": false },
+        { "id": "ear_plugs", "fg": 1087, "rotates": false },
+        { "id": "overlay_worn_ear_plugs", "fg": 1193, "rotates": false },
+        { "id": [ "knee_pads", "elbow_pads", "armguard_soft" ], "fg": 1125, "rotates": false },
+        { "id": "overlay_worn_knee_pads", "fg": 1234, "rotates": false },
+        { "id": [ "overlay_worn_elbow_pads", "overlay_worn_armguard_soft" ], "fg": 1194, "rotates": false },
+        { "id": "ceramic_ballistic_plate", "fg": 1073, "rotates": false },
+        { "id": "overlay_worn_ceramic_ballistic_plate", "fg": 1182, "rotates": false },
+        { "id": "towel", "fg": 1332, "rotates": false },
+        { "id": "sleeping_bag_roll", "fg": 1312, "rotates": false },
+        { "id": "afs_quilt_patchwork", "fg": 1049, "rotates": false },
+        { "id": "child_book", "fg": 1075, "rotates": false },
+        { "id": "news_regional", "fg": 1137, "rotates": false },
+        { "id": "overlay_worn_bandana_head", "fg": 1161, "rotates": false },
+        { "id": [ "overlay_worn_gloves_light", "overlay_worn_gloves_winter" ], "fg": 1202, "rotates": false },
+        { "id": "overlay_worn_gloves_rubber", "fg": 1205, "rotates": false },
+        { "id": "overlay_worn_briefs", "fg": 1180, "rotates": false },
+        { "id": [ "overlay_worn_undershirt", "overlay_worn_long_undertop" ], "fg": 1283, "rotates": false },
+        { "id": "overlay_worn_jacket_evac", "fg": 1228, "rotates": false },
+        { "id": "overlay_worn_hat_cotton", "fg": 1214, "rotates": false },
+        { "id": "overlay_worn_helmet_bike", "fg": 1220, "rotates": false },
+        { "id": "overlay_worn_straw_fedora", "fg": 1267, "rotates": false },
+        {
+          "id": [
+            "overlay_wielded_pockknife",
+            "overlay_wielded_knife_folding",
+            "overlay_wielded_knife_swissarmy",
+            "overlay_wielded_switchblade"
+          ],
+          "fg": 1149,
+          "rotates": false
+        },
+        {
+          "id": [
+            "overlay_wielded_knife_steak",
+            "overlay_wielded_knife_hunting",
+            "overlay_wielded_knife_carving",
+            "overlay_wielded_knife_butcher"
+          ],
+          "fg": 1144,
+          "rotates": false
+        },
+        { "id": "overlay_wielded_multitool", "fg": 1148, "rotates": false },
+        { "id": [ "overlay_wielded_rock", "overlay_wielded_sharp_rock" ], "fg": 1151, "rotates": false },
+        { "id": "overlay_wielded_flashlight_on", "fg": 1140, "rotates": false },
+        { "id": [ "overlay_wielded_smart_phone", "overlay_wielded_cell_phone" ], "fg": 1154, "rotates": false },
+        { "id": [ "overlay_wielded_lighter", "overlay_wielded_ref_lighter" ], "fg": 1145, "rotates": false },
+        { "id": "overlay_wielded_hammer", "fg": 1142, "rotates": false },
+        { "id": "overlay_wielded_hatchet", "fg": 1143, "rotates": false },
+        { "id": "overlay_wielded_screwdriver", "fg": 1152, "rotates": false },
+        { "id": [ "overlay_wielded_machete", "overlay_wielded_katana" ], "fg": 1147, "rotates": false },
+        { "id": "overlay_wielded_wrench", "fg": 1156, "rotates": false },
+        {
+          "id": [
+            "overlay_wielded_spear_wood",
+            "overlay_wielded_spear_knife",
+            "overlay_wielded_spear_pipe",
+            "overlay_wielded_spear_steel",
+            "overlay_wielded_spear_stone"
+          ],
+          "fg": 1155,
+          "rotates": false
+        },
+        { "id": [ "overlay_wielded_shovel", "overlay_wielded_e_tool" ], "fg": 1153, "rotates": false },
+        { "id": [ "overlay_wielded_cudgel", "overlay_wielded_baton" ], "fg": 1139, "rotates": false },
+        {
+          "id": [
+            "overlay_wielded_glock_17",
+            "overlay_wielded_glock_19",
+            "overlay_wielded_m1911",
+            "overlay_wielded_m17",
+            "overlay_wielded_m9",
+            "overlay_wielded_usp_45",
+            "overlay_wielded_usp_9mm"
+          ],
+          "fg": 1141,
+          "rotates": false
+        },
+        {
+          "id": [ "overlay_wielded_m4a1", "overlay_wielded_ar15", "overlay_wielded_ak47" ],
+          "fg": 1146,
+          "rotates": false
+        },
+        {
+          "id": [
+            "overlay_wielded_remington_870",
+            "overlay_wielded_remington_1100",
+            "overlay_wielded_shotgun_d",
+            "overlay_wielded_shotgun_s"
+          ],
+          "fg": 1150,
+          "rotates": false
+        },
+        { "id": "overlay_wielded_crossbow", "fg": 1138, "rotates": false },
+        { "id": "classic_literature", "fg": 1076, "rotates": false },
+        { "id": "scots_cookbook", "fg": 1305, "rotates": false },
+        { "id": "philosophy_book", "fg": 1296, "rotates": false },
+        { "id": "recipe_arrows", "fg": 1302, "rotates": false },
+        { "id": "bead_bracelet", "fg": 1056, "rotates": false },
+        { "id": "overlay_worn_bead_bracelet", "fg": 1164, "rotates": false },
+        { "id": "holy_symbol", "fg": 1116, "rotates": false },
+        { "id": "overlay_worn_holy_symbol", "fg": 1225, "rotates": false },
+        { "id": "boxing_gloves", "fg": 1068, "rotates": false },
+        { "id": "overlay_worn_boxing_gloves", "fg": 1176, "rotates": false },
+        { "id": "headscarf", "fg": 1110, "rotates": false },
+        { "id": "overlay_worn_headscarf", "fg": 1218, "rotates": false },
+        { "id": [ "corpse_generic_boy", "corpse_generic_girl" ], "fg": 1080, "rotates": false }
+      ]
+    },
+    {
+      "file": "loot.png",
+      "//": "range 1353 to 1464",
+      "tiles": [
+        { "id": "lighter", "rotates": false, "fg": 1405 },
+        { "id": "matches", "rotates": false, "fg": 1406 },
+        { "id": [ "pockknife", "knife_folding" ], "rotates": false, "fg": 1418 },
+        { "id": "knife_hunting", "rotates": false, "fg": 1437 },
+        { "id": [ "knife_chef", "knife_butcher" ], "rotates": false, "fg": 1403 },
+        { "id": "knife_bread", "rotates": false, "fg": 1363 },
+        { "id": "screwdriver", "rotates": false, "fg": 1432 },
+        { "id": "hammer", "rotates": false, "fg": 1395 },
+        { "id": "wrench", "rotates": false, "fg": 1451 },
+        { "id": "pliers", "rotates": false, "fg": 1417 },
+        { "id": "hatchet", "rotates": false, "fg": 1396 },
+        { "id": "toolbox", "rotates": false, "fg": 1446 },
+        { "id": "broom", "rotates": false, "fg": 1365 },
+        { "id": "sm_extinguisher", "rotates": false, "fg": 1384 },
+        { "id": "sewing_kit", "rotates": false, "fg": 1435 },
+        { "id": "water_clean", "rotates": false, "fg": 1375 },
+        { "id": "canteen", "rotates": false, "fg": 1368 },
+        { "id": "protein_bar_evac", "rotates": false, "fg": 1424 },
+        { "id": "cig", "rotates": false, "fg": 1374 },
+        { "id": "withered", "rotates": false, "fg": 1416 },
+        { "id": "pine_bough", "rotates": false, "fg": 1362 },
+        { "id": "straw_pile", "rotates": false, "fg": 1441 },
+        { "id": "acorns", "rotates": false, "fg": 1353 },
+        { "id": [ "barley", "seed_barley", "seed_wheat", "seed_oats", "seed_rice" ], "rotates": false, "fg": 1394 },
+        {
+          "id": [
+            "seed_lettuce",
+            "seed_celery",
+            "seed_carrot",
+            "seed_weed",
+            "seed_cabbage",
+            "seed_cotton_boll",
+            "seed_broccoli",
+            "seed_zucchini",
+            "seed_onion",
+            "seed_wildcarrot",
+            "seed_lentils",
+            "seed_thyme",
+            "seed_wild_herbs",
+            "seed_chamomile",
+            "seed_mustard",
+            "seed_canola",
+            "seed_buckwheat",
+            "seed_sugar_beet",
+            "seed_flower",
+            "seed_cactus",
+            "seed_tobacco",
+            "seed_veggy_wild",
+            "seed_dogbane",
+            "seed_chicory",
+            "seed_cattail",
+            "seed_dahlia",
+            "seed_salsify_raw",
+            "seed_bee_balm",
+            "seed_mugwort",
+            "seed_raw_dandelion",
+            "seed_raw_burdock",
+            "seed_rhubarb",
+            "seed_horseradish",
+            "seed_spurge"
+          ],
+          "rotates": false,
+          "fg": 1433
+        },
+        {
+          "id": [
+            "seed_raspberries",
+            "seed_blackberries",
+            "seed_blueberries",
+            "seed_cranberries",
+            "seed_huckleberries",
+            "seed_mulberries",
+            "seed_elderberries",
+            "seed_strawberries",
+            "seed_grapes",
+            "seed_rose",
+            "seed_tomato",
+            "seed_chili_pepper",
+            "seed_coffee_cherry"
+          ],
+          "rotates": false,
+          "fg": 1390
+        },
+        {
+          "id": [ "seed_pumpkin", "seed_sunflower", "seed_cucumber", "seed_beans", "seed_corn", "seed_popcorn" ],
+          "rotates": false,
+          "fg": 1385
+        },
+        { "id": "raspberries", "rotates": false, "fg": 1423 },
+        { "id": "blueberries", "rotates": false, "fg": 1361 },
+        { "id": "blackberries", "rotates": false, "fg": 1359 },
+        { "id": "tomato", "rotates": false, "fg": 1445 },
+        { "id": "apple", "rotates": false, "fg": 1358 },
+        { "id": "cucumber", "rotates": false, "fg": 1381 },
+        { "id": "zucchini", "rotates": false, "fg": 1452 },
+        { "id": "broccoli", "rotates": false, "fg": 1364 },
+        { "id": "sausage_cooked", "rotates": false, "fg": 1430 },
+        { "id": "iron_pot", "rotates": false, "fg": 1399 },
+        { "id": "pot_copper", "rotates": false, "fg": 1420 },
+        { "id": "pot", "rotates": false, "fg": 1419 },
+        { "id": "copper_pan", "rotates": false, "fg": 1377 },
+        { "id": "kettle", "rotates": false, "fg": 1401 },
+        { "id": "casserole", "rotates": false, "fg": 1371 },
+        { "id": "glass_bowl", "rotates": false, "fg": 1393 },
+        { "id": "ceramic_bowl", "rotates": false, "fg": 1373 },
+        { "id": "ceramic_mug", "rotates": false, "fg": 1408 },
+        { "id": "jar_glass", "rotates": false, "fg": 1400 },
+        { "id": "can_food_big", "rotates": false, "fg": 1444 },
+        { "id": "razor_shaving", "rotates": false, "fg": 1425 },
+        { "id": "razor_blade", "rotates": false, "fg": 1360 },
+        { "id": "hair_dryer", "rotates": false, "fg": 1382 },
+        { "id": "pocketwatch", "rotates": false, "fg": 1448 },
+        { "id": "alarmclock", "rotates": false, "fg": 1354 },
+        { "id": [ "flyer", "evac_pamphlet" ], "rotates": false, "fg": 1389 },
+        { "id": "television", "rotates": false, "fg": 1447 },
+        { "id": "laptop", "rotates": false, "fg": 1404 },
+        { "id": "camera", "rotates": false, "fg": 1367 },
+        { "id": "stereo", "rotates": false, "fg": 1440 },
+        { "id": [ "radio", "radio_on" ], "rotates": false, "fg": 1421 },
+        { "id": "rock", "rotates": false, "fg": 1429 },
+        { "id": "sharp_rock", "rotates": false, "fg": 1386 },
+        { "id": "rag", "rotates": false, "fg": 1422 },
+        { "id": "splinter", "rotates": false, "fg": 1438 },
+        { "id": "2x4", "rotates": false, "fg": 1415 },
+        { "id": "thread", "rotates": false, "fg": 1439 },
+        { "id": [ "rope_6", "rope_30", "rope_makeshift_6", "rope_makeshift_30" ], "rotates": false, "fg": 1376 },
+        { "id": "wire", "rotates": false, "fg": 1450 },
+        { "id": "cable", "rotates": false, "fg": 1366 },
+        { "id": [ "string_6", "string_36" ], "rotates": false, "fg": 1442 },
+        { "id": "duct_tape", "rotates": false, "fg": 1443 },
+        { "id": "nail", "rotates": false, "fg": 1410 },
+        { "id": "glass_shard", "rotates": false, "fg": 1392 },
+        { "id": "scrap", "rotates": false, "fg": 1431 },
+        { "id": "processor", "rotates": false, "fg": 1379 },
+        { "id": "wheel_bicycle", "rotates": false, "fg": 1449 },
+        { "id": "ref_lighter", "rotates": false, "fg": 1387 },
+        { "id": "ref_lighter_on", "rotates": false, "fg": 1388 },
+        { "id": "pen", "rotates": false, "fg": 1411 },
+        { "id": "multitool", "rotates": false, "fg": 1409 },
+        { "id": "e_tool", "rotates": false, "fg": 1383 },
+        {
+          "id": [
+            "battery",
+            "light_battery_cell",
+            "light_minus_battery_cell",
+            "light_plus_battery_cell",
+            "light_disposable_cell",
+            "light_minus_disposable_cell"
+          ],
+          "rotates": false,
+          "fg": 1372
+        },
+        {
+          "id": [ "medium_battery_cell", "medium_plus_battery_cell", "medium_disposable_cell" ],
+          "rotates": false,
+          "fg": 1407
+        },
+        {
+          "id": [ "heavy_battery_cell", "heavy_plus_battery_cell", "heavy_disposable_cell" ],
+          "rotates": false,
+          "fg": 1397
+        },
+        { "id": [ "1st_aid", "1st_aid_deluxe" ], "rotates": false, "fg": 1402 },
+        { "id": "1st_aid_ifak", "rotates": false, "fg": 1398 },
+        {
+          "id": [ "medical_gauze", "bandages_makeshift", "bandages_makeshift_bleached", "bandages_makeshift_boiled" ],
+          "rotates": false,
+          "fg": 1391
+        },
+        { "id": [ "disinfectant", "chem_hydrogen_peroxide" ], "rotates": false, "fg": 1357 },
+        { "id": [ "antibiotics", "weak_antibiotic", "strong_antibiotic" ], "rotates": false, "fg": 1356 },
+        { "id": [ "codeine", "tramadol", "oxycodone" ], "rotates": false, "fg": 1355 },
+        { "id": "cotton_ball", "rotates": false, "fg": 1378 },
+        {
+          "id": [
+            "9mm_casing",
+            "357sig_casing",
+            "357mag_casing",
+            "32_casing",
+            "38_casing",
+            "40_casing",
+            "10mm_casing",
+            "44_casing",
+            "45_casing",
+            "45colt_casing",
+            "380_casing",
+            "22_casing"
+          ],
+          "rotates": false,
+          "fg": 1370
+        },
+        {
+          "id": [
+            "223_casing",
+            "300blk_casing",
+            "3006_casing",
+            "300_casing",
+            "308_casing",
+            "277_casing",
+            "762_51_casing",
+            "762R_casing",
+            "762_casing"
+          ],
+          "rotates": false,
+          "fg": 1426
+        },
+        {
+          "id": [ "9mm", "9mmfmj", "9mmP", "9mmP2", "bp_9mm", "bp_9mmfmj", "40sw", "40fmj", "45_jhp", "45_acp" ],
+          "rotates": false,
+          "fg": 1414
+        },
+        { "id": [ "223", "556", "bp_223", "bp_556" ], "rotates": false, "fg": 1428 },
+        { "id": [ "shot_00", "bp_shot_00" ], "rotates": false, "fg": 1436 },
+        {
+          "id": [ "glock_17", "glock_18c", "glock_19", "glock_20", "glock_21", "glock_22", "glock_31" ],
+          "rotates": false,
+          "fg": 1412
+        },
+        { "id": "m17", "rotates": false, "fg": 1434 },
+        {
+          "id": [
+            "glockmag",
+            "glock17_17",
+            "glock40mag",
+            "glock20mag",
+            "glock_21mag",
+            "p226mag_12rd_357sig",
+            "ppq40mag_10rd",
+            "p320mag_17rd_9x19mm"
+          ],
+          "rotates": false,
+          "fg": 1413
+        },
+        { "id": "m4a1", "rotates": false, "fg": 1369 },
+        { "id": "stanag30", "rotates": false, "fg": 1427 },
+        { "id": "cash_card", "rotates": false, "fg": 1380 }
+      ]
+    },
+    {
+      "file": "supplies.png",
+      "//": "range 1465 to 1528",
+      "tiles": [
+        { "id": "funnel", "rotates": false, "fg": 1485 },
+        { "id": "cu_pipe", "rotates": false, "fg": 1479 },
+        { "id": "metal_tank_little", "rotates": false, "fg": 1495 },
+        { "id": "hose", "rotates": false, "fg": 1490 },
+        { "id": "jerrycan", "rotates": false, "fg": 1491 },
+        { "id": "spray_can", "rotates": false, "fg": 1513 },
+        { "id": "pilot_light", "rotates": false, "fg": 1501 },
+        { "id": "pump_complex", "rotates": false, "fg": 1505 },
+        { "id": "recharge_station", "rotates": false, "fg": 1506 },
+        { "id": "bag_zipper", "rotates": false, "fg": 1469 },
+        { "id": "regionaltransportmap", "rotates": false, "fg": 1507 },
+        { "id": "sd_memory_card", "rotates": false, "fg": 1512 },
+        { "id": "veggy_sausage", "rotates": false, "fg": 1526 },
+        { "id": "sausage_blood", "rotates": false, "fg": 1509 },
+        { "id": "lactaid", "rotates": false, "fg": 1493 },
+        { "id": "diazepam", "rotates": false, "fg": 1482 },
+        { "id": "antifungal", "rotates": false, "fg": 1467 },
+        { "id": "prozac", "rotates": false, "fg": 1504 },
+        { "id": "thorazine", "rotates": false, "fg": 1520 },
+        { "id": "mop", "rotates": false, "fg": 1497 },
+        { "id": "mop_folded", "rotates": false, "fg": 1498 },
+        { "id": "hacksaw", "rotates": false, "fg": 1486 },
+        { "id": "curling_iron", "rotates": false, "fg": 1480 },
+        { "id": "extinguisher", "rotates": false, "fg": 1484 },
+        { "id": "candlestick", "rotates": false, "fg": 1471 },
+        { "id": "money_bundle", "rotates": false, "fg": 1496 },
+        { "id": "coin_quarter", "rotates": false, "fg": 1476 },
+        { "id": "knitting_needles", "rotates": false, "fg": 1492 },
+        { "id": [ "umbrella", "teleumbrella" ], "rotates": false, "fg": 1524 },
+        { "id": "steel_chunk", "rotates": false, "fg": 1515 },
+        { "id": "charcoal", "rotates": false, "fg": 1473 },
+        { "id": "motor_tiny", "rotates": false, "fg": 1499 },
+        { "id": "power_supply", "rotates": false, "fg": 1503 },
+        { "id": "hand_crank_charger", "rotates": false, "fg": 1487 },
+        { "id": "hand_pump", "rotates": false, "fg": 1488 },
+        { "id": "tinyweldtank", "rotates": false, "fg": 1521 },
+        { "id": "weldtank", "rotates": false, "fg": 1527 },
+        { "id": "acetylene_machine", "rotates": false, "fg": 1465 },
+        { "id": "angle_grinder", "rotates": false, "fg": 1466 },
+        { "id": "polisher", "rotates": false, "fg": 1502 },
+        { "id": "xacto", "rotates": false, "fg": 1528 },
+        { "id": "screwdriver_set", "rotates": false, "fg": 1511 },
+        { "id": "swage", "rotates": false, "fg": 1517 },
+        { "id": "char_smoker", "rotates": false, "fg": 1472 },
+        { "id": "trimmer_off", "rotates": false, "fg": 1523 },
+        { "id": "lawnmower", "rotates": false, "fg": 1494 },
+        { "id": "crossbow", "rotates": false, "fg": 1478 },
+        { "id": "cutlass_fake", "rotates": false, "fg": 1481 },
+        { "id": "permanent_marker", "rotates": false, "fg": 1500 },
+        { "id": "squeeze_tube", "rotates": false, "fg": 1514 },
+        { "id": "heavy_flashlight", "rotates": false, "fg": 1489 },
+        { "id": "ax", "rotates": false, "fg": 1468 },
+        { "id": "rigid_plastic_sheet", "rotates": false, "fg": 1508 },
+        { "id": "bubblewrap", "rotates": false, "fg": 1470 },
+        { "id": "elec_jackhammer", "rotates": false, "fg": 1483 },
+        { "id": "circsaw_blade", "rotates": false, "fg": 1474 },
+        { "id": "circsaw_off", "rotates": false, "fg": 1475 },
+        { "id": "tofu", "rotates": false, "fg": 1522 },
+        { "id": "teapot", "rotates": false, "fg": 1519 },
+        { "id": "stock_pot", "rotates": false, "fg": 1516 },
+        { "id": "saw", "rotates": false, "fg": 1510 },
+        { "id": "usb_drive", "rotates": false, "fg": 1525 },
+        { "id": "cranberries", "rotates": false, "fg": 1477 },
+        { "id": "talking_doll", "rotates": false, "fg": 1518 }
+      ]
+    },
+    {
+      "file": "creatures.png",
+      "//": "range 1529 to 1624",
+      "tiles": [
+        { "id": "mon_zombie_rot", "fg": 1612, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_brainless", "fg": 1604, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_cop", "fg": 1605, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_swat", "fg": 1615, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_soldier", "fg": 1614, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_runner", "fg": 1613, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_fireman", "fg": 1607, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_hazmat", "fg": 1608, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_technician", "fg": 1617, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_swimmer", "fg": 1616, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_nurse", "fg": 1611, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_acidic", "fg": 1603, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_winged", "fg": 1619, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_thorny", "fg": 1618, "rotates": false, "bg": 546 },
+        { "id": "mon_zombie_necro", "fg": 1610, "rotates": false, "bg": 546 },
+        { "id": "mon_skeleton", "fg": 1588, "rotates": false, "bg": 546 },
+        { "id": [ "mon_zombie_crawler_pupa", "mon_zombie_crawler_pupa_decoy" ], "fg": 1606, "rotates": false },
+        { "id": "mon_zombie_master", "fg": 1609, "rotates": false, "bg": 546 },
+        { "id": "mon_feral_human_pipe", "fg": 1570, "rotates": false, "bg": 546 },
+        { "id": "mon_feral_human_crowbar", "fg": 1569, "rotates": false, "bg": 546 },
+        { "id": "mon_feral_human_axe", "fg": 1567, "rotates": false, "bg": 546 },
+        { "id": "mon_feral_human_chainsaw", "fg": 1568, "rotates": false, "bg": 546 },
+        { "id": "mon_dog", "fg": 1550, "rotates": false },
+        { "id": "mon_dog_gshepherd", "fg": 1559, "rotates": false },
+        { "id": "mon_dog_beagle", "fg": 1553, "rotates": false },
+        { "id": "mon_dog_bcollie", "fg": 1552, "rotates": false },
+        { "id": "mon_dog_dachshund", "fg": 1557, "rotates": false },
+        { "id": "mon_dog_boxer", "fg": 1554, "rotates": false },
+        { "id": "mon_dog_bull", "fg": 1555, "rotates": false },
+        { "id": "mon_dog_pitbullmix", "fg": 1560, "rotates": false },
+        { "id": "mon_dog_rottweiler", "fg": 1562, "rotates": false },
+        { "id": "mon_dog_auscattle", "fg": 1551, "rotates": false },
+        { "id": "mon_dog_gpyrenees", "fg": 1558, "rotates": false },
+        { "id": "mon_dog_pup", "fg": 1561, "rotates": false },
+        { "id": "mon_dog_chihuahua", "fg": 1556, "rotates": false },
+        { "id": "mon_wolf", "fg": 1599, "rotates": false },
+        { "id": "mon_coyote", "fg": 1547, "rotates": false },
+        { "id": "mon_fox_red", "fg": 1575, "rotates": false },
+        { "id": "mon_fox_gray", "fg": 1574, "rotates": false },
+        { "id": "mon_dog_zombie_cop", "fg": 1563, "rotates": false },
+        { "id": "mon_dog_zombie_rot", "fg": 1564, "rotates": false },
+        { "id": "mon_zolf", "fg": 1602, "rotates": false },
+        { "id": "mon_cat", "fg": 1534, "rotates": false },
+        { "id": "mon_cat_black", "fg": 1536, "rotates": false },
+        { "id": "mon_cat_siamese", "fg": 1542, "rotates": false },
+        { "id": "mon_cat_calico", "fg": 1537, "rotates": false },
+        { "id": "mon_cat_tabby", "fg": 1543, "rotates": false },
+        { "id": "mon_cat_bengal", "fg": 1535, "rotates": false },
+        { "id": "mon_cat_longhair", "fg": 1539, "rotates": false },
+        { "id": "mon_cat_maine_coon", "fg": 1540, "rotates": false },
+        { "id": "mon_cat_persian", "fg": 1541, "rotates": false },
+        { "id": "mon_cat_kitten", "fg": 1538, "rotates": false },
+        { "id": "mon_deer", "fg": 1549, "rotates": false },
+        { "id": "mon_moose", "fg": 1583, "rotates": false },
+        { "id": "mon_zeer", "fg": 1601, "rotates": false },
+        { "id": "mon_zoose", "fg": 1620, "rotates": false },
+        { "id": "mon_squirrel", "fg": 1592, "rotates": false },
+        { "id": "mon_squirrel_red", "fg": 1593, "rotates": false },
+        { "id": "mon_chipmunk", "fg": 1546, "rotates": false },
+        { "id": "mon_rabbit", "fg": 1585, "rotates": false },
+        { "id": "mon_hare", "fg": 1580, "rotates": false },
+        { "id": "mon_hare_season_winter", "fg": 1581, "rotates": false },
+        { "id": "mon_black_rat", "fg": 1533, "rotates": false },
+        { "id": "mon_sewer_rat", "fg": 1587, "rotates": false },
+        { "id": "mon_groundhog", "fg": 1579, "rotates": false },
+        { "id": "mon_raccoon", "fg": 1586, "rotates": false },
+        { "id": "mon_opossum", "fg": 1584, "rotates": false },
+        { "id": "mon_bat", "fg": 1530, "rotates": false },
+        { "id": "mon_bat_vampire", "fg": 1531, "rotates": false },
+        { "id": "mon_crow", "fg": 1548, "rotates": false },
+        { "id": "mon_turkey", "fg": 1594, "rotates": false },
+        { "id": "mon_chicken", "fg": 1544, "rotates": false },
+        { "id": "mon_duck", "fg": 1565, "rotates": false },
+        { "id": "mon_goose_canadian", "fg": 1577, "rotates": false },
+        { "id": "mon_goose_canadian_chick", "fg": 1578, "rotates": false },
+        { "id": "mon_duck_chick", "fg": 1566, "rotates": false },
+        { "id": "mon_chicken_chick", "fg": 1545, "rotates": false },
+        { "id": "mon_fish_muskellunge", "fg": 1571, "rotates": false },
+        { "id": "mon_fish_pike", "fg": 1572, "rotates": false },
+        { "id": "mon_wasp", "fg": 1595, "rotates": false },
+        { "id": "mon_wasp_small", "fg": 1597, "rotates": false },
+        { "id": "mon_wasp_guard", "fg": 1596, "rotates": false },
+        { "id": "mon_wasp_small_guard", "fg": 1598, "rotates": false },
+        { "id": "mon_bee", "fg": 1532, "rotates": false },
+        { "id": "mon_fly", "fg": 1573, "rotates": false },
+        { "id": "mon_ant", "fg": 1529, "rotates": false },
+        { "id": "mon_giant_cockroach", "fg": 1576, "rotates": false },
+        { "id": "mon_locust", "fg": 1582, "rotates": false },
+        { "id": "mon_spider_jumping_giant", "fg": 1589, "rotates": false },
+        { "id": "mon_spider_wolf_giant", "fg": 1591, "rotates": false },
+        { "id": "mon_spider_web", "fg": 1590, "rotates": false },
+        { "id": "mon_worm", "fg": 1600, "rotates": false }
+      ]
+    },
+    {
+      "file": "wilds.png",
+      "//": "range 1625 to 1672",
+      "tiles": [
+        { "id": "f_dandelion", "rotates": false, "fg": 1640 },
+        { "id": "f_burdock", "rotates": false, "fg": 1631 },
+        { "id": "f_chamomile", "rotates": false, "fg": 1634 },
+        { "id": "f_flower_tulip", "rotates": false, "fg": 1642 },
+        { "id": "f_flower_spurge", "rotates": false, "fg": 1641 },
+        { "id": "f_black_eyed_susan", "rotates": false, "fg": 1625 },
+        { "id": "f_lily", "rotates": false, "fg": 1645 },
+        { "id": "f_sunflower", "rotates": false, "fg": 1659 },
+        { "id": "f_chicory", "rotates": false, "fg": 1635 },
+        { "id": "f_mustard", "rotates": false, "fg": 1648 },
+        { "id": "f_lilypad", "rotates": false, "fg": 1646 },
+        { "id": "f_lotus", "rotates": false, "fg": 1647 },
+        { "id": "f_cattails", "rotates": false, "fg": 1632 },
+        { "id": "f_cattails_harvested", "rotates": false, "fg": 1633 },
+        { "id": "f_planter", "rotates": false, "fg": 1655 },
+        { "id": "f_plant_seed", "rotates": false, "fg": 1638 },
+        { "id": "f_planter_seed", "rotates": false, "fg": 1638, "bg": 1655 },
+        { "id": "f_plant_seedling", "rotates": false, "fg": 1639 },
+        { "id": "f_planter_seedling", "rotates": false, "fg": 1639, "bg": 1655 },
+        { "id": "f_plant_mature", "rotates": false, "fg": 1637 },
+        { "id": "f_planter_mature", "rotates": false, "fg": 1637, "bg": 1655 },
+        { "id": "f_plant_harvest", "rotates": false, "fg": 1636 },
+        { "id": "f_planter_harvest", "rotates": false, "fg": 1636, "bg": 1655 },
+        { "id": [ "f_boulder_small", "f_boulder_small_underwater" ], "rotates": false, "fg": 1629 },
+        {
+          "id": [ "f_boulder_small_harvested", "f_boulder_small_underwater_harvested" ],
+          "rotates": false,
+          "fg": 1630
+        },
+        { "id": "f_boulder_medium", "rotates": false, "fg": 1628 },
+        { "id": "f_boulder_large", "rotates": false, "fg": 1627 },
+        { "id": "f_rubble_rock", "rotates": false, "fg": 1656 },
+        { "id": "f_leaves_pile", "rotates": false, "fg": 1644 },
+        { "id": "f_woodchips", "rotates": false, "fg": 1666 },
+        { "id": "t_trunk", "rotates": false, "fg": 1665, "bg": 10 },
+        { "id": "t_lake_trunk", "rotates": false, "fg": 1643, "bg": 134 },
+        { "id": "t_pit_shallow", "rotates": false, "fg": 1654, "bg": 56 },
+        { "id": "t_pit", "rotates": false, "fg": 1653, "bg": 56 },
+        { "id": "t_bog_iron", "rotates": false, "fg": 1626, "bg": 89 },
+        {
+          "id": [
+            "t_shrub_blueberry_harvested",
+            "t_shrub_strawberry_harvested",
+            "t_shrub_blackberry_harvested",
+            "t_shrub_raspberry_harvested",
+            "t_shrub_huckleberry_harvested"
+          ],
+          "rotates": false,
+          "fg": 1651,
+          "bg": 10
+        },
+        { "id": [ "t_shrub_grape_harvested", "t_shrub_peanut_harvested" ], "rotates": false, "fg": 1652, "bg": 10 },
+        {
+          "id": [ "t_shrub_rose_harvested", "t_shrub_hydrangea_harvested", "t_shrub_lilac_harvested" ],
+          "rotates": false,
+          "fg": 1650,
+          "bg": 10
+        },
+        { "id": "t_shrub_huckleberry", "rotates": false, "fg": 1657, "bg": 10 },
+        { "id": "t_shrub_huckleberry_season_summer", "rotates": false, "fg": 1658, "bg": 10 },
+        {
+          "id": [
+            "t_shrub_blueberry_season_summer",
+            "t_shrub_blueberry_season_autumn",
+            "t_shrub_blueberry_season_winter",
+            "t_shrub_strawberry_season_summer",
+            "t_shrub_strawberry_season_autumn",
+            "t_shrub_strawberry_season_winter",
+            "t_shrub_blackberry_season_spring",
+            "t_shrub_blackberry_season_autumn",
+            "t_shrub_blackberry_season_winter",
+            "t_shrub_raspberry_season_spring",
+            "t_shrub_raspberry_season_autumn",
+            "t_shrub_raspberry_season_winter",
+            "t_shrub_grape_season_spring",
+            "t_shrub_grape_season_autumn",
+            "t_shrub_grape_season_winter",
+            "t_shrub_peanut_season_spring",
+            "t_shrub_peanut_season_summer",
+            "t_shrub_peanut_season_winter"
+          ],
+          "rotates": false,
+          "fg": 217,
+          "bg": 10
+        },
+        {
+          "id": [ "t_fern_season_summer", "t_fern_season_autumn", "t_fern_season_winter" ],
+          "rotates": false,
+          "fg": 68,
+          "bg": 10
+        },
+        { "id": "t_tree_coca", "rotates": false, "fg": 1661, "bg": 10 },
+        { "id": "t_tree_coca_harvested", "rotates": false, "fg": 1662, "bg": 10 },
+        {
+          "id": [
+            "t_tree_elm_transparent",
+            "t_tree_cottonwood_transparent",
+            "t_tree_birch_transparent",
+            "t_tree_maple_transparent",
+            "t_tree_willow_transparent",
+            "t_tree_blackjack_transparent",
+            "t_tree_juniper_transparent",
+            "t_tree_hickory_transparent",
+            "t_tree_beech_transparent",
+            "t_tree_chestnut_transparent",
+            "t_tree_walnut_transparent",
+            "t_tree_pecan_transparent",
+            "t_tree_hazelnut_transparent",
+            "t_tree_pistachio_transparent",
+            "t_tree_almond_transparent",
+            "t_tree_apple_transparent",
+            "t_tree_pear_transparent",
+            "t_tree_cherry_transparent",
+            "t_tree_peach_transparent",
+            "t_tree_apricot_transparent",
+            "t_tree_plum_transparent",
+            "t_tree_mulberry_transparent",
+            "t_tree_elderberry_transparent",
+            "t_tree_coffee_transparent",
+            "t_tree_cacao_transparent"
+          ],
+          "rotates": false,
+          "fg": 275,
+          "bg": 10
+        },
+        { "id": "t_tree_hickory_dead_transparent", "rotates": false, "fg": 274, "bg": 10 },
+        { "id": "t_tree_maple_tapped_transparent", "rotates": false, "fg": 1660, "bg": 10 },
+        {
+          "id": [
+            "t_tree_birch_harvested_transparent",
+            "t_tree_willow_harvested_transparent",
+            "t_tree_blackjack_harvested_transparent",
+            "t_tree_harvested_transparent",
+            "t_tree_pine_harvested_transparent",
+            "t_tree_juniper_harvested_transparent",
+            "t_tree_hickory_harvested_transparent",
+            "t_tree_beech_harvested_transparent",
+            "t_tree_chestnut_harvested_transparent",
+            "t_tree_walnut_harvested_transparent",
+            "t_tree_pecan_harvested_transparent",
+            "t_tree_hazelnut_harvested_transparent",
+            "t_tree_pistachio_harvested_transparent",
+            "t_tree_almond_harvested_transparent",
+            "t_tree_apple_harvested_transparent",
+            "t_tree_pear_harvested_transparent",
+            "t_tree_cherry_harvested_transparent",
+            "t_tree_peach_harvested_transparent",
+            "t_tree_apricot_harvested_transparent",
+            "t_tree_plum_harvested_transparent",
+            "t_tree_mulberry_harvested_transparent",
+            "t_tree_elderberry_harvested_transparent",
+            "t_tree_coffee_harvested_transparent",
+            "t_tree_cacao_harvested_transparent"
+          ],
+          "rotates": false,
+          "fg": 1649,
+          "bg": 10
+        },
+        { "id": "t_tree_young_season_autumn", "rotates": false, "fg": 1663, "bg": 10 },
+        { "id": "t_tree_young_season_winter", "rotates": false, "fg": 1664, "bg": 10 }
+      ]
+    },
+    {
+      "file": "canopy.png",
+      "//": "range 1673 to 1708",
+      "sprite_width": 96,
+      "sprite_height": 96,
+      "sprite_offset_x": -32,
+      "sprite_offset_y": -64,
+      "tiles": [
+        { "id": "t_tree_elm", "rotates": false, "fg": 1680, "bg": 774 },
+        { "id": "t_tree_cottonwood", "rotates": false, "fg": 1679, "bg": 774 },
+        { "id": "t_tree_birch", "rotates": false, "fg": 1673, "bg": 774 },
+        { "id": "t_tree_birch_harvested", "rotates": false, "fg": 1674, "bg": 774 },
+        { "id": "t_tree_maple", "rotates": false, "fg": 1686, "bg": 774 },
+        { "id": "t_tree_maple_tapped", "rotates": false, "fg": 1703, "bg": 774 },
+        { "id": "t_tree_maple_season_autumn", "rotates": false, "fg": 1687, "bg": 774 },
+        { "id": "t_tree_maple_tapped_season_autumn", "rotates": false, "fg": 1704, "bg": 774 },
+        { "id": "t_tree_willow", "rotates": false, "fg": 1707, "bg": 774 },
+        { "id": "t_tree_willow_harvested", "rotates": false, "fg": 1708, "bg": 774 },
+        { "id": "t_tree_hickory_dead", "rotates": false, "fg": 1702, "bg": 774 },
+        { "id": "t_tree_blackjack", "rotates": false, "fg": 1675, "bg": 774 },
+        { "id": [ "t_tree_blackjack_harvested", "t_tree_harvested" ], "rotates": false, "fg": 1690, "bg": 774 },
+        { "id": "t_tree_pine_harvested", "rotates": false, "fg": 1701, "bg": 774 },
+        { "id": "t_tree_juniper", "rotates": false, "fg": 1683, "bg": 774 },
+        {
+          "id": [ "t_tree_juniper_season_autumn", "t_tree_juniper_season_winter" ],
+          "rotates": false,
+          "fg": 1684,
+          "bg": 774
+        },
+        { "id": "t_tree_juniper_harvested", "rotates": false, "fg": 1685, "bg": 774 },
+        { "id": [ "t_tree_hickory", "t_tree_beech", "t_tree_chestnut" ], "rotates": false, "fg": 1676, "bg": 774 },
+        { "id": [ "t_tree_walnut", "t_tree_pecan" ], "rotates": false, "fg": 1678, "bg": 774 },
+        { "id": [ "t_tree_hazelnut", "t_tree_pistachio", "t_tree_almond" ], "rotates": false, "fg": 1677, "bg": 774 },
+        {
+          "id": [ "t_tree_hickory_harvested", "t_tree_beech_harvested", "t_tree_chestnut_harvested" ],
+          "rotates": false,
+          "fg": 1689,
+          "bg": 774
+        },
+        {
+          "id": [ "t_tree_hickory_season_autumn", "t_tree_beech_season_autumn", "t_tree_chestnut_season_autumn" ],
+          "rotates": false,
+          "fg": 1688,
+          "bg": 774
+        },
+        { "id": [ "t_tree_walnut_harvested", "t_tree_pecan_harvested" ], "rotates": false, "fg": 1706, "bg": 774 },
+        {
+          "id": [ "t_tree_walnut_season_autumn", "t_tree_pecan_season_autumn" ],
+          "rotates": false,
+          "fg": 1705,
+          "bg": 774
+        },
+        {
+          "id": [ "t_tree_hazelnut_harvested", "t_tree_pistachio_harvested", "t_tree_almond_harvested" ],
+          "rotates": false,
+          "fg": 1682,
+          "bg": 774
+        },
+        {
+          "id": [ "t_tree_hazelnut_season_autumn", "t_tree_pistachio_season_autumn", "t_tree_almond_season_autumn" ],
+          "rotates": false,
+          "fg": 1681,
+          "bg": 774
+        },
+        {
+          "id": [
+            "t_tree_apple",
+            "t_tree_pear",
+            "t_tree_cherry",
+            "t_tree_peach",
+            "t_tree_apricot",
+            "t_tree_plum",
+            "t_tree_mulberry",
+            "t_tree_elderberry",
+            "t_tree_coffee",
+            "t_tree_cacao"
+          ],
+          "rotates": false,
+          "fg": 1691,
+          "bg": 774
+        },
+        {
+          "id": [
+            "t_tree_apple_harvested",
+            "t_tree_pear_harvested",
+            "t_tree_cherry_harvested",
+            "t_tree_peach_harvested",
+            "t_tree_apricot_harvested",
+            "t_tree_plum_harvested",
+            "t_tree_mulberry_harvested",
+            "t_tree_elderberry_harvested",
+            "t_tree_coffee_harvested",
+            "t_tree_cacao_harvested"
+          ],
+          "rotates": false,
+          "fg": 1696,
+          "bg": 774
+        },
+        { "id": "t_tree_apple_season_autumn", "rotates": false, "fg": 1692, "bg": 774 },
+        { "id": "t_tree_pear_season_autumn", "rotates": false, "fg": 1699, "bg": 774 },
+        { "id": "t_tree_cherry_season_spring", "rotates": false, "fg": 1694, "bg": 774 },
+        {
+          "id": [ "t_tree_peach_season_summer", "t_tree_apricot_season_summer" ],
+          "rotates": false,
+          "fg": 1698,
+          "bg": 774
+        },
+        { "id": "t_tree_plum_season_summer", "rotates": false, "fg": 1700, "bg": 774 },
+        {
+          "id": [ "t_tree_mulberry_season_summer", "t_tree_elderberry_season_summer" ],
+          "rotates": false,
+          "fg": 1697,
+          "bg": 774
+        },
+        { "id": "t_tree_coffee_season_autumn", "rotates": false, "fg": 1695, "bg": 774 },
+        { "id": "t_tree_cacao_season_summer", "rotates": false, "fg": 1693, "bg": 774 }
+      ]
+    },
+    {
+      "file": "hazards.png",
+      "//": "range 1709 to 1868",
+      "tiles": [
+        {
+          "id": [
+            "fd_water",
+            "fd_acid_water",
+            "fd_salt_water",
+            "fd_milk",
+            "fd_tea",
+            "fd_soda",
+            "fd_syrup",
+            "fd_glue",
+            "fd_mutagen",
+            "fd_alcohol",
+            "fd_alcohol_strong",
+            "fd_juice",
+            "fd_chemical",
+            "fd_condiment",
+            "fd_sewage"
+          ],
+          "fg": 1851,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1851 },
+            { "id": "end_piece", "fg": 1849 },
+            { "id": "corner", "fg": 1847 },
+            { "id": "edge", "fg": 1848 },
+            { "id": "t_connection", "fg": 1850 },
+            { "id": "center", "fg": 1846 }
+          ]
+        },
+        {
+          "id": [ "fd_oil", "fd_plutonium_slurry", "fd_industrial_lubricant", "fd_cooking_oil" ],
+          "fg": 1799,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1799 },
+            { "id": "end_piece", "fg": 1797 },
+            { "id": "corner", "fg": 1795 },
+            { "id": "edge", "fg": 1796 },
+            { "id": "t_connection", "fg": 1798 },
+            { "id": "center", "fg": 1794 }
+          ]
+        },
+        {
+          "id": "fd_soapy_water",
+          "fg": 1740,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1740 },
+            { "id": "end_piece", "fg": 1738 },
+            { "id": "corner", "fg": 1736 },
+            { "id": "edge", "fg": 1737 },
+            { "id": "t_connection", "fg": 1739 },
+            { "id": "center", "fg": 1735 }
+          ]
+        },
+        {
+          "id": [ "fd_fuel", "fd_sticky_fuel" ],
+          "fg": 1749,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1749 },
+            { "id": "end_piece", "fg": 1747 },
+            { "id": "corner", "fg": 1745 },
+            { "id": "edge", "fg": 1746 },
+            { "id": "t_connection", "fg": 1748 },
+            { "id": "center", "fg": 1744 }
+          ]
+        },
+        {
+          "id": "fd_acid",
+          "fg": 1714,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1714 },
+            { "id": "end_piece", "fg": 1712 },
+            { "id": "corner", "fg": 1710 },
+            { "id": "edge", "fg": 1711 },
+            { "id": "t_connection", "fg": 1713 },
+            { "id": "center", "fg": 1709 }
+          ]
+        },
+        {
+          "id": "fd_bile",
+          "fg": 1724,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1724 },
+            { "id": "end_piece", "fg": 1722 },
+            { "id": "corner", "fg": 1720 },
+            { "id": "edge", "fg": 1721 },
+            { "id": "t_connection", "fg": 1723 },
+            { "id": "center", "fg": 1719 }
+          ]
+        },
+        {
+          "id": "fd_sap",
+          "fg": 1789,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1789 },
+            { "id": "end_piece", "fg": 1787 },
+            { "id": "corner", "fg": 1785 },
+            { "id": "edge", "fg": 1786 },
+            { "id": "t_connection", "fg": 1788 },
+            { "id": "center", "fg": 1784 }
+          ]
+        },
+        {
+          "id": "fd_slime",
+          "fg": 1805,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1805 },
+            { "id": "end_piece", "fg": 1803 },
+            { "id": "corner", "fg": 1801 },
+            { "id": "edge", "fg": 1802 },
+            { "id": "t_connection", "fg": 1804 },
+            { "id": "center", "fg": 1800 }
+          ]
+        },
+        {
+          "id": "fd_sludge",
+          "fg": 1811,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1811 },
+            { "id": "end_piece", "fg": 1809 },
+            { "id": "corner", "fg": 1807 },
+            { "id": "edge", "fg": 1808 },
+            { "id": "t_connection", "fg": 1810 },
+            { "id": "center", "fg": 1806 }
+          ]
+        },
+        {
+          "id": "fd_gibs_flesh",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1754 }, { "weight": 1, "sprite": 1755 } ]
+        },
+        {
+          "id": "fd_blood_veggy",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1824 }, { "weight": 1, "sprite": 1825 } ]
+        },
+        {
+          "id": "fd_gibs_veggy",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1760 }, { "weight": 1, "sprite": 1761 } ]
+        },
+        {
+          "id": "fd_blood_insect",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1820 }, { "weight": 1, "sprite": 1821 } ]
+        },
+        {
+          "id": "fd_gibs_insect",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1756 }, { "weight": 1, "sprite": 1757 } ]
+        },
+        {
+          "id": "fd_blood_invertebrate",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1822 }, { "weight": 1, "sprite": 1823 } ]
+        },
+        {
+          "id": "fd_gibs_invertebrate",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1758 }, { "weight": 1, "sprite": 1759 } ]
+        },
+        {
+          "id": "fd_web",
+          "fg": 1857,
+          "rotates": false,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "unconnected", "fg": 1857 },
+            { "id": "end_piece", "fg": 1855 },
+            { "id": "corner", "fg": 1853 },
+            { "id": "edge", "fg": 1854 },
+            { "id": "t_connection", "fg": 1856 },
+            { "id": "center", "fg": 1852 }
+          ]
+        },
+        {
+          "id": [ "fd_fire", "fd_fire_vent", "fd_flame_burst" ],
+          "rotates": false,
+          "fg": [
+            { "weight": 8, "sprite": 1729 },
+            { "weight": 8, "sprite": 1730 },
+            { "weight": 8, "sprite": 1731 },
+            { "weight": 8, "sprite": 1732 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_plasma",
+          "rotates": false,
+          "fg": [
+            { "weight": 10, "sprite": 1774 },
+            { "weight": 10, "sprite": 1775 },
+            { "weight": 10, "sprite": 1776 },
+            { "weight": 10, "sprite": 1777 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_electricity",
+          "rotates": false,
+          "fg": [
+            { "weight": 7, "sprite": 1715 },
+            { "weight": 7, "sprite": 1716 },
+            { "weight": 7, "sprite": 1717 },
+            { "weight": 7, "sprite": 1718 }
+          ],
+          "animated": true
+        },
+        {
+          "id": [ "fd_smoke", "fd_smoke_vent" ],
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1812 },
+            { "weight": 16, "sprite": 1813 },
+            { "weight": 16, "sprite": 1814 },
+            { "weight": 16, "sprite": 1815 }
+          ],
+          "animated": true
+        },
+        {
+          "id": [ "fd_toxic_gas", "fd_gas_vent" ],
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1840 },
+            { "weight": 16, "sprite": 1841 },
+            { "weight": 16, "sprite": 1842 },
+            { "weight": 16, "sprite": 1843 }
+          ],
+          "animated": true
+        },
+        {
+          "id": [ "fd_tear_gas", "fd_insecticidal_gas", "fd_fungicidal_gas" ],
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1762 },
+            { "weight": 16, "sprite": 1763 },
+            { "weight": 16, "sprite": 1764 },
+            { "weight": 16, "sprite": 1765 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_fungal_haze",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1750 },
+            { "weight": 16, "sprite": 1751 },
+            { "weight": 16, "sprite": 1752 },
+            { "weight": 16, "sprite": 1753 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_nuke_gas",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1770 },
+            { "weight": 16, "sprite": 1771 },
+            { "weight": 16, "sprite": 1772 },
+            { "weight": 16, "sprite": 1773 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_swamp_gas",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1829 },
+            { "weight": 16, "sprite": 1830 },
+            { "weight": 16, "sprite": 1831 },
+            { "weight": 16, "sprite": 1832 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_relax_gas",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1790 },
+            { "weight": 16, "sprite": 1791 },
+            { "weight": 16, "sprite": 1792 },
+            { "weight": 16, "sprite": 1793 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_pollen_triffid",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1778 },
+            { "weight": 16, "sprite": 1779 },
+            { "weight": 16, "sprite": 1780 },
+            { "weight": 16, "sprite": 1781 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_tindalos_gas",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1836 },
+            { "weight": 16, "sprite": 1837 },
+            { "weight": 16, "sprite": 1838 },
+            { "weight": 16, "sprite": 1839 }
+          ],
+          "animated": true
+        },
+        {
+          "id": "fd_incendiary",
+          "rotates": false,
+          "fg": [
+            { "weight": 16, "sprite": 1725 },
+            { "weight": 16, "sprite": 1726 },
+            { "weight": 16, "sprite": 1727 },
+            { "weight": 16, "sprite": 1728 }
+          ],
+          "animated": true
+        },
+        {
+          "id": [ "fd_fog", "fd_fog_kraken" ],
+          "rotates": false,
+          "fg": [ { "weight": 18, "sprite": 1741 }, { "weight": 18, "sprite": 1742 }, { "weight": 18, "sprite": 1743 } ],
+          "animated": true
+        },
+        {
+          "id": [ "fd_cigsmoke", "fd_weedsmoke", "fd_bluntsmoke", "fd_cracksmoke", "fd_methsmoke", "fd_hot_air_sauna" ],
+          "rotates": false,
+          "fg": [ { "weight": 16, "sprite": 1858 }, { "weight": 16, "sprite": 1859 }, { "weight": 16, "sprite": 1860 } ],
+          "animated": true
+        },
+        {
+          "id": "fd_bees",
+          "rotates": false,
+          "fg": [ { "weight": 11, "sprite": 1833 }, { "weight": 11, "sprite": 1834 }, { "weight": 11, "sprite": 1835 } ],
+          "animated": true
+        },
+        {
+          "id": "fd_laser",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1766 }, { "weight": 1, "sprite": 1767 } ]
+        },
+        {
+          "id": "fd_spotlight",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1818 }, { "weight": 1, "sprite": 1819 } ]
+        },
+        {
+          "id": "fd_dazzling",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1733 }, { "weight": 1, "sprite": 1734 } ]
+        },
+        {
+          "id": "fd_gas_remover",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1816 }, { "weight": 1, "sprite": 1817 } ]
+        },
+        {
+          "id": "fd_physical_static",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1826 }, { "weight": 1, "sprite": 1827 }, { "weight": 1, "sprite": 1828 } ]
+        },
+        {
+          "id": "fd_tindalos_rift",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1782 }, { "weight": 1, "sprite": 1783 } ]
+        },
+        {
+          "id": "fd_fatigue",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1844 }, { "weight": 1, "sprite": 1845 } ]
+        },
+        {
+          "id": "fd_foamcrete",
+          "rotates": false,
+          "fg": [ { "weight": 1, "sprite": 1768 }, { "weight": 1, "sprite": 1769 } ]
+        }
+      ]
+    },
+    {
+      "file": "motors.png",
+      "//": "range 1869 to 1996",
+      "tiles": [
+        {
+          "id": "vp_board_vertical",
+          "fg": 1890,
+          "masks": [ { "type": "tint", "fg": 1940 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1889, "masks": [ { "type": "tint", "fg": 1939 } ] } ]
+        },
+        {
+          "id": "vp_board_vertical_left",
+          "fg": 1892,
+          "masks": [ { "type": "tint", "fg": 1942 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1891, "masks": [ { "type": "tint", "fg": 1941 } ] } ]
+        },
+        {
+          "id": "vp_board_vertical_right",
+          "fg": 1894,
+          "masks": [ { "type": "tint", "fg": 1944 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1893, "masks": [ { "type": "tint", "fg": 1943 } ] } ]
+        },
+        {
+          "id": "vp_board_horizontal",
+          "fg": 1878,
+          "masks": [ { "type": "tint", "fg": 1928 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1875, "masks": [ { "type": "tint", "fg": 1925 } ] } ]
+        },
+        {
+          "id": "vp_board_horizontal_front",
+          "fg": 1877,
+          "masks": [ { "type": "tint", "fg": 1927 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1876, "masks": [ { "type": "tint", "fg": 1926 } ] } ]
+        },
+        {
+          "id": "vp_board_horizontal_rear",
+          "fg": 1880,
+          "masks": [ { "type": "tint", "fg": 1930 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1879, "masks": [ { "type": "tint", "fg": 1929 } ] } ]
+        },
+        {
+          "id": "vp_board_nw",
+          "fg": 1884,
+          "masks": [ { "type": "tint", "fg": 1934 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1883, "masks": [ { "type": "tint", "fg": 1933 } ] } ]
+        },
+        {
+          "id": "vp_board_ne",
+          "fg": 1882,
+          "masks": [ { "type": "tint", "fg": 1932 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1881, "masks": [ { "type": "tint", "fg": 1931 } ] } ]
+        },
+        {
+          "id": "vp_board_sw",
+          "fg": 1888,
+          "masks": [ { "type": "tint", "fg": 1938 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1887, "masks": [ { "type": "tint", "fg": 1937 } ] } ]
+        },
+        {
+          "id": "vp_board_se",
+          "fg": 1886,
+          "masks": [ { "type": "tint", "fg": 1936 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1885, "masks": [ { "type": "tint", "fg": 1935 } ] } ]
+        },
+        {
+          "id": "vp_halfboard_cover",
+          "fg": 1914,
+          "masks": [ { "type": "tint", "fg": 1954 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1913, "masks": [ { "type": "tint", "fg": 1953 } ] } ]
+        },
+        {
+          "id": "vp_roof",
+          "fg": 1970,
+          "masks": [ { "type": "tint", "fg": 1959 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1969, "masks": [ { "type": "tint", "fg": 1958 } ] } ]
+        },
+        {
+          "id": "vp_door_sliding",
+          "fg": 1903,
+          "masks": [ { "type": "tint", "fg": 1951 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 1904, "masks": [ { "type": "tint", "fg": 1952 } ] },
+            { "id": "broken", "fg": 1902, "masks": [ { "type": "tint", "fg": 1950 } ] }
+          ]
+        },
+        {
+          "id": "vp_door_shutter",
+          "fg": 1900,
+          "masks": [ { "type": "tint", "fg": 1948 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 1901, "masks": [ { "type": "tint", "fg": 1949 } ] },
+            { "id": "broken", "fg": 1899, "masks": [ { "type": "tint", "fg": 1947 } ] }
+          ]
+        },
+        {
+          "id": "vp_hatch",
+          "fg": 1916,
+          "masks": [ { "type": "tint", "fg": 1956 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [
+            { "id": "open", "fg": 1917, "masks": [ { "type": "tint", "fg": 1957 } ] },
+            { "id": "broken", "fg": 1915, "masks": [ { "type": "tint", "fg": 1955 } ] }
+          ]
+        },
+        {
+          "id": "vp_aisle_vertical",
+          "fg": 1872,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1871 } ]
+        },
+        {
+          "id": "vp_aisle_horizontal",
+          "fg": 1870,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1869 } ]
+        },
+        {
+          "id": "vp_trunk_flat",
+          "fg": 1974,
+          "masks": [ { "type": "tint", "fg": 1962 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1973, "masks": [ { "type": "tint", "fg": 1961 } ] } ]
+        },
+        {
+          "id": "vp_box",
+          "fg": 1896,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1895 } ]
+        },
+        {
+          "id": "vp_animal_compartment",
+          "fg": 1874,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1873 } ]
+        },
+        {
+          "id": "vp_box_wheelbarrow",
+          "fg": 1898,
+          "masks": [ { "type": "tint", "fg": 1946 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1897, "masks": [ { "type": "tint", "fg": 1945 } ] } ]
+        },
+        {
+          "id": "vp_saddle_motor",
+          "fg": 1972,
+          "masks": [ { "type": "tint", "fg": 1960 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1971, "masks": [ { "type": "tint", "fg": 1960 } ] } ]
+        },
+        {
+          "id": "vp_wing_mirror_left",
+          "fg": 1990,
+          "masks": [ { "type": "tint", "fg": 1964 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1989, "masks": [ { "type": "tint", "fg": 1963 } ] } ]
+        },
+        {
+          "id": "vp_wing_mirror_right",
+          "fg": 1992,
+          "masks": [ { "type": "tint", "fg": 1966 } ],
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1991, "masks": [ { "type": "tint", "fg": 1965 } ] } ]
+        },
+        {
+          "id": "vp_wheel",
+          "fg": 1982,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1979 } ]
+        },
+        {
+          "id": "vp_wheel_wide",
+          "fg": 1986,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1985 } ]
+        },
+        {
+          "id": "vp_wheel_wide_or",
+          "fg": 1988,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1987 } ]
+        },
+        {
+          "id": "vp_wheel_small",
+          "fg": 1984,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1983 } ]
+        },
+        {
+          "id": "vp_wheel_barrow",
+          "fg": 1978,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1977 } ]
+        },
+        {
+          "id": "vp_wheel_caster",
+          "fg": 1981,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1980 } ]
+        },
+        {
+          "id": "vp_mounted_spare_tire",
+          "fg": 1968,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1967 } ]
+        },
+        {
+          "id": "vp_light_red",
+          "fg": 1924,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1923 } ]
+        },
+        {
+          "id": "vp_light_blue",
+          "fg": 1922,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1923 } ]
+        },
+        {
+          "id": "vp_foldable_solar_panel",
+          "fg": 1906,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1905 } ]
+        },
+        {
+          "id": "vp_vehicle_scoop",
+          "fg": 1976,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1975 } ]
+        },
+        {
+          "id": "vp_hdframe_horizontal",
+          "fg": 1921,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1920 } ]
+        },
+        {
+          "id": "vp_hdframe_horizontal_2",
+          "fg": 1919,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1918 } ]
+        },
+        {
+          "id": "vp_frame_vertical_2",
+          "fg": 1910,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1909 } ]
+        },
+        {
+          "id": "vp_frame_horizontal",
+          "fg": 1908,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1907 } ]
+        },
+        {
+          "id": "vp_frame_vertical",
+          "fg": 1912,
+          "rotates": true,
+          "multitile": true,
+          "additional_tiles": [ { "id": "broken", "fg": 1911 } ]
+        }
+      ]
     },
     {
       "file": "fallback.png",
