@@ -46,21 +46,22 @@ local depot = "automated_logistics_depot"
 local facilities = {
   s_robotics_service = {
     points = {
-      entrance = { 6, 3 },
-      workshop = { 8, 14 },
-      diagnostics = { 15, 10 },
-      receiving = { 21, 14 },
-      ["test-lane"] = { 12, 14 },
-      parts = { 16, 18 },
+      entrance = { 6, 2 },
+      workshop = { 14, 12 },
+      diagnostics = { 8, 15 },
+      receiving = { 17, 7 },
+      ["test-lane"] = { 12, 19 },
+      parts = { 4, 15 },
       roof = { 12, 12, 1 },
     },
   },
   s_robotics_showroom = {
     points = {
-      entrance = { 10, 2 },
-      ["sales-floor"] = { 12, 8 },
-      ["security-office"] = { 19, 18 },
-      ["storage-room"] = { 10, 18 },
+      entrance = { 15, 2 },
+      ["sales-floor"] = { 14, 10 },
+      workshop = { 10, 19 },
+      ["security-office"] = { 10, 19 }, -- Keep the original inspection point name for saved commands.
+      ["storage-room"] = { 17, 18 },
       roof = { 12, 8, 1 },
     },
   },

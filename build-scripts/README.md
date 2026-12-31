@@ -412,7 +412,7 @@ named `Browser Harness Survivor`; all saves remain in the temporary harness prof
 ```sh
 ./browser scenario robotics-location --seed 12345 --location robotics_showroom --rotation east --start sales-floor
 ./browser scenario points
-./browser scenario goto security-office
+./browser scenario goto workshop
 ./browser game state
 ./browser screenshot
 ```
@@ -475,7 +475,7 @@ boundaries. For example, save this as `out/browser/showroom.lua`:
 local _, harness, _, scenario = ...
 local location = scenario.locate("s_robotics_showroom")
 harness.give("flashlight", 1, false)
-scenario.inspect(location, { entrance = { 10, 2 }, roof = { 12, 8, 1 } }, "entrance")
+scenario.inspect(location, { entrance = { 15, 2 }, roof = { 12, 8, 1 } }, "entrance")
 return harness.state()
 ```
 

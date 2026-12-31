@@ -24,8 +24,8 @@
     "start": {
       "assign_mission_target": { "om_terrain": "s_robotics_service", "reveal_radius": 1, "z": 0 },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_robotics_control_module", "x": 14, "y": 8, "guaranteed": true } ],
-        "place_monster": [ { "monster": "mon_security_android", "x": 16, "y": 8 } ],
+        "place_item": [ { "item": "hub_robotics_control_module", "x": 8, "y": 14, "guaranteed": true } ],
+        "place_monster": [ { "monster": "mon_security_android", "x": 10, "y": 15 } ],
         "require_success": true
       },
       "effect": { "u_buy_item": "hub_robotics_controller" }

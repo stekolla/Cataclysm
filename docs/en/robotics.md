@@ -119,11 +119,11 @@ Authorization does not restore destroyed guards, unlock inventory, or change ano
 
 ### Robotics service center
 
-An uncommon one-tile civilian repair shop (`s_robotics_service`). The street-facing intake
-counter and pickup shelves sit beside a glazed view into electronics diagnostics. A separate
-handcart apron leads to receiving, parts racks, and the marked run-out lane. Both approaches
-meet the same street edge, so the compact site fits urban and town storefront profiles without
-a driveway. The matching roof has no interior access.
+An uncommon one-tile civilian repair shop (`s_robotics_service`). A glass entry opens
+onto the intake counter. Separate metal doors on the same street feed a straight
+cart aisle past receiving to the marked test floor. Electronics diagnostics and
+mechanical repair face each other across the aisle. The matching roof has no
+interior access.
 
 The regular salvage is electrician's tools, mechanical tools, modules, and replacement
 assemblies. A skitterbot sits opened up at the diagnostic bench, a hauler waits beside the
@@ -133,8 +133,10 @@ equipment.
 
 ### Robotics showroom
 
-An uncommon one-tile urban Uncanny retailer (`s_robotics_showroom`). Window displays, a mock
-living room and kitchen, and consultation desks demonstrate how consumer robots were marketed.
+An uncommon one-tile urban Uncanny retailer (`s_robotics_showroom`). A robotic arm
+serves a breakfast table in a furnished window display. Electronics and manuals line
+the sales floor opposite the display. A shared sales and service counter separates
+the showroom from the staff workshop and locked stockroom.
 Two to four ordinary zombies share the store with live demonstration and security units.
 The locked retail stockroom rolls independently for an inactive grocery bot (65%) and skitterbot
 (35%). Consumer electronics and manuals round out the inventory, with little specialized salvage.
