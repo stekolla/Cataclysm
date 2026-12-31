@@ -723,7 +723,7 @@ public:
     void serialize(JsonOut& json) const override;
 
     nc_color basic_symbol_color() const override;
-    int print_info(const catacurses::window& w, int line, int vLines, int column) const override;
+    int print_info(const text_grid& w, int line, int vLines, int column) const override;
     std::string opinion_text() const;
 
     // Interaction with the player

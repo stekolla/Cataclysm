@@ -20,7 +20,7 @@ void dialogue_window::resize_dialogue(ui_adaptor& ui) {
     };
     const int width = modal_extent(TERMX, FULL_SCREEN_WIDTH);
     const int height = modal_extent(TERMY, FULL_SCREEN_HEIGHT);
-    window = catacurses::newwin(height, width, point((TERMX - width) / 2, (TERMY - height) / 2));
+    window = text_grid(point((TERMX - width) / 2, (TERMY - height) / 2), point(width, height));
     ui.position_from_window(window);
 }
 
@@ -81,10 +81,10 @@ void dialogue_window::display_responses(
     append_history(all_hints);
     append_paging(all_hints);
     all_hints.push_back(help);
-    const int width = getmaxx(window);
+    const int width = window.width();
     const auto layout = menu_style::calculate_menu_layout(
         {.width = width,
-         .height = getmaxy(window),
+         .height = window.height(),
          .pane_headings_on_frame = true,
          .footer_rows = static_cast<int>(
              format_action_hints(context, all_hints, menu_style::menu_text_width(width)).size()),
@@ -96,7 +96,7 @@ void dialogue_window::display_responses(
         return menu_style::draw_unavailable(window);
     }
 
-    werase(window);
+    window.clear();
     menu_style::draw_menu(window, *layout, {});
     auto conversation = layout->panes[0];
     auto options = layout->panes[1];
@@ -109,7 +109,7 @@ void dialogue_window::display_responses(
         if (preview_rows < 4) { preview_rows = 0; }
     }
     const menu_style::menu_region preview_bounds{
-        getbegx(window) + options.content.x, getbegy(window) + options.content.y,
+        window.origin().x + options.content.x, window.origin().y + options.content.y,
         options.content.width, preview_rows};
 #endif
     trim_and_print(window, point(options.content.x, options.content.y + preview_rows),
@@ -200,7 +200,7 @@ void dialogue_window::display_responses(
     const auto& footer = layout->footer;
     draw_action_hints(window, menu_style::origin(footer),
                       format_action_hints(context, hints, footer.width), footer.height);
-    wnoutrefresh(window);
+    window.present();
 #if defined(TILES)
     if (preview_rows > 0) { character_preview_window::display_existing(*preview, preview_bounds); }
 #endif

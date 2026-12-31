@@ -2149,9 +2149,9 @@ nc_color npc::basic_symbol_color() const {
     return c_pink;
 }
 
-auto npc::print_info(const catacurses::window& w, int line, int vLines, int column) const -> int {
+auto npc::print_info(const text_grid& w, int line, int vLines, int column) const -> int {
     const int last_line = line + vLines;
-    const int iWidth = getmaxx(w) - 2;
+    const int iWidth = w.width() - 2;
 
     const auto bar = get_hp_bar(hp_percentage(), 100);
     mvwprintz(w, point(column, line), bar.second, bar.first);
@@ -2164,7 +2164,7 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
     mvwprintz(w, point(name_column, line), basic_symbol_color(), name);
     const std::string att_goal = npc_attitude_name(get_attitude());
     if (!att_goal.empty()) {
-        const auto info_width = getmaxx(w) - column - 1;
+        const auto info_width = w.width() - column - 1;
         const auto name_width = utf8_width(name);
         const auto name_end = name_column + name_width;
         const auto available_for_goal = column + info_width - (name_end + 1);
@@ -2188,7 +2188,7 @@ auto npc::print_info(const catacurses::window& w, int line, int vLines, int colu
     const auto senses_str = visible ? (aware ? _("Aware of you") : _("Unaware of you")) : "";
     line = line + 1;
     mvwprintz(w, point(column, line), aware ? c_yellow : c_green, senses_str);
-    const auto info_width = getmaxx(w) - column - 1;
+    const auto info_width = w.width() - column - 1;
     const auto senses_end = column + utf8_width(senses_str);
     const auto info_end = column + info_width;
     const int available_for_att = std::max(0, info_end - (senses_end + 1));

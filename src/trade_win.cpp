@@ -135,19 +135,18 @@ auto trading_window::setup_win(ui_adaptor& ui) -> void {
     entries_per_page = std::
         min(TERMY - trade_head_height - info_height - 3 - trade_total_header_rows,
             2 + ('z' - 'a') + ('Z' - 'A'));
-    w_head = catacurses::newwin(trade_head_height, TERMX, point_zero);
+    w_head = text_grid(point_zero, point(TERMX, trade_head_height));
     const auto list_height = TERMY - trade_head_height - info_height;
-    w_them = catacurses::newwin(list_height, win_they_w, point(0, trade_head_height));
-    w_you =
-        catacurses::newwin(list_height, TERMX - win_they_w, point(win_they_w, trade_head_height));
-    w_info = catacurses::newwin(info_height, TERMX, point(0, trade_head_height + list_height));
+    w_them = text_grid(point(0, trade_head_height), point(win_they_w, list_height));
+    w_you = text_grid(point(win_they_w, trade_head_height), point(TERMX - win_they_w, list_height));
+    w_info = text_grid(point(0, trade_head_height + list_height), point(TERMX, info_height));
     ui.position(point_zero, point(TERMX, TERMY));
 }
 
 auto trading_window::update_win(npc& np, const std::string& deal) -> void {
     // Draw borders, one of which is highlighted
-    werase(w_them);
-    werase(w_you);
+    w_them.clear();
+    w_you.clear();
 
     // Colors for hinting if the trade will be accepted or not.
     const auto trade_color = npc_trading::npc_will_accept_trade(state, np) ? c_green : c_red;
@@ -172,9 +171,9 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
     ctxt.register_action("QUIT");
     ctxt.register_action("HELP_KEYBINDINGS");
 
-    werase(w_head);
+    w_head.clear();
     draw_border(w_head);
-    const auto head_inner_w = getmaxx(w_head) - 2;
+    const auto head_inner_w = w_head.width() - 2;
     const auto head_title_y = 1;
     const auto head_keybinds_label_prefix = _("< [");
     const auto head_keybinds_label_middle = _("] keybindings >");
@@ -235,7 +234,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
             format_money(std::abs(state.your_balance)));
     }
 
-    const auto head_bottom_y = getmaxy(w_head) - 1;
+    const auto head_bottom_y = w_head.height() - 1;
     const auto cost_tag = string_format("< %s >", cost_str);
     const auto cost_w = utf8_width(cost_tag);
     const auto cost_x = 1 + (head_inner_w - cost_w) / 2;
@@ -323,7 +322,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         const auto& offset = they ? them_off : you_off;
         const auto& person = they ? static_cast<player&>(np) : static_cast<player&>(get_avatar());
         auto& w_whose = they ? w_them : w_you;
-        auto win_w = getmaxx(w_whose);
+        auto win_w = w_whose.width();
         // Borders
         win_w -= 2;
         const auto end = std::min(filtered.size(), offset + entries_per_page);
@@ -419,7 +418,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
             x += utf8_width(vol_used_str);
             mvwprintz(w_whose, point(x, stats_y), header_color, vol_str);
         }
-        mvwhline(w_whose, point(1, separator_y), LINE_OXOX, win_w);
+        w_whose.horizontal_line(point(1, separator_y), LINE_OXOX, win_w);
         mvwprintz(w_whose, point(name_x + 3, header_y), header_color,
                   trim_by_length(_("Name (charges)"), name_w));
         mvwprintz(w_whose, point(qty_x, header_y), header_color, align_left(qty_label, qty_w));
@@ -433,7 +432,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         const auto filter_input_sep = _(": ");
         const auto filter_label_width =
             utf8_width(filter_prefix) + 1 + utf8_width(filter_middle) + utf8_width(filter_suffix);
-        const auto filter_y = getmaxy(w_whose) - 1;
+        const auto filter_y = w_whose.height() - 1;
         auto filter_x = 1;
         mvwprintz(w_whose, point(filter_x, filter_y), c_white, filter_prefix);
         filter_x += utf8_width(filter_prefix);
@@ -459,7 +458,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         const auto draw_filter_help = show_filter_help && (they == help_on_theirs);
         if (draw_filter_help) {
             const auto help_start_y = 1;
-            const auto help_height = std::max(getmaxy(w_whose) - 2, 0);
+            const auto help_height = std::max(w_whose.height() - 2, 0);
             if (help_height > 0) {
                 const auto clear_width = std::string(win_w, ' ');
                 std::ranges::for_each(
@@ -570,20 +569,20 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
             last_category = category_id;
             row++;
         }
-        const auto paging_y = getmaxy(w_whose) - 1;
+        const auto paging_y = w_whose.height() - 1;
         const auto page_starts = build_page_starts(list, filtered, entries_per_page);
         const auto total_pages = std::max(page_starts.size(), size_t{1});
         const auto current_page = page_index_for_offset(page_starts, offset) + 1;
         const auto page_label = string_format(
             _("< Page %d/%d >"), static_cast<int>(current_page), static_cast<int>(total_pages));
         const auto page_x = 1 + std::max(win_w - utf8_width(page_label), 0);
-        mvwprintw(w_whose, point(page_x, paging_y), page_label);
+        w_whose.print(point(page_x, paging_y), page_label);
     }
     const auto& info_list = focus_them ? state.theirs : state.yours;
     const auto& info_filtered = focus_them ? them_filtered : you_filtered;
     const auto info_cursor = focus_them ? them_cursor : you_cursor;
-    const auto info_inner_w = getmaxx(w_info) - 2;
-    werase(w_info);
+    const auto info_inner_w = w_info.width() - 2;
+    w_info.clear();
     if (show_item_info) {
         draw_border(w_info, BORDER_COLOR);
         mvwprintz(w_info, point(2, 0), c_white, _("< item description >"));
@@ -595,10 +594,10 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
             trim_and_print(w_info, point(1, 1), info_inner_w, c_dark_gray, _("No item selected."));
         }
     }
-    wnoutrefresh(w_head);
-    wnoutrefresh(w_them);
-    wnoutrefresh(w_you);
-    wnoutrefresh(w_info);
+    w_head.present();
+    w_them.present();
+    w_you.present();
+    w_info.present();
 }
 
 auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info_popup_result {
@@ -607,13 +606,13 @@ auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info
 
     const auto& info_win = target_is_theirs ? w_you : w_them;
     auto ui = ui_adaptor{};
-    auto w_popup = catacurses::window{};
+    auto w_popup = text_grid{};
     auto scroll_pos = size_t{0};
     ui.on_screen_resize([&](ui_adaptor& ui) {
-        const auto width = std::max(getmaxx(info_win), 1);
-        const auto height = std::max(getmaxy(info_win), 1);
-        const auto pos = point(getbegx(info_win), getbegy(info_win));
-        w_popup = catacurses::newwin(height, width, pos);
+        const auto width = std::max(info_win.width(), 1);
+        const auto height = std::max(info_win.height(), 1);
+        const auto pos = point(info_win.origin().x, info_win.origin().y);
+        w_popup = text_grid(pos, point(width, height));
         ui.position_from_window(w_popup);
     });
     ui.mark_resize();
@@ -622,10 +621,10 @@ auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info
     const auto info_text = itm.info_string();
 
     ui.on_redraw([&](const ui_adaptor&) {
-        werase(w_popup);
+        w_popup.clear();
         draw_border(w_popup);
-        const auto inner_w = getmaxx(w_popup) - 2;
-        const auto inner_h = getmaxy(w_popup) - 2;
+        const auto inner_w = w_popup.width() - 2;
+        const auto inner_h = w_popup.height() - 2;
         const auto folded = foldstring(info_text, inner_w);
         const auto max_scroll =
             folded.size() > static_cast<size_t>(inner_h)
@@ -641,7 +640,7 @@ auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info
         }
         if (folded.size() > static_cast<size_t>(inner_h)) {
             scrollbar()
-                .offset_x(getmaxx(w_popup) - 1)
+                .offset_x(w_popup.width() - 1)
                 .offset_y(1)
                 .content_size(static_cast<int>(folded.size()))
                 .viewport_pos(static_cast<int>(scroll_pos))
@@ -649,7 +648,7 @@ auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info
                 .scroll_to_last(false)
                 .apply(w_popup);
         }
-        wnoutrefresh(w_popup);
+        w_popup.present();
     });
 
     auto ctxt = input_context("NPC_TRADE");
@@ -673,8 +672,8 @@ auto trading_window::show_item_data(size_t index, bool target_is_theirs) -> info
             result = info_popup_result::move_down;
             exit = true;
         } else if (action == "PAGE_UP" || action == "PAGE_DOWN") {
-            const auto inner_h = std::max(getmaxy(w_popup) - 2, 1);
-            const auto folded = foldstring(info_text, std::max(getmaxx(w_popup) - 2, 1));
+            const auto inner_h = std::max(w_popup.height() - 2, 1);
+            const auto folded = foldstring(info_text, std::max(w_popup.width() - 2, 1));
             const auto max_scroll =
                 folded.size() > static_cast<size_t>(inner_h)
                     ? folded.size() - static_cast<size_t>(inner_h)
@@ -1115,8 +1114,8 @@ auto trading_window::perform_trade(npc& np, const std::string& deal) -> bool {
                 1 + utf8_width(filter_prefix) + 1 + utf8_width(filter_middle)
                 + utf8_width(filter_input_sep);
             const auto filter_input_end =
-                std::max(getmaxx(filter_win) - 2 - utf8_width(filter_suffix), filter_input_x);
-            const auto filter_input_y = getmaxy(filter_win) - 1;
+                std::max(filter_win.width() - 2 - utf8_width(filter_suffix), filter_input_x);
+            const auto filter_input_y = filter_win.height() - 1;
             filter_popup->max_length(256)
                 .text(active_filter)
                 .identifier("npc_trade")

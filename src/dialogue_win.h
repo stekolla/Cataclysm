@@ -45,7 +45,7 @@ private:
         int end;
     };
 
-    catacurses::window window;
+    text_grid window;
     std::vector<dialogue_message> history;
     std::vector<std::string> history_lines;
     std::vector<response_rows> response_spans;

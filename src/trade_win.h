@@ -30,10 +30,10 @@ private:
     auto get_var_trade(const item& it, int total_count, int amount_hint) -> int;
 
     npc_trading::trade_state& state;
-    catacurses::window w_head;
-    catacurses::window w_them;
-    catacurses::window w_you;
-    catacurses::window w_info;
+    text_grid w_head;
+    text_grid w_them;
+    text_grid w_you;
+    text_grid w_info;
     size_t entries_per_page = 0;
     bool focus_them = true; // Is the focus on them?
     size_t them_off = 0;    // Offset from the start of the list
