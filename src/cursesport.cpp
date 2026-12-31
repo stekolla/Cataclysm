@@ -96,7 +96,7 @@ void catacurses::mvwvline(const window& win, point p, chtype ch, int n) {
 void catacurses::wnoutrefresh(const window& win_) {
     cata_cursesport::WINDOW* const win = win_.get<cata_cursesport::WINDOW>();
     // TODO: log win == nullptr
-    if (win != nullptr && win->draw) { cata_cursesport::curses_drawwindow(win_); }
+    if (win != nullptr) { cata_cursesport::curses_drawwindow(win_); }
 }
 
 // Refreshes a window, causing it to redraw on top.

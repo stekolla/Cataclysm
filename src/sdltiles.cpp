@@ -182,8 +182,7 @@ static SDL_Joystick* joystick; // Only one joystick for now.
 using cata_cursesport::cursecell;
 using cata_cursesport::curseline;
 static std::vector<curseline> terminal_framebuffer;
-static std::weak_ptr<void> winBuffer; // tracking last drawn window to fix the framebuffer
-static int fontScaleBuffer;           // tracking zoom levels to fix framebuffer w/tiles
+static std::weak_ptr<grid_storage> last_grid;
 
 //***********************************
 // Non-curses, Window functions      *
@@ -577,6 +576,7 @@ static void invalidate_framebuffer(std::vector<curseline>& framebuffer) {
 }
 
 void cata_tiles::invalidate_preview_cells(point origin, point size) {
+    last_grid.reset();
     if (terminal_framebuffer.empty()) { return; }
     const int width = terminal_framebuffer.front().chars.size();
     const int height = terminal_framebuffer.size();
@@ -589,6 +589,7 @@ void cata_tiles::invalidate_preview_cells(point origin, point size) {
 }
 
 void reinitialize_framebuffer(const bool force_invalidate) {
+    last_grid.reset();
     static int prev_height = -1;
     static int prev_width = -1;
     const auto new_height = TERMINAL_HEIGHT;
@@ -1373,20 +1374,11 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
     printErrorIf(!SDL_SetRenderClipRect(renderer.get(), nullptr), "SDL_SetRenderClipRect failed");
 }
 
-static bool draw_window(Font_Ptr& font, const catacurses::window& w, point offset) {
-    if (scaling_factor > 1) {
-        SDL_SetRenderLogicalPresentation(
-            renderer.get(), WindowWidth / scaling_factor, WindowHeight / scaling_factor,
-            SDL_LOGICAL_PRESENTATION_STRETCH);
-    }
-
-    cata_cursesport::WINDOW* const win = w.get<cata_cursesport::WINDOW>();
-    // Keeping track of the last drawn window
-    const cata_cursesport::WINDOW* winBuffer = static_cast<cata_cursesport::WINDOW*>(
-        ::winBuffer.lock().get());
-    if (!fontScaleBuffer) { fontScaleBuffer = tilecontext->get_tile_width(); }
-    const int fontScale = tilecontext->get_tile_width();
-    const bool oldWinCompatible = win == winBuffer;
+static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid) {
+    auto* win = grid.get();
+    const point offset(win->pos.x * fontwidth, win->pos.y * fontheight);
+    // A different grid may have obscured unchanged rows since this grid was last visible.
+    const bool same_grid = last_grid.lock() == grid;
     auto& framebuffer = terminal_framebuffer;
 
     // TODO: Get this from UTF system to make sure it is exactly the kind of space we need
@@ -1394,7 +1386,7 @@ static bool draw_window(Font_Ptr& font, const catacurses::window& w, point offse
 
     bool update = false;
     for (int j = 0; j < win->height; j++) {
-        if (!win->line[j].touched) { continue; }
+        if (same_grid && !win->line[j].touched) { continue; }
 
         const int fby = win->pos.y + j;
         if (fby >= static_cast<int>(framebuffer.size())) {
@@ -1426,7 +1418,7 @@ static bool draw_window(Font_Ptr& font, const catacurses::window& w, point offse
             // TODO: handle caching when drawing normal windows over graphical tiles
             cursecell& oldcell = framebuffer[fby].chars[fbx];
 
-            if (oldWinCompatible && cell == oldcell && fontScale == fontScaleBuffer) { continue; }
+            if (cell == oldcell) { continue; }
             oldcell = cell;
 
             if (cell.ch.empty()) {
@@ -1512,22 +1504,13 @@ static bool draw_window(Font_Ptr& font, const catacurses::window& w, point offse
         }
     }
     win->draw = false; // We drew the window, mark it as so
-    // Keeping track of last drawn window and tilemode zoom level
-    ::winBuffer = w.weak_ptr();
-    fontScaleBuffer = tilecontext->get_tile_width();
-
+    last_grid = grid;
     return update;
-}
-
-static bool draw_window(Font_Ptr& font, const catacurses::window& w) {
-    cata_cursesport::WINDOW* const win = w.get<cata_cursesport::WINDOW>();
-    // Use global font sizes here to make this independent of the
-    // font used for this window.
-    return draw_window(font, w, point(win->pos.x * ::fontwidth, win->pos.y * ::fontheight));
 }
 
 static void prepare_draw() {
     if (clear_display_buffer_before_redraw) {
+        last_grid.reset();
         clear_display_buffer_before_redraw = false;
         SetRenderTarget(renderer, display_buffer);
         ClearScreen();
@@ -1686,7 +1669,9 @@ void draw_pixel_minimap(point origin, point size) {
 
 void cata_cursesport::curses_drawwindow(const catacurses::window& w) {
     prepare_draw();
-    if (draw_window(font, w)) { needupdate = true; }
+    if (draw_grid(font, std::static_pointer_cast<grid_storage>(w.weak_ptr().lock()))) {
+        needupdate = true;
+    }
 }
 
 static int alt_buffer = 0;
