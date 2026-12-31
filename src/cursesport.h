@@ -3,7 +3,7 @@
 #include <utility>
 #if defined(TILES) || defined(_WIN32)
 
-#    include "point.h"
+#    include "ui/grid_storage.h"
 
 #    include <array>
 #    include <string>
@@ -29,40 +29,9 @@ struct pairs {
     base_color BG;
 };
 
-// Individual lines, so that we can track changed lines
-struct cursecell {
-    std::string ch;
-    base_color FG = static_cast<base_color>(0);
-    base_color BG = static_cast<base_color>(0);
-
-    cursecell(std::string ch): ch(std::move(ch)) {}
-    cursecell(): cursecell(std::string(1, ' ')) {}
-
-    bool operator==(const cursecell& b) const { return FG == b.FG && BG == b.BG && ch == b.ch; }
-};
-
-struct curseline {
-    bool touched;
-    std::vector<cursecell> chars;
-};
-
-// The curses window struct
-struct WINDOW {
-    // Top-left corner of window
-    point pos;
-    int width;
-    int height;
-    // Current foreground color from attron
-    base_color FG;
-    // Current background color from attron
-    base_color BG;
-    // Does this window actually exist?
-    bool inuse;
-    // Tracks if the window text has been changed
-    bool draw;
-    point cursor;
-    std::vector<curseline> line;
-};
+using cursecell = text_cell;
+using curseline = text_row;
+using WINDOW = grid_storage;
 
 extern std::array<pairs, 100> colorpairs;
 void curses_drawwindow(const catacurses::window& win);

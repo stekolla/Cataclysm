@@ -11,28 +11,6 @@
 #    include <cstdint>
 #    include <memory>
 
-/**
- * Whoever cares, btw. not my base design, but this is how it works:
- * In absent of a native curses library, this is a simple implementation to
- * store the data that would be given to the curses system.
- * It is later displayed using code in sdltiles.cpp. This file only contains
- * the curses interface.
- *
- * The struct WINDOW is the base. It acts as the normal curses window, having
- * width/height, current cursor location, current coloring (background/foreground)
- * and the actual text.
- * The text is split into lines (curseline), which contains cells (cursecell).
- * Each cell has individual foreground and background, and a character. The
- * character is an UTF-8 encoded string. It should be one or two console cells
- * width. If it's two cells width, the next cell in the line must be completely
- * empty (the string must not contain anything). Also the last cell of a line
- * must not contain a two cell width string.
- */
-
-//***********************************
-// Globals                           *
-//***********************************
-
 catacurses::window catacurses::stdscr;
 std::array<cata_cursesport::pairs, 100> cata_cursesport::colorpairs; // storage for pair'ed colored
 
@@ -61,24 +39,8 @@ catacurses::window catacurses::newwin(int nlines, int ncols, point begin) {
     if (ncols == 0) { ncols = TERMX - begin.x; }
     if (nlines == 0) { nlines = TERMY - begin.y; }
 
-    cata_cursesport::WINDOW* newwindow = new cata_cursesport::WINDOW();
-    newwindow->pos = begin;
-    newwindow->width = ncols;
-    newwindow->height = nlines;
-    newwindow->inuse = true;
-    newwindow->draw = false;
-    newwindow->BG = black;
-    newwindow->FG = static_cast<base_color>(8);
-    newwindow->cursor = point_zero;
-    newwindow->line.resize(nlines);
-
-    for (int j = 0; j < nlines; j++) {
-        newwindow->line[j].chars.resize(ncols);
-        newwindow->line[j].touched = true; // Touch them all !?
-    }
-    return std::shared_ptr<void>(newwindow, [](void* const w) {
-        delete static_cast<cata_cursesport::WINDOW*>(w);
-    });
+    if (ncols <= 0 || nlines <= 0) { return {}; }
+    return window(std::make_shared<grid_storage>(begin, point(ncols, nlines)));
 }
 
 inline int newline(cata_cursesport::WINDOW* win) {
@@ -313,12 +275,7 @@ void catacurses::werase(const window& win_) {
         return;
     }
 
-    for (int j = 0; j < win->height; j++) {
-        win->line[j].chars.assign(win->width, cata_cursesport::cursecell());
-        win->line[j].touched = true;
-    }
-    win->draw = true;
-    wmove(win_, point_zero);
+    win->clear();
 }
 
 // erases the main window of all text and attributes
