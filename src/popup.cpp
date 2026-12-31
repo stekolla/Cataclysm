@@ -231,10 +231,10 @@ void query_popup::init() const {
 void query_popup::show() const {
     if (!win) { init(); }
 
-    werase(win);
+    win.clear();
     menu_style::draw_frame(win, {}, BORDER_COLOR, menu_style::text());
 
-    const int width = getmaxx(win) - 2;
+    const int width = win.width() - 2;
     const bool message_overflows = static_cast<int>(folded_msg.size()) > message_rows;
     text_viewport::
         draw(win, point(1, 1), width - (message_overflows ? 1 : 0), message_rows, folded_msg,
@@ -253,7 +253,7 @@ void query_popup::show() const {
     }
     draw_action_hints(win, point(1, 1 + message_rows + button_rows), hints, hints.size());
 
-    wnoutrefresh(win);
+    win.present();
 }
 
 std::shared_ptr<ui_adaptor> query_popup::create_or_get_adaptor(bool disable_below) {

@@ -101,14 +101,14 @@ void user_interface::show() {
 
     ui.on_redraw([&](const ui_adaptor&) {
         if (!layout) { return menu_style::draw_unavailable(w_border); }
-        werase(w_border);
+        w_border.clear();
         menu_style::draw_menu(w_border, *layout, title);
         menu_style::draw_menu_tabs(w_border, *layout, navigation);
         // _|_
         mvwputch(w_border, point(5, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
         mvwputch(w_border, point(51, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
         mvwputch(w_border, point(61, FULL_SCREEN_HEIGHT - 1), c_light_gray, LINE_XXOX);
-        wnoutrefresh(w_border);
+        w_border.present();
 
         // Redraw the header
         int tmpx = 0;
@@ -154,7 +154,7 @@ void user_interface::show() {
         locx += shortcut_print(w_header, point(locx, 1), c_white, c_light_green, _("<S>witch"));
         shortcut_print(w_header, point(locx, 1), c_white, c_light_green, "  ");
 
-        wnoutrefresh(w_header);
+        w_header.present();
 
         // Clear the lines
         for (int i = 0; i < iContentHeight; i++) {
@@ -169,7 +169,7 @@ void user_interface::show() {
 
         draw_scrollbar(
             w_border, iLine, iContentHeight, cur_rules.size(), point(0, layout->pane_top + 1));
-        wnoutrefresh(w_border);
+        w_border.present();
 
         calcStartPos(iStartPos, iLine, iContentHeight, cur_rules.size());
 
@@ -200,7 +200,7 @@ void user_interface::show() {
             }
         }
 
-        wnoutrefresh(w);
+        w.present();
     });
 
     bStuffChanged = false;
@@ -312,7 +312,7 @@ void user_interface::show() {
                           "b:c:food;*meat* matches conditions c:food and *meat*"));
 
                     draw_border(w_help);
-                    wnoutrefresh(w_help);
+                    w_help.present();
                 });
                 const std::string r =
                     string_input_popup()
@@ -447,7 +447,7 @@ void rule::test_pattern() const {
         draw_border(w_test_rule_border, BORDER_COLOR, buf, hilite(c_white));
         center_print(w_test_rule_border, iContentHeight + 1, red_background(c_white),
                      _("Won't display content or suffix matches"));
-        wnoutrefresh(w_test_rule_border);
+        w_test_rule_border.present();
 
         // Clear the lines
         for (int i = 0; i < iContentHeight; i++) {
@@ -481,7 +481,7 @@ void rule::test_pattern() const {
             }
         }
 
-        wnoutrefresh(w_test_rule_content);
+        w_test_rule_content.present();
     });
 
     while (true) {

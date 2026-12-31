@@ -53,6 +53,11 @@ private:
     std::shared_ptr<void> native_window;
 
 public:
+    void clear() const;
+    void present() const;
+    int width() const;
+    int height() const;
+
     window() = default;
     window(std::shared_ptr<void> ptr): native_window(std::move(ptr)) {}
     template <typename T = void> T* get() const { return static_cast<T*>(native_window.get()); }
@@ -123,3 +128,8 @@ int getbegy(const window& win);
 int getcurx(const window& win);
 int getcury(const window& win);
 } // namespace catacurses
+
+inline void catacurses::window::clear() const { werase(*this); }
+inline void catacurses::window::present() const { wnoutrefresh(*this); }
+inline int catacurses::window::width() const { return getmaxx(*this); }
+inline int catacurses::window::height() const { return getmaxy(*this); }
