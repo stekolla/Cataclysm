@@ -7,8 +7,8 @@
 #include "int_id.h"
 #include "inventory.h"
 #include "item.h"
-#include "item/inventory_limits.h"
 #include "item_contents.h"
+#include "item_stack.h"
 #include "map/field.h"
 #include "map/field_type.h"
 #include "map/map.h"
@@ -35,14 +35,14 @@
 #include <unordered_map>
 #include <utility>
 
-int advanced_inv_area::get_item_count() const {
+int advanced_inv_area::get_item_count(bool cargo) const {
     if (id == AIM_INVENTORY) {
         return get_avatar().inv_size();
     } else if (id == AIM_WORN) {
         return get_avatar().worn.size();
     } else if (id == AIM_ALL) {
         return 0;
-    } else if (id == AIM_DRAGGED) {
+    } else if (cargo || id == AIM_DRAGGED) {
         return can_store_in_vehicle() ? veh->get_items(vstor).size() : 0;
     } else {
         return get_map().i_at(pos).size();
@@ -50,11 +50,9 @@ int advanced_inv_area::get_item_count() const {
 }
 
 advanced_inv_area::advanced_inv_area(
-    aim_location id, point h, tripoint_rel_ms off, const std::string& name,
-    const std::string& shortname, std::string minimapname, std::string actionname,
-    aim_location relative_location)
+    aim_location id, tripoint_rel_ms off, const std::string& name, const std::string& shortname,
+    std::string actionname, aim_location relative_location)
     : id(id),
-      hscreen(h),
       off(off),
       name(name),
       shortname(shortname),
@@ -63,8 +61,6 @@ advanced_inv_area::advanced_inv_area(
       vstor(-1),
       volume(0_ml),
       weight(0_gram),
-      max_size(0),
-      minimapname(std::move(minimapname)),
       actionname(std::move(actionname)),
       relative_location(relative_location) {}
 
@@ -103,7 +99,6 @@ void advanced_inv_area::init() {
             if (vstor >= 0) {
                 desc[0] = veh->name;
                 canputitemsloc = true;
-                max_size = MAX_ITEM_IN_VEHICLE_STORAGE;
             } else {
                 veh = nullptr;
                 canputitemsloc = false;
@@ -148,7 +143,6 @@ void advanced_inv_area::init() {
                 vstor = -1;
             }
             canputitemsloc = can_store_in_vehicle() || here.can_put_items_ter_furn(pos);
-            max_size = MAX_ITEM_IN_SQUARE;
             if (can_store_in_vehicle()) {
                 std::string part_name = vp->info().name();
                 desc[1] = vp->get_label().value_or(part_name);
@@ -198,7 +192,24 @@ units::volume advanced_inv_area::free_volume(bool in_vehicle) const {
     return in_vehicle ? veh->free_volume(vstor) : get_map().free_volume(pos);
 }
 
+int advanced_inv_area::room_for(const item& it, bool cargo, units::volume free) const {
+    const int capacity = std::max(0, it.charges_per_volume(free));
+    if (id == AIM_INVENTORY || !capacity) { return capacity; }
+    // Examine the actual storage, including stacks hidden by the destination filter.
+    const auto fit = [&](const item_stack& stack) {
+        const int slots = stack.count_limit() - static_cast<int>(stack.size());
+        if (!it.count_by_charges()) { return std::clamp(slots, 0, capacity); }
+        return slots > 0 || stack.stacks_with(it) ? capacity : 0;
+    };
+    return cargo ? fit(veh->get_items(vstor)) : fit(get_map().i_at(pos));
+}
+
 bool advanced_inv_area::is_same(const advanced_inv_area& other) const {
+    if (id == AIM_ALL || other.id == AIM_ALL) { return id == other.id; }
+    if ((id == AIM_DRAGGED && !can_store_in_vehicle())
+        || (other.id == AIM_DRAGGED && !other.can_store_in_vehicle())) {
+        return false;
+    }
     // All locations (sans the below) are compared by the coordinates,
     // e.g. dragged vehicle (to the south) and AIM_SOUTH are the same.
     if (id != AIM_INVENTORY && other.id != AIM_INVENTORY && id != AIM_WORN && other.id != AIM_WORN
@@ -211,23 +222,10 @@ bool advanced_inv_area::is_same(const advanced_inv_area& other) const {
 }
 
 bool advanced_inv_area::canputitems(const advanced_inv_listitem* advitem) {
-    bool canputitems = false;
-    bool from_vehicle = false;
-    item* it = nullptr;
-    switch (id) {
-        case AIM_CONTAINER:
-            if (advitem != nullptr && advitem->is_item_entry()) {
-                it = advitem->items.front();
-                from_vehicle = advitem->from_vehicle;
-            }
-            if (get_container(from_vehicle) != nullptr) { it = get_container(from_vehicle); }
-            if (it != nullptr) { canputitems = it->is_watertight_container(); }
-            break;
-        default:
-            canputitems = canputitemsloc;
-            break;
-    }
-    return canputitems;
+    if (id != AIM_CONTAINER) { return canputitemsloc; }
+    const auto* container =
+        advitem && advitem->is_item_entry() ? advitem->items.front() : get_container();
+    return container && container->is_watertight_container();
 }
 
 item* advanced_inv_area::get_container(bool in_vehicle) {
@@ -277,9 +275,8 @@ item* advanced_inv_area::get_container(bool in_vehicle) {
             }
         } else {
             map& here = get_map();
-            bool is_in_vehicle =
-                veh
-                && (uistate.adv_inv_container_in_vehicle || (can_store_in_vehicle() && in_vehicle));
+            const bool is_in_vehicle = uistate.adv_inv_container_in_vehicle || in_vehicle;
+            if (is_in_vehicle && (!veh || vstor < 0)) { return nullptr; }
 
             const itemstack& stacks =
                 is_in_vehicle ? i_stacked(veh->get_items(vstor)) : i_stacked(here.i_at(pos));

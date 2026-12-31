@@ -3801,14 +3801,14 @@
     "type": "keybinding",
     "id": "PAGE_DOWN",
     "category": "ADVANCED_INVENTORY",
-    "name": "Page down",
+    "name": "Page down or scroll details down",
     "bindings": [ { "input_method": "keyboard", "key": "]" }, { "input_method": "keyboard", "key": "NPAGE" } ]
   },
   {
     "type": "keybinding",
     "id": "PAGE_UP",
     "category": "ADVANCED_INVENTORY",
-    "name": "Page up",
+    "name": "Page up or scroll details up",
     "bindings": [ { "input_method": "keyboard", "key": "[" }, { "input_method": "keyboard", "key": "PPAGE" } ]
   },
   {
@@ -3859,7 +3859,7 @@
     "type": "keybinding",
     "id": "TOGGLE_TAB",
     "category": "ADVANCED_INVENTORY",
-    "name": "Toggle tab",
+    "name": "Switch sides",
     "bindings": [ { "input_method": "keyboard", "key": "TAB" } ]
   },
   {
@@ -3880,8 +3880,15 @@
     "type": "keybinding",
     "id": "EXAMINE",
     "category": "ADVANCED_INVENTORY",
-    "name": "Examine",
-    "bindings": [ { "input_method": "keyboard", "key": "e" }, { "input_method": "keyboard", "key": "E" } ]
+    "name": "Toggle item details",
+    "bindings": [ { "input_method": "keyboard", "key": "e" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "ITEM_ACTIONS",
+    "category": "ADVANCED_INVENTORY",
+    "name": "Carried or worn item actions",
+    "bindings": [ { "input_method": "keyboard", "key": "E" } ]
   },
   {
     "type": "keybinding",
@@ -3894,7 +3901,7 @@
     "type": "keybinding",
     "id": "MOVE_SINGLE_ITEM",
     "category": "ADVANCED_INVENTORY",
-    "name": "Move a single item",
+    "name": "Move item or toggle category",
     "bindings": [ { "input_method": "keyboard", "key": "RETURN" } ]
   },
   {
@@ -3908,7 +3915,7 @@
     "type": "keybinding",
     "id": "MOVE_ITEM_STACK",
     "category": "ADVANCED_INVENTORY",
-    "name": "Move item stack",
+    "name": "Move stack or category",
     "bindings": [ { "input_method": "keyboard", "key": "M" } ]
   },
   {
@@ -3920,10 +3927,10 @@
   },
   {
     "type": "keybinding",
-    "id": "CATEGORY_SELECTION",
+    "id": "FILTER",
     "category": "ADVANCED_INVENTORY",
-    "name": "Toggle category selection mode",
-    "bindings": [ { "input_method": "keyboard", "key": "t" } ]
+    "name": "Filter",
+    "bindings": [ { "input_method": "keyboard", "key": "/" } ]
   },
   {
     "type": "keybinding",

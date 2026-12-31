@@ -14,16 +14,13 @@
 #include "examine_item_menu.h"
 #include "game_constants.h"
 #include "game_ui.h"
-#include "ime.h"
 #include "input.h"
 #include "inventory.h"
 #include "item.h"
 #include "item/inventory_limits.h"
 #include "item_category.h"
 #include "item_contents.h"
-#include "item_stack.h"
 #include "map/map.h"
-#include "map/map_selector.h"
 #include "messages.h"
 #include "options.h"
 #include "output.h"
@@ -37,13 +34,15 @@
 #include "translations.h"
 #include "type_id.h"
 #include "ui.h"
+#include "ui/action_hints.h"
+#include "ui/inventory_frame.h"
+#include "ui/menu_style.h"
 #include "ui_manager.h"
 #include "uistate.h"
 #include "units.h"
 #include "units_utility.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
-#include "vehicle/vehicle_selector.h"
 
 #include <algorithm>
 #include <cassert>
@@ -75,47 +74,34 @@ enum aim_exit { exit_none = 0, exit_okay, exit_re_entry };
 
 // *INDENT-OFF*
 advanced_inventory::advanced_inventory()
-    : inCategoryMode(false),
-      recalc(true),
+    : recalc(true),
       src(left),
       dest(right),
-      filter_edit(false)
-      // panes don't need initialization, they are recalculated immediately
-      ,
       squares(
-          {{//               pos in window
-            {AIM_INVENTORY, point(22, 2), tripoint_rel_ms::zero(), _("Inventory"), _("IN"), "I",
-             "ITEMS_INVENTORY", AIM_INVENTORY},
-            {AIM_SOUTHWEST, point(27, 3), tripoint_rel_ms::south_west(), _("South West"), _("SW"),
-             "1", "ITEMS_SW", AIM_WEST},
-            {AIM_SOUTH, point(30, 3), tripoint_rel_ms::south(), _("South"), _("S"), "2", "ITEMS_S",
-             AIM_SOUTHWEST},
-            {AIM_SOUTHEAST, point(33, 3), tripoint_rel_ms::south_east(), _("South East"), _("SE"),
-             "3", "ITEMS_SE", AIM_SOUTH},
-            {AIM_WEST, point(27, 2), tripoint_rel_ms::west(), _("West"), _("W"), "4", "ITEMS_W",
-             AIM_NORTHWEST},
-            {AIM_CENTER, point(30, 2), tripoint_rel_ms::zero(), _("Directly below you"), _("DN"),
-             "5", "ITEMS_CE", AIM_CENTER},
-            {AIM_EAST, point(33, 2), tripoint_rel_ms::east(), _("East"), _("E"), "6", "ITEMS_E",
-             AIM_SOUTHEAST},
-            {AIM_NORTHWEST, point(27, 1), tripoint_rel_ms::north_west(), _("North West"), _("NW"),
-             "7", "ITEMS_NW", AIM_NORTH},
-            {AIM_NORTH, point(30, 1), tripoint_rel_ms::north(), _("North"), _("N"), "8", "ITEMS_N",
-             AIM_NORTHEAST},
-            {AIM_NORTHEAST, point(33, 1), tripoint_rel_ms::north_east(), _("North East"), _("NE"),
-             "9", "ITEMS_NE", AIM_EAST},
-            {AIM_ABOVE, point(36, 1), tripoint_rel_ms::above(), _("Above"), _("UP"), "<",
-             "ITEMS_UP", AIM_ABOVE},
-            {AIM_BELOW, point(36, 2), tripoint_rel_ms::below(), _("Below"), _("DN"), ">",
-             "ITEMS_DOWN", AIM_BELOW},
-            {AIM_DRAGGED, point(22, 1), tripoint_rel_ms::zero(), _("Grabbed Vehicle"), _("GR"), "D",
+          {{{AIM_INVENTORY, tripoint_rel_ms::zero(), _("Inventory"), _("IN"), "ITEMS_INVENTORY",
+             AIM_INVENTORY},
+            {AIM_SOUTHWEST, tripoint_rel_ms::south_west(), _("South West"), _("SW"), "ITEMS_SW",
+             AIM_WEST},
+            {AIM_SOUTH, tripoint_rel_ms::south(), _("South"), _("S"), "ITEMS_S", AIM_SOUTHWEST},
+            {AIM_SOUTHEAST, tripoint_rel_ms::south_east(), _("South East"), _("SE"), "ITEMS_SE",
+             AIM_SOUTH},
+            {AIM_WEST, tripoint_rel_ms::west(), _("West"), _("W"), "ITEMS_W", AIM_NORTHWEST},
+            {AIM_CENTER, tripoint_rel_ms::zero(), _("Here"), _("DN"), "ITEMS_CE", AIM_CENTER},
+            {AIM_EAST, tripoint_rel_ms::east(), _("East"), _("E"), "ITEMS_E", AIM_SOUTHEAST},
+            {AIM_NORTHWEST, tripoint_rel_ms::north_west(), _("North West"), _("NW"), "ITEMS_NW",
+             AIM_NORTH},
+            {AIM_NORTH, tripoint_rel_ms::north(), _("North"), _("N"), "ITEMS_N", AIM_NORTHEAST},
+            {AIM_NORTHEAST, tripoint_rel_ms::north_east(), _("North East"), _("NE"), "ITEMS_NE",
+             AIM_EAST},
+            {AIM_ABOVE, tripoint_rel_ms::above(), _("Above"), _("UP"), "ITEMS_UP", AIM_ABOVE},
+            {AIM_BELOW, tripoint_rel_ms::below(), _("Below"), _("DN"), "ITEMS_DOWN", AIM_BELOW},
+            {AIM_DRAGGED, tripoint_rel_ms::zero(), _("Grabbed Vehicle"), _("GR"),
              "ITEMS_DRAGGED_CONTAINER", AIM_DRAGGED},
-            {AIM_ALL, point(19, 3), tripoint_rel_ms::zero(), _("Surrounding area"), _("AL"), "A",
-             "ITEMS_AROUND", AIM_ALL},
-            {AIM_CONTAINER, point(19, 1), tripoint_rel_ms::zero(), _("Container"), _("CN"), "C",
-             "ITEMS_CONTAINER", AIM_CONTAINER},
-            {AIM_WORN, point(22, 3), tripoint_rel_ms::zero(), _("Worn Items"), _("WR"), "W",
-             "ITEMS_WORN", AIM_WORN}}}) {
+            {AIM_ALL, tripoint_rel_ms::zero(), _("Nearby"), _("AL"), "ITEMS_AROUND", AIM_ALL},
+            {AIM_CONTAINER, tripoint_rel_ms::zero(), _("Container"), _("CN"), "ITEMS_CONTAINER",
+             AIM_CONTAINER},
+            {AIM_WORN, tripoint_rel_ms::zero(), _("Worn Items"), _("WR"), "ITEMS_WORN",
+             AIM_WORN}}}) {
     save_state = &uistate.transfer_save;
 }
 // *INDENT-ON*
@@ -184,7 +170,13 @@ aim_location advanced_inventory::screen_relative_location(aim_location area) {
 }
 
 inline std::string advanced_inventory::get_location_key(aim_location area) {
-    return squares[area].minimapname;
+    input_context context("ADVANCED_INVENTORY");
+    for (const auto& square : squares) {
+        if (screen_relative_location(square.id) == area) {
+            return context.key_bound_to(square.actionname);
+        }
+    }
+    return {};
 }
 
 void advanced_inventory::init() {
@@ -199,210 +191,10 @@ void advanced_inventory::init() {
     dest = (save_state->active_left) ? right : left;
 }
 
-void advanced_inventory::print_items(const advanced_inventory_pane& pane, bool active) {
-    const auto& items = pane.items;
-    const catacurses::window& window = pane.window;
-    const auto index = pane.index;
-    const int page = index / itemsPerPage;
-    bool compact = TERMX <= 100;
-
-    int columns = getmaxx(window);
-    std::string spaces(columns - 4, ' ');
-
-    nc_color norm = active ? c_white : c_dark_gray;
-
-    // print inventory's current and total weight + volume
-    if (pane.get_area() == AIM_INVENTORY || pane.get_area() == AIM_WORN) {
-        const double weight_carried = convert_weight(get_avatar().weight_carried());
-        const double weight_capacity = convert_weight(get_avatar().weight_capacity());
-        std::string volume_carried = format_volume(get_avatar().volume_carried());
-        std::string volume_capacity = format_volume(get_avatar().volume_capacity());
-        // align right, so calculate formatted head length
-        const std::string formatted_head = string_format(
-            "%.1f/%.1f %s  %s/%s %s", weight_carried, weight_capacity, weight_units(),
-            volume_carried, volume_capacity, volume_units_abbr());
-        const int hrightcol = columns - 1 - utf8_width(formatted_head);
-        nc_color color = weight_carried > weight_capacity ? c_red : c_light_green;
-        mvwprintz(window, point(hrightcol, 4), color, "%.1f", weight_carried);
-        wprintz(window, c_light_gray, "/%.1f %s  ", weight_capacity, weight_units());
-        color = get_avatar().volume_carried().value() > get_avatar().volume_capacity().value()
-                  ? c_red
-                  : c_light_green;
-        wprintz(window, color, volume_carried);
-        wprintz(window, c_light_gray, "/%s %s", volume_capacity, volume_units_abbr());
-    } else {
-        // print square's current and total weight + volume
-        std::string formatted_head;
-        if (pane.get_area() == AIM_ALL) {
-            formatted_head = string_format(
-                "%3.1f %s  %s %s", convert_weight(squares[pane.get_area()].weight), weight_units(),
-                format_volume(squares[pane.get_area()].volume), volume_units_abbr());
-        } else {
-            units::volume maxvolume = 0_ml;
-            auto& s = squares[pane.get_area()];
-            if (pane.get_area() == AIM_CONTAINER && s.get_container(pane.in_vehicle()) != nullptr) {
-                maxvolume = s.get_container(pane.in_vehicle())->get_container_capacity();
-            } else if (pane.in_vehicle()) {
-                maxvolume = s.veh->max_volume(s.vstor);
-            } else {
-                maxvolume = get_map().max_volume(s.pos);
-            }
-            formatted_head = string_format(
-                "%3.1f %s  %s/%s %s", convert_weight(s.weight), weight_units(),
-                format_volume(s.volume), format_volume(maxvolume), volume_units_abbr());
-        }
-        mvwprintz(window, point(columns - 1 - utf8_width(formatted_head), 4), norm, formatted_head);
-    }
-
-    // print header row and determine max item name length
-    //  Last printable column
-    const int lastcol = columns - 2;
-    const size_t name_startpos = compact ? 1 : 4;
-    const size_t src_startpos = lastcol - 18;
-    const size_t amt_startpos = lastcol - 15;
-    const size_t weight_startpos = lastcol - 10;
-    const size_t vol_startpos = lastcol - 4;
-    // Default name length
-    int max_name_length = amt_startpos - name_startpos - 1;
-
-    //~ Items list header (length type 1). Table fields length without spaces: amt - 4, weight - 5,
-    // vol - 4.
-    const int table_hdr_len1 = utf8_width(_("amt weight vol"));
-    //~ Items list header (length type 2). Table fields length without spaces: src - 2, amt - 4,
-    // weight - 5, vol - 4.
-    const int table_hdr_len2 = utf8_width(_("src amt weight vol"));
-
-    mvwprintz(window, point(compact ? 1 : 4, 5), c_light_gray, _("Name (charges)"));
-    if (pane.get_area() == AIM_ALL && !compact) {
-        mvwprintz(window, point(lastcol - table_hdr_len2 + 1, 5), c_light_gray,
-                  _("src amt weight vol"));
-        // 1 for space
-        max_name_length = src_startpos - name_startpos - 1;
-    } else {
-        mvwprintz(window, point(lastcol - table_hdr_len1 + 1, 5), c_light_gray, _("amt weight vol"));
-    }
-
-    for (int i = page * itemsPerPage, x = 0; i < static_cast<int>(items.size()) && x < itemsPerPage;
-         i++, x++) {
-        const auto& sitem = items[i];
-        if (sitem.is_category_header()) {
-            mvwprintz(window, point((columns - utf8_width(sitem.name) - 6) / 2, 6 + x), c_cyan,
-                      "[%s]", sitem.name);
-            continue;
-        }
-        if (!sitem.is_item_entry()) {
-            // Empty entry at the bottom of a page.
-            continue;
-        }
-        const auto& it = *sitem.items.front();
-        const bool selected = active && index == i;
-
-        nc_color thiscolor = active ? it.color_in_inventory() : norm;
-        nc_color thiscolordark = c_dark_gray;
-        nc_color print_color;
-
-        if (selected) {
-            thiscolor =
-                inCategoryMode && pane.sortby == SORTBY_CATEGORY ? c_white_red : hilite(c_white);
-            thiscolordark = hilite(thiscolordark);
-            if (compact) {
-                mvwprintz(window, point(1, 6 + x), thiscolor, "  %s", spaces);
-            } else {
-                mvwprintz(window, point(1, 6 + x), thiscolor, ">>%s", spaces);
-            }
-        }
-
-        std::string item_name;
-        std::string stolen_string;
-        bool stolen = false;
-        if (!it.is_owned_by(get_avatar(), true)) {
-            stolen_string = "<color_light_red>!</color>";
-            stolen = true;
-        }
-        if (it.is_money()) {
-            // Count charges
-            unsigned int charges_total = 0;
-            for (const auto item : sitem.items) { charges_total += item->charges; }
-            if (stolen) {
-                item_name = string_format(
-                    "%s %s", stolen_string, it.display_money(sitem.items.size(), charges_total));
-            } else {
-                item_name = it.display_money(sitem.items.size(), charges_total);
-            }
-        } else {
-            if (stolen) {
-                item_name = string_format("%s %s", stolen_string, it.display_name());
-            } else {
-                item_name = it.display_name();
-            }
-        }
-        if (get_option<bool>("ITEM_SYMBOLS")) {
-            item_name = string_format("%s %s", it.symbol(), item_name);
-        }
-
-        // print item name
-        trim_and_print(window, point(compact ? 1 : 4, 6 + x), max_name_length, thiscolor, item_name);
-
-        // print src column
-        //  TODO: specify this is coming from a vehicle!
-        if (pane.get_area() == AIM_ALL && !compact) {
-            mvwprintz(window, point(src_startpos, 6 + x), thiscolor, squares[sitem.area].shortname);
-        }
-
-        // print "amount" column
-        int it_amt = sitem.stacks;
-        if (it_amt > 1) {
-            print_color = thiscolor;
-            if (it_amt > 9999) {
-                it_amt = 9999;
-                print_color = selected ? hilite(c_red) : c_red;
-            }
-            mvwprintz(window, point(amt_startpos, 6 + x), print_color, "%4d", it_amt);
-        }
-
-        // print weight column
-        double it_weight = convert_weight(sitem.weight);
-        size_t w_precision;
-        print_color = it_weight > 0 ? thiscolor : thiscolordark;
-
-        if (it_weight >= 1000.0) {
-            if (it_weight >= 10000.0) {
-                print_color = selected ? hilite(c_red) : c_red;
-                it_weight = 9999.0;
-            }
-            w_precision = 0;
-        } else if (it_weight >= 100.0) {
-            w_precision = 1;
-        } else {
-            w_precision = 2;
-        }
-        mvwprintz(window, point(weight_startpos, 6 + x), print_color, "%5.*f", w_precision,
-                  it_weight);
-
-        // print volume column
-        bool it_vol_truncated = false;
-        double it_vol_value = 0.0;
-        std::string it_vol = format_volume(sitem.volume, 5, &it_vol_truncated, &it_vol_value);
-        if (it_vol_truncated && it_vol_value > 0.0) {
-            print_color = selected ? hilite(c_red) : c_red;
-        } else {
-            print_color = sitem.volume.value() > 0 ? thiscolor : thiscolordark;
-        }
-        mvwprintz(window, point(vol_startpos, 6 + x), print_color, it_vol);
-
-        if (active && sitem.autopickup) {
-            mvwprintz(window, point(1, 6 + x), magenta_background(it.color_in_inventory()),
-                      compact ? it.tname().substr(0, 1) : ">");
-        }
-    }
-}
-
 struct advanced_inv_sorter {
     advanced_inv_sortby sortby;
     advanced_inv_sorter(advanced_inv_sortby sort) { sortby = sort; }
     bool operator()(const advanced_inv_listitem& d1, const advanced_inv_listitem& d2) {
-        // Note: the item pointer can only be null on sort by category, otherwise it is always
-        // valid.
         switch (sortby) {
             case SORTBY_NONE:
                 if (d1.idx != d2.idx) { return d1.idx < d2.idx; }
@@ -424,13 +216,7 @@ struct advanced_inv_sorter {
             case SORTBY_CATEGORY:
                 assert(d1.cat != nullptr);
                 assert(d2.cat != nullptr);
-                if (d1.cat != d2.cat) {
-                    return *d1.cat < *d2.cat;
-                } else if (d1.is_category_header()) {
-                    return true;
-                } else if (d2.is_category_header()) {
-                    return false;
-                }
+                if (d1.cat != d2.cat) { return *d1.cat < *d2.cat; }
                 break;
             case SORTBY_DAMAGE:
                 if (d1.items.front()->damage() != d2.items.front()->damage()) {
@@ -504,45 +290,6 @@ struct advanced_inv_sorter {
     }
 };
 
-int advanced_inventory::print_header(advanced_inventory_pane& pane, aim_location sel) {
-    const catacurses::window& window = pane.window;
-    int area = pane.get_area();
-    int wwidth = getmaxx(window);
-    int ofs = wwidth - 25 - 2 - 14;
-    int min_x = wwidth;
-    for (int i = 0; i < NUM_AIM_LOCATIONS; ++i) {
-        int data_location = screen_relative_location(static_cast<aim_location>(i));
-        const char* bracket = squares[data_location].can_store_in_vehicle() ? "<>" : "[]";
-        bool in_vehicle =
-            pane.in_vehicle() && squares[data_location].id == area && sel == area
-            && area != AIM_ALL;
-        bool all_brackets =
-            area == AIM_ALL && (data_location >= AIM_SOUTHWEST && data_location <= AIM_NORTHEAST);
-        nc_color bcolor = c_red;
-        nc_color kcolor = c_red;
-        if (squares[data_location].canputitems(pane.get_cur_item_ptr())) {
-            bcolor =
-                in_vehicle ? c_light_blue
-                : area == data_location || all_brackets
-                    ? c_light_gray
-                    : c_dark_gray;
-            kcolor =
-                area == data_location ? c_white
-                : sel == data_location
-                    ? c_light_gray
-                    : c_dark_gray;
-        }
-
-        const std::string key = get_location_key(static_cast<aim_location>(i));
-        const point p(squares[i].hscreen + point(ofs, 0));
-        mvwprintz(window, p, bcolor, "%c", bracket[0]);
-        wprintz(window, kcolor, "%s", in_vehicle && sel != AIM_DRAGGED ? "V" : key);
-        wprintz(window, bcolor, "%c", bracket[1]);
-        if (p.x < min_x) { min_x = p.x; }
-    }
-    return min_x;
-}
-
 void advanced_inventory::recalc_pane(side p) {
     auto& pane = panes[p];
     pane.recalc = false;
@@ -569,8 +316,7 @@ void advanced_inventory::recalc_pane(side p) {
             // Also handle the case when the other tile covers vehicle
             // or the ground below the vehicle.
             if (s.can_store_in_vehicle() && !(same && there.in_vehicle())) {
-                bool do_vehicle = there.get_area() == s.id ? !there.in_vehicle() : true;
-                pane.add_items_from_area(s, do_vehicle);
+                pane.add_items_from_area(s, true);
                 alls.volume += s.volume;
                 alls.weight += s.weight;
             }
@@ -585,344 +331,149 @@ void advanced_inventory::recalc_pane(side p) {
     } else {
         pane.add_items_from_area(squares[pane.get_area()]);
     }
-    // Insert category headers (only expected when sorting by category)
-    if (pane.sortby == SORTBY_CATEGORY) {
-        std::set<const item_category*> categories;
-        for (auto& it : pane.items) { categories.insert(it.cat); }
-        for (auto& cat : categories) { pane.items.emplace_back(cat); }
-    }
-    // Finally sort all items (category headers will now be moved to their proper position)
     std::ranges::stable_sort(pane.items, advanced_inv_sorter(pane.sortby));
-    // itemsPerPage is 0 during processing
-    if (itemsPerPage > 0) { pane.paginate(itemsPerPage); }
+    pane.rebuild();
 }
 
-void advanced_inventory::redraw_pane(side p) {
-    input_context ctxt("ADVANCED_INVENTORY");
-
-    // don't update ui if processing demands
-    if (is_processing()) { return; }
-    auto& pane = panes[p];
-    if (recalc || pane.recalc) { recalc_pane(p); }
-    pane.fix_index();
-
-    const bool active = p == src;
-    const advanced_inv_area& square = squares[pane.get_area()];
-    auto w = pane.window;
-
-    werase(w);
-    print_items(pane, active);
-
-    auto itm = pane.get_cur_item_ptr();
-    // 2 for left border + 1 for padding between name & aim location selector
-    int width = print_header(pane, itm != nullptr ? itm->area : pane.get_area()) - 2 - 1;
-    // only cardinals
-    // not where you stand, and pane is in vehicle
-    // make sure the offsets are the same as the grab point
-    bool same_as_dragged =
-        (square.id >= AIM_SOUTHWEST && square.id <= AIM_NORTHEAST) && square.id != AIM_CENTER
-        && panes[p].in_vehicle() && square.off == squares[AIM_DRAGGED].off;
-    const advanced_inv_area& sq = same_as_dragged ? squares[AIM_DRAGGED] : square;
-    bool car = square.can_store_in_vehicle() && panes[p].in_vehicle() && sq.id != AIM_DRAGGED;
-    trim_and_print(
-        w, point(2, 1), width, active ? c_green : c_light_gray, car ? sq.veh->name : sq.name);
-    trim_and_print(w, point(2, 2), width, active ? c_light_blue : c_dark_gray, sq.desc[car]);
-    trim_and_print(w, point(2, 3), width, active ? c_cyan : c_dark_gray, square.flags);
-
-    const int max_page = (pane.items.size() + itemsPerPage - 1) / itemsPerPage;
-    if (active && max_page > 1) {
-        const int page = pane.index / itemsPerPage;
-        mvwprintz(w, point(2, 4), c_light_blue, _("[<] page %1$d of %2$d [>]"), page + 1, max_page);
-    }
-
-    if (active) { wattron(w, c_cyan); }
-    // draw a darker border around the inactive pane
-    draw_border(w, active ? BORDER_COLOR : c_dark_gray);
-    mvwprintw(w, point(3, 0), _("< [%s] Sort: %s >"), ctxt.get_desc("SORT"),
-              get_sortname(pane.sortby));
-    int max = square.max_size;
-    if (max > 0) {
-        int itemcount = square.get_item_count();
-        int fmtw =
-            7
-            + (itemcount > 99 ? 3
-               : itemcount > 9
-                   ? 2
-                   : 1)
-            + (max > 99  ? 3
-               : max > 9 ? 2
-                         : 1);
-        mvwprintw(w, point(w_width / 2 - fmtw, 0), "< %d/%d >", itemcount, max);
-    }
-
-    std::string fprefix = string_format(_("[%s] Filter"), ctxt.get_desc("FILTER"));
-    std::string fsuffix = string_format(_("[%s] Reset"), ctxt.get_desc("RESET_FILTER"));
-    if (!filter_edit) {
-        if (!pane.filter.empty()) {
-            mvwprintw(w, point(2, getmaxy(w) - 1), "< %s: %s >", fprefix, pane.filter);
-        } else {
-            mvwprintw(w, point(2, getmaxy(w) - 1), "< %s >", fprefix);
-        }
-    }
-    if (active) { wattroff(w, c_white); }
-    if (!filter_edit && !pane.filter.empty()) {
-        mvwprintz(w, point(6 + utf8_width(fprefix), getmaxy(w) - 1), c_white, pane.filter);
-        mvwprintz(w, point(getmaxx(w) - utf8_width(fsuffix) - 2, getmaxy(w) - 1), c_white, "%s",
-                  fsuffix);
-    }
-    wnoutrefresh(w);
+namespace {
+enum aim_entry { ENTRY_START, ENTRY_VEHICLE, ENTRY_MAP };
 }
 
-// be explicit with the values
-enum aim_entry { ENTRY_START = 0, ENTRY_VEHICLE = 1, ENTRY_MAP = 2, ENTRY_RESET = 3 };
-
-bool advanced_inventory::move_all_items(bool nested_call) {
-    advanced_inventory_pane& spane = panes[src];
-    advanced_inventory_pane& dpane = panes[dest];
-
-    // AIM_ALL source area routine
-    if (spane.get_area() == AIM_ALL) {
-        // move all to `AIM_WORN' doesn't make sense (see `MAX_WORN_PER_TYPE')
-        if (dpane.get_area() == AIM_WORN) {
-            popup(_("You look at the items, then your clothes, and scratch your head…"));
+bool advanced_inventory::move_all_items(std::optional<item_category_id> category) {
+    auto& source = panes[src];
+    auto& destination = panes[dest];
+    auto& you = get_avatar();
+    const bool nearby = source.get_area() == AIM_ALL;
+    const bool continuing = is_processing();
+    if (continuing) {
+        category = save_state->move_category;
+        if (!nearby || (destination.save_state->in_vehicle && !destination.in_vehicle())) {
+            cancel_aim_processing();
             return false;
         }
-        // if the source pane (AIM_ALL) is empty, then show a message and leave
-        if (!is_processing() && spane.items.empty()) {
-            popup(_("There are no items to be moved!"));
-            return false;
-        }
-
-        advanced_inv_area& sarea = squares[spane.get_area()];
-        advanced_inv_area& darea = squares[dpane.get_area()];
-
-        // Check first if the destination area still have enough room for moving all.
-        if (!is_processing() && sarea.volume > darea.free_volume(dpane.in_vehicle())
-            && !query_yn(_("There isn't enough room, do you really want to move all?"))) {
-            return false;
-        }
-
-        // make sure that there are items to be moved
-        bool done = false;
-        // copy the current pane, to be restored after the move is queued
-        advanced_inventory_pane shadow = panes[src];
-        // here we recursively call this function with each area in order to
-        // put all items in the proper destination area, with minimal fuss
-        int& loc = save_state->aim_all_location;
-        // re-entry nonsense
-        int& entry = save_state->re_enter_move_all;
-        // if we are just starting out, set entry to initial value
-        switch (static_cast<aim_entry>(entry++)) {
-            case ENTRY_START:
-                ++entry;
-            /* fallthrough */
-            case ENTRY_VEHICLE:
-                if (squares[loc].can_store_in_vehicle()) {
-                    // either do the inverse of the pane (if it is the one we are transferring to),
-                    // or just transfer the contents (if it is not the one we are transferring to)
-                    spane.set_area(
-                        squares[loc], dpane.get_area() == loc ? !dpane.in_vehicle() : true);
-                    // add items, calculate weights and volumes... the fun stuff
-                    recalc_pane(src);
-                    // then move the items to the destination area
-                    move_all_items(true);
-                }
-                break;
-            case ENTRY_MAP:
-                spane.set_area(squares[loc++], false);
-                recalc_pane(src);
-                move_all_items(true);
-                break;
-            case ENTRY_RESET:
-                if (loc > AIM_AROUND_END) {
-                    loc = AIM_AROUND_BEGIN;
-                    entry = ENTRY_START;
-                    done = true;
-                } else {
-                    entry = ENTRY_VEHICLE;
-                }
-                break;
-            default:
-                debugmsg("Invalid `aim_entry' [%d] reached!", entry - 1);
-                entry = ENTRY_START;
-                loc = AIM_AROUND_BEGIN;
-                return false;
-        }
-        // restore the pane to its former glory
-        panes[src] = shadow;
-        // make it auto loop back, if not already doing so
-        if (!get_avatar().activity && (!done || !get_option<bool>("CLOSE_ADV_INV"))) {
-            do_return_entry();
-        }
-        return true;
     }
-
-    // Check some preconditions to quickly leave the function.
-    size_t liquid_items = 0;
-    for (const advanced_inv_listitem& elem : spane.items) {
-        for (const item* elemit : elem.items) {
-            if (elemit->made_of(LIQUID)) { liquid_items++; }
-        }
-    }
-    if (spane.items.empty() || liquid_items == spane.items.size()) { return false; }
-    bool restore_area = false;
-    if (dpane.get_area() == AIM_ALL) {
-        auto loc = dpane.get_area();
-        // ask where we want to store the item via the menu
-        if (!query_destination(loc)) { return false; }
-        restore_area = true;
-    }
-    if (!squares[dpane.get_area()].canputitems()) {
-        popup(_("You can't put items there!"));
+    const bool prompt = destination.get_area() == AIM_ALL;
+    auto target = destination.get_area();
+    if (!query_destination(target)) {
+        cancel_aim_processing();
         return false;
     }
-    advanced_inv_area& sarea = squares[spane.get_area()];
-    advanced_inv_area& darea = squares[dpane.get_area()];
-
-    // Make sure source and destination are different, otherwise items will disappear
-    // Need to check actual position to account for dragged vehicles
-    if (dpane.get_area() == AIM_DRAGGED && sarea.pos == darea.pos
-        && spane.in_vehicle() == dpane.in_vehicle()) {
+    const on_out_of_scope restore([&] {
+        if (prompt) { destination.restore_area(); }
+    });
+    auto& storage = squares[target];
+    if (target == AIM_WORN || target == AIM_CONTAINER || source.get_area() == AIM_CONTAINER) {
+        popup(_("You must move these items individually."));
+        cancel_aim_processing();
         return false;
-    } else if (spane.get_area() == dpane.get_area() && spane.in_vehicle() == dpane.in_vehicle()) {
+    }
+    const bool carried = source.get_area() == AIM_INVENTORY || source.get_area() == AIM_WORN;
+    if (!nearby && storage.is_same(squares[source.get_area()])
+        && destination.in_vehicle() == source.in_vehicle()) {
         return false;
     }
 
-    if (nested_call || !get_option<bool>("CLOSE_ADV_INV")) {
-        // Why is this here? It's because the activity backlog can act
-        // like a stack instead of a single deferred activity in order to
-        // accomplish some UI shenanigans. The inventory menu activity is
-        // added, then an activity to drop is pushed on the stack, then
-        // the drop activity is repeatedly popped and pushed on the stack
-        // until all its items are processed. When the drop activity runs out,
-        // the inventory menu activity is there waiting and seamlessly returns
-        // the player to the menu. If the activity is interrupted instead of
-        // completing, both activities are canceled.
-        // Thanks to kevingranade for the explanation.
-        do_return_entry();
+    // Use the filtered stacks, including children hidden by folded headings. Each stack
+    // belongs to exactly one storage location, even on a tile with vehicle cargo.
+    std::vector<const advanced_inv_listitem*> selected;
+    units::volume volume = 0_ml;
+    bool skipped_bucket = false;
+    for (const auto& row : source.items) {
+        if (category && row.cat->id != *category) { continue; }
+        const auto& it = *row.items.front();
+        if (it.made_of(LIQUID)) { continue; }
+        if (source.get_area() == AIM_WORN && !you.can_takeoff(it).success()) { continue; }
+        if (!carried && destination.in_vehicle() && it.is_bucket_nonempty()) {
+            skipped_bucket = true;
+            continue;
+        }
+        selected.push_back(&row);
+        volume += row.volume;
     }
-
-    map& here = get_map();
-    if (spane.get_area() == AIM_INVENTORY || spane.get_area() == AIM_WORN) {
+    if (!continuing && skipped_bucket) {
+        add_msg(m_info, _("Skipping filled buckets to avoid spilling their contents."));
+    }
+    if (!continuing && selected.empty()) {
+        popup(_("There are no items to be moved!"));
+        return false;
+    }
+    const bool reopen = !get_option<bool>("CLOSE_ADV_INV");
+    if (carried) {
+        std::ranges::sort(selected, [&](const auto* a, const auto* b) {
+            return source.get_area() == AIM_WORN ? a->idx > b->idx : a->idx < b->idx;
+        });
         drop_locations dropped;
-        // keep a list of favorites separated, only drop non-fav first if they exist
-        drop_locations dropped_favorite;
-
-        if (spane.get_area() == AIM_INVENTORY) {
-            for (size_t index = 0; index < get_avatar().inv_size(); ++index) {
-                const std::vector<item*>& stack = get_avatar().inv_const_stack(index);
-                item* const& it = stack.front();
-
-                if (!spane.is_filtered(*it)) {
-                    int count;
-                    if (it->count_by_charges()) {
-                        count = it->charges;
-                    } else {
-                        count = stack.size();
-                    }
-                    if (it->is_favorite) {
-                        dropped_favorite.emplace_back(*it, count);
-                    } else {
-                        dropped.emplace_back(*it, count);
-                    }
-                }
-            }
-        } else if (spane.get_area() == AIM_WORN) {
-            // do this in reverse, to account for vector item removal messing with future indices
-            auto iter = get_avatar().worn.rbegin();
-            for (size_t idx = 0; idx < get_avatar().worn.size(); ++idx, ++iter) {
-                item& it = **iter;
-
-                if (!get_avatar().can_takeoff(it).success()) { continue; }
-
-                if (!spane.is_filtered(it)) {
-                    if (it.is_favorite) {
-                        dropped_favorite.emplace_back(it, it.count());
-                    } else {
-                        dropped.emplace_back(it, it.count());
-                    }
-                }
-            }
+        drop_locations favorites;
+        for (const auto* row : selected) {
+            auto& it = *row->items.front();
+            (it.is_favorite ? favorites : dropped)
+                .emplace_back(it, it.count_by_charges() ? it.charges : row->stacks);
         }
         if (dropped.empty()) {
-            if (!query_yn(_("Really drop all your favorite items?"))) { return false; }
-            dropped = dropped_favorite;
+            if (!query_yn(_("Really drop all matching favorite items?"))) { return false; }
+            dropped = std::move(favorites);
         }
-
-        get_avatar().drop(dropped, get_avatar().bub_pos() + darea.off);
-    } else {
-        if (dpane.get_area() == AIM_WORN) {
-            // TODO: Start ACT_WEAR in this case
-            debugmsg("Wearing clothes using move all is not yet implemented");
-        } else {
-            // Vehicle and map destinations are handled the same.
-            // Check first if the destination area still have enough room for moving all.
-            if (!is_processing() && sarea.volume > darea.free_volume(dpane.in_vehicle())
-                && !query_yn(_("There isn't enough room, do you really want to move all?"))) {
-                return false;
-            }
-
-            // Stash the destination
-            const tripoint_rel_ms relative_destination = darea.off;
-
-            // Find target items and quantities thereof for the new activity
-            std::vector<item*> target_items;
-            std::vector<int> quantities;
-
-            item_stack::iterator stack_begin, stack_end;
-            if (panes[src].in_vehicle()) {
-                vehicle_stack targets = sarea.veh->get_items(sarea.vstor);
-                stack_begin = targets.begin();
-                stack_end = targets.end();
-            } else {
-                map_stack targets = here.i_at(sarea.pos);
-                stack_begin = targets.begin();
-                stack_end = targets.end();
-            }
-
-            // If moving to vehicle, silently filter buckets
-            // Moving them would cause tons of annoying prompts or spills
-            const bool filter_buckets = dpane.in_vehicle();
-            bool filtered_any_bucket = false;
-            // Push item_locations and item counts for all items at placement
-            for (item_stack::iterator it = stack_begin; it != stack_end; ++it) {
-                if (spane.is_filtered(**it)) { continue; }
-                if (filter_buckets && (*it)->is_bucket_nonempty()) {
-                    filtered_any_bucket = true;
-                    continue;
+        if (reopen) { do_return_entry(); }
+        if (target == AIM_INVENTORY) {
+            for (auto& entry : dropped) {
+                if (!entry.loc || !you.takeoff(*entry.loc)
+                    || (you.activity && !you.has_activity(ACT_ADV_INVENTORY))) {
+                    break;
                 }
-                if (spane.in_vehicle()) {
-                    target_items.emplace_back(*it);
-                } else {
-                    target_items.emplace_back(*it);
-                }
-                // quantity of 0 means move all
-                quantities.push_back(0);
             }
-
-            if (filtered_any_bucket) {
-                add_msg(m_info, _("Skipping filled buckets to avoid spilling their contents."));
-            }
-
-            if (dpane.get_area() == AIM_INVENTORY) {
-                std::vector<pickup::pick_drop_selection> targets =
-                    pickup::optimize_pickup(target_items, quantities);
-                get_avatar().assign_activity(
-                    std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
-                        targets,
-                        panes[src].in_vehicle()
-                            ? std::nullopt
-                            : std::optional<tripoint_bub_ms>(get_avatar().bub_pos()))));
-            } else {
-                get_avatar().assign_activity(
-                    std::make_unique<player_activity>(std::make_unique<move_items_activity_actor>(
-                        target_items, quantities, dpane.in_vehicle(), relative_destination)));
-            }
+            return true;
         }
+        you.assign_activity(std::make_unique<player_activity>(std::make_unique<drop_activity_actor>(
+            you, dropped, !destination.in_vehicle(), storage.off)));
+        return true;
     }
-    // if dest was AIM_ALL then we used query_destination and should undo that
-    if (restore_area) { dpane.restore_area(); }
-    return true;
+    if (!continuing && volume > storage.free_volume(destination.in_vehicle())
+        && !query_yn(_("There isn't enough room. Move the matching items anyway?"))) {
+        return false;
+    }
+
+    // Advance before yielding to an activity. Re-entry rebuilds the live stacks, never a
+    // queue of item pointers. Cargo and ground have separate passes on each tile.
+    if (nearby && !continuing) {
+        save_state->move_category = category;
+        save_state->aim_all_location = AIM_AROUND_BEGIN;
+        save_state->re_enter_move_all = ENTRY_VEHICLE;
+    }
+    std::vector<item*> targets;
+    do {
+        const auto location =
+            nearby ? static_cast<aim_location>(save_state->aim_all_location) : source.get_area();
+        const bool cargo =
+            nearby ? save_state->re_enter_move_all == ENTRY_VEHICLE : source.in_vehicle();
+        if (nearby) {
+            if (location > AIM_AROUND_END) {
+                cancel_aim_processing();
+                return !reopen;
+            }
+            save_state->re_enter_move_all = cargo ? ENTRY_MAP : ENTRY_VEHICLE;
+            if (!cargo) { ++save_state->aim_all_location; }
+        }
+        for (const auto* row : selected) {
+            if (row->area == location && row->from_vehicle == cargo) {
+                targets.insert(targets.end(), row->items.begin(), row->items.end());
+            }
+        }
+        if (targets.empty()) { continue; }
+        std::vector<int> quantities(targets.size(), 0);
+        if (nearby || reopen) { do_return_entry(); }
+        if (target == AIM_INVENTORY) {
+            you.assign_activity(
+                std::make_unique<player_activity>(std::make_unique<pickup_activity_actor>(
+                    pickup::optimize_pickup(targets, quantities),
+                    cargo ? std::nullopt : std::optional<tripoint_bub_ms>(you.bub_pos()))));
+        } else {
+            you.assign_activity(
+                std::make_unique<player_activity>(std::make_unique<move_items_activity_actor>(
+                    targets, quantities, destination.in_vehicle(), storage.off)));
+        }
+        return true;
+    } while (nearby);
+    return false;
 }
 
 bool advanced_inventory::show_sort_menu(advanced_inventory_pane& pane) {
@@ -952,6 +503,8 @@ input_context advanced_inventory::register_ctxt() const {
     input_context ctxt("ADVANCED_INVENTORY");
     ctxt.register_action("HELP_KEYBINDINGS");
     ctxt.register_action("QUIT");
+    ctxt.register_action("HOME");
+    ctxt.register_action("END");
     ctxt.register_action("UP");
     ctxt.register_action("DOWN");
     ctxt.register_action("LEFT");
@@ -971,7 +524,7 @@ input_context advanced_inventory::register_ctxt() const {
     ctxt.register_action("MOVE_VARIABLE_ITEM");
     ctxt.register_action("MOVE_ITEM_STACK");
     ctxt.register_action("MOVE_ALL_ITEMS");
-    ctxt.register_action("CATEGORY_SELECTION");
+    ctxt.register_action("ITEM_ACTIONS");
     ctxt.register_action("ITEMS_NW");
     ctxt.register_action("ITEMS_N");
     ctxt.register_action("ITEMS_NE");
@@ -995,39 +548,6 @@ input_context advanced_inventory::register_ctxt() const {
     return ctxt;
 }
 
-void advanced_inventory::redraw_sidebar() {
-    input_context ctxt("ADVANCED_INVENTORY");
-    ctxt.register_action("HELP_KEYBINDINGS");
-
-    if (!is_processing()) {
-        werase(head);
-        werase(minimap);
-        werase(mm_border);
-        draw_border(head);
-        Messages::display_messages(head, 2, 1, w_width - 1, head_height - 2);
-        draw_minimap();
-        right_print(
-            head, 0, +3, c_white,
-            string_format(_("< [<color_yellow>%s</color>] keybindings >"),
-                          ctxt.get_desc("HELP_KEYBINDINGS")));
-        if (get_option<bool>("AIM_AUTORESET_FILTER")) {
-            right_print(
-                head, head_height - 1, +3, c_white,
-                _("Reset Filter On Close [<color_light_green>ON</color>|<color_dark_gray>OFF</color>]"));
-        } else {
-            right_print(
-                head, head_height - 1, +3, c_white,
-                _("Reset Filter On Close [<color_dark_gray>ON</color>|<color_light_green>OFF</color>]"));
-        }
-        if (get_avatar().has_watch()) {
-            const std::string time = to_string_time_of_day(calendar::turn);
-            mvwprintz(head, point(2, 0), c_white, time);
-        }
-        wnoutrefresh(head);
-        refresh_minimap();
-    }
-}
-
 void advanced_inventory::change_square(
     const aim_location changeSquare, advanced_inventory_pane& dpane,
     advanced_inventory_pane& spane) {
@@ -1048,12 +568,11 @@ void advanced_inventory::change_square(
         }
         // we need to check the original area if we can place items in vehicle storage
     } else if (squares[changeSquare].canputitems(spane.get_cur_item_ptr())) {
+        if (spane.get_area() == AIM_CONTAINER) { squares[AIM_CONTAINER].set_container(nullptr); }
         bool in_vehicle_cargo = false;
         if (changeSquare == AIM_CONTAINER) {
+            if (!spane.get_cur_item_ptr()) { return; }
             squares[changeSquare].set_container(spane.get_cur_item_ptr());
-        } else if (spane.get_area() == AIM_CONTAINER) {
-            squares[changeSquare].set_container(nullptr);
-            // auto select vehicle if items exist at said square, or both are empty
         } else if (squares[changeSquare].can_store_in_vehicle()
                    && spane.get_area() != changeSquare) {
             if (changeSquare == AIM_DRAGGED) {
@@ -1068,8 +587,7 @@ void advanced_inventory::change_square(
             }
         }
         spane.set_area(squares[changeSquare], in_vehicle_cargo);
-        spane.index = 0;
-        spane.recalc = true;
+        spane.reset_view();
         if (dpane.get_area() == AIM_ALL) { dpane.recalc = true; }
     } else {
         popup(_("You can't put items there!"));
@@ -1132,8 +650,7 @@ void advanced_inventory::start_activity(
 }
 
 bool advanced_inventory::action_move_item(
-    advanced_inv_listitem* sitem, advanced_inventory_pane& dpane,
-    const advanced_inventory_pane& spane, const std::string& action) {
+    advanced_inv_listitem* sitem, advanced_inventory_pane& dpane, const std::string& action) {
     bool exit = false;
     if (sitem == nullptr || !sitem->is_item_entry()) { return false; }
     aim_location destarea = dpane.get_area();
@@ -1144,15 +661,24 @@ bool advanced_inventory::action_move_item(
     bool from_vehicle = sitem->from_vehicle;
     bool to_vehicle = dpane.in_vehicle();
 
-    // AIM_ALL should disable same area check and handle it with proper filtering instead.
-    // This is a workaround around the lack of vehicle location info in
-    // either aim_location or advanced_inv_listitem.
-    if (squares[srcarea].is_same(squares[destarea]) && spane.get_area() != AIM_ALL
-        && spane.in_vehicle() == dpane.in_vehicle()) {
+    const on_out_of_scope restore([&] {
+        if (restore_area) { dpane.restore_area(); }
+    });
+    if (squares[srcarea].is_same(squares[destarea]) && from_vehicle == to_vehicle) {
         popup(_("Source area is the same as destination (%s)."), squares[destarea].name);
         return false;
     }
     assert(!sitem->items.empty());
+    // A pour is measured in charges of the contents, not items in the bottle stack.
+    if (destarea == AIM_CONTAINER) {
+        auto* container = squares[destarea].get_container();
+        if (container
+            && move_content(*sitem->items.front(), *container, action == "MOVE_VARIABLE_ITEM")) {
+            get_avatar().inv_restack();
+            recalc = true;
+        }
+        return false;
+    }
     int amount_to_move = 0;
     if (!query_charges(destarea, *sitem, action, amount_to_move)) { return false; }
     // This makes sure that all item references in the advanced_inventory_pane::items vector
@@ -1161,11 +687,7 @@ bool advanced_inventory::action_move_item(
     // but are potentially at a different place).
     recalc = true;
     assert(amount_to_move > 0);
-    if (destarea == AIM_CONTAINER) {
-        if (!move_content(*sitem->items.front(), *squares[destarea].get_container(to_vehicle))) {
-            return false;
-        }
-    } else if (srcarea == AIM_INVENTORY) {
+    if (srcarea == AIM_INVENTORY) {
 
         // make sure advanced inventory is reopened after activity completion.
         do_return_entry();
@@ -1218,14 +740,11 @@ bool advanced_inventory::action_move_item(
         exit = true;
     }
 
-    // if dest was AIM_ALL then we used query_destination and should undo that
-    if (restore_area) { dpane.restore_area(); }
     return exit;
 }
 
 void advanced_inventory::action_examine(
     advanced_inv_listitem* sitem, advanced_inventory_pane& spane) {
-    int ret = 0;
     const auto info_width = [this]() -> int { return w_width / 2; };
     const auto info_startx = [this]() -> int {
         return colstart + (src == advanced_inventory::side::left ? w_width / 2 : 0);
@@ -1258,134 +777,409 @@ void advanced_inventory::action_examine(
         // Might have changed a stack (activated an item, repaired an item, etc.)
         if (spane.get_area() == AIM_INVENTORY) { get_avatar().inv_restack(); }
         recalc = true;
-    } else {
-        item& it = *sitem->items.front();
-        std::vector<iteminfo> dummy;
-        std::vector<iteminfo> item_info = it.info();
-
-        item_info_data data(it.tname(), it.type_name(), item_info, dummy);
-        data.handle_scrolling = true;
-
-        ret =
-            draw_item_info(
-                [&]() -> catacurses::window {
-                    return catacurses::newwin(0, info_width(), point(info_startx(), 0));
-                },
-                data)
-                .get_first_input();
     }
-    if (ret == KEY_NPAGE || ret == KEY_DOWN) {
-        spane.scroll_by(+1);
-    } else if (ret == KEY_PPAGE || ret == KEY_UP) {
-        spane.scroll_by(-1);
+}
+
+namespace {
+auto stack_label(const advanced_inv_listitem& row, int width) -> std::string {
+    const auto& it = *row.items.front();
+    auto name = it.display_name(row.stacks);
+    const auto count = row.stacks > 1 ? string_format(" ×%d", row.stacks) : std::string{};
+    if (utf8_width(remove_color_tags(name) + count) <= width) { return name + count; }
+    auto suffix = count;
+    if (it.is_favorite) { suffix += " *"; }
+    if (it.count_by_charges()) {
+        suffix += string_format(" (%d)", it.charges);
+    } else if (it.is_container() && !it.is_container_empty()
+               && it.contents.front().made_of(LIQUID)) {
+        const auto& liquid = it.contents.front();
+        suffix += string_format(
+            " (%d/%d)", liquid.charges, liquid.charges_per_volume(it.get_container_capacity()));
+    } else if (it.ammo_capacity() > 0) {
+        suffix += string_format(" (%d/%d)", it.ammo_remaining(), it.ammo_capacity());
+    }
+    return trim_by_length(row.name, std::max(1, width - utf8_width(suffix))) + suffix;
+}
+
+auto transfer_hints(
+    const input_context& ctxt, const catalogue::tree::node* node, bool inspecting, int width)
+    -> std::vector<std::string> {
+    std::vector<action_hint> hints;
+    if (node && node->group) {
+        hints.push_back(
+            {"MOVE_SINGLE_ITEM",
+             node->expanded ? to_translation("Collapse") : to_translation("Expand")});
+        hints.push_back({"MOVE_ITEM_STACK", to_translation("Move category")});
+    } else if (node) {
+        hints.push_back({"MOVE_SINGLE_ITEM", to_translation("Move")});
+        hints.push_back({"MOVE_ITEM_STACK", to_translation("Stack")});
+        hints.push_back({"MOVE_VARIABLE_ITEM", to_translation("Amount")});
+    }
+    if (node && (node->group || width >= 90)) {
+        hints.push_back({"MOVE_ALL_ITEMS", to_translation("Move all")});
+    }
+    if (width >= 90 || !node || node->group) {
+        hints.push_back({"TOGGLE_TAB", to_translation("Side")});
+    }
+    hints.push_back({"FILTER", to_translation("Filter")});
+    if (inspecting || (node && !node->group)) {
+        hints.push_back(
+            {"EXAMINE", inspecting ? to_translation("Close") : to_translation("Inspect")});
+    }
+    hints.push_back({"HELP_KEYBINDINGS", to_translation("Help")});
+    // Keep help reachable on short lines and with longer localized key names.
+    while (hints.size() > 1 && format_action_hints(ctxt, hints, width).size() > 1) {
+        hints.erase(hints.end() - 2);
+    }
+    return format_action_hints(ctxt, hints, width);
+}
+} // namespace
+
+void advanced_inventory::draw_transfer(
+    inventory_browser::browser_frame& browser, const input_context& ctxt, bool inspecting) {
+    const auto& frame = browser.frame;
+    if (!browser.layout) {
+        menu_style::draw_unavailable(frame);
+        return;
+    }
+    const auto& layout = *browser.layout;
+    werase(frame);
+    menu_style::draw_menu(frame, layout, _("TRANSFER"));
+    const auto& you = get_avatar();
+    const int center = layout.width / 2;
+    const auto* current = panes[src].get_cur_item_ptr();
+    const auto& target = squares[panes[dest].get_area()];
+    const bool cargo = panes[dest].in_vehicle();
+    const bool estimate =
+        target.id != AIM_ALL && target.id != AIM_CONTAINER && target.id != AIM_WORN
+        && target.canputitemsloc;
+    const auto free = estimate ? target.free_volume(cargo) : 0_ml;
+    const auto available_weight = you.weight_capacity() - you.weight_carried();
+    const auto key = [&](aim_location loc) {
+        for (const auto& square : squares) {
+            if (screen_relative_location(square.id) == loc) {
+                return ctxt.get_desc(square.actionname, 1);
+            }
+        }
+        return std::string{};
+    };
+    const auto marks = [&](side p, const advanced_inv_area& tile) {
+        const auto id = panes[p].get_area();
+        if (id == AIM_ALL) { return p == src && current && current->area == tile.id; }
+        return id == tile.id
+            || (id == AIM_DRAGGED && squares[id].can_store_in_vehicle()
+                && squares[id].is_same(tile));
+    };
+    for (int i = AIM_AROUND_BEGIN; i <= AIM_AROUND_END; ++i) {
+        const auto& tile = squares[screen_relative_location(static_cast<aim_location>(i))];
+        const bool vehicle = tile.can_store_in_vehicle();
+        const bool empty = !tile.get_item_count() && (!vehicle || !tile.get_item_count(true));
+        const bool from = marks(src, tile);
+        const bool to = marks(dest, tile);
+        const auto color =
+            !tile.canputitemsloc ? c_red
+            : from               ? h_white
+            : to                 ? green_background(c_white)
+            : empty              ? c_dark_gray
+                                 : c_light_gray;
+        const point pos(center - 6 + 4 * ((i - 1) % 3), layout.summary.y + 2 - (i - 1) / 3);
+        const auto label = utf8_truncate(ctxt.get_desc(squares[i].actionname, 1), 1);
+        mvwprintz(frame, pos, color, "%s%s%s", vehicle ? "<" : " ", label, vehicle ? ">" : " ");
+        if (from && to) { mvwprintz(frame, pos + point(2, 0), green_background(c_white), ">"); }
+        if (!tile.flags.empty()) { mvwprintz(frame, pos + point(3, 0), c_light_red, "!"); }
+    }
+
+    for (side p : {left, right}) {
+        auto& pane = panes[p];
+        const bool active = p == src;
+        const auto& square = squares[pane.get_area()];
+        const auto& bounds = layout.panes[p];
+        const auto& area = bounds.content;
+        const int x = p == left ? layout.summary.x : center + 7;
+        const int edge = p == left ? center - 7 : layout.width - 2;
+        const int width = edge - x;
+        const int top = layout.summary.y;
+        const auto line =
+            [&](int y, const std::string& label, const std::string& value,
+                nc_color color = c_white) {
+                const int size = std::min(width, utf8_width(remove_color_tags(value)));
+                if (width > size + 1) {
+                    trim_and_print(frame, point(x, top + y), width - size - 1, c_light_gray, label);
+                }
+                if (size) {
+                    trim_and_print(frame, point(edge - size, top + y), size, color, value);
+                }
+            };
+        const bool storage = square.id >= AIM_SOUTHWEST && square.id <= AIM_DRAGGED;
+        const bool vehicle = pane.in_vehicle();
+        const auto title =
+            vehicle ? square.veh->name
+            : storage && square.id != AIM_DRAGGED
+                ? _("Ground")
+                : square.name;
+        auto location = "[" + key(square.id) + "]";
+        if (square.id == AIM_DRAGGED && vehicle) {
+            location += _(" Dragged");
+        } else if (storage && square.id != AIM_DRAGGED) {
+            location +=
+                " " + (width < 40 && square.id != AIM_CENTER ? square.shortname : square.name);
+        }
+        if (vehicle && square.id != AIM_DRAGGED) { location += _(" · Cargo"); }
+        line(0, "", location, c_light_gray);
+        const int space = width - utf8_width(location) - 1;
+        if (space > 0) {
+            trim_and_print(frame, point(x, top), space, active ? c_light_blue : c_light_green,
+                           (active ? std::string(_("FROM ")) : std::string(_("TO "))) + title);
+        }
+        if (square.id == AIM_ALL) {
+            line(1, _("Total"),
+                 string_format("%.2f %s   %s %s", convert_weight(square.weight), weight_units(),
+                               format_volume(square.volume), volume_units_abbr()));
+            const auto* row = pane.get_cur_item_ptr();
+            if (const auto* group = pane.tree.focused(); group && group->group) {
+                row = &pane.items[group->entry];
+                for (const auto& member : pane.items) {
+                    if (member.cat == row->cat
+                        && (row->area != member.area || row->from_vehicle != member.from_vehicle)) {
+                        row = nullptr;
+                        break;
+                    }
+                }
+            }
+            if (row) {
+                const auto& origin = squares[row->area];
+                const auto description =
+                    row->from_vehicle
+                        ? _("Cargo · ") + origin.veh->name
+                        : _("Ground · ") + origin.desc[0];
+                line(2, _("Origin"),
+                     (width < 40 && origin.id != AIM_CENTER ? origin.shortname : origin.name)
+                         + " · " + description,
+                     c_light_blue);
+            } else if (pane.tree.rows()) {
+                line(2, _("Origin"), _("Multiple locations"), c_light_gray);
+            }
+        } else if (square.id == AIM_INVENTORY || square.id == AIM_WORN) {
+            const auto gauge = [&](int y, const std::string& label, double used, double capacity,
+                                   const std::string& unit) {
+                const auto value = string_format("%.2f / %.2f %s", used, capacity, unit);
+                line(y, label, value, used > capacity ? c_yellow : c_white);
+                const int start = x + utf8_width(label) + 2;
+                const int cells = std::min(14, edge - utf8_width(value) - start - 2);
+                if (cells >= 6) {
+                    for (int j = 0; j < cells; ++j) {
+                        mvwprintz(frame, point(start + j, top + y),
+                                  j * capacity < used * cells ? c_light_green : c_dark_gray, "━");
+                    }
+                }
+            };
+            gauge(1, _("Weight"), convert_weight(you.weight_carried()),
+                  convert_weight(you.weight_capacity()), weight_units());
+            gauge(2, _("Volume"), convert_volume(to_milliliter(you.volume_carried())),
+                  convert_volume(to_milliliter(you.volume_capacity())), volume_units_abbr());
+        } else if (storage && square.canputitemsloc) {
+            const auto max =
+                vehicle ? square.veh->max_volume(square.vstor) : get_map().max_volume(square.pos);
+            const auto used =
+                vehicle ? square.veh->stored_volume(square.vstor)
+                        : get_map().stored_volume(square.pos);
+            const auto remaining = square.free_volume(vehicle);
+            line(1, _("Volume"),
+                 string_format(
+                     "%s / %s %s", format_volume(used), format_volume(max), volume_units_abbr()));
+            line(2, square.flags.empty() ? _("Available") : square.flags,
+                 format_volume(remaining) + " " + volume_units_abbr(),
+                 remaining < max / 10 ? c_yellow : c_light_gray);
+        } else {
+            line(1, "", square.desc[0]);
+        }
+
+        if (inspecting && !active && current) { continue; }
+        const int col = area.width >= 46 ? 9 : 7;
+        const int names = area.width - 2 * col;
+        const auto column = [&](int y, int end, const std::string& value, nc_color color) {
+            trim_and_print(
+                frame, point(end - std::min(col, utf8_width(value)), y), col, color, value);
+        };
+        const int end = area.x + area.width;
+        std::string heading =
+            pane.sortby == SORTBY_CATEGORY ? _("Item") : get_sortname(pane.sortby);
+        if (!pane.filter.empty()) { heading += " /" + pane.filter; }
+        trim_and_print(frame, menu_style::origin(area), names, c_light_gray, heading);
+        column(area.y, end - col, weight_units(), c_light_gray);
+        column(area.y, end, volume_units_abbr(), c_light_gray);
+        const int page = browser.page;
+        pane.tree.scroll_to_focus(pane.view.offset, page);
+        const int offset = pane.view.offset;
+        if (!pane.tree.rows()) {
+            const bool unavailable = !square.canputitemsloc;
+            trim_and_print(
+                frame, point(area.x, area.y + 1), area.width,
+                unavailable ? c_light_red : c_dark_gray,
+                unavailable ? _("Unavailable")
+                : pane.filter.empty()
+                    ? _("Empty")
+                    : _("No matches"));
+        }
+        for (int i = offset; i < std::min(offset + page, pane.tree.rows()); ++i) {
+            const auto& node = pane.tree.at(i);
+            const int y = area.y + 1 + i - offset;
+            const bool focused = active && i == pane.tree.selected();
+            const auto normal = focused ? h_white : c_light_gray;
+            if (focused) {
+                mvwprintz(frame, point(area.x, y), h_white, std::string(area.width, ' '));
+            }
+            units::mass mass = 0_gram;
+            units::volume volume = 0_ml;
+            bool any_fit = false;
+            bool limited = false;
+            const auto add = [&](const advanced_inv_listitem& row) {
+                mass += row.weight;
+                volume += row.volume;
+                if (active && estimate) {
+                    const auto& it = *row.items.front();
+                    const int room = target.room_for(it, cargo, free);
+                    any_fit |= room > 0;
+                    limited |= room < (it.count_by_charges() ? it.charges : row.stacks);
+                }
+            };
+            if (node.group) {
+                trim_and_print(frame, point(area.x, y), names, focused ? h_white : c_light_cyan,
+                               node.heading(names));
+                if (!focused && node.expanded) { continue; }
+                for (const auto& row : pane.items) {
+                    if (row.cat == pane.items[node.entry].cat) { add(row); }
+                }
+            } else {
+                const auto& row = pane.items[node.entry];
+                add(row);
+                const auto label = stack_label(row, names - 2);
+                if (row.autopickup) { mvwprintz(frame, point(area.x, y), c_magenta, "+"); }
+                trim_and_print(
+                    frame, point(area.x + 2, y), names - 2,
+                    focused  ? h_white
+                    : active ? row.items.front()->color_in_inventory()
+                             : c_light_gray,
+                    focused ? remove_color_tags(label) : label);
+            }
+            const bool heavy =
+                active && target.id == AIM_INVENTORY && square.id != AIM_WORN
+                && mass > available_weight && !you.has_trait(trait_DEBUG_STORAGE);
+            const bool tight = active && estimate && (limited || volume > free);
+            const auto warning = [&](nc_color color) { return focused ? hilite(color) : color; };
+            const double weight = convert_weight(mass);
+            const int precision = weight >= 10000 ? 0 : weight >= 1000 ? 1 : 2;
+            const auto weight_text = string_format("%.*f", precision, weight);
+            const auto volume_text = format_volume(volume);
+            const auto marked = [&](const std::string& value, const std::string& marker) {
+                if (marker.empty()) { return value; }
+                return marker + (utf8_width(value) + 2 < col ? " " : "") + value;
+            };
+            column(y, end - col, marked(weight_text, heavy ? "!" : ""),
+                   heavy ? warning(c_yellow) : normal);
+            column(y, end, marked(volume_text, tight ? (any_fit ? "~" : "×") : ""),
+                   tight ? warning(any_fit ? c_yellow : c_light_red) : normal);
+        }
+        if (pane.tree.rows() > page) {
+            scrollbar()
+                .offset_x(bounds.scrollbar.x)
+                .offset_y(area.y + 1)
+                .content_size(pane.tree.rows())
+                .viewport_pos(offset)
+                .viewport_size(page)
+                .apply(frame);
+        }
+    }
+    draw_action_hints(
+        frame, menu_style::origin(layout.footer),
+        transfer_hints(ctxt, panes[src].tree.focused(), inspecting, layout.footer.width), 1);
+    wnoutrefresh(frame);
+    if (inspecting && current) {
+        browser.inspect(*current->items.front());
+        wnoutrefresh(browser.info);
     }
 }
 
 void advanced_inventory::display() {
     init();
-
     get_avatar().inv_restack();
-
     input_context ctxt{register_ctxt()};
-
-    exit = false;
-    recalc = true;
-
-    std::unique_ptr<string_input_popup> spopup;
-    std::unique_ptr<ui_adaptor> ui;
-    if (!is_processing()) {
-        ui = std::make_unique<ui_adaptor>();
-        ui->on_screen_resize([&](ui_adaptor& ui) {
-            constexpr int min_w_height = 10;
-            const int min_w_width = FULL_SCREEN_WIDTH;
-            const int max_w_width =
-                get_option<bool>("AIM_WIDTH")
-                    ? TERMX
-                    : std::max(120, TERMX
-                                        - 2
-                                              * (panel_manager::get_manager().get_width_right()
-                                                 + panel_manager::get_manager().get_width_left()));
-
-            w_height = TERMY < min_w_height + head_height ? min_w_height : TERMY - head_height;
-            w_width = TERMX < min_w_width ? min_w_width : TERMX > max_w_width ? max_w_width : TERMX;
-
-            //(TERMY>w_height)?(TERMY-w_height)/2:0;
-            headstart = 0;
-            colstart = TERMX > w_width ? (TERMX - w_width) / 2 : 0;
-
-            head = catacurses::
-                newwin(head_height, w_width - minimap_width, point(colstart, headstart));
-            mm_border = catacurses::newwin(
-                minimap_height + 2, minimap_width + 2,
-                point(colstart + (w_width - (minimap_width + 2)), headstart));
-            minimap = catacurses::newwin(
-                minimap_height, minimap_width,
-                point(colstart + (w_width - (minimap_width + 1)), headstart + 1));
-            panes[left].window =
-                catacurses::newwin(w_height, w_width / 2, point(colstart, headstart + head_height));
-            panes[right].window = catacurses::newwin(
-                w_height, w_width / 2, point(colstart + w_width / 2, headstart + head_height));
-
-            // 2 for the borders, 5 for the header stuff
-            itemsPerPage = w_height - 2 - 5;
-
-            if (filter_edit && spopup) {
-                spopup->window(panes[src].window, point(4, w_height - 1), w_width / 2 - 4);
-            }
-
-            ui.position(point(colstart, headstart), point(w_width, head_height + w_height));
-        });
-        ui->mark_resize();
-
-        ui->on_redraw([&](const ui_adaptor&) {
-            redraw_pane(advanced_inventory::side::left);
-            redraw_pane(advanced_inventory::side::right);
-            redraw_sidebar();
-
-            if (filter_edit && spopup) {
-                draw_item_filter_rules(panes[dest].window, 1, 11, item_filter_type::FILTER);
-                mvwprintz(panes[src].window, point(2, getmaxy(panes[src].window) - 1), c_cyan, "< ");
-                mvwprintz(panes[src].window, point(w_width / 2 - 4, getmaxy(panes[src].window) - 1),
-                          c_cyan, " >");
-                spopup->query_string(/*loop=*/false, /*draw_only=*/true);
-            }
-        });
-    }
-
+    inventory_browser::browser_frame browser;
+    bool inspecting = false;
+    ui_adaptor ui;
+    ui.on_screen_resize([&](ui_adaptor& adaptor) {
+        auto& panels = panel_manager::get_manager();
+        w_width =
+            get_option<bool>("AIM_WIDTH")
+                ? TERMX
+                : std::min(
+                      TERMX,
+                      std::max(120,
+                               TERMX - 2 * (panels.get_width_right() + panels.get_width_left())));
+        colstart = (TERMX - w_width) / 2;
+        // Both panes are transfer targets. Inventory's narrower inspector layout doesn't apply.
+        browser.layout = menu_style::calculate_menu_layout(
+            {.width = w_width,
+             .height = TERMY,
+             .summary_rows = 3,
+             .footer_rows = 1,
+             .min_content_rows = 2,
+             .panes = {{50, 26}, {50, 26}}});
+        browser.frame = catacurses::newwin(TERMY, w_width, point(colstart, 0));
+        if (browser.layout) {
+            const auto& area = browser.layout->panes[dest].interior;
+            browser.page = area.height - 1;
+            browser.info = catacurses::
+                newwin(area.height, area.width, point(colstart, 0) + menu_style::origin(area));
+        }
+        adaptor.position_from_window(browser.frame);
+    });
+    ui.mark_resize();
+    ui.on_redraw([&](const ui_adaptor&) { draw_transfer(browser, ctxt, inspecting); });
     while (!exit) {
         if (get_avatar().moves < 0) {
             do_return_entry();
             return;
         }
-        dest = src == advanced_inventory::side::left
-                 ? advanced_inventory::side::right
-                 : advanced_inventory::side::left;
-
-        if (ui) {
-            ui->invalidate_ui();
-            if (recalc) { game_ui::invalidate_main_ui_adaptor(); }
-            ui_manager::redraw_invalidated();
+        if (recalc) {
+            browser.inspected = nullptr;
+            browser.details.reset();
+            game_ui::invalidate_main_ui_adaptor();
         }
-
+        // A grabbed cargo part can also be addressed by its tile key. Keep the tile
+        // on the ground even when reopening automatically prefers occupied cargo.
+        if (panes[left].in_vehicle() && panes[right].in_vehicle()
+            && squares[panes[left].get_area()].is_same(squares[panes[right].get_area()])) {
+            auto& ground = panes[panes[left].get_area() == AIM_DRAGGED ? right : left];
+            ground.set_area(squares[ground.get_area()], false);
+            ground.reset_view();
+        }
+        for (side p : {left, right}) {
+            if (recalc || panes[p].recalc) { recalc_pane(p); }
+        }
         recalc = false;
-        // source and destination pane
-        advanced_inventory_pane& spane = panes[src];
-        advanced_inventory_pane& dpane = panes[dest];
-        // current item in source pane, might be null
-        advanced_inv_listitem* sitem = spane.get_cur_item_ptr();
+        auto& spane = panes[src];
+        auto& dpane = panes[dest];
+        auto* sitem = spane.get_cur_item_ptr();
+        const auto* node = spane.tree.focused();
         aim_location changeSquare = NUM_AIM_LOCATIONS;
-
-        const std::string action = is_processing() ? "MOVE_ALL_ITEMS" : ctxt.handle_input();
-        if (action == "CATEGORY_SELECTION") {
-            inCategoryMode = !inCategoryMode;
-        } else if (action == "ITEMS_DEFAULT") {
+        if (is_processing()) {
+            exit = move_all_items();
+            recalc = true;
+            continue;
+        }
+        ui.invalidate_ui();
+        ui_manager::redraw_invalidated();
+        const auto action = ctxt.handle_input();
+        if (!browser.layout && action != "QUIT") { continue; }
+        if (action == "ITEMS_DEFAULT") {
             for (side cside : {left, right}) {
                 auto& pane = panes[cside];
                 int i_location =
                     cside == left ? save_state->saved_area : save_state->saved_area_right;
                 aim_location location = static_cast<aim_location>(i_location);
-                if (pane.get_area() != location || location == AIM_ALL) { pane.recalc = true; }
-                pane.set_area(squares[location]);
+                pane.reset_view();
+                pane.set_area(squares[location], location == AIM_DRAGGED);
             }
         } else if (action == "SAVE_DEFAULT") {
             save_state->saved_area = panes[left].get_area();
@@ -1400,35 +1194,30 @@ void advanced_inventory::display() {
             recalc = true;
         } else if (action == "MOVE_SINGLE_ITEM" || action == "MOVE_VARIABLE_ITEM"
                    || action == "MOVE_ITEM_STACK") {
-            exit = action_move_item(sitem, dpane, spane, action);
+            if (node && node->group) {
+                if (action == "MOVE_SINGLE_ITEM") {
+                    spane.toggle_group();
+                } else if (action == "MOVE_ITEM_STACK") {
+                    exit = move_all_items(spane.items[node->entry].cat->id);
+                    recalc = true;
+                }
+            } else {
+                exit = action_move_item(sitem, dpane, action);
+            }
         } else if (action == "MOVE_ALL_ITEMS") {
             exit = move_all_items();
             recalc = true;
         } else if (action == "SORT") {
             if (show_sort_menu(spane)) { recalc = true; }
         } else if (action == "FILTER") {
-            std::string filter = spane.filter;
-            filter_edit = true;
-            if (ui) {
-                spopup = std::make_unique<string_input_popup>();
-                spopup->max_length(256).text(filter).identifier("adv_inv");
-                ui->mark_resize();
-            }
-
-            ime_sentry sentry;
-
-            do {
-                if (ui) { ui_manager::redraw(); }
-                std::string new_filter = spopup->query_string(false);
-                if (spopup->canceled()) {
-                    // restore original filter
-                    spane.set_filter(filter);
-                } else {
-                    spane.set_filter(new_filter);
-                }
-            } while (!spopup->canceled() && !spopup->confirmed());
-            filter_edit = false;
-            spopup = nullptr;
+            string_input_popup popup;
+            popup.title(_("Filter items"))
+                .identifier("adv_inv")
+                .max_length(256)
+                .text(spane.filter)
+                .description(item_filter_rules_text(item_filter_type::FILTER));
+            const auto query = popup.query_string();
+            if (popup.confirmed()) { spane.set_filter(query); }
         } else if (action == "RESET_FILTER") {
             spane.set_filter("");
         } else if (action == "TOGGLE_FILTER_AUTORESET") {
@@ -1445,8 +1234,11 @@ void advanced_inventory::display() {
             }
             recalc = true;
         } else if (action == "EXAMINE") {
-            if (sitem == nullptr || !sitem->is_item_entry()) { continue; }
+            if (inspecting || sitem) { inspecting = !inspecting; }
+        } else if (action == "ITEM_ACTIONS" && sitem) {
             action_examine(sitem, spane);
+        } else if (action == "QUIT" && inspecting) {
+            inspecting = false;
         } else if (action == "QUIT") {
             exit = true;
             if (get_option<bool>("AIM_AUTORESET_FILTER")) {
@@ -1454,40 +1246,26 @@ void advanced_inventory::display() {
                 spane.set_filter("");
                 dpane.set_filter("");
             }
-        } else if (action == "PAGE_DOWN") {
-            spane.scroll_by(+itemsPerPage);
-        } else if (action == "PAGE_UP") {
-            spane.scroll_by(-itemsPerPage);
-        } else if (action == "DOWN") {
-            if (inCategoryMode) {
-                spane.scroll_category(+1);
-            } else {
-                spane.scroll_by(+1);
-            }
-        } else if (action == "UP") {
-            if (inCategoryMode) {
-                spane.scroll_category(-1);
-            } else {
-                spane.scroll_by(-1);
-            }
-        } else if (action == "LEFT") {
-            src = left;
-        } else if (action == "RIGHT") {
-            src = right;
-        } else if (action == "TOGGLE_TAB") {
-            src = dest;
+        } else if (action == "LEFT" || action == "RIGHT" || action == "TOGGLE_TAB") {
+            src = action == "LEFT" ? left : action == "RIGHT" ? right : dest;
+            dest = src == left ? right : left;
+            inspecting = false;
+            ui.mark_resize();
+        } else if (inspecting && sitem && (action == "PAGE_DOWN" || action == "PAGE_UP")) {
+            browser.scroll_details(action == "PAGE_DOWN" ? "TEXT_SCROLL_DOWN" : "TEXT_SCROLL_UP");
+        } else if (spane.tree.navigate(action, browser.page, [](const auto&) {})) {
+            continue;
         } else if (action == "TOGGLE_VEH") {
             if (squares[spane.get_area()].can_store_in_vehicle()) {
                 // swap the panes if going vehicle will show the same tile
-                if (spane.get_area() == dpane.get_area()
+                if (squares[spane.get_area()].is_same(squares[dpane.get_area()])
                     && spane.in_vehicle() != dpane.in_vehicle()) {
                     swap_panes();
                     // disallow for dragged vehicles
                 } else if (spane.get_area() != AIM_DRAGGED) {
                     // Toggle between vehicle and ground
                     spane.set_area(squares[spane.get_area()], !spane.in_vehicle());
-                    spane.index = 0;
-                    spane.recalc = true;
+                    spane.reset_view();
                     if (dpane.get_area() == AIM_ALL) { dpane.recalc = true; }
                 }
             } else {
@@ -1510,7 +1288,6 @@ public:
 
 void query_destination_callback::draw_squares(const uilist* menu) {
     assert(menu->entries.size() >= 9);
-    int ofs = -25 - 4;
     int sel = 0;
     if (menu->selected >= 0 && static_cast<size_t>(menu->selected) < menu->entries.size()) {
         sel = _adv_inv.screen_relative_location(static_cast<aim_location>(menu->selected + 1));
@@ -1525,7 +1302,7 @@ void query_destination_callback::draw_squares(const uilist* menu) {
         bool canputitems = menu->entries[i - 1].enabled && square.canputitems();
         nc_color bcolor = canputitems ? sel == loc ? h_white : c_light_gray : c_dark_gray;
         nc_color kcolor = canputitems ? sel == loc ? h_white : c_light_gray : c_dark_gray;
-        const point p(square.hscreen + point(ofs, 5));
+        const point p(1 + 3 * ((i - 1) % 3), 8 - (i - 1) / 3);
         mvwprintz(menu->window, p, bcolor, "%c", bracket[0]);
         wprintz(menu->window, kcolor, "%s", key);
         wprintz(menu->window, bcolor, "%c", bracket[1]);
@@ -1556,17 +1333,20 @@ bool advanced_inventory::query_destination(aim_location& def) {
         }
         for (auto& ordered_loc : ordered_locs) {
             auto& s = squares[ordered_loc];
-            const int size = s.get_item_count();
-            std::string prefix = string_format("%2d/%d", size, MAX_ITEM_IN_SQUARE);
-            if (size >= MAX_ITEM_IN_SQUARE) { prefix += _(" (FULL)"); }
+            const int size = s.get_item_count(s.can_store_in_vehicle());
+            const int limit =
+                s.can_store_in_vehicle() ? MAX_ITEM_IN_VEHICLE_STORAGE : MAX_ITEM_IN_SQUARE;
+            std::string prefix = string_format("%2d/%d", size, limit);
+            if (size >= limit) { prefix += _(" (FULL)"); }
+            if (ordered_loc == save_state->last_popup_dest) { menu.selected = menu.entries.size(); }
+            const auto key = get_location_key(ordered_loc);
             menu.addentry(
                 ordered_loc, s.canputitems() && s.id != panes[src].get_area(),
-                get_location_key(ordered_loc)[0],
+                key.empty() ? 0 : key.front(),
                 prefix + " " + s.name + " " + (s.veh != nullptr ? s.veh->name : ""));
         }
     }
-    // Selected keyed to uilist.entries, which starts at 0.
-    menu.selected = save_state->last_popup_dest - AIM_SOUTHWEST;
+
     menu.query();
     if (menu.ret >= AIM_SOUTHWEST && menu.ret <= AIM_NORTHEAST) {
         assert(squares[menu.ret].canputitems());
@@ -1580,7 +1360,11 @@ bool advanced_inventory::query_destination(aim_location& def) {
     return false;
 }
 
-bool advanced_inventory::move_content(item& src_container, item& dest_container) {
+bool advanced_inventory::move_content(item& src_container, item& dest_container, bool ask_amount) {
+    if (&src_container == &dest_container) {
+        popup(_("Select a different container to pour from."));
+        return false;
+    }
     if (!src_container.is_container()) {
         popup(_("Source must be container."));
         return false;
@@ -1599,20 +1383,28 @@ bool advanced_inventory::move_content(item& src_container, item& dest_container)
 
     std::string err;
     // TODO: Allow buckets here, but require them to be on the ground or wielded
-    const int amount = dest_container.get_remaining_capacity_for_liquid(src_contents, false, &err);
+    const int capacity =
+        dest_container.get_remaining_capacity_for_liquid(src_contents, false, &err);
     if (!err.empty()) {
         popup(err);
         return false;
     }
-    if (src_container.is_non_resealable_container()) {
-        if (src_contents.charges > amount) {
-            popup(_("You can't partially unload liquids from unsealable container."));
-            return false;
-        }
-        src_container.on_contents_changed();
+    int amount = std::min(capacity, src_contents.charges);
+    if (amount <= 0) { return false; }
+    if (ask_amount) {
+        const auto title = string_format(
+            _("How many charges of %s? (1–%d, 0 to cancel)"), src_contents.tname(), amount);
+        const int requested =
+            string_input_popup().title(title).width(20).only_digits(true).query_int();
+        if (requested <= 0) { return false; }
+        amount = std::min(amount, requested);
     }
-    detached_ptr<item> moved = src_contents.split(amount);
-    dest_container.fill_with(std::move(moved), amount);
+    if (src_container.is_non_resealable_container() && src_contents.charges > amount) {
+        popup(_("You can't partially unload liquids from an unsealable container."));
+        return false;
+    }
+    dest_container.fill_with(src_contents.split(amount), amount);
+    src_container.on_contents_changed();
 
     uistate.adv_inv_container_content_type = dest_container.contents.front().typeId();
 
@@ -1629,7 +1421,6 @@ bool advanced_inventory::query_charges(
     const item& it = *sitem.items.front();
     advanced_inv_area& p = squares[destarea];
     const bool by_charges = it.count_by_charges();
-    const units::volume free_volume = p.free_volume(panes[dest].in_vehicle());
     // default to move all, unless if being equipped
     const int input_amount =
         by_charges ? it.charges
@@ -1646,33 +1437,14 @@ bool advanced_inventory::query_charges(
         return false;
     }
 
-    // Check volume, this should work the same for inventory, map and vehicles, but not for worn
-    const int room_for = it.charges_per_volume(free_volume);
-    if (amount > room_for && squares[destarea].id != AIM_WORN) {
-        if (room_for <= 0) {
+    if (destarea != AIM_WORN) {
+        amount = std::
+            min(amount,
+                p.room_for(it, panes[dest].in_vehicle(), p.free_volume(panes[dest].in_vehicle())));
+        if (amount <= 0) {
             popup(_("Destination area is full.  Remove some items first."));
             return false;
         }
-        amount = std::min(room_for, amount);
-    }
-    // Map and vehicles have a maximal item count, check that. Inventory does not have this.
-    if (destarea != AIM_INVENTORY && destarea != AIM_WORN && destarea != AIM_CONTAINER) {
-        const int cntmax = p.max_size - p.get_item_count();
-        // For items counted by charges, adding it adds 0 items if something there stacks with it.
-        const bool adds0 =
-            by_charges
-            && std::any_of(
-                panes[dest].items.begin(), panes[dest].items.end(),
-                [&it](const advanced_inv_listitem& li) {
-                    return li.is_item_entry() && li.items.front()->stacks_with(it);
-                });
-        if (cntmax <= 0 && !adds0) {
-            popup(_("Destination area has too many items.  Remove some first."));
-            return false;
-        }
-        // Items by charge count as a single item, regardless of the charges. As long as the
-        // destination can hold another item, one can move all charges.
-        if (!by_charges) { amount = std::min(cntmax, amount); }
     }
     // Inventory has a weight capacity, map and vehicle don't have that
     if (destarea == AIM_INVENTORY || destarea == AIM_WORN) {
@@ -1696,7 +1468,7 @@ bool advanced_inventory::query_charges(
         // how many slots are available for the item?
         const int slots_available = MAX_WORN_PER_TYPE - get_avatar().amount_worn(id);
         // base the amount to equip on amount of slots available
-        amount = std::min(slots_available, input_amount);
+        amount = std::min(slots_available, amount);
     }
     // Now we have the final amount. Query if requested or limited room left.
     if (action == "MOVE_VARIABLE_ITEM" || amount < input_amount) {
@@ -1723,89 +1495,11 @@ bool advanced_inventory::query_charges(
     return true;
 }
 
-void advanced_inventory::refresh_minimap() {
-    // don't update ui if processing demands
-    if (is_processing()) { return; }
-    // redraw border around minimap
-    draw_border(mm_border);
-    // minor addition to border for AIM_ALL, sorta hacky
-    if (panes[src].get_area() == AIM_ALL || panes[dest].get_area() == AIM_ALL) {
-        // NOLINTNEXTLINE(cata-use-named-point-constants)
-        mvwprintz(mm_border, point(1, 0), c_light_gray, utf8_truncate(_("All"), minimap_width));
-    }
-    // refresh border, then minimap
-    wnoutrefresh(mm_border);
-    wnoutrefresh(minimap);
-}
-
-void advanced_inventory::draw_minimap() {
-    // if player is in one of the below, invert the player cell
-    static const std::array<aim_location, 3> player_locations = {
-        {AIM_CENTER, AIM_INVENTORY, AIM_WORN}};
-    static const std::array<side, NUM_PANES> sides = {{left, right}};
-    // get the center of the window
-    tripoint_rel_ms pc = {getmaxx(minimap) / 2, getmaxy(minimap) / 2, 0};
-    // draw the 3x3 tiles centered around player
-    get_map().draw(minimap, get_avatar().bub_pos());
-    for (auto s : sides) {
-        char sym = get_minimap_sym(s);
-        if (sym == '\0') { continue; }
-        auto sq = squares[panes[s].get_area()];
-        auto pt = pc + sq.off;
-        // invert the color if pointing to the player's position
-        auto cl =
-            sq.id == AIM_INVENTORY || sq.id == AIM_WORN
-                ? invert_color(c_light_cyan)
-                : c_light_cyan.blink();
-        mvwputch(minimap, pt.xy().raw(), cl, sym);
-    }
-
-    // Invert player's tile color if exactly one pane points to player's tile
-    bool invert_left = false;
-    bool invert_right = false;
-    const auto is_selected = [this](const aim_location& where, size_t side) {
-        return where == this->panes[side].get_area();
-    };
-    for (auto& loc : player_locations) {
-        invert_left |= is_selected(loc, 0);
-        invert_right |= is_selected(loc, 1);
-    }
-
-    if (!invert_left || !invert_right) {
-        get_avatar().draw(minimap, get_avatar().bub_pos(), invert_left || invert_right);
-    }
-}
-
-char advanced_inventory::get_minimap_sym(side p) const {
-    static const std::array<char, NUM_PANES> c_side = {{'L', 'R'}};
-    static const std::array<char, NUM_PANES> d_side = {{'^', 'v'}};
-    static const std::array<char, NUM_AIM_LOCATIONS> g_nome = {
-        {'@', '#', '#', '#', '#', '@', '#', '#', '#', '#', 'D', '^', 'C', '@'}};
-    char ch = g_nome[panes[p].get_area()];
-    switch (ch) {
-        case '@':
-            // '^' or 'v'
-            ch = d_side[panes[-p + 1].get_area() == AIM_CENTER];
-            break;
-        case '#':
-            // 'L' or 'R'
-            ch = panes[p].in_vehicle() ? 'V' : c_side[p];
-            break;
-        case '^':
-            // do not show anything
-            ch ^= ch;
-            break;
-    }
-    return ch;
-}
-
 void advanced_inventory::swap_panes() {
     // Switch left and right pane.
     std::swap(panes[left], panes[right]);
     // Switch save states
     std::swap(panes[left].save_state, panes[right].save_state);
-    // Window pointer must be unchanged!
-    std::swap(panes[left].window, panes[right].window);
     // Recalculation required for weight & volume
     recalc = true;
 }
@@ -1822,4 +1516,9 @@ bool advanced_inventory::is_processing() const {
     return save_state->re_enter_move_all != ENTRY_START;
 }
 
-void cancel_aim_processing() { uistate.transfer_save.re_enter_move_all = ENTRY_START; }
+void cancel_aim_processing() {
+    auto& state = uistate.transfer_save;
+    state.re_enter_move_all = ENTRY_START;
+    state.aim_all_location = AIM_AROUND_BEGIN;
+    state.move_category.reset();
+}

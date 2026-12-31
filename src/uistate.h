@@ -4,6 +4,7 @@
 #include "enums.h"
 #include "flat_set.h"
 #include "overmap/om_direction.h"
+#include "transfer_view.h"
 #include "type_id.h"
 
 #include <list>
@@ -22,9 +23,12 @@ class overmap_special;
 
 struct advanced_inv_pane_save_state {
 public:
-    int sort_idx = 1;
+    explicit advanced_inv_pane_save_state(int area = 13): area_idx(area) {}
+    int sort_idx = 5; // SORTBY_CATEGORY
     std::string filter;
-    int area_idx = 11;
+    int area_idx;
+    transfer_view view;
+    std::optional<transfer_view> before_filter;
     int selected_idx = 0;
 
     bool in_vehicle = false;
@@ -38,14 +42,15 @@ public:
     int exit_code = 0;
     int re_enter_move_all = 0;
     int aim_all_location = 1;
+    std::optional<item_category_id> move_category;
 
     bool active_left = true;
     int last_popup_dest = 0;
 
-    int saved_area = 11;
+    int saved_area = 13; // AIM_ALL
     int saved_area_right = 0;
     advanced_inv_pane_save_state pane;
-    advanced_inv_pane_save_state pane_right;
+    advanced_inv_pane_save_state pane_right{0};
 
     void serialize(JsonOut& json, const std::string& prefix) const;
     void deserialize(const JsonObject& jo, const std::string& prefix);

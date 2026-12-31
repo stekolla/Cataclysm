@@ -3051,8 +3051,9 @@ void activity_handlers::move_loot_do_turn(player_activity* act, player* p) {
     activity_on_turn_move_loot(*act, *p);
 }
 
-void activity_handlers::adv_inventory_do_turn(player_activity*, player* p) {
-    p->cancel_activity();
+void activity_handlers::adv_inventory_do_turn(player_activity* act, player*) {
+    // Completing the return activity preserves any remaining Nearby passes.
+    act->set_to_null();
     create_advanced_inv();
 }
 

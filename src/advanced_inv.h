@@ -7,9 +7,12 @@
 
 #include <array>
 #include <cctype>
-#include <functional>
+#include <optional>
 #include <string>
 
+namespace inventory_browser {
+struct browser_frame;
+}
 class input_context;
 class item;
 struct advanced_inv_save_state;
@@ -43,29 +46,9 @@ private:
      * Refers to the two panes, used as index into @ref panes.
      */
     enum side { left = 0, right = 1, NUM_PANES = 2 };
-    static constexpr int head_height = 5;
-
-    // swap the panes and windows via std::swap()
     void swap_panes();
-
-    // minimap that displays things around character
-    catacurses::window minimap;
-    catacurses::window mm_border;
-    const int minimap_width = 3;
-    const int minimap_height = 3;
-    void draw_minimap();
-    void refresh_minimap();
-    char get_minimap_sym(side p) const;
-
-    bool inCategoryMode = false;
-
-    int itemsPerPage = 0;
-    int w_height = 0;
     int w_width = 0;
-
-    int headstart = 0;
     int colstart = 0;
-
     bool recalc = false;
     /**
      * Which panels is active (item moved from there).
@@ -76,19 +59,12 @@ private:
      */
     side dest;
     /**
-     * True if (and only if) the filter of the active panel is currently
-     * being edited.
-     */
-    bool filter_edit = false;
-    /**
      * Two panels (left and right) showing the items, use a value of @ref side
      * as index.
      */
     std::array<advanced_inventory_pane, NUM_PANES> panes;
-    static const advanced_inventory_pane null_pane;
     std::array<advanced_inv_area, NUM_AIM_LOCATIONS> squares;
 
-    catacurses::window head;
 
     bool exit = false;
 
@@ -109,8 +85,7 @@ private:
      * returns whether the display loop exits or not
      */
     bool action_move_item(
-        advanced_inv_listitem* sitem, advanced_inventory_pane& dpane,
-        const advanced_inventory_pane& spane, const std::string& action);
+        advanced_inv_listitem* sitem, advanced_inventory_pane& dpane, const std::string& action);
 
     void action_examine(advanced_inv_listitem* sitem, advanced_inventory_pane& spane);
 
@@ -124,14 +99,10 @@ private:
     bool is_processing() const;
 
     static std::string get_sortname(advanced_inv_sortby sortby);
-    bool move_all_items(bool nested_call = false);
-    void print_items(const advanced_inventory_pane& pane, bool active);
+    bool move_all_items(std::optional<item_category_id> category = std::nullopt);
     void recalc_pane(side p);
-    void redraw_pane(side p);
-    void redraw_sidebar();
-    // Returns the x coordinate where the header started. The header is
-    // displayed right of it, everything left of it is till free.
-    int print_header(advanced_inventory_pane& pane, aim_location sel);
+    void draw_transfer(
+        inventory_browser::browser_frame& browser, const input_context& ctxt, bool inspecting);
     void init();
     /**
      * Translate an action ident from the input context to an aim_location.
@@ -164,7 +135,7 @@ private:
      * @param src_container Source container
      * @param dest_container Destination container
      */
-    bool move_content(item& src_container, item& dest_container);
+    bool move_content(item& src_container, item& dest_container, bool ask_amount);
     /**
      * Setup how many items/charges (if counted by charges) should be moved.
      * @param destarea Where to move to. This must not be AIM_ALL.

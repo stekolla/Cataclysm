@@ -2,12 +2,13 @@
 
 #include "advanced_inv_area.h"
 #include "advanced_inv_listitem.h"
-#include "cursesdef.h"
+#include "transfer_view.h"
+#include "ui/catalogue_tree.h"
 
 #include <array>
 #include <cstddef>
 #include <functional>
-#include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -36,7 +37,6 @@ class advanced_inventory_pane {
 private:
     aim_location area = NUM_AIM_LOCATIONS;
     aim_location prev_area = area;
-    // pointer to the square this pane is pointing to
     bool viewing_cargo = false;
     bool prev_viewing_cargo = false;
 
@@ -53,72 +53,29 @@ public:
         viewing_cargo = prev_viewing_cargo;
     }
     aim_location get_area() const { return area; }
-    bool prev_in_vehicle() const { return prev_viewing_cargo; }
     bool in_vehicle() const { return viewing_cargo; }
     advanced_inv_pane_save_state* save_state;
     void save_settings();
     void load_settings(
         int saved_area_idx, const std::array<advanced_inv_area, NUM_AIM_LOCATIONS>& squares,
         bool is_re_enter);
-    /**
-     * Index of the selected item (index of @ref items),
-     */
-    int index = 0;
-    advanced_inv_sortby sortby = advanced_inv_sortby::SORTBY_NONE;
-    catacurses::window window;
+    catalogue::tree tree;
+    transfer_view view;
+    std::optional<transfer_view> before_filter;
+    void rebuild();
+    void reset_view();
+    void toggle_group();
+    advanced_inv_listitem* get_cur_item_ptr();
+    void set_filter(const std::string& new_filter);
+    advanced_inv_sortby sortby = SORTBY_CATEGORY;
     std::vector<advanced_inv_listitem> items;
-    /**
-     * The current filter string.
-     */
     std::string filter;
-    /**
-     * Whether to recalculate the content of this pane.
-     */
     bool recalc = false;
 
     void add_items_from_area(advanced_inv_area& square, bool vehicle_override = false);
-    /**
-     * Makes sure the @ref index is valid (if possible).
-     */
-    void fix_index();
-    /**
-     * @param it The item to check, oly the name member is examined.
-     * @return Whether the item should be filtered (and not shown).
-     */
-    bool is_filtered(const advanced_inv_listitem& it) const;
-    /**
-     * Same as the other, but checks the real item.
-     */
     bool is_filtered(const item& it) const;
-    /**
-     * Scroll @ref index, by given offset,
-     * @param offset Must not be 0.
-     */
-    void scroll_by(int offset);
-    /**
-     * Scroll the index in category mode by given offset.
-     * @param offset Must be either +1 or -1
-     */
-    void scroll_category(int offset);
-    /**
-     * @return either null, if @ref index is invalid, or the selected
-     * item in @ref items.
-     */
-    advanced_inv_listitem* get_cur_item_ptr();
-    /**
-     * Set the filter string, disables filtering when the filter string is empty.
-     */
-    void set_filter(const std::string& new_filter);
-    /**
-     * Insert additional category headers on the top of each page.
-     */
-    void paginate(size_t itemsPerPage);
 
 private:
-    /** Scroll to next non-header entry */
-    void skip_category_headers(int offset);
-    /** Only add offset to index, but wrap around! */
-    void mod_index(int offset);
-
-    mutable std::map<std::string, std::function<bool(const item&)>> filtercache;
+    void remember();
+    mutable std::function<bool(const item&)> matches;
 };

@@ -4,12 +4,14 @@
 #include "avatar.h"
 #include "inventory.h"
 #include "item.h"
+#include "item_category.h"
 #include "item_contents.h"
 #include "item_search.h"
 #include "make_static.h"
 #include "map/map.h"
 #include "options.h"
 #include "player.h"
+#include "string_formatter.h"
 #include "uistate.h"
 #include "units.h"
 #include "vehicle/vehicle.h"
@@ -18,8 +20,10 @@
 #include <algorithm>
 #include <cassert>
 #include <list>
-#include <memory>
+#include <map>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #if defined(__ANDROID__)
@@ -28,7 +32,10 @@
 void advanced_inventory_pane::save_settings() {
     save_state->in_vehicle = in_vehicle();
     save_state->area_idx = get_area();
-    save_state->selected_idx = index;
+    remember();
+    save_state->selected_idx = view.selected;
+    save_state->view = view;
+    save_state->before_filter = before_filter;
     save_state->filter = filter;
     save_state->sort_idx = sortby;
 }
@@ -41,41 +48,27 @@ void advanced_inventory_pane::load_settings(
             ? saved_area_idx
             : save_state->area_idx;
     const aim_location location = static_cast<aim_location>(i_location);
-    auto square = squares[location];
-    // determine the square's vehicle/map item presence
-    bool has_veh_items =
-        square.can_store_in_vehicle() ? !square.veh->get_items(square.vstor).empty() : false;
-    bool has_map_items = !get_map().i_at(square.pos).empty();
-    // determine based on map items and settings to show cargo
-    bool show_vehicle =
-        is_re_enter     ? save_state->in_vehicle
-        : has_veh_items ? true
-        : has_map_items
-            ? false
-            : square.can_store_in_vehicle();
-    set_area(square, show_vehicle);
+    const auto& square = squares[location];
+    const bool auto_cargo =
+        square.can_store_in_vehicle()
+        && (square.get_item_count(true) > 0 || square.get_item_count() == 0);
+    set_area(square,
+             location == AIM_DRAGGED || (is_re_enter ? save_state->in_vehicle : auto_cargo));
     sortby = static_cast<advanced_inv_sortby>(save_state->sort_idx);
-    index = save_state->selected_idx;
+    if (location == save_state->area_idx) {
+        view = save_state->view;
+        view.selected = std::max(0, save_state->selected_idx);
+        before_filter = save_state->before_filter;
+    }
     filter = save_state->filter;
-}
-
-bool advanced_inventory_pane::is_filtered(const advanced_inv_listitem& it) const {
-    return is_filtered(*it.items.front());
 }
 
 bool advanced_inventory_pane::is_filtered(const item& it) const {
     if (it.has_flag(STATIC(flag_id("HIDDEN_ITEM")))) { return true; }
     if (filter.empty()) { return false; }
 
-    const std::string str = it.tname();
-    if (!filtercache.contains(str)) {
-        const auto filter_fn = item_filter_from_string(filter);
-        filtercache[str] = filter_fn;
-
-        return !filter_fn(it);
-    }
-
-    return !filtercache[str](it);
+    if (!matches) { matches = item_filter_from_string(filter); }
+    return !matches(it);
 }
 
 void advanced_inventory_pane::add_items_from_area(
@@ -97,7 +90,7 @@ void advanced_inventory_pane::add_items_from_area(
             if (is_filtered(*it.items.front())) { continue; }
             square.volume += it.volume;
             square.weight += it.weight;
-            items.push_back(it);
+            items.push_back(std::move(it));
         }
     } else if (square.id == AIM_WORN) {
         auto iter = u.worn.begin();
@@ -106,7 +99,7 @@ void advanced_inventory_pane::add_items_from_area(
             if (is_filtered(*it.items.front())) { continue; }
             square.volume += it.volume;
             square.weight += it.weight;
-            items.push_back(it);
+            items.push_back(std::move(it));
         }
     } else if (square.id == AIM_CONTAINER) {
         item* cont = square.get_container(in_vehicle());
@@ -117,7 +110,7 @@ void advanced_inventory_pane::add_items_from_area(
                 advanced_inv_listitem ait(it, 0, 1, square.id, in_vehicle());
                 square.volume += ait.volume;
                 square.weight += ait.weight;
-                items.push_back(ait);
+                items.push_back(std::move(ait));
             }
             square.desc[0] = cont->tname(1, false);
         }
@@ -133,117 +126,97 @@ void advanced_inventory_pane::add_items_from_area(
             if (is_filtered(*it.items.front())) { continue; }
             square.volume += it.volume;
             square.weight += it.weight;
-            items.push_back(it);
+            items.push_back(std::move(it));
         }
     }
 }
 
-void advanced_inventory_pane::paginate(size_t itemsPerPage) {
-    // not needed as there are no category entries here.
-    if (sortby != SORTBY_CATEGORY) { return; }
-    // first, we insert all the items, then we sort the result
-    for (size_t i = 0; i < items.size(); ++i) {
-        if (i % itemsPerPage == 0) {
-            // first entry on the page, should be a category header
-            if (items[i].is_item_entry()) {
-                items.insert(items.begin() + i, advanced_inv_listitem(items[i].cat));
-            }
-        }
-        if ((i + 1) % itemsPerPage == 0 && i + 1 < items.size()) {
-            // last entry of the page, but not the last entry at all!
-            // Must *not* be a category header!
-            if (items[i].is_category_header()) {
-                items.insert(items.begin() + i, advanced_inv_listitem());
-            }
-        }
+
+void advanced_inventory_pane::remember() {
+    if (!tree.rows()) { return; }
+    view.selected = tree.selected();
+    view.order.clear();
+    for (int i = 0; i < tree.rows(); ++i) { view.order.push_back(tree.at(i).id); }
+}
+
+void advanced_inventory_pane::reset_view() {
+    tree.clear();
+    view = {};
+    before_filter.reset();
+    recalc = true;
+}
+
+void advanced_inventory_pane::rebuild() {
+    remember();
+    tree.clear();
+    std::map<std::string, int> occurrences;
+    std::set<std::string> visible;
+    for (int i = 0; i < static_cast<int>(items.size()); ++i) {
+        const auto& row = items[i];
+        const auto& it = *row.items.front();
+        const auto& category = row.cat->id.str();
+        const auto group = "group/" + category;
+        const int parent = tree.add_group(group, row.cat->name(), -1, i);
+        visible.insert(group);
+        // A partial transfer changes the quantity. Keep it out of the bookmark.
+        const auto key = string_format(
+            "item/%d/%d/%s/%d/%d/%s", static_cast<int>(row.area),
+            static_cast<int>(row.from_vehicle), row.id.str(), it.damage(),
+            it.count_by_charges() ? 0 : it.ammo_remaining(), row.name_without_prefix);
+        const auto id = key + "/" + std::to_string(occurrences[key]++);
+        tree.add_entry(id, i, parent);
+        if (!view.folded.contains(group)) { visible.insert(id); }
+    }
+    // Prefer the same row, then the next surviving stack, then the previous stack.
+    std::string focus;
+    const auto consider = [&](int i) {
+        const auto& id = view.order[i];
+        if (i != view.selected && id.starts_with("group/")) { return; }
+        if (visible.contains(id)) { focus = id; }
+    };
+    const int count = view.order.size();
+    for (int i = view.selected; i < count && focus.empty(); ++i) { consider(i); }
+    for (int i = std::min(view.selected, count) - 1; i >= 0 && focus.empty(); --i) { consider(i); }
+    const auto refresh = [&](const std::string& id) {
+        tree.refresh(
+            id, [&](const auto& node) { return !view.folded.contains(node.id); },
+            [](int index) { return std::to_string(index); });
+    };
+    refresh(focus);
+    if (focus.empty() && tree.rows()) {
+        int target = std::clamp(view.selected, 0, tree.rows() - 1);
+        if (target == 0 && tree.at(0).expanded) { ++target; }
+        if (target != tree.selected()) { refresh(tree.at(target).id); }
     }
 }
 
-void advanced_inventory_pane::fix_index() {
-    if (items.empty()) {
-        index = 0;
-        return;
-    }
-    if (index < 0) {
-        index = 0;
-    } else if (static_cast<size_t>(index) >= items.size()) {
-        index = static_cast<int>(items.size()) - 1;
-    }
-    skip_category_headers(+1);
-}
-
-void advanced_inventory_pane::skip_category_headers(int offset) {
-    // 0 would make no sense
-    assert(offset != 0);
-    // valid index is required
-    assert(static_cast<size_t>(index) < items.size());
-    // only those two offsets are allowed
-    assert(offset == -1 || offset == +1);
-    // index would not be valid, and this would be an endless loop
-    assert(!items.empty());
-    while (!items[index].is_item_entry()) { mod_index(offset); }
-}
-
-void advanced_inventory_pane::mod_index(int offset) {
-    // 0 would make no sense
-    assert(offset != 0);
-    assert(!items.empty());
-    index += offset;
-    if (index < 0) {
-        index = static_cast<int>(items.size()) - 1;
-    } else if (static_cast<size_t>(index) >= items.size()) {
-        index = 0;
-    }
-}
-
-void advanced_inventory_pane::scroll_by(int offset) {
-    // 0 would make no sense
-    assert(offset != 0);
-    if (items.empty()) { return; }
-    mod_index(offset);
-    skip_category_headers(offset > 0 ? +1 : -1);
-}
-
-void advanced_inventory_pane::scroll_category(int offset) {
-    // 0 would make no sense
-    assert(offset != 0);
-    // only those two offsets are allowed
-    assert(offset == -1 || offset == +1);
-    if (items.empty()) { return; }
-    // index must already be valid!
-    assert(get_cur_item_ptr() != nullptr);
-    auto cur_cat = items[index].cat;
-    if (offset > 0) {
-        while (items[index].cat == cur_cat) {
-            index++;
-            // wrap to begin, stop there.
-            if (static_cast<size_t>(index) >= items.size()) {
-                index = 0;
-                break;
-            }
-        }
+void advanced_inventory_pane::toggle_group() {
+    const auto* node = tree.focused();
+    if (!node || !node->group) { return; }
+    if (node->expanded) {
+        view.folded.insert(node->id);
     } else {
-        while (items[index].cat == cur_cat) {
-            index--;
-            // wrap to end, stop there.
-            if (index < 0) {
-                index = static_cast<int>(items.size()) - 1;
-                break;
-            }
-        }
+        view.folded.erase(node->id);
     }
-    // Make sure we land on an item entry.
-    skip_category_headers(offset > 0 ? +1 : -1);
+    rebuild();
 }
 
 advanced_inv_listitem* advanced_inventory_pane::get_cur_item_ptr() {
-    if (static_cast<size_t>(index) >= items.size()) { return nullptr; }
-    return &items[index];
+    const auto* node = tree.focused();
+    return !node || node->group ? nullptr : &items[node->entry];
 }
 
 void advanced_inventory_pane::set_filter(const std::string& new_filter) {
     if (filter == new_filter) { return; }
+    remember();
+    if (filter.empty()) { before_filter = view; }
+    tree.clear();
+    view = {};
+    if (new_filter.empty() && before_filter) {
+        view = std::move(*before_filter);
+        before_filter.reset();
+    }
     filter = new_filter;
-    filtercache.clear();
+    matches = {};
     recalc = true;
 }

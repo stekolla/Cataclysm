@@ -5,6 +5,7 @@
 #include "activity_actor_definitions.h"
 #include "activity_handlers.h"
 #include "activity_type.h"
+#include "advanced_inv.h"
 #include "avatar.h"
 #include "calendar.h"
 #include "cata_utility.h"
@@ -607,6 +608,7 @@ void player_activity::do_turn(player& p) {
 }
 
 void player_activity::canceled(Character& who) {
+    if (type == ACT_ADV_INVENTORY && who.is_avatar()) { cancel_aim_processing(); }
     if (*this && actor) { actor->canceled(*this, who); }
     for (weak_ptr_fast<npc> npc : assistants()) {
         if (auto true_npc = npc.lock()) { true_npc->cancel_activity(); }

@@ -951,6 +951,10 @@ std::unique_ptr<activity_actor> hacking_activity_actor::deserialize(JsonIn& jsin
     return actor;
 }
 
+void move_items_activity_actor::canceled(player_activity&, Character& who) {
+    if (who.is_avatar() && !target_items.empty()) { cancel_aim_processing(); }
+}
+
 void move_items_activity_actor::do_turn(player_activity& act, Character& who) {
     const auto dest = relative_destination + who.abs_pos();
 
@@ -1026,6 +1030,10 @@ std::unique_ptr<activity_actor> move_items_activity_actor::deserialize(JsonIn& j
     data.read("relative_destination", actor->relative_destination);
 
     return actor;
+}
+
+void pickup_activity_actor::canceled(player_activity&, Character& who) {
+    if (who.is_avatar() && !target_items.empty()) { cancel_aim_processing(); }
 }
 
 void pickup_activity_actor::do_turn(player_activity& act, Character& who) {
