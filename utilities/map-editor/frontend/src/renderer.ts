@@ -402,7 +402,7 @@ export class Renderer {
         };
         this.draw(ctx, { x: 0, y: 0 }, p => !p.x && !p.y ? cell : undefined, 0, 0);
     }
-    private placeholder(ctx: CanvasRenderingContext2D, x: number, y: number, layer: Layer, id: string, symbol: string) {
+    private placeholder(ctx: CanvasRenderingContext2D, x: number, y: number, layer: Layer, id: string, symbol = "") {
         if (layer === "terrain") {
             ctx.fillStyle = "#2a253b";
             ctx.fillRect(x, y, this.width, this.height);
