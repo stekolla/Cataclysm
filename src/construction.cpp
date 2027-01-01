@@ -195,32 +195,7 @@ void reset() {
     constructions_sorted.clear();
 }
 
-void check_consistency() {
-    // Legacy migration from when single string was used for both terrain
-    // and furniture id.
-    // TODO: remove this after reaching BN equivalent of 0.F (or 0.G)
-    for (const construction& c_it : all_constructions.get_all()) {
-        construction& c = const_cast<construction&>(c_it);
-        bool did_migrate = false;
-        if (c.pre_terrain.str().starts_with("f_")) {
-            c.pre_furniture = furn_str_id(c.pre_terrain.str());
-            c.pre_terrain = ter_str_id();
-            did_migrate = true;
-        }
-        if (c.post_terrain.str().starts_with("f_")) {
-            c.post_furniture = furn_str_id(c.post_terrain.str());
-            c.post_terrain = ter_str_id();
-            did_migrate = true;
-        }
-        if (did_migrate && json_report_strict) {
-            debugmsg(
-                "Construction '%s' uses pre_/post_terrain to set furniture id.  Use pre_/post_furniture instead.",
-                c.id);
-        }
-    }
-
-    all_constructions.check();
-}
+void check_consistency() { all_constructions.check(); }
 
 void finalize() {
     all_constructions.finalize();

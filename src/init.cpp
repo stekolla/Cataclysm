@@ -793,7 +793,6 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Monster groups"), &MonsterGroup::check_consistency},
         {_("Furniture and terrain"), &check_furniture_and_terrain},
         {_("Constructions"), &constructions::check_consistency},
-        {_("Construction sequences"), &constructions::check_consistency},
         {_("Professions"), &profession::check_definitions},
         {_("Backgrounds"), &newcharacter::check_backgrounds},
         {_("Scenarios"), &scenario::check_definitions},
