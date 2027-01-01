@@ -1,6 +1,7 @@
 #include "item_factory_test.h"
 
 #include "catch/catch.hpp"
+#include "debug.h"
 #include "item_factory.h"
 #include "itype.h"
 #include "json.h"
@@ -9,8 +10,56 @@
 #include <fstream>
 #include <memory>
 #include <ranges>
+#include <sstream>
 
 namespace item_factory_test {
+
+TEST_CASE("missing_item_lookup_does_not_register_a_definition", "[item_factory][data]") {
+    const auto count = item_controller->all().size();
+    const auto runtime = item_controller->get_runtime_types();
+    const auto next = item_controller->create_artifact_id();
+    REQUIRE_FALSE(next.is_valid());
+    for (int i = 0; i < 2; ++i) {
+        const auto error = capture_debugmsg_during([&] { (void)next.obj(); });
+        CHECK(error.find("Missing item definition: " + next.str()) != std::string::npos);
+        CHECK_FALSE(next.is_valid());
+    }
+    CHECK(item_controller->all().size() == count);
+    CHECK(item_controller->get_runtime_types() == runtime);
+    CHECK(item_controller->create_artifact_id() == next);
+}
+
+TEST_CASE("missing_item_validation_is_independent_of_save_recovery", "[item_factory][data]") {
+    Item_factory factory;
+    auto input = std::istringstream(R"([
+        {"type":"COMESTIBLE","id":"test_food","name":"food","tool":"test_missing",
+         "milling":{"into":"test_missing"}},
+        {"type":"MAGAZINE","id":"test_mag","name":"mag","ammo_type":"9mm","default_ammo":"test_missing"},
+        {"type":"TOOLMOD","id":"test_mod","name":"mod","magazine_adaptor":[["9mm",["test_missing"]]],
+         "magazines":[["9mm",["test_missing"]]]}
+    ])");
+    auto reader = JsonIn(input);
+    auto entries = reader.get_array();
+    factory.load_comestible(entries.next_object(), TEST_ITEM_SOURCE);
+    factory.load_magazine(entries.next_object(), TEST_ITEM_SOURCE);
+    factory.load_toolmod(entries.next_object(), TEST_ITEM_SOURCE);
+    factory.finalize();
+    const auto validate = [&] {
+        return capture_debugmsg_during([&] { factory.check_definitions(); });
+    };
+    const auto errors = validate();
+    CHECK(errors.find("type to mill into is invalid: test_missing") != std::string::npos);
+    CHECK(errors.find("invalid tool property test_missing") != std::string::npos);
+    CHECK(errors.find("invalid default_ammo test_missing") != std::string::npos);
+    CHECK(errors.find("invalid magazine test_missing in magazine adapter") != std::string::npos);
+    CHECK(errors.find("does not exist") != std::string::npos);
+    CHECK(errors.find("counted by charges") == std::string::npos);
+    CHECK(errors.find("Missing item definition") == std::string::npos);
+    capture_debugmsg_during([&] { factory.resolve_saved_type(itype_id("test_missing")); });
+    CHECK(validate() == errors);
+    CHECK(factory.get_runtime_types().empty());
+    CHECK(factory.all().size() == 3);
+}
 
 TEST_CASE("load_tool_use_action", "[item_factory][data]") {
     std::ifstream file(TEST_ITEM_JSON_FILENAME, std::ios::binary);

@@ -36,6 +36,7 @@
 #include "game_constants.h"
 #include "iexamine.h"
 #include "init.h"
+#include "item.h"
 #include "item_factory.h"
 #include "json.h"
 #include "map/mapbuffer.h"
@@ -52,6 +53,7 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "player_activity.h"
 #include "player_helpers.h"
+#include "recipe.h"
 #include "rng.h"
 #include "scenario.h"
 #include "sqlite3.h"
@@ -135,14 +137,49 @@ TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lu
     auto artifact = it_artifact_tool{};
     artifact.sym = "!";
     const auto artifact_id = artifact.get_id();
+    // Recovering an unknown saved ID must neither reserve it nor survive a world switch.
+    const auto recover = [&] {
+        const auto saved = std::string(R"({"typeid":")") + artifact_id.str() + R"("})";
+        auto input = std::istringstream(saved);
+        auto reader = JsonIn(input);
+        auto loaded = item::spawn();
+        const auto error = capture_debugmsg_during([&] { loaded->deserialize(reader); });
+        CHECK(error.find("Missing item definition: " + artifact_id.str()) != std::string::npos);
+        REQUIRE(loaded->typeId() == artifact_id);
+
+        auto output = std::ostringstream();
+        auto writer = JsonOut(output);
+        loaded->serialize(writer);
+        auto roundtrip = std::istringstream(output.str());
+        auto restored = JsonIn(roundtrip);
+        auto copy = item::spawn();
+        copy->deserialize(restored);
+        CHECK(copy->typeId() == artifact_id);
+        CHECK_FALSE(artifact_id.is_valid());
+        CHECK(item_controller->create_artifact_id() == artifact_id);
+    };
+    recover();
     item_controller->add_item_type(artifact);
     REQUIRE(artifact_id.is_valid());
     REQUIRE(save_artifacts(get_active_world(), SAVE_ARTIFACTS));
+
+    // Loading a recipe registers its inline requirements, so use the disposable world.
+    {
+        auto input = std::istringstream(
+            R"({"type":"recipe","category":"CC_BUILDING","result":"field"})");
+        auto reader = JsonIn(input);
+        recipe building;
+        building.load(reader.get_object(), "testing");
+        CHECK(building.get_consistency_error().empty());
+        CHECK(building.result_name() == "DEBUG: field");
+        CHECK_FALSE(building.result().is_valid());
+    }
 
     open(second);
     CHECK_FALSE(storage()["test_lifecycle"].valid());
     CHECK_FALSE(has_callback());
     CHECK_FALSE(artifact_id.is_valid());
+    recover();
     storage()["test_lifecycle"] = 29;
     loader.lua->lua["game"]["iuse_functions"]["test_lifecycle"] = [] { return false; };
 

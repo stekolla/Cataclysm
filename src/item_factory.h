@@ -191,6 +191,9 @@ public:
      */
     void migrate_item(const itype_id& id, item& obj);
 
+    // Migrate a saved ID, preserving unknown IDs for the next save.
+    const itype& resolve_saved_type(const itype_id& id);
+
 private:
     /**
      * Check if an item type is known to the Item_factory.
@@ -198,20 +201,11 @@ private:
      */
     bool has_template(const itype_id& id) const;
 
-    /**
-     * Returns the itype with the given id.
-     * This function never returns null, if the item type is unknown, a new item type is
-     * generated, stored and returned.
-     * @param id Item type id (@ref itype::id).
-     */
+    // Only authored and explicitly registered runtime types are definitions.
     const itype* find_template(const itype_id& id) const;
 
 public:
-    /**
-     * Add a passed in itype to the collection of item types.
-     * If the item type overrides an existing type, the existing type is deleted first.
-     * @param def The new item type, must not be null.
-     */
+    // Register a runtime type without replacing an existing runtime definition.
     void add_item_type(const itype& def);
 
     /**
@@ -251,7 +245,10 @@ private:
 
     std::unordered_map<itype_id, itype> m_templates;
 
-    mutable std::map<itype_id, std::unique_ptr<itype>> m_runtimes;
+    std::map<itype_id, std::unique_ptr<itype>> m_runtimes;
+
+    // Loaded items retain pointers to these placeholders until content unload.
+    std::map<itype_id, itype> missing_saved_types;
 
     using GroupMap = std::map<item_group_id, std::unique_ptr<Item_spawn_data>>;
     GroupMap m_template_groups;

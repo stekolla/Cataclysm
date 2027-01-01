@@ -2424,11 +2424,12 @@ template <typename Archive> void item::io(Archive& archive) {
     itype_id orig; // original ID as loaded from JSON
     const auto load_type = [&](const std::string& id) {
         orig = itype_id(id);
-        convert(item_controller->migrate_id(orig));
+        type = &item_controller->resolve_saved_type(orig);
+        invalidate_processing_cache_upwards();
     };
 
     const auto load_curammo = [this](const std::string& id) {
-        curammo = &*item_controller->migrate_id(itype_id(id));
+        curammo = &item_controller->resolve_saved_type(itype_id(id));
     };
     const auto load_corpse = [this](const std::string& id) {
         if (itype_id(id).is_null()) {

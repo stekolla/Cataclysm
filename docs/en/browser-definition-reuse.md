@@ -19,8 +19,14 @@ See [new-game setup](../../src/main_menu.cpp), [save loading](../../src/game/sav
 | State                                  | Consequence for reuse                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lua callbacks and closures             | Preload registers functions and hooks before JSON loading. Item, monster, bionic, and other definitions resolve references to callback actors owned by the current VM. The bundled preload closures capture the per-pack runtime and storage tables. Save restoration deserializes into the current storage tables and runs load hooks. Reusing a VM between worlds would carry Lua globals, closures, and hook state across sessions. Replacing it requires rebuilding the callback links. See [Lua lifecycle](../../src/catalua.cpp), [bundled preload](../../data/json/preload.lua), and [item finalization](../../src/item_factory.cpp). |
-| Saved artifacts and runtime item types | `artifacts.gsav` populates the item factory's runtime registry before authored definitions finalize. Gameplay can add more artifacts, and even missing-item lookups can add runtime entries. The artifact writer enumerates that registry. Carrying it across worlds could retain an old type under the same ID or write an old world's artifact into the next save. See [artifact persistence](../../src/artifact.cpp) and [item registry](../../src/item_factory.cpp).                                                                                                                                                                     |
+| Saved artifacts and runtime item types | `artifacts.gsav` populates the item factory's runtime registry before authored definitions finalize. Gameplay can register additional artifacts. The artifact writer enumerates that registry. Carrying it across worlds could retain an old type under the same ID or write an old world's artifact into the next save. See [artifact persistence](../../src/artifact.cpp) and [item registry](../../src/item_factory.cpp).                                                                                                                                                                                                                 |
 | Registries and world options           | Finalization wires IDs and references into current registries, mutates derived data, and resets the zone manager. Mapgen setup resolves terrain, furniture, traps, item groups, and nested definitions. The loader also caches balance values after the new world's options are active. A matching pack order alone leaves registry identity, world options, and session state unaccounted for. See [finalization](../../src/init.cpp), [mapgen setup](../../src/mapgen/mapgen.cpp), [world activation](../../src/worldfactory.cpp), and [balance options](../../src/options.cpp).                                                           |
+
+The [item factory](../../src/item_factory.cpp) counts only authored and explicitly registered
+runtime types as valid. When [loading a saved item](../../src/savegame_json.cpp), it applies
+ID migrations first. An unknown ID gets a placeholder that preserves the ID for the next
+save. Placeholders live until content unload and stay out of definition checks, artifact ID
+allocation and [artifact saving](../../src/artifact.cpp).
 
 ## Registration and failure boundaries
 
@@ -112,15 +118,11 @@ ordered file names for the lifetime of the immutable package.
 
 ## Follow-up priorities
 
-1. **Missing item lookups.** The [item factory](../../src/item_factory.cpp) can add a
-   placeholder to its runtime registry during a lookup. Later existence checks then see
-   the placeholder. Identify callers that depend on this behavior before separating queries
-   from creation. Only runtime artifacts qualify for [artifact saving](../../src/artifact.cpp).
-2. **Mapgen ownership.** Each grid cell resolves its own palette, offset and placement
-   references. Consider sharing an immutable source layout only if it makes that ownership
-   clearer. A temporary row index produced overlapping setup times. Avoid a second cache.
-
 ### Multi-tile mapgen
+
+Each grid cell resolves its own palette, offset and placement references. Consider sharing
+an immutable source layout only if it makes that ownership clearer. A temporary row index
+produced overlapping setup times. Avoid a second cache.
 
 The [mapgen loader](../../src/mapgen/mapgen.cpp) creates a function for each cell of a
 two-dimensional terrain grid. A flat list of terrain aliases can share one function.

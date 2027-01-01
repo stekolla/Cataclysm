@@ -41,6 +41,7 @@
 #include <iterator>
 #include <iuse.h>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
@@ -127,8 +128,10 @@ std::unique_ptr<Item_factory> item_controller = std::make_unique<Item_factory>()
 /** @relates string_id */
 template <> const itype& string_id<itype>::obj() const {
     const itype* result = item_controller->find_template(*this);
+    if (result) { return *result; }
+    debugmsg("Missing item definition: %s", c_str());
     static const itype dummy{};
-    return result ? *result : dummy;
+    return dummy;
 }
 
 /** @relates string_id */
@@ -654,7 +657,7 @@ void Item_factory::finalize_post(itype& obj) {
 
         // check if item can be repaired with any of the actions?
         for (const auto& act : repair_actions) {
-            const use_function* func = m_templates[tool].get_use(act);
+            const use_function* func = m_templates.at(tool).get_use(act);
             if (func == nullptr) { continue; }
 
             // tool has a possible repair action, check if the materials are compatible
@@ -1300,7 +1303,7 @@ void Item_factory::check_definitions() const {
         if (type->comestible) {
             if (!type->comestible->tool.is_null()) {
                 auto req_tool = find_template(type->comestible->tool);
-                if (!req_tool->tool) {
+                if (!req_tool || !req_tool->tool) {
                     msg +=
                         string_format("invalid tool property %s\n", type->comestible->tool.c_str());
                 }
@@ -1347,10 +1350,9 @@ void Item_factory::check_definitions() const {
             msg += "has use_action MA_MANUAL but is not a book\n";
         }
         if (type->milling_data) {
-            if (!has_template(type->milling_data->into_)) {
+            if (const auto* result = find_template(type->milling_data->into_); !result) {
                 msg += "type to mill into is invalid: " + type->milling_data->into_.str() + "\n";
-            }
-            if (!type->milling_data->into_->count_by_charges()) {
+            } else if (!result->count_by_charges()) {
                 msg += "type to mill into must be counted by charges: "
                      + type->milling_data->into_.str() + "\n";
             }
@@ -1439,12 +1441,12 @@ void Item_factory::check_definitions() const {
                     "gunmod must have both sight_dispersion and aim_speed set or neither of them set\n";
             }
             for (const itype_id& t : type->gunmod->usable) {
-                if (!t.is_valid()) {
+                const auto* target = find_template(t);
+                if (!target || !target->gun) {
                     msg += string_format("gunmod is usable for invalid item %s\n", t.c_str());
                     continue;
                 }
 
-                const itype* target = &*t;
                 if (!target->gun->valid_mod_locations.contains(type->gunmod->location)) {
                     msg += string_format(
                         "gunmod is usable for gun %s which doesn't have a slot of type %s\n",
@@ -1452,10 +1454,6 @@ void Item_factory::check_definitions() const {
                 }
 
                 if (type->mod != nullptr && !type->mod->ammo_modifier.empty()) {
-                    auto& acceptable_ammo = type->mod->ammo_modifier;
-                    for (const auto& pr : type->mod->magazine_adaptor) {
-                        acceptable_ammo.insert(pr.first);
-                    }
                     // Only check magazine compatibility if either the mod provides
                     // magazine adaptors or the target gun uses external magazines.
                     // Guns with only internal clip_size (no magazine_well, no magazines
@@ -1465,9 +1463,9 @@ void Item_factory::check_definitions() const {
                     bool gun_uses_magazines =
                         !target->magazines.empty() || target->magazine_well > 0_ml;
                     if (mod_has_adaptor || gun_uses_magazines) {
-                        auto& acceptable_magazines =
+                        const auto& acceptable_magazines =
                             mod_has_adaptor ? type->mod->magazine_adaptor : target->magazines;
-                        for (const ammotype& ammo : acceptable_ammo) {
+                        for (const ammotype& ammo : type->mod->ammo_modifier) {
                             if (!acceptable_magazines.contains(ammo)) {
                                 msg += string_format(
                                     "gunmod can be applied to %s, which has no magazines for ammo %s\n",
@@ -1533,7 +1531,7 @@ void Item_factory::check_definitions() const {
                 }
                 for (const itype_id& opt : e.second) {
                     const itype* mag = find_template(opt);
-                    if (!mag->magazine || !mag->magazine->type.contains(e.first)) {
+                    if (!mag || !mag->magazine || !mag->magazine->type.contains(e.first)) {
                         msg +=
                             string_format("invalid magazine %s in magazine adapter\n", opt.str());
                     }
@@ -1550,7 +1548,7 @@ void Item_factory::check_definitions() const {
                 msg += string_format("invalid count %i\n", type->magazine->count);
             }
             const itype* da = find_template(type->magazine->default_ammo);
-            if (!(da->ammo && type->magazine->type.contains(da->ammo->type))) {
+            if (!da || !da->ammo || !type->magazine->type.contains(da->ammo->type)) {
                 msg +=
                     string_format("invalid default_ammo %s\n", type->magazine->default_ammo.str());
             }
@@ -1680,28 +1678,27 @@ const itype* Item_factory::find_template(const itype_id& id) const {
     if (found != m_templates.end()) { return &found->second; }
 
     auto rt = m_runtimes.find(id);
-    if (rt != m_runtimes.end()) { return rt->second.get(); }
+    return rt == m_runtimes.end() ? nullptr : rt->second.get();
+}
 
-    // If we didn't find the item maybe it is a building instead!
-    const recipe_id& making_id = recipe_id(id.c_str());
-    if (oter_str_id(id.c_str()).is_valid()) {
-        itype* def = new itype();
-        def->id = id;
-        def->name = no_translation(string_format("DEBUG: %s", id.c_str()));
-        def->description = making_id.obj().description;
-        m_runtimes[id].reset(def);
-        return def;
+const itype& Item_factory::resolve_saved_type(const itype_id& saved_id) {
+    const auto id = migrate_id(saved_id);
+    if (const auto* def = find_template(id)) { return *def; }
+
+    // Submap preloaders can encounter the same missing ID concurrently.
+    static std::mutex recovery_mutex;
+    std::unique_lock lock(recovery_mutex);
+    auto [it, inserted] = missing_saved_types.try_emplace(id);
+    auto& placeholder = it->second;
+    if (inserted) {
+        placeholder.id = id;
+        placeholder.name = no_translation(string_format("undefined-%s", id.c_str()));
+        placeholder.description = no_translation(
+            string_format("Missing item definition for %s.", id.c_str()));
+        lock.unlock();
+        debugmsg("Missing item definition: %s", id.c_str());
     }
-
-    debugmsg("Missing item definition: %s", id.c_str());
-
-    itype* def = new itype();
-    def->id = id;
-    def->name = no_translation(string_format("undefined-%s", id.c_str()));
-    def->description = no_translation(string_format("Missing item definition for %s.", id.c_str()));
-
-    m_runtimes[id].reset(def);
-    return def;
+    return placeholder;
 }
 
 Item_spawn_data* Item_factory::get_group(const item_group_id& item_group_id) {
@@ -2969,6 +2966,7 @@ void Item_factory::clear() {
     deferred.clear();
     m_abstracts.clear();
     m_runtimes.clear();
+    missing_saved_types.clear();
     m_template_groups.clear();
     m_templates.clear();
 

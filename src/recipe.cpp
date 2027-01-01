@@ -469,7 +469,12 @@ std::string recipe::batch_savings_string() const {
 }
 
 auto recipe::result_name(const bool decorated) const -> std::string {
-    auto name = nested_name.empty() ? item::nname(result_) : nested_name;
+    auto name = nested_name;
+    if (name.empty()) {
+        name = category == "CC_BUILDING" && !result_.is_valid()
+                 ? string_format("DEBUG: %s", result_.str())
+                 : item::nname(result_);
+    }
     if (decorated && uistate.favorite_recipes.contains(this->ident())) { name = "* " + name; }
 
     return name;
