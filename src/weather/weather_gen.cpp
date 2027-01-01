@@ -27,6 +27,7 @@ namespace {
 constexpr double tau = M_PI * 2;
 // Out of 24 hours
 constexpr double coldest_hour = 5;
+constexpr int unset_wind_direction = 1000;
 
 generic_factory<weather_pattern> weather_pattern_factory("weather pattern");
 generic_factory<weather_generator> base_weather_factory("base weather");
@@ -34,7 +35,7 @@ generic_factory<weather_generator> base_weather_factory("base weather");
 
 weather_generator::weather_generator() = default;
 // TODO: Remove this disgusting static variable!
-int weather_generator::current_winddir = 1000;
+int weather_generator::current_winddir = unset_wind_direction;
 
 template <> bool string_id<weather_pattern>::is_valid() const {
     return weather_pattern_factory.is_valid(*this);
@@ -197,8 +198,7 @@ auto weather_generator::get_weather(
         static_cast<int>(
             base_wind * rng(1, 2) / std::pow((P + W) / 1014.78, rng(9, base_wind_distrib_peaks))
             + -cgyf / base_wind_season_variation * rng(1, 2)));
-    // Initial static variable
-    if (current_winddir == 1000) {
+    if (current_winddir == unset_wind_direction) {
         current_winddir = get_wind_direction(season);
         current_winddir = convert_winddir(current_winddir);
     } else {
@@ -535,6 +535,9 @@ void base_weathers::load(const JsonObject& jo, const std::string& src) {
 
 void base_weathers::finalize_all() { base_weather_factory.finalize(); }
 
-void base_weathers::reset() { base_weather_factory.reset(); }
+void base_weathers::reset() {
+    base_weather_factory.reset();
+    weather_generator::current_winddir = unset_wind_direction;
+}
 
 void base_weathers::check_consistency() { base_weather_factory.check(); }

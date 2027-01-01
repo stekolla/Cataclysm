@@ -634,7 +634,12 @@ void game::setup(bool load_world_modfiles) {
     // Clear all dimension overmapbuffers before reloading the data they reference.
     for_each_overmapbuffer([](const dimension_id&, overmapbuffer& buf) { buf.clear(); });
 
-    if (load_world_modfiles) { init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS); }
+    if (load_world_modfiles) {
+        // The manager outlives a world. Drop its precise sample, overrides and temperature cache
+        // before the new world's content and Lua hooks can observe them.
+        get_weather() = weather_manager{};
+        init::load_world_modfiles(ui, get_active_world(), SAVE_ARTIFACTS);
+    }
 
     init_bubble_config_from_options();
     m.resize(g_mapsize);

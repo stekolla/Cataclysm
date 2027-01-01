@@ -91,3 +91,17 @@ The autosave wait input reached the ready gameplay state in 1,923 ms, with the f
 present at 99 ms. An immediate page reload and Continue recovered the new marker at turn
 1324850, the scheduled autosave turn. The three wind mismatches produced the replay's
 nonzero exit status.
+
+## Weather regression check
+
+A full world setup now resets the weather manager before loading the next world's content.
+That clears the precise sample, overrides, and temperature cache. Unloading base weather
+also resets the generator's remembered wind direction. An in-session quickload keeps the
+existing definitions and does not take the full setup path. See [world setup](../../src/game.cpp)
+and [wind generation](../../src/weather/weather_gen.cpp).
+
+The follow-up run used the original seeds, 12345 and 12346, without the optional five-minute
+autosave wait. The three warm visits matched their cold controls across all captured fields.
+This includes the zero wind reported on the first cold frame. Both persisted marker checks
+and all five first-overmap comparisons passed. This checks the initial state after loading.
+It does not require later random weather samples to match across different play histories.
