@@ -1,0 +1,13 @@
+[
+  {
+    "type": "ITEM_CATEGORY",
+    "id": "test_deferred_category",
+    "copy-from": "test_parent_category"
+  },
+  {
+    "type": "ITEM_CATEGORY",
+    "id": "test_parent_category",
+    "name": "test category",
+    "sort_rank": 37
+  }
+]

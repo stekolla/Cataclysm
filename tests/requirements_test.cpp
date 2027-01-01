@@ -1,4 +1,5 @@
 #include "catch/catch.hpp"
+#include "construction.h"
 #include "item.h"
 #include "recipe.h"
 #include "recipe_dictionary.h"
@@ -8,6 +9,13 @@
 #include <set>
 #include <string>
 #include <utility>
+
+TEST_CASE("finalized_construction_list_has_unique_entries", "[construction][data]") {
+    const auto& ids = constructions::get_all_sorted();
+    REQUIRE_FALSE(ids.empty());
+    const std::set<construction_id> unique(ids.begin(), ids.end());
+    CHECK(unique.size() == ids.size());
+}
 
 TEST_CASE("No book grant a recipe at skill levels above autolearn", "[recipe][data]") {
     for (const recipe* rec : recipe_dict.all_autolearn()) {

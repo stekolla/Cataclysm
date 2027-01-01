@@ -24,9 +24,8 @@ struct zone_priority_data {
 /**
  * Contains metadata for one category of items
  *
- * Every item belongs to a category (e.g. weapons, armor, food, etc).  This class
- * contains the info about one such category.  Actual categories are normally added
- * by class @ref Item_factory from definitions in the JSON data files.
+ * Every item belongs to a category (e.g. weapons, armor, food, etc).
+ * Categories are loaded from JSON and finalized before item definitions.
  */
 class item_category {
 private:
@@ -79,5 +78,7 @@ public:
     bool was_loaded = false;
 
     static void load_item_cat(const JsonObject& jo, const std::string& src);
+    static void finalize_all();
+    static void reset();
     void load(const JsonObject& jo, const std::string&);
 };

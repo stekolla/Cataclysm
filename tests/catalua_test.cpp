@@ -37,6 +37,7 @@
 #include "iexamine.h"
 #include "init.h"
 #include "item.h"
+#include "item_category.h"
 #include "item_factory.h"
 #include "json.h"
 #include "map/mapbuffer.h"
@@ -116,8 +117,10 @@ TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lu
     REQUIRE_FALSE(dir_exist(first.folder_path()));
     REQUIRE_FALSE(dir_exist(second.folder_path()));
 
+    const auto category = item_category_id("test_deferred_category");
     const auto open = [&](WORLDINFO& info) {
         g->discard_game_session();
+        CHECK_FALSE(category.is_valid());
         world_generator->set_active_world(&info);
         g->setup();
     };
@@ -130,6 +133,8 @@ TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lu
     });
 
     open(first);
+    REQUIRE(category.is_valid());
+    CHECK(category->sort_rank() == 37);
     storage()["test_lifecycle"] = 17;
     loader.lua->lua["game"]["iuse_functions"]["test_lifecycle"] = [] { return true; };
     REQUIRE(has_callback());
@@ -176,6 +181,7 @@ TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lu
     }
 
     open(second);
+    CHECK(category.is_valid());
     CHECK_FALSE(storage()["test_lifecycle"].valid());
     CHECK_FALSE(has_callback());
     CHECK_FALSE(artifact_id.is_valid());

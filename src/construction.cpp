@@ -206,7 +206,7 @@ void finalize() {
         inp_mngr.pump_events();
     }
 
-    constructions_sorted.resize(all_constructions.get_all().size());
+    constructions_sorted.reserve(all_constructions.size());
     for (const construction& c : all_constructions.get_all()) {
         if (c.is_blacklisted()) { continue; }
         constructions_sorted.push_back(c.id.id());

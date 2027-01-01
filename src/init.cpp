@@ -611,6 +611,7 @@ void DynamicDataLoader::unload_data() {
     harvest_list::reset();
     item_action_generator::generator().reset();
     item_controller->reset();
+    item_category::reset();
     json_flag::reset();
     json_trait_flag::reset();
     MapExtras::reset();
@@ -625,7 +626,6 @@ void DynamicDataLoader::unload_data() {
     morale_type_data::reset();
     mutation_branch::reset_all();
     mutation_category_trait::reset();
-    mutations_category.clear();
     merchant_definition::reset();
     npc_class::reset_npc_classes();
     npc_template::reset();
@@ -711,10 +711,11 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Field types"), &field_types::finalize_all},
         {_("Ammo effects"), &ammo_effects::finalize_all},
         {_("Emissions"), &emit::finalize},
+        {_("Item categories"), &item_category::finalize_all},
         {_("Items"), []() { item_controller->finalize(); }},
         {_("Crafting requirements"), []() { requirement_data::finalize(); }},
         {_("Vehicle parts"), &vpart_info::finalize_all},
-        {_("Vehicle Groupss"), &VehicleGroup::finalize},
+        {_("Vehicle groups"), &VehicleGroup::finalize},
         {_("Traps"), &trap::finalize},
         {_("Terrain"), &set_ter_ids},
         {_("Furniture"), &finalize_furn},
@@ -744,7 +745,6 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Factions"), &npc_factions::finalize},
         {_("Constructions"), &constructions::finalize},
         {_("Crafting recipes"), &recipe_dictionary::finalize},
-        {_("Recipe groups"), &recipe_group::check},
         {_("Martial arts"), &finialize_martial_arts},
         {_("NPC classes"), &npc_class::finalize_all},
         {_("Missions"), &mission_type::finalize},
@@ -793,6 +793,7 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Monster groups"), &MonsterGroup::check_consistency},
         {_("Furniture and terrain"), &check_furniture_and_terrain},
         {_("Constructions"), &constructions::check_consistency},
+        {_("Recipe groups"), &recipe_group::check},
         {_("Professions"), &profession::check_definitions},
         {_("Backgrounds"), &newcharacter::check_backgrounds},
         {_("Scenarios"), &scenario::check_definitions},
