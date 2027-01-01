@@ -61,6 +61,7 @@
 #include <functional>
 #include <ios>
 #include <istream>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <ostream>
@@ -80,6 +81,22 @@ auto discard_monster_map_for_loaded_bubble(map& here, const dimension_id& dimens
             get_overmapbuffer(dimension_id)
                 .discard_monster_map(tripoint_abs_sm{origin.x() + gx, origin.y() + gy, gz});
         });
+}
+
+auto validate_save(const save_t& name) -> bool {
+    const auto timing = lifecycle_timing::scope("load.validate");
+    bool valid = false;
+    const auto validate = [&](std::istream& fin) {
+        // Only deserialization should apply the version to the running session.
+        if (fin.peek() == '#') { fin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); }
+        try {
+            JsonIn jsin(fin);
+            jsin.skip_object();
+            if (jsin.good()) { jsin.error("unexpected data after save object"); }
+            valid = true;
+        } catch (const JsonError& err) { debugmsg("Bad save json\n%s", err.c_str()); }
+    };
+    return get_active_world()->read_from_file(name.base_path() + SAVE_EXTENSION, validate) && valid;
 }
 
 } // namespace
@@ -171,6 +188,12 @@ auto game::load(const std::string& world) -> bool {
 
 auto game::load(const save_t& name) -> bool {
     const auto timing = lifecycle_timing::scope("load.session");
+    saving_blocked_by_failed_load = true;
+    if (!validate_save(name)) { return false; }
+    return restore_validated_save(name);
+}
+
+auto game::restore_validated_save(const save_t& name) -> bool {
     auto background = std::unique_ptr<background_pane>();
     auto popup = std::unique_ptr<static_popup>();
     if (!test_mode) {
@@ -181,18 +204,6 @@ auto game::load(const save_t& name) -> bool {
 
     using namespace std::placeholders;
 
-    saving_blocked_by_failed_load = true;
-    auto validation = lifecycle_timing::scope("load.validate");
-    auto save_json_valid = false;
-    const auto validate_save = [&](std::istream& fin) {
-        save_json_valid = validate_save_json(fin);
-    };
-    if (!get_active_world()->read_from_file(name.base_path() + SAVE_EXTENSION, validate_save)
-        || !save_json_valid) {
-        return false;
-    }
-
-    validation.finish();
     auto restore = lifecycle_timing::scope("load.restore");
 
     // Older worlds restore the seed from the master file.
@@ -514,32 +525,48 @@ auto game::quicksave() -> void {
 }
 
 auto game::quickload() -> void {
-    world* active_world = get_active_world();
-    if (active_world == nullptr) { return; }
+    const auto* active_world = get_active_world();
+    if (!active_world) { return; }
 
-    if (active_world->info->save_exists(save_t::from_save_id(u.get_save_id()))) {
-        try {
-            if (init::content_catalog().load_mods_list(*active_world->info)
-                != active_world->info->active_mod_order) {
-                popup(_("The saved content selection has changed. Reload from the title screen."));
-                return;
-            }
-        } catch (const std::exception& err) {
-            popup(_("Could not reload: %s"), err.what());
+    const auto save = save_t::from_save_id(u.get_save_id());
+    if (!active_world->info->save_exists(save)) {
+        popup_getkey(_("No saves for current character yet."));
+        return;
+    }
+    // Quickload reports failures itself. Keep reader diagnostics in the log without
+    // asking the player to dismiss a second dialog over partially restored state.
+    const auto restore_prompts = restore_on_out_of_scope(dont_debugmsg);
+    dont_debugmsg = true;
+    const auto timing = lifecycle_timing::scope("load.session");
+    try {
+        if (init::content_catalog().load_mods_list(*active_world->info)
+            != active_world->info->active_mod_order) {
+            popup(_("The saved content selection has changed. Reload from the title screen."));
             return;
         }
-        // Clear all registered dimension slots before reloading (see the same pattern in
-        // game::unload_ui_state() for rationale — multiple dimensions may be active).
-        MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
-        get_overmapbuffer(current_dimension_id_).clear();
-        try {
-            // Doesn't need to load mod files again for the same world
-            setup(false);
-        } catch (const std::exception& err) { debugmsg("Error: %s", err.what()); }
-        load(save_t::from_save_id(u.get_save_id()));
-    } else {
-        popup_getkey(_("No saves for current character yet."));
+        if (!validate_save(save)) {
+            popup(_("Could not read your last save. Your current game is unchanged."));
+            return;
+        }
+    } catch (const std::exception& err) {
+        popup(_("Could not reload: %s"), err.what());
+        return;
     }
+
+    // Once buffers are cleared, the current session can no longer resume.
+    try {
+        MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
+        setup(false);
+        saving_blocked_by_failed_load = true;
+        if (restore_validated_save(save)) { return; }
+    } catch (const std::exception& err) {
+        DebugLogFL(DL::Warn, DC::Game) << "Quickload failed: " << err.what();
+    }
+
+    saving_blocked_by_failed_load = true;
+    uquit = QUIT_NOSAVED;
+    background_pane background;
+    popup(_("Could not load your last save. Returning to the title screen without saving."));
 }
 
 auto game::autosave() -> void {

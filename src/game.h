@@ -739,7 +739,7 @@ public:
 
 private:
     // Game-start procedures
-    auto validate_save_json(std::istream& fin) -> bool; // for load
+    auto restore_validated_save(const save_t& name) -> bool;
     void load_master(); // Load the master data file, with factions &c
 #if defined(__ANDROID__)
     void load_shortcuts(std::istream& fin);

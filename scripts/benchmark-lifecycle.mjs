@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 
 const [stage, tier = "quick", seed = "12345"] = process.argv.slice(2);
 const tiers = new Map([
+    ["quickload", ["original"]],
     ["quick", ["original", "direct"]],
     ["full", ["original", "direct", "priority"]],
     ["extended", ["original", "direct", "priority"]],
@@ -54,6 +55,18 @@ for (const name of ["data", "graphics"]) {
     scripts.set(url, code);
 }
 
+if (tier === "quickload") {
+    const url = "/cataclysm-tiles.js";
+    const loader = readFileSync(join(root, "static", url), "utf8");
+    const sync = "await syncUserDirectory(true);";
+    // Install a test-only shortcut before the game reads the disposable profile.
+    const bindings = [{ id: "quickload", category: "DEFAULTMODE",
+        bindings: [{ input_method: "keyboard", key: "F9" }] }];
+    scripts.set(url, patch(loader, sync, sync + `
+        FS.mkdirTree("/userdata/config");
+        FS.writeFile("/userdata/config/keybindings.json", ${JSON.stringify(JSON.stringify(bindings))});
+    `));
+}
 const server = createServer(({ url }, res) => {
     if (url === "/worker.mjs" || url === "/prepare.mjs") {
         res.setHeader("Content-Type", "text/javascript");
@@ -195,6 +208,98 @@ async function command(wire) {
     if (!pending.reply.ok) throw Error(pending.reply.text);
     return JSON.parse(pending.reply.text);
 }
+// Feed bad bytes only to reads of this character. The real save remains available
+// for a byte comparison and a same-page recovery through Continue.
+function overrideSaveRead({ path, text }) {
+    const node = FS.lookupPath(path).node;
+    const original = node.stream_ops;
+    const bytes = new TextEncoder().encode(text);
+    node.stream_ops = { ...original, read(stream, buffer, offset, length, position) {
+        const chunk = bytes.subarray(position, position + length);
+        buffer.set(chunk, offset);
+        return chunk.length;
+    } };
+    globalThis.restoreSaveRead = () => {
+        node.stream_ops = original;
+        delete globalThis.restoreSaveRead;
+    };
+}
+
+async function checkQuickload(page) {
+    const lua = code => page.evaluate(command, "lua\n" + code);
+    await lua('gapi.get_avatar():set_value("quickload_marker", "saved"); return true');
+    const saved = await page.evaluate(command, "snapshot-save");
+    const path = saved.world_path + "/" + saved.save_path + ".sav";
+    const files = () => page.evaluate(snapshotFiles, saved.world_path);
+    const selected = "state\n" + JSON.stringify({
+        include: ["player", "inventory"], variables: ["quickload_marker"], tiles: [],
+    });
+    const state = () => page.evaluate(command, selected);
+    const trace = () => page.evaluate(() => cataclysmLifecycle.splice(0).map(row => row.name));
+    const persisted = await files();
+    await lua('_G.quickload_session = true; gapi.get_avatar():set_value("quickload_marker", "unsaved"); return true');
+    await page.keyboard.press("5");
+    const live = await state();
+    assert(live.turn > saved.turn);
+    assert.equal(live.player.variables.quickload_marker, "unsaved");
+
+    async function failRead(text, phase) {
+        await trace();
+        await page.evaluate(overrideSaveRead, { path, text });
+        try {
+            await page.keyboard.press("F9");
+            await page.waitForFunction(name => cataclysmLifecycle.some(row => row.name === name), phase);
+            await page.keyboard.press("Escape");
+            const observed = await state();
+            const steps = await trace();
+            assert(steps.includes("load.validate"));
+            assert(!steps.includes("save.total"));
+            return { observed, steps };
+        } finally {
+            await page.evaluate(() => restoreSaveRead());
+        }
+    }
+
+    for (const malformed of ["# version 1\n{", "[]", "{}{}"]) {
+        const invalid = await failRead(malformed, "load.validate");
+        assert(!invalid.steps.includes("game.setup"));
+        assert.deepEqual(invalid.observed, live);
+    }
+    assert.deepEqual(await files(), persisted);
+
+    await page.keyboard.press("F9");
+    const loaded = await state();
+    assert.equal(loaded.turn, saved.turn);
+    assert.equal(loaded.player.variables.quickload_marker, "saved");
+    assert.equal(await lua("return _G.quickload_session"), true);
+    const success = await trace();
+    assert(success.includes("load.restore"));
+    assert(success.includes("game.setup") && !success.includes("content.load"));
+    assert.equal(success.filter(step => step === "load.validate").length, 1);
+
+    const prior = await files();
+    assert(Object.hasOwn(prior, "/" + saved.save_path + ".sav"));
+    // The outer object parses, but a dimension must itself be an object.
+    const damaged = '# version ' + saved.save_version + '\n{"turn":127,"loaded_dimensions":[42]}';
+    const failed = await failRead(damaged, "load.restore");
+    assert(failed.steps.includes("load.restore"));
+    assert.equal(failed.observed.runtime, "title");
+    assert(failed.steps.includes("content.unload"));
+    assert.deepEqual(await files(), prior);
+
+    for (const key of ["c", "Enter", "Enter"]) {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(180);
+    }
+    const recovered = await state();
+    assert.equal(recovered.runtime, "gameplay");
+    assert.equal(recovered.turn, saved.turn);
+    assert.equal(recovered.player.variables.quickload_marker, "saved");
+    assert.deepEqual(recovered.game, loaded.game);
+    assert.equal(await lua("return _G.quickload_session"), null);
+    return { turn: recovered.turn, filesCompared: Object.keys(prior).length };
+}
+
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "playwright"));
 const controls = new Map();
@@ -238,6 +343,11 @@ async function run(mode, round) {
                 if (explore) {
                     assert.equal(await page.evaluate(command, "lua\n" + explore), 8);
                     await sample("explore");
+                }
+                if (tier === "quickload") {
+                    result.quickload = await checkQuickload(page);
+                    console.log(JSON.stringify(result));
+                    return;
                 }
                 const before = await page.evaluate(command, "snapshot-save");
                 await sample("save");

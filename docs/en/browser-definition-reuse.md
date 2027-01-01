@@ -11,7 +11,7 @@ The content loader resolves the ordered pack selection, unloads its registries, 
 artifacts, and registers and finalizes the definitions with the new Lua state. Returning to
 the title runs `discard_game_session()`, which drains map workers and clears the dimension
 buffers and live entities before unloading the definitions they reference. Quickload uses
-`setup(false)` after checking the saved pack order. That path keeps the definitions and Lua
+`setup(false)` after checking the saved pack order and character file. That path keeps the definitions and Lua
 VM of the active world and still reads the character save. Its scope is an in-session reload.
 See [new-game setup](../../src/main_menu.cpp), [save loading](../../src/game/save_load.cpp),
 [session teardown](../../src/game.cpp), and [content initialization](../../src/init.cpp).
@@ -39,6 +39,18 @@ See [new-game setup](../../src/main_menu.cpp), [save loading](../../src/game/sav
    propagating the error. It releases Lua-backed definitions before the VM. The caller owns
    session cleanup. Failed new games remove the incomplete world. Failed title loads leave
    the saved world available for recovery.
+
+### Quickload failure handling
+
+[Quickload](../../src/game/save_load.cpp) checks the saved pack order and reads the
+character file as a single JSON object before clearing any map buffers. Checking the
+header leaves the active save version alone. A missing file or a parse error leaves the
+current session playable. Valid JSON can still contain invalid game data.
+
+Once buffers start clearing, quickload must finish setup and restore the character.
+If either step fails, the game blocks saving and requests `QUIT_NOSAVED`. The
+[turn loop](../../src/game.cpp) discards the session and returns to the title. A successful
+quickload keeps the current Lua VM and definitions. Continue starts a fresh session.
 
 ## Single-threaded comparison
 
@@ -91,23 +103,20 @@ ordered file names for the lifetime of the immutable package.
   installed at runtime disappears on each full setup. The
   [failed title load test](../../tests/savegame_test.cpp) checks the save and previous
   world selection after an error.
-- A one-off browser check restored a saved turn and character marker through quickload
-  while retaining a Lua global and skipping content registration. A separate check replaced
+- The [quickload check](browser-lifecycle.md#run-a-comparison) restores a saved turn and
+  character marker while retaining a Lua global and skipping content registration.
+  A separate one-off check replaced
   one in-memory JSON file with a scalar. Loading reported the path and parser error and
   returned to the title. Restoring the bytes and reopening the save in the same page
   produced the same captured state as a fresh page. This exercised title recovery only.
 
 ## Follow-up priorities
 
-1. **Quickload failure handling.** [Quickload](../../src/game/save_load.cpp) catches a setup
-   exception and still attempts to load the character. It also ignores the return value of
-   that load. This is the highest correctness risk. Decide how to recover from partially
-   reset state before changing control flow. The title recovery check covers a different path.
-2. **Missing item lookups.** The [item factory](../../src/item_factory.cpp) can add a
+1. **Missing item lookups.** The [item factory](../../src/item_factory.cpp) can add a
    placeholder to its runtime registry during a lookup. Later existence checks then see
    the placeholder. Identify callers that depend on this behavior before separating queries
    from creation. Only runtime artifacts qualify for [artifact saving](../../src/artifact.cpp).
-3. **Mapgen ownership.** Each grid cell resolves its own palette, offset and placement
+2. **Mapgen ownership.** Each grid cell resolves its own palette, offset and placement
    references. Consider sharing an immutable source layout only if it makes that ownership
    clearer. A temporary row index produced overlapping setup times. Avoid a second cache.
 

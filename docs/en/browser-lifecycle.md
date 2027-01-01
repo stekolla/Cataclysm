@@ -19,7 +19,7 @@ docker ps
 bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles --target cataclysm-tiles
 stage=out/lifecycle-$(date +%s)
 bash build-scripts/run-docker.sh node build-scripts/stage-web-release.mjs out/build/wasm-tiles/web "$stage"
-for tier in quick content storage verify miss sheets retention explored full; do
+for tier in quick content quickload storage verify miss sheets retention explored full; do
     bash build-scripts/run-docker.sh node scripts/benchmark-lifecycle.mjs "$stage" "$tier" 12345 >"out/lifecycle-$tier.jsonl" || break
 done
 python3 scripts/summarize-lifecycle.py <out/lifecycle-full.jsonl
@@ -39,6 +39,12 @@ browser timing bridge or worker sheet input. Only compare matching builds within
   game and three more loads in the same page. It checks gameplay state and captures separate
   timings for each finalization and validation step. See the
   [content lifecycle review](browser-definition-reuse.md#single-threaded-comparison).
+- **quickload** checks [quickload recovery](browser-definition-reuse.md#quickload-failure-handling)
+  in one page. The disposable profile binds F9 to the normal action. The runner substitutes
+  bad bytes only when reading the character file. It checks that invalid JSON preserves
+  unsaved state, a successful reload reuses Lua and an invalid dimension returns to the
+  title. It compares hashes of the world files after each failure phase and reopens the
+  original save through Continue. This tier checks correctness and skips the page reload.
 - **storage** injects a failed filesystem flush after a turn, acknowledges the error, then
   reloads. Require the previous committed world files and character turn to survive.
 - **verify** compares worker pixels to SDL before upload on both creation and restore.
