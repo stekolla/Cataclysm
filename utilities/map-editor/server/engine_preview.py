@@ -34,6 +34,10 @@ def segments(entry, raw):
                            if ids.get((x + dx, y + dy)) not in (None, "null")}} for (x, y), ident in ids.items()]
 
 
+class PreviewUnavailable(OSError):
+    """Infrastructure failure. Never ask the designer to repair the map for this."""
+
+
 class PreviewEngine:
     """One serialized stream per checkout. Discard the process after any interrupted exchange."""
 
@@ -42,6 +46,10 @@ class PreviewEngine:
         self.directory = directory or root
         self.worker = None
         self.data = None
+        self.stderr_task = None
+        self.stderr_tail = b""
+        self.identity = None
+        self.recoveries = 0
         self.lock = asyncio.Lock()
 
     async def close(self):
@@ -52,46 +60,95 @@ class PreviewEngine:
         worker, self.worker = self.worker, None
         if worker:
             worker.stdin.close()
+            # A cancelled exchange can leave a response larger than the pipe buffer.
+            async def discard_response():
+                while await worker.stdout.read(65536):
+                    pass
+
+            drain = asyncio.create_task(discard_response())
             try:
                 await asyncio.wait_for(worker.wait(), 4)
             except TimeoutError:
                 if worker.returncode is None:
                     worker.kill()
                 await worker.wait()
+            finally:
+                await drain
+                if self.stderr_task:
+                    await self.stderr_task
+                    self.stderr_task = None
+        return worker.returncode if worker else None
+
+    async def _drain(self, stream):
+        while chunk := await stream.read(4096):
+            self.stderr_tail = (self.stderr_tail + chunk)[-2048:]
 
     async def _start(self):
+        self.stderr_tail = b""
         self.worker = await asyncio.create_subprocess_exec(
             "bash", "build-scripts/run-docker.sh", "bash", "-c",
-            'cd "$1" && exec "/workspace/$2" preview', "_", str(self.directory.relative_to(self.root)), WORKER,
+            'cd "$1" && stat -c "%i:%s:%y" "/workspace/$2" && exec "/workspace/$2" preview',
+            "_", str(self.directory.relative_to(self.root)), WORKER,
             cwd=self.root, env={**os.environ, "CATA_DOCKER_STDIN": "1", "CATA_DOCKER_INTERACTIVE": "0"},
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, limit=32 * 1024 * 1024)
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE, limit=32 * 1024 * 1024)
+        self.stderr_task = asyncio.create_task(self._drain(self.worker.stderr))
+        self.identity = await self.worker.stdout.readline()
+        if not self.identity:
+            raise EOFError("worker failed to start")
 
     async def _exchange(self, request):
         self.worker.stdin.write(json.dumps(request).encode() + b"\n")
         await self.worker.stdin.drain()
         line = await self.worker.stdout.readline()
         if not line:
-            raise ValueError("Preview worker exited. Check Docker and rebuild cata_inspect with preview support.")
-        return json.loads(line)
+            raise EOFError("worker exited")
+        result = json.loads(line)
+        if not isinstance(result, dict):
+            raise ValueError("Invalid preview response")
+        return result
+
+    async def preflight(self):
+        result, = await self.run([{"asset": "t_floor"}], allow_errors=True)
+        if result.get("id") != "t_floor":
+            await self.close()
+            raise PreviewUnavailable("Incompatible inspector. Rebuild cata_inspect with preview support.")
+
+    async def _request(self, request, data):
+        expected = self.identity if self.worker else None
+        failures = []
+        for attempt in range(2):
+            try:
+                async with asyncio.timeout(90):
+                    if not self.worker:
+                        await self._start()
+                        self.data = data
+                    if expected and self.identity != expected:
+                        raise ConflictError("Inspector changed during preview. Resume to regenerate the sample.")
+                    expected = self.identity
+                    return await self._exchange(request)
+            except (TimeoutError, BrokenPipeError, ConnectionResetError, EOFError) as error:
+                code = await self._stop()
+                detail = self.stderr_tail.decode(errors="replace").strip()
+                failures.append(f"{type(error).__name__} (exit {code}) {detail}".strip())
+                if attempt or code in {125, 126, 127} or (not self.identity and code == 1):
+                    raise PreviewUnavailable("Engine preview interrupted. Check Docker and cata_inspect. "
+                                             + " / ".join(failures)) from error
+                if await asyncio.to_thread(fingerprint, self.directory) != data:
+                    raise ConflictError("Game data changed during preview. Resume to regenerate the sample.")
+                self.recoveries += 1
+            except BaseException:
+                await self._stop()
+                raise
 
     async def run(self, requests, *, allow_errors=False):
         async with self.lock:
             data = await asyncio.to_thread(fingerprint, self.directory)
             if self.worker and (self.worker.returncode is not None or data != self.data):
                 await self._stop()
-            if not self.worker:
-                await self._start()
-                self.data = data
             results = []
             for request in requests:
-                try:
-                    result = await asyncio.wait_for(self._exchange(request), timeout=90)
-                except (TimeoutError, BrokenPipeError, ConnectionResetError) as error:
-                    await self._stop()
-                    raise ValueError("Engine preview interrupted. Check Docker and retry.") from error
-                except BaseException:
-                    await self._stop()
-                    raise
+                result = await self._request(request, data)
                 if "error" in result and not allow_errors:
                     raise ValueError(result["error"])
                 results.append(result)
@@ -223,7 +280,8 @@ def draft_capture(samples):
             raise ValueError("Incomplete native preview trace.")
         for event in sample.get("events", ()):
             if event["category"] == "encounters":
-                spawns.append(dict(position=event["position"], id=event["value"], count=event.get("count", 1)))
+                spawns.append(dict(position=event["position"], id=event["value"], count=event.get("count", 1),
+                                   **({"group": event["group"]} if "group" in event else {})))
     axes = list(zip(*(s["omt"] for s in samples)))
     scale = (OMT_SIZE, OMT_SIZE, 1)
     return dict(format_version=1, warnings=sorted({w for s in samples for w in s["warnings"]}),

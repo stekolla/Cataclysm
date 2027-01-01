@@ -21,6 +21,9 @@ public:
     main_menu(): ctxt("MAIN_MENU") {}
     // Shows the main menu and returns whether a game was started or not
     bool opening_screen();
+#if !defined(TILES)
+    static auto start_playtest(WORLDINFO& world) -> bool;
+#endif
 
 private:
 #if defined(__EMSCRIPTEN__)

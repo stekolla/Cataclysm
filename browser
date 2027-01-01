@@ -108,7 +108,13 @@ if [[ "$offline_state" == true ]]; then
     exec node "$root/scripts/browser-state.mjs" "$command" "$@"
 fi
 
-checkout_id="$(printf '%s' "$root" | git hash-object --stdin)"
+# Keep disposable candidate checks separate from a developer's live profile.
+session_root="$root"
+if [[ -n "${CATA_BROWSER_DRAFT:-}" ]]; then
+    [[ "$CATA_BROWSER_DRAFT" =~ ^out/location-validation/[a-zA-Z0-9_-]+$ ]] || error "Invalid candidate directory"
+    session_root="$root/$CATA_BROWSER_DRAFT"
+fi
+checkout_id="$(printf '%s' "$session_root" | git hash-object --stdin)"
 name="cataclysm-browser-$checkout_id"
 if details="$(docker container inspect --format '{{index .Config.Labels "cataclysm.browser.checkout"}} {{.Id}} {{.State.Status}}' "$name" 2>/dev/null)"; then
     read -r owner container state <<< "$details"

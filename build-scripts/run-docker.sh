@@ -14,7 +14,25 @@ if [[ "${1:-}" == "--browser-session" ]]; then
         exit 2
     fi
     shift 2
-    set -- node scripts/browser-harness.mjs
+    if [[ -n "${CATA_BROWSER_DRAFT:-}" ]]; then
+        if [[ ! "$CATA_BROWSER_DRAFT" =~ ^out/location-validation/[a-zA-Z0-9_-]+$ ||
+              ! -d "$CATA_BROWSER_DRAFT/data" ]]; then
+            printf 'error: expected a staged location data directory.\n' >&2
+            exit 2
+        fi
+        # Package the isolated data tree in this disposable container only.
+        set -- bash -ec '
+            mkdir /tmp/candidate
+            cd /tmp/candidate
+            python3 /emsdk/upstream/emscripten/tools/file_packager.py cataclysm-data.data \
+                --preload "/workspace/$1/data@/data" --js-output=cataclysm-data.js \
+                --no-node --exclude "*.md" "*/.*"
+            cd /workspace
+            exec node scripts/browser-harness.mjs --candidate
+        ' _ "$CATA_BROWSER_DRAFT"
+    else
+        set -- node scripts/browser-harness.mjs
+    fi
 fi
 
 storage="${CATA_DOCKER_STORAGE:-volume}"

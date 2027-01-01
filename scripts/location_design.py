@@ -583,32 +583,41 @@ class DesignIndex:
 
     def monster_matches(self, ident, *, use, context, difficulty=None, activities=None, function=None,
                         specialized=False):
-        meta = self.metadata("monstergroup", ident)
+        return self.monster_exclusion(ident, use=use, context=context, difficulty=difficulty, activities=activities,
+                                      function=function, specialized=specialized) is None
+
+    def monster_exclusion(self, ident, *, use, context, difficulty=None, activities=None, function=None,
+                          specialized=False):
         if ident not in self.public["monstergroup"]:
-            return False
+            return "unknown group"
+        meta = self.metadata("monstergroup", ident)
         self.validate_monster(ident, meta)
         uses = meta["uses"]
         if (use not in uses or {"internal", "scripted"}.intersection(uses)
-                or context not in meta.get("contexts", ()) or meta.get("placement") not in {"normal", "restricted"}):
-            return False
+                or meta.get("placement") not in {"normal", "restricted"}):
+            return f"unavailable for {use} placement"
+        if context not in meta.get("contexts", ()):
+            return f"setting {context} is outside the allowed contexts"
         functions = meta.get("location_functions")
         if (meta["placement"] == "restricted" or functions is not None) and function not in (functions or ()):
-            return False
+            return f"not authorized for function {function}"
         tags = meta.get("activities", ())
         if use == "location_population" and function is not None:
             defining = self.require("location_function", function)["definition"]["population_activities"]
             if tags and not set(defining).intersection(tags):
-                return False
+                return "group activities differ from the function's population activities"
         if activities is not None and (tags or specialized) and not set(activities).intersection(tags):
-            return False
+            return "group has no matching activity"
         if use in HOSTILE_USES:
             minimum = meta.get("minimum_difficulty")
             if not difficulty or not minimum:
-                return False
+                return "no comparable difficulty is specified"
             preset = self.difficulty(difficulty)["definition"]
-            return ("group" in preset["encounter_types"] and preset["additional_population"][1] > 0
-                    and self.difficulty(minimum)["definition"]["rank"] <= preset["rank"])
-        return True
+            if "group" not in preset["encounter_types"] or preset["additional_population"][1] <= 0:
+                return f"{difficulty} has no group encounter allowance"
+            if self.difficulty(minimum)["definition"]["rank"] > preset["rank"]:
+                return f"requires {minimum} difficulty or higher"
+        return None
 
     def findings(self):
         errors = []

@@ -372,7 +372,8 @@ def _registration(context):
         "and may be named at the fixture or left for automatic naming. Keep other door faces clear.\n"
         "Painted doors are inferred and need a named space on at least one side. Leave walkable gaps open. "
         "Explicit openings cut solid walls. Paint endpoints and edge access spans are inclusive. Fit each span "
-        "inside its named space and align the drive approach.\n"
+        "inside its named space and align the drive approach. Local spans start at 0–23 inside omt. For "
+        "absolute property coordinates use span_space='property', with omt still identifying the starting tile.\n"
         "Register parking at the NW stripe with entry facing the aisle. For a garage, submit one explicit "
         "opening across the full span with matching leaf terrain and gate, e.g. "
         '{"control":"t_gates_mech_control","jamb":"low","sides":["north","south"]} for an east-west wall. '
@@ -402,8 +403,9 @@ def _registration(context):
 
 def _population(model, encounters):
     allocation = (
-        "Respect automatic allocation and remaining per-OMT allowances. Use eligible_encounter_groups for each "
-        "space. An automatic group may be ineligible as an explicit encounter. "
+        "Respect automatic allocation and per-OMT allowances. Use encounter_options for ranked room groups, "
+        "remaining allowance, more pages, and exclusion reasons. An automatic group may be ineligible as an "
+        "explicit encounter. "
     ) if encounters else ""
     guide = Instructions(
         "Stock the site for a visit from arrival through detour, payoff and escape.",
@@ -454,6 +456,7 @@ def _review(model, context):
         return Instructions(
             "Evaluate two anonymous generated maps against the brief and requested outcome.",
             "Read each arrangement, its use of space and contents independently before comparing.",
+            "When available, compare the labeled generated_review samples before attributing a change to the layout. "
             "Ignore incidental random variation. Choose a tie unless one is materially better.",
             "Compare the specific relationship a player gains or loses and any regression.",
             "Report the choice and findings only for the winner.",
@@ -479,7 +482,8 @@ def _review(model, context):
         "demanding unavailable seeds, visible inventory, exact poses or speculative placement changes.",
         "Cross-check visible cues against structural_review, actual thresholds and sampled item_sites "
         "[xyz,surface,items]. Separate exposed contents, searchable rewards and variation in damage, stock and seeds.",
-        "Accept successful work with empty findings or limitations. Blocking means an unmet mandatory outcome. "
+        "Use blocking severity for every unmet mandatory outcome. Use limitation for optional recommendations "
+        "that can remain as warnings. Accept successful work with empty findings or limitations. "
         "Choose at most one significant discretionary change for a material playable gain achievable in one local "
         "patch. Give a half-open region covering affected records for that trial. Report broader preferences as "
         "limitations only.\n"
@@ -487,6 +491,14 @@ def _review(model, context):
         "construct_furnishings, stock to construct_population, ground or equipment to storytelling. "
         "Preserve property access and the user's scope.",
     )
+    if context.get("generated_review"):
+        guide.judgment += (
+            "\nRead generated_review across seeds and rotations. Check reward frequency, usable approaches, "
+            "equipment, supplies and clutter separately. Compare authored groups and stored deferred spawns with "
+            "the regional coverage note. Empty coverage is unknown. A single roll cannot confirm a trend. "
+            "Compare prior_generated_review when supplied. State which correction is supported by the evidence "
+            "and which still needs a player check."
+        )
     if model is dev.SiteVerdict and (context.get("fixture_access") or context.get("_review_crops")):
         guide.judgment += (
             "\nCheck fixture_access and any room close-ups against the full floors. The plan may lack a "
@@ -609,8 +621,9 @@ def _construction_layout(model, context):
         "Openings cross the wall on their axis, ns for horizontal. Frame both ends. Keep glazing in boundaries "
         "or fixtures. Use terrain for fixtures and furniture in drawings. Declare supports for stock supplied elsewhere.\n"
         "Trace routes through intermediate spaces once each starting at a clear approach. Link floors by stairs. "
-        "Connect planned faces to spaces touching them. Access offsets start at 0–23 within omt, spanning beyond "
-        "23 only across seams. Align vehicle approaches inside the clear drive strip.\n"
+        "Connect planned faces to spaces touching them. Local access offsets start at 0–23 inside omt and may "
+        "extend across seams. Use span_space='property' for absolute property coordinates; keep omt set to the "
+        "tile where the span begins. Align vehicle approaches inside the clear drive strip.\n"
         "Use marked parking rows over grass, dirt, concrete or pavement. Keep walks clear, aisle and drive at least "
         "vehicle width and minimum three tiles. Consider an unmarked apron for informal parking. A gutter needs an "
         "exposed ROOF run, a solid wall below its drop and an unobstructed downspout one cell outward.",
@@ -1115,6 +1128,12 @@ def build(stage, model, context, prompt, handlers, rules, *, semantic, local_rep
         )
     if construction and stage not in {dev.INDEPENDENT, dev.COMPARE, dev.REVIEW, dev.CRITIQUE}:
         guide.constraints += " Honor the brief and resolved game requirements."
+    if prompt.get("catalog_coverage"):
+        guide.judgment += (
+            "\nCheck catalog_coverage before fixing the layout. Reserve an appropriate space for a compatible "
+            "signature reward. A count of zero for specialized encounters is a catalog gap. Change the room "
+            "program if an eligible related activity fits or report the gap. Do not invent a stock group or threat."
+        )
     if model in {drawing.RoughSketch, drawing.Plan, drawing.Detail, drawing.Review}:
         guide.constraints += "\n" + COORDINATES + " Bounds and spans are inclusive. Keep surfaces clear of walls and openings."
         guide.capabilities += (

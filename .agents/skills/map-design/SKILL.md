@@ -83,5 +83,6 @@ for JSON inspection, editing, and validation.
 8. **Validate the registered location.** Check data loading, fresh generation, relevant
    rotations and variants, and natural placement where applicable. Use the
    [location verification checklist](../../../docs/en/add-a-building-layout.md#verify-the-result)
-   and verify gameplay-dependent behavior in the browser. A geometric route does not
+   and run [playcheck](../../../utilities/map-editor/README.md#check-gameplay-before-applying-a-location)
+   for prepared sites. Verify gameplay-dependent behavior in the browser with `--final`. A geometric route does not
    prove a door works in play or that a vehicle can maneuver.

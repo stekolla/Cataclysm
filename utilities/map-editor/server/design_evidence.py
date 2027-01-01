@@ -8,11 +8,11 @@ from . import furniture_examples, room_examples, settings, structures
 from .design import OMT_SIZE, nearby
 from .furnishing import Plant
 from .generation_content import DIRECTIONS, native_tiles
-from .population import ExactItem, GroupStock, furniture_stock_tile, item_flags
+from .population import Encounter, ExactItem, GroupStock, encounter_group_exclusion, furniture_stock_tile, item_flags
 from .repository import mapgen_reuse
 from .discovery import Preferences
 
-from location_design import physical_roles, stock_surface
+from location_design import group_references, physical_roles, stock_surface
 
 
 def _material_family(tile, family, meta, activities):
@@ -776,6 +776,223 @@ def observed_contents(site, capture):
     return result
 
 
+ROOM_OUTSIDE = "(outside named spaces)"
+
+
+def _distribution(values):
+    return {"samples": len(values), "present": sum(value > 0 for value in values),
+            "min": min(values, default=None), "max": max(values, default=None),
+            "mean": round(sum(values) / len(values), 2) if values else None}
+
+
+def _stock_category(meta):
+    roles = set(meta.get("roles", ()))
+    if roles and roles <= {"clutter", "waste", "fixture_contents"}:
+        return "clutter"
+    if roles & {"tool_stock", "equipment_stock", "protective_equipment"} or meta.get("reward_tier"):
+        return "specialist_equipment"
+    return "supplies" if roles else "unclassified"
+
+
+def generated_review(site, samples):
+    """Keep authored expectations separate from the native observations used to check them."""
+    index = site.sketch.repo.design
+    samples = list(samples)
+    if not samples:
+        return {}
+
+    @cache
+    def members(kind, ident):
+        found, pending, seen = set(), [(kind, ident)], set()
+        while pending:
+            category, name = pair = pending.pop()
+            if pair in seen:
+                continue
+            seen.add(pair)
+            if category not in {"item_group", "monstergroup"}:
+                found.add(name)
+            else:
+                for record in index.records[category].get(name, ()):
+                    pending.extend(group_references(category, record["definition"]))
+        return found
+
+    @cache
+    def metadata(kind, ident):
+        return index.metadata(kind, ident)
+
+    def room(point):
+        return site.space_at.get(point, ROOM_OUTSIDE)
+
+    stock, authored, automatic = defaultdict(list), defaultdict(list), defaultdict(list)
+    rewards = {}
+    rooms = {name: {"floor": site.approaches[name][2], "at": site.approaches[name]}
+             for name in site.sketch.regions}
+    for spec, operation in site.population_operations:
+        ats = placement_cells(operation)
+        if isinstance(spec, Encounter):
+            ident = spec.group or spec.monster
+            kind = "monstergroup" if spec.group else "MONSTER"
+            row = {"id": ident, "kind": kind, "chance": spec.chance,
+                   "population": spec.population or (1, 1), "at": sorted(ats)[0]}
+            rooms[spec.space].setdefault("authored_encounters", []).append(row)
+            for at in ats:
+                authored[at].append(row)
+        elif isinstance(spec, (GroupStock, ExactItem)):
+            kind = "item_group" if isinstance(spec, GroupStock) else "item"
+            ident = spec.item_group if isinstance(spec, GroupStock) else spec.item
+            category = "signature_reward" if spec.primary_reward else _stock_category(metadata(kind, ident))
+            key = (room(operation[0]), ident, operation[0]) if spec.primary_reward else None
+            for at in ats:
+                stock[at].append((kind, ident, category, key))
+            if key is not None:
+                rewards[key] = {"id": ident, "kind": kind, "at": operation[0], "target_cells": len(ats),
+                                "chance": spec.chance, "counts": [0] * len(samples)}
+    for operation in site.additional_population:
+        _, _, properties = operation
+        kind = "monstergroup" if operation[1] == "place_monsters" else "MONSTER"
+        for at in placement_cells(operation):
+            automatic[at].append((kind, properties["monster"]))
+
+    coverage = defaultdict(list)
+    measurements = [defaultdict(lambda: defaultdict(Counter)) for _ in samples]
+    for n, (sample, result) in enumerate(zip(samples, measurements, strict=True)):
+        tiles = native_tiles(sample)
+        origins = {tuple(tile["position"]): p for p, tile in tiles.items()}
+        captured = sample.get("coverage", {})
+        for key in ("items", "deferred_spawns", "monsters", "vehicles"):
+            if key in sample and captured.get(key) != "unavailable":
+                coverage[key].append(n)
+        for p, tile in tiles.items():
+            stats = result[room(p)]
+            stats["cells"]["passable"] += bool(tile.get("passable"))
+            for kind, ident in (("terrain", tile["terrain"]), ("furniture", tile.get("furniture"))):
+                if ident and ident != "f_null" and OPERATIONAL_ROLES.intersection(
+                    metadata(kind, ident).get("roles", ()),
+                ):
+                    stats["installed_equipment"][ident] += 1
+        for key in ("items", "deferred_spawns", "monsters", "vehicles"):
+            if n not in coverage[key]:
+                continue
+            for row in sample[key]:
+                if (p := origins.get(tuple(row["position"]))) is None or not (ident := row.get("id")):
+                    continue
+                stats = result[room(p)]
+                count = row.get("count", 1)
+                if key == "items":
+                    matched = [(category, target) for kind, name, category, target in stock.get(p, ())
+                               if ident in members(kind, name)]
+                    categories = {category for category, _ in matched}
+                    category = (next(iter(categories)) if len(categories) == 1 else
+                                "unclassified" if categories else _stock_category(metadata("item", ident)))
+                    stats[category][ident] += count
+                    stats["item_quantities"][category] += max(0, row.get("charges", 0))
+                    if len(matched) == 1 and category == "signature_reward":
+                        _, target = matched[0]
+                        rewards[target]["counts"][n] += count
+                    if n == 0 and category != "unclassified":
+                        markers = rooms.setdefault(room(p), {}).setdefault("markers", [])
+                        mark = {"at": p, "kind": category, "id": ident}
+                        if len(markers) < 12 and mark not in markers:
+                            markers.append(mark)
+                elif key == "deferred_spawns":
+                    group = row.get("group")
+                    exact = group or ident
+                    explicit = any(entry["id"] == exact for entry in authored.get(p, ()))
+                    implicit = any(name == exact for _, name in automatic.get(p, ()))
+                    origin = ("ambiguous" if explicit and implicit else "authored" if explicit else
+                              "site_allocation" if implicit else "unattributed")
+                    stats["spawn_source"][origin] += count
+                    stats[key][ident] += count
+                    if n == 0:
+                        markers = rooms.setdefault(room(p), {}).setdefault("markers", [])
+                        mark = {"at": p, "kind": "deferred_spawn", "id": ident}
+                        if len(markers) < 12 and mark not in markers:
+                            markers.append(mark)
+                else:
+                    stats[key][ident] += count
+
+    def distribution(name, key, bucket, indexes):
+        counts = Counter()
+        for i in indexes:
+            counts.update(measurements[i][name][bucket])
+        return {"total": _distribution([sum(measurements[i][name][bucket].values()) for i in indexes]),
+                "variety": len(counts),
+                key: {ident: _distribution([measurements[i][name][bucket][ident] for i in indexes])
+                      for ident, _ in counts.most_common(8)}}
+
+    if any(ROOM_OUTSIDE in result for result in measurements):
+        rooms.setdefault(ROOM_OUTSIDE, {})
+    for name, report in rooms.items():
+        report["loot"] = {category: distribution(name, "items", category, coverage["items"])
+                          for category in ("signature_reward", "specialist_equipment", "supplies", "clutter", "unclassified")}
+        for category, bag in report["loot"].items():
+            bag["charges"] = _distribution([measurements[i][name]["item_quantities"][category]
+                                            for i in coverage["items"]])
+        report["installed_equipment"] = distribution(name, "ids", "installed_equipment", range(len(samples)))
+        report["vehicles"] = distribution(name, "ids", "vehicles", coverage["vehicles"])
+        report["observed_deferred_spawns"] = distribution(name, "ids", "deferred_spawns", coverage["deferred_spawns"])
+        report["observed_live_monsters"] = distribution(name, "ids", "monsters", coverage["monsters"])
+        report["spawn_density_per_100_passable_tiles"] = _distribution([
+            100 * sum(measurements[i][name]["deferred_spawns"].values()) / measurements[i][name]["cells"]["passable"]
+            for i in coverage["deferred_spawns"] if measurements[i][name]["cells"]["passable"]
+        ])
+        report["spawn_source"] = distribution(name, "sources", "spawn_source", coverage["deferred_spawns"])
+
+    access = defaultdict(list)
+    if rewards and site.design_summary:
+        for route in reward_paths(site):
+            access[route["target"]].append(route)
+    for (name, _, target), reward in rewards.items():
+        sightings = reward.pop("counts")
+        rooms[name].setdefault("signature_rewards", []).append({
+            **reward, "matching_items_at_target": _distribution([sightings[i] for i in coverage["items"]]),
+            "access": access[target],
+        })
+    regional = ("not simulated by content-only samples" if all(
+        sample["generation"].get("runtime") == "content-only" for sample in samples
+    ) else "not distinguishable from other native spawns in these captures")
+    contract = site.design_summary or {}
+    context = contract.get("placement_context")
+    regional_settings = site.sketch.repo.definitions.get("region_settings", {}).get("default", {})
+    contexts = regional_settings.get("omt_population", {}).get("contexts", {})
+    return {
+        "samples": [{k: sample["generation"][k] for k in ("seed", "rotation")} for sample in samples],
+        "coverage": {**dict(coverage), "regional_population": regional},
+        "regional_population": {"context": context, "default_profile": contexts.get(context), "observations": regional},
+        "automatic_site_population": contract.get("additional_population", []),
+        "rooms": rooms,
+        "notes": [
+            "Coverage lists zero-based sample indices. No covered sample means missing evidence, not zero spawns or items.",
+            "A loot category is inferred from the item's catalog or a matching authored stock source at its tile.",
+            "Matching reward items at a target are observations, not guaranteed provenance or successful player access.",
+            "Deferred spawns are stored requests. Live encounters, movement and lock behavior require gameplay checks.",
+        ],
+    }
+
+
+def review_digest(report):
+    """Bound the review prompt while retaining coverage and vocabulary per room."""
+    if not report:
+        return {"availability": "No multi-sample review was recorded for this revision."}
+    rooms = {}
+    for name, row in report["rooms"].items():
+        density = row["spawn_density_per_100_passable_tiles"]
+        rooms[name] = {
+            "loot": {category: bucket["total"] for category, bucket in row["loot"].items()
+                     if bucket["total"]["max"] or category == "signature_reward"},
+            "signature_targets": [[target["id"], target["at"], target["matching_items_at_target"],
+                                   target["access"]] for target in row.get("signature_rewards", ())],
+            "equipment": list(row["installed_equipment"]["ids"])[:4],
+            "encounters": {"authored": [entry["id"] for entry in row.get("authored_encounters", ())],
+                           "stored": row["observed_deferred_spawns"]["total"],
+                           "variety": row["observed_deferred_spawns"]["variety"],
+                           "common": list(row["observed_deferred_spawns"]["ids"])[:4],
+                           "source": row["spawn_source"]["sources"],
+                           "density": [density["min"], density["max"]]},
+        }
+    return {**report, "rooms": rooms}
+
+
 def population_allocation(site):
     return [{**row, "eligible_because": site.population_sources[tuple(row["omt"])]}
             for row in site.design_summary["additional_population"]]
@@ -814,6 +1031,7 @@ class Choices:
         self.reward_sources = set(self.function.get("primary_reward_activities", self.activities))
         tier = self.difficulty["primary_reward_tier"]
         self.tiered_groups = {ident: meta for ident, meta in groups.items() if meta.get("reward_tier") == tier}
+        self._encounter_cache = {}
 
     @cached_property
     def palette_tiles(self):
@@ -1071,21 +1289,74 @@ class Choices:
             room["groups_by_asset"][asset] = choices
         return result
 
-    def encounter_groups(self, site):
-        if "population_profile" in self.function or "group" not in self.difficulty["encounter_types"]:
-            return {}
-        groups = sorted(self.index.public["monstergroup"])
-        eligible = {tuple(record["omt"]) for record in site.design_summary["additional_population"]}
+    def _encounter_exclusion(self, group, activities):
+        return encounter_group_exclusion(self.index, group, self.function, self.difficulty["id"], activities)
+
+    def _ranked_encounters(self, activities):
+        if activities in self._encounter_cache:
+            return self._encounter_cache[activities]
+        matches = []
+        active = set(activities)
+        for group in self.index.public["monstergroup"]:
+            if self._encounter_exclusion(group, activities) is None:
+                meta = self.index.metadata("monstergroup", group)
+                matches.append({"id": group, "matching_activities": sorted(active.intersection(meta.get("activities", ()))),
+                                "minimum_difficulty": meta["minimum_difficulty"]})
+        result = sorted(matches, key=lambda row: (-len(row["matching_activities"]), row["id"]))
+        self._encounter_cache[activities] = result
+        return result
+
+    def design_coverage(self):
+        """Flag catalog gaps while the author can still change the room program."""
+        tier = self.difficulty["primary_reward_tier"]
+        function = self.function
         result = {}
+        if function.get("reward_policy") != "none":
+            required = set(function["required_activities"])
+            catalog = self.index.primary_reward_activities(
+                function["id"], self.activities, function["placement_context"], tier,
+            )
+            result["signature_reward"] = {"tier": tier, "available_in_required_activities": sorted(required & catalog),
+                                          "available_in_optional_activities": sorted(catalog - required),
+                                          "mandatory": function.get("reward_policy", "required") == "required"}
+        if "population_profile" in function:
+            result["encounters"] = "This function uses its own population profile."
+        elif "group" in self.difficulty.get("encounter_types", ()):
+            coverage = {}
+            for act in function["population_activities"]:
+                rows = self._ranked_encounters((act,))
+                coverage[act] = {"specialized_count": sum(bool(row["matching_activities"]) for row in rows),
+                                 "eligible_count": len(rows), "examples": [row["id"] for row in rows[:3]]}
+            result["defining_encounters"] = coverage
+        return result
+
+    def encounter_options(self, site, spaces=None, *, search="", group=None, offset=0, limit=6):
+        """Describe the authored allowance and candidates for a concrete room."""
+        allocated = {tuple(row["omt"]): row for row in site.design_summary["additional_population"]
+                     if "automatic_range" in row}
+        result, searched = {}, search.casefold()
         for z, level in site.plan.levels():
             for space in level.spaces:
-                cells = site.sketch.regions[space.name]
-                if not any((x // OMT_SIZE, y // OMT_SIZE, z) in eligible for x, y, _ in cells):
+                if spaces is not None and space.name not in spaces:
                     continue
-                matches = [group for group in groups if self.index.monster_matches(
-                    group, use="encounter", context=self.function["placement_context"],
-                    difficulty=self.difficulty["id"], activities=space.activities, function=self.function["id"],
-                )]
-                if matches:
-                    result[space.name] = matches[:6]
+                cells = site.sketch.regions[space.name]
+                tiles = sorted({(x // OMT_SIZE, y // OMT_SIZE, z) for x, y, _ in cells})
+                allowance = [{"omt": tile, "remaining_maximum": allocated[tile]["automatic_range"][1]}
+                             for tile in tiles if tile in allocated]
+                matches = self._ranked_encounters(tuple(sorted(space.activities))) if allowance else []
+                selected = [row for row in matches if not searched or searched in row["id"].casefold()
+                            or any(searched in tag for tag in row["matching_activities"])]
+                result[space.name] = {
+                    "eligible_count": len(matches), "remaining": allowance, "matches": selected[offset:offset + limit],
+                    "next_offset": offset + limit if len(selected) > offset + limit else None,
+                }
+                if group is not None:
+                    reason = self._encounter_exclusion(group, space.activities)
+                    if "population_profile" in self.function:
+                        reason = "this function uses its own population profile"
+                    elif not allowance:
+                        reason = "no eligible overmap tile crosses the room"
+                    elif reason is None and not any(row["remaining_maximum"] for row in allowance):
+                        reason = "the existing encounters use the room's allowance"
+                    result[space.name]["group_lookup"] = {"id": group, "exclusion": reason}
         return result

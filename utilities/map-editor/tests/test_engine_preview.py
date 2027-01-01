@@ -2,7 +2,7 @@ import asyncio
 
 import pytest
 
-from server.engine_preview import OMT_SIZE, PreviewEngine, segments
+from server.engine_preview import OMT_SIZE, PreviewEngine, PreviewUnavailable, segments
 
 
 def test_rotated_combined_preview_keeps_gaps_and_local_coordinates(tmp_path):
@@ -42,9 +42,9 @@ def test_interrupted_preview_discards_worker(tmp_path):
         engine.worker = None
 
     engine._start, engine._exchange, engine._stop = start, exchange, stop
-    with pytest.raises(ValueError, match="interrupted"):
+    with pytest.raises(PreviewUnavailable, match="interrupted"):
         asyncio.run(engine.run([{"id": "example"}]))
-    assert len(stopped) == 1 and stopped[0] is not None
+    assert len(stopped) == 2 and all(stopped)
 
 
 def test_resolved_reference_preserves_geometry_and_filters_contents(tmp_path, monkeypatch):
@@ -115,7 +115,8 @@ def test_preview_capture_preserves_footprints_and_hidden_items():
 
     sample = {"omt": [2, 1, -1], "seed": 11, "id": "draft", "warnings": [],
               "vehicles": [{"id": "cart", "origin": [1, 0], "footprint": [[1, 0], [2, 0]]}],
-              "events": [{"category": "encounters", "position": [48, 24, -1], "value": "test", "count": 2}],
+              "events": [{"category": "encounters", "position": [48, 24, -1], "value": "test",
+                          "group": "GROUP_TEST", "count": 2}],
               "cells": [[{"terrain": "floor", "passable": True, "furniture": "locker",
                           "items": ["wrench"], "charges": [0], "visual": {"access": "sealed"}}]]}
     capture = draft_capture([sample])
@@ -124,4 +125,38 @@ def test_preview_capture_preserves_footprints_and_hidden_items():
     assert capture["items"][0]["position"] == [48, 24, -1]
     assert capture["items"][0]["container"] == "locker"
     assert capture["floors"][0]["tiles"][0]["visual"] == {"access": "sealed"}
-    assert capture["deferred_spawns"] == [{"id": "test", "position": [48, 24, -1], "count": 2}]
+    assert capture["deferred_spawns"] == [
+        {"id": "test", "position": [48, 24, -1], "count": 2, "group": "GROUP_TEST"},
+    ]
+
+@pytest.mark.parametrize("failure", [EOFError, TimeoutError, BrokenPipeError, asyncio.CancelledError])
+def test_worker_replay_is_scoped_to_interrupted_request(tmp_path, failure):
+    from unittest.mock import AsyncMock
+
+    engine = PreviewEngine(tmp_path)
+    engine._start = AsyncMock()
+    engine._stop = AsyncMock(return_value=137)
+    engine._exchange = AsyncMock(side_effect=[{"id": 1}, failure(), {"id": 2}, {"error": "bad plan"}])
+    calls = engine.run([1, 2, 3], allow_errors=True)
+    if failure is asyncio.CancelledError:
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(calls)
+        assert engine.recoveries == 0
+    else:
+        assert asyncio.run(calls) == [{"id": 1}, {"id": 2}, {"error": "bad plan"}]
+        assert [call.args[0] for call in engine._exchange.await_args_list] == [1, 2, 2, 3]
+        assert engine.recoveries == 1
+    engine._stop.assert_awaited_once()
+
+
+def test_worker_does_not_replay_against_changed_data(tmp_path, monkeypatch):
+    from unittest.mock import AsyncMock, Mock
+    from server.repository import ConflictError
+
+    engine = PreviewEngine(tmp_path)
+    monkeypatch.setattr("server.engine_preview.fingerprint", Mock(side_effect=["a", "b"]))
+    engine._start = AsyncMock()
+    engine._exchange = AsyncMock(side_effect=EOFError)
+    with pytest.raises(ConflictError, match="data changed"):
+        asyncio.run(engine.preflight())
+    engine._exchange.assert_awaited_once()

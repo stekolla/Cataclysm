@@ -460,6 +460,7 @@ test("the location designer develops a catalog function without a brief", async 
                         content_id: null,
                         title: brief,
                         status: stopped ? "failed" : "running",
+                        review_report: { blockers: ["Unavailable route"], warnings: ["Move the shelf"] },
                         stage: stopped ? "furnish_drawing" : "site_concept",
                         version: stopped ? 2 : 1,
                         floors: [],
@@ -572,6 +573,15 @@ test("the location designer develops a catalog function without a brief", async 
     stopped = true;
     const activity = page.getByRole("region", { name: "Design activity" });
     await expect(activity).toContainText("Token budget reached");
+    await expect(page.getByRole("log")).toContainText("Production blocked");
+    await expect(page.getByRole("log")).toContainText("Optional: Move the shelf");
+    await page.getByText("What happened", { exact: true }).last().click();
+    await expect(page.getByText("Required: Unavailable route")).toBeVisible();
+    await page.getByText("Optional: Move the shelf").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath("review.png") });
+    await page.setViewportSize({ width: 520, height: 820 });
+    await page.getByText("Optional: Move the shelf").scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath("review-narrow.png") });
     await expect(activity).toContainText(
         "Furnishing the accepted drawing · 24/36 calls · 216,000/240,000 budget tokens · 103/600s",
     );

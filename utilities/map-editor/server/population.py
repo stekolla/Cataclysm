@@ -371,10 +371,16 @@ def stock_coverage(requirements, placements):
     }
 
 
+def encounter_group_exclusion(index, group, function, difficulty, activities, *, specialized=False):
+    return index.monster_exclusion(
+        group, use="encounter", context=function["placement_context"], difficulty=difficulty,
+        activities=activities, function=function["id"], specialized=specialized,
+    )
+
+
 def site_population(site, eligible, activities):
     function = site.contract["function"]["definition"]
     preset = site.contract["difficulty"]["definition"]
-    context = function["placement_context"]
     default_group = function["default_encounter_group"]
     index = site.sketch.repo.design
     minimum, maximum = preset["additional_population"]
@@ -388,12 +394,12 @@ def site_population(site, eligible, activities):
         if mode not in preset["encounter_types"]:
             raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} does not permit {mode} encounters.",
                                position=point)
-        if spec.group and not index.monster_matches(
-            spec.group, use="encounter", context=context, difficulty=site.plan.difficulty,
-            activities=activities[spec.space], function=site.plan.location_function,
-        ):
+        if spec.group and (reason := encounter_group_exclusion(
+            index, spec.group, function, site.plan.difficulty, activities[spec.space],
+        )):
             raise SpatialError("population", f"Group {spec.group} is not eligible as an encounter in {spec.space!r} "
-                               f"for {site.plan.location_function} at {site.plan.difficulty} difficulty.", position=point)
+                               f"for {site.plan.location_function} at {site.plan.difficulty} difficulty: {reason}. "
+                               "Choose another group with encounter_options.", position=point)
         guaranteed = spec.chance == 100 and (spec.population is None or spec.population[0] > 0)
         if guaranteed and not preset["guaranteed_hostiles"]:
             raise SpatialError("population", f"Difficulty {site.plan.difficulty!r} forbids guaranteed encounters.",

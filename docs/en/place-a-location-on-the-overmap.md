@@ -8,6 +8,70 @@ design the rooms, roofs, and frontage; the placement rule does not draw them.
 
 ## Integrate an exported construction draft
 
+Use the production commands for a fixed location once its construction draft is ready. They
+convert an architecture export or ready designer ZIP into a reviewable patch, validate the same
+bytes in isolated game data, and apply the validated artifact to the checkout.
+
+```sh
+./map-editor production prepare --draft out/site.zip --config out/production-config.json \
+  --output out/prepared.json --patch out/site.patch
+./map-editor production validate --prepared out/prepared.json --output out/validated.json --find-natural
+./map-editor production apply --prepared out/validated.json --evidence out/evidence.json
+```
+
+Review the patch before applying it. Supply `--evidence` on apply when the report lists required
+gameplay checks. [Run playcheck](../../utilities/map-editor/README.md#check-gameplay-before-applying-a-location)
+to generate both validated and evidence files for each site. The report binds evidence to the prepared diff and the game data snapshot.
+Reprepare when the draft or a source file in the patch changes. If another game data file
+changes after validation, rerun validation and the applicable gameplay checks. The patch
+preserves other definitions in shared files and writes production sources only during apply.
+`--find-natural` runs a separate bounded placement search.
+
+Select the configuration `mode` and production special `id`.
+
+| Mode       | Changes                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| `new`      | Creates a fixed special under an unused production ID.                                           |
+| `refresh`  | Updates furnishings, stock, and population with the existing terrain and exterior access.        |
+| `renovate` | Allows interior architecture changes within the existing footprint, floors, and exterior access. |
+| `rebuild`  | Allows footprint and floor changes while retaining the special ID and eligible terrain IDs.      |
+
+The optional `placement` object overrides named special settings such as `connections` or
+`occurrences`. Review any changed road connections explicitly in that object. An optional
+`catalog` object updates the special's existing settlement catalog entry or creates one using an
+existing family. In rebuild mode, `terrain_ids` maps draft terrain IDs to production terrain IDs
+when a stable ID needs to move to a different coordinate. Removed terrain definitions with
+external references block preparation.
+
+Weighted alternatives on retained cells keep their native registrations. Review cases with
+duplicate base recipes, mapgen shared by another site, supplemental coordinate-sensitive
+operations, mutable specials, or city-building-only definitions through manual integration.
+Audit old saves separately when a replacement changes generated floors or footprint.
+
+### Bind production quest objectives
+
+Use `objectives` in the production configuration to declare stable quest destinations. Positions
+are zero-based map squares relative to the north-facing placement origin, with a z-level.
+Use `anchors` to relocate existing non-objective anchors while keeping their IDs and roles.
+
+```json
+{
+  "mode": "rebuild",
+  "id": "field_archive",
+  "objectives": [
+    { "id": "records_cabinet", "kind": "retrieval", "at": [27, 8, 0], "fixture": "f_locker", "item": "archive_records" }
+  ]
+}
+```
+
+Supported kinds are `retrieval`, `inspection`, `records_access`, and `activation`. Declare the
+expected terrain or furniture fixture for each objective and the expected item for retrieval.
+Native generation checks anchor resolution and the initial fixture and item at sampled seeds
+and supported rotations. In play, check access to the fixture and the objective behavior after
+looting. Author mission logic separately using the [mission guide](implement-a-quest.md#mission-targets).
+
+### Integrate native definitions manually
+
 1. Export the accepted plan with
    [`./map-editor architecture --mapgen-output`](../../utilities/map-editor/README.md#construct-and-revise-an-architectural-draft).
    The export bundles `mapgen`, `overmap_terrain`, and a fixed `overmap_special` under draft

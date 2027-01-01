@@ -25,6 +25,10 @@
 #include "ui/text_grid.h"
 #include "ui_manager.h"
 
+#if !defined(TILES)
+#    include "ui/headless_input.h"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <cctype>
@@ -875,7 +879,17 @@ const std::string& input_context::handle_input(const int timeout) {
     while (true) {
         {
             ZoneScopedN("input_context_get_input_event");
+#if defined(TILES)
             next_action = inp_mngr.get_input_event();
+#else
+            if (timeout == 0) {
+                // A blocking activity polls for input without waiting for a player action.
+                next_action = input_event{};
+                next_action.type = input_event_t::timeout;
+            } else {
+                next_action = headless_input::read(category);
+            }
+#endif
         }
         if (next_action.type == input_event_t::timeout) {
             result = &TIMEOUT;

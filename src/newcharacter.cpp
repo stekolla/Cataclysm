@@ -42,6 +42,8 @@
 #include "ui/text_grid.h"
 #if defined(CATA_BROWSER_GAMEPLAY)
 #    include "platform/browser_gameplay.h"
+#elif !defined(TILES)
+#    include "ui/headless_input.h"
 #endif
 #include "int_id.h"
 #include "inventory.h"
@@ -2114,8 +2116,13 @@ auto edit_character(avatar& u, creation_selection& selection) -> bool {
         world_generator->active_world->info->WORLD_OPTIONS["CITY_SIZE"].getValue() != "0";
     g->scen = scenario::generic();
     if (!scenario_is_selectable(*g->scen, cities)) { g->scen = first_selectable_scenario(cities); }
-#if defined(CATA_BROWSER_GAMEPLAY)
-    if (browser_gameplay::create_character()) {
+#if defined(CATA_BROWSER_GAMEPLAY) || !defined(TILES)
+#    if defined(CATA_BROWSER_GAMEPLAY)
+    const bool playtest_character = browser_gameplay::create_character();
+#    else
+    const bool playtest_character = headless_input::active();
+#    endif
+    if (playtest_character) {
         u.male = true;
         u.prof = default_profession(*g->scen, u.male);
         if (!scenario_is_selectable(*g->scen, cities) || !u.prof) { return false; }

@@ -1,0 +1,59 @@
+[
+  {
+    "type": "monstergroup",
+    "name": "GROUP_CLINIC_TREATMENT_STAFF",
+    "default": "mon_zombie_nurse",
+    "monsters": [
+      { "monster": "mon_zombie_nurse", "freq": 450, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_technician", "freq": 225, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_scientist", "freq": 175, "cost_multiplier": 1 },
+      { "monster": "mon_nursebot_defective", "freq": 150, "cost_multiplier": 1 }
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "surgery", "bionics_research", "medical" ],
+      "contexts": [ "institutional" ],
+      "location_functions": [ "augmentation_clinic", "biomedical_institute" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_RESEARCH_FACILITY_STAFF",
+    "default": "mon_zombie_scientist",
+    "monsters": [
+      { "monster": "mon_zombie_scientist", "freq": 450, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_technician", "freq": 350, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_hazmat", "freq": 125, "cost_multiplier": 1 },
+      { "monster": "mon_science_bot", "freq": 75, "cost_multiplier": 1 }
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "biological_research", "sample_storage", "advanced_materials_research", "experimental_physics", "computing" ],
+      "contexts": [ "institutional" ],
+      "location_functions": [ "biomedical_institute", "materials_laboratory", "physics_laboratory" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
+  },
+  {
+    "type": "monstergroup",
+    "name": "GROUP_PRECISION_PRODUCTION_STAFF",
+    "default": "mon_zombie_technician",
+    "monsters": [
+      { "monster": "mon_zombie_technician", "freq": 500, "cost_multiplier": 1 },
+      { "monster": "mon_zombie_brainless", "freq": 200, "cost_multiplier": 1 },
+      { "monster": "mon_haulerbot_haywire", "freq": 175, "cost_multiplier": 1 },
+      { "monster": "mon_hazmatbot_haywire", "freq": 125, "cost_multiplier": 1 }
+    ],
+    "//design": {
+      "uses": [ "encounter" ],
+      "activities": [ "precision_fabrication", "automated_production", "electronics_repair" ],
+      "contexts": [ "industrial" ],
+      "location_functions": [ "precision_electronics" ],
+      "minimum_difficulty": "moderate",
+      "placement": "restricted"
+    }
+  }
+]

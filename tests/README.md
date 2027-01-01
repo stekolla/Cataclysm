@@ -6,8 +6,10 @@ The test cases in `tests/` use the [Catch2 framework](https://github.com/catchor
 
 The Linux test target uses the same [text grid](../src/ui/text_grid.h) as the browser.
 It runs without SDL or a terminal. [Headless input](../src/ui/headless.cpp) returns a
-timeout. Inspect cells directly for layout and style checks. Use Wasm for interactive
-screens that consume SDL events and for tile rendering.
+timeout by default. Inspect cells directly for layout and style checks. Use Wasm for
+interactive screens that consume SDL events and for tile rendering.
+Use the [headless playtest runner](../docs/en/headless-playtest.md) for opt-in location
+scenarios that drive gameplay with scripted keys.
 
 Run `./test unit '[text_grid]'` for text placement, clipping and shared storage.
 Run `./test data '[text_grid]'` for palette checks after color initialization.

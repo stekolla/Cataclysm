@@ -10,6 +10,8 @@ import { artifactWarnings, BrowserArtifacts } from "./browser-artifacts.mjs";
 import { browserSnapshots } from "./browser-snapshot-harness.mjs";
 
 const build = "out/build/wasm-tiles/web";
+const candidate = process.argv.includes("--candidate");
+const artifactPath = file => join(candidate && file.startsWith("cataclysm-data.") ? "/tmp/candidate" : build, file);
 const entry = "cataclysm-tiles.html";
 const executable = "cataclysm-tiles.wasm";
 const playerFiles = new Map([
@@ -84,7 +86,7 @@ const web = createServer((req, res) => {
         res.writeHead(404).end();
         return;
     }
-    const stream = createReadStream(join(build, file));
+    const stream = createReadStream(artifactPath(file));
     stream.once("open", () => {
         res.writeHead(200, { "Content-Type": playerFiles.get(file), "Cache-Control": "no-store" });
         artifactTracker.track(file, stream, res);
@@ -103,7 +105,7 @@ async function checkArtifacts() {
     const missing = [];
     await Promise.all([...playerFiles.keys()].map(async (file) => {
         try {
-            const info = await stat(join(build, file));
+            const info = await stat(artifactPath(file));
             if (info.isFile() && info.size > 0) {
                 files.set(file, info.mtime.toISOString());
                 return;
@@ -177,6 +179,7 @@ function snapshot(observed) {
         screen: observed?.sized ? "canvas and terminal sized; confirm the visible screen with a screenshot" : undefined,
         focus: observed?.focus,
         build,
+        candidate,
         storage,
         artifacts,
         artifactIdentity: artifactTracker.snapshot(),

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from math import ceil
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, StrictInt
 
 from .. import (
     arrangements, design_evidence, development, direct_drawing, drawing_workspace, furniture_examples,
@@ -217,6 +217,12 @@ class ActivityQuery(Model):
 
 class StockQuery(Model):
     spaces: list[Name] = Field(min_length=1, max_length=6)
+
+
+class EncounterQuery(StockQuery):
+    query: str = Field(default="", max_length=80)
+    group: Name | None = None
+    offset: StrictInt = Field(default=0, ge=0)
 
 
 class ClassifiedQuery(Model):
@@ -522,9 +528,15 @@ def _construction_tools(repo, stage, context, selected, rules):
             "primary_rewards": choices.primary_rewards(
                 active, context.get("current_primary_rewards", []), performed=performed,
             ),
-            **({"eligible_encounter_groups": {name: context["eligible_encounter_groups"].get(name, [])
-                                               for name in query.spaces}} if encounters else {}),
+            **({"encounters": context["_encounter_options"](query.spaces)}
+               if "_encounter_options" in context else {}),
         }
+
+    def encounter_options(query):
+        rooms = {s.name for _, level in context["_site"].plan.levels() for s in level.spaces}
+        if not set(query.spaces) <= rooms:
+            raise SpatialError("query", "Select names from working_spaces.")
+        return context["_encounter_options"](query.spaces, search=query.query, group=query.group, offset=query.offset)
 
     inspected = None
 
@@ -749,6 +761,11 @@ def _construction_tools(repo, stage, context, selected, rules):
             StockQuery, "Get compatible stock by fixture and role and primary rewards for named rooms."
             + (" Includes eligible threats." if encounters else ""), stock,
         )
+    if stage == development.POPULATE and "_encounter_options" in context:
+        tools["encounter_options"] = (
+            EncounterQuery, "Find and rank encounter groups for specific rooms. Search by group or activity, "
+            "page with next_offset, or supply an exact group to explain why it is excluded.", encounter_options,
+        )
     if stage == development.FURNISH and "fixture_options" in discovery:
         tools["fixture_options"] = discovery["fixture_options"]
     if "_room_example" in context:
@@ -888,6 +905,7 @@ def review_prompt(prompt):
         "surroundings", "frontage_observed", "structural_review", "signs", "lot_evidence", "direction", "fixture_access",
         "reward_paths", "current_primary_rewards", "verify_after_changes", "outstanding_architecture",
         "provisions", "floor_bounds", "revision_scope", "planned_activities_absent", "registered_connections",
+        "generated_review", "prior_generated_review",
     }}
     if contract := prompt.get("contract"):
         result["function"] = contract["function"].get("purpose")
@@ -1039,7 +1057,8 @@ async def provider():
 async def compare_rooms(run_decision, repo, context, sketch, budget):
     # Use the existing trial call. Hide chronology, plans and author reasoning from the judge.
     before, after = context["_compare_rooms"]
-    candidates = [(before, context["_before_contents"]), (after, context["sampled_contents_by_space"])]
+    candidates = [(before, context["_before_contents"], context.get("prior_generated_review")),
+                  (after, context["sampled_contents_by_space"], context.get("generated_review"))]
     candidate = "B"
     if os.urandom(1)[0] % 2:
         candidates.reverse()
@@ -1047,8 +1066,10 @@ async def compare_rooms(run_decision, repo, context, sketch, budget):
     evidence = {"construction_workflow": True, "references": [], "brief": context["brief"],
                 "include_encounters": context.get("include_encounters", True),
                 "requested_outcome": context["experiment"], "_floor_images": []}
-    for label, (images, contents) in zip(("A", "B"), candidates):
+    for label, (images, contents, samples) in zip(("A", "B"), candidates):
         evidence[label] = contents
+        if samples:
+            evidence.setdefault("generated_review", {})[label] = samples
         evidence["_floor_images"].extend(FloorImage(i.z, i.bounds, f"Map {label}", i.png) for i in images)
     verdict = await decide(run_decision, repo, development.REVIEW, development.RoomComparison, evidence, sketch, budget)
     adopt = verdict.winner == candidate
@@ -1267,7 +1288,7 @@ def _stage_tools(repo, stage, model, context, sketch, selected, rules, semantic,
         allowed = {"patch_registration", "patch_shell", "browse_tiles", "inspect_asset", "find_classified_assets"}
         if stage == development.POPULATE:
             submit = "submit_design" if model == development.PopulationEdit else "patch_design"
-            allowed = {submit, "stock_options", "find_classified_assets", "inspect_asset", "find_asset"}
+            allowed = {submit, "stock_options", "encounter_options", "find_classified_assets", "inspect_asset", "find_asset"}
         handlers = restrict_tools(allowed)
     return handlers, repair, disabled
 
@@ -1358,6 +1379,7 @@ async def decide(run_decision, repo, stage, model, context, sketch, budget):
         prompt = {key: value for key, value in prompt.items() if key in {
             "brief", "revision", "issue", "experiment", "rooms", "rooms_key", "surroundings", "verify_after_changes",
             "sampled_contents_by_space", "frontage_observed", "reward_paths", "impact",
+            "generated_review", "prior_generated_review",
         }}
     if repair or (model in {development.ShellAdjustment, development.ArchitecturalRevision}
                   and "local_region" not in context):

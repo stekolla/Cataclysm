@@ -11,6 +11,10 @@
 #include "ui/text_viewport.h"
 #include "ui_manager.h"
 
+#if !defined(TILES)
+#    include "ui/headless_input.h"
+#endif
+
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -275,7 +279,13 @@ std::shared_ptr<ui_adaptor> query_popup::create_or_get_adaptor(bool disable_belo
 query_popup::result query_popup::query_once() {
     if (!anykey && !cancel && options.empty()) { return {false, "ERROR", {}}; }
 
-    if (test_mode) { return {false, "ERROR", {}}; }
+    if (test_mode
+#if !defined(TILES)
+        && !headless_input::active()
+#endif
+    ) {
+        return {false, "ERROR", {}};
+    }
 
     std::shared_ptr<ui_adaptor> ui = create_or_get_adaptor();
 

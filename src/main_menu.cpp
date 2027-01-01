@@ -103,7 +103,8 @@ auto quit_to_home() -> bool {
 }
 
 
-bool start_new_character(WORLDINFO& world, const std::function<bool()>& initialize_game) {
+bool start_new_character(
+    WORLDINFO& world, const std::function<bool()>& initialize_game, bool save_session = true) {
     const auto world_name = world.world_name;
     const auto last_world = world_generator->last_world_name;
     const auto last_character = world_generator->last_character_name;
@@ -131,7 +132,7 @@ bool start_new_character(WORLDINFO& world, const std::function<bool()>& initiali
     timer.mark("planning");
     if (!get_avatar().create() || !initialize_game()) { return false; }
     timer.mark("start");
-    if (!world.save() || !g->save(false)) {
+    if (save_session && (!world.save() || !g->save(false))) {
         throw std::runtime_error(_("Could not create the starting save. No new game was started."));
     }
     timer.mark("save");
@@ -142,6 +143,12 @@ bool start_new_character(WORLDINFO& world, const std::function<bool()>& initiali
     return true;
 }
 } // namespace
+
+#if !defined(TILES)
+auto main_menu::start_playtest(WORLDINFO& world) -> bool {
+    return start_new_character(world, [] { return g->start_game(); }, false);
+}
+#endif
 
 void main_menu::on_move() const { sfx::play_variant_sound("menu_move", "default", 100); }
 

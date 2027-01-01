@@ -140,6 +140,8 @@ class Access(Model):
     mode: Literal["pedestrian", "vehicular", "shared"]
     edge: Edge = "north"
     span: tuple[StrictInt, StrictInt]
+    span_space: Literal["local", "property"] | None = Field(
+        default=None, description="Use property for absolute edge coordinates. Local offsets start at 0–23 within omt.")
     space: Name
     opening: Name | None = None
     omt: Position | None = None
@@ -1101,13 +1103,16 @@ class Construction:
 
     def access_starts(self, access):
         lo, hi = access.span
+        tx, ty = access.omt or (0, 0)
+        dx, dy = DIRECTIONS[access.edge]
+        if access.span_space == "property":
+            origin = (ty if dx else tx) * SIZE
+            lo, hi = lo - origin, hi - origin
         if not 0 <= lo < SIZE or not lo <= hi < MAX_FLOOR_SIDE or (
             self.plan.floors is None and hi >= SIZE
         ):
             raise SpatialError("access", f"Access {access.id} needs a valid edge span. Span {access.span} starts at "
                                f"an offset from OMT {access.omt or (0, 0)} and must start between 0 and {SIZE - 1}.")
-        tx, ty = access.omt or (0, 0)
-        dx, dy = DIRECTIONS[access.edge]
         edge = SIZE - 1 if dx + dy > 0 else 0
         starts = [
             (tx * SIZE + (edge if dx else i), ty * SIZE + (i if dx else edge), 0)
@@ -1472,11 +1477,13 @@ class Construction:
 
     def validate_native(self, content_id, outputs, *, samples=None, cancelled=lambda: False, remaining=None, progress=None,
                         find_naturally=False):
+        from .design_evidence import generated_review
+
         repo = self.sketch.repo
         regional = repo.definitions["region_settings"].get("default", {}).get(
             "terrain_and_furniture", {},
         )
-        capture = None
+        captures = []
 
         def canonical(layer, ident):
             # The native inspector reports the registered ID even when the plan used a JSON alias.
@@ -1484,17 +1491,20 @@ class Construction:
             return declared if isinstance(declared, str) else ident
 
         def verify(result):
-            nonlocal capture
             generated = native_tiles(result)
             if generated.keys() != self.sketch.cells.keys():
                 raise SpatialError("native_content", "The engine did not generate exactly the declared floor footprint.")
             parking.verify_native(self, generated, result)
-            if samples is None and self.additional_population:
+            required_spawns = [(p, operation["monster"]) for p, kind, operation in self.additional_population
+                               if kind == "place_monster"]
+            if required_spawns:
                 # Inspector exports include deferred spawns. Scratch renders need not include a trace.
+                if "deferred_spawns" not in result or result.get("coverage", {}).get("deferred_spawns") == "unavailable":
+                    raise SpatialError("native_content", "Required encounter spawn evidence is unavailable.")
                 deferred = {(tuple(row["position"]), row["id"]) for row in result.get("deferred_spawns", ())}
-                for p, kind, operation in self.additional_population:
-                    if kind == "place_monster" and (tuple(generated[p]["position"]), operation["monster"]) not in deferred:
-                        raise SpatialError("native_content", f"Missing required {operation['monster']} at {p}.")
+                for p, monster in required_spawns:
+                    if (tuple(generated[p]["position"]), monster) not in deferred:
+                        raise SpatialError("native_content", f"Missing required {monster} at {p}.")
             items = defaultdict(list)
             if self.furnishings.native:
                 for item in result["items"]:
@@ -1529,8 +1539,10 @@ class Construction:
             for lower, upper in self.architecture.stairs:
                 if "up" not in generated[lower].get("vertical", ()) or "down" not in generated[upper].get("vertical", ()):
                     raise SpatialError("native_content", f"The engine lost the stair connection at {lower} and {upper}.")
-            if capture is None:
-                capture = result
+            captures.append(result)
+
+        def with_samples():
+            return {**captures[0], "review_samples": generated_review(self, captures)} if captures else None
 
         if samples is not None:
             evidence = []
@@ -1539,7 +1551,7 @@ class Construction:
                 generated = sample["generation"]
                 evidence.append(f"Content-only engine generation passed at seed {generated['seed']}, "
                                 f"rotation {generated['rotation']}.")
-            return evidence, capture
+            return evidence, with_samples()
 
         roads = [Road(tile=n.omt, direction=n.edge) for n in self.plan.siting.neighbors
                  if n.connection == "local_road" and n.relationship == "required"] if siting.placement(self) else []
@@ -1547,4 +1559,4 @@ class Construction:
             repo, content_id, outputs, cancelled, verify, find_naturally=find_naturally, suppress_map_extras=True,
             remaining=remaining, progress=progress, roads=roads,
         )
-        return evidence, capture
+        return evidence, with_samples()

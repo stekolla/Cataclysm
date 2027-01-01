@@ -1038,7 +1038,10 @@ def finish_trial(draft, adopt, reason):
         draft.construction_revision = draft.native_capture_revision = base.revision
         draft.validated_data, draft.validated_output = base.data_hash, base.output_hash
         draft.evidence = base.evidence
-        draft.review_findings = [f.model_copy(update={"severity": "limitation"}) for f in base.findings]
+        draft.review_findings = [
+            f if f.severity == "blocking" else f.model_copy(update={"severity": "limitation"})
+            for f in base.findings
+        ]
     else:
         draft.review_findings.extend(f for f in base.findings if f.severity == "limitation")
     draft.baseline = None
@@ -2184,6 +2187,8 @@ def _context(repo, draft, rules):
             "placement_context": contract["placement_context"]["definition"],
         }
         function = data["contract"]["function"]
+        if not site and draft.stage in {*BRIEFING, *DRAWING_STAGES, PROGRAM, ARCHITECTURE}:
+            data["catalog_coverage"] = design_evidence.Choices(repo, data["contract"]).design_coverage()
         if "site_requirements" in function:
             data["site_contract"] = {k: function[k] for k in (
                 "site_requirements", "vacant", "reward_policy", "placement_requirements",
@@ -2217,6 +2222,7 @@ def _context(repo, draft, rules):
             "construction_workflow": True, "references": [], "brief": draft.brief, "revision": draft.revision,
             "site_constraints": draft.site_constraints.model_dump(exclude_none=True) if draft.site_constraints else None,
             "site_scale": data["site_scale"],
+            **({"catalog_coverage": data["catalog_coverage"]} if "catalog_coverage" in data else {}),
             **({"site_contract": data["site_contract"]} if "site_contract" in data else {}),
             "use": {k: function[k] for k in ("id", "purpose", "required_activities") if k in function},
         }
@@ -2601,7 +2607,7 @@ def _context(repo, draft, rules):
                         observed[pair] += count
             data["stock_choices"] = choices.stock(site, observed)
             if draft.include_encounters:
-                data["eligible_encounter_groups"] = choices.encounter_groups(site)
+                data["_encounter_options"] = lambda spaces, **filters: choices.encounter_options(site, spaces, **filters)
     if stage in {POPULATE, REVIEW}:
         data["current_primary_rewards"] = [row for row in site.design_summary["rewards"] if row["primary"]]
     if site and draft.functional_program:

@@ -187,6 +187,19 @@ def test_physical_site_policies_preserve_evidence_and_limit_population(designed_
     assert operations[0][1] == "place_monster" and operations[0][2]["monster"] == "mon_test"
     assert all(op[1] == "place_monsters" and op[2]["monster"] == "GROUP_TEST" for op in operations[1:])
     assert all(2 <= p[0] <= 7 and p[1] < 6 and p not in habitat.sketch.reserved for p, _, _ in operations)
+    capture = {"generation": {"seed": 11, "rotation": 0, "origin": [0, 0, 0]},
+               "floors": [{"z": 0, "tiles": [
+                   {"position": point, "terrain": tile.terrain, "furniture": tile.furniture or "f_null",
+                    "passable": habitat.walkable(point)}
+                   for point, tile in habitat.sketch.cells.items()
+               ]}]}
+    with pytest.raises(SpatialError, match="Required encounter spawn evidence is unavailable"):
+        habitat.validate_native("test_habitat", {}, samples=[capture])
+    with pytest.raises(SpatialError, match="Missing required mon_test"):
+        habitat.validate_native("test_habitat", {}, samples=[{**capture, "deferred_spawns": []}])
+    habitat.validate_native("test_habitat", {}, samples=[
+        {**capture, "deferred_spawns": [{"position": operations[0][0], "id": "mon_test"}]},
+    ])
     raw["population"] = {"encounters": [{"space": "front", "monster": "mon_test", "at": [4, 1]}]}
     with pytest.raises(SpatialError, match="profile"):
         Construction(repo, Plan.model_validate(raw), final=True)
@@ -1044,6 +1057,79 @@ def population(designed_site):
                        {"space": "isolated", "at": [12, 12], "monster": "mon_test"}],
     }
     return repo, plan
+
+
+def test_encounter_options_rank_page_and_explain_existing_allowance(population):
+    repo, plan = population
+    groups = [{"type": "monstergroup", "name": f"GROUP_COMMON_{i}", "//design": {
+            "uses": ["encounter"], "activities": [], "contexts": ["industrial"],
+            "minimum_difficulty": "test_difficulty", "placement": "normal",
+        }} for i in range(7)]
+    groups.append({"type": "monstergroup", "name": "GROUP_WRONG_ACTIVITY", "//design": {
+        "uses": ["encounter"], "activities": ["test_support"], "contexts": ["industrial"],
+        "minimum_difficulty": "test_difficulty", "placement": "normal",
+    }})
+    (repo.root / "data/json/encounter_test.json").write_text(json.dumps(groups))
+    repo.refresh()
+    site = Construction(repo, Plan.model_validate(plan))
+    choices = design_evidence.Choices.for_site(site)
+    first = choices.encounter_options(site, ["inside"], group="GROUP_WRONG_ACTIVITY")["inside"]
+    assert first["eligible_count"] == 8
+    assert first["remaining"] == [{"omt": (0, 0, 0), "remaining_maximum": 1}]
+    assert first["matches"][0]["id"] == "GROUP_TEST"
+    assert first["next_offset"] == 6
+    assert "activity" in first["group_lookup"]["exclusion"]
+    last = choices.encounter_options(site, ["inside"], offset=first["next_offset"])["inside"]
+    assert [row["id"] for row in last["matches"]] == ["GROUP_COMMON_5", "GROUP_COMMON_6"]
+    assert last["next_offset"] is None
+    assert choices.design_coverage()["defining_encounters"]["test_service"]["specialized_count"] == 1
+    plan["population"]["encounters"][0]["group"] = "GROUP_WRONG_ACTIVITY"
+    with pytest.raises(SpatialError, match="group has no matching activity"):
+        Construction(repo, Plan.model_validate(plan))
+
+
+def test_native_review_aggregates_coverage_reward_categories_and_spawn_sources(population):
+    repo, plan = population
+    (repo.root / "data/json/review_items_test.json").write_text(json.dumps([
+        {"type": "GENERIC", "id": "test_signature", "//design": {
+            "activities": ["test_service"], "reward_tier": "useful",
+        }},
+        {"type": "GENERIC", "id": "test_clutter", "//design": {"roles": ["clutter"]}},
+    ]))
+    repo.refresh()
+    plan["population"]["items"].append({"item": "test_signature", "at": [14, 13], "primary_reward": True})
+    site = Construction(repo, Plan.model_validate(plan))
+    tiles = [
+        {"position": point, "terrain": tile.terrain, "furniture": tile.furniture or "f_null",
+         "passable": site.walkable(point)}
+        for point, tile in site.sketch.cells.items()
+    ]
+    samples = [
+        {"generation": {"seed": seed, "rotation": 0, "origin": [0, 0, 0], "runtime": "content-only"},
+         "floors": [{"z": 0, "tiles": tiles}],
+         "items": [{"id": "test_clutter", "position": [13, 13, 0], "count": seed},
+                   *([{"id": "test_signature", "position": [14, 13, 0]}] if seed == 5 else [])]}
+        for seed in range(1, 6)
+    ]
+    samples[0]["deferred_spawns"] = [
+        {"position": [12, 12, 0], "id": "mon_test"},
+        {"position": [13, 13, 0], "id": "mon_test", "group": "GROUP_TEST"},
+        {"position": [7, 8, 0], "id": "mon_test", "group": "GROUP_TEST"},
+    ]
+    samples[1]["deferred_spawns"] = []
+    evidence, capture = site.validate_native("test_generated", {}, samples=samples)
+    assert len(evidence) == len(samples)
+    assert capture["generation"] == samples[0]["generation"]
+    review = capture["review_samples"]
+    assert len(review["samples"]) == 5 and review["coverage"]["deferred_spawns"] == [0, 1]
+    assert review["coverage"]["monsters"] == []
+    room = review["rooms"]["isolated"]
+    assert room["loot"]["clutter"]["total"] == {"samples": 5, "present": 5, "min": 1, "max": 5, "mean": 3}
+    assert room["signature_rewards"][0]["matching_items_at_target"]["present"] == 1
+    assert room["observed_deferred_spawns"]["total"]["present"] == 1
+    assert room["observed_live_monsters"]["total"]["max"] is None
+    assert set(room["spawn_source"]["sources"]) == {"authored", "site_allocation"}
+    assert review["rooms"]["inside"]["spawn_source"]["sources"]["ambiguous"]["present"] == 1
 
 
 def test_population_compiles_editable_operations_without_changing_construction(population):
@@ -3278,6 +3364,7 @@ def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_
     if choice == "blocking":
         assert result.status == "failed" and result.issues[0]["code"] == "budget"
         assert result.baseline is None and result.revision_log[-1].outcome == "required"
+        assert result.summary()["review_report"]["blockers"] == ["Unclear use"]
         return
     assert result.status == "ready", result.issues
     assert result.baseline is None
@@ -3285,7 +3372,14 @@ def test_optional_revision_keeps_validated_fallback_across_checkpoints(designed_
     assert result.revision_log[-1].outcome == ("adopted" if adopted else "abandoned"), result.revision_log
     assert (result.construction_plan != plan) == adopted
     assert json.loads(engine.capture_path(result).read_bytes())["revision"] == int(adopted)
-    engine.export(result.id, result.version)
+    from io import BytesIO
+    from zipfile import ZipFile
+    _, archive = engine.export(result.id, result.version)
+    with ZipFile(BytesIO(archive)) as bundle:
+        report = json.loads(bundle.read("validation.json"))
+    assert report == result.summary()["review_report"]
+    assert not report["blockers"]
+    assert bool(report["warnings"]) != adopted
 
 
 def test_construction_revisions_coordinate_furnishings_population_and_intent(designed_site):
@@ -6407,3 +6501,16 @@ def test_stock_search_reassigns_first_choice_to_keep_both_defaults(designed_site
         second: Target("inside", "table", "two", service, ["a", "fallback"], ["a"], [], False),
     }
     assert allocate(site, choices, targets, True, {}) == ({first: "b", second: "a"}, [])
+
+@pytest.mark.parametrize("edge", ["north", "east", "south", "west"])
+def test_access_property_coordinates_cross_a_seam(edge):
+    from server.construction import Access
+
+    horizontal = edge in {"north", "south"}
+    site = SimpleNamespace(ground={(1, 1), (2, 1) if horizontal else (1, 2)}, plan=SimpleNamespace(floors=[]))
+    local = Access(id="path", edge=edge, mode="pedestrian", space="front", span=(22, 27), omt=(1, 1))
+    absolute = local.model_copy(update={"span": (46, 51), "span_space": "property"})
+    starts = Construction.access_starts(site, absolute)
+    assert len(starts) == 6 and starts == Construction.access_starts(site, local)
+    with pytest.raises(SpatialError, match="valid edge span"):
+        Construction.access_starts(site, local.model_copy(update={"span": absolute.span}))

@@ -26,6 +26,8 @@
 #include "overmap/overmapbuffer.h"
 #include "platform/browser_snapshot.h"
 #include "skill.h"
+#include "vehicle/vehicle.h"
+#include "vehicle/vpart_position.h"
 #include "weather/weather.h"
 #include "world.h"
 
@@ -508,10 +510,13 @@ auto game_state(sol::state_view lua) -> sol::table {
             "id", actor.type->id.str(), "position", position(lua, actor.abs_pos()), "distance",
             rl_dist(actor.abs_pos(), u.abs_pos())));
     }
+    const auto vehicle = get_map().veh_at(u.bub_pos());
+    const bool driving =
+        g->remoteveh() != nullptr || (vehicle && vehicle->vehicle().player_in_control(u));
     return lua.create_table_with(
-        "runtime", "gameplay", "player", player_info(lua, u), "location", location(lua), "npcs",
-        npcs, "monsters", monsters, "inventory", observed_inventory(lua, u, false), "missions",
-        observed_missions(lua, u));
+        "driving", driving, "runtime", "gameplay", "player", player_info(lua, u), "location",
+        location(lua), "npcs", npcs, "monsters", monsters, "inventory",
+        observed_inventory(lua, u, false), "missions", observed_missions(lua, u));
 }
 
 auto observed_variables(sol::state_view lua, const Creature& actor, const JsonArray& keys)

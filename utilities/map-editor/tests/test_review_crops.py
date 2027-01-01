@@ -97,3 +97,22 @@ def test_optional_crop_respects_remaining_time_and_cancellation(review_context):
     assert not cancelled
     with pytest.raises(InterruptedError):
         asyncio.run(render_review_crops(review_context, render, SimpleNamespace(remaining=lambda: 60), is_cancelled))
+
+
+def test_sampled_reward_gets_an_annotated_crop(review_context):
+    mark = {"at": (1, 5, 0), "id": "tool", "kind": "signature_reward"}
+    review_context["_native_capture"] = {"review_samples": {"rooms": {
+        "left": {"signature_rewards": [mark], "markers": [mark]},
+    }}}
+    calls = {}
+
+    def render(crop, *, remaining, overlays=()):
+        calls[crop] = overlays
+        return [FloorImage(*crop, "native generated", b"close")]
+
+    marked, ordinary = asyncio.run(render_review_crops(
+        review_context, render, SimpleNamespace(remaining=lambda: 60), lambda: False,
+    ))
+    assert marked.source == "Annotated room detail for left"
+    assert calls[(marked.z, marked.bounds)] == ("items", "monsters", "vehicles")
+    assert calls[(ordinary.z, ordinary.bounds)] == ()

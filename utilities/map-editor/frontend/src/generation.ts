@@ -91,6 +91,7 @@ export type LocationDraft = {
     fixture_choices?: string[];
     findings: { region: string; problem: string; blocking: boolean }[];
     evidence: string[];
+    review_report?: { blockers: string[]; warnings: string[] };
     input_tokens: number;
     output_tokens: number;
     calls: number;
@@ -947,6 +948,28 @@ export class GenerationPanel {
                 view: null,
                 details: issue && issue.code !== "brief" ? [issue.message] : [],
             });
+        }
+        if (draft?.review_report && draft.status !== "running") {
+            const { blockers, warnings } = draft.review_report;
+            if (blockers.length || warnings.length) {
+                items.push({
+                    id: `review-${draft.version}`,
+                    kind: blockers.length ? "problem" : "activity",
+                    text: blockers.length
+                        ? `Production blocked by ${blockers.length} unmet requirement${
+                            blockers.length === 1 ? "" : "s"
+                        }.`
+                        : `Design review has ${warnings.length} optional recommendation${
+                            warnings.length === 1 ? "" : "s"
+                        }.`,
+                    details_label: "Review recommendations",
+                    view: null,
+                    details: [
+                        ...blockers.map(issue => "Required: " + issue),
+                        ...warnings.map(issue => "Optional: " + issue),
+                    ],
+                });
+            }
         }
         const list = el("generation-timeline");
         const thread = el("generation-thread");

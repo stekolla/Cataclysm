@@ -4,7 +4,8 @@ from .. import development as dev, direct_drawing, drawing_workspace
 from ..reference_policy import ReferencePolicy
 
 
-COMMON = {"brief", "revision", "site_constraints", "site_contract", "issue", "recovery", "rejected_proposal"}
+COMMON = {"brief", "revision", "site_constraints", "site_contract", "catalog_coverage", "issue", "recovery",
+          "rejected_proposal"}
 STYLE = {"architectural_style", "architectural_grammar"}
 INTENT = STYLE | {"property_program", "architectural_decision", "prior_intent"}
 DRAWING = INTENT | {"spatial_program", "site_scale", "use", "architecture", "drawing_feedback",
@@ -245,7 +246,7 @@ def decision_tools(handlers, stage, model, rules):
                    "find_arrangements", "discover_settings", "compare_tiles", "study_rooms", "furniture_examples",
                    "station_options", "compare_props"}
     elif stage == dev.POPULATE:
-        allowed = {"submit_design", "patch_design", "revisit_stage", "stock_options", "find_classified_assets",
+        allowed = {"submit_design", "patch_design", "revisit_stage", "stock_options", "encounter_options", "find_classified_assets",
                    "inspect_asset", "find_asset", "review_construction", "describe_area"}
     elif model == dev.FurnishDrawing:
         allowed = {"submit_design", "inspect_drawing", "fixture_options", "find_classified_assets", "inspect_asset", "browse_tiles",

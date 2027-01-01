@@ -100,6 +100,27 @@ def _parser():
                               help="world plan terrain seed, repeat for more samples")
     architecture.add_argument("--find-natural", action="store_true", help="also check natural placement in a bounded search")
     architecture.add_argument("--generated-map", type=Path, help="write the --preview-seed or --validate-native capture")
+    production = command("production", "prepare, validate or apply a fixed-location production diff")
+    operations = production.add_subparsers(dest="operation", required=True)
+    prepare = operations.add_parser("prepare", help="prepare a production artifact without editing game data")
+    prepare.add_argument("--draft", type=Path, required=True, help="architecture native JSON or designer export ZIP")
+    prepare.add_argument("--config", type=Path, required=True, help="production identity, mode and placement JSON")
+    prepare.add_argument("--patch", type=Path, help="write a unified review diff outside game data")
+    validate = operations.add_parser("validate", help="validate the prepared changes in isolated game data")
+    validate.add_argument("--prepared", type=Path, required=True)
+    validate.add_argument("--find-natural", action="store_true", help="also check bounded natural placement")
+    apply_production = operations.add_parser("apply", help="write exactly the separately validated production diff")
+    apply_production.add_argument("--prepared", type=Path, required=True)
+    for operation in (validate, apply_production):
+        operation.add_argument("--evidence", type=Path, help="gameplay evidence JSON for this fingerprint")
+    for operation in (prepare, validate):
+        operation.add_argument("--output", type=Path, required=True, help="production artifact outside game data")
+    from .playcheck import add_command
+
+    add_command(command)
+    from .design_batch import add_command as add_design_batch
+
+    add_design_batch(command)
     return parser
 
 
@@ -173,7 +194,7 @@ class FloorImage:
     png: bytes
 
 
-def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), crop=None, remaining=None):
+def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), crop=None, remaining=None, overlays=()):
     """Render construction floor previews or a native capture with the existing viewer and tileset."""
     from .design import OMT_SIZE, SpatialError
 
@@ -196,6 +217,8 @@ def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), cr
             args = ["node", "render-generated.mjs", "--input", str(path)]
             if native:
                 args += ["--review"]
+                if overlays:
+                    args += ["--overlays=" + ",".join(overlays)]
             else:
                 args += ["--constructed"]
             if crop is None:
@@ -225,7 +248,8 @@ def render_floor_images(root, source, bounds, *, port=None, origin=(0, 0, 0), cr
                 png = path.read_bytes()
                 if not png.startswith(PNG_HEADER) or len(png) < 24:
                     raise RuntimeError(f"The browser renderer returned invalid PNG data for floor {z}.")
-                images.append(FloorImage(z, bounds[z], "native generated" if native else kind, png))
+                label = "Annotated generated map" if native and overlays else "native generated" if native else kind
+                images.append(FloorImage(z, bounds[z], label, png))
             return images
     except FileNotFoundError as error:
         detail = "Node.js is required for visual review." if error.filename == "node" else str(error)
@@ -381,6 +405,17 @@ def _run(args):
         uvicorn.run(create_app(args.root, render_port=args.port), host=HOST, port=args.port)
         return None
 
+    if args.command == "production":
+        return _production(args)
+    if args.command == "playcheck":
+        from .playcheck import run
+
+        return run(args)
+    if args.command == "design-batch":
+        from .design_batch import run
+
+        return run(args)
+
     from .discovery import provision, require_model
     from .repository import Repository
 
@@ -423,6 +458,50 @@ def _run(args):
     if args.command == "validate":
         return repo.validate(key, doc["revision"], [])
     return _apply(repo, key, doc, args.operations, args.write)
+
+
+def _production(args):
+    from zipfile import BadZipFile
+
+    from . import production
+
+    def read(path):
+        return json.loads(path.read_bytes())
+
+    def destination(path):
+        path = path.resolve()
+        if path.is_relative_to((args.root / "data").resolve()):
+            raise ValueError("Production reports must stay outside game data.")
+        if path.exists():
+            raise FileExistsError(f"Production report already exists: {path}")
+        return path
+
+    if args.operation == "apply":
+        return production.apply(args.root, read(args.prepared), evidence=read(args.evidence) if args.evidence else None)
+    output = destination(args.output)
+    if args.operation == "prepare":
+        patch = destination(args.patch) if args.patch else None
+        if patch == output:
+            raise ValueError("Artifact and diff outputs must be different files.")
+        try:
+            inputs = {str(path.resolve()): production.digest(path.read_bytes()) for path in (args.draft, args.config)}
+            prepared = production.prepare(args.root, production.read_draft(args.draft), read(args.config), inputs=inputs)
+            if any(production.digest(Path(path).read_bytes()) != value for path, value in inputs.items()):
+                raise ValueError("Production inputs changed during preparation. Retry with stable inputs.")
+        except BadZipFile as error:
+            raise ValueError(f"Invalid draft ZIP: {error}") from error
+        if patch:
+            with patch.open("x", encoding="utf-8") as file:
+                file.write(production.unified_diff(prepared))
+    else:
+        prepared = production.validate(args.root, read(args.prepared),
+                                       evidence=read(args.evidence) if args.evidence else None,
+                                       find_naturally=args.find_natural)
+    with output.open("x", encoding="utf-8") as file:
+        json.dump(prepared, file, ensure_ascii=False, indent=2)
+    return {key: prepared[key] for key in ("id", "mode", "fingerprint", "warnings", "required_checks")} | {
+        "output": str(output), "files": list(prepared["files"]), "validation": prepared.get("validation"),
+    }
 
 
 def main(argv=None):

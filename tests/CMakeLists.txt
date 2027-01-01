@@ -16,6 +16,8 @@ if (CATA_TESTS_ONLY)
     target_compile_definitions(cata_test PRIVATE CATCH_CONFIG_ENABLE_BENCHMARKING)
     add_executable(cata_inspect EXCLUDE_FROM_ALL tools/game_inspect.cpp fake_messages.cpp)
     target_link_libraries(cata_inspect PRIVATE cataclysm-common)
+    add_executable(cata_playtest EXCLUDE_FROM_ALL tools/game_playtest.cpp ${CMAKE_SOURCE_DIR}/src/messages.cpp)
+    target_link_libraries(cata_playtest PRIVATE cataclysm-common)
     add_test(
         NAME unit
         COMMAND $<TARGET_FILE:cata_test> --rng-seed 1 --unit-tests

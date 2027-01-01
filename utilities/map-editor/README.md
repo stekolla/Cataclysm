@@ -339,6 +339,12 @@ content remain in effect. To use the function's existing encounter rules, check
 **Include site encounters** before selecting **Generate**. The draft keeps that choice
 for revisions and reviews. Older drafts retain their original encounter behavior.
 
+Before laying out rooms, check the catalog coverage for the selected difficulty. It identifies
+required and optional activities that support a signature reward and shows which defining
+activities have specialized encounter groups. During stocking, the designer can query
+`encounter_options` by room, group ID or activity. The results show remaining allowance per
+overmap tile and explain exclusions. The same eligibility rules apply when revising a draft.
+
 For inference, the editor ranks IDs and purposes against the brief using local discovery.
 It shows up to eight candidates and can search the full catalog again by ID, purpose or
 context. Exact IDs take priority. If the local index is unavailable, the editor matches
@@ -884,9 +890,16 @@ length separately. Neither route traces nor room approach distances simulate com
 or visibility.
 
 The reviewer evaluates the generated floors directly against the brief, setting
-and difficulty. It sees compact room summaries, approach and reward evidence,
-and a sample of contents alongside the floor images. It receives no full
-construction plan or asset catalogs.
+and difficulty. The first capture supplies the floor images. The `review_samples` report
+combines all native validation captures, with concentrations, counts and sample frequency for
+each room. It separates signature rewards, specialist equipment, supplies and clutter. A reward
+target includes its matching item sightings and any modeled approach. Review comparisons use
+the original and revised summaries.
+
+The report lists the samples available for each kind of evidence. Authored encounter settings
+describe intent. Stored spawns describe the generated requests and carry group attribution where
+the capture supplies it. Content-only validation does not simulate regional populations or live
+encounters. Missing coverage stays distinct from samples with zero observations.
 
 During the ordinary site review, the editor flags operational fixtures with no
 clear working position reachable beside them. It checks individual appliances
@@ -896,7 +909,8 @@ which side a machine faces or whether a blockage is intentional.
 
 The reviewer gets each warning in text. When time and tokens permit, the same
 request includes up to two room details alongside the full floors. Rooms with
-the most blocked fixtures take priority. One remaining slot can show a busy
+the most blocked fixtures take priority. A room detail can mark stock, deferred spawns and
+vehicles in the first capture. One remaining slot can show a reward target or a busy
 operational room without warnings. Missing details do not stop review.
 After changing game data directly, [check the affected areas again](../../docs/en/place-a-location-on-the-overmap.md#check-manual-edits-after-export).
 
@@ -982,6 +996,108 @@ the dependency is fixed. You can export the editable plan while validation or re
 A change to game data or compiler output requires revalidation before
 exporting the native bundle. Use [production integration](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
 to register a production location, including family membership and placement rules.
+
+### Run independent design briefs in a batch
+
+`./map-editor design-batch --manifest out/briefs.json --output out/design-batch` runs
+the usual designer stages and writes a ready evaluation ZIP per completed job. Each job
+uses the same start options as the editor, including `provider_consent` for model calls.
+
+```json
+[
+  {
+    "id": "records_annex",
+    "start": {
+      "brief": "Develop a small municipal archive with public records intake and staff shelving.",
+      "difficulty": "low",
+      "provider_consent": true
+    }
+  }
+]
+```
+
+Use `draft_id` in place of `start` to track a previously saved construction draft.
+Rerun the same command and output directory to resume interrupted jobs. Successful
+exports are reused. Paused drafts that need author decisions remain available in the
+editor. Use `--retry-failed` to retry failed sessions. A changed brief needs a new job ID
+or output directory. Avoid running the same draft in the editor and batch at the same time.
+The queue runs one draft at a time. Its `summary.json` reports draft IDs, stages, blockers,
+model calls and tokens, rejections, and elapsed time. Production validation remains
+a separate step for ready exports.
+
+### Check gameplay before applying a location
+
+Review the designer's blocking findings and recommendations in the timeline. A failed
+preview preflight pauses generation. Restore the inspector and resume the saved draft.
+The preview worker retries a lost connection once. Correct content errors in the draft.
+The review export includes `validation.json` and `review-samples.json`.
+
+For construction access spans, the default is local to the selected overmap tile.
+The starting offset must be 0–23. With `"span_space": "property"`, measure along
+the edge from the property origin. On the north edge of tile `[1,1]`, the property
+span `[34,36]` means the local span `[10,12]`.
+
+[Prepare a production patch](../../docs/en/place-a-location-on-the-overmap.md#integrate-an-exported-construction-draft)
+and build the inspector and [native gameplay runner](../../docs/en/headless-playtest.md).
+Use current builds. Playcheck reuses them and never starts a build.
+Write a JSON batch with prepared paths relative to the batch file. For example, a
+site with a single inspection objective might use this batch.
+
+```json
+[
+  {
+    "prepared": "prepared.json",
+    "cases": [
+      {
+        "features": ["quest"],
+        "route": {
+          "seed": 12345,
+          "start": [680, 511, 0],
+          "via": [{ "anchor": "implant_recorder" }]
+        }
+      }
+    ]
+  }
+]
+```
+
+```sh
+./map-editor playcheck --batch out/jobs.json --output out/checks
+./map-editor playcheck --batch out/jobs.json --output out/checks --final
+```
+
+Every site gets isolated production validation. Set `find_naturally` on the job for
+an additional bounded placement search. Leave `cases` empty for a site without
+gameplay dependencies. Check the prepared `required_checks` and add any omitted
+dependencies through the production config's `brief_features`. Validation also scans
+generated terrain for interactions added by palettes or nested mapgens.
+Check the validated `required_checks` for additions. Custom interactions and
+variants missing from the samples may require explicit declarations.
+
+- Use `route` for a walk from an absolute map square through ordered stops and back.
+  The planner uses the first natural match, ordinary doors and aligned stairs.
+  Stops can specify `{"at":[x,y,z]}`, a reader with `"unlock":[doorX,doorY,z]`,
+  or an anchor to approach and inspect. The route cannot adapt to a blocked square.
+- For other checks put a version 1 playtest recipe in `scenario` instead of `route`.
+  Include the actual site origin and rotated segments. Use `lock` or `gate` for a
+  door transition, `stairs` for a change of level, `quest` for objective fixtures
+  and retrieval, `encounters` for active monsters and `vehicle` for movement while
+  driving. Active counts include nearby monsters regardless of spawn source.
+- `ui`, `terminal` and custom `interaction` cases run in the browser. Select
+  `"backend":"browser"` to send another case directly there. Use `--final` to replay
+  native cases in the browser before applying. Every required feature needs a passing
+  browser observation for application.
+  Browser checks use a private candidate package, capture screenshots and can reuse
+  an identical starting snapshot. Review the screenshots for presentation and prompt
+  text. The browser checks effects and cannot assert native input contexts.
+
+Read `summary.json` for blocked sites and timings. Each site has a `validated.json`
+and, after generation succeeds, `evidence.json` with scenarios and observations.
+Rerun the same command after correcting a failure to reuse passing cases. Use
+`--retry` after a runtime change or to repeat all checks. A failed or incomplete
+run blocks application. Review the patch and use the site's two files with
+`production apply --prepared ... --evidence ...` explicitly. Reprepare any remaining
+patches that touch files changed by a previous application.
 
 ### Evaluate repeatable locations
 

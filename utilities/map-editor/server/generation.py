@@ -348,6 +348,16 @@ class Draft(Start):
             ))
         return result
 
+    def review_report(self):
+        blockers = [f.issue for f in self.review_findings if f.severity == "blocking"]
+        warnings = [f.issue for f in self.review_findings if f.severity != "blocking"]
+        for record in self.revision_log:
+            if record.outcome == "required":
+                blockers.append(record.evidence)
+            elif record.outcome in {"abandoned", "retained"}:
+                warnings.append(f"Original retained for {record.objective} ({record.evidence})")
+        return {"blockers": list(dict.fromkeys(blockers)), "warnings": list(dict.fromkeys(warnings))}
+
     def summary(self, *, conversation=True):
         content_id = self.target.id if self.target else self.content_id
         stages = development.STAGES if self.construction_workflow else STAGES
@@ -362,6 +372,7 @@ class Draft(Start):
         result = {
             "id": self.id, "content_id": content_id,
             "construction": self.construction_workflow,
+            "review_report": self.review_report(),
             "can_stock": bool(self.construction_workflow and self.construction_plan and not self.baseline
                               and self.construction_plan.location_function and self.construction_plan.difficulty),
             "native_capture_revision": self.native_capture_revision,
@@ -912,7 +923,7 @@ def area_crops(site, focus, bounds):
         yield z, (max(a, min(xs) - 1), max(b, min(ys) - 1), min(c, max(xs) + 1), min(d, max(ys) + 1))
 
 
-def review_crop_targets(site, findings, busy_room, bounds):
+def review_crop_targets(site, findings, busy_room, bounds, *, reward_targets=()):
     """Choose up to two room views in addition to the full floors."""
     counts = Counter()
     points = {}
@@ -923,7 +934,11 @@ def review_crop_targets(site, findings, busy_room, bounds):
         counts[room] += 1
         points[room] = min(points.get(room, key), key)
     flagged = sorted(counts, key=lambda room: (-counts[room], points[room], room))
-    rooms = [*flagged, busy_room] if busy_room and busy_room not in counts else flagged
+    for room, at in reward_targets:
+        if room not in points:
+            points[room] = (at[2], at[1], at[0])
+            flagged.append(room)
+    rooms = [*flagged, busy_room] if busy_room and busy_room not in points else flagged
     seen = set(bounds.items())
     added = 0
     for room in rooms:
@@ -959,15 +974,22 @@ async def render_review_crops(context, render, budget, cancelled):
     if remaining() <= 0:
         return []
     images = []
+    rooms = (context.get("_native_capture") or {}).get("review_samples", {}).get("rooms", {})
+    # Prefer showing the surrounding room when evidence rests on a particular reward cell.
+    rewards = [(name, targets[0]["at"]) for name, report in rooms.items()
+               if (targets := report.get("signature_rewards"))]
     for room, crop in review_crop_targets(
         context["_site"], context.get("fixture_access", ()), context["_busy_room"], context["floor_bounds"],
+        reward_targets=rewards,
     ):
         time_left = remaining()
         if time_left <= 0:
             break
+        annotated = bool(rooms.get(room, {}).get("markers"))
+        overlays = {"overlays": ("items", "monsters", "vehicles")} if annotated else {}
         try:
             rendered = await asyncio.wait_for(
-                asyncio.to_thread(render, crop, remaining=remaining), timeout=time_left,
+                asyncio.to_thread(render, crop, remaining=remaining, **overlays), timeout=time_left,
             )
         except (SpatialError, TimeoutError) as error:
             LOG.debug("Optional review image for %s unavailable: %s", room, error)
@@ -976,7 +998,7 @@ async def render_review_crops(context, render, budget, cancelled):
             raise InterruptedError("Generation cancelled.")
         for image in rendered:
             if (image.z, image.bounds) == crop:
-                image.source = f"Room detail for {room}"
+                image.source = f"Annotated room detail for {room}" if annotated else f"Room detail for {room}"
                 images.append(image)
                 break
     return images
@@ -1358,6 +1380,25 @@ def resolve_source(repo, content_id, target, references, *, whole_floor=False):
         if path.exists() or content_id in repo.definitions["overmap_special"]:
             raise ConflictError(f"Location ID already exists: {content_id}.")
     return None, []
+
+
+def sample_summary(samples):
+    """Distinguish an observed zero from a category the inspector did not capture."""
+    yield f"Compared {len(samples['samples'])} generated maps."
+    yield "Regional population — " + samples["coverage"]["regional_population"]
+    for name, room in samples["rooms"].items():
+        measures = [("spawn requests", room["observed_deferred_spawns"]["total"])]
+        measures.extend((category.replace("_", " "), values["total"]) for category, values in room["loot"].items())
+        facts = [f"{label} {counts['min']}–{counts['max']}" for label, counts in measures
+                 if counts["samples"] and counts["max"]]
+        if facts:
+            yield name + " — " + ", ".join(facts)
+        for reward in room.get("signature_rewards", []):
+            counts = reward["matching_items_at_target"]
+            if counts["samples"]:
+                yield f"{name} — {reward['id']} appeared in {counts['present']} of {counts['samples']} samples."
+            else:
+                yield f"{name} — No item observations for {reward['id']}."
 
 
 class Generation:
@@ -1972,8 +2013,14 @@ class Generation:
                     bundle.writestr(path.name, data)
                 if capture := self.capture_path(draft):
                     bundle.write(capture, "native-capture.json")
+                    if samples := json.loads(capture.read_bytes()).get("review_samples"):
+                        bundle.writestr("review-samples.json", json.dumps(samples, indent=2))
+                report = draft.review_report()
+                bundle.writestr("validation.json", json.dumps(report, indent=2))
                 bundle.writestr("validation.txt", "\n".join([
-                    "Evaluation bundle. Production placement requires separate integration.", *draft.evidence, "",
+                    "Evaluation bundle. Production placement requires separate integration.", *draft.evidence,
+                    *("Blocked: " + reason for reason in report["blockers"]),
+                    *("Warning: " + reason for reason in report["warnings"]), "",
                 ]))
         return draft.content_id, buffer.getvalue()
 
@@ -2009,7 +2056,8 @@ class Generation:
             staged.unlink(missing_ok=True)
         draft.native_capture_revision = revision
 
-    def render_floors(self, draft, bounds, *, budget, capture=None, origin=(0, 0, 0), crop=None, remaining=None):
+    def render_floors(self, draft, bounds, *, budget, capture=None, origin=(0, 0, 0), crop=None, remaining=None,
+                      overlays=()):
         if capture is None:
             with self.repo.lock:
                 site = development.construct(self.repo, draft)
@@ -2018,7 +2066,7 @@ class Generation:
         else:
             source = capture
         return render_floor_images(self.repo.root, source, bounds, port=self.render_port, origin=origin,
-                                   crop=crop, remaining=remaining or budget.remaining)
+                                   crop=crop, remaining=remaining or budget.remaining, overlays=overlays)
 
     async def sample_construction(self, outputs, seed, budget, **selection):
         return await asyncio.wait_for(
@@ -2296,6 +2344,8 @@ class Generation:
                             raise InterruptedError("Generation cancelled.")
                         if budget.remaining() <= 0:
                             raise TimeoutError
+                        if blockers := draft.review_report()["blockers"]:
+                            raise SpatialError("construction_review", "; ".join(blockers))
                         draft.status, draft.stage = "ready", "done"
                         draft.revision_focus = None
                         if draft.construction_workflow:
@@ -2320,6 +2370,8 @@ class Generation:
                                   if draft.construction_workflow else
                                   "The draft passed validation. Nothing has been saved to the game.")
                         details = [*draft.evidence, *(finding.issue for finding in draft.review_findings)]
+                        if capture and (samples := json.loads(capture.read_bytes()).get("review_samples")):
+                            details.extend(sample_summary(samples))
                         draft.timeline.append(entry("result", result, view=view, details=details))
                         run.update("Validation passed", done="Validated the candidate without saving to game data.")
                         checkpoint = draft
@@ -2335,6 +2387,9 @@ class Generation:
                                    draft.turn and draft.turn.checkpoint) else "Reading the map and design constraints",
                                stage=stage)
                     if run_decision is None:
+                        if draft.construction_workflow and not self.validate and self.provider is designer.provider:
+                            run.update("Checking native preview availability")
+                            await asyncio.wait_for(self.room_library.engine.preflight(), budget.remaining())
                         run_decision = await stack.enter_async_context(self.provider())
                     proposal = None
                     candidate = None
@@ -2430,10 +2485,10 @@ class Generation:
                                     context["_native_capture"] = native
                                 origin = tuple(native["generation"]["origin"]) if native else (0, 0, 0)
 
-                                def render(crop=None, *, remaining=None):
+                                def render(crop=None, *, remaining=None, overlays=()):
                                     return self.render_floors(
                                         draft, bounds, budget=budget, capture=capture if native else None,
-                                        origin=origin, crop=crop, remaining=remaining,
+                                        origin=origin, crop=crop, remaining=remaining, overlays=overlays,
                                     )
 
                                 context["_render_floors"] = render
@@ -2464,6 +2519,13 @@ class Generation:
                                     context["sampled_contents_by_space"] = await asyncio.to_thread(
                                         design_evidence.observed_contents, context["_site"], native,
                                     )
+                                    context["generated_review"] = design_evidence.review_digest(
+                                        native.get("review_samples"),
+                                    )
+                                    if draft.baseline:
+                                        context["prior_generated_review"] = design_evidence.review_digest(
+                                            original.get("review_samples"),
+                                        )
                         else:
                             sketch, context = await asyncio.to_thread(prompt_context, self.repo, draft,
                                                                        lambda: cancelled() or budget.remaining() <= 0)
@@ -2686,6 +2748,9 @@ class Generation:
             prior = [issue for issue in draft.issues if issue["code"] not in {"budget", "cancelled", "interrupted"}]
             draft.issues = [budget.exhausted("time").issue,
                             *(prior[:1] if draft.construction_workflow else [])]
+        except engine_preview.PreviewUnavailable as error:
+            draft.status = "paused"
+            draft.issues = [{"code": "preview_unavailable", "message": str(error)}]
         except (ValueError, OSError) as error:
             draft.status = "failed"
             issue = error.issue if isinstance(error, SpatialError) else {"code": "draft", "message": str(error)}
@@ -2700,7 +2765,7 @@ class Generation:
                 if draft is not checkpoint:
                     checkpoint.status, checkpoint.issues = draft.status, draft.issues
                     draft = checkpoint
-                if (draft.baseline and draft.status == "failed" and draft.issues
+                if (draft.baseline and not draft.review_report()["blockers"] and draft.status == "failed" and draft.issues
                         and draft.issues[0]["code"] == "budget" and self.baseline_path(draft).is_file()
                         and fingerprint(self.repo.root) == draft.baseline.data_hash):
                     development.finish_trial(draft, False, "Optional revision exhausted the run budget.")

@@ -29,7 +29,7 @@ for arg in "$@"; do
 done
 
 case "$command" in
-    serve|render)
+    serve|render|design-batch)
         frontend="$editor/frontend"
         stamp="$frontend/dist/index.html"
         if [[ ! -f "$frontend/node_modules/.package-lock.json" ||

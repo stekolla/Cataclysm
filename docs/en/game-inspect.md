@@ -2,8 +2,9 @@
 
 `./game-inspect` is a development tool for Cataclysm: Fault Lines. It uses the real map and
 overmap generators without starting the browser or loading a player save. It does not advance
-turns or activate gameplay. Use browser testing to check behavior such as encounters, lock
-interactions, and traversal by a particular character.
+turns or activate gameplay. Use the [headless gameplay runner](headless-playtest.md)
+for turn-by-turn checks and [playcheck](../../utilities/map-editor/README.md#check-gameplay-before-applying-a-location)
+for prepared sites. Verify gameplay in the browser before shipping.
 
 For a single JSON definition, the [editor engine preview](../../utilities/map-editor/README.md#preview-with-the-engine)
 runs the inspector's scratch generator without constructing a game or world. It resolves nested
@@ -19,7 +20,8 @@ mapgens and supports inspecting individual registered terrain and furniture defi
 | Does the location vary by seed or rotation? Does it occur naturally? | `game-inspect sample`, `find`, or `region`                                                                 |
 | What does this generated layout look like with the tileset?          | [Read-only generated viewer](../../utilities/map-editor/README.md#inspect-a-generated-map)                 |
 | Why do native and browser captures differ?                           | [Compare the captures](#compare-existing-map-captures), then [trace a square](#explain-a-generated-square) |
-| Can the player traverse the layout or perform an interaction?        | [Browser scenario setup and normal gameplay controls](../../build-scripts/README.md#direct-gameplay-setup) |
+| Does the route work in the turn loop?                                | [Headless gameplay scenarios](headless-playtest.md)                                                        |
+| Do the controls and prompts work in the browser?                     | [Browser scenario setup and normal gameplay controls](../../build-scripts/README.md#direct-gameplay-setup) |
 | What changed or survived a reload?                                   | [Capture and assert state](browser-state.md); [restore a snapshot](browser-snapshots.md) for another run   |
 
 Use focused automated tests for reusable mechanisms, not for an individual location's

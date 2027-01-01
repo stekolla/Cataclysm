@@ -45,6 +45,8 @@
 #include "ui/text_grid.h"
 #if defined(CATA_BROWSER_GAMEPLAY)
 #    include "platform/browser_gameplay.h"
+#elif !defined(TILES)
+#    include "ui/headless_input.h"
 #endif
 #include "int_id.h"
 #include "item.h"
@@ -333,6 +335,9 @@ static void generate_weather_anim_frame(const weather_type_id& wtype, weather_pr
 
 input_context game::get_player_input(std::string& action) {
     ZoneScopedN("get_player_input");
+#if !defined(TILES)
+    headless_input::gameplay_boundary();
+#endif
     input_context ctxt;
     {
         ZoneScopedN("get_player_input_context");

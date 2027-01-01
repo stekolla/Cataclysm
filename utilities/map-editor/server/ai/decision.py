@@ -86,7 +86,7 @@ def image_input(image):
         label = f"{image.source[:1].upper() + image.source[1:]} content, floor {image.z}, inclusive x/y bounds {image.bounds} (north up)."
     if image.source == "native generated" or image.source.startswith("Engine preview"):
         label += " Exterior vehicle view and exposed items. Sealed or adjacent-only contents are hidden."
-    elif image.source.startswith("Map "):
+    elif image.source.startswith("Annotated "):
         label += " I marks items, M marks monsters, S marks deferred spawns, and V marks vehicles."
     return label, BinaryContent(data=image.png, media_type="image/png", vendor_metadata={"detail": "high"})
 
