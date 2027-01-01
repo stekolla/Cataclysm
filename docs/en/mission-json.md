@@ -108,7 +108,8 @@ of the same definition.
 | `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`.                                                   |
 | `item`     | `mission_target` on a single inactive `place_item` entry. Use its activation method ID as the action.                                                                                       |
 
-An `assign_mission_target` effect can also register `related_locations`. For a fixed
+Both single-goal and staged missions can declare named `targets`. An
+`assign_mission_target` effect can also register `related_locations`. For a fixed
 site, use `register_as` and `site_anchor` to register the overmap tile of a
 [named position](place-a-location-on-the-overmap.md#name-important-places-inside-a-site).
 Existing entries can instead use `register_as`, `om_terrain`, and a north-facing
@@ -205,7 +206,9 @@ reveal a future destination or subject in an earlier stage's description.
 For a scene that places a convoy or other large wreck, set `require_no_vehicles` to
 `true` inside `assign_mission_target`. The search loads candidate tiles on assignment
 and skips occupied sites, including a preplanned road with an existing vehicle.
-Keep normal collision checking on the required map update.
+Keep normal collision checking on the required map update. This option cannot be
+combined with `om_terrain_replace` because inspecting vehicles would generate the
+original terrain before replacement.
 
 An active assignment with `report_to_giver: false` skips the automatic progress
 question at the start of a conversation. Put any required delivery on the recipient's

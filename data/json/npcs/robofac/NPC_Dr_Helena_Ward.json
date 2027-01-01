@@ -309,7 +309,7 @@
       },
       {
         "text": "I'll look for the archive.",
-        "reply": "Enter from the south and look for the trial records room in the northwest part of the institute. Look in the filing cabinets. Leave any cold-storage samples alone.",
+        "reply": "Enter through the main reception. Look for the trial records room off the corridor along the exterior wall and check the filing cabinets. Leave any cold-storage samples alone.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" },
         "condition": {
           "and": [

@@ -30,18 +30,18 @@ receive new contractors independently.
 Cohen assigns expeditions and receives findings. The specialists help players understand
 what they saw and how to prepare. See [Cohen's dialogue and missions](../../data/json/npcs/robofac/NPC_Dr_Miriam_Cohen.json).
 
-| Investigation           | Fieldwork                                                                                                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Living Contamination    | Recover ordinary blob specimens.                                                                             |
-| Collective Intelligence | Recover a brain blob specimen from a slime pit.                                                              |
-| Living Capacitors       | Meet the surface contractor, restore the link at a radio tower and deliver an indigo flower.                 |
-| The Living Circuit      | Recover a conductive root junction at the point where a microlab colony has grown into electrical equipment. |
-| Anatomy of the Other    | Recover a specimen from an ordinary mi-go.                                                                   |
-| Living Machines         | Recover a biomechanical device from a scout tower.                                                           |
-| Beyond Our Engineering  | Recover a control system from the eastern chamber of a mi-go encampment.                                     |
-| The Limits of Life      | Retrieve containment records from a concealed laboratory inside an office tower.                             |
-| Indefinite Regeneration | Recover viable shoggoth tissue from a breach on level −6 of the mutagen laboratory.                          |
-| Bury the Light          | Recover PROCEDURE 025-EPSILON from the custom physics microlab's isolation chamber on level −10.             |
+| Investigation           | Fieldwork                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Living Contamination    | Recover ordinary blob specimens.                                                                                     |
+| Collective Intelligence | Recover a brain blob specimen from a slime pit.                                                                      |
+| Living Capacitors       | Meet the surface contractor, restore the link at a radio tower and deliver an indigo flower.                         |
+| The Living Circuit      | Recover a conductive root junction at the point where a microlab colony has grown into electrical equipment.         |
+| Anatomy of the Other    | Recover a specimen from an ordinary mi-go.                                                                           |
+| Living Machines         | Recover a biomechanical device from a scout tower.                                                                   |
+| Beyond Our Engineering  | Recover a control system from the large ground-floor chamber of a mi-go encampment.                                  |
+| The Limits of Life      | Retrieve containment records from a concealed laboratory inside an office tower.                                     |
+| Indefinite Regeneration | Recover viable shoggoth tissue from a breach on level −6 of the mutagen laboratory.                                  |
+| Bury the Light          | Enter the physics microlab via its marked subway station on −2. Recover PROCEDURE 025-EPSILON from isolation on −10. |
 
 Living Capacitors combines the former radio tower job and the first leech investigation.
 The contractor follows only after the player agrees to leave, and the player can discuss
@@ -70,7 +70,7 @@ Sokolov leads robotics on the east end of level −4. Fletcher trades in Hub coi
 | Eyes in the Dark        | Recover a survey recorder from a small office. The recon drone is optional.                                                                                                                                           |
 | A Better Bodyguard      | Rescue Alex Mercer from public works. Fletcher sells the bodyguard android during and after the assignment.                                                                                                           |
 | Force Projection        | Authorize security at the marked automated logistics depot. Report to Sokolov for six coins to unlock purchases of the laser TALON and its power cells.                                                               |
-| Self-Sustaining Systems | Recover a damaged prototype core from a sewage treatment plant and report to unlock Fletcher's self-repair android.                                                                                                   |
+| Self-Sustaining Systems | After Indefinite Regeneration and either outcome of A Better Bodyguard, recover a prototype core at the sewage plant to unlock Fletcher's self-repair android.                                                        |
 
 Force Projection requires Command and Control. Either outcome of A Better Bodyguard leaves
 it available. Authorization affects the marked depot and persists through reload. Verify this
@@ -142,12 +142,13 @@ Two shared milestones make collaboration visible. Restoring radio contact and re
 depot authorization make the relay console available. Ask Maya Chen to check the link or
 inspect the relay console to find the authorized depot. Completing Command and Control and
 A Steady Hand lets the player ask Aisha Rahman to dispatch a carrier from the clinic supply
-hatch to the receiving slot. The carrier returns to its dock and creates no supplies for
-the player to collect.
+hatch to the receiving slot. It waits for a clear aisle, stocks the receiving bench and
+returns to its dock. The packs remain clinic property.
 
-Rachel pays favorable prices for electronics, salvaged circuits and chemistry equipment
-through ordinary trade. General procurement and specialist services remain useful after the
-authored assignments end. Balance early earnings against useful equipment, access to power
+The Hub offers 65% of base value for electronics and chemistry tools and 55% for
+electronic scrap before trade adjustments. Rachel uses the same pricing as the intercom.
+General procurement and specialist services remain useful after the authored assignments end.
+Balance early earnings against useful equipment, access to power
 or surgery, and the cost of replacing and operating the equipment later. Leave conventional
 technology obtainable through independent exploration and other sources.
 

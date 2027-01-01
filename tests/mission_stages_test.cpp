@@ -322,6 +322,11 @@ TEST_CASE("mission_target_placement_preserves_unavailable_offers", "[integration
             talk_function::assign_mission(*giver);
             REQUIRE(job.in_progress());
             CHECK(job.get_target() == basement);
+            const auto* approach = job.find_location("approach");
+            REQUIRE(approach != nullptr);
+            CHECK(approach->position == surface);
+            CHECK(approach->dimension == dim);
+            CHECK(buffer.seen(surface));
             CHECK(job.variable_equals("started", "yes"));
             CHECK(giver->chatbin.missions.empty());
             CHECK(giver->chatbin.missions_assigned.size() == 1);

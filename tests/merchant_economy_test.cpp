@@ -194,7 +194,7 @@ TEST_CASE("merchant_validates_stock_references", "[data][merchant]") {
            "Merchant test_merchant stock unlock active has an invalid mission TEST_MISSING_MERCHANT_MISSION\n");
 }
 
-/// A partial purchase survives opening trade and an NPC save round trip.
+/// The transfer finds the predecessor through the live overmap NPC index.
 TEST_CASE("dialogue_transfers_existing_shop_once", "[integration][npc][trade][merchant]") {
     clear_all_state();
     const auto cleanup = on_out_of_scope([] { clear_all_state(); });
@@ -222,6 +222,7 @@ TEST_CASE("dialogue_transfers_existing_shop_once", "[integration][npc][trade][me
     CHECK(recipient.commercial_stock.at("spares").size() == 1);
 }
 
+/// A partial purchase survives opening trade and an NPC save round trip.
 TEST_CASE("merchant_preserves_depleted_stock_through_save", "[integration][npc][trade][merchant]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto fixture = merchant_test();

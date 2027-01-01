@@ -289,7 +289,7 @@
       },
       {
         "text": "I'll recover the containment equipment.",
-        "reply": "Take the stairs down at the marked brick XEDRA complex. Search the eastern basement offices. Leave the equipment powered down and bring it here.",
+        "reply": "Take the stairs down at the marked brick XEDRA complex. Search the office overlooking the observation room on the marked side of the basement. Leave the equipment powered down and bring it here.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_PLASMA" },
         "condition": {
           "and": [
@@ -438,8 +438,8 @@
       },
       {
         "text": "I'll clear the recycling facility.",
-        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. The arc can jump to nearby hostiles along a clear path. Focus on the machines marked as dangerous. Leave the ordinary utility equipment alone.",
-        "effect": [ { "add_mission": "MISSION_HUB_ENERGY_ARC" }, { "u_buy_item": "UPS_off" } ],
+        "topic": "TALK_HUB_KELLER_ARC_POWER",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_ARC" },
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_DISCHARGE", "completed": true },
@@ -525,8 +525,8 @@
       },
       {
         "text": "I'll clear the salvage yard.",
-        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. The packet bursts at the first thing that stops it. Use the lane between the wrecks to get a clear shot from a safe distance, or clear the lane another way.",
-        "effect": [ { "add_mission": "MISSION_HUB_ENERGY_PULSE" }, { "u_buy_item": "UPS_off" } ],
+        "topic": "TALK_HUB_KELLER_PULSE_POWER",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_PULSE" },
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_PLASMA", "completed": true },
@@ -609,7 +609,7 @@
       },
       {
         "text": "I'll recover the equipment case.",
-        "reply": "Power the rifle with a loaded UPS or a charged UPS implant. Look beside the western end of the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
+        "reply": "Power the rifle with a loaded UPS or a charged UPS implant. Look in the paved yard just beyond the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" },
         "condition": {
           "and": [
@@ -634,8 +634,8 @@
       },
       {
         "text": "I'll recover the equipment case.",
-        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. Look beside the western end of the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
-        "effect": [ { "add_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" }, { "u_buy_item": "UPS_off" } ],
+        "topic": "TALK_HUB_KELLER_GRAVITY_POWER",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" },
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
@@ -824,5 +824,47 @@
       { "text": "I wanted to ask you something else.", "topic": "TALK_NONE" },
       { "text": "Thanks for your time.", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "id": "TALK_HUB_KELLER_ARC_POWER",
+    "type": "talk_topic",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_ENERGY_ARC",
+      "yes": "Load the battery into the UPS and carry it. The arc can jump to nearby hostiles along a clear path. Focus on the machines marked as dangerous. Leave the ordinary utility equipment alone.",
+      "no": "We can't start the trial just yet."
+    },
+    "responses": [ { "text": "Understood.", "topic": "TALK_HUB_KELLER_RESEARCH" } ],
+    "speaker_effect": {
+      "condition": { "and": [ { "u_has_mission": "MISSION_HUB_ENERGY_ARC" }, { "not": { "u_has_item": "UPS_off" } } ] },
+      "effect": { "u_buy_item": "UPS_off" }
+    }
+  },
+  {
+    "id": "TALK_HUB_KELLER_PULSE_POWER",
+    "type": "talk_topic",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_ENERGY_PULSE",
+      "yes": "Load the battery into the UPS and carry it. The packet bursts at the first thing that stops it. Use the lane between the wrecks to get a clear shot from a safe distance, or clear the lane another way.",
+      "no": "We can't start the trial just yet."
+    },
+    "responses": [ { "text": "Understood.", "topic": "TALK_HUB_KELLER_RESEARCH" } ],
+    "speaker_effect": {
+      "condition": { "and": [ { "u_has_mission": "MISSION_HUB_ENERGY_PULSE" }, { "not": { "u_has_item": "UPS_off" } } ] },
+      "effect": { "u_buy_item": "UPS_off" }
+    }
+  },
+  {
+    "id": "TALK_HUB_KELLER_GRAVITY_POWER",
+    "type": "talk_topic",
+    "dynamic_line": {
+      "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY",
+      "yes": "Load the battery into the UPS and carry it. Look in the paved yard just beyond the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
+      "no": "We can't start the trial just yet."
+    },
+    "responses": [ { "text": "Understood.", "topic": "TALK_HUB_KELLER_RESEARCH" } ],
+    "speaker_effect": {
+      "condition": { "and": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" }, { "not": { "u_has_item": "UPS_off" } } ] },
+      "effect": { "u_buy_item": "UPS_off" }
+    }
   }
 ]

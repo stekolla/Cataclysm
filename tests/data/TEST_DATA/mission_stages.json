@@ -49,14 +49,17 @@
     "difficulty": 0,
     "value": 0,
     "goal": "MGOAL_GO_TO",
+    "targets": { "approach": "location" },
     "start": {
       "assign_mission_target": {
         "om_terrain": "test_seeded_reservation_marker",
         "om_special": "test_mission_floors",
         "origin_npc": true,
         "search_range": 8,
-        "z": -1
+        "z": -1,
+        "related_locations": [ { "register_as": "approach", "om_terrain": "test_seeded_reservation_marker", "offset": [ 0, 0, 1 ] } ]
       },
+      "reveal_mission_location": { "target": "approach", "radius": 1 },
       "effect": { "set_mission_var": "started", "value": "yes" }
     }
   },

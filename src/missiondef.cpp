@@ -306,31 +306,31 @@ void mission_type::load(const JsonObject& jo, const std::string& src) {
         };
     stages.clear();
     named_targets.clear();
+    if (jo.has_member("targets")) {
+        const auto targets = jo.get_object("targets");
+        for (const auto& member : targets) {
+            if (member.is_comment()) { continue; }
+            const auto kind = member.get_string();
+            if (member.name().empty()
+                || (kind != "location" && kind != "npc" && kind != "terminal" && kind != "creature"
+                    && kind != "fixture" && kind != "item")) {
+                targets.throw_error("Invalid named mission target ID or kind", member.name());
+            }
+            named_targets.emplace(
+                member.name(),
+                kind == "npc"        ? mission_target_kind::npc
+                : kind == "terminal" ? mission_target_kind::terminal
+                : kind == "creature" ? mission_target_kind::creature
+                : kind == "fixture"  ? mission_target_kind::fixture
+                : kind == "item"
+                    ? mission_target_kind::item
+                    : mission_target_kind::location);
+        }
+    }
     if (jo.has_member("stages")) {
         if (jo.has_member("goal")) { jo.throw_error("Specify either goal or stages, not both"); }
         goal = MGOAL_NULL;
         report_to_giver = jo.get_bool("report_to_giver", true);
-        if (jo.has_member("targets")) {
-            const auto targets = jo.get_object("targets");
-            for (const auto& member : targets) {
-                if (member.is_comment()) { continue; }
-                const auto kind = member.get_string();
-                if (member.name().empty()
-                    || (kind != "location" && kind != "npc" && kind != "terminal"
-                        && kind != "creature" && kind != "fixture" && kind != "item")) {
-                    targets.throw_error("Invalid named mission target ID or kind", member.name());
-                }
-                named_targets.emplace(
-                    member.name(),
-                    kind == "npc"        ? mission_target_kind::npc
-                    : kind == "terminal" ? mission_target_kind::terminal
-                    : kind == "creature" ? mission_target_kind::creature
-                    : kind == "fixture"  ? mission_target_kind::fixture
-                    : kind == "item"
-                        ? mission_target_kind::item
-                        : mission_target_kind::location);
-            }
-        }
         const auto read_target =
             [&](const JsonObject& owner, const std::string& field, mission_target_kind kind) {
                 auto id = owner.get_string(field);

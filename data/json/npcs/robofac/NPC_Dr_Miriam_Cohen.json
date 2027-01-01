@@ -502,7 +502,7 @@
       },
       {
         "text": "Where have they been found?",
-        "reply": "In underground railway facilities, among other places. Now something has cut off our tower signal. Our contractor knows where to look."
+        "reply": "We've had reports from underground railway facilities, among other places. We've also found growth near equipment that relays radio signals."
       },
       { "text": "Where is Rao?", "reply": "Eastern workshop on the research floor, minus four." },
       {
@@ -1296,7 +1296,7 @@
     "responses": [
       {
         "text": "Where is the lab?",
-        "reply": "Underground. The subway is our best lead on an access route. I can mark the location, but I don't know which entrances remain usable.",
+        "reply": "Underground. The lab had its own subway station on level minus two. I'll mark that approach and the isolation chamber on minus ten. You'll need to find a way down from the station.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
@@ -1316,7 +1316,7 @@
       },
       {
         "text": "I'll look for the procedure.",
-        "reply": "Start in the subway tunnels. Find a route into the marked physics laboratory, recover PROCEDURE 025-EPSILON and come back. Keep track of the route you used, and leave the experimental equipment alone.",
+        "reply": "Follow the subway tunnels to the lab's station on minus two. From there, find a way down to the isolation chamber on minus ten. Recover PROCEDURE 025-EPSILON, and leave the experimental equipment alone.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
@@ -2084,7 +2084,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_BEYOND_OUR_ENGINEERING",
     "name": { "str": "Beyond Our Engineering" },
-    "description": "Recover one biomechanical control system from the large eastern chamber of the marked mi-go encampment.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "description": "Recover one biomechanical control system from the large ground-floor chamber of the marked mi-go encampment.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_migo_control_system",
     "difficulty": 6,
@@ -2118,9 +2118,9 @@
     "dialogue": {
       "describe": "Voss needs an intact assembly to study how mi-go devices work together.",
       "offer": "We've had a look at the little device. Voss can identify some of the same structures she found in the tissue, but they're arranged differently. It seems the mi-go use living material to build at least some of their equipment. What we don't understand is how they make several of these devices work together. Voss wants an assembly from one of their larger compounds. I can pay six Hub coins, but this would be considerably more dangerous than the tower.",
-      "accepted": "I've marked the site. The assembly should be in the large chamber on the east side, at ground level. You don't have to clear the compound. If you come across prisoners, use your judgment; I'm not asking you to undertake a rescue as part of this assignment. Please be careful.",
+      "accepted": "I've marked the site. The assembly should be in the large ground-floor chamber. You only need the device. If you come across prisoners, use your judgment. Please be careful.",
       "rejected": "I understand. We can continue working with the smaller device.",
-      "advice": "Search the large eastern chamber at ground level. Expect armored defenders and plan a retreat.",
+      "advice": "Search the large ground-floor chamber. Expect armored defenders and plan a retreat.",
       "inquire": "Have you managed to recover the assembly? It's the one with several cords running through the frame.",
       "success": "You've got it. Look, those cords are still moving in sequence. I thought we might get nothing more than a dried-out lump by the time we had one here. I'll call Voss. This will keep her and the engineers occupied for a while. Thank you for doing this. Here are your six coins.",
       "failure": "I'm sorry to hear that. We won't send anyone else in until we've had a chance to review what happened."
@@ -2385,18 +2385,22 @@
     "type": "mission_definition",
     "id": "MISSION_ROBOFAC_INTERCOM_4",
     "name": { "str": "Bury the Light" },
-    "description": "Search the underground physics laboratory for PROCEDURE 025-EPSILON.  Use the subway to reach the lab and bring the document back to the Hub 01 contact who assigned you the job for <reward_count:RobofacCoin> Hub coins.",
+    "description": "Follow the subway to the physics laboratory's station on level minus two. Recover PROCEDURE 025-EPSILON from the isolation chamber on minus ten. Bring the document back to the Hub 01 contact who assigned you the job for <reward_count:RobofacCoin> Hub coins.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "physics_anomaly_epsilon",
     "difficulty": 5,
     "value": 1000,
+    "targets": { "subway_approach": "location" },
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
         "om_terrain": "microlab_portal_elevator_nether_glass",
         "om_special": "physics_microlab",
-        "z": -10
+        "z": -10,
+        "reveal_radius": 1,
+        "related_locations": [ { "register_as": "subway_approach", "om_terrain": "microlab_sub_station", "offset": [ 0, -1, 8 ] } ]
       },
+      "reveal_mission_location": { "target": "subway_approach", "radius": 1 },
       "update_mapgen": {
         "unless_item_present": "physics_anomaly_epsilon",
         "place_item": [ { "item": "physics_anomaly_epsilon", "x": 14, "y": 5, "guaranteed": true } ],
@@ -2409,9 +2413,9 @@
     "dialogue": {
       "describe": "Recover PROCEDURE 025-EPSILON from the underground physics laboratory.",
       "offer": "Weiss has a reference to a classified procedure, 025-EPSILON, from a physics laboratory. The team there was trying to contain an effect that altered its surroundings. Their notes may tell him what could be measured while the experiment was still under some degree of control. We'd pay four Hub coins for the document itself.",
-      "accepted": "Start in the subway tunnels. Find a route into the marked physics laboratory, recover PROCEDURE 025-EPSILON and come back. Keep track of the route you used, and leave the experimental equipment alone.",
+      "accepted": "Follow the subway tunnels to the lab's station on minus two. From there, find a way down to the isolation chamber on minus ten. Recover PROCEDURE 025-EPSILON, and leave the experimental equipment alone.",
       "rejected": "That's understandable. Anton will keep looking through our archives.",
-      "advice": "Start from the subway; do not repeat the experiment.",
+      "advice": "Start at the lab's station on minus two. The chamber is on minus ten. Leave the experimental equipment alone.",
       "inquire": "Have you found PROCEDURE 025-EPSILON?",
       "success": "This is what Anton was hoping for. There are measurements from well before the first storms. He can compare them with the later reports instead of having to reconstruct the whole sequence from memory.",
       "success_lie": "We need the procedure itself.",

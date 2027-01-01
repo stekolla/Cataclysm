@@ -80,7 +80,11 @@ auto valid_landmarks(
     const auto rotation = oter_get_rotation_dir(*reference_terrain);
     for (const auto& landmark : requirement.landmarks) {
         if (!landmark.site_anchor.empty()) { continue; }
-        const auto placed = terrain(reference + om_direction::rotate(landmark.offset, rotation));
+        const auto offset =
+            rotation == om_direction::type::invalid
+                ? landmark.offset
+                : om_direction::rotate(landmark.offset, rotation);
+        const auto placed = terrain(reference + offset);
         if (!placed || !is_ot_match(landmark.terrain, *placed, ot_match_type::type)
             || oter_get_rotation_dir(*placed) != rotation) {
             return false;

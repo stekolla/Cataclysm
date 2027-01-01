@@ -313,6 +313,9 @@ static std::optional<tripoint_abs_omt> find_or_create_om_terrain(
                         auto check = make_find_params(true);
                         check.om_special = params.overmap_special;
                         target_pos = omb.find_closest(origin_pos, check);
+                        if (target_pos != overmap::invalid_tripoint && !usable(target_pos)) {
+                            target_pos = overmap::invalid_tripoint;
+                        }
                     }
                 }
             } else if (params.replaceable_overmap_terrain) {
@@ -627,6 +630,10 @@ static auto parse_target_assignment(
         requirement->requires_terminal = terminal.has_value();
     }
     const bool require_no_vehicles = jo.get_bool("require_no_vehicles", false);
+    if (require_no_vehicles && p.replaceable_overmap_terrain) {
+        // Inspecting vehicles would generate the old terrain before replacing it.
+        jo.throw_error("Vehicle checks require a fixed terrain type", "om_terrain_replace");
+    }
     return [p, related, terminal, existing_npc, require_no_vehicles](mission* miss) {
         mission_target_params mtp = p;
         mtp.mission_pointer = miss;
@@ -682,7 +689,11 @@ static auto parse_target_assignment(
                 locations.emplace_back(entry.id, site->tile_at(*landmark));
                 continue;
             }
-            const auto position = *anchor + om_direction::rotate(entry.offset, rotation);
+            const auto offset =
+                rotation == om_direction::type::invalid
+                    ? entry.offset
+                    : om_direction::rotate(entry.offset, rotation);
+            const auto position = *anchor + offset;
             const auto terrain = omb.ter(position);
             if (!is_ot_match(entry.terrain, terrain, ot_match_type::type)
                 || oter_get_rotation_dir(terrain) != rotation) {

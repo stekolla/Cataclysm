@@ -1,10 +1,10 @@
 # Dr. Nadia Sokolov — Head of Robotics
 
-The initial in-game assignment, _Command and Control_, becomes available after _Light Retrieval_. Sokolov works in the eastern workshop on the research level. The controller's interruption works on visible hostile electronic robots within ten tiles on the same level. It does not convert them or affect friendly robots. — Head of Robotics
+The initial in-game assignment, _Command and Control_, becomes available after _Light Retrieval_. Sokolov works in the eastern workshop on the research level. The controller's interruption works on visible hostile electronic robots within ten tiles on the same level. It does not convert them or affect friendly robots.
 
 Completing Command and Control opens the bodyguard and reconnaissance assignments. Either outcome of A Better Bodyguard opens Force Projection, and completing Indefinite Regeneration also makes Self-Sustaining Systems available after the bodyguard trial. Beyond Our Engineering and The Living Circuit unlock Fletcher's assault and discharge androids directly. Sokolov explains both designs under research findings without assigning another trial or issuing either android.
 
-Activate an inactive prototype to deploy it and examine the robot to give orders or recover it. Pack robots up before traveling if you need to guarantee they come with you. The recon receiver shows creatures marked by the drone, not terrain or a camera view. The TALON takes power cells on deployment and drops unused cells when deactivated; pick them up before redeploying. — Head of Robotics
+Activate an inactive prototype to deploy it and examine the robot to give orders or recover it. Pack robots up before traveling if you need to guarantee they come with you. The recon receiver shows creatures marked by the drone, not terrain or a camera view. The TALON takes power cells on deployment and drops unused cells when deactivated; pick them up before redeploying.
 
 ## Overview
 
@@ -45,7 +45,7 @@ She is motivated by both scientific achievement and the practical need to protec
 
 Sokolov is the primary quest-giver for the robotics program. Her dialogue should explain how to operate and recover machines, what each platform is designed to accomplish, and the limitations that matter in the field.
 
-Her research begins with robot control and the conventional combat android, then expands into reconnaissance, ranged combat support and hybrid androids derived from xenoscience discoveries. She supplies prototypes before field trials so the player can learn by using them on genuine assignments outside the Hub.
+Her research begins with robot control and the conventional combat android, then expands into reconnaissance, ranged combat support and hybrid androids derived from xenoscience discoveries. She issues a controller for Command and Control and a bodyguard android for the rescue trial. Fletcher handles purchases of other designs as the research advances. The reconnaissance job and depot authorization can be completed without buying a robot.
 
 She should distinguish between a failed experiment and an incapable operator. Losing a prototype is a setback, not necessarily a reason to terminate the relationship or invalidate a completed assignment.
 
