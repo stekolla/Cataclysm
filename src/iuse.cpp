@@ -118,6 +118,7 @@
 #include "visitable.h"
 #include "weather/weather.h"
 #include "weather/weather_gen.h"
+#include "weather/weather_radio.h"
 
 #include <algorithm>
 #include <array>
@@ -159,6 +160,7 @@ static const activity_id ACT_PICKAXE("ACT_PICKAXE");
 static const activity_id ACT_PRY_NAILS("ACT_PRY_NAILS");
 static const activity_id ACT_ROBOT_CONTROL("ACT_ROBOT_CONTROL");
 static const activity_id ACT_SHAVE("ACT_SHAVE");
+static const activity_id ACT_WEATHER_RADIO("ACT_WEATHER_RADIO");
 static const activity_id ACT_VIBE("ACT_VIBE");
 
 static const efftype_id effect_adrenaline("adrenaline");
@@ -1941,15 +1943,18 @@ int iuse::radio_on(player* p, item* it, bool t, const tripoint_bub_ms& pos) {
     if (t) {
         // Normal use
         std::string message = _("Radio: Kssssssssssssh.");
-        const auto tref = get_overmapbuffer(p->get_dimension()).find_radio_station(it->frequency);
-        if (tref) {
-            const auto selected_tower = tref.tower;
-            if (selected_tower->type == radio_type::MESSAGE_BROADCAST) {
-                message = selected_tower->message;
-            } else if (selected_tower->type == radio_type::WEATHER_RADIO) {
-                message = weather_forecast(tref.abs_sm_pos);
-            }
-
+        const bool listening =
+            p->has_activity(ACT_WEATHER_RADIO) && !p->activity->targets.empty()
+            && p->activity->targets.front() == it;
+        const auto tref =
+            listening ? radio_tower_reference{nullptr, {}, 0}
+                      : get_overmapbuffer(p->get_dimension()).find_radio_station(it->frequency);
+        if (listening) {
+            message = _("radio chatter and static");
+        } else if (tref && tref.tower->type == radio_type::WEATHER_RADIO) {
+            message = _("a weather station");
+        } else if (tref) {
+            message = tref.tower->message;
             message = obscure_message(message, [&]() -> int {
                 int signal_roll = dice(10, tref.signal_strength * 3);
                 int static_roll = dice(10, 100);
@@ -1971,7 +1976,11 @@ int iuse::radio_on(player* p, item* it, bool t, const tripoint_bub_ms& pos) {
         sound_event se;
         se.origin = pos;
         se.volume = 60;
-        se.category = sounds::sound_t::electronic_speech;
+        // Keep static and weather chatter audible without logging a line every tick.
+        se.category =
+            tref && tref.tower->type == radio_type::MESSAGE_BROADCAST
+                ? sounds::sound_t::electronic_speech
+                : sounds::sound_t::activity;
         se.description = message;
         sounds::sound(se);
         if (!sfx::is_channel_playing(sfx::channel::radio)) {
@@ -1985,7 +1994,11 @@ int iuse::radio_on(player* p, item* it, bool t, const tripoint_bub_ms& pos) {
         }
     } else { // Activated
         int ch = 1;
-        if (it->ammo_remaining() > 0) { ch = uilist(_("Radio:"), {_("Scan"), _("Turn off")}); }
+        if (it->ammo_remaining() > 0) {
+            ch =
+                uilist(_("Radio:"),
+                       {_("Scan"), _("Turn off"), _("Listen for a weather forecast (15 minutes)")});
+        }
 
         switch (ch) {
             case 0: {
@@ -2009,6 +2022,9 @@ int iuse::radio_on(player* p, item* it, bool t, const tripoint_bub_ms& pos) {
                     it->frequency = lowest_tower->frequency;
                 }
             } break;
+            case 2:
+                weather_radio::start(*p, *it);
+                return 0;
             case 1:
                 p->add_msg_if_player(_("The radio dies."));
                 it->convert(itype_radio);
@@ -8307,6 +8323,10 @@ int iuse::hairkit(player* p, item* it, bool, const tripoint_bub_ms&) {
 }
 
 int iuse::weather_tool(player* p, item* it, bool, const tripoint_bub_ms&) {
+    if (it->has_flag(flag_WEATHER_FORECAST)) {
+        weather_radio::start(*p, *it);
+        return 0;
+    }
     const weather_manager& weather = get_weather();
     const w_point& weatherPoint = get_weather().get_precise();
 
@@ -8358,14 +8378,6 @@ int iuse::weather_tool(player* p, item* it, bool, const tripoint_bub_ms&) {
             p->add_msg_if_player(
                 m_neutral, _("Pressure: %s."),
                 print_pressure(static_cast<int>(weatherPoint.pressure)));
-        }
-    }
-    if (it->has_flag(flag_WEATHER_FORECAST)) {
-        std::string message = string_format("", message);
-        const auto tref = get_overmapbuffer(p->get_dimension()).find_radio_station(it->frequency);
-        if (tref) {
-            { message = weather_forecast(tref.abs_sm_pos); }
-            p->add_msg_if_player(m_neutral, _("Automatic weather report %s"), message);
         }
     }
     if (it->has_flag(flag_WINDMETER)) {

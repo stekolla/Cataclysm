@@ -1057,6 +1057,7 @@ void Item_factory::init() {
     add_iuse("RADIOCARON", &iuse::radiocaron);
     add_iuse("RADIOCONTROL", &iuse::radiocontrol);
     add_iuse("RADIO_MOD", &iuse::radio_mod);
+    add_iuse("RADIO_FORECAST", &iuse::weather_tool);
     add_iuse("RADIO_OFF", &iuse::radio_off);
     add_iuse("RADIO_ON", &iuse::radio_on);
     add_iuse("REMOTEVEH", &iuse::remoteveh);

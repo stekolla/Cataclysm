@@ -58,6 +58,7 @@
 #include "vehicle/vehicle_part.h"
 #include "vehicle/vpart_position.h"
 #include "weather/weather.h"
+#include "weather/weather_assessment.h"
 #include "weather/weather_gen.h"
 #include "world_type.h"
 
@@ -614,9 +615,23 @@ static auto show_notes_manager(const tripoint_abs_omt& origin) -> tripoint_abs_o
     return result;
 }
 
+static void show_weather_details(const weather::assessment& local) {
+    const auto window = [] {
+        const point size(std::min(TERMX, 64), std::min(TERMY, 20));
+        return text_grid(point((TERMX - size.x) / 2, (TERMY - size.y) / 2), size);
+    };
+    std::string text = local.conditions;
+    if (!local.observation.empty()) { text += "\n\n" + local.observation; }
+    if (!local.outlook.empty()) { text += "\n\n" + local.outlook; }
+    if (!local.details.empty()) { text += "\n\n" + local.details; }
+    if (!local.broadcast.empty()) { text += "\n\n" + local.broadcast_age + "\n" + local.broadcast; }
+    scrollable_text(window, _("Weather details"), text);
+}
+
 static void draw_om_sidebar(
     const text_grid& wbar, const tripoint_abs_omt& center, const tripoint_abs_omt& orig,
-    bool fast_scroll, input_context* inp_ctxt, const draw_data_t& data) {
+    bool fast_scroll, input_context* inp_ctxt, const draw_data_t& data,
+    const weather::assessment* local) {
     avatar& player_character = get_avatar();
     // Debug vision allows seeing everything
     const bool has_debug_vision = player_character.has_trait(trait_DEBUG_NIGHTVISION);
@@ -679,12 +694,13 @@ static void draw_om_sidebar(
     }
 
     // Describe the weather conditions on the following line, if weather is visible
-    if (viewing_weather) {
+    if (viewing_weather && (!local || center.xy() != player_character.abs_omt_pos().xy())) {
         const bool weather_is_visible =
             center.z() >= 0
             && (uistate.overmap_debug_weather
-                || player_character.overmap_los(
-                    tripoint_abs_omt(center.xy(), OVERMAP_HEIGHT), sight_points * 2));
+                || (weather::can_observe_sky(player_character)
+                    && player_character.overmap_los(
+                        tripoint_abs_omt(center.xy(), OVERMAP_HEIGHT), sight_points * 2)));
         if (weather_is_visible) {
             // NOLINTNEXTLINE(cata-use-named-point-constants)
             mvwprintz(wbar, point(3, ++lines), get_weather_at_point(center.xy())->color,
@@ -743,17 +759,43 @@ static void draw_om_sidebar(
         }
     }
 
-    mvwprintz(wbar, point(1, 12), c_magenta, _("Use movement keys to pan."));
-    mvwprintz(wbar, point(1, 13), c_magenta, _("Press W to preview route."));
-    mvwprintz(wbar, point(1, 14), c_magenta, _("Press again to confirm."));
+    if (local && inp_ctxt) {
+        ++lines;
+        const auto append = [&](nc_color color, const std::string& text) {
+            if (!text.empty()) {
+                lines += fold_and_print(wbar, point(2, lines + 1), wbar.width() - 3, color, text);
+            }
+        };
+        append(c_cyan, _("Here"));
+        append(c_white, local->conditions);
+        append(c_light_gray, local->observation);
+        if (!local->outlook.empty()) {
+            append(c_cyan, _("Outlook"));
+            append(c_white, local->outlook);
+        }
+        append(c_cyan, local->broadcast_age);
+        append(c_yellow,
+               string_format(_("%s - Weather details"), inp_ctxt->get_desc("WEATHER_DETAILS")));
+    }
+
+    const int hints = local ? std::max(12, lines + 2) : 12;
+    const int footer = wbar.height() - 2;
+    if (hints + 2 < footer) {
+        mvwprintz(wbar, point(1, hints), c_magenta, _("Use movement keys to pan."));
+        mvwprintz(wbar, point(1, hints + 1), c_magenta, _("Press W to preview route."));
+        mvwprintz(wbar, point(1, hints + 2), c_magenta, _("Press again to confirm."));
+    }
     if (inp_ctxt != nullptr) {
-        int y = 16;
+        int y = hints + 4;
 
         const auto print_hint = [&](const std::string& action, nc_color color = c_magenta) {
-            y += fold_and_print(
-                wbar, point(1, y), wbar.width() - 1, color,
-                string_format(
-                    _("%s - %s"), inp_ctxt->get_desc(action), inp_ctxt->get_action_name(action)));
+            if (y >= footer) { return; }
+            const auto hint = string_format(
+                _("%s - %s"), inp_ctxt->get_desc(action), inp_ctxt->get_action_name(action));
+            const auto rows = foldstring(hint, wbar.width() - 1);
+            if (static_cast<int>(rows.size()) <= footer - y) {
+                for (const auto& row : rows) { mvwprintz(wbar, point(1, y++), color, row); }
+            }
         };
 
         if (data.debug_editor) {
@@ -767,6 +809,11 @@ static void draw_om_sidebar(
         const bool is_explored = ACTIVE_OVERMAP_BUFFER.is_explored(center);
         const bool is_path = ACTIVE_OVERMAP_BUFFER.is_path(center);
 
+        if (local) {
+            print_hint("TOGGLE_OVERMAP_WEATHER", c_pink);
+            print_hint("HELP_KEYBINDINGS");
+            print_hint("QUIT");
+        }
         print_hint("LEVEL_UP");
         print_hint("LEVEL_DOWN");
         print_hint("CENTER");
@@ -784,11 +831,16 @@ static void draw_om_sidebar(
         print_hint("TOGGLE_MARK_PATH", is_path ? c_pink : c_magenta);
         print_hint("TOGGLE_FAST_SCROLL", fast_scroll ? c_pink : c_magenta);
         print_hint("TOGGLE_FOREST_TRAILS", uistate.overmap_show_forest_trails ? c_pink : c_magenta);
-        print_hint("TOGGLE_OVERMAP_WEATHER", uistate.overmap_visible_weather ? c_pink : c_magenta);
+        if (!local) {
+            print_hint("TOGGLE_OVERMAP_WEATHER",
+                       uistate.overmap_visible_weather ? c_pink : c_magenta);
+        }
         print_hint("TOGGLE_DEFAULT_0", uistate.overmap_default_0 ? c_pink : c_magenta);
         print_hint("SET_CUSTOM_WAYPOINT", player_character.custom_waypoint ? c_pink : c_magenta);
-        print_hint("HELP_KEYBINDINGS");
-        print_hint("QUIT");
+        if (!local) {
+            print_hint("HELP_KEYBINDINGS");
+            print_hint("QUIT");
+        }
     }
 
     // Display dimension name above the coordinate line
@@ -1347,6 +1399,7 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     ictxt.register_action("TOGGLE_MARK_PATH");
     ictxt.register_action("TOGGLE_FAST_SCROLL");
     ictxt.register_action("TOGGLE_OVERMAP_WEATHER");
+    ictxt.register_action("WEATHER_DETAILS");
     ictxt.register_action("TOGGLE_FOREST_TRAILS");
     ictxt.register_action("MISSIONS");
     ictxt.register_action("TOGGLE_DEFAULT_0");
@@ -1381,8 +1434,13 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
     }
 #endif
 
+    // World time is paused here. Panning and blinking should not resample the forecast.
+    std::optional<weather::assessment> local;
     ui.on_redraw([&]([[maybe_unused]] ui_adaptor& ui) {
-        draw_om_sidebar(g->w_omlegend, curs, orig, fast_scroll, &ictxt, data);
+        const bool assess = uistate.overmap_visible_weather && !uistate.overmap_debug_weather;
+        if (assess && !local) { local = weather::assess_local_weather(get_avatar()); }
+        draw_om_sidebar(
+            g->w_omlegend, curs, orig, fast_scroll, &ictxt, data, assess ? &*local : nullptr);
 #ifdef TILES
         redraw_info.center = curs;
         redraw_info.blink = uistate.overmap_show_overlays;
@@ -1463,6 +1521,13 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
                 } else {
                     confirm_msg = _("Travel to this point?");
                 }
+                const auto& local_weather = get_weather().weather_id;
+                if (local_weather->precip >= precip_class::medium
+                    && local_weather->sight_penalty > 1.0f
+                    && weather::can_observe_sky(player_character)) {
+                    confirm_msg = string_format(
+                        _("Visibility is poor here.  You may spot trouble late.\n%s"), confirm_msg);
+                }
                 if (query_yn(confirm_msg)) {
                     if (driving) {
                         player_character.assign_activity(std::make_unique<player_activity>(
@@ -1497,6 +1562,8 @@ static auto display(const tripoint_abs_omt& orig, const draw_data_t& data = draw
             uistate.overmap_highlighted_omts.erase(curs);
         } else if (action == "TOGGLE_MARK_PATH") {
             ACTIVE_OVERMAP_BUFFER.toggle_path(curs);
+        } else if (action == "WEATHER_DETAILS" && uistate.overmap_visible_weather && local) {
+            show_weather_details(*local);
         } else if (action == "TOGGLE_OVERMAP_WEATHER") {
             uistate.overmap_visible_weather = !uistate.overmap_visible_weather;
         } else if (action == "TOGGLE_FAST_SCROLL") {
@@ -1562,11 +1629,11 @@ void ui::omap::display_weather() {
 
 void ui::omap::display_visible_weather() {
     overmap_ui::draw_data_t data;
+    const auto restore_weather = restore_on_out_of_scope(uistate.overmap_visible_weather);
     uistate.overmap_visible_weather = true;
     tripoint_abs_omt pos = get_player_character().abs_omt_pos();
-    pos.z() = 10;
+    pos.z() = 0;
     overmap_ui::display(pos, data);
-    uistate.overmap_visible_weather = false;
 }
 
 void ui::omap::display_scents() {

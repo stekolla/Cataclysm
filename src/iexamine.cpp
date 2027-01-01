@@ -2488,7 +2488,15 @@ void iexamine::plant_seed(player& p, const tripoint_bub_ms& examp, const itype_i
 void iexamine::dirtmound(player& p, const tripoint_bub_ms& examp) {
 
     if (!warm_enough_to_plant(::get_avatar().abs_pos())) {
-        add_msg(m_info, _("It is too cold to plant anything now."));
+        if (p.has_item_with_flag(flag_THERMOMETER)
+            || p.has_enchantment_flag(enchantment_flag_id("THERMOMETER"))) {
+            add_msg(m_info, _("It is too cold to plant here.  Wait for at least %s."),
+                    print_temperature(10_c));
+        } else {
+            add_msg(
+                m_info,
+                _("It is too cold to plant here.  Try a warmer spot or wait for it to warm up."));
+        }
         return;
     }
     map& here = get_map();
@@ -2522,7 +2530,8 @@ void iexamine::dirtmound(player& p, const tripoint_bub_ms& examp) {
     // artificial heating
     if (!seed_id.obj().has_flag(flag_CAN_PLANT_UNDERGROUND) && examp.z() < 0
         && get_weather().get_temperature(bub_to_abs(examp)) < 10_c) {
-        add_msg(_("It's too cold down here to plant this type of seed underground."));
+        add_msg(
+            _("It's too cold for this seed underground.  Heating the planting spot could help."));
         return;
     }
 

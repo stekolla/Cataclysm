@@ -109,6 +109,7 @@
 #include "vehicle/vpart_position.h"
 #include "vehicle/vpart_range.h"
 #include "weather/weather.h"
+#include "weather/weather_assessment.h"
 #include "worldfactory.h"
 
 #include <algorithm>
@@ -1643,6 +1644,11 @@ static void open_movement_mode_menu() {
     uilist as_m;
 
     as_m.text = _("Change to which movement mode?");
+    if (!u.is_mounted() && !u.in_vehicle && get_weather().weather_id->sound_attn >= 4
+        && weather::can_observe_sky(u) && u.footstep_volume() > 0) {
+        as_m.text +=
+            "\n" + std::string(_("The weather muffles steps. Crouching is quieter than running."));
+    }
 
     as_m.entries.emplace_back(CMM_RUN, true, 'r', _("Run"));
     as_m.entries.emplace_back(CMM_WALK, true, 'w', _("Walk"));
@@ -2773,11 +2779,7 @@ bool game::handle_action() {
                 break;
 
             case ACTION_SKY:
-                if (m.is_outside(u.bub_pos())) {
-                    ui::omap::display_visible_weather();
-                } else {
-                    add_msg(m_info, _("You can't see the sky from here."));
-                }
+                ui::omap::display_visible_weather();
                 break;
 
             case ACTION_MISSIONS:

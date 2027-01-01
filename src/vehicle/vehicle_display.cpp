@@ -306,6 +306,21 @@ void vehicle::print_vparts_descs(
             new_lines += 1;
         }
 
+        std::string power_output;
+        if (vp.info().has_flag(VPFLAG_SOLAR_PANEL)) {
+            power_output = string_format(_("Vehicle solar: %d W now"), total_solar_epower_w());
+        } else if (vp.info().has_flag(VPFLAG_WIND_TURBINE)) {
+            power_output = string_format(_("Vehicle wind: %d W now"), total_wind_epower_w());
+        }
+        if (!power_output.empty()) {
+            const auto power_lines = foldstring(power_output, width - 4);
+            const auto power_line_count = static_cast<int>(power_lines.size());
+            if (lines + new_lines + power_line_count <= max_y) {
+                for (const auto& line : power_lines) { possible_msg += "  " + line + "\n"; }
+                new_lines += power_line_count;
+            }
+        }
+
         possible_msg += "</color>\n";
         if (lines + new_lines <= max_y) {
             msg += possible_msg;

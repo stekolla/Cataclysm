@@ -2911,7 +2911,7 @@ static requirement_check_result generic_multi_activity_check_requirement(
             }
             if (act_id == ACT_MULTIPLE_FARM) {
                 record_farm_failure(string_format(
-                    _("Farming blocked for %s: it is too cold to plant here."),
+                    _("It is too cold to plant %s here.  Try again when it warms up."),
                     farm_seed_name(zone)));
             }
         } else if (reason == do_activity_reason::NEEDS_ABOVE_GROUND) {

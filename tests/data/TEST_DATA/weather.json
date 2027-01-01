@@ -34,5 +34,11 @@
     "id": "test_weather_pattern_presence",
     "copy-from": "test_weather_basic",
     "requirements": { "required_weather_patterns": [ "test_weather_front" ] }
+  },
+  {
+    "type": "weather_type",
+    "id": "test_weather_day_only",
+    "copy-from": "test_weather_basic",
+    "requirements": { "time": "day", "required_weather_patterns": [ "test_weather_front" ] }
   }
 ]

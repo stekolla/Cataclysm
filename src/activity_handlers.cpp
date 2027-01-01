@@ -89,6 +89,7 @@
 #include "npc.h"
 #include "output.h"
 #include "overmap/omdata.h"
+#include "overmap/overmap.h"
 #include "overmap/overmapbuffer.h"
 #include "player.h"
 #include "player_activity.h"
@@ -112,6 +113,8 @@
 #include "vehicle/vehicle.h"
 #include "vehicle/vehicle_part.h"
 #include "vehicle/vpart_position.h"
+#include "weather/weather.h"
+#include "weather/weather_radio.h"
 
 enum creature_size : int;
 
@@ -203,6 +206,7 @@ static const activity_id ACT_TRAIN_SKILL("ACT_TRAIN_SKILL");
 static const activity_id ACT_WAIT("ACT_WAIT");
 static const activity_id ACT_WAIT_NPC("ACT_WAIT_NPC");
 static const activity_id ACT_WAIT_STAMINA("ACT_WAIT_STAMINA");
+static const activity_id ACT_WEATHER_RADIO("ACT_WEATHER_RADIO");
 static const activity_id ACT_WAIT_WEATHER("ACT_WAIT_WEATHER");
 static const activity_id ACT_WASH_SELF("ACT_WASH_SELF");
 static const activity_id ACT_WEAR("ACT_WEAR");
@@ -272,6 +276,152 @@ static const std::string flag_BUTCHER_EQ("BUTCHER_EQ");
 static const std::string flag_PLANTABLE("PLANTABLE");
 static const std::string flag_TREE("TREE");
 
+namespace {
+
+const itype_id itype_radio("radio");
+const itype_id itype_radio_on("radio_on");
+constexpr auto weather_radio_signal_interval = 1_minutes;
+
+enum weather_radio_value : unsigned {
+    previous_frequency,
+    previously_on,
+    station_frequency,
+    last_signal_check,
+    weather_radio_value_count,
+};
+
+auto weather_radio_item(const player_activity& activity) -> item* {
+    return activity.targets.empty() || !activity.targets.front()
+             ? nullptr
+             : activity.targets.front().get();
+}
+
+void end_weather_radio(player_activity& activity, const Character& listener) {
+    weather_radio::restore(activity, listener);
+    activity.set_to_null();
+}
+
+bool can_listen_to_weather(player_activity& activity, player& listener) {
+    const auto* radio = weather_radio_item(activity);
+    if (!radio || !listener.has_item(*radio) || radio->typeId() != itype_radio_on
+        || !radio->is_active() || !radio->units_sufficient(listener)) {
+        listener.add_msg_if_player(m_info, _("You no longer have a working radio."));
+    } else if (listener.is_deaf() || listener.is_underwater() || listener.in_sleep_state()) {
+        listener.add_msg_if_player(m_info, _("You can no longer hear the broadcast."));
+    } else if (
+        activity.values.size() >= weather_radio_value_count && !activity.coords.empty()
+        && !activity.str_values.empty()
+        && activity.str_values.front() == listener.get_dimension().str()
+        && radio->frequency == activity.values[station_frequency]) {
+        return true;
+    } else {
+        listener.add_msg_if_player(m_info, _("You lost the weather station's signal."));
+    }
+    end_weather_radio(activity, listener);
+    return false;
+}
+
+bool check_weather_radio_signal(player_activity& activity, player& listener) {
+    const auto expected_position = project_to<coords::sm>(activity.coords.front()).xy();
+    for (const auto& station :
+         get_overmapbuffer(listener.get_dimension()).find_all_radio_stations()) {
+        if (station.tower->type == radio_type::WEATHER_RADIO
+            && station.tower->frequency == activity.values[station_frequency]
+            && station.abs_sm_pos == expected_position) {
+            activity.placement = listener.abs_pos();
+            activity.values[last_signal_check] = to_turn<int>(calendar::turn);
+            return true;
+        }
+    }
+    listener.add_msg_if_player(m_info, _("You lost the weather station's signal."));
+    end_weather_radio(activity, listener);
+    return false;
+}
+
+void weather_radio_do_turn(player_activity* act, player* p) {
+    if (!can_listen_to_weather(*act, *p) || act->complete()) { return; }
+    const auto checked_at = time_point::from_turn(act->values[last_signal_check]);
+    if (p->abs_sm_pos() != project_to<coords::sm>(act->placement) || calendar::turn < checked_at
+        || calendar::turn - checked_at >= weather_radio_signal_interval) {
+        check_weather_radio_signal(*act, *p);
+    }
+}
+
+void weather_radio_finish(player_activity* act, player* p) {
+    if (!can_listen_to_weather(*act, *p) || !check_weather_radio_signal(*act, *p)) { return; }
+    const auto report = weather_forecast(project_to<coords::sm>(act->coords.front()).xy());
+    p->set_value("weather_radio_report", report);
+    p->set_value("weather_radio_received", std::to_string(to_turn<int>(calendar::turn)));
+    end_weather_radio(*act, *p);
+    p->add_msg_if_player(
+        m_good, _("You heard the regional forecast.  Check Weather details on the overmap."));
+}
+
+} // namespace
+
+auto weather_radio::start(player& listener, item& radio) -> bool {
+    if (!listener.is_avatar()
+        || (radio.typeId() != itype_radio && radio.typeId() != itype_radio_on)) {
+        return false;
+    }
+    if (listener.is_deaf() || listener.is_underwater() || listener.in_sleep_state()) {
+        listener.add_msg_if_player(m_info, _("You can't hear a weather broadcast right now."));
+        return false;
+    }
+    if (!listener.has_item(radio)) {
+        listener.add_msg_if_player(m_info, _("Pick up the radio to listen for a forecast."));
+        return false;
+    }
+    if (!radio.units_sufficient(listener)) {
+        listener.add_msg_if_player(m_info, _("The radio has no power."));
+        return false;
+    }
+    if (listener.has_activity(ACT_WEATHER_RADIO)) { listener.cancel_activity(); }
+
+    radio_tower_reference best{nullptr, {}, 0};
+    const auto dimension = listener.get_dimension();
+    for (const auto& station : get_overmapbuffer(dimension).find_all_radio_stations()) {
+        if (station.tower->type == radio_type::WEATHER_RADIO
+            && station.signal_strength > best.signal_strength) {
+            best = station;
+        }
+    }
+    if (!best) {
+        listener.add_msg_if_player(m_info, _("You couldn't find a weather station in range."));
+        return false;
+    }
+
+    auto activity = std::make_unique<player_activity>(ACT_WEATHER_RADIO, to_moves<int>(15_minutes));
+    activity->targets.emplace_back(radio);
+    activity->values =
+        {radio.frequency, radio.typeId() == itype_radio_on && radio.is_active(),
+         best.tower->frequency, to_turn<int>(calendar::turn)};
+    activity->coords.emplace_back(project_to<coords::ms>(best.abs_sm_pos), 0);
+    activity->str_values.emplace_back(dimension.str());
+    activity->placement = listener.abs_pos();
+    radio.frequency = best.tower->frequency;
+    if (radio.typeId() == itype_radio) { radio.convert(itype_radio_on); }
+    radio.activate();
+    listener.assign_activity(std::move(activity));
+    listener.add_msg_if_player(_("You tune in to a weather station.  The radio plays aloud."));
+    return true;
+}
+
+void weather_radio::restore(const player_activity& activity, const Character& listener) {
+    if (activity.values.size() < weather_radio_value_count) { return; }
+    auto* radio = weather_radio_item(activity);
+    if (!radio || (radio->typeId() != itype_radio && radio->typeId() != itype_radio_on)) { return; }
+    radio->frequency = activity.values[previous_frequency];
+    if (activity.values[previously_on] && radio->units_sufficient(listener)) {
+        if (radio->typeId() == itype_radio) { radio->convert(itype_radio_on); }
+        radio->activate();
+    } else if (radio->typeId() == itype_radio_on) {
+        radio->convert(itype_radio);
+        radio->deactivate();
+        sfx::fade_audio_channel(sfx::channel::radio, 300);
+    }
+}
+
 using namespace activity_handlers;
 
 const std::map<activity_id, std::function<void(player_activity*, player*)>>
@@ -282,6 +432,7 @@ const std::map<activity_id, std::function<void(player_activity*, player*)>>
         {ACT_FILL_LIQUID, fill_liquid_do_turn},
         {ACT_PICKAXE, pickaxe_do_turn},
         {ACT_PULP, pulp_do_turn},
+        {ACT_WEATHER_RADIO, weather_radio_do_turn},
         {ACT_GAME, game_do_turn},
         {ACT_GENERIC_GAME, generic_game_do_turn},
         {ACT_START_FIRE, start_fire_do_turn},
@@ -376,6 +527,7 @@ const std::map<activity_id, std::function<void(player_activity*, player*)>>
         {ACT_MEDITATE, meditate_finish},
         {ACT_READ, read_finish},
         {ACT_WAIT, wait_finish},
+        {ACT_WEATHER_RADIO, weather_radio_finish},
         {ACT_WAIT_WEATHER, wait_weather_finish},
         {ACT_WAIT_NPC, wait_npc_finish},
         {ACT_WAIT_STAMINA, wait_stamina_finish},

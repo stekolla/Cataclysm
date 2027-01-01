@@ -5705,10 +5705,14 @@ void vehicle::idle(bool on_map) {
     }
 
     // Disallow running a planter underground for now
-    if (!warm_enough_to_plant(::get_avatar().abs_pos()) || abs_ms_location().z() < 0) {
+    const bool underground = abs_ms_location().z() < 0;
+    if (underground || !warm_enough_to_plant(::get_avatar().abs_pos())) {
         for (const vpart_reference& vp : get_enabled_parts("PLANTER")) {
             if (::get_avatar().sees(bub_ms_location())) {
-                add_msg(_("The %s's planter turns off due to low temperature."), name);
+                add_msg(underground
+                            ? _("The %s's planter turns off underground.")
+                            : _("The %s's planter turns off because it is too cold to plant."),
+                        name);
             }
             vp.part().enabled = false;
         }

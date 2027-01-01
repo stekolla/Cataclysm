@@ -152,6 +152,16 @@
     "rest_amount": 0.1
   },
   {
+    "id": "ACT_WEATHER_RADIO",
+    "type": "activity_type",
+    "verb": "listening for a weather forecast",
+    "rooted": true,
+    "suspendable": false,
+    "no_resume": true,
+    "verbose_tooltip": false,
+    "bubble_size_effect": "idle"
+  },
+  {
     "id": "ACT_GAME",
     "type": "activity_type",
     "verb": "playing",

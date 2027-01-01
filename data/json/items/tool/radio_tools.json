@@ -100,7 +100,7 @@
     "ammo": "battery",
     "charges_per_use": 1,
     "flags": [ "WEATHER_FORECAST" ],
-    "use_action": [ "RADIO_OFF", "WEATHER_TOOL" ],
+    "use_action": [ "RADIO_OFF", "RADIO_FORECAST" ],
     "magazines": [ [ "battery", [ "light_disposable_cell", "light_battery_cell", "light_minus_battery_cell" ] ] ],
     "magazine_well": "250 ml"
   },

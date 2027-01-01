@@ -3,13 +3,22 @@
 #include "cata_utility.h"
 #include "catch/catch.hpp"
 #include "coordinates.h"
+#include "item.h"
 #include "map_helpers.h"
+#include "overmap/overmap.h"
+#include "overmap/overmapbuffer.h"
+#include "player_activity.h"
+#include "player_helpers.h"
+#include "rng.h"
 #include "state_helpers.h"
 #include "weather/weather.h"
 #include "weather/weather_gen.h"
+#include "weather/weather_radio.h"
 
 #include <algorithm>
 #include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 static auto mean_abs_running_diff(std::vector<double> const& v) -> double {
@@ -230,6 +239,207 @@ TEST_CASE("forecast representative weather breaks ties by forecast priority", "[
         {{weather_type_id("rain"), 2}, {weather_type_id("thunder"), 2}});
 
     CHECK(representative == weather_type_id("thunder"));
+}
+
+TEST_CASE(
+    "weather forecasts use the sampled time without changing live wind or RNG", "[data][weather]") {
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto restore_wind = restore_on_out_of_scope(weather_generator::current_winddir);
+    const auto original_rng = rng_get_engine();
+    const int original_wind = weather_generator::current_winddir;
+
+    const auto basic = weather_type_id("test_weather_basic");
+    const auto daylight = weather_type_id("test_weather_day_only");
+    REQUIRE(daylight.is_valid());
+
+    weather_generator generator;
+    generator.weather_types = {basic, daylight};
+    generator.weather_patterns = {weather_pattern_id("test_weather_front")};
+    const tripoint_abs_ms location = tripoint_abs_ms::zero();
+    const auto night = calendar::turn_zero + 1_days;
+    const auto day = night + 12_hours;
+    REQUIRE_FALSE(is_day(night));
+    REQUIRE(is_day(day));
+
+    calendar::turn = night;
+    CHECK(generator.get_weather_conditions(location, day, 7) == daylight);
+    calendar::turn = day;
+    CHECK(generator.get_weather_conditions(location, night, 7) == basic);
+    CHECK(rng_get_engine() == original_rng);
+    CHECK(weather_generator::current_winddir == original_wind);
+}
+
+// Reception and delivery depend on the avatar's carried radio and the active overmap.
+TEST_CASE(
+    "weather radio delivers a report only on successful completion", "[integration][weather]") {
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    auto& who = get_avatar();
+    const std::string report_key = "weather_radio_report";
+    const std::string received_key = "weather_radio_received";
+    const std::string old_report = who.get_value(report_key);
+    const std::string old_received = who.get_value(received_key);
+    clear_avatar();
+    const auto restore_avatar = on_out_of_scope([&] {
+        clear_avatar();
+        who.remove_value(report_key);
+        who.remove_value(received_key);
+        if (!old_report.empty()) { who.set_value(report_key, old_report); }
+        if (!old_received.empty()) { who.set_value(received_key, old_received); }
+    });
+
+    auto& buffer = get_overmapbuffer(who.get_dimension());
+    const auto receiver = who.abs_sm_pos().xy();
+    const auto here = buffer.get_om_global(who.abs_omt_pos());
+    REQUIRE(here.om != nullptr);
+    const point_om_omt close_city = here.local.xy();
+    const point_om_omt far_city = close_city + point(close_city.x() < OMAPX / 2 ? 8 : -8, 0);
+
+    // Isolate radio stations and their city labels without replacing the active world.
+    struct saved_overmap {
+        overmap* om;
+        std::vector<radio_tower> stations;
+        std::vector<city> cities;
+    };
+    std::vector<saved_overmap> saved_overmaps;
+    constexpr int city_range =
+        coords::map_squares_per(coords::om) / coords::map_squares_per(coords::sm);
+    const point reach(city_range + 17, city_range + 17);
+    const auto first = project_to<coords::om>(receiver - reach);
+    const auto last = project_to<coords::om>(receiver + reach);
+    const auto restore_overmaps = on_out_of_scope([&] {
+        for (auto& [om, stations, cities] : saved_overmaps) {
+            om->radios = std::move(stations);
+            om->cities = std::move(cities);
+        }
+    });
+    for (int x = first.x(); x <= last.x(); ++x) {
+        for (int y = first.y(); y <= last.y(); ++y) {
+            if (auto* om = buffer.get_existing(point_abs_om(x, y))) {
+                saved_overmaps.push_back(
+                    {om, std::exchange(om->radios, {}), std::exchange(om->cities, {})});
+            }
+        }
+    }
+    auto& stations = here.om->radios;
+    stations.emplace_back(project_to<coords::sm>(far_city), 100, "", radio_type::WEATHER_RADIO);
+    stations.emplace_back(project_to<coords::sm>(close_city), 95, "", radio_type::WEATHER_RADIO);
+    stations.emplace_back(project_to<coords::sm>(far_city), 190, "Beacon");
+    stations[0].frequency = 100;
+    stations[1].frequency = 200;
+    stations[2].frequency = 300;
+    here.om->cities.emplace_back(close_city, 0).name = "Near Forecast City";
+    here.om->cities.emplace_back(far_city, 0).name = "Far Forecast City";
+
+    const std::string previous_report = "Previous report";
+    const std::string previous_received = "8";
+    who.set_value(report_key, previous_report);
+    who.set_value(received_key, previous_received);
+    calendar::turn = calendar::turn_zero + 12_hours;
+    auto portable_radio = item::spawn("radio", calendar::turn);
+    portable_radio->ammo_set(itype_id("battery"), 10);
+    portable_radio->frequency = stations[2].frequency;
+    item& radio = who.i_add(std::move(portable_radio));
+    REQUIRE(radio.ammo_remaining() > 0);
+    const int original_frequency = radio.frequency;
+    const activity_id listen("ACT_WEATHER_RADIO");
+    const auto check_preserved_report = [&] {
+        CHECK(who.get_value(report_key) == previous_report);
+        CHECK(who.get_value(received_key) == previous_received);
+    };
+    const auto check_radio_is_off = [&] {
+        CHECK(radio.typeId() == itype_id("radio"));
+        CHECK_FALSE(radio.is_active());
+        CHECK(radio.frequency == original_frequency);
+    };
+    const auto start_listening = [&] {
+        REQUIRE(weather_radio::start(who, radio));
+        REQUIRE(who.has_activity(listen));
+        CHECK(radio.typeId() == itype_id("radio_on"));
+        CHECK(radio.is_active());
+        CHECK(radio.frequency == stations[1].frequency);
+    };
+    const auto finish_listening = [&] {
+        calendar::turn += 15_minutes;
+        who.set_moves(100);
+        who.activity->moves_left = 0;
+        who.activity->do_turn(who);
+        CHECK_FALSE(who.has_activity(listen));
+    };
+
+    SECTION("stays off if there is no weather station to tune in to") {
+        stations[0].strength = 0;
+        stations[1].strength = 0;
+        CHECK_FALSE(weather_radio::start(who, radio));
+        CHECK_FALSE(who.has_activity(listen));
+        check_radio_is_off();
+        check_preserved_report();
+        return;
+    }
+    SECTION("restores the tuning of a radio that was already on") {
+        radio.convert(itype_id("radio_on"));
+        radio.activate();
+        start_listening();
+        finish_listening();
+        CHECK(radio.typeId() == itype_id("radio_on"));
+        CHECK(radio.is_active());
+        CHECK(radio.frequency == original_frequency);
+        return;
+    }
+
+    // The farther transmitter has more raw power, but distance makes it a weaker signal at start.
+    start_listening();
+    who.set_moves(100);
+    who.activity->do_turn(who);
+    REQUIRE(who.has_activity(listen));
+    check_preserved_report();
+
+    detached_ptr<item> removed_radio;
+    SECTION("completes the report from the chosen station even if a stronger signal appears") {
+        stations.front().strength = 120;
+        finish_listening();
+        const std::string report = who.get_value(report_key);
+        CHECK(report.find("Near Forecast City") != std::string::npos);
+        CHECK(report.find("Far Forecast City") == std::string::npos);
+        CHECK(who.get_value(received_key) == std::to_string(to_turn<int>(calendar::turn)));
+        check_radio_is_off();
+        return;
+    }
+    SECTION("does not switch stations when the selected signal is lost at completion") {
+        stations[1].strength = 0;
+        finish_listening();
+    }
+    SECTION("detects signal loss during listening") {
+        stations[1].strength = 0;
+        calendar::turn += 1_minutes;
+        who.set_moves(100);
+        who.activity->do_turn(who);
+        CHECK_FALSE(who.has_activity(listen));
+    }
+    SECTION("checks reception after moving into another submap") {
+        stations[1].strength = 0;
+        who.setpos(who.abs_pos() + tripoint_rel_ms(SEEX, 0, 0));
+        who.set_moves(100);
+        who.activity->do_turn(who);
+        CHECK_FALSE(who.has_activity(listen));
+    }
+    SECTION("keeps the report when the listener becomes deaf") {
+        who.set_mutation(trait_id("DEAF"));
+        REQUIRE(who.is_deaf());
+        finish_listening();
+    }
+    SECTION("keeps the report when the radio is no longer carried") {
+        removed_radio = who.inv_remove_item(&radio);
+        REQUIRE(removed_radio);
+        finish_listening();
+    }
+    SECTION("keeps the report when listening is canceled") {
+        who.cancel_activity();
+        CHECK_FALSE(who.has_activity(listen));
+    }
+    check_radio_is_off();
+    check_preserved_report();
 }
 
 TEST_CASE("weather realism", "[integration][.]")

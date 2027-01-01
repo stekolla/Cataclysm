@@ -1927,6 +1927,21 @@ void item::food_info(
                         temperature_description = _(
                             "* Current storage conditions <bad>do not</bad> "
                             "protect this item from rot.");
+                        if (temperature == temperature_flag::TEMP_NORMAL && food_item->is_loaded()
+                            && food_item->has_position()) {
+                            const auto rot_per_hour = get_hourly_rotpoints_at_temp(
+                                food_item->rot_temperature(temperature));
+                            if (rot_per_hour == 0) {
+                                temperature_description = _(
+                                    "* The cold here pauses spoilage.  It can resume if the food warms up.");
+                            } else if (rot_per_hour < to_turns<int>(1_hours)) {
+                                temperature_description = _(
+                                    "* The cool temperature here slows spoilage.");
+                            } else if (rot_per_hour > to_turns<int>(1_hours)) {
+                                temperature_description = _(
+                                    "* The warmth here makes this food spoil faster than at room temperature.");
+                            }
+                        }
                     } break;
                     case temperature_flag::TEMP_FRIDGE:
                     case temperature_flag::TEMP_ROOT_CELLAR: {

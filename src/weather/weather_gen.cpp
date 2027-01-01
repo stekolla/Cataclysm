@@ -155,16 +155,9 @@ auto weather_generator::get_weather_temperature(
         *this, get_common_data(location.xy(), t, calendar_config, seed), t);
 }
 
-auto weather_generator::get_weather(
-    const tripoint_abs_ms& location, const time_point& t, unsigned seed) const -> w_point {
-    return get_weather(tripoint_abs_ms(location), t, calendar::config, seed);
-}
-
-auto weather_generator::get_weather(
-    const tripoint_abs_ms& location, const time_point& t, const calendar_config& calendar_config,
-    unsigned seed) const -> w_point {
-    const weather_gen_common common = get_common_data(location.xy(), t, calendar_config, seed);
-
+static auto sample_weather_baseline(
+    const weather_generator& generator, const weather_gen_common& common, const time_point& t)
+    -> w_point {
     const double x(common.x);
     const double y(common.y);
     const double z(common.z);
@@ -174,47 +167,68 @@ auto weather_generator::get_weather(
     const double cgyf = common.cosine_of_gregorian_year_fraction;
     const season_type season = common.season;
 
-    // Noise factors
-    const units::temperature T(weather_temperature_from_common_data(*this, common, t));
-    double A(raw_noise_4d(x, y, z, modSEED) * 8.0);
-    double W(raw_noise_4d(x / 2.5, y / 2.5, z / 200, modSEED) * 10.0);
+    w_point result;
+    result.temperature = weather_temperature_from_common_data(generator, common, t);
+    const double acid_content = generator.base_acid * (raw_noise_4d(x, y, z, modSEED) * 8.0);
+    result.acidic = acid_content >= 1.0;
 
     // Humidity variation
-    double mod_h = season_stats[static_cast<size_t>(season)].humidity_mod;
+    const double mod_h = generator.season_stats[static_cast<size_t>(season)].humidity_mod;
     // Relative humidity, a percentage.
-    double H = std::min(
+    result.humidity = std::min(
         100.,
         std::max(
             0.,
-            base_humidity + mod_h
+            generator.base_humidity + mod_h
                 + 100 * (.15 * -cgyf + raw_noise_4d(x, y, z, modSEED + 101) * .2 * (cgyf + 2))));
 
     // Pressure
-    double P = base_pressure + raw_noise_4d(x, y, z, modSEED + 211) * 10 * (cgyf + 2);
+    result.pressure =
+        generator.base_pressure + raw_noise_4d(x, y, z, modSEED + 211) * 10 * (cgyf + 2);
 
-    // Wind power
-    W = std::max(
+    return result;
+}
+
+static void finish_weather_sample(
+    const weather_generator& generator, const weather_gen_common& common, w_point& result) {
+    apply_weather_patterns(generator, common, result);
+    result.humidity = std::clamp(result.humidity, 0.0, 100.0);
+    result.windpower = std::max(0.0, result.windpower);
+}
+
+auto weather_generator::get_weather(
+    const tripoint_abs_ms& location, const time_point& t, unsigned seed) const -> w_point {
+    return get_weather(tripoint_abs_ms(location), t, calendar::config, seed);
+}
+
+auto weather_generator::get_weather(
+    const tripoint_abs_ms& location, const time_point& t, const calendar_config& calendar_config,
+    unsigned seed) const -> w_point {
+    const weather_gen_common common = get_common_data(location.xy(), t, calendar_config, seed);
+    w_point result = sample_weather_baseline(*this, common, t);
+
+    const double wind_noise =
+        raw_noise_4d(common.x / 2.5, common.y / 2.5, common.z / 200, common.modSEED) * 10.0;
+    result.windpower = std::max(
         0,
         static_cast<int>(
-            base_wind * rng(1, 2) / std::pow((P + W) / 1014.78, rng(9, base_wind_distrib_peaks))
-            + -cgyf / base_wind_season_variation * rng(1, 2)));
+            base_wind * rng(1, 2)
+                / std::pow((result.pressure + wind_noise) / 1014.78, rng(9, base_wind_distrib_peaks))
+            + -common.cosine_of_gregorian_year_fraction / base_wind_season_variation * rng(1, 2)));
     if (current_winddir == unset_wind_direction) {
-        current_winddir = get_wind_direction(season);
+        current_winddir = get_wind_direction(common.season);
         current_winddir = convert_winddir(current_winddir);
     } else {
         // When wind strength is low, wind direction is more variable
-        bool changedir = one_in(W * 2160);
+        bool changedir = one_in(result.windpower * 2160);
         if (changedir) {
-            current_winddir = get_wind_direction(season);
+            current_winddir = get_wind_direction(common.season);
             current_winddir = convert_winddir(current_winddir);
         }
     }
-    std::string wind_desc = get_wind_desc(W);
-    const double acid_content = base_acid * A;
-    auto result = w_point{T, H, P, W, wind_desc, current_winddir, acid_content >= 1.0, {}};
-    apply_weather_patterns(*this, common, result);
-    result.humidity = std::clamp(result.humidity, 0.0, 100.0);
-    result.windpower = std::max(0.0, result.windpower);
+    result.wind_desc = get_wind_desc(result.windpower);
+    result.winddirection = current_winddir;
+    finish_weather_sample(*this, common, result);
     return result;
 }
 
@@ -247,19 +261,12 @@ auto weather_generator::choose_representative_weather(
     return best_sample->first;
 }
 
-auto weather_generator::get_weather_conditions(
-    const tripoint_abs_ms& location, const time_point& t, unsigned seed) const
+static auto classify_weather(
+    const weather_generator& generator, const w_point& w, const time_point& t)
     -> const weather_type_id& {
-    w_point w(get_weather(location, t, seed));
-    return get_weather_conditions(w);
-}
-
-auto weather_generator::get_weather_conditions(const w_point& w) const -> const weather_type_id& {
-    w_point wp2 = w;
     const weather_type_id* current_conditions = &weather_type_id::NULL_ID();
-    for (const weather_type_id& type : weather_types) {
+    for (const weather_type_id& type : generator.weather_types) {
         const weather_requirements& wrequires = type->requirements;
-        weather_requirements rq2 = wrequires;
         bool test_pressure =
             wrequires.pressure_max > w.pressure && wrequires.pressure_min < w.pressure;
         bool test_humidity =
@@ -290,7 +297,7 @@ auto weather_generator::get_weather_conditions(const w_point& w) const -> const 
         }
 
         if (wrequires.time != weather_time_requirement_type::both) {
-            bool day = is_day(calendar::turn);
+            const bool day = is_day(t);
             if ((wrequires.time == weather_time_requirement_type::day && !day)
                 || (wrequires.time == weather_time_requirement_type::night && day)) {
                 continue;
@@ -299,6 +306,22 @@ auto weather_generator::get_weather_conditions(const w_point& w) const -> const 
         current_conditions = &type;
     }
     return current_conditions->obj().id;
+}
+
+auto weather_generator::get_weather_conditions(
+    const tripoint_abs_ms& location, const time_point& t, unsigned seed) const
+    -> const weather_type_id& {
+    const weather_gen_common common = get_common_data(location.xy(), t, calendar::config, seed);
+    w_point sample = sample_weather_baseline(*this, common, t);
+    // Treat wind as the climate baseline in a location/time query. Live gusts are rolled only
+    // by get_weather. Bundled weather types do not gate on wind speed.
+    sample.windpower = base_wind;
+    finish_weather_sample(*this, common, sample);
+    return classify_weather(*this, sample, t);
+}
+
+auto weather_generator::get_weather_conditions(const w_point& w) const -> const weather_type_id& {
+    return classify_weather(*this, w, calendar::turn);
 }
 
 auto weather_generator::get_wind_direction(const season_type season) const -> int {
@@ -380,7 +403,7 @@ void weather_generator::test_weather(unsigned seed = 1000) const {
             const time_point end = begin + 2 * calendar::year_length();
             for (time_point i = begin; i < end; i += 20_minutes) {
                 w_point w = get_weather(tripoint_abs_ms::zero(), i, seed);
-                const weather_type_id& conditions = get_weather_conditions(w);
+                const weather_type_id& conditions = classify_weather(*this, w, i);
 
                 int year =
                     to_turns<int>(i - calendar::turn_zero) / to_turns<int>(calendar::year_length())

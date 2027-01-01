@@ -3,6 +3,7 @@
 #include "addiction.h"
 #include "avatar.h"
 #include "bionics.h"
+#include "bodypart.h"
 #include "cata_utility.h"
 #include "catacharset.h"
 #include "catalua_hooks.h"
@@ -564,7 +565,13 @@ static void draw_encumbrance_info(
     }
     const std::string s = character_display::get_encumbrance_description(you, bp, combined_here);
     // NOLINTNEXTLINE(cata-use-named-point-constants)
-    fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray, s);
+    const int rows = fold_and_print(w_info, point(1, 0), FULL_SCREEN_WIDTH - 2, c_light_gray, s);
+    if (line < bps.size() && rows < w_info.height()
+        && (you.get_part(bp.id()).get_wetness() > 0
+            || (combined_here && you.get_part(bp->opposite_part.id()).get_wetness() > 0))) {
+        trim_and_print(w_info, point(1, rows), w_info.width() - 2, c_light_blue,
+                       _("Wet here.  Damp clothing can provide less warmth."));
+    }
     w_info.present();
 }
 

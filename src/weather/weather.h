@@ -243,6 +243,10 @@ public:
     void override_humidity(int h) { weather_precise.humidity = h; }
 
 private:
+    // Transient message throttles. A break in the weather can matter immediately.
+    time_point next_worsening_notice = calendar::before_time_starts;
+    time_point next_improvement_notice = calendar::before_time_starts;
+
     // Cached weather data
     w_point weather_precise;
     std::unordered_map<point_abs_omt, omt_weather_override> omt_weather_overrides;

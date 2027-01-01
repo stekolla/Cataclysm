@@ -36,6 +36,7 @@
 #include "string_id.h"
 #include "translations.h"
 #include "type_id.h"
+#include "weather/weather_radio.h"
 
 #include <algorithm>
 #include <array>
@@ -74,11 +75,12 @@ static const activity_id ACT_TRY_SLEEP("ACT_TRY_SLEEP");
 static const activity_id ACT_WAIT("ACT_WAIT");
 static const activity_id ACT_WAIT_NPC("ACT_WAIT_NPC");
 static const activity_id ACT_WAIT_STAMINA("ACT_WAIT_STAMINA");
+static const activity_id ACT_WEATHER_RADIO("ACT_WEATHER_RADIO");
 static const activity_id ACT_WAIT_WEATHER("ACT_WAIT_WEATHER");
 
 auto activity_uses_calendar_duration_progress(const activity_id& id) -> bool {
     return id == ACT_TRY_SLEEP || id == ACT_WAIT || id == ACT_WAIT_NPC || id == ACT_WAIT_STAMINA
-        || id == ACT_WAIT_WEATHER;
+        || id == ACT_WAIT_WEATHER || id == ACT_WEATHER_RADIO;
 }
 
 static auto progress_per_calendar_turn_for(const player_activity& activity) -> int {
@@ -609,6 +611,7 @@ void player_activity::do_turn(player& p) {
 
 void player_activity::canceled(Character& who) {
     if (type == ACT_ADV_INVENTORY && who.is_avatar()) { cancel_aim_processing(); }
+    if (type == ACT_WEATHER_RADIO) { weather_radio::restore(*this, who); }
     if (*this && actor) { actor->canceled(*this, who); }
     for (weak_ptr_fast<npc> npc : assistants()) {
         if (auto true_npc = npc.lock()) { true_npc->cancel_activity(); }

@@ -159,7 +159,7 @@ inline void proc_weather_sum(
 auto current_weather(const tripoint_abs_ms& location, const time_point& t)
     -> const weather_type_id& {
     const weather_manager& weather = get_weather();
-    const auto wgen = weather.get_cur_weather_gen();
+    const auto& wgen = weather.get_cur_weather_gen();
     if (const weather_type_id* omt_override =
             weather.get_omt_weather_override(project_to<coords::omt>(location), t)) {
         return *omt_override;
@@ -615,132 +615,81 @@ static auto to_string(const weekdays& d) -> std::string {
 }
 
 
-constexpr int NUM_FORECAST_PERIODS = 6;
-
-struct forecast_period {
-    units::temperature temp_high = -100_f;
-    units::temperature temp_low = 100_f;
-    std::map<weather_type_id, int> type_counts;
-    weekdays week_day = weekdays::MONDAY;
-    bool is_day = false;
-};
-
-// Script from Wikipedia:
-// Current time
-// The current time is hour/minute Eastern Standard Time
-// Local conditions
-// At 8 AM in Falls City, it was sunny. The temperature was 60 degrees, the dewpoint 59,
-// and the relative humidity 97%. The wind was west at 6 miles (9.7 km) an hour.
-// The pressure was 30.00 inches (762 mm) and steady.
-// Regional conditions
-// Across eastern Nebraska, southwest Iowa, and northwest Missouri, skies ranged from
-// sunny to mostly sunny. It was 60 at Beatrice, 59 at Lincoln, 59 at Nebraska City, 57 at Omaha,
-// 59 at Red Oak, and 62 at St. Joseph."
-// Forecast
-// TODAY...MOSTLY SUNNY. HIGHS IN THE LOWER 60S. NORTHEAST WINDS 5 TO 10 MPH WITH GUSTS UP TO 25
-// MPH. TONIGHT...MOSTLY CLEAR. LOWS IN THE UPPER 30S. NORTHEAST WINDS 5 TO 10 MPH. MONDAY...MOSTLY
-// SUNNY. HIGHS IN THE LOWER 60S. NORTHEAST WINDS 10 TO 15 MPH. MONDAY NIGHT...PARTLY CLOUDY. LOWS
-// AROUND 40. NORTHEAST WINDS 5 TO 10 MPH.
-
-// 0% - No mention of precipitation
-// 10% - No mention of precipitation, or isolated/slight chance
-// 20% - Isolated/slight chance
-// 30% - (Widely) scattered/chance
-// 40% or 50% - Scattered/chance
-// 60% or 70% - Numerous/likely
-// 80%, 90% or 100% - No additional modifiers (i.e. "showers and thunderstorms")
-/**
- * Generate textual weather forecast for the specified radio tower.
- */
 auto weather_forecast(const point_abs_sm& abs_sm_pos) -> std::string {
-    std::string weather_report;
-    // Local conditions
-    const auto cref =
+    const auto city =
         get_overmapbuffer(get_avatar().get_dimension())
             .closest_city(tripoint_abs_sm(abs_sm_pos, 0));
-    const std::string city_name = cref ? cref.city->name : std::string(_("#####"));
-    // Current time
-    const weather_manager& weather = get_weather();
-    weather_report += string_format(
-        //~ %1$s: time of day, %2$s: hour of day, %3$s: city name, %4$s: weather name, %5$s:
-        // temperature value
-        _("for %1$s:\nCurrently %2$s, %3$s.\nLater "), city_name,
-        print_temperature(get_weather().temperature), get_weather().weather_id->name);
+    const auto station = tripoint_abs_ms(project_to<coords::ms>(abs_sm_pos), 0);
+    const auto& generator = get_weather().get_cur_weather_gen();
+    std::string report =
+        city ? string_format(_("Forecast for the %s area"), city.city->name)
+             : _("Regional forecast");
+    report += "\n" + string_format(_("Received %s"), to_string(calendar::turn));
+    report +=
+        "\n" + std::string(_("12-hour periods · prevailing conditions and temperature range"));
 
-    // weather_report += ", the dewpoint ???, and the relative humidity ???.  ";
-    // weather_report += "The wind was <direction> at ? mi/km an hour.  ";
-    // weather_report += "The pressure was ??? in/mm and steady/rising/falling.";
-    //  TODO: wind direction and speed
-
-    // Regional conditions (simulated by choosing a random range containing the current conditions).
-    // Adjusted for weather volatility based on how many weather changes are coming up.
-    // weather_report += "Across <region>, skies ranged from <cloudiest> to <clearest>.  ";
-    // TODO: Add fake reports for nearby cities
-    // TODO: fix point types
-    const auto abs_ms_pos = tripoint_abs_ms(project_to<coords::ms>(abs_sm_pos), 0);
-
-    const time_point now_hour =
-        calendar::turn - time_duration::from_minutes(minute_of_hour<int>(calendar::turn));
-    bool now_is_day = is_day(now_hour);
-
-    int last_idx = -1;
-    bool last_is_day = now_is_day;
-    time_point last_hour = now_hour;
-
-    std::array<forecast_period, NUM_FORECAST_PERIODS> periods = {{}};
-
-    const auto& wgen = weather.get_cur_weather_gen();
-    while (true) {
-        last_hour += 1_hours;
-        // Some types of weather may happen only during the night or during the day,
-        // so skip dusk and dawn just to be safe.
-        if (is_dusk(last_hour) || is_dawn(last_hour)) { continue; }
-        bool new_is_day = is_day(last_hour);
-        if (new_is_day != last_is_day) {
-            last_is_day = new_is_day;
-            last_idx += 1;
-            if (last_idx >= NUM_FORECAST_PERIODS) { break; }
-            periods[last_idx].is_day = last_is_day;
-            periods[last_idx].week_day = day_of_week(last_hour);
+    // A short downpour can disappear in a 12-hour majority. Keep the strongest
+    // spell of precipitation alongside the prevailing conditions.
+    const auto step = activity_time_cadence::weather_refresh();
+    const int ticks = to_turns<int>(step);
+    const auto temperature_at = [&](const time_point& when) {
+        return generator.get_weather_temperature(station, when, calendar::config, g->get_seed());
+    };
+    for (int period = 0; period < 6; ++period) {
+        const time_point start = calendar::turn + period * 12_hours;
+        const auto end = start + 12_hours;
+        std::map<weather_type_id, int> counts;
+        auto low = temperature_at(start);
+        auto high = low;
+        for (int hour = 1; hour < 12; ++hour) {
+            const auto temperature = temperature_at(start + hour * 1_hours);
+            low = std::min(low, temperature);
+            high = std::max(high, temperature);
         }
-        if (last_idx < 0) { continue; }
-
-        forecast_period& period = periods[last_idx];
-
-        w_point w = wgen.get_weather(abs_ms_pos, last_hour, g->get_seed());
-        const weather_type_id& new_type = wgen.get_weather_conditions(w);
-        period.type_counts[new_type] += 1;
-        period.temp_high = std::max(period.temp_high, w.temperature);
-        period.temp_low = std::min(period.temp_low, w.temperature);
-    }
-
-    for (int i = 0; i < NUM_FORECAST_PERIODS; i++) {
-        const forecast_period& period = periods[i];
-        const weather_type_id& representative_weather = wgen.choose_representative_weather(
-            period.type_counts);
-        std::string day;
-        if (i == 0) {
-            if (period.is_day) {
-                day = _("today");
-            } else {
-                day = _("tonight");
+        auto onset = end;
+        auto easing = end;
+        weather_type_id peak = weather_type_id::NULL_ID();
+        for (auto when = start; when < end;) {
+            const auto next = time_point::from_turn((to_turn<int>(when) / ticks + 1) * ticks);
+            const auto type = current_weather(station, when);
+            counts[type] += to_turns<int>(std::min(next, end) - when);
+            if (type->precip >= precip_class::medium
+                && (onset == end || type->precip > peak->precip)) {
+                onset = when;
+                easing = end;
+                peak = type;
+            } else if (onset != end && easing == end && type != peak) {
+                easing = when;
             }
+            when = next;
+        }
+        const auto& type = generator.choose_representative_weather(counts);
+        report +=
+            "\n"
+            + string_format(
+                _("%1$s %2$s · %3$s · %4$s to %5$s"), to_string(day_of_week(start)),
+                to_string_time_of_day(start), type->name.translated(), print_temperature(low),
+                print_temperature(high));
+        if (onset == end || (onset == start && easing == end)) { continue; }
+        const auto precipitation = peak->name.translated();
+        if (onset == start) {
+            report +=
+                "\n  "
+                + string_format(
+                    _("%1$s until about %2$s."), precipitation, to_string_time_of_day(easing));
+        } else if (easing == end) {
+            report +=
+                "\n  "
+                + string_format(
+                    _("%1$s starts around %2$s."), precipitation, to_string_time_of_day(onset));
         } else {
-            if (period.is_day) {
-                day = to_string(period.week_day);
-            } else {
-                //~ %s is day of week (e.g. Friday Night)
-                day = string_format(pgettext("Forecast", "%s Night"), to_string(period.week_day));
-            }
+            report +=
+                "\n  "
+                + string_format(_("%1$s around %2$s–%3$s."), precipitation,
+                                to_string_time_of_day(onset), to_string_time_of_day(easing));
         }
-        weather_report += string_format(
-            //~ %1 is day or night of week (e.g. "Monday", or "Friday Night"),
-            //~ %2 is weather type, %3 and %4 are temperatures.
-            _("%1$s, between %3$s and %4$s, %2$s.\n"), day, representative_weather->name,
-            print_temperature(period.temp_high), print_temperature(period.temp_low));
     }
-
-    return weather_report;
+    return report;
 }
 
 /**
@@ -1119,6 +1068,42 @@ auto weather_manager::needs_forced_position_refresh(const tripoint_abs_ms& curre
     return project_to<coords::sm>(current_pos) != project_to<coords::sm>(last_weather_position);
 }
 
+static void describe_weather_change(
+    const weather_type_id& before, const weather_type_id& after, time_point& next_worsening,
+    time_point& next_improvement) {
+    const avatar& you = get_avatar();
+    if (g->new_game || g->swapping_dimensions || you.in_sleep_state() || you.is_underwater()
+        || !is_player_outside()) {
+        return;
+    }
+
+    // Prefer a visual cue for snow and a hearing cue for rain. Crossing
+    // between equally disruptive conditions should not repeat the warning.
+    const auto disruptive = [&you](const weather_type_id& type) {
+        return (!you.is_deaf() && type->sound_attn >= 4)
+            || (!you.is_blind() && type->precip >= precip_class::medium
+                && type->sight_penalty > 1.0f);
+    };
+    const bool worsening = disruptive(after);
+    auto& next = worsening ? next_worsening : next_improvement;
+    if (calendar::turn < next || worsening == disruptive(before)) { return; }
+    const auto& severe = worsening ? after : before;
+    if (!you.is_deaf() && severe->sound_attn >= 4 && (severe->rains || you.is_blind())) {
+        add_msg(
+            worsening
+                ? (severe->rains ? _("The rain muffles distant sounds.")
+                                 : _("The snow muffles distant sounds."))
+                : _("You can hear distant sounds more clearly again."));
+    } else {
+        add_msg(
+            worsening
+                ? (severe->rains ? _("Distant shapes blur in the rain.")
+                                 : _("Distant shapes blur in the snow."))
+                : _("Distant shapes are easier to make out again."));
+    }
+    next = calendar::turn + 1_hours;
+}
+
 void weather_manager::update_weather() {
     ZoneScoped;
 
@@ -1183,6 +1168,8 @@ void weather_manager::update_weather() {
 
     // Only call on_weather_changed if old_weather was a valid weather type (not initial state)
     if (weather_id != old_weather && old_weather != weather_type_id::NULL_ID()) {
+        describe_weather_change(
+            old_weather, weather_id, next_worsening_notice, next_improvement_notice);
         cata::run_hooks("on_weather_changed", [&, this](auto& params) {
             params["weather_id"] = weather_id.str();
             params["old_weather_id"] = old_weather.str();

@@ -547,10 +547,18 @@ auto vehicle::can_enable(const vehicle_part& pt, bool alert) const -> bool {
     if (pt.is_broken()) { return false; }
 
     // Disallow running a planter underground for now
-    if (pt.info().has_flag("PLANTER")
-        && (!warm_enough_to_plant(get_avatar().abs_pos()) || bub_ms_location().z() < 0)) {
-        if (alert) { add_msg(m_bad, _("It is too cold to plant anything now.")); }
-        return false;
+    if (pt.info().has_flag("PLANTER")) {
+        if (bub_ms_location().z() < 0) {
+            if (alert) { add_msg(m_bad, _("The planter can only run above ground.")); }
+            return false;
+        }
+        if (!warm_enough_to_plant(get_avatar().abs_pos())) {
+            if (alert) {
+                add_msg(m_bad,
+                        _("It is too cold to run the planter.  Try again when it warms up."));
+            }
+            return false;
+        }
     }
 
     // TODO: check fuel for combustion engines

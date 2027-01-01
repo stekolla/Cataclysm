@@ -58,6 +58,7 @@
 #    include "ui_manager.h"
 #    include "uistate.h"
 #    include "wcwidth.h"
+#    include "weather/weather_assessment.h"
 #    include "worldfactory.h"
 
 #    include <algorithm>
@@ -957,7 +958,8 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
             ? you.overmap_sight_range(::player_map_light_level(you.bub_pos().z()))
             : 100;
     const bool viewing_weather =
-        ((uistate.overmap_debug_weather || uistate.overmap_visible_weather)
+        ((uistate.overmap_debug_weather
+          || (uistate.overmap_visible_weather && weather::can_observe_sky(you)))
          && center_abs_omt.z() >= 0);
     o = corner_NW.xy().reinterpret_as<point_bub_ms>();
 
