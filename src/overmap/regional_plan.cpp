@@ -240,6 +240,24 @@ auto take_prepared(point_abs_om pos) -> std::unique_ptr<area_job> {
         const auto area = current->areas.find(pos);
         if (area != current->areas.end()) { job->replay(area->second.reservations); }
     }
+    // Reaching a new area can leave one unvisited overmap between the
+    // player and the surveyed road network (for example after a long jump).
+    // Fill just that gap on entry so the first route query can traverse it.
+    // Normal overland travel already has the intervening area on disk.
+    const auto distance = std::max(std::abs(pos.x()), std::abs(pos.y()));
+    if (distance > radius) {
+        const auto inward =
+            std::abs(pos.x()) > std::abs(pos.y())
+                ? point{pos.x() > 0 ? -1 : 1, 0}
+                : point{0, pos.y() > 0 ? -1 : 1};
+        const auto gap = pos + inward;
+        const auto known = [&](point_abs_om p) {
+            const auto it = current->areas.find(p);
+            return (it != current->areas.end() && !it->second.runs.empty())
+                || get_active_world()->overmap_exists("", p) || get_primary_overmapbuffer().has(p);
+        };
+        if (!known(gap) && known(gap + inward)) { prepare_reveal(gap); }
+    }
     return job;
 }
 

@@ -389,6 +389,51 @@ can generate natural terrain and select settlement centers in other overmaps, bu
 does not build roads or develop settlements. Requests within a run can reuse resolved
 placement plans; a new inspector invocation starts with an empty cache.
 
+### Audit roads across overmaps
+
+```sh
+./game-inspect region --seed 12345 --overmaps 9 --street-layout --placements --output out/road-region.json
+python3 scripts/audit-road-network.py out/road-region.json > out/road-audit.json
+```
+
+The audit follows reciprocal constructed links, including bridge ramps and decks. It reports
+mainland towns by their access to the largest sampled town component, records islands separately,
+and marks components that could connect outside the sample as unresolved. Inspect broken
+exits, long dead ends, and rural access points alongside the road and property counts. Expand
+the capture to resolve open boundaries. Use the captured road stages to diagnose construction
+and settlement approaches. Use browser benchmarks for end-to-end timing.
+
+The audit compares nearby mainland town pairs within the planner's search radius. Set
+`--radius` to override the radius. Add a trip with `--trip=0,0:12,34`, using absolute
+overmap tile coordinates and optional levels. Use the site's road access tile when a
+destination lies off the road. Distance counts horizontal tile steps, including those on a bridge.
+
+The shortest feasible search uses the inspector's road construction grid and existing links.
+The grid records construction subtypes, protected sites and bridge clearance. Prospective
+bridges cross straight water spans with usable land approaches in the same overmap. The search
+is exact within this terrain model and sampled area. An actual new route still needs the
+generator's reservation and construction checks. Older reports lack the construction grid
+and use a land-cover estimate. Both modes flag trips whose built road distance exceeds the
+comparison by more than 50% and more than four tiles. Inspect uncertain or excessive trips
+with matching seeds, settings and capture areas.
+
+### Measure road reveals in the browser
+
+With a current browser build, run `python3 scripts/benchmark-quest-reveal.py` in the
+disposable harness. It resets the session for each sample. It times first assignment
+of the Refugee Center mission from an ordinary start and from an explored road outside
+the initial 5×5 region. It checks destination visibility and the reported route result.
+Use the audit above to inspect physical links. A cross-boundary trip into the region
+does not measure a cold destination beyond it.
+
+The report separates setup, assignment and the next frame. By default the harness draws
+the meeting with the quest giver before assignment. Use `--immediate` to include any
+pending redraw after moving to the giver in the first frame after assignment.
+
+Entering an area beyond the
+initial region can prepare an intervening area when a single gap separates it from known
+terrain. Include the cost of that work when reviewing exploration latency.
+
 ### Replay a natural result in the browser
 
 ```sh

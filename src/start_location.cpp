@@ -27,6 +27,7 @@
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/regional_plan.h"
+#include "overmap/road_path.h"
 #include "player.h"
 #include "pldata.h"
 #include "point.h"
@@ -569,27 +570,39 @@ class start_road_distances {
 
 public:
     explicit start_road_distances(const tripoint_abs_omt& origin): center(origin.xy(), 0) {
-        using entry = std::pair<int, point>;
+        using entry = std::pair<int, tripoint_abs_omt>;
         std::priority_queue<entry, std::vector<entry>, std::greater<>> pending;
-        const auto add_road = [&](point offset, int steps) {
+        std::unordered_map<tripoint_abs_omt, int> decks;
+        const auto terrain = [](tripoint_abs_omt p) {
+            return regional_plan::terrain(p).value_or(oter_id{});
+        };
+        const auto offer = [&](tripoint_abs_omt p, int steps) {
+            const auto offset = (p.xy() - center.xy()).raw();
             if (!in_bounds(offset)) { return; }
-            auto& distance = distances[index(offset)];
+            auto& distance =
+                p.z() == 0 ? distances[index(offset)]
+                           : decks.try_emplace(p, unvisited).first->second;
             if (distance >= 0 && distance <= steps) { return; }
-            const auto terrain = regional_plan::terrain(center + offset);
-            if (!terrain || !is_ot_match("road", *terrain, ot_match_type::type)) { return; }
             distance = steps;
-            pending.emplace(steps, offset);
+            pending.emplace(steps, p);
         };
         for (int y = -road_access_radius; y <= road_access_radius; ++y) {
             for (int x = -road_access_radius; x <= road_access_radius; ++x) {
-                add_road(point(x, y), std::max(std::abs(x), std::abs(y)));
+                const auto p = center + point(x, y);
+                if (is_ot_match("road", terrain(p), ot_match_type::type)) {
+                    offer(p, std::max(std::abs(x), std::abs(y)));
+                }
             }
         }
         while (!pending.empty()) {
-            const auto [steps, offset] = pending.top();
+            const auto [steps, p] = pending.top();
             pending.pop();
-            if (steps != distances[index(offset)] || steps == start_radius) { continue; }
-            for (const auto& dir : four_adjacent_offsets) { add_road(offset + dir, steps + 1); }
+            const int best =
+                p.z() == 0 ? distances[index((p.xy() - center.xy()).raw())] : decks.at(p);
+            if (steps != best || steps == start_radius) { continue; }
+            road_network::visit_neighbors(p, terrain, [&](tripoint_abs_omt next) {
+                offer(next, steps + (next.z() == p.z()));
+            });
         }
     }
 

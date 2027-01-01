@@ -60,7 +60,9 @@ allows the planner to prepare terrain and relax city limits on the final pass.
   within 240 tiles of its giver at the Refugee Center.
 - Any pair involving another unique site uses a 60-tile straight-line minimum.
 - Ordinary starts must be within 120 tiles of the Refugee Center in a straight line.
-  Prefer road trips of 60–120 tiles. Starts at globally unique sites are exempt.
+  Prefer road trips of 60–120 tiles. Score travel over reciprocal road links, including
+  elevated bridges. A ramp changes levels without adding horizontal distance.
+  Starts at globally unique sites are exempt.
   [Start selection](../../src/start_location.cpp) checks scenario coverage before the
   player chooses a scenario. Manual and random choices use the same eligible locations.
 
@@ -74,9 +76,10 @@ The relative neighborhood graph supplies one backbone, with an exceptional link 
 nearest feasible neighbor when a settlement has no usable backbone route. The routes
 serving regional hubs become arterials instead of forming a second network. Collectors
 can reuse the frozen arterial corridors. Optional Gabriel shortcuts can reuse any
-backbone link and must improve travel over the refined backbone enough to justify paving
-new links. Coarse paths bound searches and help score sites; they do not establish road
-access or connectivity.
+backbone link. Consider a shortcut when the existing trip exceeds the candidate by both
+more than 50% and more than four tiles, even when only a short link needs paving.
+Coarse paths bound searches and help score sites. The [offline road audit](game-inspect.md#audit-roads-across-overmaps)
+compares finished trips with the shortest feasible route in the captured terrain.
 
 Follow [physical road links](../../src/overmap/road_network.cpp), including bridge ramps and
 decks, not adjacent sprites or routes drawn in a plan. An outward link reaches the edge
@@ -86,6 +89,14 @@ Use the same inputs on both sides of a crossing so generation order cannot move 
 repairs can route around protected land but cannot move a reserved crossing or its
 approach. Each overmap builds only its own segment; never generate or rewrite a neighbor
 to make a seam match. Report unresolved routes instead of overwriting protected sites.
+
+Before developing mainland streets, follow physical roads from built exits. For an
+unconnected town, try local repairs, then move the town to a nearby connected road
+where its footprint fits. Retry within a wider area of the same overmap before omitting
+a proposal. Shared approaches and protected sites stay fixed. The inspector reports
+repairs, relocations and omissions under `settlement_access`. The local check cannot
+prove where a road leads beyond the border. Use the regional audit to trace it.
+
 [Water-access island towns](tune-regional-generation.md#water-access-island-towns) are
 intentionally separate from the mainland network, not failed road connections.
 Their placement uses a separate seed for each overmap so mainland road and property

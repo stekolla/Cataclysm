@@ -772,6 +772,7 @@ void add_array_to_set(
 
 int JsonIn::tell() {
     if (stream->good()) {
+        if (auto* const mem = memory_buffer(*stream)) { return static_cast<int>(mem->position()); }
         return static_cast<int>(
             stream->rdbuf()->pubseekoff(0, std::ios_base::cur, std::ios_base::in));
     }
@@ -787,8 +788,16 @@ char JsonIn::peek() {
 bool JsonIn::good() { return stream->good(); }
 
 void JsonIn::seek(int pos) {
-    stream->clear();
-    stream->seekg(pos);
+    // Member reads repeatedly revisit offsets in the same owned buffer.
+    // Keep normal stream error handling for invalid offsets and other streams.
+    if (auto* const mem = memory_buffer(*stream);
+        mem && pos >= 0 && static_cast<size_t>(pos) <= mem->contents().size()) {
+        if (!stream->good()) { stream->clear(); }
+        mem->seek_to(pos);
+    } else {
+        stream->clear();
+        stream->seekg(pos);
+    }
     ate_separator = false;
 }
 
@@ -1208,6 +1217,11 @@ std::string JsonIn::get_string() {
                     }
                     s.append(unread.data(), length);
                     mem->advance(length);
+                    if (length < unread.size() && unread[length] == '"') {
+                        mem->advance(1);
+                        end_value();
+                        return s;
+                    }
                     if (length == 0) { break; }
                 }
             } else if (stream->good()) {

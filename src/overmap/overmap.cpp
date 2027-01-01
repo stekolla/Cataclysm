@@ -60,6 +60,7 @@
 #include "regional_roads.h"
 #include "regional_settings.h"
 #include "rng.h"
+#include "road_path.h"
 #include "rotatable_symbols.h"
 #include "rural_road_routes.h"
 #include "sets_intersect.h"
@@ -4173,6 +4174,8 @@ template <typename Candidates>
 auto settlement_sites(point_abs_om position, unsigned int seed, const Candidates& candidates)
     -> std::vector<city>;
 
+auto settlement_gap(const city& a, const city& b) -> int;
+
 template <typename Visit> auto survey_lake_origins(int minimum, const Visit& visit) -> bool {
     // Every qualifying lake must intersect a surveyed line or cross a border.
     const auto stride = 1 + static_cast<int>(std::sqrt(minimum - 1));
@@ -5021,13 +5024,15 @@ void overmap::generate(
             const auto preview_rng = scoped_rng(overmap_generation::mix(dimension_seed, 718));
             return neighboring_settlements(destination_roads.get(), loc);
         }();
-        planned_city_count = cities.size();
         has_destination_roads = static_cast<bool>(destination_roads);
         if (destination_roads) {
             build_destination_roads(planned, dimension_seed);
         } else {
             place_roads(dimension_seed);
         }
+        // Failed mainland proposals may move or be omitted while the
+        // road network is still detached and before local development.
+        planned_city_count = cities.size();
         for (const auto& connection : pending_unique_connections) {
             if (connection.endpoint.z() != 0 || connection.connection.str() != "local_road") {
                 continue;
@@ -5195,7 +5200,7 @@ void overmap::build_destination_roads(
                                 enters && !road_network::exits_at(*this, {start, 0}) ? start : end;
                             return false;
                         }
-                        if (!road_network::reachable(*this, {start, 0}).contains({end, 0})) {
+                        if (!road_network::has_route(*this, {start, 0}, {end, 0})) {
                             failure = "segment endpoints not connected";
                             obstruction = start;
                             return false;
@@ -5298,6 +5303,170 @@ void overmap::build_destination_roads(
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - started)
                 .count();
         road_network::observe_regional_roads(*this, "destination_construction", metrics);
+    }
+
+    if (std::ranges::any_of(cities, [&](const city& town) { return !is_island_town(town.pos); })) {
+        regional_plan::phase_timer repair_timer;
+        const auto repair_started = std::chrono::steady_clock::now();
+        auto repairs = road_network::regional_road_metrics{};
+        // The regional plan fixes both sides of each crossing. A town can
+        // join one of these components through physical links, including bridges.
+        auto connected_roads = road_network::roads_from_exits(*this);
+        std::bitset<OMAPX * OMAPY> connected;
+        for (const auto p : connected_roads) { connected.set(surface_index(p)); }
+        const auto has_access = [&](point_om_omt p) { return connected.test(surface_index(p)); };
+        const auto needs_access = [&](const city& town) {
+            return !is_island_town(town.pos) && !has_access(town.pos);
+        };
+        if (std::ranges::any_of(cities, needs_access)) {
+            const auto repair_rng = scoped_rng(
+                overmap_generation::sample(seed, {loc.x(), loc.y()}));
+            const auto repair_cache = overmap_connection::scoped_subtype_cache();
+            // Edge contracts, existing elevated spans and reserved properties
+            // are immutable during the local repair.
+            const auto fixed_approaches = reserve_road_approaches(routes, bounds);
+            std::vector<std::pair<tripoint_om_omt, oter_id>> fixed_terrain;
+            for (const auto p : fixed_approaches) { fixed_terrain.emplace_back(p, ter(p)); }
+            const auto usable = [&](tripoint_om_omt p) {
+                return inbounds(p, 1) && allowed(p) && !fixed_approaches.contains(p)
+                    && ter(p + tripoint_above) == get_default_terrain(1);
+            };
+            const auto connect = [&](point_om_omt start, int reach, int max_contacts) {
+                if (has_access(start)) { return true; }
+                if (!usable({start, 0}) || !road.can_start_at(ter({start, 0}))) { return false; }
+                std::vector<point_om_omt> contacts;
+                for (const auto p : connected_roads) {
+                    if (manhattan_dist(start, p) <= reach && usable({p, 0}) && road.has(ter({p, 0}))
+                        && ter({p, 0})->is_linear()) {
+                        contacts.push_back(p);
+                    }
+                }
+                std::ranges::sort(contacts, {}, [start](auto p) {
+                    return std::pair{manhattan_dist(start, p), p};
+                });
+                std::vector<point_om_omt> attempted;
+                for (const auto target : contacts) {
+                    if (std::ranges::any_of(attempted, [&](auto p) {
+                            return manhattan_dist(p, target) < 4;
+                        })) {
+                        continue;
+                    }
+                    attempted.push_back(target);
+                    const auto route_rng = scoped_rng(overmap_generation::sample(
+                        overmap_generation::sample(seed, {start.x(), start.y()}),
+                        {target.x(), target.y()}));
+                    const auto cache = overmap_connection::scoped_subtype_cache();
+                    const auto permitted = [&](tripoint_om_omt p) {
+                        return usable(p)
+                            && manhattan_dist(start, p.xy()) + manhattan_dist(p.xy(), target)
+                                   <= reach;
+                    };
+                    ++repairs.routing_attempts;
+                    const auto path = lay_out_connection(road, start, target, 0, false, permitted);
+                    std::set<tripoint_om_omt> reached;
+                    if (path.nodes.size() >= 2 && commit_city_access([&] {
+                            if (!build_connection(road, path, 0)
+                                || !std::ranges::all_of(fixed_terrain, [&](const auto& entry) {
+                                       return ter(entry.first) == entry.second;
+                                   })) {
+                                return false;
+                            }
+                            reached = road_network::reachable(*this, {start, 0});
+                            return reached.contains({target, 0});
+                        })) {
+                        classify_road_path(path, road_network::road_class::collector);
+                        repairs.tiles_built += static_cast<int>(path.nodes.size());
+                        ++repairs.routes_built;
+                        for (const auto p : reached) {
+                            if (p.z() == 0 && !has_access(p.xy())) {
+                                connected.set(surface_index(p.xy()));
+                                connected_roads.push_back(p.xy());
+                            }
+                        }
+                        return true;
+                    }
+                    if (std::ssize(attempted) == max_contacts) { break; }
+                }
+                return false;
+            };
+
+            // Relocation is replayed from the unchanged town proposals and
+            // road plan. It never changes an endpoint in a neighboring overmap.
+            const auto move_to_road = [&](city& town, int reach) {
+                std::vector<point_om_omt> candidates;
+                for (const auto p : connected_roads) {
+                    if (manhattan_dist(town.pos, p) <= reach && usable({p, 0})
+                        && road.has(ter({p, 0})) && ter({p, 0})->is_linear()) {
+                        candidates.push_back(p);
+                    }
+                }
+                std::ranges::sort(candidates, {}, [&](auto p) {
+                    return std::pair{manhattan_dist(town.pos, p), p};
+                });
+                const auto suitable = [&](point_om_omt center) {
+                    city proposal = town;
+                    proposal.pos = center;
+                    const auto footprint = citygen::development_footprint(proposal, loc);
+                    const auto area = footprint.bounds();
+                    // Stay beyond the maximum town gap from every border.
+                    // Neighboring town proposals can therefore stay frozen.
+                    constexpr int border_gap = 10;
+                    if (!inbounds(area.p_min, border_gap)
+                        || !inbounds(area.p_max - point{1, 1}, border_gap)) {
+                        return false;
+                    }
+                    if (std::ranges::any_of(cities, [&](const city& other) {
+                            return &other != &town
+                                && footprint.within_gap(
+                                    citygen::development_footprint(other, loc),
+                                    settlement_gap(town, other));
+                        })) {
+                        return false;
+                    }
+                    for (const auto p :
+                         point_range<point_om_omt>(area.p_min, area.p_max - point{1, 1})) {
+                        if (footprint.contains(p)
+                            && (!allowed({p, 0}) || fixed_approaches.contains({p, 0}))) {
+                            return false;
+                        }
+                    }
+                    return true;
+                };
+                const auto nearest = std::ranges::find_if(candidates, suitable);
+                if (nearest == candidates.end()) { return false; }
+                DebugLog(DL::Info, DC::MapGen)
+                    << "Relocated settlement in " << loc.to_string() << " from "
+                    << town.pos.to_string() << " to " << nearest->to_string();
+                town.pos = *nearest;
+                ++repairs.settlements_relocated;
+                return true;
+            };
+            for (auto& town : cities) {
+                if (!needs_access(town)) { continue; }
+                ++repairs.candidates;
+                if (connect(town.pos, 24, 4) || move_to_road(town, 12)) { continue; }
+                // Reuse other regional corridors inside this overmap before
+                // rejecting a town. Shared crossings and neighboring areas
+                // are unchanged by this wider attempt.
+                if (!connect(town.pos, 56, 8)) { move_to_road(town, 24); }
+            }
+            std::erase_if(cities, [&](const city& town) {
+                if (!needs_access(town)) { return false; }
+                ++repairs.settlements_omitted;
+                DebugLog(DL::Warn, DC::MapGen)
+                    << "Omitted settlement with no regional road access in " << loc.to_string()
+                    << " at " << town.pos.to_string();
+                return true;
+            });
+        }
+        repair_timer.mark("settlement_access");
+        if (road_network::observe_regional_roads) {
+            repairs.milliseconds =
+                std::chrono::duration<double, std::milli>(
+                    std::chrono::steady_clock::now() - repair_started)
+                    .count();
+            road_network::observe_regional_roads(*this, "settlement_access", repairs);
+        }
     }
 }
 
@@ -7294,10 +7463,17 @@ auto overmap_connection_cache::get_all(const overmap_connection_id& id, const in
 auto overmap_connection_cache::get_closests(
     const overmap_connection_id& id, const int z, const point_om_omt& pos)
     -> std::vector<point_om_omt> {
-    std::vector<point_om_omt> sorted = get_all(id, z);
-    std::ranges::sort(sorted, {}, [&pos](const auto& closest) {
-        return std::tuple{rl_dist(pos, closest), closest.x(), closest.y()};
-    });
+    // connect_special tries at most eleven origins. Keep their exact ordering
+    // without sorting or copying every cached street in a dense settlement.
+    const auto& points = get_all(id, z);
+    std::vector<point_om_omt> sorted(std::min<std::size_t>(11, points.size()));
+    std::partial_sort_copy(
+        points.begin(), points.end(), sorted.begin(), sorted.end(), [&pos](auto a, auto b) {
+            const auto rank = [&pos](const auto& closest) {
+                return std::tuple{rl_dist(pos, closest), closest.x(), closest.y()};
+            };
+            return rank(a) < rank(b);
+        });
 
     return sorted;
 }
@@ -8013,12 +8189,11 @@ auto overmap::connect_special(
         return true;
     }
     int attempts = 0;
-    if (connection_cache) {
+    if (!trapped && connection_cache) {
         for (const auto& from : connection_cache->get_closests(id, endpoint.z(), endpoint.xy())) {
             if (link(from)) { return true; }
-            if (++attempts > 10) { break; }
         }
-    } else {
+    } else if (!trapped) {
         for (const auto& from : closest_points_first(endpoint, OMAPX)) {
             if (!inbounds(from) || std::ranges::contains(site_tiles, from)
                 || !check_ot(connection.default_terrain.str(), ot_match_type::type, from)) {
@@ -8960,6 +9135,7 @@ void overmap::place_planned_uniques(
             std::unordered_set<tripoint_om_omt> occupied;
             std::unique_ptr<site_placement::surface_clearance> clearance;
             std::bitset<OMAPX * OMAPY> settled;
+            std::optional<std::bitset<OMAPX * OMAPY>> mainland;
             std::optional<std::vector<city>> neighboring_towns;
             std::unordered_map<tripoint_om_omt, oter_id> edits;
             std::array<bool, 4> surveyed{};
@@ -9348,6 +9524,34 @@ void overmap::place_planned_uniques(
                 std::vector<finalist> seam_finalists;
                 constexpr int shortlist_size = 8;
 
+                // A legal driveway can still be on a pocket of land cut off by a
+                // lake. Screen these out before spending a whole placement attempt.
+                // This coarse test allows river crossings. The actual road builder
+                // still verifies spans, turns and all reserved approaches.
+                const bool check_access =
+                    required && !fallback && destination_roads && !preview.cities.empty()
+                    && std::ranges::any_of(special.connections, rural_road_access);
+                if (check_access && !area.mainland) {
+                    auto& land = area.mainland.emplace();
+                    std::bitset<OMAPX * OMAPY> visited;
+                    auto pending = std::vector<point_om_omt>();
+                    const auto add = [&](point_om_omt p) {
+                        if (!inbounds(p, 1)) { return; }
+                        const auto index = surface_index(p);
+                        if (visited.test(index)) { return; }
+                        visited.set(index);
+                        const auto tile = preview.ter({p, 0});
+                        if (tile->is_lake() || tile->is_lake_shore()) { return; }
+                        land.set(index);
+                        pending.push_back(p);
+                    };
+                    for (const auto& town : preview.cities) { add(town.pos); }
+                    for (std::size_t i = 0; i < pending.size(); ++i) {
+                        for (auto dir : om_direction::all) {
+                            add(pending[i] + om_direction::displace(dir));
+                        }
+                    }
+                }
                 const auto rejected = regional_plan::rejected_origin(special.id);
                 constexpr int optional_position_budget = 2048;
                 const auto budget =
@@ -9443,6 +9647,15 @@ void overmap::place_planned_uniques(
                                     && connection.connection->can_start_at(terrain);
                             });
                         if (!connections_fit) { continue; }
+                        if (check_access
+                            && std::ranges::none_of(special.connections, [&](const auto& link) {
+                                   if (!rural_road_access(link)) { return false; }
+                                   const auto port =
+                                       origin + om_direction::rotate(link.p, rotation);
+                                   return area.mainland->test(surface_index(port.xy()));
+                               })) {
+                            continue;
+                        }
 
                         auto preparation = std::vector<tripoint_om_omt>();
                         if (needs_preparation) {

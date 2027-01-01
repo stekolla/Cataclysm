@@ -26,6 +26,7 @@
 #include "overmap/om_direction.h"
 #include "overmap/omdata.h"
 #include "overmap/overmap.h"
+#include "overmap/overmap_connection.h"
 #include "overmap/overmap_special.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/road_network.h"
@@ -57,6 +58,22 @@
 namespace {
 
 constexpr int max_overmaps = 16;
+
+auto feasible_road_tile(const overmap& om, tripoint_om_omt p) -> char {
+    const auto above = p + tripoint_above;
+    if (om.is_unique_site_reserved(p) || om.is_unique_site_reserved(above)
+        || om.overmap_special_at(p) || om.overmap_special_at(above)) {
+        return ' ';
+    }
+    const auto& road = *overmap_connection_id("local_road");
+    const auto* subtype = road.pick_subtype_for(om.ter(p));
+    if (!subtype) { return ' '; }
+    if (subtype->terrain->has_flag(oter_flags::is_bridge)) {
+        // Existing decks and ramps are already represented by the physical links.
+        return om.ter(above) == oter_str_id("open_air").id() ? '~' : ' ';
+    }
+    return subtype->allows_turns() ? '+' : '-';
+}
 
 template <typename Coord> auto xyz(const Coord& p) -> std::array<int, 3> {
     return {p.x(), p.y(), p.z()};
@@ -366,8 +383,19 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
             std::vector<std::pair<overmap_special_id, site>> rural_sites;
             std::vector<std::tuple<int, int, std::string>> unique_tiles;
             std::vector<std::string> land_cover;
+            std::vector<std::string> feasible_road_rows;
             std::vector<std::tuple<int, int, std::string, int, std::string>> agriculture;
-            if (req.street_layout) { land_cover.resize(OMAPY); }
+            if (req.street_layout) {
+                land_cover.resize(OMAPY);
+                feasible_road_rows.resize(OMAPY);
+                const auto audit_rng = scoped_rng(req.seed);
+                const auto subtype_cache = overmap_connection::scoped_subtype_cache();
+                for (int y = 0; y < OMAPY; ++y) {
+                    for (int x = 0; x < OMAPX; ++x) {
+                        feasible_road_rows[y] += feasible_road_tile(om, {x, y, 0});
+                    }
+                }
+            }
             for (int y = 0; y < OMAPY; ++y) {
                 for (int x = 0; x < OMAPX; ++x) {
                     const tripoint_om_omt local(x, y, search_z);
@@ -433,6 +461,10 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                         out.member("search_expansions", metrics.expansions);
                         out.member("routes_built", metrics.routes_built);
                         out.member("routes_unresolved", metrics.routes_unresolved);
+                        if (stage == "settlement_access") {
+                            out.member("settlements_relocated", metrics.settlements_relocated);
+                            out.member("settlements_omitted", metrics.settlements_omitted);
+                        }
                         out.member("crossings_committed", metrics.crossings_committed);
                         out.member("tiles_built", metrics.tiles_built);
                         out.member("lots_served", metrics.lots_served);
@@ -444,6 +476,7 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                 out.end_object();
                 if (req.street_layout) {
                     out.member("land_cover", land_cover);
+                    out.member("feasible_road_rows", feasible_road_rows);
                     write_array(out, "agricultural_tiles", [&] {
                         for (const auto& [x, y, id, rotation, special] : agriculture) {
                             out.start_array();
@@ -546,12 +579,19 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                         out.member("position", xyz(p));
                         out.member("component", component);
                         out.member("outward", outward);
+                        bool observed = false;
+                        bool wrote_approach = false;
+                        int outward_links = 0;
+                        int reciprocal_links = 0;
                         for (const auto dir : om_direction::all) {
                             const auto next = p + om_direction::displace(dir);
                             if (overmap::inbounds(next)) { continue; }
-                            if (!outward) {
+                            const auto bit = 1 << static_cast<int>(dir);
+                            if (om.road_class_at(p, next)) { outward_links |= bit; }
+                            if (!outward && !wrote_approach) {
                                 const auto inward = om_direction::displace(
                                     om_direction::opposite(dir));
+                                wrote_approach = true;
                                 write_array(out, "approach", [&] {
                                     for (int depth = 0; depth < 6; ++depth) {
                                         out.write(om.ter(p + inward * depth).id());
@@ -561,12 +601,15 @@ void write_regions(JsonOut& out, overmapbuffer& buffer, mapbuffer& maps, const r
                             const auto absolute_next = project_combine(area, next);
                             const auto neighbor = project_to<coords::om>(absolute_next.xy());
                             if (!std::ranges::contains(areas, neighbor)) { continue; }
+                            observed = true;
                             const auto kind =
                                 buffer.road_class_at(project_combine(area, p), absolute_next);
-                            out.member("reciprocal", kind.has_value());
-                            if (kind) { reciprocal_components.insert(component); }
-                            break;
+                            if (kind) { reciprocal_links |= bit; }
                         }
+                        if (observed) { out.member("reciprocal", reciprocal_links != 0); }
+                        if (reciprocal_links) { reciprocal_components.insert(component); }
+                        out.member("outward_links", outward_links);
+                        out.member("reciprocal_links", reciprocal_links);
                         out.end_object();
                     }
                 });

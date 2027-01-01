@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bitset>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -72,12 +73,16 @@ auto links_vertical(const oter_id& lower, const oter_id& upper) -> bool {
         && lower->get_dir() == upper->get_dir();
 }
 
-template <typename Visit> void flood(const overmap& om, tripoint_om_omt start, const Visit& visit) {
+template <typename Visit>
+void flood(
+    const overmap& om, tripoint_om_omt start, const Visit& visit,
+    const tripoint_om_omt* target = nullptr) {
     if (!is_road(om, start) || !visit(start)) { return; }
     const auto& connection = *road;
     std::vector<tripoint_om_omt> pending{start};
     for (size_t i = 0; i < pending.size(); ++i) {
         const auto p = pending[i];
+        if (target && p == *target) { break; }
         const auto id = om.ter(p);
         for (const auto dir : om_direction::all) {
             if (!points_toward(connection, id, dir)) { continue; }
@@ -97,12 +102,29 @@ template <typename Visit> void flood(const overmap& om, tripoint_om_omt start, c
 
 } // namespace
 
+void visit_neighbors(
+    tripoint_abs_omt p, const std::function<oter_id(tripoint_abs_omt)>& terrain,
+    const std::function<void(tripoint_abs_omt)>& visit) {
+    const auto& connection = *road;
+    const auto id = terrain(p);
+    for (const auto dir : om_direction::all) {
+        if (!points_toward(connection, id, dir)) { continue; }
+        const auto next = p + om_direction::displace(dir);
+        if (points_toward(connection, terrain(next), om_direction::opposite(dir))) { visit(next); }
+    }
+    if (ground(id) || ramp(id)) {
+        const auto next = p + (ground(id) ? tripoint_above : tripoint_below);
+        if (ground(id) ? links_vertical(id, terrain(next)) : links_vertical(terrain(next), id)) {
+            visit(next);
+        }
+    }
+}
+
 auto find_road_path(
     tripoint_abs_omt source, tripoint_abs_omt destination,
     const std::function<oter_id(tripoint_abs_omt)>& terrain) -> std::vector<tripoint_abs_omt> {
     // Treat a bridge or dam as a pair of vertical links with a deck between
     // them. Searching surface terrain alone stops at the first bridgehead.
-    const auto& connection = *road;
     std::unordered_map<tripoint_abs_omt, tripoint_abs_omt> parent;
     std::vector<tripoint_abs_omt> pending{source};
     parent.emplace(source, source);
@@ -113,25 +135,9 @@ auto find_road_path(
             while (path.back() != source) { path.push_back(parent.at(path.back())); }
             return path;
         }
-        const auto id = terrain(p);
-        for (const auto dir : om_direction::all) {
-            if (!points_toward(connection, id, dir)) { continue; }
-            const auto next = p + om_direction::displace(dir);
-            if (!parent.contains(next)
-                && points_toward(connection, terrain(next), om_direction::opposite(dir))) {
-                parent.emplace(next, p);
-                pending.push_back(next);
-            }
-        }
-        if (ground(id) || ramp(id)) {
-            const auto next = p + (ground(id) ? tripoint_above : tripoint_below);
-            if (!parent.contains(next)
-                && (ground(id) ? links_vertical(id, terrain(next))
-                               : links_vertical(terrain(next), id))) {
-                parent.emplace(next, p);
-                pending.push_back(next);
-            }
-        }
+        visit_neighbors(p, terrain, [&](tripoint_abs_omt next) {
+            if (parent.try_emplace(next, p).second) { pending.push_back(next); }
+        });
     }
     return {};
 }
@@ -184,6 +190,44 @@ auto reachable(const overmap& om, tripoint_om_omt start) -> std::set<tripoint_om
     return result;
 }
 
+auto has_route(const overmap& area, tripoint_om_omt start, tripoint_om_omt end) -> bool {
+    // Construction checks only need a single path. Avoid allocating a tree
+    // node per road and walking the rest of the network beyond the target.
+    std::bitset<2 * OMAPX * OMAPY> visited;
+    bool found = false;
+    flood(
+        area, start,
+        [&](tripoint_om_omt p) {
+            if (p.z() < 0 || p.z() > 1) { return false; }
+            const auto i = (p.z() * OMAPY + p.y()) * OMAPX + p.x();
+            if (visited.test(i)) { return false; }
+            visited.set(i);
+            if (p == end) { found = true; }
+            return true;
+        },
+        &end);
+    return found;
+}
+
+auto roads_from_exits(const overmap& area) -> std::vector<point_om_omt> {
+    std::vector<point_om_omt> surface;
+    const auto exits = area.connections_out.find(road);
+    if (exits == area.connections_out.end() || exits->second.empty()) { return surface; }
+    std::bitset<2 * OMAPX * OMAPY> visited;
+    const auto visit = [&](tripoint_om_omt p) {
+        if (p.z() < 0 || p.z() > 1) { return false; }
+        const auto i = (p.z() * OMAPY + p.y()) * OMAPX + p.x();
+        if (visited.test(i)) { return false; }
+        visited.set(i);
+        if (p.z() == 0) { surface.push_back(p.xy()); }
+        return true;
+    };
+    for (const auto exit : exits->second) {
+        if (exit.z() == 0 && exits_at(area, exit)) { flood(area, exit, visit); }
+    }
+    return surface;
+}
+
 auto label_components(const overmap& om) -> components {
     components result;
     int next = 0;
@@ -207,13 +251,6 @@ auto destination_components(const overmap& om, const components& roads) -> std::
             if (const auto at = roads.find(p); at != roads.end() && exits_at(om, p)) {
                 connected.insert(at->second);
             }
-        }
-    }
-    auto towns = std::set<int>();
-    for (const auto& town : om.cities) {
-        if (om.is_island_town(town.pos)) { continue; }
-        if (const auto at = roads.find({town.pos, 0}); at != roads.end()) {
-            if (!towns.insert(at->second).second) { connected.insert(at->second); }
         }
     }
     return connected;
@@ -630,7 +667,7 @@ void overmap::place_roads(unsigned int seed) {
             kind == road_class::arterial);
         if (path.nodes.empty() || !commit_city_access([&] {
                 return build_connection(road, path, 0)
-                    && road_network::reachable(*this, {a, 0}).contains({b, 0})
+                    && road_network::has_route(*this, {a, 0}, {b, 0})
                     && (inbounds(a, 1) || road_network::exits_at(*this, {a, 0}))
                     && (inbounds(b, 1) || road_network::exits_at(*this, {b, 0}));
             })) {
@@ -791,7 +828,7 @@ void overmap::connect_secondary_roads(
                         }
                     }
                     return build_connection(road, path, 0) && road_network::exits_at(*this, exit)
-                        && road_network::reachable(*this, exit).contains({target, 0});
+                        && road_network::has_route(*this, exit, {target, 0});
                 })) {
                 return false;
             }
@@ -1285,12 +1322,14 @@ auto overmap::place_regional_roads(
 }
 
 void overmap::verify_settlement_roads() const {
-    const auto components = road_network::label_components(*this);
-    const auto connected = road_network::destination_components(*this, components);
+    // The final check only needs reachability, not a complete component
+    // label for every surface and elevated road on the overmap.
+    std::bitset<OMAPX * OMAPY> connected;
+    for (const auto p : road_network::roads_from_exits(*this)) { connected.set(tile_index(p)); }
     const auto exits = connections_out.find(overmap_connection_id("local_road"));
     if (exits != connections_out.end()) {
         for (const auto p : exits->second) {
-            if (!components.contains(p) || !road_network::exits_at(*this, p)) {
+            if (!road_network::exits_at(*this, p)) {
                 DebugLog(DL::Warn, DC::MapGen)
                     << "Unbuilt road exit in " << loc.to_string() << " at " << p.to_string();
             }
@@ -1298,8 +1337,7 @@ void overmap::verify_settlement_roads() const {
     }
     for (const auto& town : cities) {
         if (is_island_town(town.pos)) { continue; }
-        const auto found = components.find({town.pos, 0});
-        if (found != components.end() && connected.contains(found->second)) { continue; }
+        if (connected.test(tile_index(town.pos))) { continue; }
         DebugLog(DL::Warn, DC::MapGen)
             << "Settlement has no regional road access in " << loc.to_string() << " at "
             << town.pos.to_string();
@@ -1347,7 +1385,7 @@ void overmap::connect_unique_road_access(unsigned int seed) {
         });
         const auto unique = std::ranges::unique(contacts);
         contacts.erase(unique.begin(), unique.end());
-        return std::ranges::any_of(contacts | std::views::take(6), [&](auto p) {
+        const auto connect = [&](point_om_omt p) {
             if (p == endpoint.xy()) {
                 if (direction == cube_direction::last) { return true; }
                 pf::directed_path<point_om_omt> entrance;
@@ -1361,8 +1399,35 @@ void overmap::connect_unique_road_access(unsigned int seed) {
             });
             return !path.nodes.empty() && commit_city_access([&] {
                 return build_connection(road, path, 0, direction)
-                    && road_network::reachable(*this, endpoint).contains({p, 0});
+                    && road_network::has_route(*this, endpoint, {p, 0});
             });
+        };
+        if (std::ranges::any_of(contacts | std::views::take(6), connect)) { return true; }
+        if (!required) { return false; }
+        // A protected property can cut off every nearby arterial approach.
+        // Try a few distinct connected local roads before retrying the region.
+        std::vector<point_om_omt> alternatives;
+        for (const auto& [tile, component] : *physical) {
+            if (tile.z() == 0 && inbounds(tile, 1) && regional.contains(component)
+                && road.has(ter(tile)) && ter(tile)->is_linear()
+                && !overmap_special_placements.contains(tile)) {
+                alternatives.push_back(tile.xy());
+            }
+        }
+        std::ranges::sort(alternatives, {}, [&](auto p) {
+            return std::pair{manhattan_dist(p, endpoint.xy()), p};
         });
+        contacts.resize(std::min<std::size_t>(contacts.size(), 6));
+        for (auto p : alternatives) {
+            if (std::ranges::any_of(contacts, [&](auto tried) {
+                    return manhattan_dist(p, tried) < 4;
+                })) {
+                continue;
+            }
+            if (connect(p)) { return true; }
+            contacts.push_back(p);
+            if (contacts.size() >= 10) { break; }
+        }
+        return false;
     });
 }

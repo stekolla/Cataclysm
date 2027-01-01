@@ -775,6 +775,9 @@ TEST_CASE(
     const auto towns = std::array{
         regional_roads::settlement{{20, 20}, 8}, regional_roads::settlement{{60, 20}, 3},
         regional_roads::settlement{{40, 49}, 4}};
+    bool missing_link = false;
+    SECTION("independent corridor") {}
+    SECTION("short missing link between existing approaches") { missing_link = true; }
     int furthest_lookup = 0;
     auto planner = regional_roads::planner(
         {world_seed, 8, 3, {4096, 4096}},
@@ -786,7 +789,17 @@ TEST_CASE(
             }
             return result;
         },
-        [](point p) {
+        [missing_link](point p) {
+            // Both approaches share the stem to the third town.
+            // Eight missing steps on the direct route would force a 70-step trip.
+            if (missing_link) {
+                const bool valid =
+                    (p.y == 20 && 20 <= p.x && p.x <= 60)
+                    || ((p.x == 36 || p.x == 44) && 20 <= p.y && p.y <= 35)
+                    || (p.y == 35 && 36 <= p.x && p.x <= 44)
+                    || (p.x == 40 && 35 <= p.y && p.y <= 49);
+                return regional_roads::ground{valid ? 0 : -1, valid};
+            }
             const bool valid =
                 20 <= p.x && p.x <= 60 && 20 <= p.y && p.y <= 49
                 && (p.x == 20 || p.x == 60 || p.y == 20 || p.y == 49);
@@ -1054,6 +1067,7 @@ auto generate_live_overmaps(std::array<int, 2> order, bool reload, bool share_un
     const auto restore_rng = restore_on_out_of_scope(gameplay_rng);
     auto info = WORLDINFO();
     info.world_name = "test_seeded_overmap_" + get_pid_string();
+    info.active_mod_order = original_world->active_mod_order;
     info.initialize_seed("0");
     REQUIRE_FALSE(dir_exist(info.folder_path()));
     const auto cleanup = on_out_of_scope([&] {
@@ -1446,6 +1460,7 @@ TEST_CASE("overmap_generation_uses_explicit_world_inputs", "[integration][overma
     const auto dim = dimension_id("test_seeded_overmap");
     auto info = WORLDINFO();
     info.world_name = "test_explicit_overmap_inputs_" + get_pid_string();
+    info.active_mod_order = original_world->active_mod_order;
     REQUIRE_FALSE(dir_exist(info.folder_path()));
     const auto cleanup = on_out_of_scope([&] {
         unload_overmapbuffer_dimension(dim);

@@ -166,7 +166,7 @@ template <bool TrackBends = false, typename Cost>
 auto find_path(
     point a, point b, int stride, Cost cost, int* expansions,
     int limit = std::numeric_limits<int>::max(), int step_cost = 1, int arrival = no_direction,
-    std::optional<area> grid = std::nullopt) -> std::vector<point> {
+    std::optional<area> grid = std::nullopt, int turn_cost = 0) -> std::vector<point> {
     using entry = std::tuple<int, int, step>;
     auto pending = std::priority_queue<entry, std::vector<entry>, std::greater<entry>>();
     auto visited = std::unordered_map<step, visit, step_hash>();
@@ -218,7 +218,14 @@ auto find_path(
             auto& previous = state(next);
             if (previous.cost <= total) { continue; }
             previous = {total, current};
-            pending.emplace(total + length(next.p, b) / stride * step_cost, -total, next);
+            // Each outstanding axis requires travel in its target direction. At most
+            // one of those directions can continue the current heading without a turn.
+            const auto delta = b - next.p;
+            const int turns =
+                (delta.x != 0) + (delta.y != 0)
+                - (delta.x * directions[dir].x + delta.y * directions[dir].y > 0);
+            const int remaining = length(next.p, b) / stride * step_cost + turns * turn_cost;
+            if (total + remaining <= limit) { pending.emplace(total + remaining, -total, next); }
         }
     }
     return {};
@@ -496,11 +503,11 @@ private:
         return at->second;
     }
 
-    auto exact_cost(step from, step to) -> int {
+    auto exact_cost(step from, step to, bool& allows_turns) -> int {
         const auto a = surface(from.p);
         const auto b = surface(to.p);
         if (a.construction_cost < 0 || b.construction_cost < 0) { return -1; }
-        if (to.bent && !a.allows_turns) { return -1; }
+        allows_turns = a.allows_turns;
         const auto base_a = align(from.p, config.overmap_size);
         const auto base_b = align(to.p, config.overmap_size);
         const auto edge_allowed = [&](point p, point base, ground tile) {
@@ -551,7 +558,8 @@ private:
                 return 24 + ground_cost + turn;
             },
             work ? &work->coarse_expansions : nullptr, std::numeric_limits<int>::max(), 24,
-            no_direction, area{align(envelope.min, coarse_grid), align(envelope.max, coarse_grid)});
+            no_direction, area{align(envelope.min, coarse_grid), align(envelope.max, coarse_grid)},
+            arterial ? 16 : 9);
         return at->second;
     }
 
@@ -568,22 +576,40 @@ private:
         coarse_bounds.max += coarse_grid - point{1, 1};
         const auto search = [&](const road_links& reference, area bounds, const auto& ribbon) {
             if (work) { ++work->exact_searches; }
+            // Arrivals with different headings share the same directed construction
+            // cost. Cache only within this ribbon and reference network. Turn legality
+            // and the consecutive bend penalty still depend on the arrival state.
+            struct edge_costs {
+                std::array<int, 4> weight = {-2, -2, -2, -2};
+                bool allows_turns = false;
+            };
+            const auto size = bounds.max - bounds.min + point{1, 1};
+            const auto count = static_cast<std::size_t>(size.x) * size.y;
+            auto cache = std::vector<edge_costs>(count <= 32768 ? count : 0);
+            const auto construction = [&](step from, step to, bool& allows_turns) {
+                if (length(pair.a, to.p) + length(to.p, pair.b) > 2 * direct
+                    || !ribbon.contains(align(to.p, coarse_grid))) {
+                    return -1;
+                }
+                const int ground = exact_cost(from, to, allows_turns);
+                if (ground < 0) { return -1; }
+                if (reference.empty()) { return new_step + ground; }
+                if (reference.linked(from.p, to.dir)) { return shared_step; }
+                return new_step + ground + reference.extra_cost(from, to);
+            };
             return find_path<true>(
                 pair.a, pair.b, 1,
                 [&](step from, step to) {
-                    if (length(pair.a, to.p) + length(to.p, pair.b) > 2 * direct
-                        || !ribbon.contains(align(to.p, coarse_grid))) {
-                        return -1;
-                    }
-                    const int ground = exact_cost(from, to);
-                    if (ground < 0) { return -1; }
-                    const int turn = to.bent ? turn_cost + (from.bent ? 20 : 0) : 0;
-                    if (reference.linked(from.p, to.dir)) { return shared_step + turn; }
-                    return new_step + ground + turn
-                         + (reference.empty() ? 0 : reference.extra_cost(from, to));
+                    edge_costs scratch;
+                    const auto p = from.p - bounds.min;
+                    auto& edges = cache.empty() ? scratch : cache[p.y * size.x + p.x];
+                    auto& weight = edges.weight[to.dir];
+                    if (weight == -2) { weight = construction(from, to, edges.allows_turns); }
+                    if (weight < 0 || (to.bent && !edges.allows_turns)) { return -1; }
+                    return weight + (to.bent ? turn_cost + (from.bent ? 20 : 0) : 0);
                 },
                 work ? &work->exact_expansions : nullptr, std::numeric_limits<int>::max(),
-                reference.empty() ? new_step : shared_step, no_direction, bounds);
+                reference.empty() ? new_step : shared_step, no_direction, bounds, turn_cost);
         };
         for (int width : {1, max_ribbon_width}) {
             const auto ribbon = coarse_ribbon(coarse, width);
@@ -777,8 +803,9 @@ private:
             pavement += !roads.linked(path[i - 1], heading(path[i] - path[i - 1]));
         }
         if (pavement == 0) { return nullptr; }
-        // Mostly reused approaches should not create another link for a marginal saving.
-        const int limit = pavement * 4 < travel ? 2 * travel : std::max(3 * travel / 2, travel + 4);
+        // A short missing link can save a long trip. Apply the same detour
+        // tolerance even when most of the candidate already has pavement.
+        const int limit = std::max(3 * travel / 2, travel + 4);
         const int slack = (limit - direct) / 2;
         if (limit > lower_limit) {
             if (slack > direct / 2 + 2) { roads = backbone_links({box, slack}, work); }

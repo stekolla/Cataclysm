@@ -36,6 +36,8 @@ struct regional_road_metrics {
     int tiles_built = 0;
     int lots_served = 0;
     int travel_saved = 0;
+    int settlements_relocated = 0;
+    int settlements_omitted = 0;
     double milliseconds = 0;
 };
 
