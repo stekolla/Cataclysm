@@ -60,27 +60,30 @@ Rotations are `0`, `90`, `180`, and `270` degrees. `generate` and `export` **for
 They do not establish that a location can appear in a normally generated world. Use `find` to
 check natural placement.
 
-Two useful multi-floor inspection targets are the `biomedical_research_institute` and
-`advanced_materials_laboratory` [specials](../../data/json/overmap/overmap_special/research_facilities.json).
-At the institute, compare the public stairwell and east service stairs, then check that the
-implant vault has only one entrance and that its nearby terminal unlocks it from the same
-overmap tile. At the materials lab, check the open seam between the two production hall
-segments and the alternate route through chemical processing, waste handling, and maintenance.
-Its east and south ground-level extensions are grounds above the basement, not additional public
-laboratories.
+Use the [augmentation clinic](../../data/json/overmap/multitile_city_buildings.json) and
+[research facilities](../../data/json/overmap/overmap_special/research_facilities.json) to
+compare approaches to quest destinations. Check each named anchor against the fixture in the
+generated map, then try the route in the browser.
 
-Three other research-facility specials have distinct inspection targets:
-
-- `precision_electronics_plant`: follow the loading entrance into the assembly hall, then
-  check the view from the railed upper gallery and the access terminal at finished storage.
+- At `afs_augmentation_clinic_1`, enter from the north, find the calibration station
+  beyond consultation and follow the staff route to the installation suite.
+- At `biomedical_research_institute`, follow the south walk to enrollment. Try the science
+  card reader, then compare the recorder in the compatibility gallery with the cold archive
+  on the delivery side.
+- At `advanced_materials_laboratory`, approach the shielded impact cell from the observation
+  station and the machining bay. Check the gate controls on both sides of the west freight entrance.
+- At `precision_electronics_plant`, follow the employee route to assembly, use the industrial
+  card reader to enter quality control and find the optical test station through the light lock.
+  Check the maintenance ladder to the roof.
 - `military_technology_development_center` occupies a 5×5 campus. From the south gate,
   drive straight to receiving or turn east at the marked crossing and follow the service
   road to the maintenance bays. Trace the pedestrian route to reception and the clinical
   stairs. Compare the warehouse lift with its basement landing, then use the adjacent
   service stairs. Approach the vault terminal separately from each wing. In the browser,
   check that cargo returns on the lift and that the terminal unlocks only the vault door.
-- `applied_physics_research_campus`: check the hall across all four segments, its open space
-  and upper walkways, and the separate stair approaches to the basement equipment.
+- At `applied_physics_research_campus`, follow the glazed walkway from reception toward
+  the pulse hall. Take one stair to the recording station above the hall and return by
+  the other. Check the instrument bench in the restricted measurement lab separately.
 
 The default report summarizes floors, segments, doors, walkability, and generated records.
 `--include` adds positions and other captured fields only for the requested categories. `loot`

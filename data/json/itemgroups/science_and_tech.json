@@ -573,6 +573,24 @@
   },
   {
     "type": "item_group",
+    "id": "physics_lab_instrumentation",
+    "//design": {
+      "roles": [ "tool_stock" ],
+      "activities": [ "experimental_physics" ],
+      "placement": "restricted",
+      "storage_roles": [ "lab_bench", "secure_storage" ],
+      "reward_tier": "specialist",
+      "location_functions": [ "physics_laboratory" ]
+    },
+    "subtype": "collection",
+    "entries": [
+      { "item": "UPS_off", "prob": 100 },
+      { "item": "heavy_plus_battery_cell", "prob": 100 },
+      { "item": "voltmeter", "prob": 100 }
+    ]
+  },
+  {
+    "type": "item_group",
     "id": "microlab_storage_cvd_carbon",
     "//design": {
       "roles": [ "material_stock" ],

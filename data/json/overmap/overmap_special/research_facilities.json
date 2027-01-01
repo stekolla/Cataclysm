@@ -9,28 +9,23 @@
       { "point": [ 0, 1, 0 ], "overmap": "biomedical_research_institute_sw_north" },
       { "point": [ 1, 1, 0 ], "overmap": "biomedical_research_institute_sc_north" },
       { "point": [ 2, 1, 0 ], "overmap": "biomedical_research_institute_se_north" },
-      { "point": [ 0, 0, 1 ], "overmap": "biomedical_research_institute_upper_nw_north" },
-      { "point": [ 1, 0, 1 ], "overmap": "biomedical_research_institute_upper_ne_north" },
-      { "point": [ 0, 1, 1 ], "overmap": "biomedical_research_institute_upper_sw_north" },
-      { "point": [ 1, 1, 1 ], "overmap": "biomedical_research_institute_upper_se_north" },
-      { "point": [ 0, 0, -1 ], "overmap": "biomedical_research_institute_basement_nw_north" },
-      { "point": [ 1, 0, -1 ], "overmap": "biomedical_research_institute_basement_nc_north" },
-      { "point": [ 2, 0, -1 ], "overmap": "biomedical_research_institute_basement_ne_north" },
-      { "point": [ 0, 1, -1 ], "overmap": "biomedical_research_institute_basement_sw_north" },
-      { "point": [ 1, 1, -1 ], "overmap": "biomedical_research_institute_basement_sc_north" },
-      { "point": [ 2, 1, -1 ], "overmap": "biomedical_research_institute_basement_se_north" },
-      { "point": [ 2, 0, 1 ], "overmap": "biomedical_research_institute_east_roof_ne_north" },
-      { "point": [ 2, 1, 1 ], "overmap": "biomedical_research_institute_east_roof_se_north" },
-      { "point": [ 0, 0, 2 ], "overmap": "biomedical_research_institute_upper_roof_nw_north" },
-      { "point": [ 1, 0, 2 ], "overmap": "biomedical_research_institute_upper_roof_ne_north" },
-      { "point": [ 0, 1, 2 ], "overmap": "biomedical_research_institute_upper_roof_sw_north" },
-      { "point": [ 1, 1, 2 ], "overmap": "biomedical_research_institute_upper_roof_se_north" }
+      { "point": [ 0, 0, 1 ], "overmap": "biomedical_research_institute_roof_11_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "biomedical_research_institute_roof_12_north" },
+      { "point": [ 2, 0, 1 ], "overmap": "biomedical_research_institute_roof_13_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "biomedical_research_institute_roof_21_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "biomedical_research_institute_roof_22_north" },
+      { "point": [ 2, 1, 1 ], "overmap": "biomedical_research_institute_roof_23_north" }
     ],
     "connections": [ { "point": [ 1, 2, 0 ], "connection": "local_road", "from": [ 1, 1, 0 ] } ],
     "locations": [ "land" ],
     "city_distance": [ 3, 18 ],
     "occurrences": [ 1, 2 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ],
+    "site_anchors": [
+      { "id": "implant_recorder", "omt": [ 1, 0, 0 ], "square": [ 10, 8 ] },
+      { "id": "sample_archive", "omt": [ 1, 0, 0 ], "square": [ 23, 12 ] },
+      { "id": "trial_records", "omt": [ 0, 0, 0 ], "square": [ 17, 8 ] }
+    ]
   },
   {
     "type": "overmap_special",
@@ -38,32 +33,27 @@
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "advanced_materials_laboratory_nw_north" },
       { "point": [ 1, 0, 0 ], "overmap": "advanced_materials_laboratory_ne_north" },
+      { "point": [ 2, 0, 0 ], "overmap": "advanced_materials_laboratory_grounds_ne_north" },
       { "point": [ 0, 1, 0 ], "overmap": "advanced_materials_laboratory_sw_north" },
       { "point": [ 1, 1, 0 ], "overmap": "advanced_materials_laboratory_se_north" },
-      { "point": [ 0, 0, -1 ], "overmap": "advanced_materials_laboratory_basement_nw_north" },
-      { "point": [ 1, 0, -1 ], "overmap": "advanced_materials_laboratory_basement_nc_north" },
-      { "point": [ 2, 0, -1 ], "overmap": "advanced_materials_laboratory_basement_ne_north" },
-      { "point": [ 0, 1, -1 ], "overmap": "advanced_materials_laboratory_basement_sw_north" },
-      { "point": [ 1, 1, -1 ], "overmap": "advanced_materials_laboratory_basement_sc_north" },
-      { "point": [ 2, 1, -1 ], "overmap": "advanced_materials_laboratory_basement_se_north" },
-      { "point": [ 0, 2, -1 ], "overmap": "advanced_materials_laboratory_basement_waste_north" },
-      { "point": [ 1, 2, -1 ], "overmap": "advanced_materials_laboratory_basement_utilities_north" },
-      { "point": [ 2, 2, -1 ], "overmap": "advanced_materials_laboratory_basement_cultivation_north" },
-      { "point": [ 2, 0, 0 ], "overmap": "advanced_materials_laboratory_grounds_ne_north" },
       { "point": [ 2, 1, 0 ], "overmap": "advanced_materials_laboratory_grounds_se_north" },
-      { "point": [ 0, 2, 0 ], "overmap": "advanced_materials_laboratory_grounds_waste_north" },
-      { "point": [ 1, 2, 0 ], "overmap": "advanced_materials_laboratory_grounds_utilities_north" },
-      { "point": [ 2, 2, 0 ], "overmap": "advanced_materials_laboratory_grounds_cultivation_north" },
       { "point": [ 0, 0, 1 ], "overmap": "advanced_materials_laboratory_roof_nw_north" },
       { "point": [ 1, 0, 1 ], "overmap": "advanced_materials_laboratory_roof_ne_north" },
+      { "point": [ 2, 0, 1 ], "overmap": "advanced_materials_laboratory_roof_13_north" },
       { "point": [ 0, 1, 1 ], "overmap": "advanced_materials_laboratory_roof_sw_north" },
-      { "point": [ 1, 1, 1 ], "overmap": "advanced_materials_laboratory_roof_se_north" }
+      { "point": [ 1, 1, 1 ], "overmap": "advanced_materials_laboratory_roof_se_north" },
+      { "point": [ 2, 1, 1 ], "overmap": "advanced_materials_laboratory_roof_23_north" }
     ],
-    "connections": [ { "point": [ 0, 3, 0 ], "connection": "local_road", "from": [ 0, 2, 0 ] } ],
+    "connections": [ { "point": [ 0, 2, 0 ], "connection": "local_road", "from": [ 0, 1, 0 ] } ],
     "locations": [ "land" ],
     "city_distance": [ 3, 18 ],
     "occurrences": [ 1, 2 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ],
+    "site_anchors": [
+      { "id": "impact_cell", "omt": [ 1, 0, 0 ], "square": [ 11, 22 ] },
+      { "id": "impact_recorder", "omt": [ 1, 1, 0 ], "square": [ 10, 3 ] },
+      { "id": "coupon_inspection", "omt": [ 1, 1, 0 ], "square": [ 20, 0 ] }
+    ]
   },
   {
     "type": "overmap_special",
@@ -82,25 +72,19 @@
       { "point": [ 1, 0, 1 ], "overmap": "precision_electronics_plant_roof_12_north" },
       { "point": [ 2, 0, 1 ], "overmap": "precision_electronics_plant_roof_13_north" },
       { "point": [ 0, 1, 1 ], "overmap": "precision_electronics_plant_roof_21_north" },
-      { "point": [ 1, 1, 1 ], "overmap": "precision_electronics_plant_upper_22_north" },
-      { "point": [ 2, 1, 1 ], "overmap": "precision_electronics_plant_upper_23_north" },
-      { "point": [ 0, 2, 1 ], "overmap": "precision_electronics_plant_roof_31_north" },
-      { "point": [ 1, 2, 1 ], "overmap": "precision_electronics_plant_upper_32_north" },
-      { "point": [ 2, 2, 1 ], "overmap": "precision_electronics_plant_upper_33_north" },
-      { "point": [ 1, 1, -1 ], "overmap": "precision_electronics_plant_basement_22_north" },
-      { "point": [ 2, 1, -1 ], "overmap": "precision_electronics_plant_basement_23_north" },
-      { "point": [ 1, 2, -1 ], "overmap": "precision_electronics_plant_basement_32_north" },
-      { "point": [ 2, 2, -1 ], "overmap": "precision_electronics_plant_basement_33_north" },
-      { "point": [ 1, 1, 2 ], "overmap": "precision_electronics_plant_roof_22_upper_north" },
-      { "point": [ 2, 1, 2 ], "overmap": "precision_electronics_plant_roof_23_upper_north" },
-      { "point": [ 1, 2, 2 ], "overmap": "precision_electronics_plant_roof_32_upper_north" },
-      { "point": [ 2, 2, 2 ], "overmap": "precision_electronics_plant_roof_33_upper_north" }
+      { "point": [ 1, 1, 1 ], "overmap": "precision_electronics_plant_roof_22_north" },
+      { "point": [ 2, 1, 1 ], "overmap": "precision_electronics_plant_roof_23_north" }
     ],
     "connections": [ { "point": [ 1, 3, 0 ], "connection": "local_road", "from": [ 1, 2, 0 ] } ],
     "locations": [ "land" ],
     "city_distance": [ 3, 18 ],
     "occurrences": [ 0, 2 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID" ],
+    "site_anchors": [
+      { "id": "sensor_inspection", "omt": [ 1, 0, 0 ], "square": [ 17, 8 ] },
+      { "id": "sensor_rework", "omt": [ 1, 0, 0 ], "square": [ 15, 10 ] },
+      { "id": "assembly_control", "omt": [ 1, 0, 0 ], "square": [ 11, 21 ] }
+    ]
   },
   {
     "type": "overmap_special",
@@ -191,32 +175,29 @@
       { "point": [ 0, 1, 1 ], "overmap": "applied_physics_research_campus_roof_21_north" },
       { "point": [ 1, 1, 1 ], "overmap": "applied_physics_research_campus_upper_22_north" },
       { "point": [ 2, 1, 1 ], "overmap": "applied_physics_research_campus_upper_23_north" },
-      { "point": [ 3, 1, 1 ], "overmap": "applied_physics_research_campus_upper_24_north" },
+      { "point": [ 3, 1, 1 ], "overmap": "applied_physics_research_campus_roof_24_north" },
       { "point": [ 0, 2, 1 ], "overmap": "applied_physics_research_campus_roof_31_north" },
       { "point": [ 1, 2, 1 ], "overmap": "applied_physics_research_campus_roof_32_north" },
       { "point": [ 2, 2, 1 ], "overmap": "applied_physics_research_campus_roof_33_north" },
-      { "point": [ 3, 2, 1 ], "overmap": "applied_physics_research_campus_upper_34_north" },
+      { "point": [ 3, 2, 1 ], "overmap": "applied_physics_research_campus_roof_34_north" },
       { "point": [ 0, 3, 1 ], "overmap": "applied_physics_research_campus_roof_41_north" },
+      { "point": [ 1, 3, 1 ], "overmap": "applied_physics_research_campus_roof_42_north" },
       { "point": [ 2, 3, 1 ], "overmap": "applied_physics_research_campus_roof_43_north" },
       { "point": [ 3, 3, 1 ], "overmap": "applied_physics_research_campus_roof_44_north" },
-      { "point": [ 1, 1, -1 ], "overmap": "applied_physics_research_campus_basement_22_north" },
-      { "point": [ 2, 1, -1 ], "overmap": "applied_physics_research_campus_basement_23_north" },
-      { "point": [ 3, 1, -1 ], "overmap": "applied_physics_research_campus_basement_24_north" },
-      { "point": [ 1, 2, -1 ], "overmap": "applied_physics_research_campus_basement_32_north" },
-      { "point": [ 2, 2, -1 ], "overmap": "applied_physics_research_campus_basement_33_north" },
-      { "point": [ 3, 2, -1 ], "overmap": "applied_physics_research_campus_basement_34_north" },
       { "point": [ 1, 0, 2 ], "overmap": "applied_physics_research_campus_roof_12_upper_north" },
       { "point": [ 2, 0, 2 ], "overmap": "applied_physics_research_campus_roof_13_upper_north" },
       { "point": [ 1, 1, 2 ], "overmap": "applied_physics_research_campus_roof_22_upper_north" },
-      { "point": [ 2, 1, 2 ], "overmap": "applied_physics_research_campus_roof_23_upper_north" },
-      { "point": [ 3, 1, 2 ], "overmap": "applied_physics_research_campus_roof_24_upper_north" },
-      { "point": [ 2, 2, 2 ], "overmap": "applied_physics_research_campus_roof_33_upper_north" },
-      { "point": [ 3, 2, 2 ], "overmap": "applied_physics_research_campus_roof_34_upper_north" }
+      { "point": [ 2, 1, 2 ], "overmap": "applied_physics_research_campus_roof_23_upper_north" }
     ],
     "connections": [ { "point": [ 2, 4, 0 ], "connection": "local_road", "from": [ 2, 3, 0 ] } ],
     "locations": [ "land" ],
     "city_distance": [ 4, 20 ],
     "occurrences": [ 75, 100 ],
-    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID", "UNIQUE" ]
+    "flags": [ "CLASSIC", "URBAN", "ELECTRIC_GRID", "UNIQUE" ],
+    "site_anchors": [
+      { "id": "measurement_instruments", "omt": [ 1, 1, 0 ], "square": [ 4, 6 ] },
+      { "id": "pulse_console", "omt": [ 1, 0, 0 ], "square": [ 13, 12 ] },
+      { "id": "shot_recorder", "omt": [ 1, 1, 1 ], "square": [ 15, 6 ] }
+    ]
   }
 ]

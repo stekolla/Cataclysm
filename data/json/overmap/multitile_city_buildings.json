@@ -4984,11 +4984,20 @@
     "id": "afs_augmentation_clinic_1",
     "overmaps": [
       { "point": [ 0, 0, 0 ], "overmap": "afs_augmentation_clinic_n1_north" },
-      { "point": [ 0, 0, 1 ], "overmap": "afs_augmentation_clinic_n2_north" },
-      { "point": [ 0, 0, 2 ], "overmap": "afs_augmentation_clinic_n3_north" },
-      { "point": [ 0, 0, 3 ], "overmap": "afs_augmentation_clinic_n4_north" }
+      { "point": [ 1, 0, 0 ], "overmap": "afs_augmentation_clinic_n2_north" },
+      { "point": [ 0, 1, 0 ], "overmap": "afs_augmentation_clinic_n3_north" },
+      { "point": [ 1, 1, 0 ], "overmap": "afs_augmentation_clinic_n4_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "afs_augmentation_clinic_1_roof_11_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "afs_augmentation_clinic_1_roof_12_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "afs_augmentation_clinic_1_roof_21_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "afs_augmentation_clinic_1_roof_22_north" }
     ],
-    "locations": [ "land" ]
+    "locations": [ "land" ],
+    "site_anchors": [
+      { "id": "calibration_station", "omt": [ 0, 0, 0 ], "square": [ 13, 23 ] },
+      { "id": "installation_suite", "omt": [ 1, 0, 0 ], "square": [ 4, 22 ] },
+      { "id": "sterilizer", "omt": [ 1, 1, 0 ], "square": [ 3, 3 ] }
+    ]
   },
   {
     "type": "city_building",

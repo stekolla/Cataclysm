@@ -1,7 +1,12 @@
 [
   {
     "type": "overmap_terrain",
-    "id": [ "biomedical_research_institute_nw", "biomedical_research_institute_nc", "biomedical_research_institute_ne" ],
+    "id": [
+      "biomedical_research_institute_nw",
+      "biomedical_research_institute_nc",
+      "biomedical_research_institute_ne",
+      "biomedical_research_institute_sw"
+    ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "name": "biomedical research institute",
@@ -10,18 +15,6 @@
     "color": "light_cyan",
     "extend": { "flags": [ "SOURCE_MEDICINE" ] },
     "access_openings": [  ]
-  },
-  {
-    "type": "overmap_terrain",
-    "id": "biomedical_research_institute_sw",
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "biomedical research institute",
-    "looks_like": "office_doctor",
-    "sym": "H",
-    "color": "light_cyan",
-    "extend": { "flags": [ "SOURCE_MEDICINE" ] },
-    "access_openings": [ { "side": "west", "range": [ 0, 0 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -33,7 +26,12 @@
     "sym": "H",
     "color": "light_cyan",
     "extend": { "flags": [ "SOURCE_MEDICINE" ] },
-    "access_openings": [ { "side": "south", "range": [ 7, 12 ], "mode": "pedestrian" } ]
+    "access_openings": [
+      { "side": "south", "range": [ 1, 7 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 8, 10 ], "mode": "pedestrian" },
+      { "side": "south", "range": [ 11, 15 ], "mode": "vehicular" },
+      { "side": "south", "range": [ 21, 23 ], "mode": "shared" }
+    ]
   },
   {
     "type": "overmap_terrain",
@@ -45,73 +43,31 @@
     "sym": "H",
     "color": "light_cyan",
     "extend": { "flags": [ "SOURCE_MEDICINE" ] },
-    "access_openings": [ { "side": "east", "range": [ 13, 17 ], "mode": "pedestrian" } ]
+    "access_openings": [
+      { "side": "south", "range": [ 0, 1 ], "mode": "shared" },
+      { "side": "south", "range": [ 14, 20 ], "mode": "vehicular" }
+    ]
   },
   {
     "type": "overmap_terrain",
     "id": [
-      "biomedical_research_institute_upper_nw",
-      "biomedical_research_institute_upper_ne",
-      "biomedical_research_institute_upper_sw",
-      "biomedical_research_institute_upper_se"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "biomedical research institute upper",
-    "looks_like": "office_doctor",
-    "sym": "H",
-    "color": "light_cyan",
-    "extend": { "flags": [ "SOURCE_MEDICINE" ] }
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "biomedical_research_institute_basement_nw",
-      "biomedical_research_institute_basement_nc",
-      "biomedical_research_institute_basement_ne",
-      "biomedical_research_institute_basement_sw",
-      "biomedical_research_institute_basement_sc",
-      "biomedical_research_institute_basement_se"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "biomedical research institute basement",
-    "looks_like": "office_doctor",
-    "sym": "H",
-    "color": "light_cyan",
-    "extend": { "flags": [ "SOURCE_MEDICINE" ] },
-    "population_context": "basement"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [ "biomedical_research_institute_east_roof_ne", "biomedical_research_institute_east_roof_se" ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "biomedical research institute roof",
-    "looks_like": "warehouse_roof",
-    "sym": "H",
-    "color": "light_cyan",
-    "population_context": "roof"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "biomedical_research_institute_upper_roof_nw",
-      "biomedical_research_institute_upper_roof_ne",
-      "biomedical_research_institute_upper_roof_sw",
-      "biomedical_research_institute_upper_roof_se"
+      "biomedical_research_institute_roof_11",
+      "biomedical_research_institute_roof_12",
+      "biomedical_research_institute_roof_13",
+      "biomedical_research_institute_roof_21",
+      "biomedical_research_institute_roof_22",
+      "biomedical_research_institute_roof_23"
     ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
     "name": "biomedical research institute roof",
     "looks_like": "warehouse_roof",
     "sym": "H",
-    "color": "light_cyan",
-    "population_context": "roof"
+    "color": "light_cyan"
   },
   {
     "type": "overmap_terrain",
-    "id": [ "advanced_materials_laboratory_nw", "advanced_materials_laboratory_ne", "advanced_materials_laboratory_sw" ],
+    "id": [ "advanced_materials_laboratory_nw", "advanced_materials_laboratory_ne", "advanced_materials_laboratory_grounds_ne" ],
     "copy-from": "warehouse",
     "land_use": "institutional",
     "name": "advanced materials laboratory",
@@ -120,57 +76,30 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "advanced_materials_laboratory_se" ],
+    "id": "advanced_materials_laboratory_sw",
     "copy-from": "warehouse",
     "land_use": "institutional",
     "name": "advanced materials laboratory",
-    "looks_like": "warehouse"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "advanced_materials_laboratory_basement_nw",
-      "advanced_materials_laboratory_basement_nc",
-      "advanced_materials_laboratory_basement_ne",
-      "advanced_materials_laboratory_basement_sw",
-      "advanced_materials_laboratory_basement_sc",
-      "advanced_materials_laboratory_basement_se",
-      "advanced_materials_laboratory_basement_waste",
-      "advanced_materials_laboratory_basement_utilities",
-      "advanced_materials_laboratory_basement_cultivation"
-    ],
-    "copy-from": "warehouse",
-    "land_use": "institutional",
-    "name": "advanced materials laboratory basement",
     "looks_like": "warehouse",
-    "population_context": "basement"
+    "access_openings": [ { "side": "south", "range": [ 4, 8 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "advanced_materials_laboratory_grounds_ne",
-      "advanced_materials_laboratory_grounds_se",
-      "advanced_materials_laboratory_grounds_utilities",
-      "advanced_materials_laboratory_grounds_cultivation"
-    ],
+    "id": "advanced_materials_laboratory_se",
     "copy-from": "warehouse",
     "land_use": "institutional",
-    "name": "advanced materials laboratory grounds",
-    "looks_like": "field",
-    "sym": ".",
-    "color": "green",
-    "access_openings": [  ]
+    "name": "advanced materials laboratory",
+    "looks_like": "warehouse",
+    "access_openings": [ { "side": "south", "range": [ 10, 12 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
-    "id": "advanced_materials_laboratory_grounds_waste",
+    "id": "advanced_materials_laboratory_grounds_se",
     "copy-from": "warehouse",
     "land_use": "institutional",
-    "name": "advanced materials laboratory grounds",
-    "looks_like": "field",
-    "sym": ".",
-    "color": "green",
-    "access_openings": [ { "side": "south", "range": [ 9, 13 ], "mode": "pedestrian" } ]
+    "name": "advanced materials laboratory",
+    "looks_like": "warehouse",
+    "access_openings": [ { "side": "south", "range": [ 17, 23 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -188,13 +117,21 @@
   },
   {
     "type": "overmap_terrain",
+    "id": [ "advanced_materials_laboratory_roof_13", "advanced_materials_laboratory_roof_23" ],
+    "copy-from": "warehouse",
+    "land_use": "institutional",
+    "name": "advanced materials laboratory roof",
+    "looks_like": "warehouse_roof"
+  },
+  {
+    "type": "overmap_terrain",
     "id": [
       "precision_electronics_plant_ground_11",
       "precision_electronics_plant_ground_12",
       "precision_electronics_plant_ground_13",
       "precision_electronics_plant_ground_21",
-      "precision_electronics_plant_ground_23",
-      "precision_electronics_plant_ground_33"
+      "precision_electronics_plant_ground_22",
+      "precision_electronics_plant_ground_23"
     ],
     "copy-from": "generic_city_building",
     "land_use": "industrial",
@@ -206,16 +143,6 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [ "precision_electronics_plant_ground_22" ],
-    "copy-from": "generic_city_building",
-    "land_use": "industrial",
-    "name": "precision electronics and photonics plant",
-    "looks_like": "warehouse",
-    "sym": "P",
-    "color": "light_cyan"
-  },
-  {
-    "type": "overmap_terrain",
     "id": "precision_electronics_plant_ground_31",
     "copy-from": "generic_city_building",
     "land_use": "industrial",
@@ -223,7 +150,7 @@
     "looks_like": "warehouse",
     "sym": "P",
     "color": "light_cyan",
-    "access_openings": [ { "side": "south", "range": [ 7, 23 ], "mode": "vehicular" } ]
+    "access_openings": [ { "side": "south", "range": [ 12, 23 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -234,7 +161,18 @@
     "looks_like": "warehouse",
     "sym": "P",
     "color": "light_cyan",
-    "access_openings": [ { "side": "south", "range": [ 0, 16 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 11, 16 ], "mode": "vehicular" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "precision_electronics_plant_ground_33",
+    "copy-from": "generic_city_building",
+    "land_use": "industrial",
+    "name": "precision electronics and photonics plant",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "light_cyan",
+    "access_openings": [ { "side": "south", "range": [ 21, 22 ], "mode": "pedestrian" } ]
   },
   {
     "type": "overmap_terrain",
@@ -242,12 +180,7 @@
       "precision_electronics_plant_roof_11",
       "precision_electronics_plant_roof_12",
       "precision_electronics_plant_roof_13",
-      "precision_electronics_plant_roof_21",
-      "precision_electronics_plant_roof_31",
-      "precision_electronics_plant_roof_22_upper",
-      "precision_electronics_plant_roof_23_upper",
-      "precision_electronics_plant_roof_32_upper",
-      "precision_electronics_plant_roof_33_upper"
+      "precision_electronics_plant_roof_21"
     ],
     "copy-from": "generic_city_building",
     "land_use": "industrial",
@@ -259,34 +192,13 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "precision_electronics_plant_upper_22",
-      "precision_electronics_plant_upper_23",
-      "precision_electronics_plant_upper_32",
-      "precision_electronics_plant_upper_33"
-    ],
+    "id": [ "precision_electronics_plant_roof_22", "precision_electronics_plant_roof_23" ],
     "copy-from": "generic_city_building",
     "land_use": "industrial",
-    "name": "precision electronics and photonics plant upper floor",
-    "looks_like": "warehouse",
+    "name": "precision electronics and photonics plant roof",
+    "looks_like": "warehouse_roof",
     "sym": "P",
     "color": "light_cyan"
-  },
-  {
-    "type": "overmap_terrain",
-    "id": [
-      "precision_electronics_plant_basement_22",
-      "precision_electronics_plant_basement_23",
-      "precision_electronics_plant_basement_32",
-      "precision_electronics_plant_basement_33"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "industrial",
-    "name": "precision electronics and photonics plant basement",
-    "looks_like": "warehouse",
-    "sym": "P",
-    "color": "light_cyan",
-    "population_context": "basement"
   },
   {
     "type": "overmap_terrain",
@@ -410,10 +322,13 @@
       "applied_physics_research_campus_ground_13",
       "applied_physics_research_campus_ground_14",
       "applied_physics_research_campus_ground_21",
+      "applied_physics_research_campus_ground_22",
+      "applied_physics_research_campus_ground_23",
       "applied_physics_research_campus_ground_24",
       "applied_physics_research_campus_ground_31",
-      "applied_physics_research_campus_ground_34",
-      "applied_physics_research_campus_ground_42"
+      "applied_physics_research_campus_ground_32",
+      "applied_physics_research_campus_ground_33",
+      "applied_physics_research_campus_ground_34"
     ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
@@ -425,21 +340,6 @@
   },
   {
     "type": "overmap_terrain",
-    "id": [
-      "applied_physics_research_campus_ground_22",
-      "applied_physics_research_campus_ground_23",
-      "applied_physics_research_campus_ground_32",
-      "applied_physics_research_campus_ground_33"
-    ],
-    "copy-from": "generic_city_building",
-    "land_use": "institutional",
-    "name": "applied physics research campus",
-    "looks_like": "warehouse",
-    "sym": "P",
-    "color": "magenta"
-  },
-  {
-    "type": "overmap_terrain",
     "id": "applied_physics_research_campus_ground_41",
     "copy-from": "generic_city_building",
     "land_use": "institutional",
@@ -447,7 +347,18 @@
     "looks_like": "warehouse",
     "sym": "P",
     "color": "magenta",
-    "access_openings": [ { "side": "south", "range": [ 3, 22 ], "mode": "shared" } ]
+    "access_openings": [ { "side": "south", "range": [ 14, 17 ], "mode": "pedestrian" } ]
+  },
+  {
+    "type": "overmap_terrain",
+    "id": "applied_physics_research_campus_ground_42",
+    "copy-from": "generic_city_building",
+    "land_use": "institutional",
+    "name": "applied physics research campus",
+    "looks_like": "warehouse",
+    "sym": "P",
+    "color": "magenta",
+    "access_openings": [ { "side": "south", "range": [ 16, 22 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -458,10 +369,7 @@
     "looks_like": "warehouse",
     "sym": "P",
     "color": "magenta",
-    "access_openings": [
-      { "side": "south", "range": [ 7, 16 ], "mode": "shared" },
-      { "side": "south", "range": [ 17, 23 ], "mode": "pedestrian" }
-    ]
+    "access_openings": [ { "side": "south", "range": [ 2, 7 ], "mode": "shared" } ]
   },
   {
     "type": "overmap_terrain",
@@ -472,7 +380,7 @@
     "looks_like": "warehouse",
     "sym": "P",
     "color": "magenta",
-    "access_openings": [ { "side": "south", "range": [ 7, 9 ], "mode": "pedestrian" } ]
+    "access_openings": [ { "side": "south", "range": [ 18, 22 ], "mode": "vehicular" } ]
   },
   {
     "type": "overmap_terrain",
@@ -489,10 +397,7 @@
       "applied_physics_research_campus_roof_12_upper",
       "applied_physics_research_campus_roof_13_upper",
       "applied_physics_research_campus_roof_22_upper",
-      "applied_physics_research_campus_roof_23_upper",
-      "applied_physics_research_campus_roof_24_upper",
-      "applied_physics_research_campus_roof_33_upper",
-      "applied_physics_research_campus_roof_34_upper"
+      "applied_physics_research_campus_roof_23_upper"
     ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
@@ -508,9 +413,7 @@
       "applied_physics_research_campus_upper_12",
       "applied_physics_research_campus_upper_13",
       "applied_physics_research_campus_upper_22",
-      "applied_physics_research_campus_upper_23",
-      "applied_physics_research_campus_upper_24",
-      "applied_physics_research_campus_upper_34"
+      "applied_physics_research_campus_upper_23"
     ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
@@ -522,19 +425,15 @@
   {
     "type": "overmap_terrain",
     "id": [
-      "applied_physics_research_campus_basement_22",
-      "applied_physics_research_campus_basement_23",
-      "applied_physics_research_campus_basement_24",
-      "applied_physics_research_campus_basement_32",
-      "applied_physics_research_campus_basement_33",
-      "applied_physics_research_campus_basement_34"
+      "applied_physics_research_campus_roof_24",
+      "applied_physics_research_campus_roof_34",
+      "applied_physics_research_campus_roof_42"
     ],
     "copy-from": "generic_city_building",
     "land_use": "institutional",
-    "name": "applied physics research campus basement",
-    "looks_like": "warehouse",
+    "name": "applied physics research campus roof",
+    "looks_like": "warehouse_roof",
     "sym": "P",
-    "color": "magenta",
-    "population_context": "basement"
+    "color": "magenta"
   }
 ]
