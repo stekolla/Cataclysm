@@ -4988,13 +4988,12 @@ bool cata_tiles::draw_furniture(
             int rotation = 0;
 
             int connect_group = 0;
-            if (f.obj().connects(connect_group)) {
-                get_furn_connect_values(p, subtile, rotation, connect_group, {});
+            if (f2.obj().connects(connect_group)) {
+                get_furn_connect_values(p, subtile, rotation, connect_group, furniture_override);
             } else {
-                get_tile_values_with_ter(p, f.to_i(), neighborhood, subtile, rotation);
+                get_tile_values_with_ter(p, f2.to_i(), neighborhood, subtile, rotation);
             }
 
-            get_tile_values(f2.to_i(), neighborhood, subtile, rotation);
             const std::string& fname = f2.id().str();
             // tile overrides are never memorized
             // tile overrides are always shown with full visibility
@@ -6711,7 +6710,12 @@ void cata_tiles::get_tile_values(const int t, const int* tn, int& subtile, int& 
 void cata_tiles::get_tile_values_with_ter(
     const tripoint_bub_ms& p, const int t, const int* tn, int& subtile, int& rotation) {
     get_tile_values(t, tn, subtile, rotation);
-    // calculate rotation for unconnected tiles based on surrounding walls
+    // A row of separate appliances still faces away from its backing wall.
+    // Only connected artwork uses the alignment of neighboring pieces.
+    if (subtile != unconnected && tileset_ptr) {
+        const tile_type* tile = tileset_ptr->find_tile_type(furn_id(t).id().str());
+        if (tile && tile->rotates && !tile->multitile) { subtile = unconnected; }
+    }
     if (subtile == unconnected) {
         int val = 0;
         bool use_furniture = false;

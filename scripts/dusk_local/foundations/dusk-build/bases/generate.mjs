@@ -316,6 +316,17 @@ add("overlay_worn_backpack",()=>{
 add("overlay_worn_glasses_eye",()=>{r(17,5,5,2,ink);dash(18,5,2,teal)});
 add("overlay_worn_hat_ball",()=>{r(12,2,10,3,ink);r(14,0,6,3,ink);r(13,2,8,2,"#ae553c");dash(14,1,6,amber);dash(15,4,10,ink);dash(16,3,8,amber)});
 add("overlay_worn_jacket_windbreaker",()=>{stamp(["   kggggk","  gaaaajrk"," kagaajjro"," gaajjroo"," aajoooro"," jrrkkroo"," jrok rro"," kok  rro"],8,10)});
+function crowbarGround() {
+    line(4, 27, 23, 8, ink, 4);
+    trail(ink, 22, 9, 28, 8, 27, 5, 23, 5, 21, 7);
+    line(5, 26, 23, 8, rust, 3);
+    line(5, 25, 23, 7, red);
+    trail(rust, 22, 8, 27, 7, 26, 6, 23, 6, 22, 7);
+    dash(21, 7, 3, silver);
+    line(3, 27, 6, 24, silver, 2);
+    r(3, 27, 1, 1, slate);
+}
+
 const weapons=[
     ["bat","",()=>{line(7,23,23,6,ink,4);line(13,17,23,6,ink,5);line(8,24,24,7,"#9d6147",2);line(14,18,24,7,"#e3ae6e",3);line(14,18,24,7,bone)}],
     ["stick","",()=>{line(5,24,25,4,ink,4);line(6,25,26,5,"#966349",2);line(13,18,26,5,"#e7b077")}],
@@ -326,7 +337,7 @@ const weapons=[
     ["fire_ax","overlay_wielded_axe",()=>{line(5,24,23,6,ink,4);line(6,25,24,7,"#cb8a55",2);poly(ink,12,6,17,2,29,14,22,19,19,13);poly(rust,14,6,17,4,27,14,23,17,20,12);line(22,16,26,13,cold,2);line(15,6,20,11,red)}]
 ];
 for(const [id,alias,weapon] of weapons) {
-    add(id,weapon);
+    add(id, id === "crowbar" ? crowbarGround : weapon);
     add(("overlay_wielded_"+id+" "+alias).trim(),()=>{
         at(id==="flashlight"?6:5,id==="flashlight"?0:1,weapon);
         r(20,15,4,3,ink);dash(21,16,2,gold);

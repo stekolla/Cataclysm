@@ -308,7 +308,25 @@ for(const [id,c,n] of [['box_medium',wood,17],['box_large box_huge',wood,24],['c
  else if(id==="condom")rim(16,19,5,5,plum,silver);
  else {tile(x+2,y+3,n-4,6,deep);dash(x+3,y+5,n-6,cold);dash(x+4,y+7,4,gold)}})
 }
-for(const [id,c,mode] of [["bag_body_bag",iron,1],["bag_canvas bag_canvas_small",wood,0],["camelbak",pine,2],["leather",oak,3],["rag_bloody",silver,4],["plastic_sheet",teal,3]]){
+loose("leather", () => {
+    poly(ink, 5, 11, 19, 6, 27, 18, 27, 21, 12, 26);
+    poly("#855843", 6, 11, 19, 7, 26, 18, 12, 23);
+    poly(oak, 6, 11, 12, 23, 26, 18, 26, 20, 12, 25);
+    trail("#b9754d", 7, 11, 19, 7, 25, 17);
+    poly(oak, 16, 8, 19, 7, 23, 13, 16, 12);
+    trail("#b9754d", 16, 8, 16, 12, 22, 13);
+    for (let i = 0; i < 5; i++) r(12 + i * 3, 21 - i, 1, 1, amber);
+});
+loose("plastic_sheet", () => {
+    poly(ink, 4, 8, 23, 7, 27, 22, 10, 24);
+    poly("#4f9398", 5, 9, 22, 8, 26, 22, 10, 23);
+    line(10, 23, 26, 22, teal);
+    line(17, 10, 20, 19, teal);
+    panel(5, 6, 21, 7, "#4f9398", blue, steel);
+    r(22, 8, 3, 4, teal);
+    r(23, 9, 2, 2, ink);
+});
+for(const [id,c,mode] of [["bag_body_bag",iron,1],["bag_canvas bag_canvas_small",wood,0],["camelbak",pine,2],["rag_bloody",silver,4]]){
  loose(id,()=>{if(mode>=3){poly(ink,5,9,14,6,25,10,27,20,17,26,6,21);poly(c,6,10,13,7,24,11,26,19,16,25,7,20);line(8,11,14,9,amber);line(16,24,21,14,steel);if(mode===4){oval(15,14,5,3,rust);r(16,16,3,6,cherry)}return}
  tile(11,5,10,9,slate);tile(7,10,19,13,iron);panel(9,8,15,19,c,silver,deep);
  if(!mode){tile(12,16,9,8,c);dash(13,19,7,amber)}
@@ -338,7 +356,26 @@ for(const [id,c] of [['motor motor_small',steel],['fan',slate],['wheel wheel_sma
  if(id==='fan')for(let j of [0,1,2,3,4]){const a=j*1.256;line(15,15,15+Math.round(7*Math.cos(a)),15+Math.round(7*Math.sin(a)),teal,3)}
  })
 }
-for(const [ids,c] of [["frame",steel],["hdframe",iron],["wood_panel",wood],["glass_sheet",teal],["sheet_metal alloy_sheet",silver],["kevlar_plate",pine],["hard_plate alloy_plate ceramic_armor",slate],["seatbelt",oak]]){
+loose("glass_sheet", () => {
+    panel(5, 7, 22, 19, "#2d5261", "#81cbd4", "#81cbd4");
+    dash(6, 24, 20, "#81cbd4");
+    r(6, 8, 1, 17, "#81cbd4");
+    r(25, 8, 1, 17, "#81cbd4");
+    line(7, 16, 14, 9, "#81cbd4");
+    line(7, 20, 17, 10, cold, 2);
+    line(18, 22, 24, 16, "#81cbd4");
+    dash(21, 8, 5, cold);
+});
+loose("sheet_metal alloy_sheet", () => {
+    panel(5, 7, 22, 19, "#72969c", silver, iron);
+    r(6, 11, 20, 5, "#89a7ae");
+    r(6, 11, 20, 2, silver);
+    dash(8, 14, 8, steel);
+    dash(20, 19, 5, iron);
+    dash(18, 20, 6, silver);
+    dash(6, 8, 8, cold);
+});
+for(const [ids,c] of [["frame",steel],["hdframe",iron],["wood_panel",wood],["kevlar_plate",pine],["hard_plate alloy_plate ceramic_armor",slate],["seatbelt",oak]]){
  loose(ids,()=>{panel(5,7,22,19,c,cold,slate);
  if(ids.includes("frame")){tile(8,10,16,13,deep);strut(8,19,20,10,c,silver)}
  else if(ids==='wood_panel'){for(let x of [10,15,20])r(x,9,1,14,oak)}

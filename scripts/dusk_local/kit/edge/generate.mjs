@@ -357,6 +357,40 @@ edge('dagger_bronze','dagger',iron,rust,gold);
 edge('sword_bayonet sword_bayonet_mod','dagger',pine,iron,silver);
 edge('sharp_toothbrush','shiv',blue,slate,silver);
 
+// Ground views reserve nearly the full tile for two-handed tools.
+function longToolGround(type) {
+    bevel(2, 28, 22, 7, 4, wood, amber);
+    switch (type) {
+        case "sledge":
+            bevel(16, 3, 27, 14, 8, iron, silver);
+            line(17, 5, 26, 14, steel, 2);
+            bevel(2, 28, 7, 23, 4, slate, silver);
+            break;
+        case "pick":
+            poly(ink, 10, 6, 17, 4, 23, 6, 28, 12, 30, 20, 25, 13, 21, 10, 16, 8);
+            poly(steel, 11, 6, 17, 5, 22, 7, 27, 12, 29, 18, 25, 12, 20, 9, 16, 7);
+            trail(silver, 12, 6, 17, 5, 22, 7, 26, 11, 28, 16);
+            break;
+        case "shovel":
+            trail(ink, 1, 23, 7, 23, 7, 30, 1, 23);
+            trail(silver, 2, 24, 6, 24, 6, 29, 2, 24);
+            poly(ink, 18, 9, 22, 4, 28, 2, 30, 4, 30, 9, 24, 15);
+            poly(steel, 19, 9, 23, 5, 28, 3, 29, 4, 29, 8, 24, 14);
+            trail(silver, 19, 9, 23, 5, 28, 3, 29, 4, 29, 8);
+            line(20, 11, 24, 7, iron, 2);
+            break;
+        case "hoe":
+            bevel(21, 9, 24, 6, 4, iron, silver);
+            trail(ink, 23, 5, 26, 8, 27, 14);
+            trail(steel, 23, 6, 25, 8, 26, 14);
+            poly(ink, 21, 12, 28, 12, 31, 19, 18, 19);
+            poly(steel, 22, 13, 27, 13, 29, 18, 20, 18);
+            dash(20, 18, 10, silver);
+            r(24, 13, 3, 2, iron);
+            break;
+    }
+}
+
 // Heads are drawn at the tip of a shaft. Keep the other hand and the face unobstructed.
 function shaft(ids,type,coat=wood,head=steel,glint=cold,sz=0){
  const draw=(held)=>{
@@ -443,7 +477,8 @@ function shaft(ids,type,coat=wood,head=steel,glint=cold,sz=0){
     }
   });
  };
- loose(ids,()=>draw(false),()=>draw(true));
+ const standardLongTool = ["shovel", "hoe", "pickaxe", "hammer_sledge hammer_sledge_engineer"].includes(ids);
+ loose(ids, standardLongTool ? () => longToolGround(type) : () => draw(false), () => draw(true));
 }
 shaft('shovel','shovel');
 shaft('shovel_short e_tool','shovel',pine,iron,teal,-1);

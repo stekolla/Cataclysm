@@ -326,7 +326,7 @@ add("f_router",()=>{
 })
 add("f_drophammer",()=>{bench(iron,true);for(let x of [5,22])tile(x,3,5,17,slate);panel(3,2,26,7,ironBlue,mint,iron);tile(11,7,10,7,steel);tile(10,12,12,5,iron);tab(9,19,14,steel);warning(12,23)})
 add("f_laser_cutter",()=>{bench(hard,true);panel(1,4,30,17,ceramic,cold,steel);tile(3,7,21,9,ironBlue);dash(4,9,19,teal);tile(14,8,6,6,slate);r(16,14,1,2,red);control(24,8,1);striped(7,21,17,6,ink)})
-add("f_lab_bench",()=>{bench(steel,true);panel(1,3,30,16,steel,cold,slate);for(let x of [6,17]){tile(x,19,9,9,slate);dash(x+2,21,5,silver)}dash(3,16,26,mint)})
+add("f_lab_bench f_hub_surgery",()=>{bench(steel,true);panel(1,3,30,16,steel,cold,slate);for(let x of [6,17]){tile(x,19,9,9,slate);dash(x+2,21,5,silver)}dash(3,16,26,mint)})
 add("f_survivors_workbench",()=>{bench(wood);panel(0,4,32,15,wood,tan,oak);for(let y of [9,13])dash(1,y,30,oak);for(let x of [2,27])tile(x,4,4,15,steel);cap(3,13,10,8,iron,teal);dash(4,16,8,steel);r(7,19,2,5,slate);dash(4,22,8,silver)})
 add("f_robobench",()=>{bench(hard,true);panel(1,5,30,14,iron,silver,deep);tile(4,8,24,8,steel2);control(17,21,2);bevel(1,10,6,1,5,brass,gold);bevel(6,1,14,5,5,brass,gold);wheel(8,4,4);tile(14,6,5,5,teal)})
 for(const [id,c,h] of [["f_3d_printer",teal,cold],["f_3d_printer_advanced",plum,"#ebae9e"]]){

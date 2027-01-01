@@ -240,6 +240,7 @@ add("t_console",()=>{
     for(let j=0;j<3;j++)dash(7,7+3*j,12-j*3,moss);r(7,15,3,1,blue);tile(6,21,17,5,deep);
     for(let x=7;x<=18;x+=3)dash(x,22,2,silver);pip(24,22,lichen)
 },cement);
+tiles.push({ id: "f_hub_relay", fg: "site_t_console", rotates: false });
 add("t_manhole",()=>{oval(16,16,15,15,ink);oval(16,15,14,14,slate);oval(16,16,11,11,deep);oval(16,17,10,10,ink);for(let y=10;y<21;y+=4)dash(17,y,7,silver);r(17,8,1,14,slate)},asphalt);
 add("t_metal_floor t_metal_floor_olight",()=>{
     r(0,0,32,32,char);r(1,1,31,31,"#3e5969");dash(2,1,29,"#567382");for(let x of [3,28])for(let y of [4,29])pip(x,y,slate);

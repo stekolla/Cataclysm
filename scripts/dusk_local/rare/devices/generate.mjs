@@ -380,4 +380,18 @@ for(const [id,c,n] of [["hub_energy_thermal_assembly",rust,0],["hub_energy_plasm
  })
 }
 
+loose("hub_energy_field_equipment_case",()=>{
+    tile(11,6,10,7,iron);dash(13,8,6,silver);
+    panel(3,10,26,17,slate,steel,deep);dash(5,16,22,ink);
+    for(const x of [7,22])tile(x,14,3,6,silver);
+    dash(12,20,8,gold);
+},holdBox(slate,silver));
+loose("hub_conductive_root_junction",()=>{
+    bevel(10,20,21,9,7,brass,gold);loop(22,9,5,5,silver);
+    for(const [x,y,X,Y] of [[4,13,12,17],[6,23,13,17],[14,27,16,18],[24,24,18,16],[27,15,19,16],[10,6,14,15]]){
+        bevel(x,y,X,Y,4,oak,gold);
+    }
+    loop(15,16,6,5,oak,gold);trail(gold,10,18,15,15,20,17);
+});
+
 finish(13);

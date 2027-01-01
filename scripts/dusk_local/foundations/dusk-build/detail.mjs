@@ -244,7 +244,12 @@ item("f_locker",()=>{
       dash(x+4,24,5,deep)
     }
 });
-item("f_safe_l",()=>{panel(2,2,28,28,char,silver,deep);tile(4,6,23,20,slate);oval(15,16,6,6,ink);oval(15,15,4,4,silver);dash(15,15,4,deep);r(15,12,1,4,deep);pip(23,14,gold)});
+item("f_safe_l",()=>{
+    panel(2,2,28,28,char,silver,deep);tile(5,5,22,22,slate);
+    for(const y of [8,20])panel(3,y,5,5,slate,silver,deep);
+    oval(15,15,6,6,ink);oval(15,15,4,4,silver);oval(15,15,3,3,deep);
+    oval(15,15,1,1,gold);r(15,10,1,2,silver);r(22,12,3,9,ink);r(22,12,2,8,gold);
+});
 item("overlay_worn_longshirt",()=>{
     stamp(["    tcuuuutt","  uuttbbttts"," utbbbtttsst"," btskksssuts"," ssdk ksvuuk"," ssk  kvtttk"," svk  kvstsk","    kkssstsk","    ksttsssk"],8,10,{t:"#a06448",u:"#df8457",s:"#804c41",v:"#563838",b:"#c77555"})
 });
@@ -376,7 +381,11 @@ item("glowstick",()=>{
 });
 item("bandages",()=>{
     panel(5,14,19,11,cold,bone,silver);oval(21,18,6,7,ink);oval(21,18,5,6,bone);oval(21,18,3,3,slate);
-    panel(5,8,15,15,cold,bone,teal);r(8,13,8,3,rust);r(11,11,3,7,rust);dash(8,18,9,silver);
+    panel(5,8,15,15,cold,bone,teal);
+    r(8,11,9,8,"#237353");
+    r(11,12,3,6,cold);
+    r(9,14,7,2,cold);
+    dash(8,20,9,silver);
 });
 item("bandana_head",()=>{
     poly(ink,3,10,29,9,18,26);poly(rust,5,11,27,10,18,24);dash(6,11,20,red);

@@ -284,7 +284,18 @@ loose('fire_drill',()=>{
  trail(ink,6,7,4,13,7,19,24,12,19,6,6,7);trail(wood,6,7,5,12,7,18,23,12,19,7,6,7);line(7,8,21,14,silver);dash(13,22,6,amber)
 },stickPose(wood,amber));
 loose('flint_steel',()=>{loop(11,17,7,8,steel);line(12,24,23,14,oak,5);bevel(12,22,22,12,5,slate,teal);for(const x of [19,23,26])r(x,7+x%5,2,2,gold)},holdBox(iron));
-for(const [ids,c,d] of [['metal_file',slate,'file'],['soldering_iron soldering_ethanol',teal,'solder'],['needle_bone',bone,'pin'],['needle_wood',wood,'pin'],['chisel awl_steel',wood,'point'],['pipe_cleaner',silver,'brush'],['sandpaper',rust,'paper'],['paint_brush',amber,'paint'],['oxy_torch',iron,'torch']]){
+loose("chisel", () => {
+    bevel(9, 22, 15, 16, 6, wood, amber);
+    line(8, 21, 11, 24, ink, 3);
+    line(8, 21, 11, 24, silver);
+    line(13, 15, 16, 18, amber, 2);
+    poly(ink, 14, 14, 17, 12, 20, 6, 25, 11, 19, 16, 17, 18);
+    poly(steel, 15, 14, 18, 13, 20, 7, 24, 11, 18, 15, 17, 17);
+    line(20, 7, 24, 11, cold);
+    trail(silver, 15, 14, 18, 12, 20, 7);
+}, stickPose(wood, cold));
+
+for(const [ids,c,d] of [['metal_file',slate,'file'],['soldering_iron soldering_ethanol',teal,'solder'],['needle_bone',bone,'pin'],['needle_wood',wood,'pin'],['awl_steel',wood,'point'],['pipe_cleaner',silver,'brush'],['sandpaper',rust,'paper'],['paint_brush',amber,'paint'],['oxy_torch',iron,'torch']]){
  loose(ids,()=>{
   if(d==='pin'){line(7,24,24,7,ink,3);line(8,25,24,9,c);loop(23,9,3,4,c);return}
   if(d==='paper'){panel(6,8,20,16,rust,wood,oak);for(let i=0;i<40;i++)r(7+i*11%18,10+i*5%13,1,1,i%2?amber:oak);return}
@@ -297,7 +308,23 @@ for(const [ids,c,d] of [['metal_file',slate,'file'],['soldering_iron soldering_e
 }
 for(const [ids,c] of [["boltcutters",cherry],["pliers",amber],["scissors",blue]]){
 
- loose(ids,()=>{for(let s of [-1,1]){
+ loose(ids, () => {
+ if (ids === "boltcutters") {
+     for (const side of [-1, 1]) {
+         const joint = 16 + side * 3;
+         const gripEnd = 16 + side * 7;
+         bevel(joint, 11, gripEnd, 27, 5, cherry, red);
+         bevel(gripEnd - side, 23, gripEnd, 28, 5, iron, steel);
+         bevel(joint, 8, joint, 13, 5, steel, silver);
+         tile(15 + side * 2, 3, 4, 7, slate);
+         dash(16 + side * 2, 4, 2, cold);
+         rim(joint, 9, 2, 2, steel);
+     }
+     tile(14, 11, 5, 3, iron);
+     dash(15, 11, 3, silver);
+     return;
+ }
+ for(let s of [-1,1]){
     const a=s===1?0:1;bevel(14,13,6+17*a,21,5,c,amber);
     line(14,15,11+6*a,9,ink,4);line(15,16,12+6*a,10,silver,2);
     tile(11+7*a,5,5,8,slate);dash(12+7*a,6,3,cold)

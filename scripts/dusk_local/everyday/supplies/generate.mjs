@@ -187,9 +187,16 @@ item("jerrycan",()=>{
  line(9,13,20,22,rust,2);line(9,22,20,13,rust,2);line(9,13,19,21,red);line(9,21,19,13,red)
 })
 item("spray_can",()=>{
- tile(13,4,6,6,silver);r(14,5,2,2,ink)
- ring(15,10,6,3,silver);panel(9,10,13,16,dark,teal,slate)
- r(10,13,11,6,rose);r(11,12,2,10,pink);dash(10,23,11,silver);dash(15,15,4,bone)
+    tile(13,2,7,6,rust);
+    r(13,4,3,2,ink);
+    r(16,3,3,1,amber);
+    r(15,7,2,3,silver);
+    ring(16,10,6,2,silver);
+    panel(9,11,14,16,red,cold,slate);
+    r(10,13,12,2,dark);
+    r(11,15,1,9,pink);
+    dash(14,17,5,bone);
+    dash(10,24,12,silver);
 })
 item("pilot_light",()=>{
  rod(6,22,13,17,rust);tile(6,15,13,8,metal);r(7,16,7,2,cold);r(4,16,4,5,red)
@@ -252,11 +259,16 @@ for(let folded of [false,true])item(folded?"mop_folded":"mop",()=>{
  for(let x=4;x<17;x+=3){rod(12,17,x,22+x%5,silver);line(12,17,x,22+x%5,cold)}
  rod(8,14,16,18,slate);line(8,14,16,18,blue)
 })
-item("hacksaw",()=>{
- rod(5,19,23,19,silver,1);rod(5,12,5,17,amber);rod(5,11,23,11,amber)
- rod(23,11,23,18,amber);rod(23,17,19,24,rust,3);line(24,17,20,24,red)
- dash(7,19,14,cold)
-})
+item("hacksaw", () => {
+    // Keep the opening and fine teeth visible at native size.
+    trail(ink, 4, 20, 4, 12, 7, 8, 24, 8, 28, 12, 28, 20);
+    trail(blue, 4, 19, 4, 12, 7, 9, 24, 9, 27, 12, 27, 19);
+    trail(teal, 5, 17, 5, 12, 7, 10, 23, 10);
+    rod(4, 20, 26, 20, silver, 1);
+    for (let x = 5; x < 25; x += 2) r(x, 21, 1, 1, cold);
+    rod(27, 17, 24, 25, cedar, 4);
+    line(26, 17, 23, 24, honey);
+});
 item("curling_iron",()=>{
  rod(5,21,20,6,silver,4);line(6,21,21,6,cold)
  rod(4,22,12,14,plum,4);rod(9,17,11,10,pink,1)
@@ -377,7 +389,18 @@ item("circsaw_off",()=>{tile(5,7,16,10,amber);r(7,9,12,4,deep);disk(17,18,7);pan
 item("tofu",()=>{panel(7,11,18,13,silver,bone,"#bca675");r(9,13,13,6,bone);dash(10,14,3,silver);dash(17,16,2,silver)})
 item("teapot",()=>{ring(23,15,5,4,silver);oval(23,15,3,2,ink);rod(10,17,3,9,slate,3);ring(14,17,9,7,metal);oval(13,14,8,3,slate);tile(11,7,6,5,metal);dash(8,12,12,cold);dash(8,16,5,teal)})
 item("stock_pot",()=>{tile(2,11,28,6,metal);panel(6,9,20,17,slate,silver,metal);ring(15,9,9,4,silver);oval(15,9,8,2,deep);r(9,14,3,8,teal)})
-item("saw",()=>{poly(ink,5,14,27,7,28,12,10,23);poly(silver,6,15,26,8,27,12,10,22);for(let x=10;x<25;x+=3)r(x,21-(x-10)*0.6,2,2,slate);panel(4,14,9,11,cedar,honey,wood);r(6,16,3,6,deep)})
+item("saw", () => {
+    poly(ink, 8, 11, 29, 6, 29, 13, 9, 23);
+    poly(silver, 9, 12, 28, 7, 28, 12, 9, 21);
+    line(10, 12, 28, 7, cold);
+    for (let x = 10; x < 28; x += 3) {
+        const y = Math.round(21 - (x - 9) * 0.48);
+        trail(silver, x, y, x + 1, y + 1, x + 2, y - 1);
+    }
+    panel(2, 12, 10, 12, cedar, honey, wood);
+    r(5, 15, 3, 6, ink);
+    r(8, 15, 1, 5, amber);
+});
 item("usb_drive",()=>{panel(10,5,11,12,silver,cold,slate);for(let x of [12,16])r(x,8,2,3,ink);panel(8,12,15,14,metal,teal,dark);dash(12,17,7,blue)})
 item("cranberries",()=>{for(let [x,y] of [[12,10],[20,12],[8,18],[16,17],[22,21],[13,22]]){ring(x,y,3,3,wine);oval(x,y-1,3,2,rose);dash(x-1,y-2,2,pink)}})
 item("talking_doll",()=>{rod(7,16,22,16,honey);for(let x of [11,18])rod(x,21,x,25,amber,3);panel(10,13,12,10,rose,pink,wine);ring(15,9,6,6,honey);dash(10,5,10,wood);for(let x of [12,17])r(x,9,2,2,deep)})

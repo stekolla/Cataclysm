@@ -281,7 +281,7 @@ for(const [kind,ids,c,s,h] of [
  ["smoke","smoke smoke_vent","#536370","#222e3a","#93a6a9"],
  ["toxic","toxic_gas gas_vent","#84ae62","#2a5039","#d2ec85"],
  ["irritant","tear_gas insecticidal_gas fungicidal_gas","#a7afa0","#4b6359","#edefb3"],
- ["fungal","fungal_haze","#6ea7a9","#315663","#b1efe1"],
+ ["fungal","fungal_haze fungal_burst fungal_dust","#6ea7a9","#315663","#b1efe1"],
  ["nuclear","nuke_gas","#c6b15f","#756635","#e8fc97"],
  ["swamp","swamp_gas","#748253","#374935","#b4c283"],
  ["sedative","relax_gas","#b8759c","#523650","#f5b2be"],

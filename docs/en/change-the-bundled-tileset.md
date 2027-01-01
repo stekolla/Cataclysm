@@ -69,6 +69,33 @@ in the assigned directory. Keep the named source and the installed atlas togethe
   double yellow lines. Check intersections and reduced zoom. Follow the
   [overmap iconography guide](#overmap-iconography) for sites and elevation.
 
+### Local items and furniture
+
+- **Identity.** Start with the physical object. Give scissors open loops, a chisel a
+  flared edge and striking cap, and a jug a cutout handle. Use material cues such as
+  narrow diagonal reflections for glass, wider horizontal highlights for sheet metal,
+  and a stitched edge for processed leather. Preserve the outline at reduced zoom.
+- **Relative size.** Compare the longest dimension of loose items on the same 32 px
+  grid. Aim for 8–12 px for tiny objects, 13–18 for small, 19–24 for medium, 25–28 for
+  large and 29–32 for oversized. Treat these as guides. Enlarge a critical feature
+  before enlarging the whole object. Compare a screwdriver, hand saw and shovel together.
+- **Containers.** Share art when the visible package is the same. A bottle need not
+  identify the drink or fill level. Distinguish visible features such as a metal lid,
+  an open rim, a spray nozzle or a molded grip. Leave exact contents to inspection.
+  Use a white cross on green for medical markings.
+- **Perspective.** Keep one elevated viewpoint. Show more top surface on a range or
+  desk, more front on tall storage and a balance on seating. Keep light and shadows
+  consistent as furniture turns. Use construction details on profiles and backs,
+  such as side vents, rear coils, hoses and braces. Allow similar backs to look alike.
+- **Facing.** For asymmetric furniture, author south, west, north and east in that order.
+  Use the [directional drawings](../../scripts/dusk_local/foundations/dusk-state-study/furniture.mjs)
+  as examples. The renderer infers orientation from neighbors. Check isolated pieces,
+  rows against walls and corners. Keep controls on the usable face.
+- **Review.** First show unlabeled samples at gameplay size and record first guesses,
+  including facing. Then compare similar objects in context, in grayscale and at
+  reduced zoom. Check that loose items remain distinct from their support surface.
+  Review proposed changes before installing them and recheck the packed art in game.
+
 ## Extend the Dusk overmap
 
 Use the [overmap atlas](../../gfx/cataclysm_dusk_overmap/atlas.png) and its

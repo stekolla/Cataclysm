@@ -8,7 +8,8 @@ needs to be distinguishable.
 1. Find the family in the editable [local Dusk sources](../../scripts/dusk_local/) or
    [overmap sources](../../scripts/dusk_overmap/). Include all visible layers and states in
    the change. An item may show different artwork on the ground, worn, wielded, or in an
-   automatic overmap note. For terrain and destinations, follow the
+   automatic overmap note. For [local items and furniture](change-the-bundled-tileset.md#local-items-and-furniture),
+   compare size, materials and facing. For overmap destinations, follow the
    [overmap iconography guide](change-the-bundled-tileset.md#overmap-iconography).
 2. Draw the sprite or map the new ID explicitly to shared art. For example, add an ID to
    the existing drawing's source entry when a new insulated pad looks the same as another

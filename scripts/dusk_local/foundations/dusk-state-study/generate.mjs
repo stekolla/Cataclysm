@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import { variants, shadow, joins, font } from "./parts.mjs";
+import { facings, furniture } from "./furniture.mjs";
 const dir = dirname(fileURLToPath(import.meta.url));
 const { obs, vehicles } = JSON.parse(readFileSync(join(dir, "observations.txt"), "utf8"));
 const out = process.argv[2] ? resolve(process.argv[2]) : dir;
@@ -873,6 +874,24 @@ console.log("Terrain and construction", sprites.length);
 
 // Permanent fixtures contain no suggestions of collectible stock.
 category = "Interiors";
+// Share identical side and rear sprites across related appliances.
+const furnitureFrames = new Map();
+function directional(label, id) {
+    const names = [];
+    for (const facing of facings) {
+        grid = blank(32, 32);
+        furniture(id, facing, r);
+        const pixels = JSON.stringify(grid);
+        if (!furnitureFrames.has(pixels)) {
+            const name = facing === "south" ? id : local(id + "_" + facing);
+            const frame = grid;
+            single(label, name, () => { grid = frame; });
+            furnitureFrames.set(pixels, byId.get(name).art[0].name);
+        }
+        names.push(furnitureFrames.get(pixels));
+    }
+    byId.get(id).opts.facing = names;
+}
 function rack(i, kind) {
     const timber = kind !== "metal",
         lo = timber ? walnut : deep,
@@ -883,7 +902,6 @@ function rack(i, kind) {
     r(3, 3, 25, 24, timber ? "#37292b" : "#1b3140");
     for (let j = 0; j < 3; j++) {
         let y = 10 + j * 8;
-        if (kind === "book") dash(4, y - 1, 23, "#5d3e32");
         if (kind === "metal" && i === 1) dash(20 - j * 3, y - 1, 5, slip);
         if (kind === "metal" && i === 2) dash(4, y - 1, 9, "#2c4551");
         r(2, y, 27, 2, mid);
@@ -897,7 +915,7 @@ function rack(i, kind) {
     r(26, 28, 3, 3, ink);
 }
 register("Steel shelf", "f_rack", 3, "Shelf rail scuffs", (i) => rack(i, "metal"));
-single("Bookcase", "f_bookcase", () => rack(0, "book"));
+directional("Bookcase", "f_bookcase");
 single("Pantry rack", "f_rack_wood f_utility_shelf", () => rack(0, "pine"));
 function cooler(i, upright) {
     const trim = upright ? "#539095" : "#6093a5";
@@ -924,7 +942,7 @@ function cooler(i, upright) {
     for (let j = 18; j < 27; j += 2) r(j, 26, 1, 3, ink);
 }
 single("Freezer case", "f_glass_freezer", () => cooler(1, false));
-single("Drink case", "f_glass_fridge", () => cooler(1, true));
+single("Drink case", "f_glass_fridge f_hub_sample f_hub_culture", () => cooler(1, true));
 register("Vend", "f_vending_reinforced", 2, "Fascia color", (i) => {
     const c = i ? slate : "#995246";
     panel(0, 0, 31, 32, c, i ? teal : "#dc8558", deep);
@@ -970,7 +988,7 @@ function boards(w = 31, h = 29) {
         dash(4 + rnd(9), y + 1, 9, cedar);
     }
 }
-register("Pine tabletop", "f_table", 3, "Grain and knots", () => boards());
+register("Pine tabletop", "f_table f_hub_receiving", 3, "Grain and knots", () => boards());
 register("Worktop", "f_counter", 2, "Butcher block patina", (i) => {
     boards();
     r(1, 1, 29, 20, "#617279");
@@ -988,14 +1006,7 @@ single("Card table", "f_tourist_table", () => {
     r(4, 5, 23, 17, "#638280");
     for (let x of [4, 23]) r(x, 27, 3, 3, ink);
 });
-single("Writing desk", "f_desk", () => {
-    boards();
-    for (let x of [1, 20]) {
-        panel(x, 15, 10, 12, cedar, honey, walnut);
-        dash(x + 2, 19, 5, ink);
-        dash(x + 3, 20, 3, honey);
-    }
-});
+directional("Writing desk", "f_desk");
 single("Padded stool", "f_stool", () => {
     for (let x of [7, 21]) r(x, 17, 4, 11, walnut);
     oval(16, 16, 12, 10, ink);
@@ -1009,7 +1020,7 @@ function chair(c, b) {
     panel(4, 1, 24, 10, c, b, walnut);
     for (let x of [7, 14, 21]) r(x, 5, 2, 3, walnut);
 }
-single("Kitchen chair", "f_chair", () => chair(wood, honey));
+directional("Kitchen chair", "f_chair");
 single("Camp chair", "f_camp_chair", () => {
     chair("#527d65", moss);
     for (let x of [2, 27]) r(x, 7, 3, 18, steel);
@@ -1040,18 +1051,16 @@ register("Sofa ends", local("sofa_end"), 2, "Cap placement", (i) => {
     cushion(false);
     panel(i ? 25 : 0, 5, 7, 23, "#537b77", "#8eada1", "#284d53");
 });
-single("Reading chair", "f_armchair", () => cushion(true));
-for (const [j, id] of ["f_dresser", "f_cupboard"].entries())
-    single(["Dresser", "Kitchen cabinet"][j], id, () => {
-        panel(0, 0, 32, 30, wood, honey, walnut);
-        dash(2, 4, 25, cedar);
-        for (let i = 0; i < 2; i++) {
-            let x = j ? 3 + i * 13 : 3,
-                y = j ? 8 : 8 + 10 * i;
-            panel(x, y, j ? 13 : 26, j ? 19 : 10, wood, cedar, walnut);
-            dash(x + (j ? 5 : 10), y + 3, j ? 2 : 6, "#ebc484");
-        }
-    });
+directional("Reading chair", "f_armchair");
+directional("Kitchen cabinet", "f_cupboard");
+single("Dresser", "f_dresser", () => {
+    panel(0, 0, 32, 30, wood, honey, walnut);
+    dash(2, 4, 25, cedar);
+    for (const y of [8, 18]) {
+        panel(3, y, 26, 10, wood, cedar, walnut);
+        dash(13, y + 3, 6, "#ebc484");
+    }
+});
 register("Double bed", "f_bed", 4, "Headboard, footboard and mattress seams", (i) => {
     let x = i % 2 ? 0 : 2;
     r(x, 0, 30, 32, walnut);
@@ -1074,25 +1083,11 @@ register("Double bed", "f_bed", 4, "Headboard, footboard and mattress seams", (i
         dash(x + 2, 19, 26, edge);
     }
 });
-single("Range", "f_oven", () => {
-    panel(0, 0, 32, 31, steel, edge, slip);
-    for (let x of [9, 22])
-        for (let y of [8, 19]) {
-            oval(x, y, 5, 5, ink);
-            oval(x, y, 3, 3, slip);
-            oval(x, y, 2, 2, deep);
-        }
-    dash(4, 26, 24, edge);
-    dash(6, 29, 19, ink);
-});
-single("Kitchen fridge", "f_fridge", () => {
-    panel(0, 0, 32, 32, "#819697", "#c2cfc0", slip);
-    dash(0, 12, 32, deep);
-    r(4, 4, 2, 6, silver);
-    r(4, 15, 2, 9, silver);
-    tile(15, 4, 9, 6, "#dac38b");
-    r(22, 17, 3, 3, red);
-});
+directional("Range", "f_oven");
+directional("Kitchen fridge", "f_fridge");
+directional("Powered fridge", "f_fridge_on");
+directional("Unpowered fridge", "f_fridge_off");
+directional("Dishwasher", "f_dishwasher");
 single("Basin", "f_sink", () => {
     panel(0, 0, 32, 31, "#71919a", silver, slip);
     panel(4, 5, 24, 19, steel, slip, edge);
@@ -1125,17 +1120,8 @@ register("Clawfoot tub", "f_bathtub", 2, "Tap and foot end", (i) => {
         dash(13, 9, 6, "#80a3ac");
     }
 });
-for (const [i, k] of ["f_washer", "f_dryer"].entries())
-    single(i ? "Dryer" : "Washer", k, () => {
-        panel(0, 0, 32, 31, "#7c9399", silver, steel);
-        tile(2, 2, 28, 7, slip);
-        pip(5, 4, i ? amber : teal);
-        dash(20, 5, 6, edge);
-        oval(16, 18, 10, 9, edge);
-        oval(16, 18, 9, 8, deep);
-        oval(16, 18, 7, 6, slip);
-        trail(i ? honey : teal, 11, 18, 12, 14, 16, 13);
-    });
+directional("Washer", "f_washer");
+directional("Dryer", "f_dryer");
 console.log("With main furniture", sprites.length);
 
 single("Coat stand", "f_rack_coat", () => {
@@ -1334,8 +1320,8 @@ pickUp("Sweet wrapper", "wrapper powder_candy", () => {
     r(5, 13, 2, 6, amber);
     r(25, 13, 2, 6, amber);
 });
-function bottle(cap, label, fill, width, short = false) {
-    const y = short ? 12 : 8;
+function bottle(cap, label, fill, width) {
+    const y = 8;
     tile(13, y - 5, 7, 8, fill);
     dash(14, y - 4, 5, cap);
     panel(16 - width, y, width * 2, 26 - y, fill, edge, slip);
@@ -1343,16 +1329,46 @@ function bottle(cap, label, fill, width, short = false) {
     dash(14, y + 6, 5, bone);
     r(18 - width, y + 1, 2, 9, cold);
 }
-pickUp("Plastic bottle", "bottle_plastic", () => bottle(blue, teal, "#507ea3", 6));
-pickUp("Glass bottle", "bottle_glass", () => bottle(gold, cedar, "#365d44", 5));
+pickUp("Plastic bottle", "bottle_plastic", () => {
+    poly(ink, 12, 5, 19, 5, 19, 9, 22, 12, 22, 25, 10, 25, 10, 12, 12, 9);
+    poly("#679bbc", 13, 6, 18, 6, 18, 10, 21, 12, 21, 24, 11, 24, 11, 12, 13, 10);
+    dash(13, 6, 6, blue);
+    trail("#bce2ed", 13, 10, 11, 13, 11, 23);
+    for (const y of [13, 16, 20, 23]) {
+        dash(12, y, 9, slip);
+        dash(12, y + 1, 9, "#a5cbdf");
+    }
+});
+pickUp("Glass bottle", "bottle_glass", () => {
+    poly(ink, 12, 3, 19, 3, 19, 9, 22, 13, 22, 25, 10, 25, 10, 13, 12, 9);
+    poly("#426d61", 13, 4, 18, 4, 18, 10, 21, 13, 21, 24, 11, 24, 11, 13, 13, 10);
+    trail("#97bdae", 13, 6, 13, 10, 11, 13, 11, 22);
+    dash(13, 4, 6, edge);
+    dash(12, 23, 8, "#7eac9c");
+    r(19, 15, 1, 7, "#2a4b49");
+});
 pickUp("Large bottle", "bottle_twoliter", () => bottle(red, "#cc6042", "#543b43", 7));
 pickUp("Jug", "jug_plastic", () => {
-    panel(7, 10, 19, 16, silver, cold, steel);
-    tile(9, 5, 8, 8, teal);
-    tile(19, 6, 6, 9, deep);
-    r(10, 16, 12, 5, slate);
+    // Build the handle in separate pieces so its opening remains transparent.
+    panel(6, 16, 20, 11, "#adc6c4", cold, steel);
+    poly(ink, 6, 16, 10, 8, 16, 8, 18, 16);
+    poly("#adc6c4", 7, 16, 11, 9, 15, 9, 17, 17, 7, 17);
+    r(15, 7, 11, 4, ink);
+    dash(16, 8, 9, cold);
+    r(22, 10, 4, 8, ink);
+    r(23, 10, 2, 7, silver);
+    panel(9, 4, 8, 5, blue, teal, slip);
+    r(7, 17, 1, 7, cold);
+    for (const y of [21, 23]) dash(10, y, 11, steel);
 });
-pickUp("Pill bottle", "vitamins gummy_vitamins aspirin", () => bottle(cold, bone, amber, 7, true));
+pickUp("Pill bottle", "vitamins gummy_vitamins aspirin", () => {
+    panel(9, 9, 14, 18, "#c77532", honey, wood);
+    panel(8, 5, 16, 6, cold, bone, silver);
+    for (const x of [11, 14, 17, 20]) r(x, 7, 1, 2, edge);
+    r(10, 14, 12, 8, "#237353");
+    r(15, 15, 2, 6, cold);
+    r(13, 17, 6, 2, cold);
+});
 pickUp("Food tin", "can_food can_medium", () => {
     panel(8, 10, 16, 15, "#b05740", honey, walnut);
     oval(16, 10, 8, 3, ink);
@@ -1369,12 +1385,23 @@ pickUp("Drink can", "can_drink", () => {
     dash(11, 23, 10, silver);
     dash(12, 5, 8, cold);
 });
-pickUp("Jar", "jar_glass_sealed", () => {
-    panel(8, 10, 16, 16, "#739664", silver, steel);
-    panel(9, 7, 14, 6, wood, gold, walnut);
-    r(11, 15, 10, 5, bone);
-    dash(14, 17, 5, pine);
-});
+function glassJar(sealed) {
+    panel(8, 11, 16, 16, "#386072", teal, slip);
+    r(10, 10, 12, 4, "#386072");
+    r(10, 13, 1, 10, teal);
+    r(11, 13, 1, 4, cold);
+    dash(11, 24, 10, teal);
+    if (sealed) {
+        panel(8, 6, 16, 5, "#ad7756", honey, walnut);
+    } else {
+        oval(16, 8, 7, 3, ink);
+        oval(16, 8, 6, 2, teal);
+        oval(16, 8, 5, 1, deep);
+        dash(11, 7, 4, cold);
+    }
+}
+pickUp("Sealed glass jar", "jar_glass_sealed", () => glassJar(true));
+pickUp("Open glass jar", "jar_glass", () => glassJar(false));
 pickUp("Cigarette pack", "box_cigarette", () => {
     panel(9, 8, 14, 18, silver, bone, steel);
     r(10, 12, 12, 5, rust);
@@ -1397,16 +1424,16 @@ pickUp("Seed packet", "soybean_seed", () => {
     oval(19, 12, 3, 2, moss);
 });
 pickUp("Scissors", "scissors", () => {
-    for (let x of [10, 20]) {
-        oval(x, 21, 5, 5, ink);
-        oval(x, 21, 4, 4, red);
-        oval(x, 21, 2, 2, deep);
+    line(12, 18, 21, 7, ink, 3);
+    line(19, 18, 11, 7, ink, 3);
+    line(12, 18, 21, 7, silver, 2);
+    line(19, 18, 11, 7, silver, 2);
+    for (const x of [12, 20]) {
+        oval(x, 21, 4, 4, ink);
+        oval(x, 21, 3, 3, red);
+        oval(x, 21, 1, 2, deep);
     }
-    line(12, 18, 24, 5, ink, 3);
-    line(19, 18, 8, 5, ink, 3);
-    line(12, 18, 24, 5, silver, 2);
-    line(19, 18, 8, 5, silver, 2);
-    pip(15, 14, gold);
+    pip(16, 15, gold);
 });
 pickUp("Roll of foil", "aluminum_foil", () => {
     panel(5, 13, 22, 8, steel, cold, slip);
@@ -2101,7 +2128,10 @@ for (const [key, a] of sheets) {
         png(join(out, p, s.name + ".png"), s.grid);
         if (s.i !== 0) continue;
         const o = { id: g.ids.length === 1 ? g.ids[0] : g.ids, rotates: false, fg: s.name };
-        if (g.opts.states) {
+        if (g.opts.facing) {
+            o.rotates = true;
+            o.fg = g.opts.facing;
+        } else if (g.opts.states) {
             o.rotates = true;
             o.multitile = true;
             o.additional_tiles = g.opts.states.slice(1).map((id, i) => ({ id, fg: g.art[i + 1].name }));

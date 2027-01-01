@@ -187,11 +187,13 @@ loot("breadknife","knife_bread",()=>{
  rod(11,15,24,2,silver,4);line(11,15,24,2,cold)
  for(let i=0;i<5;i++)r(14+i*3,18-i*3,2,2,deep)
 })
-loot("screwdriver","screwdriver",()=>{
- rod(12,16,24,4,silver);r(24,3,3,3,ink);dash(24,4,2,cold)
- rod(5,22,12,15,rust,5);line(5,23,12,16,amber);line(6,25,13,18,red)
- line(11,15,16,20,silver,2)
-})
+loot("screwdriver", "screwdriver", () => {
+    rod(14, 17, 23, 8, silver);
+    line(15, 16, 23, 8, cold);
+    rod(9, 23, 14, 18, rust, 4);
+    line(8, 22, 13, 17, red);
+    line(10, 23, 14, 19, amber);
+});
 loot("hammer","hammer",()=>{
  rod(6,24,19,11,cedar,3);line(6,24,19,11,gold)
  poly(ink,9,4,15,3,22,7,24,11,28,13,22,20,19,16,18,14,15,11)
@@ -205,17 +207,27 @@ loot("wrench","wrench",()=>{
  poly(silver,17,10,17,7,20,4,21,4,19,7,23,11,27,8,27,11,24,15,21,15)
  line(18,8,21,11,cold);dash(23,13,3,slate)
 })
-loot("pliers","pliers",()=>{
- for(let [x,c] of [[7,red],[20,rust]])rod(x,24,14,13,c,3)
- for(const x of [8,21])rod(x,5,14,14,silver,3)
- rod(9,4,11,9,slate);rod(21,4,18,9,slate);ring(15,14,3,3,silver);oval(15,14,1,1,dark)
-})
-loot("hatchet","hatchet",()=>{
- rod(7,24,21,5,cedar,3);line(7,24,21,5,honey)
- poly(ink,14,4,19,4,26,9,29,16,19,19,18,14,13,10)
- poly(slate,15,5,18,5,25,10,27,15,20,17,19,13,14,9)
- line(20,15,26,13,silver,2);line(20,17,27,15,cold);line(15,6,21,9,teal)
-})
+loot("pliers", "pliers", () => {
+    // Viewed diagonally, the solid grips and short offset jaws read apart from scissors.
+    rod(8, 17, 15, 16, rust, 3);
+    line(8, 16, 14, 15, red);
+    rod(16, 18, 15, 24, rust, 3);
+    line(15, 18, 14, 23, red);
+    rod(15, 16, 20, 9, slate, 2);
+    rod(16, 17, 24, 12, slate, 2);
+    line(16, 15, 20, 9, silver);
+    line(19, 15, 24, 12, silver);
+    ring(16, 15, 2, 2, silver);
+    r(16, 15, 1, 1, deep);
+});
+loot("hatchet", "hatchet", () => {
+    rod(7, 25, 19, 8, cedar, 3);
+    line(7, 24, 18, 8, honey);
+    poly(ink, 12, 4, 17, 4, 27, 12, 27, 15, 23, 19, 16, 22, 17, 15, 13, 10);
+    poly(slate, 13, 5, 17, 5, 26, 12, 26, 14, 22, 18, 17, 20, 18, 15, 14, 9);
+    line(14, 5, 20, 9, silver);
+    trail(cold, 26, 13, 24, 16, 21, 18, 17, 20);
+});
 loot("toolbox","toolbox",()=>{
  tile(10,6,12,8,slate);r(12,8,8,4,deep)
  panel(3,10,26,15,"#b54d42",red,wine)
@@ -365,10 +377,6 @@ loot("mug","ceramic_mug",()=>{
  panel(6,10,16,15,teal,cold,slate);ring(13,10,7,3,cold);oval(13,10,6,2,deep)
  r(9,14,2,6,blue);dash(8,21,12,slate)
 })
-loot("jar","jar_glass",()=>{
- panel(8,10,16,16,metal,blue,slate);ring(15,9,6,2,teal);oval(15,9,5,1,deep)
- r(10,14,2,6,cold);r(19,15,2,7,teal);dash(11,22,8,blue);dash(11,12,10,silver)
-})
 loot("tin","can_food_big",()=>{
  panel(6,9,20,17,slate,silver,metal)
  for(const y of [14,17,20,23])dash(7,y,17,silver)
@@ -445,10 +453,14 @@ loot("flint","sharp_rock",()=>{
  line(15,18,22,8,cold);line(12,21,17,20,metal)
 })
 loot("rag","rag",()=>{
- poly(ink,4,13,9,7,27,12,22,17,26,21,20,25,5,23,9,18)
- poly(silver,5,13,10,8,26,12,20,17,24,21,20,24,7,22,11,18)
- poly(slate,8,15,20,12,15,19,22,21,10,22,14,18)
- line(10,10,18,12,cold);dash(10,20,6,silver)
+    poly(ink, 5, 9, 22, 6, 27, 22, 10, 26);
+    poly("#ad926f", 6, 10, 22, 8, 26, 21, 10, 24);
+    poly("#ded1af", 6, 9, 21, 7, 25, 18, 10, 21);
+    line(6, 9, 21, 7, bone);
+    line(9, 9, 13, 20, rust);
+    line(11, 9, 15, 19, rust);
+    line(10, 21, 25, 18, wood);
+    for (let x = 11; x < 25; x += 3) r(x, 23 - Math.floor((x - 11) / 5), 1, 2, "#ded1af");
 })
 loot("splinter","splinter",()=>{
  for(const [x,y] of [[5,18],[7,23],[15,24]]){rod(x,y,x+8,y-13,cedar,2);line(x,y,x+8,y-13,honey)}
@@ -474,16 +486,25 @@ loot("nails","nail",()=>{
  for(let i=0;i<3;i++){rod(6+i*4,17+i*3,14+i*4,6+i*3,silver,1);line(12+i*4,5+i*3,16+i*4,7+i*3,slate,2);line(12+i*4,5+i*3,16+i*4,7+i*3,cold)}
 })
 loot("glass","glass_shard",()=>{
- poly(ink,4,16,16,5,12,24,9,25);poly(teal,6,16,15,7,11,24)
- poly(ink,13,21,25,10,23,21,17,24);poly(slate,15,21,24,12,22,21,17,23)
- line(8,15,13,10,cold);line(16,20,23,13,blue)
+    poly(ink, 4, 19, 14, 5, 17, 15, 12, 25);
+    poly("#416e81", 5, 19, 14, 6, 16, 15, 12, 24);
+    trail("#81cbd4", 5, 19, 14, 6, 16, 15);
+    line(8, 18, 13, 11, cold);
+    line(6, 20, 12, 24, silver);
+    poly(ink, 15, 23, 27, 11, 24, 23, 17, 25);
+    poly("#416e81", 16, 23, 26, 12, 23, 22);
+    trail("#81cbd4", 16, 23, 26, 12, 23, 22);
+    line(20, 21, 24, 16, cold);
 })
 loot("scrap","scrap",()=>{
- poly(ink,3,12,18,7,23,13,19,18,27,18,24,25,8,23)
- poly(slate,5,13,18,8,21,13,16,19,26,19,23,24,9,22)
- poly(silver,5,13,18,8,15,14,9,18)
- line(10,18,17,12,deep);line(12,20,18,13,rust,2)
- dash(17,20,6,cold)
+    poly(ink, 4, 14, 17, 7, 23, 13, 17, 23, 8, 23);
+    poly(slate, 5, 14, 17, 8, 22, 13, 17, 22, 8, 22);
+    trail(silver, 6, 14, 17, 9, 20, 12);
+    line(8, 16, 17, 12, metal, 2);
+    tile(17, 15, 9, 8, silver);
+    r(19, 17, 5, 4, ink);
+    rod(9, 23, 23, 10, rust, 3);
+    line(9, 22, 22, 10, amber);
 })
 loot("cpu","processor",()=>{
  for(let i=0;i<6;i++){r(8+i*3,5,1,22,gold);dash(5,8+i*3,22,silver)}
@@ -557,10 +578,14 @@ for(const [name,ids,c,s] of [
   ["antibiotic","antibiotics weak_antibiotic strong_antibiotic",red,wine],
   ["analgesic","codeine tramadol oxycodone",sky,slate],
 ]) loot(name,ids,()=>{
-  panel(7,7,16,19,silver,bone,slate)
-  for(let x of [11,18])for(let y of [10,15,20]){
-    ring(x,y,2,1,s);r(x-2,y-1,3,2,c);r(x+1,y-1,2,2,cold)
-  }
+    panel(7, 4, 18, 23, silver, cold, slate);
+    for (const x of [12, 20]) for (const y of [9, 15, 21]) {
+        r(x - 3, y - 1, 7, 3, slate);
+        r(x - 2, y - 2, 5, 5, slate);
+        r(x - 2, y - 1, 5, 3, cold);
+        r(x - 2, y - 1, 2, 3, c);
+        r(x, y - 2, 1, 5, s);
+    }
 })
 loot("cotton","cotton_ball",()=>{
   for(const [x,y] of [[12,13],[18,14],[9,20],[18,20]]){ring(x,y,5,4,silver);oval(x-1,y-1,4,3,cold);dash(x-3,y-2,4,bone)}

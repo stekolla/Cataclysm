@@ -277,7 +277,8 @@ function stock(id){
     if(art.has(id))return art.get(id).map(row=>row.slice());
     const info=original.get(id);
     if(!info)throw Error("No original Dusk art for "+id);
-    const {dir,fg}=info;
+    const {dir}=info;
+    const fg=Array.isArray(info.fg)?info.fg[0]:info.fg; // Use the south-facing view for derived art.
     const img=readFileSync(new URL(fg+".png",dir));
     if(img.readUInt32BE(16)!==32||img.readUInt32BE(20)!==32||img[25]!==6)throw Error("Unexpected size or format "+fg);
     const src=inflateSync(img.subarray(41,41+img.readUInt32BE(33)));

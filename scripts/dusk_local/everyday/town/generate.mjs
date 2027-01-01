@@ -370,7 +370,7 @@ for(const [id,p] of [["f_filing_cabinet","steel"],["f_file_cabinet","stone"]]){
         for(let y of [5,13,21]){panel(5,y,22,9,m,h,s);tile(12,y+1,8,4,cold);dash(13,y+5,6,ink)}
     });
 }
-add("f_workbench",()=>{for(let x of [2,25])tile(x,12,6,18,wood);
+add("f_workbench f_hub_optics f_hub_talon",()=>{for(let x of [2,25])tile(x,12,6,18,wood);
     panel(0,5,32,18,cedar,honey,dim);dash(2,12,28,wood);dash(2,16,28,wood);dash(2,21,28,deep);
     panel(22,16,9,9,iron,sky,deep);tile(21,20,11,5,slate);strip(25,22,7,silver);dash(23,27,5,silver)});
 add("f_warehouse_shelf",()=>{r(1,3,30,28,ink);for(let x of [2,27])panel(x,0,4,31,rust,amber,dim);
@@ -380,8 +380,7 @@ add("f_clothing_rail",()=>{for(let x of [2,25]){panel(x,5,5,24,slate,silver,deep
 add("f_shower",()=>{panel(1,0,30,31,slate,silver,iron);tile(3,5,26,23,sky);r(5,7,22,19,"#6c8b92");
     oval(17,22,4,2,slate);dash(15,22,5,ink);r(7,3,3,13,deep);strip(8,4,10,cold);tile(8,6,10,4,slate);
     panel(13,8,7,6,slate,cold,iron);dash(4,26,24,silver);dash(21,6,5,cold)});
-add("f_dishwasher",()=>{panel(2,1,28,30,sky,cold,iron);tile(4,8,24,19,slate);r(5,14,21,12,"#769097");dash(6,13,18,deep);
-    tile(9,15,13,4,iron);dash(10,15,11,silver);for(let x of [6,9,20,23])dash(x,10,2,cold)});
+
 add("f_water_heater",()=>{oval(15,26,11,5,ink);oval(15,25,10,4,slate);tile(4,7,23,19,slate);r(6,8,15,17,sky);
     oval(15,7,11,5,ink);oval(15,7,10,4,silver);r(8,10,2,14,silver);tile(10,17,10,8,iron);dash(12,19,6,rust);dash(12,22,6,silver);tile(10,1,4,7,teal);tile(17,2,4,6,rust)});
 add("f_home_furnace",()=>{panel(2,3,28,28,iron,sky,deep);tile(4,7,24,21,slate);tile(7,2,6,8,slate);tile(18,1,8,8,slate);
@@ -402,10 +401,10 @@ for(const id of ["f_displaycase","f_displaycase_b","f_displaycase_o"]){
     add(id,()=>{panel(0,2,32,29,iron,sky,deep);inset(2,5,28,20);if(!id.endsWith("_o"))glass(3,5,26,20);
         if(id.endsWith("_b")){trail(ink,5,7,16,11,14,15,22,23);line(16,11,26,8,ink)}dash(3,26,25,honey)});
 }
-for(const id of ["f_freezer","f_freezer_on","f_freezer_off","f_fridge_on","f_fridge_off"]){
-    add(id,()=>{panel(1,1,30,30,sky,silver,iron);const fridge=id.includes("fridge");if(fridge)dash(3,13,26,deep);
-        else {tile(4,4,24,13,"#6c9ba5");dash(6,6,20,cold);dash(2,18,27,deep)}
-        if(fridge)r(6,16,3,10,iron);else tile(11,16,11,5,slate);
+for(const id of ["f_freezer","f_freezer_on","f_freezer_off"]){
+    add(id,()=>{panel(1,1,30,30,sky,silver,iron);
+        tile(4,4,24,13,"#6c9ba5");dash(6,6,20,cold);dash(2,18,27,deep);
+        tile(11,16,11,5,slate);
         dash(23,23,3,id.endsWith("_on")?blue:id.endsWith("_off")?rust:iron);dash(23,24,3,deep)});
 }
 for(const [ids,open] of [["f_gunsafe_c f_gunsafe_ml f_gunsafe_mj",false],["f_gunsafe_o",true],["f_safe_c",false],["f_safe_o",true]]){
@@ -502,7 +501,7 @@ for(const id of ["f_treadmill","f_ergometer","f_exercise","f_punching_bag"]){
         if(id==="f_exercise"){tile(10,10,12,18,iron);for(let y of [12,15,18,21,24])dash(11,y,10,silver)}
     });
 }
-add("mon_haulerbot",()=>{
+add("mon_haulerbot mon_hub_clinic_carrier",()=>{
     for(const [x,y,j] of [[7,14,-3],[23,14,3],[11,17,-2],[19,17,2]]){
         line(x,y,x+j,21,ink,3);line(x+j,21,x,26,ink,3);line(x+1,y,x+j+1,21,slate);
         line(x+j+1,21,x+1,26,sky);tile(x-1,26,6,4,iron);dash(x+j,21,3,amber)
