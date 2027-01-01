@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -204,8 +205,6 @@ public:
 
     virtual void merge_parameters_into(
         mapgen_parameters&, const std::string& /*outer_context*/) const {}
-
-    virtual auto finalize() const -> void {}
 
     /** Place something on the map from mapgendata &dat, at (x,y). */
     virtual void apply(const mapgendata& dat, const jmapgen_int& x, const jmapgen_int& y) const = 0;
@@ -421,8 +420,12 @@ public:
     auto extent() const -> point_rel_ms { return mapgensize; }
     /// Parses the definition unless that was done already. Throws on malformed JSON.
     void setup_common();
+    /// Prepare pending functions from one file, grouping cells by their source object.
+    static void setup_file(std::span<mapgen_function_json_base*> functions);
 
 private:
+    struct layout;
+    auto setup_tile(const JsonObject& jo, layout& source) -> bool;
     pimpl<json_source_location> jsrcloc;
 
 protected:

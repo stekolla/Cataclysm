@@ -758,10 +758,7 @@ auto setup_json_mapgens_in_parallel(const std::function<void()>& meanwhile) -> v
     // Biggest files first, so that threads run out of work at about the same time.
     std::ranges::sort(files, std::ranges::greater{}, &functions::size);
     run_on_all_threads(
-        files.size(),
-        [&](const size_t i) {
-            for (auto* const func : files[i]) { func->setup_common(); }
-        },
+        files.size(), [&](const size_t i) { mapgen_function_json_base::setup_file(files[i]); },
         meanwhile);
     drain_worker_thread_debugmsgs();
 }
@@ -1894,7 +1891,6 @@ public:
         mapgen_parameters& params, const std::string& context) const override {
         piece->merge_parameters_into(params, context);
     }
-    auto finalize() const -> void override { piece->finalize(); }
     auto has_vehicle_collision(const mapgendata& dat, const point_rel_ms& offset) const
         -> bool override {
         return piece->has_vehicle_collision(dat, offset);
@@ -3619,8 +3615,8 @@ public:
     weighted_int_list<std::string> else_entries;
     mutable nested_mapgen_ref_list resolved_entries;
     mutable nested_mapgen_ref_list resolved_else_entries;
-    mutable bool resolved_entries_valid = false;
-    mutable bool resolved_else_entries_valid = false;
+    mutable std::once_flag resolve_main;
+    mutable std::once_flag resolve_else;
     neighbor_oter_check neighbor_oters;
     neighbor_join_check neighbor_joins;
     neighbor_connection_check neighbor_connections;
@@ -3638,34 +3634,20 @@ public:
         if (jsi.has_member("rotation")) { rotation = jmapgen_int(jsi, "rotation"); }
     }
 
-    auto get_entries(const mapgendata& dat) const -> const weighted_int_list<std::string>& {
-        if (neighbor_oters.test(dat) && neighbor_joins.test(dat)
-            && neighbor_connections.test(dat)) {
-            return entries;
-        } else {
-            return else_entries;
-        }
-    }
+    // Palette pieces can be shared by tiles generated concurrently. The referenced
+    // registry lives for the same content load as the piece.
     auto get_resolved_entries(const mapgendata& dat) const -> const nested_mapgen_ref_list& {
         if (neighbor_oters.test(dat) && neighbor_joins.test(dat)
             && neighbor_connections.test(dat)) {
-            ensure_resolved(entries, resolved_entries, resolved_entries_valid);
+            std::call_once(resolve_main, [&] { resolved_entries = resolve_entries(entries); });
             return resolved_entries;
-        } else {
-            ensure_resolved(else_entries, resolved_else_entries, resolved_else_entries_valid);
-            return resolved_else_entries;
         }
+        std::call_once(resolve_else, [&] {
+            resolved_else_entries = resolve_entries(else_entries);
+        });
+        return resolved_else_entries;
     }
     auto phase() const -> mapgen_phase override { return mapgen_phase::nested_mapgen; }
-    auto finalize() const -> void override {
-        // Palettes share this piece between mapgen functions set up on different threads.
-        static auto mutex = std::mutex{};
-        const auto lock = std::lock_guard(mutex);
-        resolved_entries.clear();
-        resolved_else_entries.clear();
-        resolved_entries_valid = false;
-        resolved_else_entries_valid = false;
-    }
     void merge_parameters_into(
         mapgen_parameters& params, const std::string& outer_context) const override {
         auto merge_from = [&](const std::string& name) {
@@ -3732,14 +3714,6 @@ public:
     }
 
 private:
-    static auto ensure_resolved(
-        const weighted_int_list<std::string>& source, nested_mapgen_ref_list& resolved, bool& valid)
-        -> void {
-        if (valid) { return; }
-        resolved = resolve_entries(source);
-        valid = true;
-    }
-
     static auto resolve_entries(const weighted_int_list<std::string>& source)
         -> nested_mapgen_ref_list {
         auto resolved = nested_mapgen_ref_list{};
@@ -4231,57 +4205,49 @@ void mapgen_function_json_nested::finalize_parameters() { finalize_parameters_co
 
 void update_mapgen_function_json::finalize_parameters() { finalize_parameters_common(); }
 
-/*
- * Parse json, pre-calculating values for stuff, then cheerfully throw json away. Faster than
- * regular mapf, in theory
- */
-void mapgen_function_json_base::setup_common() {
-    if (is_ready) { return; }
-    if (!jsrcloc->path) {
-        debugmsg("null json source location path");
-        return;
-    }
-    shared_ptr_fast<std::istream> stream = DynamicDataLoader::get_instance().get_cached_stream(
-        *jsrcloc->path);
-    JsonIn jsin(*stream, *jsrcloc);
-    JsonObject jo = jsin.get_object();
-    mapgen_defer::defer = false;
-    if (!setup_common(jo)) { jsin.error("format: no terrain map"); }
-    if (mapgen_defer::defer) {
-        mapgen_defer::jsi.throw_error(mapgen_defer::message, mapgen_defer::member);
-    } else {
-        mapgen_defer::jsi = JsonObject();
-    }
-}
+// One source object is consumed by all its tiles during setup. Only the pieces
+// referenced by a tile and its own copy of the parameters survive this scope.
+struct mapgen_function_json_base::layout {
+    using pieces = mapgen_palette::placing_map::mapped_type;
+    struct symbol {
+        bool terrain = false;
+        const pieces* placements = nullptr;
+    };
+    struct row {
+        std::string text;
+        std::vector<map_key> glyphs;
+    };
 
-auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
-    bool fallback_terrain_exists = setup_internal(jo);
-    jo.read("flags", flags);
-    if (jo.has_array("rows")) {
-        // TODO: forward correct 'src' parameter
-        mapgen_palette palette = mapgen_palette::
+    mapgen_palette palette;
+    std::array<symbol, 128> ascii{};
+    std::vector<row> rows;
+
+    void prepare(
+        const JsonObject& jo, const point_rel_ms& total_size, const point_rel_ms& expected_dim) {
+        palette = mapgen_palette::
             load_temp(jo, mod_management::get_default_core_content_pack().str(), "");
-        auto& keys_with_terrain = palette.keys_with_terrain;
-        auto& format_placings = palette.format_placings;
-
-        if (palette.keys_with_terrain.empty() && !fallback_terrain_exists) { return false; }
-
-        parameters = palette.get_parameters();
-
-        // mandatory: mapgensize rows of mapgensize character lines, each of which must have a
-        // matching key in "terrain", unless fill_ter is set
-        // "rows:" [ "aaaajustlikeinmapgen.cpp", "this.must!be!exactly.24!",
-        // "and_must_match_terrain_", .... ]
-        auto expected_dim = mapgensize + m_offset;
-        assert(expected_dim.x() >= 0);
-        assert(expected_dim.y() >= 0);
+        for (const auto& key : palette.keys_with_terrain) {
+            if (key.str.size() == 1 && static_cast<unsigned char>(key.str.front()) < ascii.size()) {
+                ascii[static_cast<unsigned char>(key.str.front())].terrain = true;
+            }
+        }
+        for (const auto& [key, values] : palette.format_placings) {
+            if (key.str.size() == 1 && static_cast<unsigned char>(key.str.front()) < ascii.size()) {
+                ascii[static_cast<unsigned char>(key.str.front())].placements = &values;
+            }
+        }
 
         // Read rows in one pass; the indexed array is only needed to report errors.
-        auto rows = std::vector<std::string>{};
-        {
-            JsonIn& rows_in = *jo.get_raw("rows");
-            rows_in.start_array();
-            while (!rows_in.end_array()) { rows.push_back(rows_in.get_string()); }
+        JsonIn& input = *jo.get_raw("rows");
+        input.start_array();
+        while (!input.end_array()) {
+            auto& line = rows.emplace_back();
+            line.text = input.get_string();
+            if (!std::ranges::all_of(line.text, [](char ch) { return ch >= 0x20 && ch < 0x7f; })) {
+                for (const auto& key : utf8_display_split(line.text)) {
+                    line.glyphs.emplace_back(key);
+                }
+            }
         }
         if (static_cast<int>(rows.size()) < expected_dim.y()) {
             jo.get_array("rows").throw_error(string_format(
@@ -4292,7 +4258,9 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
                 "format: rows: must have %d rows, not %d; check mapgensize if applicable",
                 total_size.y(), rows.size()));
         }
-        const auto check_row_size = [&](const int c, const size_t columns) {
+        for (int c = 0; c < total_size.y(); ++c) {
+            const auto& line = rows[c];
+            const auto columns = line.glyphs.empty() ? line.text.size() : line.glyphs.size();
             if (columns < static_cast<size_t>(expected_dim.x())) {
                 jo.get_array("rows").throw_error(string_format(
                     "  format: row %d must have at least %d columns, not %d", c + 1,
@@ -4303,103 +4271,130 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
                     "  format: row %d must have %d columns, not %d; check mapgensize if applicable",
                     c + 1, total_size.x(), columns));
             }
-        };
-        using terrain_iter = decltype(keys_with_terrain.cend());
-        using placing_iter = decltype(format_placings.cend());
-        const auto place_cell =
-            [&](const int c, const int i, const std::string& key_str, const terrain_iter iter_ter,
-                const placing_iter fpi) {
-                const auto p = point_rel_ms(i, c) - m_offset;
-                const bool has_terrain = iter_ter != keys_with_terrain.cend();
-                const bool has_placing = fpi != format_placings.cend();
+        }
+    }
 
-                if (!has_terrain && !fallback_terrain_exists) {
-                    jo.get_array("rows").string_error(
-                        string_format(
-                            "format: rows: row %d column %d: "
-                            "'%s' is not in 'terrain', and no 'fill_ter' is set!",
-                            c + 1, i + 1, key_str),
-                        c, i + 1);
+    void place(
+        const JsonObject& jo, jmapgen_objects& objects, const point_rel_ms& origin,
+        const point_rel_ms& end, bool fallback_terrain_exists) const {
+        // Keep ASCII pieces once per tile, in order of first use.
+        std::array<bool, 128> owned{};
+        size_t count = 0;
+        for (int y = origin.y(); y < end.y(); ++y) {
+            const auto& line = rows[y];
+            if (!line.glyphs.empty()) { continue; }
+            for (int x = origin.x(); x < end.x(); ++x) {
+                const auto ch = static_cast<unsigned char>(line.text[x]);
+                if (const auto* values = ascii[ch].placements) {
+                    count += values->size();
+                    if (!owned[ch]) {
+                        for (const auto& piece : *values) { objects.own(piece); }
+                        owned[ch] = true;
+                    }
                 }
-                if (!has_terrain && !has_placing && key_str != " " && key_str != ".") {
-                    try {
+            }
+        }
+        objects.reserve(count);
+        for (int c = origin.y(); c < end.y(); ++c) {
+            const auto& line = rows[c];
+            for (int i = origin.x(); i < end.x(); ++i) {
+                symbol entry;
+                if (line.glyphs.empty()) {
+                    entry = ascii[static_cast<unsigned char>(line.text[i])];
+                } else {
+                    const auto& key = line.glyphs[i];
+                    entry.terrain = palette.keys_with_terrain.contains(key);
+                    const auto it = palette.format_placings.find(key);
+                    if (it != palette.format_placings.end()) {
+                        entry.placements = &it->second;
+                        for (const auto& piece : it->second) { objects.own(piece); }
+                    }
+                }
+                if (!entry.terrain) {
+                    const auto key_str =
+                        line.glyphs.empty() ? std::string(1, line.text[i]) : line.glyphs[i].str;
+                    if (!fallback_terrain_exists) {
                         jo.get_array("rows").string_error(
                             string_format(
                                 "format: rows: row %d column %d: "
-                                "'%s' has no terrain, furniture, or other definition",
+                                "'%s' is not in 'terrain', and no 'fill_ter' is set!",
                                 c + 1, i + 1, key_str),
                             c, i + 1);
-                    } catch (const JsonError& e) { debugmsg("(json-error)\n%s", e.what()); }
+                    }
+                    if (!entry.placements && key_str != " " && key_str != ".") {
+                        try {
+                            jo.get_array("rows").string_error(
+                                string_format(
+                                    "format: rows: row %d column %d: "
+                                    "'%s' has no terrain, furniture, or other definition",
+                                    c + 1, i + 1, key_str),
+                                c, i + 1);
+                        } catch (const JsonError& e) { debugmsg("(json-error)\n%s", e.what()); }
+                    }
                 }
-                if (has_placing) {
-                    jmapgen_place where(p);
-                    for (const auto& what : fpi->second) { objects.add(where, *what); }
-                }
-            };
-        // Squares only refer to the pieces of their key, which are kept alive once per key.
-        const auto own_pieces = [&](const placing_iter fpi) {
-            if (fpi != format_placings.cend()) {
-                for (const auto& what : fpi->second) { objects.own(what); }
-            }
-        };
-        /// Lookups for single-byte keys, resolved on first use. Almost all rows are plain ASCII.
-        struct ascii_key_lookup {
-            bool resolved = false;
-            terrain_iter terrain;
-            placing_iter placing;
-        };
-        auto ascii_lookups = std::array<ascii_key_lookup, 128>{};
-        const auto lookup_ascii = [&](const char ch) -> const ascii_key_lookup& {
-            auto& lookup = ascii_lookups[static_cast<unsigned char>(ch)];
-            if (!lookup.resolved) {
-                const auto key = map_key(std::string(1, ch));
-                lookup =
-                    {.resolved = true,
-                     .terrain = keys_with_terrain.find(key),
-                     .placing = format_placings.find(key)};
-                own_pieces(lookup.placing);
-            }
-            return lookup;
-        };
-        const auto is_printable_ascii = [](const char ch) { return ch >= 0x20 && ch < 0x7f; };
-        // Reserve room for the placings of ASCII rows up front instead of growing per square.
-        auto placing_count = size_t{0};
-        for (int c = m_offset.y(); c < expected_dim.y(); c++) {
-            const std::string& row = rows[c];
-            if (row.size() < static_cast<size_t>(expected_dim.x())
-                || !std::ranges::all_of(row, is_printable_ascii)) {
-                continue;
-            }
-            for (int i = m_offset.x(); i < expected_dim.x(); i++) {
-                const auto& lookup = lookup_ascii(row[i]);
-                if (lookup.placing != format_placings.cend()) {
-                    placing_count += lookup.placing->second.size();
+                if (entry.placements) {
+                    const jmapgen_place where(point_rel_ms(i, c) - origin);
+                    for (const auto& piece : *entry.placements) { objects.add(where, *piece); }
                 }
             }
         }
-        objects.reserve(placing_count);
-        for (int c = m_offset.y(); c < expected_dim.y(); c++) {
-            const std::string& row = rows[c];
-            if (std::ranges::all_of(row, is_printable_ascii)) {
-                // utf8_display_split always yields at least one (possibly empty) glyph.
-                check_row_size(c, std::max<size_t>(row.size(), 1));
-                for (int i = m_offset.x(); i < expected_dim.x(); i++) {
-                    const auto ch = row[i];
-                    const auto& lookup = lookup_ascii(ch);
-                    place_cell(c, i, std::string(1, ch), lookup.terrain, lookup.placing);
-                }
-                continue;
+    }
+};
+
+void mapgen_function_json_base::setup_file(std::span<mapgen_function_json_base*> functions) {
+    std::ranges::stable_sort(functions, {}, &mapgen_function_json_base::source_offset);
+    while (!functions.empty()) {
+        auto* first = functions.front();
+        const auto source = first->source_offset();
+        const auto end = std::ranges::find_if(functions, [source](const auto* fn) {
+            return fn->source_offset() != source;
+        });
+        auto tiles = functions.first(end - functions.begin());
+        functions = functions.subspan(tiles.size());
+        if (std::ranges::all_of(tiles, [](auto* tile) { return tile->is_ready; })) { continue; }
+        auto stream = DynamicDataLoader::get_instance().get_cached_stream(*first->source_path());
+        JsonIn jsin(*stream, *first->jsrcloc);
+        JsonObject jo = jsin.get_object();
+        layout shared;
+        for (auto* tile : tiles) {
+            if (tile->is_ready) { continue; }
+            mapgen_defer::defer = false;
+            if (!tile->setup_tile(jo, shared)) { jsin.error("format: no terrain map"); }
+            if (mapgen_defer::defer) {
+                mapgen_defer::jsi.throw_error(mapgen_defer::message, mapgen_defer::member);
             }
-            std::vector<map_key> row_keys;
-            for (const std::string& key : utf8_display_split(row)) { row_keys.emplace_back(key); }
-            check_row_size(c, row_keys.size());
-            for (int i = m_offset.x(); i < expected_dim.x(); i++) {
-                const map_key& key = row_keys[i];
-                const auto placing = format_placings.find(key);
-                own_pieces(placing);
-                place_cell(c, i, key.str, keys_with_terrain.find(key), placing);
-            }
+            mapgen_defer::jsi = JsonObject();
         }
+    }
+}
+
+void mapgen_function_json_base::setup_common() {
+    if (is_ready) { return; }
+    if (!jsrcloc->path) {
+        debugmsg("null json source location path");
+        return;
+    }
+    mapgen_function_json_base* single[] = {this};
+    setup_file(single);
+}
+
+auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
+    layout single;
+    return setup_tile(jo, single);
+}
+
+auto mapgen_function_json_base::setup_tile(const JsonObject& jo, layout& source) -> bool {
+    bool fallback_terrain_exists = setup_internal(jo);
+    jo.read("flags", flags);
+    if (jo.has_array("rows")) {
+        const auto end = mapgensize + m_offset;
+        if (end.x() > total_size.x() || end.y() > total_size.y()) {
+            jo.throw_error("Mapgen tile outside layout bounds", "rows");
+        }
+        if (source.rows.empty()) { source.prepare(jo, total_size, end); }
+        if (source.palette.keys_with_terrain.empty() && !fallback_terrain_exists) { return false; }
+        parameters = source.palette.get_parameters();
+        source.place(jo, objects, m_offset, end, fallback_terrain_exists);
         fallback_terrain_exists = true;
     }
 
@@ -4493,7 +4488,6 @@ void jmapgen_objects::finalize() {
         auto seen = std::unordered_set<const jmapgen_piece*>{};
         std::erase_if(pieces, [&](const auto& piece) { return !seen.insert(piece.get()).second; });
     }
-    for (const auto& piece : pieces) { piece->finalize(); }
     // phase() is virtual, so evaluate it once per object. There are only a few phases,
     // so a stable counting sort avoids comparison sorting large object lists.
     const auto phases =

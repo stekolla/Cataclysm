@@ -116,18 +116,21 @@ ordered file names for the lifetime of the immutable package.
   returned to the title. Restoring the bytes and reopening the save in the same page
   produced the same captured state as a fresh page. This exercised title recovery only.
 
-## Follow-up priorities
+## Multi-tile mapgen ownership
 
-### Multi-tile mapgen
+The [mapgen loader](../../src/mapgen/mapgen.cpp) registers one function per terrain grid
+cell. Aliases for a cell share its function. During finalization, the loader groups pending
+functions by source file and JSON object offset. It reads the object once, resolves its palette,
+decodes and checks the rows, then prepares each tile from that temporary layout.
 
-Each grid cell resolves its own palette, offset and placement references. Consider sharing
-an immutable source layout only if it makes that ownership clearer. A temporary row index
-produced overlapping setup times. Avoid a second cache.
+Each tile retains the pieces it uses, its own parameters and local coordinates. Explicit
+placements and set operations still run through the per-tile parser. The layout goes away
+after the last tile is prepared. Shared nested pieces resolve their references once per
+branch on first use. They disappear with the content registries on unload.
 
-The [mapgen loader](../../src/mapgen/mapgen.cpp) creates a function for each cell of a
-two-dimensional terrain grid. A flat list of terrain aliases can share one function.
-Setup groups functions by file, but each cell still reads the source object's entire row
-array, constructs a temporary palette and processes placements for its own offset.
+The [grid regression test](../../tests/mapgen_function_test.cpp) exercises aliases, a
+multibyte symbol at a tile boundary and an explicit placement on the adjacent tile.
+The same preparation code handles single-tile definitions and editor drafts.
 
 To audit the input shapes, project the declarations with the repository utility.
 
@@ -140,5 +143,30 @@ weights, 549 multi-tile layouts account for 3,828 of 6,398 cell functions. Count
 per grid cell, including cells with aliases. The row strings contain 3,945,777 UTF-8 bytes.
 Multiplying each layout by its cell count gives 73,044,102 bytes of potential repeated row
 decoding. This estimates work from source shapes, not actual bytes fetched from storage.
-A single 128-cell layout illustrates the issue. Its roughly 72 KiB of rows could be decoded
-128 times even though each function uses only a slice.
+For example, the 128-cell layout previously decoded roughly 72 KiB of rows for each cell.
+It now decodes those rows once during setup.
+
+### Local comparison of shared layout preparation
+
+The content benchmark above ran against `45f53826` and the shared-layout build in both
+orders on Chromium 156.0.8078.4 with seed 12345. Each build had four fresh profiles and
+twelve warm visits. The table reports medians in milliseconds.
+
+| Measurement               | Before | Shared layout |
+| ------------------------- | -----: | ------------: |
+| New world to playable     |   6065 |          6118 |
+| Setup during creation     |   2109 |          2037 |
+| Restore after page reload |   2559 |          2560 |
+| Reopen in the same page   |   1893 |          1700 |
+| Setup during reopen       |   1295 |          1113 |
+| Mapgen during reopen      |    439 |           261 |
+
+The warm mapgen ranges were 422–571 ms before and 257–298 ms after. Creation times
+overlapped. These runs cannot establish a change in end-to-end creation time or tail
+latency. Captured restore state matched across builds. Median resident memory of the
+largest renderer after the fourth return to the title was 1865 MiB before and 1860 MiB
+after.
+
+At seed 12345 the [inspector](game-inspect.md) returned matching previews for 4,013
+grid cells and aliases after excluding generation time. The other 21 requests were
+`null` cells and produced the same diagnostic in both builds.

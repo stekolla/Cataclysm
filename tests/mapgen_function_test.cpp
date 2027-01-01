@@ -25,6 +25,7 @@
 
 #include <array>
 #include <sstream>
+#include <string_view>
 #include <tuple>
 #include <vector>
 
@@ -94,6 +95,23 @@ TEST_CASE(
     CHECK(forward[0].loot != forward[1].loot);
     seed = 71433;
     CHECK(forward[0].loot != generate(false)[0].loot);
+}
+
+TEST_CASE("mapgen_grid_tiles_keep_local_placements_and_aliases", "[data][mapgen]") {
+    const auto restore = restore_on_out_of_scope(rng_get_engine());
+    mapbuffer buffer;
+    mapgen_constructor scratch(buffer);
+    auto data = mapgendata(scratch, mapgendata::dummy_settings);
+    // Generate in reverse order after the temporary layout has been released.
+    for (const auto* id : {"test_grid_alias", "test_grid_left", "test_grid_right"}) {
+        CAPTURE(id);
+        scratch.reset_scratch_omt({}, t_dirt, f_null, tr_null);
+        REQUIRE(run_mapgen_func(id, data));
+        const bool left = std::string_view(id) == "test_grid_left";
+        CHECK(scratch.ter({23, 0}) == (left ? t_dirt : t_floor));
+        CHECK(scratch.ter({0, 0}) == (left ? t_floor : t_grass));
+        CHECK(scratch.furn({0, 1}) == (left ? f_null : furn_id("f_chair")));
+    }
 }
 
 TEST_CASE("mapgen_samples_top_level_loot_once_per_target", "[data][mapgen][item_spawn]") {
