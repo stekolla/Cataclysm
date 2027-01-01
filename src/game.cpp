@@ -11241,8 +11241,16 @@ void game::update_overmap_seen() {
     const tripoint_abs_omt ompos = u.abs_omt_pos();
     const int dist = u.overmap_sight_range(light_level(u.bub_pos().z()));
     const int dist_squared = dist * dist;
-    // We can always see where we're standing
-    get_overmapbuffer(current_dimension_id_).set_seen(ompos, true);
+    auto& buffer = get_overmapbuffer(current_dimension_id_);
+    const auto reveal = [&buffer](tripoint_abs_omt pos) {
+        if (pos.z() < 0) {
+            buffer.set_seen(pos);
+            return;
+        }
+        for (pos.z() = 0; pos.z() <= OVERMAP_HEIGHT; ++pos.z()) { buffer.set_seen(pos); }
+    };
+    // Always reveal our own position, even with zero sight range.
+    reveal(ompos);
     for (const tripoint_abs_omt& p : points_in_radius(ompos, dist)) {
         const point_rel_omt delta = p.xy() - ompos.xy();
         const int h_squared = delta.x() * delta.x() + delta.y() * delta.y();
@@ -11260,16 +11268,10 @@ void game::update_overmap_seen() {
         const std::vector<tripoint_abs_omt> line = line_to(ompos, p);
         float sight_points = dist;
         for (auto it = line.begin(); it != line.end() && sight_points >= 0; ++it) {
-            const oter_id& ter = get_overmapbuffer(current_dimension_id_).ter(*it);
+            const oter_id& ter = buffer.ter(*it);
             sight_points -= static_cast<int>(ter->get_see_cost()) * multiplier;
         }
-        if (sight_points >= 0) {
-            tripoint_abs_omt seen(p);
-            do {
-                get_overmapbuffer(current_dimension_id_).set_seen(seen, true);
-                --seen.z();
-            } while (seen.z() >= 0);
-        }
+        if (sight_points >= 0) { reveal(p); }
     }
 }
 
