@@ -98,8 +98,22 @@
                 background: #a6dfd9;
                 cursor: progress;
             }
+            #play-tab {
+                display: block;
+                margin: 6px auto 0;
+                min-height: 34px;
+                background: transparent;
+                color: #a6dfd9;
+                font-size: 15px;
+                font-weight: normal;
+                text-decoration: underline;
+                text-underline-offset: 4px;
+            }
+            #play-tab:hover {
+                color: #fff1cc;
+            }
             #status {
-                margin: 16px auto 0;
+                margin: 10px auto 0;
                 color: #a2b6c1;
                 font-size: clamp(12px, 1.05vw, 15px);
                 line-height: 1.55;
@@ -117,7 +131,7 @@
             }
             @media (max-height: 540px) {
                 header {
-                    min-height: 255px;
+                    min-height: min(255px, 50svh);
                 }
                 footer {
                     padding-block: 10px;
@@ -167,6 +181,7 @@
                         </svg>
                         Play fullscreen
                     </button>
+                    <button id="play-tab" type="button">Play in this tab</button>
                     <a id="retry" href="./" hidden>Back to home</a>
                     <p id="status" role="status">
                         Play in a desktop browser with a keyboard. Saves stay in
@@ -189,6 +204,7 @@
             const home = document.querySelector("#home");
             const lake = document.querySelector("#lake");
             const play = document.querySelector("#play");
+            const playTab = document.querySelector("#play-tab");
             const statusElement = document.querySelector("#status");
             const canvas = document.querySelector("#canvas");
             canvas.addEventListener("contextmenu", (event) =>
@@ -278,6 +294,38 @@
                 }
             });
 
+            function enterFullscreen() {
+                // Keep playing in the tab if the browser denies fullscreen.
+                if (document.fullscreenEnabled)
+                    document.documentElement.requestFullscreen().catch(() => {});
+            }
+
+            // Handle the shortcut during the user gesture, before SDL receives it.
+            window.addEventListener(
+                "keydown",
+                (event) => {
+                    if (canvas.hidden || event.shiftKey) return;
+                    const altEnter =
+                        event.altKey &&
+                        !event.ctrlKey &&
+                        !event.metaKey &&
+                        event.key === "Enter";
+                    const controlCommandF =
+                        event.ctrlKey &&
+                        event.metaKey &&
+                        !event.altKey &&
+                        event.code === "KeyF";
+                    if (!altEnter && !controlCommandF) return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    if (event.repeat) return;
+                    if (document.fullscreenElement)
+                        document.exitFullscreen().catch(() => {});
+                    else enterFullscreen();
+                },
+                true,
+            );
+
             function loadPackage(name) {
                 return new Promise((resolve, reject) => {
                     const script = document.createElement("script");
@@ -289,6 +337,7 @@
             }
 
             function launch(fullscreen) {
+                playTab.hidden = true;
                 play.disabled = true;
                 play.textContent = "Loading…";
                 if (typeof globalThis.WebAssembly?.Suspending !== "function") {
@@ -297,12 +346,7 @@
                     );
                     return;
                 }
-                // Keep the game playable in the viewport if fullscreen is unavailable or denied.
-                if (fullscreen && document.fullscreenEnabled) {
-                    document.documentElement
-                        .requestFullscreen()
-                        .catch(() => {});
-                }
+                if (fullscreen) enterFullscreen();
                 Module.setStatus("Loading game files…");
                 window.addEventListener("unhandledrejection", loadingFailed, {
                     once: true,
@@ -319,6 +363,7 @@
             }
 
             play.addEventListener("click", () => launch(true), { once: true });
+            playTab.addEventListener("click", () => launch(false), { once: true });
             // Keep direct player URLs working for bookmarks and the development harness.
             if (location.pathname.endsWith("/cataclysm-tiles.html"))
                 launch(false);

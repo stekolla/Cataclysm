@@ -25,8 +25,9 @@ From the repository root, build and serve the game:
 ./play
 ```
 
-Open <http://127.0.0.1:8000/> when the build finishes. Choose **Play fullscreen** to load the
-game. If the browser declines fullscreen, the game fills the tab. The direct player URL
+Open <http://127.0.0.1:8000/> when the build finishes. Choose **Play fullscreen** or **Play in
+this tab**. Press **Alt+Enter** or **Control+Command+F** on Mac to toggle fullscreen while playing.
+If the browser declines fullscreen, the game fills the tab. The direct player URL
 <http://127.0.0.1:8000/cataclysm-tiles.html> skips the homepage. Leave the command running
 while you play and press Ctrl+C to stop it. Later builds reuse the first build's outputs.
 

@@ -5,7 +5,8 @@
 The [homepage](../../build-data/web/shell.html) and the default [game title](../../src/main_menu.cpp)
 use [one drawing of a lake at dusk](../../build-data/web/dusk.js). Keep the wordmark, cabin,
 low sun and their reflections in the same places. The homepage adds a short description and
-**Play fullscreen**. The game replaces those with the keyboard menu, a hint and the build version.
+two launch options, **Play fullscreen** and **Play in this tab**. The game replaces those with
+the keyboard menu, a hint and the build version.
 The game draws the scene as a cached SDL texture behind the menu so dialogs can cover it.
 
 The [game palette](../../data/raw/colors.json) pairs a deep blue background with warm off-white
