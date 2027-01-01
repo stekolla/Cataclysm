@@ -1287,6 +1287,7 @@ void scrolling_text_view::draw(const nc_color& base_color) {
     w_.clear();
 
     const int height = w_.height();
+    offset_ = std::min(offset_, max_offset());
 
     if (max_offset() > 0) {
         scrollbar()
@@ -1301,15 +1302,19 @@ void scrolling_text_view::draw(const nc_color& base_color) {
     }
 
     nc_color color = base_color;
+    const menu_style::pane_layout pane{0, w_.width(), false};
     int end = std::min(num_lines() - offset_, height);
     for (int line_num = 0; line_num < end; ++line_num) {
-        print_colored_text(w_, point(1, line_num), color, base_color, text_[line_num + offset_]);
+        print_colored_text(
+            w_, point(pane.content_x(), line_num), color, base_color, text_[line_num + offset_]);
     }
 
     w_.present();
 }
 
-int scrolling_text_view::text_width() { return w_.width() - 1; }
+int scrolling_text_view::text_width() {
+    return menu_style::pane_layout{0, w_.width(), false}.content_width();
+}
 
 int scrolling_text_view::num_lines() { return text_.size(); }
 

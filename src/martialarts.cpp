@@ -24,7 +24,6 @@
 #include "pimpl.h"
 #include "player.h"
 #include "pldata.h"
-#include "point.h"
 #include "profile.h"
 #include "skill.h"
 #include "string_formatter.h"
@@ -32,8 +31,7 @@
 #include "string_utils.h"
 #include "translations.h"
 #include "type_id_implement.h"
-#include "ui/text_grid.h"
-#include "ui_manager.h"
+#include "ui/scrolling_text.h"
 #include "value_ptr.h"
 
 #include <algorithm>
@@ -1476,78 +1474,9 @@ bool ma_style_callback::key(
     const size_t index = entnum;
     if (index >= offset && index - offset < styles.size()) {
         const auto& ma = styles[index - offset].obj();
-        text_grid w;
-
-        const std::string text = ma.describe_style(get_player_character());
-        int width = 0;
-        int height = 0;
-        int iLines = 0;
-        int selected = 0;
-
-        ui_adaptor ui;
-        ui.on_screen_resize([&](ui_adaptor& ui) {
-            w = text_grid(
-                point(TERMX > FULL_SCREEN_WIDTH ? (TERMX - FULL_SCREEN_WIDTH) / 2 : 0,
-                      TERMY > FULL_SCREEN_HEIGHT ? (TERMY - FULL_SCREEN_HEIGHT) / 2 : 0),
-                point(FULL_SCREEN_WIDTH, FULL_SCREEN_HEIGHT));
-
-            width = FULL_SCREEN_WIDTH - 4;
-            height = FULL_SCREEN_HEIGHT - 2;
-
-            const auto vFolded = foldstring(text, width);
-            iLines = vFolded.size();
-
-            if (iLines < height) {
-                selected = 0;
-            } else if (selected >= iLines - height) {
-                selected = iLines - height;
-            }
-
-            ui.position_from_window(w);
-        });
-        ui.mark_resize();
-
-        input_context ict;
-        ict.register_action("UP");
-        ict.register_action("DOWN");
-        ict.register_action("PAGE_UP");
-        ict.register_action("PAGE_DOWN");
-        ict.register_action("QUIT");
-        ict.register_action("HELP_KEYBINDINGS");
-
-        ui.on_redraw([&](const ui_adaptor&) {
-            w.clear();
-            fold_and_print_from(w, point(2, 1), width, selected, c_light_gray, text);
-            draw_border(w, BORDER_COLOR, string_format(_(" Style: %s "), ma.name));
-            draw_scrollbar(w, selected, height, iLines, point_south, BORDER_COLOR, true);
-            w.present();
-        });
-
-        do {
-            if (selected < 0) {
-                selected = 0;
-            } else if (iLines < height) {
-                selected = 0;
-            } else if (selected >= iLines - height) {
-                selected = iLines - height;
-            }
-
-            ui_manager::redraw();
-            const int scroll_lines = w.height() - 4;
-            std::string action = ict.handle_input();
-
-            if (action == "QUIT") {
-                break;
-            } else if (action == "DOWN") {
-                selected++;
-            } else if (action == "UP") {
-                selected--;
-            } else if (action == "PAGE_DOWN") {
-                selected += scroll_lines;
-            } else if (action == "PAGE_UP") {
-                selected -= scroll_lines;
-            }
-        } while (true);
+        show_scrolling_text(
+            "MARTIAL_ARTS", string_format(_("Style: %s"), ma.name),
+            ma.describe_style(get_player_character()));
     }
     return true;
 }

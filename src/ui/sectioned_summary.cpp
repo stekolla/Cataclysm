@@ -44,7 +44,12 @@ auto sectioned_summary::run(const page& content) -> std::string {
         const bool compact = content.compact && !hosted;
         const int width = compact ? std::min(84, TERMX > 68 ? TERMX - 4 : TERMX) : TERMX;
         const int height = compact && TERMY > 16 ? TERMY - 2 : TERMY;
-        const bool split = width >= (compact ? 64 : 92);
+        const bool split =
+            width >= (compact ? 64 : 92)
+            && (!compact || content.draw_preview
+                || std::ranges::any_of(content.sections, [](const section& entry) {
+                       return entry.right && !entry.body.empty();
+                   }));
         const int text_width = menu_style::menu_text_width(width);
         header_width = std::max(1, text_width - content.header_panel_width);
         if (content.max_header_text_width > 0) {
@@ -134,7 +139,7 @@ auto sectioned_summary::run(const page& content) -> std::string {
                 bounds.height -= preview_rows;
             }
             const int column_offset =
-                content.compact && !content.draw_frame && column == 1 && preview_rows > 0
+                content.compact && !content.draw_frame
                     ? std::min(offset, text_viewport::max_offset(lines.size(), bounds.height))
                     : offset;
             text_viewport::

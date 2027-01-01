@@ -17,6 +17,7 @@
 #include "ui/catalogue_tree.h"
 #include "ui/detail_list.h"
 #include "ui/menu_style.h"
+#include "ui/scrolling_text.h"
 #include "ui/sectioned_summary.h"
 #include "ui/settings_list.h"
 #include "ui/text_grid.h"
@@ -542,53 +543,7 @@ void multiline_editor() {
 }
 
 void scrolling_text() {
-    text_grid frame;
-    text_grid body;
-    scrolling_text_view view(body);
-    const auto sample = sample_paragraphs(36);
-    input_context context(gallery_context);
-    for (const auto* action : {"UP", "DOWN", "PAGE_UP", "PAGE_DOWN", "QUIT"}) {
-        context.register_action(action);
-    }
-    ui_adaptor ui;
-    ui.on_screen_resize([&](ui_adaptor& adaptor) {
-        frame = new_centered_win(TERMY - 2, std::min(76, TERMX - 2));
-        body = text_grid(point(frame.origin().x, frame.origin().y + 1),
-                         point(frame.width() - 2, frame.height() - 4));
-        view.set_text(sample);
-        adaptor.position_from_window(frame);
-    });
-    ui.on_redraw([&](const ui_adaptor&) {
-        frame.clear();
-        menu_style::draw_frame(frame, _("Scrollable text"), BORDER_COLOR, menu_style::text());
-        const auto lines = format_action_hints(
-            context,
-            {{"QUIT", to_translation("Back")},
-             {"UP", to_translation("Scroll up")},
-             {"DOWN", to_translation("Scroll down")},
-             {"PAGE_UP", to_translation("Page up")},
-             {"PAGE_DOWN", to_translation("Page down")}},
-            frame.width() - 4);
-        draw_action_hints(frame, point(2, frame.height() - 3), lines, 2);
-        frame.present();
-        view.draw(menu_style::text());
-    });
-    ui.mark_resize();
-    while (true) {
-        ui_manager::redraw();
-        const auto action = context.handle_input();
-        if (action == "QUIT") {
-            return;
-        } else if (action == "UP") {
-            view.scroll_up();
-        } else if (action == "DOWN") {
-            view.scroll_down();
-        } else if (action == "PAGE_UP") {
-            view.page_up();
-        } else if (action == "PAGE_DOWN") {
-            view.page_down();
-        }
-    }
+    show_scrolling_text(gallery_context, _("Scrollable text"), sample_paragraphs(36));
 }
 
 void presentation_primitives() {
@@ -923,6 +878,16 @@ void review_details() {
                 {_("Empty section"), {}},
             },
         .actions = {{{"CONFIRM", to_translation("Accept")}, [] { return true; }}},
+    });
+}
+
+void compact_report() {
+    sectioned_summary::run({
+        .context = gallery_context,
+        .title = _("Compact report"),
+        .subtitle = _("The summary stays visible while the report scrolls."),
+        .sections = {{_("Details"), sample_paragraphs(12)}},
+        .compact = true,
     });
 }
 
@@ -1269,6 +1234,7 @@ void show_ui_component_gallery() {
             {to_translation("Grouped settings with details"), grouped_settings_details},
             {to_translation("Compact customization with picker"), compact_customization},
             {to_translation("Read-only review"), review_details},
+            {to_translation("Compact report"), compact_report},
             {to_translation("Read-only character inspection"), inspection_summary},
         });
 }

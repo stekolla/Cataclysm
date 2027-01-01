@@ -55,6 +55,7 @@ the compact pass.
 | Grouped settings with details                      | Change a value, scroll the full-height controls, and scroll a long description independently.                                    |
 | Compact customization with picker                  | Cycle with Left/Right, open the full picker with Enter, and verify the preview and value stay unchanged on cancellation.         |
 | Read-only review                                   | View multiple sections, resize to stack them, and scroll without hiding the commit action.                                       |
+| Compact report                                     | Verify that a single column fills the available width and the summary remains visible while scrolling.                           |
 | Read-only character inspection                     | Resize to stack the sections below the borderless sprite. Shrink the height until the preview is omitted.                        |
 | Single-line and multiline editors                  | Type punctuation, move the caret, delete, confirm, and cancel.                                                                   |
 | Scrollable text                                    | Scroll with arrows and exercise the compact page shortcuts.                                                                      |
@@ -200,6 +201,15 @@ on a standalone page to center it and fit its wrapped sections without exceeding
 Put the relationship section first and mark it `right` to keep it directly below the sprite in
 both layouts. Show all four attributes before equipment; use “Unknown” for estimates the player
 cannot make. Returning to dialogue should leave the topic, selection and transcript unchanged.
+
+A compact report without a preview or populated right column uses the full text width.
+When columns differ in length, each stops at its last visible row.
+[Morale](../../src/morale.cpp) keeps totals in the subtitle while the sources scroll.
+
+For standalone text, [`show_scrolling_text`](../../src/ui/scrolling_text.h) hosts
+`scrolling_text_view` in a shared frame with live keyboard hints. Supply an input context
+with compact paging bindings, as in [martial arts](../../src/martialarts.cpp). The view owns
+the left border and leaves a blank column on each side of the text.
 
 ### Shared visual conventions
 
