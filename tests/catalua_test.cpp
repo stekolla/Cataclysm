@@ -24,6 +24,7 @@
 #include "dialogue.h"
 #include "dialogue_test_helpers.h"
 #include "dimension_info.h"
+#include "distribution_grid.h"
 #include "effect.h"
 #include "faction.h"
 #include "filesystem.h"
@@ -180,7 +181,30 @@ TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lu
         CHECK_FALSE(building.result().is_valid());
     }
 
+    // A power link owns load requests at both ends. Neither it nor a portal's
+    // preload request may keep the previous world's dimensions active.
+    const auto remote = dimension_id("test_session_grid");
+    const auto origin = tripoint_abs_ms::zero();
+    get_distribution_grid_tracker().add_export_node(
+        {.source_pos = origin, .target_dim_id = remote, .target_pos = origin});
+    const auto portal = submap_loader.request_load(
+        load_request_source::portal_preload, remote, point_abs_sm::zero(), point_abs_sm(1, 1));
+    const auto cleanup_link = on_out_of_scope([&] {
+        submap_loader.release_load(portal);
+        get_distribution_grid_tracker().remove_export_node(origin);
+        if (auto* tracker = get_distribution_grid_tracker_for(remote)) {
+            tracker->remove_export_node(origin);
+        } else {
+            MAPBUFFER_REGISTRY.unload_dimension(remote);
+        }
+    });
+    REQUIRE(get_distribution_grid_tracker_for(remote));
+    REQUIRE_FALSE(submap_loader.non_bubble_requests().empty());
+
     open(second);
+    CHECK(get_distribution_grid_tracker().get_export_nodes().empty());
+    CHECK(get_distribution_grid_tracker_for(remote) == nullptr);
+    CHECK(submap_loader.non_bubble_requests().empty());
     CHECK(category.is_valid());
     CHECK_FALSE(storage()["test_lifecycle"].valid());
     CHECK_FALSE(has_callback());

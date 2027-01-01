@@ -1143,6 +1143,7 @@ private:
     auto activate_dimension_state(const dimension_id& new_dim_id, const dimension_id& old_dim_id)
         -> void;
     auto release_active_load_regions() -> void;
+    auto clear_session_maps() -> void;
     auto update_active_load_regions(
         const dimension_id& dim_id, const point_abs_sm& begin, const point_abs_sm& end) -> void;
 

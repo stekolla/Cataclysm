@@ -16,6 +16,12 @@ VM of the active world and still reads the character save. Its scope is an in-se
 See [new-game setup](../../src/main_menu.cpp), [save loading](../../src/game/save_load.cpp),
 [session teardown](../../src/game.cpp), and [content initialization](../../src/init.cpp).
 
+Returning to the title and restoring a validated quickload both call `game::clear_session_maps()`.
+It drains pending loads, releases active regions and fire requests, detaches power grid
+listeners and destroys their trackers, then clears any remaining requests such as portal
+preloads. Only then does it clear the map buffers and create an empty primary grid tracker.
+Travel between dimensions keeps the same session, including power links and preload requests.
+
 | State                                  | Consequence for reuse                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lua callbacks and closures             | Preload registers functions and hooks before JSON loading. Item, monster, bionic, and other definitions resolve references to callback actors owned by the current VM. The bundled preload closures capture the per-pack runtime and storage tables. Save restoration deserializes into the current storage tables and runs load hooks. Reusing a VM between worlds would carry Lua globals, closures, and hook state across sessions. Replacing it requires rebuilding the callback links. See [Lua lifecycle](../../src/catalua.cpp), [bundled preload](../../data/json/preload.lua), and [item finalization](../../src/item_factory.cpp). |
@@ -105,6 +111,7 @@ ordered file names for the lifetime of the immutable package.
   cover two saved markers, three warm loads and five overmap visits.
 - The [integration test](../../tests/catalua_test.cpp) named
   `content_reload_isolates_world_definitions_and_lua` switches between two disposable
+  worlds. Power links, remote grid trackers and portal preloads disappear when switching
   worlds. A saved artifact and Lua storage value return in the first world. A callback
   installed at runtime disappears on each full setup. The
   [failed title load test](../../tests/savegame_test.cpp) checks the save and previous

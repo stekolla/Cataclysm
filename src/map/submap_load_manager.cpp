@@ -1067,6 +1067,13 @@ auto submap_load_manager::is_fully_drained() const noexcept -> bool {
     return lazy_omt_futures_.empty();
 }
 
+void submap_load_manager::clear_session_requests() {
+    flush_prev_desired();
+    // Portal tiles can leave preload requests behind. Keep handles monotonic so
+    // a late release from an old owner cannot cancel a new request.
+    requests_.clear();
+}
+
 void submap_load_manager::flush_prev_desired() {
     assert(is_fully_drained());
     prev_desired_.clear();
@@ -1080,6 +1087,7 @@ void submap_load_manager::flush_prev_desired() {
     lazy_omt_futures_.clear();
     lazy_omt_preload_direction_ = point_zero;
     lazy_omt_focus_.reset();
+    lazy_border_work_deferred_ = false;
     lazy_omt_budget_credit_ = 0.0;
     lazy_omt_last_credit_turn_ = -1;
     dirty_omts_.clear();

@@ -254,6 +254,10 @@ public:
      */
     void flush_prev_desired();
 
+    /// After draining, discard all requests when replacing the session's maps.
+    /// Dimension travel must retain requests for the other dimensions.
+    void clear_session_requests();
+
     /**
      * Returns true if all background lazy-load work has been drained. Used by
      * flush_prev_desired() to assert correct call ordering during dimension switches.

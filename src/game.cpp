@@ -1673,8 +1673,28 @@ bool game::cleanup_at_end() {
     return true;
 }
 
-void game::discard_game_session() {
+auto game::clear_session_maps() -> void {
     nearby_overmap_preparation::reset();
+    submap_loader.drain_lazy_loads();
+    release_active_load_regions();
+    fire_loader.clear(submap_loader);
+
+    // Tracker clear() preserves power links for dimension travel. End the
+    // trackers' lifetimes here so both ends release their load handles.
+    for (const auto& [id, tracker] : grid_trackers_) {
+        submap_loader.remove_listener(tracker.get());
+    }
+    grid_trackers_.clear();
+    submap_loader.clear_session_requests();
+    kept_pocket_dimension_id_ = dimension_id();
+    loaded_dimensions_.clear();
+
+    MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
+    // Grid lookups always have a primary fallback, even before the next map loads.
+    ensure_distribution_grid_tracker_for(dimension_id());
+}
+
+void game::discard_game_session() {
     // Reset any offset due to driving
     set_driving_view_offset(point_zero);
 
@@ -1685,20 +1705,7 @@ void game::discard_game_session() {
     sfx::fade_audio_group(sfx::group::context_themes, 300);
     sfx::fade_audio_group(sfx::group::fatigue, 300);
 
-    // Clear dimension tracking state before clearing MAPBUFFER and item types.
-    // Metadata must be cleared so stale pointers are not accessed after unload_data().
-    submap_loader.drain_lazy_loads();
-    release_active_load_regions();
-    fire_loader.clear(submap_loader);
-    submap_loader.flush_prev_desired();
-    kept_pocket_dimension_id_ = dimension_id();
-    loaded_dimensions_.clear();
-
-    // Clear all registered dimension slots.  With multiple simultaneous dimensions
-    // (overworld + pocket + nether, etc.) there may be more than two active buffers,
-    // so clearing only primary and the player's current dimension would leave orphaned
-    // submap data in memory and potentially dangling itype* pointers after unload_data().
-    MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
+    clear_session_maps();
     // Clear every dimension's overmaps before unloading their data definitions.
     for_each_overmapbuffer([](const dimension_id&, overmapbuffer& buf) { buf.clear(); });
 
@@ -9851,9 +9858,6 @@ void game::on_options_changed() {
     tilecontext->on_options_changed();
 #endif
     // Only rebuild distribution grids when an actual game world is loaded.
-    // grid_trackers_ hold stale tracked_submaps_ after quitting to the main
-    // menu, which would cause make_distribution_grid_at() to dereference a
-    // null world::info via overmapbuffer when trying to reload overmap data.
     if (!world_generator || !world_generator->active_world) { return; }
     for (auto& [dim_id, tracker_ptr] : grid_trackers_) {
         if (tracker_ptr) { tracker_ptr->on_options_changed(); }

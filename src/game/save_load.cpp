@@ -555,7 +555,7 @@ auto game::quickload() -> void {
 
     // Once buffers are cleared, the current session can no longer resume.
     try {
-        MAPBUFFER_REGISTRY.for_each([](const dimension_id&, mapbuffer& buf) { buf.clear(); });
+        clear_session_maps();
         setup(false);
         saving_blocked_by_failed_load = true;
         if (restore_validated_save(save)) { return; }
