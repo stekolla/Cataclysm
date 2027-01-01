@@ -368,10 +368,12 @@ batch(
             dash(17, 10, 3, deep);
             if (shop) trail(iron, 13, 12, 14, 13, 17, 13, 18, 12);
             if (medical) {
-                dash(13, 8, 5, cherry);
-                r(15, 6, 1, 4, cherry);
-                r(14, 16, 3, 5, cherry);
-                dash(13, 18, 5, red);
+                r(12, 6, 7, 4, "#237353");
+                dash(13, 8, 5, bone);
+                r(15, 6, 1, 4, bone);
+                r(12, 15, 7, 7, "#237353");
+                r(14, 16, 3, 5, bone);
+                dash(13, 18, 5, bone);
             }
             if (shape === "dent") {
                 split(18, 6, slate);

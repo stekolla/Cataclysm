@@ -500,7 +500,7 @@ add('f_foot_locker',()=>{panel(3,8,26,18,iron,silver,deep);tab(3,12,26,steel2);t
 add('f_organ',()=>{panel(2,12,28,16,oak,tan,deep);for(let x=4;x<29;x+=4){const y=3+Math.floor((12-Math.abs(16-x))/2);beam(x,y,4,17-y)}tile(4,19,24,6,bone);hatch(6,20,20,3,ink)})
 add('f_gun_safe_el',()=>{grid=stock('f_gunsafe_ml');tile(14,11,10,10,iron);hatch(16,14,7,5,silver);dash(16,12,6,moss)})
 add('f_sample_freezer',()=>{grid=stock('f_fridge');tile(9,7,14,12,iron);dash(11,12,10,cold);line(13,9,19,16,blue);line(19,9,13,16,blue)})
-add('f_autodoc',()=>{grid=stock('f_robotic_arm');panel(3,14,12,14,iron,cold,deep);dash(5,20,8,blue);r(8,17,2,7,blue)})
+add('f_autodoc',()=>{grid=stock('f_robotic_arm');panel(3,14,12,14,iron,cold,deep);dash(5,20,8,bone);r(8,17,2,7,bone)})
 add('f_anesthetic',()=>{for(let x of [5,15])tubing(x,7,11,20,teal,blue,steel2);tab(6,6,20,iron);rim(16,7,5,5,ceramic);line(16,7,18,5,rust)})
 add('f_still',()=>{rim(11,19,10,10,brass,tan);tab(5,10,12,wood);trail(tan,12,10,12,4,23,4,24,14);tubing(20,12,10,14,steel,teal,iron);striped(21,15,8,8,amber)})
 add('f_alien_nerve',()=>{for(let x of [2,8,15,24,30])trail(grape,x,3,16,13,x,27);rim(16,15,9,9,plum);oval(16,14,5,5,grape);dash(14,12,5,amber)})

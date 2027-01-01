@@ -2028,9 +2028,9 @@ part("vh_autoclave", () => {
 });
 part("vh_autodoc", () => {
     panel(11, 6, 13, 19, steel, silver, slate);
-    tile(12, 9, 10, 9, cold);
-    r(16, 10, 2, 7, cherry);
-    r(13, 12, 8, 3, cherry);
+    tile(12, 9, 10, 9, "#237353");
+    r(16, 10, 2, 7, bone);
+    r(13, 12, 8, 3, bone);
     rod(13, 9, 6, 12, iron, 3, silver);
     rod(6, 12, 5, 20, slate, 2, teal);
     rod(21, 10, 26, 10, iron, 3, silver);

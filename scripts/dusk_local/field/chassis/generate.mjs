@@ -970,7 +970,7 @@ fixture("dishwasher",()=>{
 },steel,cold);
 fixture("autodoc",()=>{
     panel(6,4,20,22,deep,silver,ink);pane(8,6,16,13);
-    r(14,8,4,9,teal);r(11,11,10,3,teal);dash(10,22,11,edge)
+    r(14,8,4,9,bone);r(11,11,10,3,bone);dash(10,22,11,edge)
 },teal,cold);
 part("autodoc_couch",b=>{
     floorPan();panel(0,5,32,22,"#739496",silver,deep);

@@ -856,8 +856,8 @@ batch(
             arc(15, 15, 2, 1, 180, 490, c);
         } else if (form === 1) {
             tile(10, 12, 12, 9, c);
-            r(14, 13, 3, 7, h);
-            r(12, 15, 7, 3, h);
+            r(14, 13, 3, 7, bone);
+            r(12, 15, 7, 3, bone);
         } else {
             for (let x of [12, 19]) {
                 ring(x, 15, 3, 3, c, h);
@@ -1955,8 +1955,8 @@ part("bio_hub_regenerative_matrix", () => {
         oval(x, y, 2, 2, mint);
     r(14, 9, 3, 11, pearl);
     r(10, 13, 11, 3, pearl);
-    r(15, 11, 1, 7, rose);
-    dash(12, 14, 7, rose);
+    r(15, 11, 1, 7, bone);
+    dash(12, 14, 7, bone);
 });
 part("bio_hub_bioelectric_accumulator", () => {
     dock(8, 20, 16, jade, blue);

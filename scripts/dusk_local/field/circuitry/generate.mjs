@@ -705,8 +705,9 @@ batch(
         dot(9, 14, ink);
         if (job === "shop") trail(ink, 5, 16, 6, 17, 8, 17, 9, 16);
         if (job === "nurse") {
-            dash(15, 15, 5, cherry);
-            r(17, 13, 1, 5, cherry);
+            r(14, 12, 7, 7, "#237353");
+            dash(15, 15, 5, bone);
+            r(17, 13, 1, 5, bone);
         }
         if (job === "armor") dash(5, 15, 5, slate);
         if (wear) {

@@ -484,7 +484,7 @@ for(const [id,c,n] of [["cerberus_laser",rust,1],["gatling_mech_laser_salvaged",
  if(n===1)tile(17,5,8,8,red);if(n===3)tile(8,16,10,7,slate);dash(6,19,8,c)})
 }
 loose("bio_blaster",()=>{panel(6,7,20,19,iron,teal,deep);rim(16,15,6,6,steel);rim(16,15,4,4,red);dash(9,23,11,gold);hatch(9,24,13,3,amber)})
-loose("autodoc",()=>{panel(4,9,24,17,ash,cold,slate);tile(7,12,13,8,deep);dash(9,15,9,teal);r(22,13,2,7,red);r(20,15,6,3,red);for(let x of [6,23])tile(x,5,4,7,steel)})
+loose("autodoc",()=>{panel(4,9,24,17,ash,cold,slate);tile(7,12,13,8,deep);dash(9,15,9,teal);r(19,12,8,9,"#237353");r(22,13,2,7,bone);r(20,15,6,3,bone);for(let x of [6,23])tile(x,5,4,7,steel)})
 loose("autodoc_couch",()=>{panel(3,17,26,8,iron,silver,deep);panel(4,11,24,9,teal,blue,slate);panel(3,7,8,12,steel,cold,slate)})
 loose("nanofab_body_item",()=>{panel(3,9,26,17,steel,blue,iron);tile(8,13,16,10,deep);r(13,10,6,7,plum);hatch(10,19,12,3,teal);tab(12,6,8,slate)})
 loose("nanofab_item",()=>{panel(5,8,22,17,iron,silver,deep);tile(8,11,15,9,plum);dash(10,13,10,bone);dash(10,16,6,amber);pip(22,21,blue)})

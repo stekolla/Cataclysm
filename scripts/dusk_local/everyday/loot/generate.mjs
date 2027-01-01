@@ -550,7 +550,7 @@ loot("gauze","medical_gauze bandages_makeshift bandages_makeshift_bleached banda
 })
 loot("antiseptic","disinfectant chem_hydrogen_peroxide",()=>{
   tile(11,4,9,7,cold);dash(12,7,7,slate);panel(8,10,15,16,wood,amber,bark)
-  r(9,13,13,8,bone);r(14,14,3,6,teal);r(12,16,7,2,teal)
+  r(9,13,13,8,"#237353");r(14,14,3,6,bone);r(12,16,7,2,bone)
   dash(11,22,6,honey)
 })
 for(const [name,ids,c,s] of [

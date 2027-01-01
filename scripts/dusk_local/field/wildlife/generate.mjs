@@ -1134,7 +1134,7 @@ for(let [id,ramp,kind] of [
         }else if(kind==='security'){lens(11,5);barrel(2,15,14);box(19,3,1,5,'M');shell(16,10,7,5)}
         else{
             stamp(12,4,' Z  Z/      /Z   Z/ ZZZ');
-            if(medical){box(13,12,6,2,'r');box(15,10,2,6,'r');if(kind==='defective')lens(12,4)}
+            if(medical){box(12,10,8,7,'h');box(13,12,6,2,'w');box(15,10,2,6,'w');if(kind==='defective')lens(12,4)}
             else{shell(6,14,11,7);for(let x of [7,10,13])box(x,15,2,3,'s');box(7,13,8,1,'m');if(kind==='haywire'){box(12,4,2,1,'x');link('r',1,20,13,23,11,23,16);link('a',1,6,19,4,21,5,24)}}
         }
     },{standing:true})
