@@ -4256,13 +4256,7 @@ void mapgen_function_json_base::setup_common() {
 
 auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
     bool fallback_terrain_exists = setup_internal(jo);
-    JsonArray parray;
-    JsonArray sparray;
-    JsonObject pjo;
-
     jo.read("flags", flags);
-    // just like mapf::basic_bind("stuff",blargle("foo", etc) ), only json input and faster when
-    // applying
     if (jo.has_array("rows")) {
         // TODO: forward correct 'src' parameter
         mapgen_palette palette = mapgen_palette::
@@ -4289,27 +4283,23 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
             rows_in.start_array();
             while (!rows_in.end_array()) { rows.push_back(rows_in.get_string()); }
         }
-        const auto rows_array = [&]() -> JsonArray& {
-            if (parray.empty()) { parray = jo.get_array("rows"); }
-            return parray;
-        };
         if (static_cast<int>(rows.size()) < expected_dim.y()) {
-            rows_array().throw_error(string_format(
+            jo.get_array("rows").throw_error(string_format(
                 "format: rows: must have at least %d rows, not %d", expected_dim.y(), rows.size()));
         }
         if (static_cast<int>(rows.size()) != total_size.y()) {
-            rows_array().throw_error(string_format(
+            jo.get_array("rows").throw_error(string_format(
                 "format: rows: must have %d rows, not %d; check mapgensize if applicable",
                 total_size.y(), rows.size()));
         }
         const auto check_row_size = [&](const int c, const size_t columns) {
             if (columns < static_cast<size_t>(expected_dim.x())) {
-                rows_array().throw_error(string_format(
+                jo.get_array("rows").throw_error(string_format(
                     "  format: row %d must have at least %d columns, not %d", c + 1,
                     expected_dim.x(), columns));
             }
             if (columns != static_cast<size_t>(total_size.x())) {
-                rows_array().throw_error(string_format(
+                jo.get_array("rows").throw_error(string_format(
                     "  format: row %d must have %d columns, not %d; check mapgensize if applicable",
                     c + 1, total_size.x(), columns));
             }
@@ -4324,7 +4314,7 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
                 const bool has_placing = fpi != format_placings.cend();
 
                 if (!has_terrain && !fallback_terrain_exists) {
-                    rows_array().string_error(
+                    jo.get_array("rows").string_error(
                         string_format(
                             "format: rows: row %d column %d: "
                             "'%s' is not in 'terrain', and no 'fill_ter' is set!",
@@ -4333,7 +4323,7 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
                 }
                 if (!has_terrain && !has_placing && key_str != " " && key_str != ".") {
                     try {
-                        rows_array().string_error(
+                        jo.get_array("rows").string_error(
                             string_format(
                                 "format: rows: row %d column %d: "
                                 "'%s' has no terrain, furniture, or other definition",
@@ -4413,10 +4403,8 @@ auto mapgen_function_json_base::setup_common(const JsonObject& jo) -> bool {
         fallback_terrain_exists = true;
     }
 
-    // No fill_ter? No format? GTFO.
     if (!fallback_terrain_exists) {
         jo.throw_error("Need one of 'fill_terrain' or 'predecessor_mapgen' or 'rows' + 'terrain'");
-        // TODO: write TFM.
     }
 
     if (jo.has_array("set")) { setup_setmap(jo.get_array("set")); }

@@ -1,5 +1,6 @@
 #include "../src/map/map.h"
 #include "../src/map/mapdata.h"
+#include "artifact.h"
 #include "avatar.h"
 #include "bionics.h"
 #include "bodypart.h"
@@ -35,6 +36,7 @@
 #include "game_constants.h"
 #include "iexamine.h"
 #include "init.h"
+#include "item_factory.h"
 #include "json.h"
 #include "map/mapbuffer.h"
 #include "map/mapbuffer_registry.h"
@@ -50,6 +52,7 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "player_activity.h"
 #include "player_helpers.h"
+#include "rng.h"
 #include "scenario.h"
 #include "sqlite3.h"
 #include "state_helpers.h"
@@ -67,6 +70,7 @@
 #include "vehicle/vehicle_part.h"
 #include "weather/weather.h"
 #include "world.h"
+#include "worldfactory.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -80,6 +84,77 @@
 
 // workaround for https://github.com/llvm/llvm-project/issues/113087
 #define CHECK_TUPLE(...) CHECK((__VA_ARGS__))
+
+// Saved artifacts and Lua storage require a real world directory and session teardown.
+TEST_CASE("content_reload_isolates_world_definitions_and_lua", "[integration][lua][content]") {
+    clear_all_state();
+    auto* const original = get_active_world()->info;
+    const auto start = project_to<coords::omt>(get_avatar().abs_pos());
+    const auto restore_rng = restore_on_out_of_scope(rng_get_engine());
+    const auto restore_turn = restore_on_out_of_scope(calendar::turn);
+    const auto original_calendar = calendar::config;
+    const auto restore_calendar = on_out_of_scope([&] {
+        calendar::set_calendar_config(original_calendar);
+    });
+    auto& loader = DynamicDataLoader::get_instance();
+    REQUIRE_FALSE(original->active_mod_order.empty());
+    const auto storage_pack = original->active_mod_order.front().str();
+    const auto storage = [&] {
+        return loader.lua->lua["game"]["mod_storage"][storage_pack].get<sol::table>();
+    };
+    const auto has_callback = [&] {
+        return cata::get_lua_callback(*loader.lua, "iuse_functions", "test_lifecycle").valid();
+    };
+
+    auto first = WORLDINFO{};
+    auto second = WORLDINFO{};
+    first.world_name = "content_first_" + get_pid_string();
+    second.world_name = "content_second_" + get_pid_string();
+    first.active_mod_order = second.active_mod_order = original->active_mod_order;
+    REQUIRE_FALSE(dir_exist(first.folder_path()));
+    REQUIRE_FALSE(dir_exist(second.folder_path()));
+
+    const auto open = [&](WORLDINFO& info) {
+        g->discard_game_session();
+        world_generator->set_active_world(&info);
+        g->setup();
+    };
+    const auto restore = on_out_of_scope([&] {
+        open(*original);
+        g->place_player_overmap(start);
+        clear_all_state();
+        if (dir_exist(first.folder_path())) { CHECK(remove_tree(first.folder_path())); }
+        if (dir_exist(second.folder_path())) { CHECK(remove_tree(second.folder_path())); }
+    });
+
+    open(first);
+    storage()["test_lifecycle"] = 17;
+    loader.lua->lua["game"]["iuse_functions"]["test_lifecycle"] = [] { return true; };
+    REQUIRE(has_callback());
+    REQUIRE(cata::save_world_lua_state(get_active_world(), "lua_state.json"));
+    auto artifact = it_artifact_tool{};
+    artifact.sym = "!";
+    const auto artifact_id = artifact.get_id();
+    item_controller->add_item_type(artifact);
+    REQUIRE(artifact_id.is_valid());
+    REQUIRE(save_artifacts(get_active_world(), SAVE_ARTIFACTS));
+
+    open(second);
+    CHECK_FALSE(storage()["test_lifecycle"].valid());
+    CHECK_FALSE(has_callback());
+    CHECK_FALSE(artifact_id.is_valid());
+    storage()["test_lifecycle"] = 29;
+    loader.lua->lua["game"]["iuse_functions"]["test_lifecycle"] = [] { return false; };
+
+    open(first);
+    CHECK_FALSE(storage()["test_lifecycle"].valid());
+    CHECK_FALSE(has_callback());
+    REQUIRE(cata::load_world_lua_state(get_active_world(), "lua_state.json"));
+    CHECK(storage()["test_lifecycle"].get<int>() == 17);
+    REQUIRE(artifact_id.is_valid());
+    REQUIRE(artifact_id->artifact);
+    CHECK(artifact_id->sym == "!");
+}
 
 TEST_CASE(
     "Lua standard menus reject invalid declarations before opening", "[unit][lua][standard_ui]") {

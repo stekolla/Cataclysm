@@ -19,7 +19,7 @@ docker ps
 bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-tiles --target cataclysm-tiles
 stage=out/lifecycle-$(date +%s)
 bash build-scripts/run-docker.sh node build-scripts/stage-web-release.mjs out/build/wasm-tiles/web "$stage"
-for tier in quick faults storage verify miss sheets retention explored full; do
+for tier in quick content storage verify miss sheets retention explored full; do
     bash build-scripts/run-docker.sh node scripts/benchmark-lifecycle.mjs "$stage" "$tier" 12345 >"out/lifecycle-$tier.jsonl" || break
 done
 python3 scripts/summarize-lifecycle.py <out/lifecycle-full.jsonl
@@ -31,19 +31,18 @@ uses an ephemeral loopback server and a fresh headless Chromium profile per conf
 Only responses from this server include the experimental loader. Production builds have no
 browser timing bridge or worker sheet input. Only compare matching builds within a tier.
 
-- **quick** runs the original Emscripten chunk collector, a direct browser array buffer read,
-  and a dedicated worker per package with transferable buffers. All three install the same
-  bytes using the original filesystem code. **full** adds fetch priority hints for earlier
-  data and lower priority graphics, then repeats in reverse order. **extended** runs six rounds.
-- **faults** forces cancellation, a worker exception, a stale identifier and a corrupted
-  graphics response on both launches. This checks fallback to the original package loader.
-  The digest check runs in this fault lane. Its cost is excluded from delivery comparisons.
+- **quick** compares the original Emscripten chunk collector and a direct array buffer read.
+  Both install the same bytes with the original filesystem code. **full** adds fetch priority
+  hints for earlier data and lower priority graphics, then repeats in reverse order.
+  **extended** runs six rounds.
+- **content** runs the direct loader twice. Each round compares a fresh launch, a saved
+  game and three more loads in the same page. It checks gameplay state and captures separate
+  timings for each finalization and validation step. See the
+  [content lifecycle review](browser-definition-reuse.md#single-threaded-comparison).
 - **storage** injects a failed filesystem flush after a turn, acknowledges the error, then
   reloads. Require the previous committed world files and character turn to survive.
 - **verify** compares worker pixels to SDL before upload on both creation and restore.
   It also compares hashes of all files in the saved world directory before and after reload.
-  **canvas** is a negative control that substitutes canvas readback. A pixel mismatch falls
-  back to SDL and makes the verification command fail. Run this control separately.
 - **miss** returns a stale identifier for one of two batches. Both times, SDL decoded the 28
   rejected sheets and the 27 remaining worker sheets matched the renderer's input.
 - **explored** uses the same eight destinations as the existing gameplay stress fixture.
@@ -80,6 +79,10 @@ Renderer RSS samples are process snapshots in KiB. High-water marks include prio
 A warm navigation can replace a renderer. Neither measure proves that a cache is bounded.
 
 ## Delivery results
+
+These historical results include a whole-package worker and a canvas image decoder. The
+integrated runner retired both experiments and the worker-specific fault cases. Storage
+failure checks now use the original loader. Image verification and stale batch checks remain.
 
 Chromium 156.0.8078.4, local development build based on `06f0fcf0`, seed 12345. Two observations
 per path, in milliseconds, in execution order within each path. These are screening results.
@@ -150,8 +153,8 @@ at each idle menu. Four samples are insufficient to rule out slow growth. On ree
 renderer reused the tilesets. Content loading still took 1288–1350 ms in the direct control
 and 1381–1681 ms after the sheet experiment. There were no active image jobs on reentry.
 
-The [world switching test](browser-transitions.md) found a correctness problem in the existing
-player. In A → B → A, all three warm loads differed from cold controls in wind speed and direction.
+The [world switching test](browser-transitions.md) originally found a wind mismatch on all
+three warm visits in A → B → A. The follow-up after resetting weather matched all three controls.
 The saved character markers, inventory, position, map tile and turn matched. The scheduled
 autosave marker survived a page reload. In the staged experiment the injected quota failure
 reported an error and the world files from the previous successful save survived byte for byte.
@@ -178,17 +181,12 @@ during character creation improves that interaction.
 
 ## Adoption roadmap
 
-1. **Adopt the diagnostic runners for development.** Retain the exact comparisons, including the
-   failing wind check. First isolate the previous weather sample during setup and rerun both cold
-   and warm controls before considering any change that reuses live state.
-2. **Investigate immutable content preparation next.** Start with the most expensive repeated
-   registration and mapgen paths. The [definition audit](browser-definition-reuse.md) explains
-   why Lua closures, runtime artifacts and bound references need per-world construction. Compare
-   a build-time structural index with worker preparation of the same offsets. Keep both behind
-   a fallback to ordinary parsing until all ordered callbacks and derived state agree.
-   The isolated 1.4 MiB declaration index took 7 ms to load prebuilt and 4 ms on a cache hit.
-   It cannot replace construction of actual definitions. Measure the reachable fraction of the
-   716 ms registration span before investing in a new format.
+1. **Adopt the diagnostic runners for development.** Retain the exact comparisons, including
+   wind, when testing changes to session state.
+2. **Keep content ownership local.** The [content lifecycle review](browser-definition-reuse.md)
+   covers registration, deferred definitions, validation and per-world ownership. Retaining
+   all input streams saved little time for its memory cost. Review failure handling before
+   changing how long live definitions survive.
 3. **Investigate smaller batches of worker image decoding.** Prioritize sheets by first use and
    release consumed buffers promptly. Benchmark a cap below the observed 113–117 MiB extra cold
    RSS. Retain the original SDL fallback. Check first overmap use, all pixel comparisons, frame

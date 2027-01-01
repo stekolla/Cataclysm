@@ -1,11 +1,8 @@
-# Reusing definitions across browser sessions
+# Content initialization and world ownership
 
-The lifecycle benchmark measured roughly 716 ms of JSON registration and 1,144 ms of
-finalization. The finalization span includes the tileset callback that runs during mapgen
-weight calculation. Those numbers cover more than file reading or JSON parsing, and the
-tileset work should be counted separately when estimating a definition cache's benefit.
-See the [browser lifecycle benchmark](browser-lifecycle.md) and
-[tileset loader](../../src/sdltiles.cpp).
+A full world load rebuilds definitions. Quickload keeps them within the current session.
+This distinction protects saved artifacts, Lua callbacks and references to registry entries.
+The [browser lifecycle benchmark](browser-lifecycle.md) measures the cost of each phase.
 
 ## Where reuse stops today
 
@@ -25,24 +22,112 @@ See [new-game setup](../../src/main_menu.cpp), [save loading](../../src/game/sav
 | Saved artifacts and runtime item types | `artifacts.gsav` populates the item factory's runtime registry before authored definitions finalize. Gameplay can add more artifacts, and even missing-item lookups can add runtime entries. The artifact writer enumerates that registry. Carrying it across worlds could retain an old type under the same ID or write an old world's artifact into the next save. See [artifact persistence](../../src/artifact.cpp) and [item registry](../../src/item_factory.cpp).                                                                                                                                                                     |
 | Registries and world options           | Finalization wires IDs and references into current registries, mutates derived data, and resets the zone manager. Mapgen setup resolves terrain, furniture, traps, item groups, and nested definitions. The loader also caches balance values after the new world's options are active. A matching pack order alone leaves registry identity, world options, and session state unaccounted for. See [finalization](../../src/init.cpp), [mapgen setup](../../src/mapgen/mapgen.cpp), [world activation](../../src/worldfactory.cpp), and [balance options](../../src/options.cpp).                                                           |
 
-## Immutable cache prototype
+## Registration and failure boundaries
 
-Prototype a cache of immutable JSON structural indexes for packaged definitions. Extend
-the existing reuse of structure during loading and finalization across sessions: retain
-file bytes and read-only object/member offsets, and open fresh streams and parser state on
-each use. Use the data package fingerprint and index format version as the key. If the
-product also contains a combined traversal, include the ordered resolved pack selection
-and its interaction files. Preserve canonical file and object order. See
-[stream reuse and file traversal](../../src/init.cpp) and [memory streams](../../src/utils/memory_stream.h).
+1. Resolve the selection before unloading content. Load world artifacts before registering
+   authored items. Set up the Lua VM and run preload scripts before dispatching JSON.
+2. Register ordinary files in pack order, then interactions. Each handler goes through the
+   same duplicate check. A single JSON object and an array entry use the same dispatch and
+   completion checks.
+3. Cache balance options and finalize. Factories retry deferred definitions in source order.
+   A pass reads a stable list while the factory appends unresolved definitions to the next
+   pass. An unchanged count triggers the circular dependency diagnostic. Streams held for
+   deferred loading and mapgen are released on exit from finalization.
+4. Resolve remaining Lua callbacks, run finalization scripts, check consistency and run main
+   scripts. Clear the active pack marker and refresh mapgen hook availability.
+5. If loading the resolved selection throws, the loader unloads partial definitions before
+   propagating the error. It releases Lua-backed definitions before the VM. The caller owns
+   session cleanup. Failed new games remove the incomplete world. Failed title loads leave
+   the saved world available for recovery.
 
-Run the normal registration and finalization path against those inputs. A cache hit still
-creates fresh Lua tables, runs scripts, restores artifacts, and resolves registry references
-against the current session. Use the source path on a cache miss, version mismatch, or invalid
-index. This prototype can measure how much of the observed time comes from repeated structural
-scans. Skipping registration or mapgen binding would require a separate authored-only format
-with symbolic IDs and explicit reconstruction of session-local references.
+## Single-threaded comparison
 
-Compare cache hits and misses for two worlds with matching packs and different options, saved
-artifacts, and Lua storage. Include a different pack selection and a return to title after a
-failed load. Check definition and callback parity, artifact isolation, and retained memory
-alongside registration and finalization time.
+Use the [staged development build](browser-lifecycle.md#run-a-comparison) and its staging
+directory. Run each revision separately, with the same language for the step labels.
+
+```sh
+bash build-scripts/run-docker.sh node scripts/benchmark-lifecycle.mjs "$stage" content 12345 >out/content-review.jsonl
+python3 scripts/summarize-lifecycle.py <out/content-review.jsonl
+```
+
+Local Chromium 156.0.8078.4, seed 12345. The baseline used the development build based
+on `4183ef63` with the weather reset and phase timings. Both revisions used direct reads.
+Each ran twice in a fresh browser profile and reopened the save three more times per page.
+The observed restore state matched across revisions. The runner also compares each warm
+visit with its counterpart in the other round.
+
+| Median elapsed time in ms                  | Before | After |
+| ------------------------------------------ | -----: | ----: |
+| Setup during creation (2 worlds per build) |   2355 |  2046 |
+| Load after page reload (2 saves per build) |   2320 |  2230 |
+| Load in the same page (6 visits per build) |   1558 |  1492 |
+| Setup within warm load                     |   1349 |  1282 |
+| Registration within setup                  |    533 |   515 |
+| Finalization within setup                  |    574 |   578 |
+| Mapgen within finalization                 |    432 |   434 |
+| Validation within setup                    |    113 |    61 |
+| Item checks within validation              |     62 |    13 |
+
+These samples describe local runs. They cannot establish a startup speedup or tail latency.
+Cold mapgen includes a tileset callback. Warm visits reuse the renderer. Timings overlap
+their parents. The clearest change was in item validation, which fell from 58–68 ms to
+12–35 ms across warm visits. The [item factory](../../src/item_factory.cpp) collects types
+represented by actual ammunition once per pass. Runtime items remain excluded, and null,
+unknown and unrepresented types retain their existing handling.
+
+A retired development experiment kept 2,053 bundled streams and skip offsets between loads.
+Median warm load went from 1,558 to 1,525 ms at about 60 MiB extra resident memory.
+The loader now retains streams only during the current load. The path catalog still keeps
+ordered file names for the lifetime of the immutable package.
+
+## Lifecycle checks
+
+- The [world transition replay](browser-transitions.md) compared seeds 12345 and 12346
+  before and after cleanup. All ten portable state captures matched across builds. These
+  cover two saved markers, three warm loads and five overmap visits.
+- The [integration test](../../tests/catalua_test.cpp) named
+  `content_reload_isolates_world_definitions_and_lua` switches between two disposable
+  worlds. A saved artifact and Lua storage value return in the first world. A callback
+  installed at runtime disappears on each full setup. The
+  [failed title load test](../../tests/savegame_test.cpp) checks the save and previous
+  world selection after an error.
+- A one-off browser check restored a saved turn and character marker through quickload
+  while retaining a Lua global and skipping content registration. A separate check replaced
+  one in-memory JSON file with a scalar. Loading reported the path and parser error and
+  returned to the title. Restoring the bytes and reopening the save in the same page
+  produced the same captured state as a fresh page. This exercised title recovery only.
+
+## Follow-up priorities
+
+1. **Quickload failure handling.** [Quickload](../../src/game/save_load.cpp) catches a setup
+   exception and still attempts to load the character. It also ignores the return value of
+   that load. This is the highest correctness risk. Decide how to recover from partially
+   reset state before changing control flow. The title recovery check covers a different path.
+2. **Missing item lookups.** The [item factory](../../src/item_factory.cpp) can add a
+   placeholder to its runtime registry during a lookup. Later existence checks then see
+   the placeholder. Identify callers that depend on this behavior before separating queries
+   from creation. Only runtime artifacts qualify for [artifact saving](../../src/artifact.cpp).
+3. **Mapgen ownership.** Each grid cell resolves its own palette, offset and placement
+   references. Consider sharing an immutable source layout only if it makes that ownership
+   clearer. A temporary row index produced overlapping setup times. Avoid a second cache.
+
+### Multi-tile mapgen
+
+The [mapgen loader](../../src/mapgen/mapgen.cpp) creates a function for each cell of a
+two-dimensional terrain grid. A flat list of terrain aliases can share one function.
+Setup groups functions by file, but each cell still reads the source object's entire row
+array, constructs a temporary palette and processes placements for its own offset.
+
+To audit the input shapes, project the declarations with the repository utility.
+
+```sh
+python3 scripts/data_query.py find --path data/json --type mapgen --where 'object.rows exists' --where 'om_terrain exists' --fields om_terrain,weight,disabled,method,object.rows --limit 0 --format jsonl
+```
+
+Among 3,119 JSON declarations with rows and overmap terrain, excluding disabled or nonpositive
+weights, 549 multi-tile layouts account for 3,828 of 6,398 cell functions. Count one function
+per grid cell, including cells with aliases. The row strings contain 3,945,777 UTF-8 bytes.
+Multiplying each layout by its cell count gives 73,044,102 bytes of potential repeated row
+decoding. This estimates work from source shapes, not actual bytes fetched from storage.
+A single 128-cell layout illustrates the issue. Its roughly 72 KiB of rows could be decoded
+128 times even though each function uses only a slice.

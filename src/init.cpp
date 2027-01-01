@@ -117,11 +117,9 @@
 #include <cstddef>
 #include <exception>
 #include <iostream>
-#include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
-#include <ranges>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -144,6 +142,23 @@ using loaded_files = std::unordered_map<std::string, shared_ptr_fast<memory_istr
 auto loaded_data_files() -> loaded_files& {
     static auto files = loaded_files{};
     return files;
+}
+
+using loader_step = std::pair<std::string, std::function<void()>>;
+
+auto run_steps(loading_ui& ui, const std::vector<loader_step>& entries, const char* prefix)
+    -> void {
+    for (const auto& entry : entries) { ui.add_entry(entry.first); }
+    ui.show();
+    const bool measure = lifecycle_timing::enabled();
+    for (const auto& [label, run] : entries) {
+        const double start = measure ? lifecycle_timing::now() : 0.0;
+        run();
+        if (measure) {
+            lifecycle_timing::record((prefix + label).c_str(), lifecycle_timing::now() - start);
+        }
+        ui.proceed();
+    }
 }
 
 } // namespace
@@ -196,27 +211,26 @@ shared_ptr_fast<std::istream> DynamicDataLoader::get_cached_stream(const std::st
 }
 
 void DynamicDataLoader::load_deferred(deferred_json& data) {
+    // Loading may defer the same object again. Keep the current pass stable while
+    // the factories append unresolved entries to the next pass.
+    deferred_json pending;
     while (!data.empty()) {
-        const size_t n = data.size();
-        for (size_t idx = 0; idx != n; ++idx) {
-            auto it = data.begin();
-            std::advance(it, idx);
-            if (!it->first.path) {
+        pending.clear();
+        pending.swap(data);
+        for (const auto& [location, source] : pending) {
+            if (!location.path) {
                 debugmsg("JSON source location has null path, data may load incorrectly");
             } else {
                 try {
-                    shared_ptr_fast<std::istream> stream = get_cached_stream(*it->first.path);
-                    JsonIn jsin(*stream, it->first);
+                    shared_ptr_fast<std::istream> stream = get_cached_stream(*location.path);
+                    JsonIn jsin(*stream, location);
                     JsonObject jo = jsin.get_object();
-                    load_object(jo, it->second);
+                    load_object(jo, source);
                 } catch (const JsonError& err) { debugmsg("(json-error)\n%s", err.what()); }
             }
             inp_mngr.pump_events();
         }
-        auto it = data.begin();
-        std::advance(it, n);
-        data.erase(data.begin(), it);
-        if (data.size() == n) {
+        if (data.size() == pending.size()) {
             for (const auto& elem : data) {
                 if (!elem.first.path) {
                     debugmsg(
@@ -248,7 +262,7 @@ void DynamicDataLoader::add(
     std::function<
         void(const JsonObject&, const std::string&, const std::string&, const std::string&)>
         f) {
-    const auto pair = type_function_map.emplace(type, f);
+    const auto pair = type_function_map.emplace(type, std::move(f));
     if (!pair.second) {
         debugmsg("tried to insert a second handler for type %s into the DynamicDataLoader",
                  type.c_str());
@@ -257,34 +271,21 @@ void DynamicDataLoader::add(
 
 void DynamicDataLoader::add(
     const std::string& type, const std::function<void(const JsonObject&, const std::string&)>& f) {
-    const auto pair = type_function_map.emplace(
-        type,
+    add(type,
         [f](const JsonObject& obj, const std::string& src, const std::string&, const std::string&) {
             f(obj, src);
         });
-    if (!pair.second) {
-        debugmsg("tried to insert a second handler for type %s into the DynamicDataLoader",
-                 type.c_str());
-    }
 }
 
 void DynamicDataLoader::add(
     const std::string& type, const std::function<void(const JsonObject&)>& f) {
-    const auto pair = type_function_map.emplace(
-        type,
+    add(type,
         [f](const JsonObject& obj, const std::string&, const std::string&, const std::string&) {
             f(obj);
         });
-    if (!pair.second) {
-        debugmsg("tried to insert a second handler for type %s into the DynamicDataLoader",
-                 type.c_str());
-    }
 }
 
 void DynamicDataLoader::initialize() {
-    // all of the applicable types that can be loaded, along with their loading functions
-    // Add to this as needed with new StaticFunctionAccessors or new ClassFunctionAccessors for new
-    // applicable types Static Function Access
     add("WORLD_OPTION", [](const JsonObject& jo) { get_options().load_world_option(jo); });
     add("EXTERNAL_OPTION", [](const JsonObject& jo) { get_options().load_external_option(jo); });
     add("OPTION", &load_ignored_type);
@@ -519,42 +520,39 @@ void DynamicDataLoader::load_data_files(
     const str_vec& files, const std::string& base_path, const std::string& src, loading_ui& ui) {
     assert(!finalized && "Can't load additional data after finalization.  Must be unloaded first.");
 
-    const auto load = [&]<bool measure>() {
-        auto read_ms = 0.0;
-        auto register_ms = 0.0;
-        for (const std::string& file : files) {
-            const auto read_start = measure ? lifecycle_timing::now() : 0.0;
-            auto stream = make_shared_fast<memory_istream>(read_entire_file(file));
-            const auto register_start = measure ? lifecycle_timing::now() : 0.0;
-            if constexpr (measure) { read_ms += register_start - read_start; }
-            loaded_data_files().insert_or_assign(file, stream);
-            try {
-                JsonIn jsin(*stream, file);
-                load_all_from_json(jsin, src, ui, base_path, file);
-            } catch (const JsonError& err) { throw std::runtime_error(err.what()); }
-            if constexpr (measure) { register_ms += lifecycle_timing::now() - register_start; }
+    const bool measure = lifecycle_timing::enabled();
+    double read_ms = 0.0;
+    double register_ms = 0.0;
+    for (const std::string& file : files) {
+        const auto read_start = measure ? lifecycle_timing::now() : 0.0;
+        auto stream = make_shared_fast<memory_istream>(read_entire_file(file));
+        const auto register_start = measure ? lifecycle_timing::now() : 0.0;
+        loaded_data_files().insert_or_assign(file, stream);
+        try {
+            JsonIn jsin(*stream, file);
+            load_all_from_json(jsin, src, ui, base_path, file);
+        } catch (const JsonError& err) { throw std::runtime_error(err.what()); }
+        if (measure) {
+            read_ms += register_start - read_start;
+            register_ms += lifecycle_timing::now() - register_start;
         }
-        if constexpr (measure) {
-            lifecycle_timing::record("content.read", read_ms);
-            lifecycle_timing::record("content.register", register_ms);
-        }
-    };
-    if (lifecycle_timing::enabled()) {
-        load.operator()<true>();
-    } else {
-        load.operator()<false>();
+    }
+    if (measure) {
+        lifecycle_timing::record("content.read", read_ms);
+        lifecycle_timing::record("content.register", register_ms);
     }
 }
 
 void DynamicDataLoader::load_all_from_json(
     JsonIn& jsin, const std::string& src, loading_ui&, const std::string& base_path,
     const std::string& full_path) {
-    // TEMPORARY until 0.G: Remove single object support for consistency
-    if (jsin.test_object()) {
-        // find type and dispatch single object
+    const auto load_next = [&] {
         JsonObject jo = jsin.get_object();
         load_object(jo, src, base_path, full_path);
         jo.finish();
+    };
+    if (jsin.test_object()) {
+        load_next();
         // if there's anything else in the file, it's an error.
         jsin.eat_whitespace();
         if (jsin.good()) {
@@ -562,12 +560,7 @@ void DynamicDataLoader::load_all_from_json(
         }
     } else if (jsin.test_array()) {
         jsin.start_array();
-        // find type and dispatch each object until array close
-        while (!jsin.end_array()) {
-            JsonObject jo = jsin.get_object();
-            load_object(jo, src, base_path, full_path);
-            jo.finish();
-        }
+        while (!jsin.end_array()) { load_next(); }
     } else {
         // not an object or an array?
         jsin.error("expected object or array");
@@ -706,8 +699,7 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
 
     ui.new_context(_("Finalizing"));
 
-    using named_entry = std::pair<std::string, std::function<void()>>;
-    const std::vector<named_entry> entries = {{
+    const std::vector<loader_step> entries = {{
         {_("Flags"), &json_flag::finalize_all},
         {_("Mutation Flags"), &json_trait_flag::finalize_all},
         {_("Body parts"), &body_part_type::finalize_all},
@@ -768,21 +760,14 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
 #endif
     }};
 
-    for (const named_entry& e : entries) { ui.add_entry(e.first); }
-
-    ui.show();
-    for (const named_entry& e : entries) {
-        e.second();
-        ui.proceed();
-    }
+    run_steps(ui, entries, "finalize.");
 }
 
 void DynamicDataLoader::check_consistency(loading_ui& ui) {
     const auto timing = lifecycle_timing::scope("content.verify");
     ui.new_context(_("Verifying"));
 
-    using named_entry = std::pair<std::string, std::function<void()>>;
-    const std::vector<named_entry> entries = {{
+    const std::vector<loader_step> entries = {{
         {_("Flags"), &json_flag::check_consistency},
         {_("Mutation Flags"), &json_trait_flag::check_consistency},
         {_("Crafting requirements"), []() { requirement_data::check_consistency(); }},
@@ -853,13 +838,7 @@ void DynamicDataLoader::check_consistency(loading_ui& ui) {
         {_("Perks"), &perk::check_consistency},
     }};
 
-    for (const named_entry& e : entries) { ui.add_entry(e.first); }
-
-    ui.show();
-    for (const named_entry& e : entries) {
-        e.second();
-        ui.proceed();
-    }
+    run_steps(ui, entries, "verify.");
 
     finalized = true;
 }
@@ -1029,15 +1008,13 @@ auto init::load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_i
             do package.loaded[k] = nil
         end
     )");
-    auto range =
-        packs | std::views::filter([](const mod_id& mod) {
-            return mod.is_valid() && mod->lua_api_version;
-        });
-    for (const auto& mod : range) {
+    int loaded = 0;
+    for (const auto& mod : packs) {
+        if (!mod.is_valid() || !mod->lua_api_version) { continue; }
         cata::set_mod_being_loaded(state, mod);
         cata::run_mod_main_script(state, mod);
+        ++loaded;
     }
-    const auto loaded = std::ranges::distance(range);
     panel_manager::get_manager().sync_lua_panels();
     return loaded;
 }

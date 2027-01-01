@@ -10,19 +10,18 @@ import assert from "node:assert/strict";
 
 const [stage, tier = "quick", seed = "12345"] = process.argv.slice(2);
 const tiers = new Map([
-    ["quick", ["original", "direct", "worker"]],
-    ["full", ["original", "direct", "worker", "priority"]],
-    ["extended", ["original", "direct", "worker", "priority"]],
-    ["faults", ["worker"]],
-    ["storage", ["worker"]],
+    ["quick", ["original", "direct"]],
+    ["full", ["original", "direct", "priority"]],
+    ["extended", ["original", "direct", "priority"]],
+    ["storage", ["original"]],
     ["sheets", ["direct", "sheets"]],
     ["verify", ["verify"]],
-    ["canvas", ["canvas"]],
     ["retention", ["direct", "sheets"]],
+    ["content", ["direct"]],
     ["miss", ["miss"]],
     ["explored", ["original"]],
 ]);
-const rounds = tier === "extended" ? 6 : ["full", "sheets"].includes(tier) ? 2 : 1;
+const rounds = tier === "extended" ? 6 : ["full", "sheets", "content"].includes(tier) ? 2 : 1;
 if (!stage || !tiers.has(tier) || !/^\d+$/.test(seed) || Number(seed) > 0xffffffff || process.argv.length > 5) {
     throw Error("Expected staged directory [" + [...tiers.keys()].join("|") + "] [seed]");
 }
@@ -55,29 +54,10 @@ for (const name of ["data", "graphics"]) {
     scripts.set(url, code);
 }
 
-async function packageWorker({ data: { url, fault } }) {
-    try {
-        if (fault === "crash") {
-            setTimeout(() => { throw Error("injected"); });
-            return;
-        }
-        const response = await fetch(url);
-        if (!response.ok) throw Error(String(response.status));
-        const bytes = await response.arrayBuffer();
-        if (fault === "corrupt") new Uint8Array(bytes)[0] ^= 1;
-        postMessage({ bytes, url: fault === "stale" ? "" : url }, [bytes]);
-    } catch (error) {
-        postMessage({ error: error.message });
-    }
-}
 const server = createServer(({ url }, res) => {
     if (url === "/worker.mjs" || url === "/prepare.mjs") {
         res.setHeader("Content-Type", "text/javascript");
         return res.end(readFileSync("build-data/web/preparation" + url));
-    }
-    if (url === "/delivery.js") {
-        res.setHeader("Content-Type", "text/javascript");
-        return res.end("onmessage = " + packageWorker.toString());
     }
     if (!files.has(url)) return res.writeHead(404).end();
     res.setHeader("Content-Type", files.get(url));
@@ -86,7 +66,7 @@ const server = createServer(({ url }, res) => {
     if (scripts.has(url)) return res.end(scripts.get(url));
     createReadStream(join(root, "static", url)).on("error", () => res.destroy()).pipe(res);
 });
-function instrument({ mode, fault }) {
+function instrument(mode) {
     globalThis.__cataBrowserGameplay = { available: false, benchmark: true };
     globalThis.cataclysmLifecycle = [];
     const record = (name, ms) => cataclysmLifecycle.push({ name, ms });
@@ -149,7 +129,7 @@ function instrument({ mode, fault }) {
                 finish("sheet.prepared");
             };
             worker.postMessage({
-                request: i, kind: mode === "canvas" ? "images" : "rgba", batch,
+                request: i, kind: "rgba", batch,
                 fault: mode === "miss" && i === 0 ? "worker-stale" : null,
             }, batch.map(f => f.bytes));
         }
@@ -160,38 +140,14 @@ function instrument({ mode, fault }) {
         const start = performance.now();
         async function load() {
             if (mode === "original") return original(path, size);
-            if (mode !== "worker") {
-                const response = await fetch(url, mode === "priority" ? { priority: name === "data" ? "high" : "low" } : {});
-                if (!response.ok) throw Error(String(response.status));
-                return response.arrayBuffer();
-            }
-            let worker, timer;
-            try {
-                worker = new Worker("/delivery.js");
-                const reply = await new Promise((resolve, reject) => {
-                    timer = setTimeout(() => reject(Error("worker timeout")), 15000);
-                    worker.onmessage = e => resolve(e.data);
-                    worker.onerror = event => { event.preventDefault(); reject(Error("worker error")); };
-                    worker.postMessage({ url, fault: name === "graphics" ? fault : null });
-                    if (fault === "cancel" && name === "graphics") reject(Error("cancelled"));
-                });
-                if (reply.url !== url || reply.bytes?.byteLength !== size) throw Error("invalid reply");
-                if (fault) {
-                    const digest = await crypto.subtle.digest("SHA-256", reply.bytes);
-                    if (!url.includes(new Uint8Array(digest).toHex())) throw Error("digest mismatch");
-                }
-                return reply.bytes;
-            } catch (error) {
-                record("fallback." + name, performance.now() - start);
-                return original(path, size);
-            } finally {
-                clearTimeout(timer);
-                worker?.terminate();
-            }
+            const options = mode === "priority" ? { priority: name === "data" ? "high" : "low" } : {};
+            const response = await fetch(url, options);
+            if (!response.ok) throw Error(String(response.status));
+            return response.arrayBuffer();
         }
         const bytes = await load();
         if (bytes.byteLength !== size) throw Error("package size mismatch");
-        if (name === "graphics" && ["sheets", "verify", "canvas", "miss"].includes(mode)) prepareSheets(bytes, files);
+        if (name === "graphics" && ["sheets", "verify", "miss"].includes(mode)) prepareSheets(bytes, files);
         record("receive." + name, performance.now() - start);
         return bytes;
     };
@@ -242,15 +198,15 @@ async function command(wire) {
 const require = createRequire(import.meta.url);
 const { chromium } = require(join(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim(), "playwright"));
 const controls = new Map();
-async function run(mode, round, fault) {
+async function run(mode, round) {
     const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: ["--enable-unsafe-swiftshader"] });
     const timeout = setTimeout(() => browser.close(), 150000);
     try {
         const page = await browser.newPage();
         const cdp = await browser.newBrowserCDPSession();
-        await page.addInitScript(instrument, { mode, fault });
+        await page.addInitScript(instrument, mode);
         page.on("pageerror", error => console.error(error.message));
-        const result = { mode, round, fault, tier, seed, browser: browser.version(),
+        const result = { mode, round, tier, seed, browser: browser.version(),
             payloads: Object.keys(config.overrides) };
         async function sample(key) {
             const row = result[key] = await page.evaluate(() => sample());
@@ -276,9 +232,7 @@ async function run(mode, round, fault) {
                     name: e.name.split("/").pop(), start: e.startTime, duration: e.duration,
                     transfer: e.transferSize, decoded: e.decodedBodySize,
                 })));
-            assert.equal(result[key].phases["fallback.graphics"]?.count ?? 0, fault ? 1 : 0);
-            assert(!result[key].phases["fallback.data"]);
-            if (key === "cold" && !fault) {
+            if (key === "cold") {
                 result.creation = await page.evaluate(command, "new\n" + seed);
                 await sample("newWorld");
                 if (explore) {
@@ -321,51 +275,58 @@ async function run(mode, round, fault) {
                 if (tier === "verify" || explore) result.files = await page.evaluate(snapshotFiles, after.world_path);
             }
         }
-        if (!fault) {
-            const { world_path, save_version, character_id, turn, player } = result.saved;
-            if (result.files) {
-                assert(Object.keys(result.files).length);
-                assert.deepEqual(await page.evaluate(snapshotFiles, world_path), result.files);
-            }
-            const world = "snapshot-" + "0".repeat(32);
-            await page.evaluate(({ world_path, world }) => {
-                FS.rename(world_path, world_path.slice(0, world_path.lastIndexOf("/") + 1) + world);
-            }, { world_path, world });
-            const restored = await page.evaluate(command, "snapshot-load\n" + JSON.stringify({ world, character_id, save_version }));
-            assert.equal(restored.turn, turn);
-            assert.deepEqual(restored.player, player);
-            await sample("restore");
-            result.restoreState = createHash("sha256").update(JSON.stringify(await page.evaluate(command, "state"),
-                (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)).digest("hex");
-            if (!controls.has(seed)) controls.set(seed, result.restoreState);
-            result.matchesFirst = controls.get(seed) === result.restoreState;
-            if (!result.matchesFirst) process.exitCode = 1;
-            if (tier === "retention") {
-                // Re-enter the same world in one Wasm instance. Collect at equivalent
-                // menu boundaries to distinguish reusable capacity from a transient peak.
-                const session = await page.context().newCDPSession(page);
-                for (let visit = 1; visit <= 4; visit++) {
-                    await page.keyboard.press("S");
-                    await page.waitForTimeout(120);
-                    await page.keyboard.press("Y");
-                    await page.waitForTimeout(300);
-                    assert.equal((await page.evaluate(command, "state")).runtime, "title");
-                    await session.send("HeapProfiler.collectGarbage");
-                    await page.waitForTimeout(250);
-                    const key = "menu" + visit;
-                    await sample(key);
-                    result[key].memory = await session.send("Runtime.getHeapUsage");
-                    if (visit < 4) {
-                        const loaded = await page.evaluate(command, "snapshot-load\n" +
-                            JSON.stringify({ world, character_id, save_version }));
-                        assert.equal(loaded.turn, turn);
-                        assert.deepEqual(loaded.player, player);
-                        await sample("reentry" + visit);
+        const { world_path, save_version, character_id, turn, player } = result.saved;
+        if (result.files) {
+            assert(Object.keys(result.files).length);
+            assert.deepEqual(await page.evaluate(snapshotFiles, world_path), result.files);
+        }
+        const world = "snapshot-" + "0".repeat(32);
+        await page.evaluate(({ world_path, world }) => {
+            FS.rename(world_path, world_path.slice(0, world_path.lastIndexOf("/") + 1) + world);
+        }, { world_path, world });
+        const restored = await page.evaluate(command, "snapshot-load\n" + JSON.stringify({ world, character_id, save_version }));
+        assert.equal(restored.turn, turn);
+        assert.deepEqual(restored.player, player);
+        await sample("restore");
+        result.restoreState = createHash("sha256").update(JSON.stringify(await page.evaluate(command, "state"),
+            (_, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)).digest("hex");
+        if (!controls.has(seed)) controls.set(seed, result.restoreState);
+        result.matchesFirst = controls.get(seed) === result.restoreState;
+        if (!result.matchesFirst) process.exitCode = 1;
+        if (tier === "retention" || tier === "content") {
+            // Re-enter the same world in one Wasm instance. Collect at equivalent
+            // menu boundaries to distinguish reusable capacity from a transient peak.
+            const session = await page.context().newCDPSession(page);
+            for (let visit = 1; visit <= 4; visit++) {
+                await page.keyboard.press("S");
+                await page.waitForTimeout(120);
+                await page.keyboard.press("Y");
+                await page.waitForTimeout(300);
+                assert.equal((await page.evaluate(command, "state")).runtime, "title");
+                await session.send("HeapProfiler.collectGarbage");
+                await page.waitForTimeout(250);
+                const key = "menu" + visit;
+                await sample(key);
+                result[key].memory = await session.send("Runtime.getHeapUsage");
+                if (visit < 4) {
+                    const loaded = await page.evaluate(command, "snapshot-load\n" +
+                        JSON.stringify({ world, character_id, save_version }));
+                    assert.equal(loaded.turn, turn);
+                    assert.deepEqual(loaded.player, player);
+                    const name = "reentry" + visit;
+                    await sample(name);
+                    if (tier === "content") {
+                        const state = await page.evaluate(command, "state");
+                        if (!controls.has(name)) controls.set(name, state);
+                        assert.deepEqual(state, controls.get(name), "Gameplay mismatch on " + name);
+                        for (const prefix of ["finalize.", "verify."]) {
+                            assert(Object.keys(result[name].phases).some(k => k.startsWith(prefix)));
+                        }
                     }
                 }
             }
         }
-        if (["sheets", "verify", "canvas", "miss"].includes(mode)) {
+        if (["sheets", "verify", "miss"].includes(mode)) {
             for (const key of ["newWorld", "restore"]) {
                 assert(result[key].phases["tileset.image.copy"], "No worker sheets consumed");
                 const phases = result[key].phases;
@@ -388,14 +349,10 @@ async function run(mode, round, fault) {
 }
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 try {
-    if (tier === "faults") {
-        for (const fault of ["cancel", "crash", "stale", "corrupt"]) await run("worker", 0, fault);
-    } else {
-        const modes = tiers.get(tier);
-        for (let round = 0; round < rounds; round++) {
-            for (const mode of modes) await run(mode, round, null);
-            modes.reverse();
-        }
+    const modes = tiers.get(tier);
+    for (let round = 0; round < rounds; round++) {
+        for (const mode of modes) await run(mode, round);
+        modes.reverse();
     }
 } finally {
     server.close();

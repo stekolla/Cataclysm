@@ -44,7 +44,7 @@ def main():
         if row.get("matchesFirst") is False:
             sys.exit("Observed gameplay mismatch. Inspect raw samples before comparing timings.")
         identity = current
-        group = groups[row["fault"] or row["mode"]]
+        group = groups[row.get("fault") or row["mode"]]
         for name, value in observations(row):
             group[name].append(value)
     if not groups:
