@@ -1635,15 +1635,21 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                 continue; // second cell of a multi-cell character
             }
 
+            // Blue serves as both ink and selection fill. Keep the full blue for
+            // inverse text, and tint the dark canvas for colored text on blue.
+            const auto background =
+                cell.BG == game_ui::blue && cell.FG != game_ui::black
+                    ? mix_colors(color_as_sdl(game_ui::black), color_as_sdl(game_ui::blue), 25)
+                    : color_as_sdl(cell.BG);
+
             // Spaces are used a lot, so this does help noticeably
             if (cell.ch == space_string) {
-                geometry->rect(renderer, point(drawx, drawy), font->width, font->height,
-                               color_as_sdl(cell.BG));
+                geometry
+                    ->rect(renderer, point(drawx, drawy), font->width, font->height, background);
                 continue;
             }
             const int codepoint = UTF8_getch(cell.ch);
             const game_ui::base_color FG = cell.FG;
-            const game_ui::base_color BG = cell.BG;
             int cw = (codepoint == UNKNOWN_UNICODE) ? 1 : utf8_width(cell.ch);
             if (cw < 1) {
                 // utf8_width() may return a negative width
@@ -1704,8 +1710,8 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                     use_draw_ascii_lines_routine = false;
                     break;
             }
-            geometry->rect(
-                renderer, point(drawx, drawy), font->width * cw, font->height, color_as_sdl(BG));
+            geometry
+                ->rect(renderer, point(drawx, drawy), font->width * cw, font->height, background);
             if (use_draw_ascii_lines_routine) {
                 font->draw_ascii_lines(renderer, geometry, uc, point(drawx, drawy), FG);
             } else {
