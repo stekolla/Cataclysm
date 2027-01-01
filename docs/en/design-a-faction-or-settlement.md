@@ -17,6 +17,18 @@ Make local progress produce a result players can see or use, and regional progre
 complementary capabilities. Preserve independence and plausible alternatives; do not assume
 a relationship, allegiance, or future outcome merely to make a quest work.
 
+## Give an ambition a destination
+
+For a faction with a long storyline, connect an ambition beyond its current reach to a
+[reason for an expedition](late-game-progression-and-expeditions.md#give-someone-a-reason-to-go).
+Who knows the way, who tried before, and who has reason to question the plan? Give the
+people at the destination interests of their own. A merchant may see a promising route
+where the residents see a hard-won refuge.
+
+Decide who will respond to the player's news and what the relationship makes possible
+after the story ends. Once merchants can operate the route, let the player use it or
+pursue something farther afield. Leave routine freight to the people who run the service.
+
 ## Write people, not job slots
 
 Start with a person's previous life, current responsibilities, relationships, and what they

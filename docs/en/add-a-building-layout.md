@@ -37,6 +37,13 @@ not layout templates. Carry the findings into the brief: the site's world role, 
 activities and distinctive features, main reason to visit, intended difficulty, and
 which rewards are accessible immediately or require more effort.
 
+For a [major expedition destination](late-game-progression-and-expeditions.md#make-the-destination-worth-knowing),
+include who knows about the site, what happened to earlier visitors and what a survivor
+could learn without a briefing. Trace the way out carrying the intended load or helping
+a passenger. A ladder might serve a scout perfectly while a recovery crew needs access
+to the loading yard. If a later visit depends on that yard, consider what the first
+visitor could already have opened, taken or destroyed.
+
 ## Set a gameplay target
 
 Describe the primary reason to visit and a relevant survivor baseline, including equipment

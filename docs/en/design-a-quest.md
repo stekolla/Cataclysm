@@ -94,6 +94,13 @@ complexity is not the answer by itself.
 For a long storyline, outline which steps are required, which are optional, and where the
 player receives a payoff before the end.
 
+For an [expedition](late-game-progression-and-expeditions.md#plan-the-expedition-and-the-return),
+write down one fact the player can learn before departure that changes their plan, and
+one discovery worth bringing home. Give a skill or a trusted contact a chance to change
+what the player understands or can attempt. If the player already knows the answer,
+let them use it. Send them back to the same site only when the discovery changes the work,
+such as returning with lifting gear to recover a machine they previously inspected.
+
 ## Fit rewards into faction progression
 
 Account for travel, risk, consumables, carrying capacity, and time, not just the turn-in.

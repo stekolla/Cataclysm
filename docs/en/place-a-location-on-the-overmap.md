@@ -6,6 +6,13 @@ specific collection of tiles or a [city building](../../data/json/overmap/multit
 for settlement development. Use the [building layout guide](add-a-building-layout.md) to
 design the rooms, roofs, and frontage; the placement rule does not draw them.
 
+For an [expedition destination](late-game-progression-and-expeditions.md#make-the-destination-worth-knowing),
+identify which parts of the journey depend on geography. Check the route from the source
+of the lead to the staging area, the final approach and the trip back with the intended
+load. Compare natural placements for missing connections or an ordinary shortcut that
+makes the premise implausible. Allow routes the player can discover or create through
+their own preparation.
+
 ## Integrate an exported construction draft
 
 Use the production commands for a fixed location once its construction draft is ready. They
