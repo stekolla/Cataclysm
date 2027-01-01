@@ -4,6 +4,7 @@ set(RESOURCE_RC ${CMAKE_SOURCE_DIR}/src/resource.rc)
 
 file(GLOB_RECURSE CATACLYSM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/*.cpp)
 list(FILTER CATACLYSM_SOURCES EXCLUDE REGEX "/src/(lua|sol|third-party)/")
+list(FILTER CATACLYSM_SOURCES EXCLUDE REGEX "/src/platform/concurrency_.*\\.cpp$")
 
 list(REMOVE_ITEM CATACLYSM_SOURCES ${MAIN_CPP} ${MESSAGES_CPP}
     ${CMAKE_CURRENT_SOURCE_DIR}/platform/overmap_planning_benchmark.cpp)
@@ -15,7 +16,7 @@ else ()
 endif ()
 
 if (EMSCRIPTEN AND CATA_DEVELOPMENT_BUILD)
-    set_property(SOURCE main_menu.cpp handle_action.cpp npctalk.cpp newcharacter.cpp
+    set_property(SOURCE main_menu.cpp handle_action.cpp npctalk.cpp newcharacter.cpp sdltiles.cpp
         APPEND PROPERTY COMPILE_DEFINITIONS CATA_BROWSER_GAMEPLAY)
 else ()
     list(REMOVE_ITEM CATACLYSM_SOURCES
@@ -166,8 +167,9 @@ if (TILES)
     target_link_libraries(cataclysm-tiles PRIVATE cataclysm-tiles-common)
     if (EMSCRIPTEN)
         cata_configure_web_target(cataclysm-tiles)
-        if (CATA_DEVELOPMENT_BUILD)
+        if (CATA_DEVELOPMENT_BUILD AND NOT CATA_EXPERIMENTAL_BROWSER_PTHREADS)
             cata_add_overmap_planning_benchmark()
+            include("${CMAKE_SOURCE_DIR}/build-scripts/ConcurrencyBenchmark.cmake")
         endif ()
     endif ()
 

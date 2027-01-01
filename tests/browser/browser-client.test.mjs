@@ -116,3 +116,13 @@ test("browser map export accepts one bounded selection and requires an output", 
         assert.throws(() => parse("game", ["export", ...args]));
     }
 });
+
+test("browser input timing is opt-in and preserves sequence order and delay", () => {
+    assert.equal(Boolean(parse("press", ["i"]).timing), false);
+    assert.deepEqual(parse("press", ["i", "--timing"]), { keys: ["i"], timing: true });
+    assert.deepEqual(parse("sequence", ["Right", "Escape", "--delay", "15", "--timing"]), {
+        keys: ["Right", "Escape"], delay: 15, timing: true,
+    });
+    assert.throws(() => parse("press", ["--timing"]));
+    assert.throws(() => parse("sequence", ["--timing", "--timing", "i"]));
+});

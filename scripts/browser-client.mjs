@@ -222,7 +222,8 @@ export function parse(command, args) {
     const allowed = {
         status: { "--json": true },
         screenshot: { "--viewport": true, "--overwrite": true },
-        sequence: { "--delay": false },
+        press: { "--timing": true },
+        sequence: { "--delay": false, "--timing": true },
         resize: { "--scale": false },
         logs: { "--tail": false, "--errors": true },
     }[command] ?? {};
@@ -244,7 +245,7 @@ export function parse(command, args) {
     const count = positional.length;
     switch (command) {
         case "press":
-            if (count === 1 && first) return { keys: [first] };
+            if (count === 1 && first) return { keys: [first], timing: options["--timing"] };
             break;
         case "type":
             if (count === 1 && first && [...first].length <= 512 && !/\p{Cc}/u.test(first)) return { text: first };
@@ -252,7 +253,7 @@ export function parse(command, args) {
         case "sequence":
             if (count >= 1 && count <= 50 && positional.every(Boolean)) {
                 const delay = number(options["--delay"] ?? "0", 0, 1000, "Delay");
-                return { keys: positional, delay };
+                return { keys: positional, delay, timing: options["--timing"] };
             }
             break;
         case "resize":
@@ -435,6 +436,11 @@ async function main() {
         }
         case "logs":
             for (const entry of result) console.log(`${entry.at} [${entry.level}/${entry.source}] ${entry.text}`);
+            break;
+        case "press":
+        case "sequence":
+            if (args.timing) console.log(JSON.stringify(result));
+            else if (result.warning) console.error(`warning: ${result.warning}`);
             break;
         case "status":
         case "wait":

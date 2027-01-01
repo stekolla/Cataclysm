@@ -1,14 +1,28 @@
 #include "thread_pool.h"
 
-#include "crash.h"
-#include "options.h"
-#include "rng.h"
+#if !defined(CATA_POOL_BENCHMARK)
+#    include "crash.h"
+#    include "options.h"
+#    include "rng.h"
+#    if defined(__EMSCRIPTEN_PTHREADS__)
+#        include <emscripten.h>
+#    endif
+#endif
 
 #include <chrono>
 #include <functional>
 #include <thread>
 
 thread_local bool tl_is_worker_thread = false;
+
+#if defined(__EMSCRIPTEN_PTHREADS__) && !defined(CATA_POOL_BENCHMARK)
+// clang-format off
+EM_JS(unsigned int, browser_pool_workers, (), {
+    const count = Number(new URLSearchParams(location.search).get("workers"));
+    return count === 1 || count === 2 || count === 4 ? count : 0;
+});
+// clang-format on
+#endif
 
 bool is_pool_worker_thread() { return tl_is_worker_thread; }
 
@@ -30,6 +44,7 @@ cata_thread_pool::~cata_thread_pool() {
 
 void cata_thread_pool::worker_loop() {
     tl_is_worker_thread = true;
+#if !defined(CATA_POOL_BENCHMARK)
     // Windows installs signal handlers per-thread for hardware exception signals
     // (SIGSEGV, SIGFPE, SIGILL).  Re-run the crash handler setup so that crashes
     // on worker threads are caught and logged the same way as main-thread crashes.
@@ -44,6 +59,7 @@ void cata_thread_pool::worker_loop() {
         ^ static_cast<unsigned int>(
             std::chrono::high_resolution_clock::now().time_since_epoch().count());
     rng_set_worker_seed(seed);
+#endif
 
     while (true) {
         std::function<void()> task;
@@ -71,7 +87,13 @@ cata_thread_pool& get_thread_pool() {
     // only once).  Changes to THREAD_POOL_WORKERS or MULTITHREADING_ENABLED
     // require a restart.
     static cata_thread_pool pool([]() -> unsigned int {
-#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+#if defined(CATA_POOL_BENCHMARK)
+        return 0u;
+#elif defined(__EMSCRIPTEN_PTHREADS__)
+        const unsigned int workers = browser_pool_workers();
+        emscripten_log(EM_LOG_CONSOLE, "Experimental C++ pool workers requested: %u", workers);
+        return workers;
+#elif defined(__EMSCRIPTEN__)
         return 0u;
 #else
         // Respect the "disable multi-threading" setting.  This is read via

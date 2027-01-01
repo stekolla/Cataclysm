@@ -26,6 +26,13 @@
       }
     },
     {
+      "name": "wasm-pthreads",
+      "inherits": "wasm-tiles",
+      "displayName": "Experimental WebAssembly Pthreads",
+      "description": "Build the opt-in browser concurrency prototype.",
+      "cacheVariables": { "TESTS": "OFF", "CATA_EXPERIMENTAL_BROWSER_PTHREADS": "ON" }
+    },
+    {
       "name": "wasm-release",
       "inherits": "wasm-tiles",
       "displayName": "WebAssembly Distribution",
@@ -62,6 +69,7 @@
   ],
   "buildPresets": [
     { "name": "wasm-tiles", "configurePreset": "wasm-tiles", "targets": [ "cataclysm-tiles" ] },
+    { "name": "wasm-pthreads", "configurePreset": "wasm-pthreads", "targets": [ "cataclysm-tiles" ] },
     { "name": "wasm-tests", "configurePreset": "wasm-tiles", "targets": [ "cata_test-tiles" ] },
     { "name": "wasm-release", "configurePreset": "wasm-release", "targets": [ "cataclysm-tiles" ] },
     { "name": "wasm-ci", "configurePreset": "wasm-ci", "targets": [ "cataclysm-tiles", "cata_test-tiles" ] },

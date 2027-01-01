@@ -9,7 +9,10 @@ import { socketPath } from "./browser-client.mjs";
 import { artifactWarnings, BrowserArtifacts } from "./browser-artifacts.mjs";
 import { browserSnapshots } from "./browser-snapshot-harness.mjs";
 
-const build = "out/build/wasm-tiles/web";
+const requestedWorkers = process.env.CATA_BROWSER_PTHREADS || undefined;
+const preset = requestedWorkers === undefined ? "wasm-tiles" : "wasm-pthreads";
+const isolated = requestedWorkers !== undefined || process.env.CATA_BROWSER_BENCHMARK === "1";
+const build = `out/build/${preset}/web`;
 const candidate = process.argv.includes("--candidate");
 const artifactPath = file => join(candidate && file.startsWith("cataclysm-data.") ? "/tmp/candidate" : build, file);
 const entry = "cataclysm-tiles.html";
@@ -34,7 +37,7 @@ let errors = 0;
 let runtime = "starting";
 let message;
 let artifacts;
-const artifactTracker = new BrowserArtifacts();
+const artifactTracker = new BrowserArtifacts(undefined, preset);
 let context;
 let page;
 let devtools;
@@ -77,18 +80,27 @@ function listen(server, ...args) {
 }
 
 const web = createServer((req, res) => {
-    const file = req.url === "/" ? "index.html" : req.url?.slice(1);
+    const path = req.url?.split("?", 1)[0];
+    const file = path === "/" ? "index.html" : path?.slice(1);
+    if (isolated) {
+        res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+        res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+    }
     if (req.method === "GET" && file === "favicon.ico") {
         res.writeHead(204).end();
         return;
     }
-    if (req.method !== "GET" || !playerFiles.has(file)) {
+    const workerScript = requestedWorkers !== undefined && file === "cataclysm-tiles.worker.js";
+    if (req.method !== "GET" || (!playerFiles.has(file) && !workerScript)) {
         res.writeHead(404).end();
         return;
     }
     const stream = createReadStream(artifactPath(file));
     stream.once("open", () => {
-        res.writeHead(200, { "Content-Type": playerFiles.get(file), "Cache-Control": "no-store" });
+        res.writeHead(200, {
+            "Content-Type": workerScript ? "application/javascript" : playerFiles.get(file),
+            "Cache-Control": "no-store",
+        });
         artifactTracker.track(file, stream, res);
         stream.pipe(res);
     });
@@ -116,7 +128,9 @@ async function checkArtifacts() {
         missing.push(file);
     }));
     if (missing.length) {
-        throw new Error(`Missing or empty player artifacts in ${build}: ${missing.sort().join(", ")}. Build explicitly with ./play, then run ./browser reset (use the same Docker storage).`);
+        const buildCommand = requestedWorkers === undefined ? "./play"
+            : "bash build-scripts/run-docker.sh bash build-scripts/build-preset.sh wasm-pthreads";
+        throw new Error(`Missing or empty player artifacts in ${build}: ${missing.sort().join(", ")}. Build with ${buildCommand}, then run ./browser reset with the same Docker storage.`);
     }
     artifacts = {
         executableModified: files.get(executable),
@@ -155,6 +169,9 @@ function pageState(expected) {
         initialized,
         aborted,
         status: status?.textContent,
+        crossOriginIsolated,
+        sharedMemory: typeof SharedArrayBuffer === "function",
+        logicalProcessors: navigator.hardwareConcurrency,
         canvas: canvas && { width: rect.width, height: rect.height, pixelWidth: canvas.width, pixelHeight: canvas.height },
         terminal,
         sized,
@@ -179,6 +196,11 @@ function snapshot(observed) {
         screen: observed?.sized ? "canvas and terminal sized; confirm the visible screen with a screenshot" : undefined,
         focus: observed?.focus,
         build,
+        preset,
+        requestedWorkers: requestedWorkers === undefined ? undefined : Number(requestedWorkers),
+        crossOriginIsolated: observed?.crossOriginIsolated,
+        sharedMemory: observed?.sharedMemory,
+        logicalProcessors: observed?.logicalProcessors,
         candidate,
         storage,
         artifacts,
@@ -203,6 +225,40 @@ async function settle(frames = 3) {
         }
         requestAnimationFrame(tick);
     }), frames);
+}
+
+async function startInputTiming() {
+    await page.evaluate(() => {
+        const previous = globalThis.__cataBrowserInputTiming;
+        if (previous) window.removeEventListener("keydown", previous.observe, true);
+        const timing = { inputAt: null, nextBrowserFrameMs: null };
+        timing.observe = (event) => {
+            if (["Alt", "Control", "Meta", "Shift"].includes(event.key)) return;
+            timing.inputAt = performance.now();
+            window.removeEventListener("keydown", timing.observe, true);
+            requestAnimationFrame(() => {
+                timing.nextBrowserFrameMs = performance.now() - timing.inputAt;
+            });
+        };
+        window.addEventListener("keydown", timing.observe, true);
+        globalThis.__cataBrowserInputTiming = timing;
+    });
+}
+
+async function finishInputTiming() {
+    return page.evaluate(() => {
+        const timing = globalThis.__cataBrowserInputTiming;
+        window.removeEventListener("keydown", timing.observe, true);
+        delete globalThis.__cataBrowserInputTiming;
+        if (timing.nextBrowserFrameMs === null) {
+            throw new Error("No keydown followed by a browser animation frame was observed.");
+        }
+        return {
+            next_browser_frame_ms: timing.nextBrowserFrameMs,
+            sdl_present_ms: timing.sdlPresentMs ?? null,
+            settled_ms: performance.now() - timing.inputAt,
+        };
+    });
 }
 
 async function waitForSize(ms) {
@@ -246,6 +302,11 @@ async function load(reload = false) {
         // Quit returns to the homepage. A harness reload always targets the player.
         if (reload && page.url() === url) await page.reload({ waitUntil: "commit" });
         else await page.goto(url, { waitUntil: "commit" });
+        if (requestedWorkers !== undefined && !await page.evaluate(
+            () => crossOriginIsolated && typeof SharedArrayBuffer === "function",
+        )) {
+            throw new Error("The pthread experiment requires cross-origin isolation and browser shared memory.");
+        }
         await waitForSize(timeout);
         artifactTracker.finishLoad();
         runtime = "initialized";
@@ -272,6 +333,7 @@ async function start() {
         await checkArtifacts();
         await listen(web, 0, "127.0.0.1");
         url = `http://127.0.0.1:${web.address().port}/${entry}`;
+        if (requestedWorkers !== undefined) url += `?workers=${requestedWorkers}`;
         const require = createRequire(import.meta.url);
         const globalModules = execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim();
         const { chromium } = require(join(globalModules, "playwright"));
@@ -286,9 +348,9 @@ async function start() {
         });
         context.setDefaultTimeout(15_000);
         page = context.pages()[0] ?? await context.newPage();
-        await page.addInitScript(() => {
-            globalThis.__cataBrowserGameplay = { available: false, pending: null, blocked: false };
-        });
+        await page.addInitScript(benchmark => {
+            globalThis.__cataBrowserGameplay = { available: false, pending: null, blocked: false, benchmark };
+        }, isolated);
         page.on("crash", () => failed("Chromium", "Game page crashed."));
         page.on("close", () => {
             if (!stopping && runtime !== "error") failed("Chromium", "Game page closed unexpectedly.");
@@ -481,14 +543,22 @@ async function dispatch(command, args) {
             case "scenario":
                 return await runScenario(args);
             case "press":
-            case "sequence":
+            case "sequence": {
+                const timings = [];
                 for (const key of args.keys) {
                     checkFocus(await observe());
+                    if (args.timing) await startInputTiming();
                     await page.keyboard.press(key.split("+").map((part) => Object.hasOwn(keys, part) ? keys[part] : part).join("+"));
                     await settle();
+                    if (args.timing) timings.push({ key, ...await finishInputTiming() });
                     if (args.delay) await sleep(args.delay);
                 }
+                if (args.timing) {
+                    requireHealthy();
+                    return { timings };
+                }
                 break;
+            }
             case "type":
                 for (const character of args.text) {
                     checkFocus(await observe());

@@ -9,9 +9,9 @@ Usage: ./browser COMMAND [ARGUMENTS]
   status [--json]            Show runtime, focus, viewport and artifact details
   screenshot [NAME.png] [--viewport] [--overwrite]
                              Save a canvas PNG (or the visible viewport)
-  press KEY                  Send a Playwright key or shortcut, e.g. Shift+Tab
+  press KEY [--timing]       Send a Playwright key or shortcut, optionally report frame timing
   type TEXT                  Send literal text through browser text input
-  sequence KEY... [--delay MS]
+  sequence KEY... [--delay MS] [--timing]
                              Send keys in order; optionally wait after each key
   focus                      Explicitly focus the game canvas
   resize WIDTH HEIGHT [--scale DPR]
@@ -113,6 +113,14 @@ session_root="$root"
 if [[ -n "${CATA_BROWSER_DRAFT:-}" ]]; then
     [[ "$CATA_BROWSER_DRAFT" =~ ^out/location-validation/[a-zA-Z0-9_-]+$ ]] || error "Invalid candidate directory"
     session_root="$root/$CATA_BROWSER_DRAFT"
+fi
+if [[ -n "${CATA_BROWSER_PTHREADS:-}" ]]; then
+    [[ "$CATA_BROWSER_PTHREADS" =~ ^(0|1|2|4)$ ]] || error "CATA_BROWSER_PTHREADS must be 0, 1, 2 or 4."
+    [[ -z "${CATA_BROWSER_DRAFT:-}" ]] || error "Use the ordinary browser build for candidate validation."
+    session_root="$root:wasm-pthreads:$CATA_BROWSER_PTHREADS"
+elif [[ "${CATA_BROWSER_BENCHMARK:-}" == 1 ]]; then
+    [[ -z "${CATA_BROWSER_DRAFT:-}" ]] || error "Benchmark sessions cannot use candidate data."
+    session_root="$root:wasm-benchmark"
 fi
 checkout_id="$(printf '%s' "$session_root" | git hash-object --stdin)"
 name="cataclysm-browser-$checkout_id"

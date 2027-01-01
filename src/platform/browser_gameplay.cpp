@@ -25,7 +25,10 @@
 #include "overmap/overmap.h"
 #include "overmap/overmapbuffer.h"
 #include "platform/browser_snapshot.h"
+#include "rng.h"
+#include "scent_map.h"
 #include "skill.h"
+#include "thread_pool.h"
 #include "vehicle/vehicle.h"
 #include "vehicle/vpart_position.h"
 #include "weather/weather.h"
@@ -39,6 +42,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string_view>
+#include <vector>
 
 // JS only queues data. These imports are called by the engine at its input boundaries.
 // clang-format off
@@ -70,7 +74,8 @@ EM_JS(void, browser_gameplay_reply, (const char* buffer, int length, bool ok), {
         });
         request.reply = {
             ok: Boolean(ok),
-            text: new TextDecoder().decode(HEAPU8.subarray(buffer, buffer + length)),
+            // TextDecoder needs an unshared copy when the player uses pthreads.
+            text: new TextDecoder().decode(HEAPU8.slice(buffer, buffer + length)),
         };
     }
 });
@@ -743,9 +748,57 @@ void bind(sol::table& api, const char* name, sol::table (*operation)(sol::state_
     });
 }
 
+// Capture immutable benchmark inputs in the development player. Keep conversion
+// to the diagnostic Lua transport outside the measured game-state extraction.
+auto concurrency_snapshot(sol::state_view lua) -> sol::table {
+    const auto origin = get_avatar().bub_pos();
+    auto& here = get_map();
+    const auto begin = emscripten_get_now();
+    constexpr int side = 83;
+    const auto corner = origin - tripoint_rel_ms(41, 41, 0);
+    std::vector<char> blockers(side * side);
+    here.scent_blockers(blockers, corner, origin + tripoint_rel_ms(41, 41, 0));
+    std::vector<int> scent;
+    scent.reserve(side * side);
+    for (int y = 0; y < side; ++y) {
+        for (int x = 0; x < side; ++x) {
+            const int transfer = blockers[x * side + y];
+            const auto value = g->scent.get(corner + tripoint_rel_ms(x, y, 0));
+            scent.push_back((transfer << 20) | std::clamp(value, 0, 65535));
+        }
+    }
+    const auto middle = emscripten_get_now();
+    std::vector<int> visibility;
+    visibility.reserve(128 * 128);
+    for (int y = -64; y < 64; ++y) {
+        for (int x = -64; x < 64; ++x) {
+            const auto pos = origin + tripoint_rel_ms(x, y, 0);
+            visibility.push_back(here.inbounds(pos) && here.is_transparent(pos) ? 255 : 0);
+        }
+    }
+    const auto end = emscripten_get_now();
+    auto result = lua.create_table_with("scentMs", middle - begin, "visibilityMs", end - middle);
+    auto values = array(lua);
+    for (int value : scent) { values.add(value); }
+    result["scent"] = values;
+    auto mask = array(lua);
+    for (int value : visibility) { mask.add(value); }
+    result["visibility"] = mask;
+    return result;
+}
+
 auto run_lua(const std::string& code) -> std::string {
     auto& lua = game_lua();
     auto api = lua.create_table();
+    bind(api, "concurrency_snapshot", &concurrency_snapshot);
+    api.set_function("concurrency_probe", [](sol::this_state state, unsigned seed) {
+        if (seed != 0) { rng_set_engine_seed(seed); }
+        auto engine = rng_get_engine();
+        auto& pool = get_thread_pool();
+        const bool dispatched = pool.submit_returning([] { return is_pool_worker_thread(); }).get();
+        return sol::state_view(state).create_table_with(
+            "workers", pool.num_workers(), "dispatched", dispatched, "next_random", engine());
+    });
     bind(api, "go_to", &go_to);
     bind(api, "npc", &move_to_actor);
     api.set_function("npc_value", [](const std::string& id, const std::string& key) {

@@ -196,7 +196,7 @@ def receipt_path(directory, component):
 def for_preset(preset):
     if preset == "linux-tests":
         return ("native_inspector",)
-    if preset in {"wasm-tiles", "wasm-release", "wasm-ci"}:
+    if preset in {"wasm-tiles", "wasm-release", "wasm-ci", "wasm-pthreads"}:
         return ("wasm_engine", "game_data", "visual_assets", "browser_player")
     return ()
 
@@ -378,7 +378,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Check development artifact identity without building.")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--build-root", type=Path, help="inspect a specific build directory")
-    parser.add_argument("--preset", choices=("wasm-tiles", "wasm-release", "wasm-ci"), default="wasm-tiles")
+    parser.add_argument("--preset", choices=("wasm-tiles", "wasm-release", "wasm-ci", "wasm-pthreads"),
+                        default="wasm-tiles")
     parser.add_argument("--disk-only", action="store_true", help="skip the active browser")
     args = parser.parse_args(argv)
     storage = os.environ.get("CATA_DOCKER_STORAGE", "volume")

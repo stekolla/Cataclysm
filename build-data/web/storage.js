@@ -17,6 +17,10 @@ async function flushBrowserSaves() {
 }
 
 Module["arguments"] ??= ["--userdir", userDirectory];
+// The fixture seed is applied later. Also pin draws made during boot and save restoration.
+if (globalThis.__cataBrowserGameplay?.benchmark) {
+    Module["arguments"].push("--seed", "cataclysm-benchmark");
+}
 Module["preRun"] ??= [];
 Module["preRun"].push(() => {
     const dependency = "browser-save-data";

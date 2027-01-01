@@ -164,7 +164,8 @@ cata_docker_args=(
 if [[ -n "$browser_session" ]]; then
     cata_docker_args+=(--detach --name "$browser_session" --network none
         --log-driver local --log-opt max-size=1m --log-opt max-file=2
-        --label "cataclysm.browser.checkout=$browser_session" --env "CATA_BROWSER_STORAGE=$storage")
+        --label "cataclysm.browser.checkout=$browser_session" --env "CATA_BROWSER_STORAGE=$storage"
+        --env CATA_BROWSER_PTHREADS --env CATA_BROWSER_BENCHMARK)
 else
     cata_docker_args+=(--rm)
     if [[ "${CATA_DOCKER_PUBLISH:-}" == "1" ]]; then

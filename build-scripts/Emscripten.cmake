@@ -1,9 +1,23 @@
 # Install headers and archives in the SDK sysroot before CMake searches for them.
 get_filename_component(EMSCRIPTEN_BIN_DIR "${CMAKE_C_COMPILER}" DIRECTORY)
+option(CATA_EXPERIMENTAL_BROWSER_PTHREADS "Build the experimental development browser player with pthreads" OFF)
+set(cata_sqlite_port sqlite3)
+if (CATA_EXPERIMENTAL_BROWSER_PTHREADS)
+    if (NOT CATA_DEVELOPMENT_BUILD OR TESTS)
+        message(FATAL_ERROR "Use the wasm-pthreads preset for the experimental browser player")
+    endif()
+    set(cata_sqlite_port sqlite3-mt)
+    add_compile_options(-pthread)
+    add_link_options(-pthread)
+endif()
 execute_process(
-    COMMAND "${EMSCRIPTEN_BIN_DIR}/embuilder" build zlib sqlite3 freetype-legacysjlj
+    COMMAND "${EMSCRIPTEN_BIN_DIR}/embuilder" build zlib ${cata_sqlite_port} freetype-legacysjlj
     COMMAND_ERROR_IS_FATAL ANY
 )
+if (CATA_EXPERIMENTAL_BROWSER_PTHREADS)
+    find_library(CATA_WASM_SQLITE_THREADS NAMES sqlite3-mt REQUIRED)
+    set(SQLite3_LIBRARY "${CATA_WASM_SQLITE_THREADS}")
+endif()
 
 # FreeType's setjmp/longjmp must use the same exception mechanism as the game.
 find_library(CATA_WASM_FREETYPE NAMES freetype-legacysjlj REQUIRED)
@@ -129,6 +143,15 @@ function(cata_configure_web_target target)
     if (CATA_DEVELOPMENT_BUILD)
         set(link_optimization "-O${CATA_DEV_WASM_LINK_OPT}")
     endif ()
+    set(web_environment web)
+    if (CATA_EXPERIMENTAL_BROWSER_PTHREADS)
+        set(web_environment web,worker)
+        # Prestart exactly the number of workers the harness requests. The game
+        # can synchronously join work after startup, so it needs ready workers.
+        target_link_options(${target} PRIVATE
+            -sPTHREAD_POOL_SIZE_STRICT=2
+            "-sPTHREAD_POOL_SIZE=((n)=>[1,2,4].includes(n)?n:0)(Number(new URLSearchParams(location.search).get('workers')))")
+    endif()
     target_link_options(${target} PRIVATE
         "${link_optimization}"
         -fwasm-exceptions
@@ -136,7 +159,7 @@ function(cata_configure_web_target target)
         -sJSPI
         -sSTACK_SIZE=2097152
         -sALLOW_MEMORY_GROWTH=1
-        -sENVIRONMENT=web
+        "-sENVIRONMENT=${web_environment}"
         ${test_exit_runtime}
         -lidbfs.js
         -sFORCE_FILESYSTEM

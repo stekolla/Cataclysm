@@ -523,6 +523,19 @@ SDL_FRect get_android_render_rect(float DisplayBufferWidth, float DisplayBufferH
 
 #    endif
 
+#    if defined(__EMSCRIPTEN__) && defined(CATA_BROWSER_GAMEPLAY)
+// Capture the first SDL presentation after a timed browser input. The harness
+// also measures the browser animation frame independently.
+// clang-format off
+EM_JS(void, browser_input_frame_presented, (), {
+    const timing = globalThis.__cataBrowserInputTiming;
+    if (timing && timing.inputAt !== null && timing.sdlPresentMs == null) {
+        timing.sdlPresentMs = performance.now() - timing.inputAt;
+    }
+});
+// clang-format on
+#    endif
+
 void refresh_display() {
     needupdate = false;
     lastupdate = SDL_GetTicks();
@@ -546,6 +559,9 @@ void refresh_display() {
     draw_virtual_joystick();
 #    endif
     SDL_RenderPresent(renderer.get());
+#    if defined(__EMSCRIPTEN__) && defined(CATA_BROWSER_GAMEPLAY)
+    browser_input_frame_presented();
+#    endif
     SetRenderTarget(renderer, display_buffer);
 }
 

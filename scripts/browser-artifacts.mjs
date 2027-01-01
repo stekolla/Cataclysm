@@ -12,16 +12,16 @@ const labels = {
     browser_harness: "Browser harness",
 };
 
-async function inspectDisk() {
+async function inspectDisk(preset = "wasm-tiles") {
     const { stdout } = await exec("python3", [
-        "scripts/artifact_identity.py", "--build-root", "out/build", "--disk-only", "--json",
+        "scripts/artifact_identity.py", "--build-root", "out/build", "--disk-only", "--json", "--preset", preset,
     ], { timeout: 30_000 });
     return JSON.parse(stdout).components;
 }
 
 export class BrowserArtifacts {
-    constructor(inspect = inspectDisk) {
-        this.inspect = inspect;
+    constructor(inspect, preset = "wasm-tiles") {
+        this.inspect = inspect ?? (() => inspectDisk(preset));
         this.available = {};
         this.loaded = {};
     }

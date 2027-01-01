@@ -598,6 +598,12 @@ For manual runs, serve the preset's `web/overmap-planning` directory and open it
 The benchmark isolates noise sampling. It excludes settlement, road, quest, and site
 placement work and has no effect on world creation or browser saves.
 
+## Compare browser concurrency options
+
+Follow the [browser concurrency investigation](../docs/en/browser-concurrency.md) to build
+the optional `wasm-pthreads` player, run the C++ pool and dedicated worker comparison,
+or replay gameplay benchmarks in a disposable profile. The standard player remains single-threaded.
+
 ## Refresh Browser Assets
 
 `./play` refreshes changed assets before serving. The external data package includes the entire
