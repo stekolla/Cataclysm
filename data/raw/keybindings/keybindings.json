@@ -907,6 +907,54 @@
   },
   {
     "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "AUTO_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "AUTO_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "AUTO_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "AUTO_NOTES",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_UP",
+    "category": "DISTRACTION_MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "<" }, { "input_method": "keyboard", "key": "PPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "PAGE_DOWN",
+    "category": "DISTRACTION_MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": ">" }, { "input_method": "keyboard", "key": "NPAGE" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "HOME",
+    "category": "DISTRACTION_MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "{" }, { "input_method": "keyboard", "key": "HOME" } ]
+  },
+  {
+    "type": "keybinding",
+    "id": "END",
+    "category": "DISTRACTION_MANAGER",
+    "bindings": [ { "input_method": "keyboard", "key": "}" }, { "input_method": "keyboard", "key": "END" } ]
+  },
+  {
+    "type": "keybinding",
     "id": "ENABLE_MAPEXTRA_NOTE",
     "category": "AUTO_NOTES",
     "name": "Enable auto note for map extra",
