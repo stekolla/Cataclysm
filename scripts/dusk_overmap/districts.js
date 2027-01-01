@@ -98,10 +98,6 @@
         for (const x of [6, 39]) glass(x, 11, 18, 10);
         tile(22, 21, 18, 10, slate);
         dash(23, 22, 16, teal);
-        poly(ink, 23, 6, 39, 6, 38, 17, 31, 23, 24, 17);
-        poly(gold, 25, 8, 37, 8, 36, 16, 31, 20, 26, 16);
-        r(30, 10, 2, 7, slate);
-        dash(28, 13, 6, slate);
     });
     illustrate("city_building/urban_32_fire_station", () => {
         lot(0, 0, 64, 64, pave);
@@ -142,7 +138,6 @@
         tree(31, 33);
         r(29, 41, 5, 23, chalk);
         gable(20, 44, 23, 12, "brick");
-        badge(31, 17, "book", "#804636");
         tree(5, 6);
         tree(59, 6);
     });
@@ -173,7 +168,6 @@
         gable(5, 27, 54, 22, "brick");
         for (let x = 12; x < 54; x += 6) r(x, 48, 3, 7, bone);
         hall(19, 14, 26, 32, "sand");
-        badge(32, 30, "book", "#69415c");
         tree(6, 6);
         tree(57, 6);
         tree(6, 56);

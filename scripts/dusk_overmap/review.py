@@ -122,6 +122,11 @@ class Catalog:
         data["art"] = {key: self.art(key) for key in keys}
         return digest(data)
 
+    @staticmethod
+    def variants(entry):
+        fg = entry["fg"]
+        return fg if isinstance(fg, list) and isinstance(fg[0], dict) else [fg]
+
     def tile(self, raw, variant):
         key = terrain_key(raw, self.ids)
         entry = self.tiles[key]
@@ -132,10 +137,12 @@ class Catalog:
             entry = next(t for t in entry["additional_tiles"] if t["id"] == form)
         elif entry.get("rotates") and suffix in ("north", "west", "south", "east"):
             turns = ["north", "west", "south", "east"].index(suffix)
-        frames = many(entry["fg"])
+        frames = self.variants(entry)
         frame = frames[variant % len(frames)]
         if isinstance(frame, dict):
             frame = frame["sprite"]
+        if isinstance(frame, list):
+            return self.image(frame[turns % len(frame)])
         return self.image(frame).rotate(90 * turns)
 
     def layers(self, name, origin=(0, 0, 0)):
@@ -193,7 +200,7 @@ class Catalog:
             count = max(
                 len(options)
                 * max(
-                    len(many(self.tiles[terrain_key(v, self.ids)]["fg"]))
+                    len(self.variants(self.tiles[terrain_key(v, self.ids)]))
                     for v in options
                 )
                 for _, _, options in choices

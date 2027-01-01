@@ -34,7 +34,7 @@ function woods(k, crown = tree) {
             if (k === 2 || rnd(10) < (k === 1 ? 7 : 4))
                 crown(i * 10 + 5 + rnd(3) - 1, j * 10 + 7 + rnd(2), rnd(5) === 1);
 }
-function forestCanopy(dense) {
+function forestCanopy(dense, upright = true) {
     base(dense ? fir : "#304e45", 24);
     // Scatter different crown sizes around a coarse set of clearings. Keep
     // small shapes on the edges so adjacent tiles read as one forest.
@@ -48,7 +48,7 @@ function forestCanopy(dense) {
     }
     crowns.sort((a, b) => a[1] - b[1]);
     for (const [x, y, width, kind] of crowns) {
-        if (kind < 2 && width >= 5) {
+        if (upright && kind < 2 && width >= 5) {
             tree(x, y, kind);
             continue;
         }
@@ -84,18 +84,40 @@ variant(
     () => forestCanopy(false),
 );
 variant(["forest_thick", "special_forest_thick"], 12, () => forestCanopy(true));
-variant(["forest_water"], 2, () => woods(3));
-add(
-    group("farm field"),
-    () => {
-        base("#766749");
-        for (let x = 1; x < 32; x += 5) {
-            r(x, 0, 3, 32, lawn);
-            r(x, 0, 1, 32, "#a49c5d");
+variant(["forest_water"], 2, () => {
+    base("#29535b");
+    for (let a = 0; a < 14; a++) dash(rnd(30), rnd(32), 4, "#43848a");
+    for (let [x, y] of [
+        [7, 7],
+        [25, 8],
+        [15, 19],
+        [2, 25],
+        [28, 27],
+    ]) {
+        oval(x, y, 7, 4, fir);
+        oval(x, y, 6, 3, pine);
+        for (let k of [-3, 0, 2]) {
+            r(x + k, y - 4, 1, 5, moss);
+            dash(x + k, y - 4, 1, gold);
         }
-    },
-    { rotates: true },
-);
+    }
+    tree(8, 11);
+    tree(23, 26);
+});
+function cropRows(x, y, w, h, soil = "#996439") {
+    r(x, y, w, h, "#674532");
+    for (let a = x; a + 6 < x + w; a += 8) {
+        r(a + 1, y, 6, h, soil);
+        r(a + 2, y, 4, h, "#614330");
+        for (let b = y; b + 2 < y + h; b += 4) {
+            dash(a + 1, b, 2, moss);
+            dash(a + 4, b, 2, "#8fc359");
+            r(a + 3, b + 1, 2, 2, "#679544");
+            dash(a + 3, b + 1, 1, "#e3d870");
+        }
+    }
+}
+add(group("farm field"), () => cropRows(0, 0, 32, 32), { rotates: true });
 function water() {
     base(lake, 5);
     for (let i = 0; i < 6; i++) {
@@ -191,23 +213,23 @@ function route(m, k) {
     const rail = k === "railroad" || k === "subway",
         und = ["sewer", "subway", "ants", "acid_ants"].includes(k);
     if (k === "forest_trail") {
-        // The whole tile rotates with the path. Keep crowns free of upright trunks.
-        woods(1, (x, y, pale) => {
-            oval(x, y, 5, 5, "#1c3936");
-            oval(x, y, 4, 4, pale ? "#527859" : "#456b55");
-            oval(x, y, 3, 3, pale ? "#789365" : "#678660");
-            dash(x - 1, y, 3, pale ? "#99a56d" : "#819666");
-        });
-        // A single narrow footpath. Dirt roads keep wider shoulders and
-        // paired wheel ruts, even where both run through woodland.
-        routeBand(m, 3, "#52533d");
-        routeBand(m, 2, "#a29158");
-        for (const a of [1, 2, 4, 8]) {
-            if (!(m & a)) continue;
-            const start = a === 1 || a === 2 ? 22 : 6;
-            if (a === 1 || a === 8) r(15, start, 1, 3, "#bca76a");
-            else dash(start, 15, 3, "#bca76a");
+        // All arms meet at the center and at the midpoint of each shared edge.
+        forestCanopy(false, false);
+        for (const [side, dx, dy] of [
+            [1, 0, 1],
+            [2, 1, 0],
+            [4, -1, 0],
+            [8, 0, -1],
+        ]) {
+            if (!(m & side)) continue;
+            for (let j = 0; j <= 16; j++) {
+                const bend = Math.round(4 * Math.sin((j * Math.PI) / 16));
+                const x = 14 + j * dx - dy * bend,
+                    y = 14 + j * dy + dx * bend;
+                r(x, y, 4, 4, "#b9a77e");
+            }
         }
+        if (!m) oval(16, 16, 4, 3, "#b9a77e");
         return;
     }
     base(und ? "#242f3b" : meadow);
@@ -215,11 +237,28 @@ function route(m, k) {
     const w = rail ? 3 : 2;
     routeBand(m, w + 2, ink);
     routeBand(m, w + 1, rail ? "#655248" : slate);
-    routeBand(
-        m,
-        w,
-        k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar,
-    );
+    routeBand(m, w, k === "acid_ants" ? "#849c41" : k === "sewer" ? "#427972" : tar);
+    // Pipe collars stay clear of junctions and stop short of the tile edge.
+    if (k === "sewer") {
+        for (const [side, dx, dy] of [
+            [1, 0, 1],
+            [2, 1, 0],
+            [4, -1, 0],
+            [8, 0, -1],
+        ]) {
+            if (!(m & side)) continue;
+            const x = 16 + dx * 10,
+                y = 16 + dy * 10;
+            if (dx) {
+                tile(x - 2, 9, 4, 14, slate);
+                r(x - 1, 10, 2, 12, silver);
+            } else {
+                tile(9, y - 2, 14, 4, slate);
+                r(10, y - 1, 12, 2, silver);
+            }
+            for (const offset of [5, 14]) r(15 + dx * offset, 15 + dy * offset, 2, 2, "#a9d7aa");
+        }
+    }
     if (rail) {
         for (let a of [1, 2, 4, 8])
             if (m & a)
@@ -319,6 +358,16 @@ add("park", () => {
     r(0, 14, 32, 4, "#b7a477");
     for (let y of [8, 25]) for (let x of [6, 25]) tree(x, y, 1);
 });
+// Keep healthcare crosses warm white, including when a site uses a red roof palette.
+const medicalGreen = "#237353";
+function medicalSign(x, y, size, span, stroke) {
+    const edge = Math.floor(size / 2);
+    const arm = Math.floor(span / 2);
+    const bar = Math.floor(stroke / 2);
+    panel(x - edge, y - edge, size, size, medicalGreen, "#63ab80", "#17513f");
+    r(x - bar, y - arm, stroke, span, bone);
+    r(x - arm, y - bar, span, stroke, bone);
+}
 function badge(x, y, s, c) {
     r(x - 7, y - 7, 15, 15, ink);
     r(x - 6, y - 6, 13, 13, c);
@@ -385,9 +434,7 @@ for (let {
                     r(39, 0, 18, 7, tar);
                     r(36, 4, 24, 6, ink);
                     r(37, 5, 22, 4, red);
-                    panel(33, 33, 30, 30, "#d0dacb", bone, slate);
-                    r(44, 37, 8, 20, rust);
-                    r(38, 43, 20, 8, rust);
+                    medicalSign(48, 48, 30, 20, 8);
                     for (let x of [5, 24, 70, 90]) tree(x, 92, 1);
                 });
             },

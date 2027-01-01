@@ -254,7 +254,7 @@
                 16,
                 16,
                 n === "hospital" ? "med" : n.includes("school") ? "book" : "home",
-                n.startsWith("police") ? slate : rust,
+                n === "hospital" ? medicalGreen : n.startsWith("police") ? slate : rust,
             );
         });
     }

@@ -57,12 +57,6 @@
         dash(x + 2, y + h - 3, w - 4, accent);
     }
 
-    function pharmacyCross(x, y) {
-        panel(x - 8, y - 8, 16, 16, "#e0d9ba", "#fff1cc", "#a6a795");
-        r(x - 2, y - 5, 4, 10, "#ae493c");
-        r(x - 5, y - 2, 10, 4, "#ae493c");
-    }
-
     function curbWalk(x, y, w, h) {
         r(x, y, w, h, "#818678");
         dash(x, y, w, curb);
@@ -78,7 +72,6 @@
         glassRoof(50, 13, 32, 8);
         glassRoof(10, 46, 7, 32, true);
         entry(56, 51, 24, 11, gold);
-        badge(69, 41, "book", "#74524a");
         r(61, 61, 7, 27, walk);
         r(38, 82, 53, 5, walk);
         for (const x of [43, 84]) lawnTree(x, 71);
@@ -120,7 +113,6 @@
         glassRoof(8, 28, 16, 7);
         glassRoof(40, 29, 15, 7);
         entry(24, 4, 16, 10, cold);
-        pharmacyCross(33, 26);
         ac(49, 41);
         lawnTree(8, 55);
     });
@@ -254,8 +246,8 @@
             poly("#526375", x + 1, 15, x + 5, 4, x + 10, 15, x + 5, 17);
             dash(x + 4, 10, 4, gold);
         }
-        r(31, 14, 2, 11, bone);
-        dash(28, 17, 8, bone);
+        r(31, 14, 2, 11, gold);
+        dash(28, 17, 8, gold);
         for (const y of [26, 30, 34, 43]) {
             r(19, y, 2, 3, "#c19578");
             r(43, y, 2, 3, "#c19578");

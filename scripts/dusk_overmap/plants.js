@@ -145,6 +145,11 @@
             loadingBays(43, 49, 2);
             for (let x = 31; x < 38; x += 3) r(x, 55, 1, 7, ochre);
             rowsOfStock(42, 55, 2, 1);
+            for (let i = 0; i < 2; i++) {
+                line(36 + 7 * i, 36, 36 + 7 * i, 61, ink, 2);
+                line(36 + 7 * i, 36, 36 + 7 * i, 61, silver);
+            }
+            for (let y = 38; y <= 60; y += 4) dash(35, y, 10, "#bc895b");
         },
     );
 
@@ -750,15 +755,6 @@
         trees(9, 62, 25);
     });
 
-    function clarifier(x, y, radius) {
-        oval(x + 2, y + 2, radius + 1, radius, deep);
-        oval(x, y, radius, radius, silver);
-        oval(x, y, radius - 2, radius - 2, "#386f70");
-        oval(x, y, radius - 4, radius - 4, "#407e77");
-        dash(x - radius + 1, y, radius * 2 - 2, "#829c99");
-        oval(x, y, 2, 2, deep);
-    }
-
     illustrate("overmap_special/Sewage Treatment Plant", ({ cells }) => {
         const y = Math.min(
             ...cells.filter((c) => c.label === "sewage treatment plant").map((c) => c.y),
@@ -766,10 +762,17 @@
         paved(2, y + 2, 59, 60);
         stalls(3, y + 4, 28, 25);
         hall(34, y + 5, 27, 24, "steel", "w");
-        for (const x of [9, 25]) clarifier(x, y + 48, 7);
-        for (const x of [37, 49]) {
-            panel(x, y + 38, 10, 18, "#3c716f", silver, deep);
-            for (const j of [42, 46, 50]) dash(x + 2, y + j, 6, "#284e55");
+        for (let x of [10, 26]) {
+            oval(x, y + 49, 8, 8, ink);
+            oval(x, y + 49, 7, 7, silver);
+            oval(x, y + 49, 6, 6, "#41675c");
+            line(x - 5, y + 46, x + 5, y + 52, bone);
+            r(x - 1, y + 48, 3, 3, ink);
+        }
+        for (let j of [y + 38, y + 46, y + 54]) {
+            tile(38, j, 21, 7, deep);
+            r(40, j + 1, 17, 4, teal);
+            dash(41, j + 2, 11, cold);
         }
         conduit(6, y + 33, 47);
         fence(1, y + 1, 1, y + 62);

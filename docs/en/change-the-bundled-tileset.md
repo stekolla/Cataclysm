@@ -66,8 +66,8 @@ in the assigned directory. Keep the named source and the installed atlas togethe
   visibly distinct. Share drawings across IDs where the appearance conveys the same state.
 - **Overmap cues.** Use readable roofs, openings and site edges. Keep dirt roads warm and
   rutted, small roads cool and unmarked, regular roads dashed, and major roads marked with
-  double yellow lines. Check intersections and reduced zoom. Use selective upper-floor
-  art where it conveys important visible information.
+  double yellow lines. Check intersections and reduced zoom. Follow the
+  [overmap iconography guide](#overmap-iconography) for sites and elevation.
 
 ## Extend the Dusk overmap
 
@@ -86,6 +86,64 @@ visible overmap terrain.
   its first row. Slice the footprint at cell boundaries and let the game rotate each
   piece. Keep each piece legible with its neighbors hidden. Use interchangeable modules
   where a layout can change or the same ID appears in multiple positions.
+
+### Overmap iconography
+
+At a glance, players should be able to tell what kind of place this is, what they can
+find there and which way it faces. Check the actual layout for entrances, scale and
+distinctive features. Simplify it around the most recognizable public feature. A rare
+facility can have a distinctive silhouette that players learn over time.
+
+**Choose the architecture first.** Reuse the [destination designs](../../scripts/dusk_overmap/destinations.js)
+for retail, resale, workshops, medical buildings, offices, civic buildings and entertainment
+venues. Shape and frontage communicate the type and scale of service. A pictogram identifies
+the goods or activity. Compare these pairs before introducing a new symbol.
+
+| Shared symbol | What the building should distinguish                                                         |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| Open book     | Bookstore with a shopfront and library with a civic entrance                                 |
+| Shirt         | Clothing store and secondhand shop with the resale frontage shared by pawn and antique shops |
+| Musical note  | Music shop and performance venue with a marquee                                              |
+| Hammer        | Neighborhood hardware shop and large home improvement store                                  |
+
+**Show the front.** Mark the main entrance with the shared gold threshold. Connect it to
+the public edge with a path, sidewalk, driveway or gate appropriate to the site. Rotate
+the approach and building together. Draw the pictogram upright after rotation. Check all
+four facings, including entrances away from the nearest road.
+
+**Keep signs legible.** On a single cell, give the silhouette enough room to read against
+a dark backing. Use two or three flat, clearly separated colors per pictogram. Choose a
+bright primary color and spend the accents on recognition or contrast. Keep shading and
+gradients out of the symbol. A brown bottle or an orange basketball can read faster than
+a cream silhouette. On [large sites](../../scripts/dusk_overmap/large_sites.js), use roof
+shapes, wings, yards and entrances to carry the identity. Add a small integrated sign
+only where it helps. Avoid repeating a pictogram across cells.
+
+**Reuse familiar details.**
+
+- Reuse tree shapes, paths, fences and water edges across [public spaces](../../scripts/dusk_overmap/public_spaces.js)
+  and [rural terrain](../../scripts/dusk_overmap/rural.js). Vary spacing, density and species
+  to fit the landscape. Keep trees clear of doors, signs and neighboring structures.
+- Use a white cross for healthcare, with green behind it at hospitals. Never use a red
+  cross. Use orange accents for emergency facilities and a gold star for military sites.
+- Use the shared industrial perimeter and gate for activity yards. Reserve hazard markings
+  for hazardous facilities. In [mine artwork](../../scripts/dusk_overmap/facilities.js),
+  keep the surface headframe upright and reserve the underground pickaxe for key locations
+  such as shaft access and level changes. Leave ordinary passages easy to trace.
+
+**Separate height from perspective.** Keep the overhead view. Show a little of the side of
+tall structures and exaggerate it only when the tower or supports make the site recognizable.
+For [elevation overlays](../../scripts/dusk_overmap/elevation.js), preserve the ground-level
+design and outline the structure at occupied levels. Exclude paths, trees and parking from
+the structure mask. The renderer dims what lies below and shows white chevrons when more
+known levels remain above. Check a mixed-height block at street level, partway up, at the
+roof and above it. Avoid upper-floor grids that replace the recognizable silhouette.
+
+**Test recognition before revealing labels.** Mix the proposed art with similar destinations
+in a neighborhood. Ask someone to identify the purpose and front at 32 pixels per cell,
+then repeat at 16. Use 64 to diagnose lost details. If two places with the same symbol
+merge, strengthen the architecture first. If the building type reads but the goods are
+unclear, simplify or enlarge the symbol. Repeat the comparison after revisions.
 
 ### Rebuild the overmap
 

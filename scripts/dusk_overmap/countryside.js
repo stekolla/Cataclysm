@@ -3,11 +3,9 @@
         water = "#294e61",
         waterline = "#669293",
         gravel = "#8b866d",
-        furrow = "#4d4e36",
         trailSand = "#b49a70",
         rail = "#a7b6ac",
         vine = "#526f58",
-        facade = "#192e37",
         steelSeat = "#6f8490";
 
     function routePath(color, thickness, ...points) {
@@ -45,17 +43,9 @@
         fence(x + width / 2 + opening, y + height, x + width, y + height);
     }
 
-    function dirtRows(x, y, w, h, tone = "#8d8359") {
-        lot(x, y, w, h, furrow);
-        for (let i = 3; i < w - 2; i += 5) {
-            r(x + i, y + 2, 3, h - 4, tone);
-            r(x + i + 2, y + 2, 1, h - 4, "#626243");
-            for (let j = 6; j < h - 3; j += 7) {
-                r(x + i, y + j, 2, 2, "#a7a361");
-            }
-        }
+    function dirtRows(x, y, w, h, tone) {
+        cropRows(x, y, w, h, tone);
     }
-
     function vineyard(x, y, w, h) {
         lot(x, y, w, h, "#6c6650");
         for (let i = 5; i < w - 3; i += 8) {
@@ -71,13 +61,7 @@
     function orchard(x, y, w, h) {
         lot(x, y, w, h, "#596549");
         grassFence(x, y, w - 1, h - 1);
-        for (let i = 6; i < w - 4; i += 10) {
-            for (let j = 7; j < h - 5; j += 11) {
-                oval(x + i + 1, y + j + 1, 4, 4, "#263f3b");
-                oval(x + i, y + j, 4, 3, "#66815c");
-                r(x + i - 1, y + j - 2, 2, 2, "#c7a35f");
-            }
-        }
+        for (let i = 6; i < w - 4; i += 10) for (let j = 6; j < h - 7; j += 15) fruitTree(x + i, y + j);
     }
 
     function trough(x, y, w) {
@@ -86,9 +70,15 @@
 
     function barn(x, y, w, h, palette = "brick") {
         gable(x, y, w, h, palette);
-        r(x + w / 2 - 4, y + h - 3, 8, 6, facade);
+        r(x + w / 2 - 4, y + h - 3, 8, 6, "#192e37");
         r(x + w / 2 - 3, y + h - 2, 6, 3, "#be9170");
-        dash(x + w / 2 - 3, y + h + 2, 6, trailSand);
+        dash(x + w / 2 - 3, y + h + 2, 6, gold);
+        // Roof plan for small barns embedded in a larger composition.
+        const cx = Math.floor(x + w / 2),
+            cy = Math.floor(y + h / 2);
+        tile(cx - 4, cy - 4, 9, 9, rust);
+        line(cx - 3, cy - 3, cx + 3, cy + 3, bone);
+        line(cx - 3, cy + 3, cx + 3, cy - 3, bone);
     }
 
     function farmHome(x, y, facing = "n", palette = "clay") {
@@ -283,8 +273,8 @@
     }
 
     function twoSilos(x, y) {
-        tank(x + 4, y, 5);
-        tank(x + 17, y + 4, 6);
+        grainSilo(x + 4, y - 5);
+        grainSilo(x + 17, y - 1);
     }
 
     illustrate("overmap_special/Dairy Farm", () => {

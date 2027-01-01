@@ -207,12 +207,16 @@ const tiles = [],
     compiled = new Map();
 const stem = "atlas";
 const asList = (keys) => (Array.isArray(keys) ? keys : keys.trim().split(/ +/));
-function add(names, draw, spec = {}) {
+function add(names, draw, { directional = false, ...spec } = {}) {
     const ids = asList(names);
     grid = blank(32, 32);
     ox = 0;
     oy = 0;
-    draw();
+    const frames = draw();
+    const fg = directional ? frames.map((frame) => compileSprite(names, frame)) : compileSprite(names, grid);
+    tiles.push({ id: ids.length === 1 ? ids[0] : ids, fg, rotates: false, ...spec });
+}
+function compileSprite(names, grid) {
     const content = JSON.stringify(grid);
     if (!grid.some((row) => row.some(Boolean))) throw Error(names);
     let fg = compiled.get(content);
@@ -221,5 +225,5 @@ function add(names, draw, spec = {}) {
         png(new URL(fg + ".png", out), grid);
         compiled.set(content, fg);
     }
-    tiles.push({ id: ids.length === 1 ? ids[0] : ids, fg, rotates: false, ...spec });
+    return fg;
 }

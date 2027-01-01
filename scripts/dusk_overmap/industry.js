@@ -157,9 +157,7 @@
         for (let x of [5, 20]) {
             switch (role) {
                 case "medical":
-                    panel(x, 7, 6, 8, pipe, cold, deep);
-                    dash(x + 1, 12, 4, rust);
-                    r(x + 2, 10, 2, 5, rust);
+                    medicalSign(x + 3, 11, 7, 5, 1);
                     break;
                 case "power":
                     tanks(x + 3, 11, 3, accent);
@@ -617,8 +615,8 @@
         industrialYard();
         shortBuilding(steel);
         oval(16, 16, 6, 5, deep);
-        dash(12, 16, 8, cold);
-        r(15, 12, 2, 8, teal);
+        r(12, 15, 8, 2, bone);
+        r(15, 12, 2, 8, bone);
     });
     family(/^(?:robotics showroom|robotics service center)(?: roof)?$/, () => {
         base(concrete);

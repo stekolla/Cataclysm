@@ -128,11 +128,22 @@
         fence(6, 90, 39, 90);
         fence(57, 90, 89, 90);
         if (fema) {
-            for (const x of [8, 25, 55, 72])
-                for (const y of [12, 26, 53, 66]) tent(x, y, y < 40 ? "#c6b998" : "#879591");
+            for (let x of [11, 28, 52, 69])
+                for (let y of [10, 26, 53, 69]) {
+                    tile(x, y, 15, 11, "#877c60");
+                    dash(x + 1, y + 1, 13, "#fff0c8");
+                    r(x + 1, y + 2, 13, 4, "#d4b981");
+                    dash(x + 1, y + 6, 13, "#776043");
+                    r(x + 6, y + 7, 3, 4, ink);
+                }
+            for (let x of [8, 49]) for (let y of [5, 49]) dash(x, y, 38, "#ff893f");
             hall(35, 72, 26, 15, "smoke");
-            badge(48, 79, "med", rust);
             for (const x of [9, 21, 69, 81]) tank(x + 2, 83, 4);
+            for (let x of [39, 54]) r(x, 80, 2, 12, "#ff893f");
+            tile(41, 76, 13, 13, medicalGreen);
+            r(46, 78, 3, 9, "#ffffff");
+            r(43, 81, 9, 3, "#ffffff");
+            tile(44, 89, 9, 4, gold);
         } else {
             for (const x of [6, 89]) for (const y of [6, 90]) watch(x, y);
             for (const x of [13, 61]) for (const y of [12, 27]) gable(x, y, 23, 11, "forest");

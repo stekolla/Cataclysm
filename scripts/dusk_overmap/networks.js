@@ -298,6 +298,7 @@
     }
 
     function cultivars(kind) {
+        if (kind === "crop") return cropRows(0, 0, 32, 32);
         base(cropSoil);
         for (let x = 3; x < 32; x += 6) {
             r(x - 1, 0, 4, 32, "#534c38");
@@ -314,7 +315,13 @@
         }
     }
 
-    claim(group("orchard", "apple orchard"), () => cultivars("trees"), rotating);
+    claim(group("orchard", "apple orchard"), () => {
+        base("#566748");
+        for (const x of [5, 16, 27])
+            for (const y of [6, 21]) {
+                fruitTree(x, y);
+            }
+    });
     claim(
         group("grape farm"),
         () => {
@@ -395,7 +402,28 @@
         ])
             dash(x, y, 2, moss);
     });
-    claim("crater", () => pit("#4e4141", "#806b59", true));
+    claim("crater", () => {
+        const rock = "#868d89",
+            soil = "#8d6545";
+        base(meadow);
+        for (let k = 0; k < 45; k++) {
+            let x = rnd(32),
+                y = rnd(32);
+            r(x, y, 2, 2, k % 2 ? rock : soil);
+        }
+        oval(15, 16, 14, 11, deep);
+        oval(15, 15, 13, 10, rock);
+        oval(15, 16, 11, 9, soil);
+        oval(15, 15, 10, 7, "#503e39");
+        oval(15, 16, 7, 5, "#302e32");
+        for (const [x, y] of [
+            [3, 14],
+            [11, 6],
+            [26, 20],
+            [13, 25],
+        ])
+            dash(x, y, 4, silver);
+    });
     claim("rift hellmouth", () => {
         base(rock, 24);
         poly(ink, 6, 0, 19, 0, 25, 10, 21, 19, 24, 32, 11, 32, 9, 24, 13, 16, 5, 8);
@@ -483,6 +511,22 @@
                     y - 1,
                 );
                 dash(u - 2, y - 2, 4, "#dfbb78");
+            }
+        }
+
+        for (let [x, y] of [
+            [16, 9],
+            [10, 13],
+            [22, 13],
+            [16, 17],
+            [10, 21],
+            [22, 21],
+        ]) {
+            for (let j = -4; j <= 4; j++) {
+                const w = 4 - Math.max(0, Math.abs(j) - 1);
+                dash(x - w, y + j, w * 2 + 1, ink);
+                if (Math.abs(j) < 4) dash(x - w + 1, y + j, 2 * w - 1, gold);
+                if (Math.abs(j) < 3) dash(x - w + 2, y + j, 2 * w - 3, "#8a4c22");
             }
         }
     });
@@ -620,24 +664,54 @@
         });
     }
 
-    claim("mine mine_down mine_finale", () => {
-        pit("#463d39", "#6b7774");
-        for (let x = 4; x < 28; x += 4) r(x, 16, 1, 7, "#836c55");
-        dash(5, 18, 22, silver);
-        dash(5, 21, 22, slate);
+    // Reserve the pickaxe for access points. Plain drift cells repeat underground.
+    function mineRock() {
+        base("#2c353b");
+        for (let a = 0; a < 50; a++) {
+            let x = rnd(32),
+                y = rnd(32);
+            if (x < 6 || x > 25 || y < 5 || y > 25) r(x, y, 3, 2, "#52616b");
+        }
+    }
+    claim(["mine", ...group("mine tunnels")], () => {
+        mineRock();
+        for (const x of [4, 24]) {
+            tile(x, 5, 4, 21, "#966138");
+            dash(x + 1, 8, 2, gold);
+        }
+        tile(3, 4, 26, 4, "#bb8550");
+        for (let x = 8; x < 25; x += 5) r(x, 25, 3, 2, slate);
     });
-    claim(
-        group("mine shaft"),
-        () => {
-            base(rock, 19);
-            panel(8, 6, 16, 21, "#5b6470", "#8f9890", deep);
-            tile(11, 9, 10, 15, ink);
-            r(14, 10, 1, 13, "#c1ad80");
-            r(17, 10, 1, 13, "#c1ad80");
-            for (let y = 12; y < 23; y += 3) dash(14, y, 4, "#c1ad80");
-        },
-        rotating,
-    );
+    // Each shaft occupies two cells. Keep its ladder visible beside the pickaxe.
+    claim("mine_shaft_middle_east mine_shaft_lower_east", () => {
+        mineRock();
+        panel(8, 6, 16, 21, "#5b6470", "#8f9890", deep);
+        tile(11, 9, 10, 15, ink);
+        for (const x of [14, 17]) r(x, 10, 1, 13, "#c1ad80");
+        for (let y = 12; y < 23; y += 3) dash(14, y, 4, "#c1ad80");
+    });
+    claim("mine_down mine_finale mine_shaft_middle mine_shaft_lower", () => {
+        mineRock();
+        for (let x of [4, 24]) {
+            tile(x, 5, 5, 23, "#bc8353");
+            dash(x + 1, 8, 3, gold);
+        }
+        tile(3, 4, 27, 6, "#ba804d");
+        dash(4, 5, 25, gold);
+        for (let [x, y] of [
+            [6, 6],
+            [24, 6],
+        ])
+            r(x, y, 2, 2, ink);
+        stamp(
+            "SSSSSSS............/..SSSSSSS........../.....SSSSSS...SS.../.......SSSSSSSSSS../........SSSSSSSS.../.........SSSSSS..../.........OSSSSS..../........OOOSSSSS.../.......OOO..SSSS.../......OOO....SSS.../.....OOO......SSS../....OOO........SS../...OOO.........SS../..OOO...........S../.OOO............S../.OO.............S..".split(
+                "/",
+            ),
+            7,
+            10,
+            { S: cold, O: amber, ".": null },
+        );
+    });
     claim(
         "cs_open_sewer",
         () => {

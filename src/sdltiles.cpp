@@ -30,6 +30,7 @@
 #    include "overlay_ordering.h"
 #    include "overmap/note_label_utils.h"
 #    include "overmap/om_direction.h"
+#    include "overmap/overmap.h"
 #    include "overmap/overmap_label.h"
 #    include "overmap/overmap_label_note.h"
 #    include "overmap/overmap_location.h"
@@ -837,6 +838,67 @@ void draw_sdl_text_outlined(const sdl_text_outline_options& opts) {
                 static_cast<unsigned char>(opts.text_color));
 }
 
+using overmap_special_instance = const std::optional<mapgen_arguments>*;
+
+struct overmap_column_height {
+    int top = 0;
+    overmap_special_instance instance = nullptr;
+};
+
+static auto known_overmap_column_height(
+    overmap& om, const tripoint_om_omt& ground, bool debug_vision) -> overmap_column_height {
+    overmap_column_height result;
+    // A special shares one mapgen argument slot across its pieces, even before those
+    // arguments are initialized. Use the address as a per-draw identity without reading it.
+    result.instance = om.mapgen_args(ground);
+    for (int z = OVERMAP_HEIGHT; z > 0; --z) {
+        const tripoint_om_omt upper(ground.xy(), z);
+        if ((debug_vision || om.seen(upper)) && om.mapgen_args(upper) == result.instance) {
+            const oter_id& terrain = om.ter(upper);
+            if (terrain && terrain->get_type_id().str() != "open_air") {
+                result.top = z;
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+static auto known_overmap_special_height(
+    overmap& om, const tripoint_om_omt& ground, overmap_special_instance instance,
+    bool debug_vision) -> int {
+    const auto id = om.overmap_special_at(ground);
+    if (!id || !id->is_valid() || (*id)->get_subtype() != overmap_special_subtype::fixed) {
+        return 0;
+    }
+
+    // Use the placement definition to locate possible upper pieces, then verify the actual
+    // instance and that the player has seen each piece before using it as height evidence.
+    const overmap_special& special = id->obj();
+    const auto& footprint = special.required_locations();
+    if (std::ranges::none_of(footprint, [](const auto& piece) { return piece.p.z() > 0; })) {
+        return 0;
+    }
+    int top = 0;
+    for (const auto& part : footprint) {
+        if (part.p.z() != 0) { continue; }
+        for (const auto dir : om_direction::all) {
+            if (dir != om_direction::type::north && !special.is_rotatable()) { break; }
+            if (!special.matches_terrain_at(part.p, om.ter(ground), dir)) { continue; }
+            const auto origin = ground - om_direction::rotate(part.p, dir);
+            for (const auto& other : footprint) {
+                if (other.p.z() <= top) { continue; }
+                const auto upper = origin + om_direction::rotate(other.p, dir);
+                if ((debug_vision || om.seen(upper)) && om.mapgen_args(upper) == instance) {
+                    const oter_id& terrain = om.ter(upper);
+                    if (terrain && terrain->get_type_id().str() != "open_air") { top = upper.z(); }
+                }
+            }
+        }
+    }
+    return top;
+}
+
 void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_info& view) {
     const auto& center_abs_omt = view.center;
     const bool blink = view.blink;
@@ -936,6 +998,108 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
         return false;
     };
 
+    const bool show_surface_heights =
+        center_abs_omt.z() > 0 && overmap_transparency && !tile_iso
+        && tileset_ptr->find_tile_type("overmap_height_enabled");
+    std::unordered_map<overmap_special_instance, int> special_heights;
+    std::unordered_map<tripoint_abs_omt, overmap_column_height> column_heights;
+    const auto dim_below = [&](point pixel, int depth) {
+        const uint8_t opacity = std::min(198, 116 + (depth - 1) * 22);
+        draw_color_at({9, 26, 46, opacity}, point_bub_ms(pixel), SDL_BLENDMODE_BLEND);
+    };
+    const auto draw_surface =
+        [&](const tripoint_abs_omt& pos, const std::string& upper_id) -> bool {
+        const tripoint_abs_omt ground(pos.xy(), 0);
+        const auto local = ACTIVE_OVERMAP_BUFFER.get_existing_om_global(ground);
+        if (!local || (!has_debug_vision && !local.om->seen(local.local))) { return false; }
+        const auto column = [&]() {
+            const auto [it, inserted] = column_heights.try_emplace(ground);
+            if (inserted) {
+                it->second = known_overmap_column_height(*local.om, local.local, has_debug_vision);
+            }
+            return it->second;
+        }();
+        int rotation = 0;
+        int subtile = -1;
+        const std::string id = get_omt_id_rotation_and_subtile(ground, rotation, subtile);
+        const std::string structure = id + "_overmap_height_structure";
+        const bool has_structure = tileset_ptr->find_tile_type(structure);
+        const bool ground_only = tileset_ptr->find_tile_type(id + "_overmap_height_ground");
+        if (upper_id != "open_air") {
+            const tripoint_om_omt upper(local.local.xy(), pos.z());
+            if ((!column.instance && !has_structure)
+                || local.om->mapgen_args(upper) != column.instance) {
+                return false;
+            }
+        } else if (!column.instance && !has_structure && column.top > 0) {
+            // Keep the existing transparent view above standalone elevated terrain,
+            // such as a bridge over water.
+            return false;
+        }
+
+        int top = ground_only ? 0 : column.top;
+        if (has_structure && !ground_only && column.instance) {
+            const auto [it, inserted] = special_heights.try_emplace(column.instance);
+            if (inserted) {
+                it->second = known_overmap_special_height(
+                    *local.om, local.local, column.instance, has_debug_vision);
+            }
+            top = std::max(top, it->second);
+        }
+        const int level = pos.z();
+        const auto draw_pos = global_omt_to_draw_position(pos);
+        const auto pixel = player_to_screen(draw_pos.xy());
+        const auto [bg_tint, fg_tint] = get_overmap_color(ACTIVE_OVERMAP_BUFFER, ground);
+        const lit_level light =
+            ACTIVE_OVERMAP_BUFFER.is_explored(ground) ? lit_level::LOW : lit_level::LIT;
+        const tile_search_params
+            surface{id, C_OVERMAP_TERRAIN, "overmap_terrain", subtile, rotation};
+        draw_from_id_string(surface, draw_pos, bg_tint, fg_tint, light, false, 0, false);
+        if (level > top || has_structure) {
+            const int depth = level > top ? level - top : level;
+            dim_below(pixel, depth);
+        }
+        if (level > top) { return true; }
+
+        const auto overlay = [&](const std::string& overlay_id, int facing, lit_level lighting) {
+            if (!tileset_ptr->find_tile_type(overlay_id)) { return; }
+            const tile_search_params tile{overlay_id, C_OVERMAP_TERRAIN, empty_string, -1, facing};
+            draw_from_id_string(
+                tile, draw_pos, std::nullopt, std::nullopt, lighting, false, 0, false);
+        };
+        if (has_structure) {
+            overlay(structure, rotation, light);
+            overlay(id + "_overmap_height_outline", rotation, lit_level::LIT);
+            if (level < top) { overlay(id + "_overmap_height_chevron", rotation, lit_level::LIT); }
+        } else {
+            // Unillustrated buildings use the perimeter of their known occupied columns.
+            const int thickness = std::max(1, std::min(tile_width, tile_height) / 32);
+            constexpr SDL_Color amber = {255, 192, 82, 255};
+            for (const auto dir : om_direction::all) {
+                const point offset = om_direction::displace(dir);
+                const auto near = local.local + offset;
+                const tripoint_om_omt near_level(near.xy(), level);
+                if (column.instance && overmap::inbounds(near)
+                    && (has_debug_vision || (local.om->seen(near) && local.om->seen(near_level)))) {
+                    const auto [it, inserted] = column_heights.try_emplace(ground + offset);
+                    if (inserted) {
+                        it->second = known_overmap_column_height(*local.om, near, has_debug_vision);
+                    }
+                    if (it->second.instance == column.instance && it->second.top >= level) {
+                        continue;
+                    }
+                }
+                const point
+                    inset(offset.x > 0 ? tile_width - thickness : 0,
+                          offset.y > 0 ? tile_height - thickness : 0);
+                geometry->rect(renderer, pixel + inset, offset.x == 0 ? tile_width : thickness,
+                               offset.y == 0 ? tile_height : thickness, amber);
+            }
+            if (level < top) { overlay("overmap_height_chevron", 0, lit_level::LIT); }
+        }
+        return true;
+    };
+
     for (int row = min_row; row < max_row; row++) {
         for (int col = min_col; col < max_col; col++) {
             const tripoint_abs_omt omp = corner_NW + point(col, row);
@@ -965,7 +1129,11 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                 }
             }
 
-            if (overmap_transparency && category != TILE_CATEGORY::C_OVERMAP_WEATHER) {
+            const bool drew_surface =
+                show_surface_heights && see && category == TILE_CATEGORY::C_OVERMAP_TERRAIN
+                && draw_surface(omp, id);
+            if (!drew_surface && overmap_transparency
+                && category != TILE_CATEGORY::C_OVERMAP_WEATHER) {
                 int z_offset = 0;
                 while (id == "open_air") {
                     z_offset++;
@@ -982,8 +1150,12 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
                     id = get_omt_id_rotation_and_subtile(lower_omp, rotation, subtile);
                 }
                 draw_om_tile_recursively(
-                    omp + tripoint(0, 0, -z_offset), id, rotation, subtile, z_offset);
-            } else {
+                    omp + tripoint(0, 0, -z_offset), id, rotation, subtile,
+                    show_surface_heights ? 0 : z_offset);
+                if (show_surface_heights && z_offset > 0) {
+                    dim_below(player_to_screen(global_omt_to_draw_position(omp).xy()), z_offset);
+                }
+            } else if (!drew_surface) {
                 const lit_level ll =
                     ACTIVE_OVERMAP_BUFFER.is_explored(omp) ? lit_level::LOW : lit_level::LIT;
 

@@ -256,7 +256,7 @@
         [
             "sun",
             22,
-            ["restaurant", "pizza parlor", "fast food restaurant", "coffee shop", "roadside foodcart"],
+            ["restaurant", "pizza parlor", "fast food restaurant", "coffee shop", "roadside snack bar"],
             "meal",
         ],
         ["brick", 24, ["bookstore", "library"], "book"],

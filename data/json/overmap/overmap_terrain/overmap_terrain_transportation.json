@@ -169,7 +169,7 @@
   {
     "type": "overmap_terrain",
     "id": "roadstop_b",
-    "name": "roadside foodcart",
+    "name": "Roadside Snack Bar",
     "land_use": "commercial",
     "sym": "^",
     "color": "magenta",
@@ -178,7 +178,7 @@
   {
     "type": "overmap_terrain",
     "id": [ "roadstop_b_roof" ],
-    "name": "roadside foodcart",
+    "name": "Roadside Snack Bar",
     "land_use": "commercial",
     "sym": "^",
     "color": "magenta",

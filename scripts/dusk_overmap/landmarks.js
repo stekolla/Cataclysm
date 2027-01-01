@@ -43,11 +43,6 @@
             if (w > h) r(x + i, y, 1, h, deep);
             else dash(x, y + i, w, deep);
     }
-    function cross(x, y) {
-        r(x - 7, y - 7, 15, 15, bone);
-        r(x - 2, y - 6, 5, 13, rust);
-        r(x - 6, y - 2, 13, 5, rust);
-    }
     function prison() {
         fill(0, 0, 96, 96);
         r(3, 8, 90, 17, tar);
@@ -64,10 +59,11 @@
         wall(1, 91, 94, 4);
         wall(1, 25, 61, 4);
         wall(71, 25, 24, 4);
-        for (let x of [1, 85])
-            for (let y of [25, 85]) {
-                panel(x, y, 10, 10, "#8a9796", bone, deep);
-                r(x + 3, y + 3, 4, 4, slate);
+        for (const a of [7, 83])
+            for (const b of [29, 87]) {
+                tile(a - 3, b - 3, 9, 9, slate);
+                tile(a - 2, b - 2, 7, 7, silver);
+                tile(a, b, 3, 3, ink);
             }
         for (let x of [11, 68]) {
             block(x, 40, 17, 46);
@@ -76,6 +72,8 @@
                 dash(x + 4, 44 + i * 6, 8, teal);
             }
         }
+        for (let x of [12, 70])
+            for (let y = 46; y <= 78; y += 6) for (let k = 0; k < 4; k++) r(x + 2 + 3 * k, y, 1, 4, silver);
         block(34, 39, 27, 48, "#6b7c7c");
         block(31, 49, 33, 13, "#57747b");
         vent(39, 66);
@@ -146,7 +144,7 @@
             block(128, 193, 34, 26, sand);
             vent(135, 198);
             block(129, 225, 34, 55, "#799093");
-            cross(146, 251);
+            medicalSign(146, 251, 15, 9, 3);
             oval(197, 271, 15, 15, ink);
             oval(197, 271, 13, 13, chalk);
             oval(197, 271, 12, 12, slate);

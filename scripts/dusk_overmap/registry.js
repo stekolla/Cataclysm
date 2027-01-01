@@ -30,3 +30,17 @@ function replaceArt(keys, draw, spec = {}) {
     }
     claim(keys, draw, spec);
 }
+const heightMasks = new Map();
+
+function roofMask() {
+    const mask = blank(32, 32, false);
+    function cover(x, y, w, h) {
+        for (let j = y; j < y + h; j++) mask[j].fill(true, x, x + w);
+    }
+    return { mask, cover };
+}
+function maskEdge(mask) {
+    return mask.map((row, y) =>
+        row.map((v, x) => v && (!row[x - 1] || !row[x + 1] || !mask[y - 1]?.[x] || !mask[y + 1]?.[x])),
+    );
+}

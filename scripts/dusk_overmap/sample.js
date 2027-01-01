@@ -10,13 +10,19 @@ function connected(entry, mask) {
     }
     throw Error("Invalid connection mask " + mask);
 }
+// Weighted alternatives and directional frames are different kinds of arrays.
+function previewFrame(fg, turns, random = false) {
+    if (Array.isArray(fg) && typeof fg[0] === "object") fg = fg[random ? rnd(fg.length) : 0].sprite;
+    if (Array.isArray(fg)) return art.get(fg[Math.max(0, turns) % fg.length]);
+    let image = art.get(fg);
+    while (turns-- > 0) image = rotate(image);
+    return image;
+}
 function place(x, y, key, rot = 0, mask = null, target = scene) {
     const e = unique.get(key);
     let f = e.fg;
     if (mask !== null) [f, rot] = connected(e, mask);
-    if (Array.isArray(f)) f = f[rnd(f.length)].sprite;
-    let im = art.get(f);
-    while (rot-- > 0) im = im[0].map((_, i) => im.map((row) => row[31 - i]));
+    const im = previewFrame(f, rot, true);
     im.forEach((row, j) =>
         row.forEach((c, i) => {
             if (c) {
@@ -146,7 +152,9 @@ png(new URL("../../district.png", out), scene, 2);
 // positions remain unpainted. This is a proof of the source, not a game capture.
 const proofs = new URL("../../proofs/", out);
 mkdirSync(proofs, { recursive: true });
-const rotate = (g) => g[0].map((_, i) => g.map((row) => row[g[0].length - 1 - i]));
+function rotate(g) {
+    return g[0].map((_, i) => g.map((row) => row[g[0].length - 1 - i]));
+}
 const assemblies = read("placements");
 // A rule's chunk is fixed even when the final layout depends on joins.
 for (const [site, { modules, phases }] of Object.entries(assemblies)) {
@@ -176,7 +184,7 @@ for (const [name, { positions }] of Object.entries(assemblies)) {
         for (const [key, [x, y], raw] of cells) {
             const entry = unique.get(key);
             if (!entry) continue;
-            let fg = Array.isArray(entry.fg) ? entry.fg[0].sprite : entry.fg;
+            let fg = entry.fg;
 
             let turns = entry.rotates
                 ? ["north", "west", "south", "east"].indexOf(raw.slice(key.length + 1))
@@ -191,9 +199,8 @@ for (const [name, { positions }] of Object.entries(assemblies)) {
                 const mask = [...sides].reduce((m, d) => m | { s: 1, e: 2, w: 4, n: 8 }[d], 0);
                 [fg, turns] = connected(entry, mask);
             }
-            let cell = art.get(fg);
+            const cell = previewFrame(fg, turns);
             if (!cell) throw Error("Cannot render " + key);
-            while (turns-- > 0) cell = rotate(cell);
             for (let j = 0; j < 32; j++)
                 for (let i = 0; i < 32; i++) sheet[32 * (y - y0) + j][32 * (x - x0) + i] = cell[j][i];
         }

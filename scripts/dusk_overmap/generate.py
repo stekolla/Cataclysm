@@ -35,7 +35,13 @@ PARTS = (
     "transit",
     "districts",
     "compounds",
+    "destinations",
+    "public_spaces",
+    "facilities",
+    "large_sites",
+    "rural",
     "sample",
+    "elevation",
     "export",
 )
 
