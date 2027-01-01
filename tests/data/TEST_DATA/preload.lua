@@ -1,6 +1,6 @@
 local function mark(key)
   return function(params)
-    assert(params.mission ~= nil)
+    assert(params.mission:mission_id():str() == "MISSION_TEST_LUA_EFFECTS")
     params.user:set_value(key, "yes")
   end
 end

@@ -43,7 +43,7 @@ His interest in alien technology is applied rather than primarily biological. He
 
 Keller explains the practical differences between lasers, plasma and electrical weapons, their appropriate targets, power and ammunition requirements, and meaningful weapon modification tradeoffs. His advice should help players choose equipment rather than imply a single optimal loadout.
 
-The conventional questline progressively restores access to manufactured energy weapons and modifications. Conventional assignments pay in existing Hub currency and unlock purchases; Keller is not handing out a complete arsenal. The three hybrid investigations introduce genuinely unfamiliar capabilities through functional prototypes and practical field assignments. Essential operating instructions belong in the mission acceptance response.
+The conventional questline progressively restores access to manufactured energy weapons and modifications. Conventional assignments pay in Hub coins and unlock purchases. Hybrid investigations issue a working prototype and power to operate it. The player can use any equipment to clear the two salvage sites or recover the warehouse case. A successful report opens paid replacements through Isabel. Explain how to power and use the prototype at acceptance.
 
 His dialogue should be concise, specific and grounded in observable results. He can discuss why an optical assembly improves range, why plasma is destructive but logistically demanding, or why an electrical weapon is ineffective against immune targets without turning the conversation into a technical lecture.
 

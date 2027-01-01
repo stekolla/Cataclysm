@@ -3,29 +3,34 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ENERGY_BEAM",
     "name": { "str": "A Reliable Beam" },
-    "description": "Recover the photonics manufacturing assembly from the marked warehouse and return it to Dr. Keller at Hub 01.",
+    "description": "Recover the photonics manufacturing assembly from the optical test station at the marked precision electronics plant and return it to Dr. Keller at Hub 01.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_energy_photonics_assembly",
     "difficulty": 3,
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "precision_electronics_plant_ground_12",
+        "om_special": "precision_electronics_plant",
+        "z": 0,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
-        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
-        "place_item": [ { "item": "hub_energy_photonics_assembly", "x": 9, "y": 12, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_energy_photonics_assembly", "x": 15, "y": 8, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 2 } },
     "dialogue": {
-      "describe": "Recover the photonics manufacturing assembly from the marked warehouse.",
-      "offer": "That template tells us how to make photonic circuitry, but the workshop can't manufacture the emitters accurately enough yet. Our optics contractor had a precision assembly in a warehouse. I'd like it back. Two coins, and Isabel will be able to offer the standard lasers and lenses.",
-      "accepted": "I've marked the warehouse. Search the main floor for the precision photonics manufacturing assembly, not another template. Bring it back intact.",
+      "describe": "Recover the photonics manufacturing assembly from the plant's optical test station.",
+      "offer": "The photonics template tells us how to make the circuitry, but we still need tooling that can turn out the emitters to spec. Our contractor kept an assembly at the precision electronics plant. Two coins for bringing it back. Isabel can stock standard lasers and lenses once we have it.",
+      "accepted": "Follow the employee route through assembly to quality control. The photonics assembly should be at the optical test station, beyond the light lock.",
       "rejected": "The drawings aren't going anywhere.",
-      "advice": "Search the main warehouse floor.",
+      "advice": "Look for the optical test station beyond the light lock in quality control.",
       "inquire": "Did you find the photonics assembly?",
-      "success": "Excellent. We can make repeatable emitters now. Isabel can issue the V29, A7, handheld cannon and basic lenses as the stock becomes available. They each suit different kinds of work. Two coins for the recovery.",
+      "success": "Excellent. We can make repeatable emitters now. Isabel can sell the V29, A7, handheld cannon and basic lenses as they become available. Two coins for the recovery.",
       "failure": "I'll look for another source of tooling."
     }
   },
@@ -103,7 +108,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ENERGY_DISCHARGE",
     "name": { "str": "Controlled Discharge" },
-    "description": "Recover the electrical pulse generator from the marked underground lab substation on level minus two and return it to Dr. Keller.",
+    "description": "Recover the electrical pulse generator beside the pulse hall controls at the marked Applied Physics Research Campus and return it to Dr. Keller.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_energy_pulse_generator",
     "difficulty": 4,
@@ -112,23 +117,23 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "microlab_sub_station",
-        "om_special": "4x4_microlab",
-        "z": -2,
+        "om_terrain": "applied_physics_research_campus_ground_12",
+        "om_special": "applied_physics_research_campus",
+        "z": 0,
         "reveal_radius": 1
       },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_energy_pulse_generator", "x": 9, "y": 11, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_energy_pulse_generator", "x": 14, "y": 12, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover the electrical pulse generator from the substation equipment room on minus two.",
-      "offer": "We can make the optics for an electrical conversion, but the pulse generator is missing. There's a lab substation that should have one. Bring it back and I'll pay four coins. It would let us produce the XM34 and its associated upgrades as well as the conversion.",
-      "accepted": "Find the marked underground lab substation on minus two. Search the equipment room, not the tracks. Bring back the pulse generator.",
+      "describe": "Recover the pulse generator beside the pulse hall controls.",
+      "offer": "We can make the optics for an electrical conversion, but we're missing a pulse generator. The Applied Physics Research Campus had one in its pulse hall. Four coins for bringing it back. With it we can make the XM34 and the electrical conversion.",
+      "accepted": "Follow the glazed walkway from reception to the pulse hall. Look beside the hall controls on the ground floor for the generator. Leave it disconnected.",
       "rejected": "The electrical bench can wait.",
-      "advice": "Search the equipment room, not the tracks.",
+      "advice": "Follow the walkway to the pulse hall. The generator is beside the ground-floor controls.",
       "inquire": "Did you find the pulse generator?",
       "success": "That's it. We can supply the XM34, the conversion and the modulator now. Remember the conversion is not an EMP projector. Isabel can show you the stock. Four coins.",
       "failure": "I'll look for another generator."
@@ -138,33 +143,38 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ENERGY_ARC",
     "name": { "str": "Path of Least Resistance" },
-    "description": "Eliminate the marked dead inside the warehouse, using any means, and report to Dr. Keller. The Arc Rifle is yours to keep.",
+    "description": "Disable the marked haywire robots in the robot recycling facility's sorting hall so a Hub crew can salvage components. Return to Dr. Keller. The Arc Rifle is yours to keep.",
     "goal": "MGOAL_KILL_MONSTERS",
     "monster_kill_goal": 0,
     "difficulty": 5,
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "warehouse", "om_special": "warehouse", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "robot_recycling_facility_east",
+        "om_special": "robot_recycling_facility",
+        "z": 0,
+        "reveal_radius": 1
+      },
       "update_mapgen": {
-        "set": [ { "point": "terrain", "id": "t_door_c", "x": 4, "y": 2 } ],
         "place_monster": [
-          { "monster": "mon_zombie", "x": 12, "y": 8, "target": true },
-          { "monster": "mon_zombie", "x": 14, "y": 9, "target": true },
-          { "monster": "mon_zombie_tough", "x": 15, "y": 11, "target": true },
-          { "monster": "mon_zombie_tough", "x": 12, "y": 11, "target": true }
-        ]
+          { "monster": "mon_grocerybot_haywire", "x": 12, "y": 17, "target": true },
+          { "monster": "mon_haulerbot_haywire", "x": 15, "y": 18, "target": true },
+          { "monster": "mon_hazmatbot_haywire", "x": 18, "y": 19, "target": true }
+        ],
+        "require_success": true
       },
       "effect": [ { "u_buy_item": "hub_arc_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
     },
     "dialogue": {
-      "describe": "Clear the marked dead in the warehouse; any means; keep the Arc Rifle.",
-      "offer": "Rao's results gave us a way to direct a discharge beyond its first contact. I've got a rifle that can send an arc from a hostile target to other nearby hostiles. Our salvage crew needs a warehouse cleared. Take the rifle and keep it; clear the marked dead by any means.",
-      "accepted": "Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a hostile near other hostiles. Each link needs a clear connection. The arc won't jump to an ally, but the first shot can still hit one. Clear the marked group however you like. Keep the rifle.",
+      "describe": "Disable the marked haywire robots in the robot recycling facility.",
+      "offer": "Rao's results gave us a way to send an electrical discharge from one hostile target to another. Our salvage crew needs access to a robot recycling facility, but failed utility machines are attacking anyone who enters the sorting hall. You can keep the prototype. Deal with the marked machines however you like.",
+      "accepted": "Power the rifle with a loaded UPS or a charged UPS implant. The arc can jump to nearby hostiles along a clear path. Focus on the machines marked as dangerous. Leave the ordinary utility equipment alone.",
       "rejected": "I'll leave the rifle on the bench.",
-      "advice": "Aim at a hostile near other hostiles, with clear paths between them.",
-      "inquire": "Are the marked dead gone?",
-      "success": "The warehouse is available to the crew. Good. The arc design is ready for production; Isabel can supply replacements as we make them. Keep your prototype.",
+      "advice": "Look for the haywire machines in the sorting hall. The arc can jump only if its first hit deals electrical damage and there is a clear path to another hostile.",
+      "inquire": "Are the haywire machines out of the way?",
+      "success": "I'll tell the salvage crew it can get to the sorting hall. Keep the Arc Rifle. Isabel can sell replacements as we produce them.",
       "failure": "I'll warn the crew away."
     }
   },
@@ -172,7 +182,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_ENERGY_PULSE",
     "name": { "str": "Unstable Containment" },
-    "description": "Eliminate the marked dead in the rear of the junkyard, using any means, and report to Dr. Keller. The Concussive Pulse Rifle is yours to keep.",
+    "description": "Clear the marked undead blocking the vehicle recovery area at the junkyard and report to Dr. Keller. The Concussive Pulse Rifle is yours to keep.",
     "goal": "MGOAL_KILL_MONSTERS",
     "monster_kill_goal": 0,
     "difficulty": 6,
@@ -187,16 +197,17 @@
           { "monster": "mon_zombie", "x": 16, "y": 12, "target": true },
           { "monster": "mon_zombie_tough", "x": 14, "y": 13, "target": true },
           { "monster": "mon_zombie", "x": 16, "y": 14, "target": true }
-        ]
+        ],
+        "require_success": true
       },
       "effect": [ { "u_buy_item": "hub_concussive_pulse_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
     },
     "dialogue": {
-      "describe": "Clear the marked dead at the rear of the junkyard; any means; keep the Concussive Pulse Rifle.",
-      "offer": "Voss showed us how the parts of the mi-go assembly maintain their coordination. That gave me another approach to stabilizing an energy packet until impact. The result is a rifle whose shot bursts when it strikes. There's a group of dead in a salvage yard. Take the prototype and keep it. I need you to clear the marked group.",
-      "accepted": "Load the spare battery into a UPS and carry it, or use a powered UPS implant. Aim at a creature or the ground near a group. The packet bursts at the first thing that stops it, so keep well clear. Clear the marked dead in the rear of the junkyard by any means. Keep the rifle.",
+      "describe": "Clear the marked undead from the junkyard's vehicle recovery area.",
+      "offer": "Voss's work on mi-go machinery helped us stabilize a charged packet until impact. The result is a rifle that bursts where it hits. Our crew wants to recover vehicles from a junkyard, but the dead have packed into the lane between the wrecks. Take the prototype and clear the marked group by any means.",
+      "accepted": "Power the rifle with a loaded UPS or a charged UPS implant. The packet bursts at the first thing that stops it. Use the lane between the wrecks to get a clear shot from a safe distance, or clear the lane another way.",
       "rejected": "The yard can wait.",
-      "advice": "Keep clear of the impact; the blast can hurt allies.",
+      "advice": "The wrecks can stop a shot early. Give yourself and any allies plenty of room.",
       "inquire": "Can the salvage crew use the yard?",
       "success": "I'll tell the salvage crew the yard is open. Isabel can supply production units when they're available. Keep the prototype, and please remember the blast radius.",
       "failure": "I'll keep our crews out of it."
@@ -213,7 +224,7 @@
     "value": 0,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
-      "assign_mission_target": { "plan_from_special": "hub_01", "om_terrain": "bunker", "om_special": "Military Bunker", "z": 0, "reveal_radius": 1 },
+      "assign_mission_target": { "om_terrain": "bunker", "om_special": "Military Bunker", "z": 0, "reveal_radius": 1 },
       "update_mapgen": {
         "set": [ { "point": "terrain", "id": "t_chaingate_c", "x": 11, "y": 0 } ],
         "place_monster": [
@@ -233,5 +244,41 @@
       "success": "Good. The field is useful at more than arm's length. Keep the rifle; Isabel will issue more as the workshop supplies them.",
       "failure": "The compound stays off the salvage list."
     }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY",
+    "name": { "str": "Force Without Mass" },
+    "description": "Recover the Hub field team's equipment case from the industrial center's warehouse loading yard and return it to Dr. Keller. The Gravitic Rifle is yours to keep.",
+    "goal": "MGOAL_FIND_ITEM",
+    "difficulty": 7,
+    "value": 0,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "start": {
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "industrial_center_loading_bay",
+        "om_special": "Industrial_Center",
+        "z": 0,
+        "reveal_radius": 1
+      },
+      "update_mapgen": {
+        "place_item": [ { "item": "hub_energy_field_equipment_case", "x": 7, "y": 8, "guaranteed": true } ],
+        "require_success": true,
+        "place_monster": [ { "monster": "mon_zombie_brute", "x": 14, "y": 12 }, { "monster": "mon_zombie_hulk", "x": 18, "y": 16 } ]
+      },
+      "effect": [ { "u_buy_item": "hub_gravitic_rifle" }, { "u_buy_item": "heavy_disposable_cell" } ]
+    },
+    "dialogue": {
+      "describe": "Recover the field team's case from the warehouse loading yard.",
+      "offer": "Weiss and I made a projector that can push a target away. A field team left an equipment case in an industrial center's loading yard when two large mutants came through. Bring the case back. Keep the prototype whether you fight or slip past.",
+      "accepted": "Power the rifle with a loaded UPS or a charged UPS implant. Look beside the western end of the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
+      "rejected": "I'll leave the projection stage off for now.",
+      "advice": "Look beside the warehouse loading ramp. A wall or another creature can stop a target you push.",
+      "inquire": "Did you find the team's case?",
+      "success": "That's the case. The team can get back to work. Keep the projector. Isabel can sell production units when they're ready.",
+      "failure": "I'll tell the team to stay clear of the yard."
+    },
+    "item": "hub_energy_field_equipment_case"
   }
 ]

@@ -54,7 +54,26 @@
     "id": "TALK_MISSION_OFFER",
     "type": "talk_topic",
     "responses": [
-      { "text": "I'll do it!", "topic": "TALK_MISSION_ACCEPTED", "effect": "assign_mission" },
+      {
+        "//": "A dormant Active Noise Control offer in an older save must not start a second tower encounter.",
+        "text": "I'll do it!",
+        "topic": "TALK_MISSION_ACCEPTED",
+        "effect": "assign_mission",
+        "condition": {
+          "not": {
+            "and": [
+              { "npc_has_class": "NC_ROBOFAC_MERC_1" },
+              { "mission_goal": "MGOAL_KILL_MONSTER" },
+              {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" },
+                  { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER", "completed": true }
+                ]
+              }
+            ]
+          }
+        }
+      },
       { "text": "Not interested.", "topic": "TALK_MISSION_REJECTED" }
     ]
   },

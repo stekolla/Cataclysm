@@ -6,7 +6,7 @@
 - **Location:** -2; elevator reception desk
 - **Character importance:** Minor
 - **NPC template:** administration
-- **Gameplay role:** Visitor orientation and the voice of the intercom. The interior NPC has no trade or quests; the intercom keeps both.
+- **Gameplay role:** Visitor orientation, early assignments over the intercom and general trade at reception after elevator access.
 
 ## Background
 
@@ -22,7 +22,7 @@ Cohen trusts her to handle routine communications; Daniel Cho is her longtime co
 
 ## Dialogue and gameplay role
 
-On the first visit, she recognizes the contractor from the intercom. She directs visitors to Cohen at the east end of -2, identifies the habitation and research floors, and explains where to find general and specialist trade.
+On the first visit, she recognizes the contractor from the intercom. She identifies the habitation and research floors and directs contractors to any department. She takes over the general shop from the intercom and explains what the Hub buys. Once the tower link is restored, she can describe hearing from field teams again.
 
 Example voice (adapt to the actual conversation; not a mandatory greeting):
 

@@ -37,10 +37,22 @@
     "type": "GENERIC",
     "id": "hub_energy_pulse_generator",
     "name": { "str": "electrical pulse generator" },
-    "description": "A rack-mounted generator from an underground laboratory. Keller needs the intact unit to restore the electrical research bench.",
+    "description": "A rack-mounted generator from the Applied Physics Research Campus. Keller needs the intact unit to restore the electrical research bench.",
     "flags": [ "MISSION_ITEM" ],
     "weight": "2900 g",
     "volume": "3 L",
+    "symbol": ";",
+    "color": "light_gray"
+  },
+  {
+    "type": "GENERIC",
+    "id": "hub_energy_field_equipment_case",
+    "looks_like": "briefcase",
+    "name": { "str": "Hub field equipment case" },
+    "description": "A hard case with spare sensors and survey instruments. A Hub 01 field team packed it for work at the industrial center.",
+    "flags": [ "MISSION_ITEM" ],
+    "weight": "4 kg",
+    "volume": "5 L",
     "symbol": ";",
     "color": "light_gray"
   }

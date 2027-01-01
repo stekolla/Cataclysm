@@ -32,6 +32,6 @@ Her optimism is directed at engineering possibilities, not at the safety of the 
 
 Rao describes the roles of leech blossoms, stalks, signal trees, pod clusters and mobile root organisms. She explains electrical hazards and why colonies near powered infrastructure are valuable research sites.
 
-_Living Capacitors_ focuses on energy generation and storage. _The Living Circuit_ investigates the controlled transmission and application of electricity, including communication within a colony.
+_Living Capacitors_ starts with a failed Hub radio relay. The contractor recovers an indigo flower while restoring contact. _The Living Circuit_ investigates how the colony transmits energy by recovering a conductive root junction from an infested microlab.
 
 Her dialogue should communicate enthusiasm through specific scientific ideas rather than generic eccentricity. She should distinguish plausible applications from proven prototypes and avoid promising that alien energy systems will eliminate all resource constraints.

@@ -1,13 +1,46 @@
 [
   {
     "type": "mission_definition",
+    "id": "MISSION_TEST_EXISTING_NPC",
+    "name": "Locate an existing contact",
+    "difficulty": 0,
+    "value": 0,
+    "targets": { "site": "location", "contact": "npc" },
+    "start": {
+      "assign_mission_target": {
+        "om_terrain": "field",
+        "search_range": 1,
+        "z": 0,
+        "register_as": "site",
+        "bind_mission_npc": { "target": "contact", "template": "test_talker" }
+      },
+      "update_mapgen": {
+        "location": "site",
+        "unless_item_present": "rock",
+        "place_item": [ { "item": "rock", "x": 10, "y": 10, "guaranteed": true } ],
+        "require_success": true
+      }
+    },
+    "stages": [
+      {
+        "id": "meet",
+        "description": "Contact the guide.",
+        "destination": "site",
+        "objectives": { "id": "introduction", "goal": "MGOAL_INTERACT", "target": "contact", "action": "introduce" }
+      }
+    ]
+  },
+  {
+    "type": "mission_definition",
     "id": "MISSION_TEST_OPTIONAL_MARKER",
     "name": "Test optional marker",
     "difficulty": 0,
     "value": 0,
     "goal": "MGOAL_GO_TO_TYPE",
     "destination": "test_seeded_reservation_marker",
-    "start": { "assign_mission_target": { "om_terrain": "test_seeded_reservation_marker", "search_range": 8, "z": -1 } }
+    "start": {
+      "assign_mission_target": { "om_terrain": "test_seeded_reservation_marker", "origin_npc": true, "search_range": 8, "z": -1 }
+    }
   },
   {
     "type": "mission_definition",
@@ -17,7 +50,13 @@
     "value": 0,
     "goal": "MGOAL_GO_TO",
     "start": {
-      "assign_mission_target": { "om_terrain": "test_seeded_reservation_marker", "om_special": "test_mission_floors", "search_range": 8, "z": -1 },
+      "assign_mission_target": {
+        "om_terrain": "test_seeded_reservation_marker",
+        "om_special": "test_mission_floors",
+        "origin_npc": true,
+        "search_range": 8,
+        "z": -1
+      },
       "effect": { "set_mission_var": "started", "value": "yes" }
     }
   },

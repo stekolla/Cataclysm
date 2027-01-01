@@ -80,3 +80,14 @@ For a quest reward, price a useful basket at actual quotes and compare it with o
 sales. Verify the amount delivered through [quest completion](implement-a-quest.md#rewards-and-completion).
 
 See the [merchant migration inventory](merchant-migration.md) for the converted shops and balance changes.
+
+## Move a shop between contacts
+
+For a permanent handoff, gate the original trade and shipment responses and use
+`{ "npc_take_over_shop": "merchant_robofac_intercom", "from_npc": "robofac_intercom" }`
+on the [new contact's greeting](../../data/json/npcs/robofac/NPC_Rachel_Bennett.json).
+The recipient must start without a shop. The effect looks for a matching NPC template
+and merchant within four overmap tiles across floors. It transfers commercial stock,
+restock time and outstanding credit once. Personal inventories stay with their owners.
+If the predecessor is absent the new contact starts a fresh shop. Avoid ambiguous
+sources and keep the old trade routes closed after the handoff.

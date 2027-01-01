@@ -48,10 +48,12 @@
 #include "monster.h"
 #include "mtype.h"
 #include "npc.h"
+#include "npc/merchant.h"
 #include "npc_class.h"
 #include "npctrade.h"
 #include "options.h"
 #include "output.h"
+#include "overmap/overmapbuffer.h"
 #include "pimpl.h"
 #include "player.h"
 #include "player_activity.h"
@@ -87,6 +89,7 @@
 
 #include <algorithm>
 #include <array>
+#include <climits>
 #include <cmath>
 #include <cstddef>
 #include <iterator>
@@ -1120,6 +1123,9 @@ void npc::talk_to_u(bool radio_contact, bool enforce_first_topic) {
             continue;
         }
         const auto& type = mission->get_type();
+        // Self-resolving missions use their own handoff dialogue. A generic inquiry
+        // would force the player to deny completing an available delivery.
+        if (!type.report_to_giver && mission->in_progress()) { continue; }
         if ((type.urgent && !chosen_urgent)
             || (type.difficulty > most_difficult_mission && (type.urgent || !chosen_urgent))) {
             chosen_urgent = type.urgent;
@@ -3116,6 +3122,25 @@ void talk_effect_t::parse_sub_effect(const JsonObject& jo) {
         } else if (jo.has_string("npc_remove_item_with")) {
             subeffect_fun.set_remove_item_with(jo, "npc_remove_item_with", is_npc);
         }
+    } else if (jo.has_string("npc_take_over_shop")) {
+        const auto shop = merchant_id(jo.get_string("npc_take_over_shop"));
+        const auto source = jo.get_string("from_npc");
+        subeffect_fun = talk_effect_fun_t([shop, source](const dialogue& d) {
+            auto& recipient = *d.beta;
+            if (recipient.is_shopkeeper() || !shop.is_valid()) { return; }
+            // The predecessor may be on another floor and outside the active bubble.
+            auto center = recipient.abs_omt_pos();
+            center.z() = INT_MIN;
+            auto& buffer = get_overmapbuffer(recipient.get_dimension());
+            for (const auto& previous : buffer.get_npcs_near_omt(center, 4)) {
+                if (previous->idz != source || previous->merchant_type() != shop) { continue; }
+                recipient.commercial_stock.swap(previous->commercial_stock);
+                recipient.restock = previous->restock;
+                recipient.op_of_u.owed += std::exchange(previous->op_of_u.owed, 0);
+                break;
+            }
+            recipient.merchant_override = shop;
+        });
     } else if (jo.has_string("npc_change_class")) {
         std::string class_name = jo.get_string("npc_change_class");
         subeffect_fun.set_npc_change_class(class_name);

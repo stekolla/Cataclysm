@@ -6,7 +6,7 @@
 - **Location:** -4; robotics control station
 - **Character importance:** Supporting
 - **NPC template:** engineer
-- **Gameplay role:** Robot autonomy and controller explanations; no new control mechanics.
+- **Gameplay role:** Explains robot autonomy and controllers. Checks the relay after the tower link is restored and the selected depot is authorized.
 
 ## Background
 
@@ -22,7 +22,7 @@ Sokolov leads the program; Isaac Bennett works with her on hardware integration;
 
 ## Dialogue and gameplay role
 
-Why reliable control matters; how to use the existing controller and what its documented functions are; different requirements for scouting and combat. Verify all instructions against implemented behavior.
+Why reliable control matters; how to use the existing controller and what its documented functions are; different requirements for scouting and combat. Once the relay and depot are both ready, the console can identify the authorized depot and show the access status. The display does not track individual robots.
 
 Example voice (adapt to the actual conversation; not a mandatory greeting):
 

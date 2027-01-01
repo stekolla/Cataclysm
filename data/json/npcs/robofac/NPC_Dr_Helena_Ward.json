@@ -227,7 +227,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_ADVANCED_OFFER",
-    "dynamic_line": "I can work with standard modules, but I don't have the complete integration specifications for the military and industrial ones. There is a packet in a bunker basement. Four coins for recovering it. With the proper tables we can start offering advanced hardware.",
+    "dynamic_line": "I can work with standard modules, but I need the integration tables for military and industrial hardware. The Military Technology Development Center kept a copy in its clinical wing. I'll pay four coins for the specifications.",
     "responses": [
       {
         "text": "What makes them different?",
@@ -242,7 +242,7 @@
       },
       {
         "text": "I'll recover the specifications.",
-        "reply": "Search the technical passage in the marked bunker basement near the stairs. Expect security and access controls. The packet belongs to the technical staff, not the armory.",
+        "reply": "Go through reception and use the stairs to the clinical wing below. Look for the records desk near the end of the clinical corridor. Expect security.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_ADVANCED" },
         "condition": {
           "and": [
@@ -294,7 +294,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_EXPERIMENTAL_OFFER",
-    "dynamic_line": "Some of the implants developed under XEDRA's classified programs had capabilities beyond anything in the commercial catalog. We need their experimental archive if we're to supply and integrate those modules responsibly. There's a copy at the brick XEDRA complex. Six coins for bringing it back.",
+    "dynamic_line": "The Biomedical Research Institute ran clinical trials on some of XEDRA's more unusual implants. Its archive should tell us what we can safely use and how to integrate it. I'll pay six coins for the trial records.",
     "responses": [
       {
         "text": "Can you use those designs safely?",
@@ -309,7 +309,7 @@
       },
       {
         "text": "I'll look for the archive.",
-        "reply": "Take the stairs down to the secure basement of the marked complex and search the eastern observation offices. Leave the research equipment powered down.",
+        "reply": "Enter from the south and look for the trial records room in the northwest part of the institute. Look in the filing cabinets. Leave any cold-storage samples alone.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL" },
         "condition": {
           "and": [
@@ -361,7 +361,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_BLOB_OFFER",
-    "dynamic_line": "Mercer has shown us that the blob material can change its properties under different conditions. Julian and I are designing a synthetic layer that hardens when activated. We need an adaptive polymer production unit from a XEDRA materials laboratory. Bring it back and I'll give you the first Adaptive Subdermal Matrix module.",
+    "dynamic_line": "Mercer's results suggest we can make a synthetic layer that hardens on command. The Advanced Materials Laboratory tested a way to produce an adaptive polymer. Bring back the production unit from its impact cell and I'll give you the first Adaptive Subdermal Matrix.",
     "responses": [
       {
         "text": "Would you put blob material under my skin?",
@@ -377,7 +377,7 @@
       },
       {
         "text": "I'll find the polymer unit.",
-        "reply": "Search the open work area beside the test chambers on minus five of the marked materials test section. Take the production unit, not the culture vessels.",
+        "reply": "Look for the shielded impact cell. The unit should be beside the press and the other testing equipment. Watch for damage around the test bay.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_BLOB" },
         "condition": {
           "and": [
@@ -433,7 +433,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_MIGO_OFFER",
-    "dynamic_line": "Voss's work gives us ideas for faster coordination of signals. The challenge is interfacing with a human nervous system. XEDRA had an experimental high-bandwidth neural interface that would give us the architecture to attempt it. Recover that and I'll give you the first Neural Overdrive module.",
+    "dynamic_line": "Voss's work suggests a faster way to coordinate nerve signals, but I need hardware made for the human nervous system. The Augmentation Clinic used a high-bandwidth neural interface to calibrate its more sophisticated prosthetics. Bring it back and the first Neural Overdrive module is yours.",
     "responses": [
       {
         "text": "Would it make me stronger?",
@@ -449,7 +449,7 @@
       },
       {
         "text": "I'll retrieve the interface.",
-        "reply": "Search the diagnostics room off the main hall in the marked XEDRA clinical wing, on minus three. Leave the interface in its transport housing. We don't need another mi-go specimen.",
+        "reply": "Go through the fitting area and follow the staff route to the installation suite. Look around the AutoDoc and its calibration equipment. Leave the interface in its transport housing.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_MIGO" },
         "condition": {
           "and": [
@@ -505,7 +505,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_SHOGGOTH_OFFER",
-    "dynamic_line": "Gabriel found a repair response in the shoggoth tissue that survives separation. We want a synthetic tissue network that reproduces the useful part of that behavior. A XEDRA tissue lab had a cultivation stabilizer we'll need. Bring it back and the first Regenerative Tissue Matrix module is yours.",
+    "dynamic_line": "Gabriel found that the repair response survives separation. We can reproduce part of it in a synthetic tissue network, but we need a way to control the growth. The Biotechnology Research Campus made a tissue cultivation stabilizer for its production line. Bring it back and I'll give you the first Regenerative Tissue Matrix.",
     "responses": [
       {
         "text": "Can it cure any injury?",
@@ -521,7 +521,7 @@
       },
       {
         "text": "I'll recover the stabilizer.",
-        "reply": "Search the test section of the marked XEDRA tissue lab on minus six. The stabilizer is a sealed instrument. Don't bring back anything growing around it.",
+        "reply": "Look for the sealed stabilizer where tissue is cultivated on the production floor. Keep its housing closed. I don't need any of the cultivated material.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_SHOGGOTH" },
         "condition": {
           "and": [
@@ -649,7 +649,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_GRAVITY_OFFER",
-    "dynamic_line": "Anton and I have been discussing how to confine a small force-producing field. The aim is a device that can push something away from you when you need room to move. There's a containment assembly in the physics laboratory that would help us achieve that. I'll give you the first Gravitic Repulsor if you recover it.",
+    "dynamic_line": "Anton's results show that a small force-producing field might be confined to a single target. A separate XEDRA site tried to isolate effects like this and built a containment assembly we could adapt. Bring it back and the first Gravitic Repulsor is yours.",
     "responses": [
       {
         "text": "Will it kill something that gets too close?",
@@ -665,7 +665,7 @@
       },
       {
         "text": "I'll go back for the assembly.",
-        "reply": "Return to the physics lab and stop on minus six. The assembly is on the observation side of the glass elevator chamber. You don't need to descend to the room where the procedure was kept.",
+        "reply": "Find the observation station before entering the chamber. Work out how you'll get back out, then recover the assembly from the containment equipment. Leave the experiment alone.",
         "effect": { "add_mission": "MISSION_HUB_CYBERNETICS_GRAVITY" },
         "condition": {
           "and": [
@@ -830,7 +830,7 @@
     "type": "talk_topic",
     "id": "TALK_HUB_WARD_SURGERY",
     "allow_back": true,
-    "dynamic_line": "I can install suitable modules you bring me, or remove working or faulty implants. Rebecca sells hardware; I charge for the procedure. We'll look at the requirements and risk before you commit.",
+    "dynamic_line": "I can install suitable modules you bring me or remove implants. Rebecca sells the hardware. The calibration job earns you a clinic credit worth ten Hub coins. We'll go over the procedure and its fee before you commit.",
     "responses": [
       { "text": "Show me which modules you can install.", "topic": "TALK_HUB_WARD_SURGERY", "effect": "bionic_install" },
       {
@@ -838,8 +838,17 @@
         "topic": "TALK_HUB_WARD_SURGERY",
         "effect": "bionic_remove"
       },
+      {
+        "text": "What's an implant I can use right away?",
+        "reply": "Rebecca can supply an Infolink. The watch, thermometer, radio and alarm work without an external power source. We can talk about batteries and power generation before you choose an implant that needs more power."
+      },
       { "text": "I'm not ready for a procedure.", "topic": "TALK_NONE" },
       { "text": "Thanks, Doctor.", "topic": "TALK_DONE" }
-    ]
+    ],
+    "speaker_effect": {
+      "condition": { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true },
+      "sentinel": "calibration_procedure_credit",
+      "opinion": { "owed": 50000 }
+    }
   }
 ]

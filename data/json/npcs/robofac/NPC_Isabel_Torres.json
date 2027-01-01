@@ -30,8 +30,13 @@
         "reply": "Parts for the energy workshop, fixtures to hold them, anything the researchers need to test a design. When they've approved a weapon for production, I also help put the production units together."
       },
       {
+        "text": "Can I get power for a laser here?",
+        "reply": "I stock a portable UPS and a heavy battery along with the standard lasers. Fit the battery to the UPS and carry it so the weapon can draw power. You can also use a charged UPS implant.",
+        "condition": { "u_has_mission": "MISSION_HUB_ENERGY_BEAM", "completed": true }
+      },
+      {
         "text": "Can you get any weapon I ask for?",
-        "reply": "Only what's on the stock list. If a project isn't finished, we don't sell it as a finished product. If Keller has already issued you a prototype for a trial, check with me for a replacement. And I can't promise a date for something Leila hasn't found a component for yet."
+        "reply": "Only what's on the stock list. Report the prototype trial to Keller first, then check with me for a replacement. I can't promise a date for something Leila hasn't found a component for yet."
       },
       {
         "text": "Do you work with the other workshops?",
@@ -44,7 +49,8 @@
           "or": [
             { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true },
             { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true },
-            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true }
+            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
           ]
         }
       },

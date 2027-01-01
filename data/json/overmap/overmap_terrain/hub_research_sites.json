@@ -1,0 +1,66 @@
+[
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_city_building",
+    "name": "Biotechnology Research Campus",
+    "extras": "none",
+    "sym": "R",
+    "color": "light_green",
+    "land_use": "institutional",
+    "id": [
+      "biotechnology_research_campus_culture_prep",
+      "biotechnology_research_campus_production",
+      "biotechnology_research_campus_cold_storage",
+      "biotechnology_research_campus_quality_control",
+      "biotechnology_research_campus_dispatch",
+      "biotechnology_research_campus_roof_culture_prep",
+      "biotechnology_research_campus_roof_production",
+      "biotechnology_research_campus_roof_cold_storage",
+      "biotechnology_research_campus_roof_reception",
+      "biotechnology_research_campus_roof_quality_control",
+      "biotechnology_research_campus_roof_dispatch"
+    ],
+    "flags": [ "SOURCE_MEDICINE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_city_building",
+    "name": "Biotechnology Research Campus",
+    "extras": "none",
+    "sym": "R",
+    "color": "light_green",
+    "land_use": "institutional",
+    "id": [ "biotechnology_research_campus_reception" ],
+    "access_openings": [ { "side": "south", "range": [ 11, 15 ], "mode": "pedestrian" } ],
+    "flags": [ "SOURCE_MEDICINE" ]
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_city_building",
+    "name": "XEDRA Anomaly Containment Facility",
+    "extras": "none",
+    "sym": "R",
+    "color": "magenta",
+    "id": [
+      "xedra_anomaly_containment_facility_observation",
+      "xedra_anomaly_containment_facility_chamber",
+      "xedra_anomaly_containment_facility_power",
+      "xedra_anomaly_containment_facility_roof_observation",
+      "xedra_anomaly_containment_facility_roof_chamber",
+      "xedra_anomaly_containment_facility_roof_checkpoint",
+      "xedra_anomaly_containment_facility_roof_power"
+    ],
+    "land_use": "institutional"
+  },
+  {
+    "type": "overmap_terrain",
+    "copy-from": "generic_city_building",
+    "name": "XEDRA Anomaly Containment Facility",
+    "extras": "none",
+    "sym": "R",
+    "color": "magenta",
+    "id": [ "xedra_anomaly_containment_facility_checkpoint" ],
+    "access_openings": [ { "side": "south", "range": [ 9, 15 ], "mode": "pedestrian" } ],
+    "land_use": "institutional"
+  }
+]

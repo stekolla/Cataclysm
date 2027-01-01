@@ -1,0 +1,57 @@
+[
+  {
+    "type": "overmap_special",
+    "id": "biotechnology_research_campus",
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "biotechnology_research_campus_culture_prep_north" },
+      { "point": [ 1, 0, 0 ], "overmap": "biotechnology_research_campus_production_north" },
+      { "point": [ 2, 0, 0 ], "overmap": "biotechnology_research_campus_cold_storage_north" },
+      { "point": [ 0, 1, 0 ], "overmap": "biotechnology_research_campus_reception_north" },
+      { "point": [ 1, 1, 0 ], "overmap": "biotechnology_research_campus_quality_control_north" },
+      { "point": [ 2, 1, 0 ], "overmap": "biotechnology_research_campus_dispatch_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "biotechnology_research_campus_roof_culture_prep_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "biotechnology_research_campus_roof_production_north" },
+      { "point": [ 2, 0, 1 ], "overmap": "biotechnology_research_campus_roof_cold_storage_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "biotechnology_research_campus_roof_reception_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "biotechnology_research_campus_roof_quality_control_north" },
+      { "point": [ 2, 1, 1 ], "overmap": "biotechnology_research_campus_roof_dispatch_north" }
+    ],
+    "locations": [ "land" ],
+    "occurrences": [ 1, 2 ],
+    "city_distance": [ 2, 16 ],
+    "flags": [ "CLASSIC", "ELECTRIC_GRID", "URBAN" ],
+    "site_anchors": [
+      { "id": "visitor_entrance", "omt": [ 0, 1, 0 ], "square": [ 13, 14 ], "role": "public_access" },
+      { "id": "cultivation_stabilizer", "omt": [ 1, 0, 0 ], "square": [ 13, 12 ] },
+      { "id": "release_testing", "omt": [ 1, 1, 0 ], "square": [ 2, 4 ] },
+      { "id": "cold_hold", "omt": [ 2, 0, 0 ], "square": [ 3, 7 ] },
+      { "id": "loading_dock", "omt": [ 2, 1, 0 ], "square": [ 6, 15 ], "role": "staff_access" }
+    ],
+    "connections": [ { "point": [ 2, 2, 0 ], "connection": "local_road", "from": [ 2, 1, 0 ] } ]
+  },
+  {
+    "type": "overmap_special",
+    "id": "xedra_anomaly_containment_facility",
+    "overmaps": [
+      { "point": [ 0, 0, 0 ], "overmap": "xedra_anomaly_containment_facility_observation_north" },
+      { "point": [ 1, 0, 0 ], "overmap": "xedra_anomaly_containment_facility_chamber_north" },
+      { "point": [ 0, 1, 0 ], "overmap": "xedra_anomaly_containment_facility_checkpoint_north" },
+      { "point": [ 1, 1, 0 ], "overmap": "xedra_anomaly_containment_facility_power_north" },
+      { "point": [ 0, 0, 1 ], "overmap": "xedra_anomaly_containment_facility_roof_observation_north" },
+      { "point": [ 1, 0, 1 ], "overmap": "xedra_anomaly_containment_facility_roof_chamber_north" },
+      { "point": [ 0, 1, 1 ], "overmap": "xedra_anomaly_containment_facility_roof_checkpoint_north" },
+      { "point": [ 1, 1, 1 ], "overmap": "xedra_anomaly_containment_facility_roof_power_north" }
+    ],
+    "locations": [ "land" ],
+    "occurrences": [ 1, 2 ],
+    "city_distance": [ 7, -1 ],
+    "flags": [ "CLASSIC", "ELECTRIC_GRID" ],
+    "site_anchors": [
+      { "id": "checkpoint_entrance", "omt": [ 0, 1, 0 ], "square": [ 12, 12 ], "role": "staff_access" },
+      { "id": "observation_station", "omt": [ 0, 0, 0 ], "square": [ 20, 13 ] },
+      { "id": "containment_assembly", "omt": [ 1, 0, 0 ], "square": [ 15, 13 ] },
+      { "id": "east_breach", "omt": [ 1, 0, 0 ], "square": [ 19, 12 ] }
+    ],
+    "connections": [ { "point": [ 0, 2, 0 ], "connection": "local_road", "from": [ 0, 1, 0 ] } ]
+  }
+]

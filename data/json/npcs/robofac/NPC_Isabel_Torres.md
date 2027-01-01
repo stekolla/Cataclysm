@@ -6,7 +6,7 @@
 - **Location:** -4; energy equipment bench
 - **Character importance:** Supporting
 - **NPC template:** engineer
-- **Gameplay role:** Takes over Keller's existing weapon, modification and related stock.
+- **Gameplay role:** Sells the weapons, modifications and power supplies unlocked by Keller's research.
 
 ## Background
 
@@ -22,7 +22,7 @@ Keller authorizes research availability; Sophie and Marcus provide specification
 
 ## Dialogue and gameplay role
 
-Current equipment and modifications, restocking, selection based on existing weapon roles. Refer research requests to Keller. Do not promise a fabrication service, recipes or additional stock.
+Explain current equipment, power supplies, modifications and restocking. A contractor keeps the prototype issued by Keller. Successful reporting unlocks paid replacements. Refer research requests to Keller.
 
 Example voice (adapt to the actual conversation; not a mandatory greeting):
 

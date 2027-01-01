@@ -22,6 +22,11 @@ game.mission_effect_functions["hub01_authorize_security"] =
   function(params) mod.robofac.authorize_active_hub01_turrets(params.user) end
 game.mission_effect_functions["authorize_logistics_depot"] =
   function(params) return mod.facility_security.authorize_depot(params) end
+game.examine_functions["HUB_DEPOT_STATUS"] = function() mod.hub_research.depot_status() end
+game.dialogue_effect_functions["hub_refresh_research"] = function() mod.hub_research.refresh() end
+game.dialogue_effect_functions["hub_clinic_delivery"] = function() mod.hub_research.dispatch() end
+game.monster_ai_functions["hub_clinic_delivery"] = function(...) return mod.hub_research.delivery(...) end
+gapi.add_on_every_x_hook(TimeDuration.from_turns(5), function() mod.hub_research.refresh() end)
 game.bionic_functions["bio_minirose"] = { on_activate = function(...) return mod.minirose.on_activate(...) end }
 
 gapi.add_on_every_x_hook(TimeDuration.from_turns(1), function(...)

@@ -1,0 +1,84 @@
+[
+  {
+    "type": "furniture",
+    "id": "f_hub_receiving",
+    "copy-from": "f_table",
+    "looks_like": "f_table",
+    "name": "stocked clinic receiving bench",
+    "description": "A stack of sealed sterile packs sits behind the sliding shutter. A barcode reader records each delivery from the supply dock.",
+    "color": "light_cyan"
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_relay",
+    "name": "depot communications terminal",
+    "description": "A terminal patched into the restored radio relay. A green light blinks beside the authentication reader.",
+    "looks_like": "f_console_table",
+    "symbol": "0",
+    "color": "light_green",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ],
+    "examine_action": "lua:HUB_DEPOT_STATUS"
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_optics",
+    "name": "laser alignment bench",
+    "description": "An emitter is clamped to an optical rail. A ceramic stop at the far end bears a pinprick of melted glaze.",
+    "looks_like": "f_workbench",
+    "symbol": "0",
+    "color": "light_red",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ]
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_sample",
+    "name": "leech specimen chamber",
+    "description": "An indigo blossom sits between two electrodes under a glass cover. The meter needle twitches even with the probes disconnected.",
+    "looks_like": "f_glass_fridge",
+    "symbol": "0",
+    "color": "magenta",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ]
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_surgery",
+    "name": "implant calibration bench",
+    "description": "The alignment gauges on this surgical instrument tray have been zeroed. A fresh seal covers the sterile instruments.",
+    "looks_like": "f_lab_bench",
+    "symbol": "0",
+    "color": "white",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ]
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_talon",
+    "name": "TALON inspection rig",
+    "description": "A stripped laser turret sits in a cradle. The power feed is disconnected and the lens is covered.",
+    "looks_like": "f_workbench",
+    "symbol": "0",
+    "color": "light_gray",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ]
+  },
+  {
+    "type": "furniture",
+    "id": "f_hub_culture",
+    "name": "regeneration observation chamber",
+    "description": "A sealed chamber sits inside a second sealed chamber. A thin strand of tissue has already grown across the cut in the sample.",
+    "looks_like": "f_glass_fridge",
+    "symbol": "0",
+    "color": "light_cyan",
+    "move_cost_mod": 2,
+    "required_str": -1,
+    "flags": [ "TRANSPARENT", "PLACE_ITEM", "FLAT_SURF" ]
+  }
+]

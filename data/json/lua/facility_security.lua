@@ -43,6 +43,14 @@ local function apply_to_loaded(facility, dimension)
   end
 end
 
+---@param pos TripointAbsOmt
+---@param dimension string
+function M.is_authorized(pos, dimension)
+  local sites = storage.facility_security and storage.facility_security[dimension]
+  local site = sites and sites[tile_key(pos)]
+  return site and site.authorized
+end
+
 function M.on_game_load()
   local dimension = gapi.get_current_dimension_id()
   local facilities = storage.facility_security and storage.facility_security[dimension]

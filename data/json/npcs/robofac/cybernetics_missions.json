@@ -32,7 +32,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_ADVANCED",
     "name": { "str": "Beyond Commercial Grade" },
-    "description": "Recover the military cybernetics specifications from the technical passage in the marked bunker basement. Bring them to Dr. Ward at Hub 01 for four Hub coins and access to advanced CBMs.",
+    "description": "Recover the military cybernetics specifications from the basement clinical wing of the Military Technology Development Center. Bring them to Dr. Ward at Hub 01 for four Hub coins and access to advanced CBMs.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_military_specs",
     "difficulty": 4,
@@ -41,23 +41,20 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "bunker_basement",
-        "om_special": "Military Bunker",
+        "om_terrain": "military_technology_development_center_basement_43",
+        "om_special": "military_technology_development_center",
         "z": -1,
         "reveal_radius": 1
       },
-      "update_mapgen": {
-        "place_item": [ { "item": "hub_cbm_military_specs", "x": 12, "y": 20, "guaranteed": true } ],
-        "require_success": true
-      }
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_military_specs", "x": 6, "y": 14, "guaranteed": true } ], "require_success": true }
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
     "dialogue": {
-      "describe": "Recover military cybernetics specifications from the technical passage in the bunker basement.",
-      "offer": "I can work with standard modules, but I don't have the complete integration specifications for the military and industrial ones. There is a packet in a bunker basement. Four coins for recovering it. With the proper tables we can start offering advanced hardware.",
-      "accepted": "Search the technical passage in the marked bunker basement near the stairs. Expect security and access controls. The packet belongs to the technical staff, not the armory.",
+      "describe": "Recover the specifications from the basement clinical wing at the Military Technology Development Center.",
+      "offer": "I can work with standard modules, but I need the integration tables for military and industrial hardware. The Military Technology Development Center kept a copy in its clinical wing. I'll pay four coins for the specifications.",
+      "accepted": "Go through reception and use the stairs to the clinical wing below. Look for the records desk near the end of the clinical corridor. Expect security.",
       "rejected": "We'll keep to the commercial line.",
-      "advice": "Look near the stairs, not deep inside the armory.",
+      "advice": "Use the clinical stairs and look for the records desk at the end of the corridor.",
       "inquire": "Did you find the specifications?",
       "success": "These are the integration tables. We can source the restricted military and industrial modules now. Rebecca will handle the stock as supplies become available. Four coins.",
       "failure": "It will take longer to restore that supply."
@@ -67,7 +64,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_EXPERIMENTAL",
     "name": { "str": "Experimental Medicine" },
-    "description": "Recover the experimental cybernetics archive from the eastern observation offices in the brick XEDRA complex's secure basement. Return it to Dr. Ward at Hub 01 for six Hub coins and access to experimental CBMs.",
+    "description": "Recover the experimental cybernetics archive from the trial records room at the Biomedical Research Institute. Return it to Dr. Ward at Hub 01 for six Hub coins and access to experimental CBMs.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_experimental_archive",
     "difficulty": 5,
@@ -76,23 +73,23 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "lab_surface_brick_basementE1",
-        "om_special": "lab_surface_big",
-        "z": -1,
+        "om_terrain": "biomedical_research_institute_nw",
+        "om_special": "biomedical_research_institute",
+        "z": 0,
         "reveal_radius": 1
       },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_cbm_experimental_archive", "x": 5, "y": 13, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_cbm_experimental_archive", "x": 17, "y": 8, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 6 } },
     "dialogue": {
-      "describe": "Recover the experimental cybernetics archive from the eastern observation offices in the secure basement.",
-      "offer": "Some of the implants developed under XEDRA's classified programs had capabilities beyond anything in the commercial catalog. We need their experimental archive if we're to supply and integrate those modules responsibly. There's a copy at the brick XEDRA complex. Six coins for bringing it back.",
-      "accepted": "Take the stairs down to the secure basement of the marked complex and search the eastern observation offices. Leave the research equipment powered down.",
+      "describe": "Recover the experimental cybernetics archive from the Biomedical Research Institute.",
+      "offer": "The Biomedical Research Institute ran clinical trials on some of XEDRA's more unusual implants. Its archive should tell us what we can safely use and how to integrate it. I'll pay six coins for the trial records.",
+      "accepted": "Enter from the south and look for the trial records room in the northwest part of the institute. Look in the filing cabinets. Leave any cold-storage samples alone.",
       "rejected": "The classified line will stay closed for now.",
-      "advice": "Leave the equipment off; the archive is the objective.",
+      "advice": "Look in the trial records room in the northwest part of the institute.",
       "inquire": "Did you recover the archive?",
       "success": "This is the archive. Some of these designs are still quite remarkable. We'll make the experimental modules available through Rebecca as we can, and we can apply these methods to our own research. Six coins.",
       "failure": "We'll look for another copy."
@@ -102,7 +99,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_BLOB",
     "name": { "str": "Biological Compatibility" },
-    "description": "Recover the adaptive polymer production unit from the marked XEDRA materials test section on level minus five. Bring it to Dr. Ward at Hub 01 for an Adaptive Subdermal Matrix CBM.",
+    "description": "Recover the adaptive polymer production unit from the shielded impact cell at the Advanced Materials Laboratory. Bring it to Dr. Ward at Hub 01 for an Adaptive Subdermal Matrix CBM.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_polymer_unit",
     "difficulty": 6,
@@ -111,20 +108,20 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "lab_2x2_MUT_tier_1_NE",
-        "om_special": "lab_mutagen_6_level",
-        "z": -5,
+        "om_terrain": "advanced_materials_laboratory_ne",
+        "om_special": "advanced_materials_laboratory",
+        "z": 0,
         "reveal_radius": 1
       },
-      "update_mapgen": { "place_item": [ { "item": "hub_cbm_polymer_unit", "x": 2, "y": 12, "guaranteed": true } ], "require_success": true }
+      "update_mapgen": { "place_item": [ { "item": "hub_cbm_polymer_unit", "x": 10, "y": 19, "guaranteed": true } ], "require_success": true }
     },
     "end": { "effect": { "u_buy_item": "bio_hub_adaptive_matrix" } },
     "dialogue": {
-      "describe": "Recover the adaptive polymer production unit from the XEDRA materials test section on minus five.",
-      "offer": "Mercer has shown us that the blob material can change its properties under different conditions. Julian and I are designing a synthetic layer that hardens when activated. We need an adaptive polymer production unit from a XEDRA materials laboratory. Bring it back and I'll give you the first Adaptive Subdermal Matrix module.",
-      "accepted": "Search the open work area beside the test chambers on minus five of the marked materials test section. Take the production unit, not the culture vessels.",
+      "describe": "Recover the polymer production unit from the shielded impact cell at the Advanced Materials Laboratory.",
+      "offer": "Mercer's results suggest we can make a synthetic layer that hardens on command. The Advanced Materials Laboratory tested a way to produce an adaptive polymer. Bring back the production unit from its impact cell and I'll give you the first Adaptive Subdermal Matrix.",
+      "accepted": "Look for the shielded impact cell. The unit should be beside the press and the other testing equipment. Watch for damage around the test bay.",
       "rejected": "We can keep working on the design.",
-      "advice": "Leave the culture vessels where they are.",
+      "advice": "The impact cell has an observation station. Check the test area before you go in.",
       "inquire": "Did you recover the polymer unit?",
       "success": "With this we can make material that changes its stiffness on command without continuing to grow. Here's the first Adaptive Subdermal Matrix. Rebecca can stock more once they're made. Installation is a separate decision and procedure.",
       "failure": "I can't control the material's behavior without that unit."
@@ -134,7 +131,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_MIGO",
     "name": { "str": "Faster Than Thought" },
-    "description": "Recover the high-bandwidth neural interface from the marked XEDRA diagnostics room on level minus three. Bring it to Dr. Ward at Hub 01 for a Neural Overdrive CBM.",
+    "description": "Recover the high-bandwidth neural interface from the marked Augmentation Clinic's installation suite. Bring it to Dr. Ward at Hub 01 for a Neural Overdrive CBM.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_neural_interface",
     "difficulty": 7,
@@ -143,21 +140,21 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "lab_health_z-3_B",
-        "om_special": "lab_mutagen_6_level",
-        "z": -3,
+        "om_terrain": "afs_augmentation_clinic_n2",
+        "om_special": "afs_augmentation_clinic_1",
+        "z": 0,
         "reveal_radius": 1
       },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_cbm_neural_interface", "x": 21, "y": 11, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_cbm_neural_interface", "x": 3, "y": 22, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "bio_hub_neural_overdrive" } },
     "dialogue": {
-      "describe": "Recover the high-bandwidth neural interface from the marked diagnostics room on minus three.",
-      "offer": "Voss's work gives us ideas for faster coordination of signals. The challenge is interfacing with a human nervous system. XEDRA had an experimental high-bandwidth neural interface that would give us the architecture to attempt it. Recover that and I'll give you the first Neural Overdrive module.",
-      "accepted": "Search the diagnostics room off the main hall in the marked XEDRA clinical wing, on minus three. Leave the interface in its transport housing. We don't need another mi-go specimen.",
+      "describe": "Recover the neural interface from the Augmentation Clinic's installation suite.",
+      "offer": "Voss's work suggests a faster way to coordinate nerve signals, but I need hardware made for the human nervous system. The Augmentation Clinic used a high-bandwidth neural interface to calibrate its more sophisticated prosthetics. Bring it back and the first Neural Overdrive module is yours.",
+      "accepted": "Go through the fitting area and follow the staff route to the installation suite. Look around the AutoDoc and its calibration equipment. Leave the interface in its transport housing.",
       "rejected": "I'm not going to improvise a neural interface in the meantime.",
       "advice": "Keep it in its transport housing.",
       "inquire": "Did you find the interface?",
@@ -169,7 +166,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_SHOGGOTH",
     "name": { "str": "The Self-Repairing Body" },
-    "description": "Recover the tissue cultivation stabilizer from the marked XEDRA tissue lab on level minus six. Bring it to Dr. Ward at Hub 01 for a Regenerative Tissue Matrix CBM.",
+    "description": "Recover the tissue cultivation stabilizer from the production area at the marked Biotechnology Research Campus. Bring it to Dr. Ward at Hub 01 for a Regenerative Tissue Matrix CBM.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_tissue_stabilizer",
     "difficulty": 7,
@@ -178,21 +175,21 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "lab_2x2_MUT_tier_2_NE",
-        "om_special": "lab_mutagen_6_level",
-        "z": -6,
+        "om_terrain": "biotechnology_research_campus_production",
+        "om_special": "biotechnology_research_campus",
+        "z": 0,
         "reveal_radius": 1
       },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_cbm_tissue_stabilizer", "x": 8, "y": 7, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_cbm_tissue_stabilizer", "x": 13, "y": 12, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "bio_hub_regenerative_matrix" } },
     "dialogue": {
-      "describe": "Recover the tissue cultivation stabilizer from the XEDRA tissue lab on minus six.",
-      "offer": "Gabriel found a repair response in the shoggoth tissue that survives separation. We want a synthetic tissue network that reproduces the useful part of that behavior. A XEDRA tissue lab had a cultivation stabilizer we'll need. Bring it back and the first Regenerative Tissue Matrix module is yours.",
-      "accepted": "Search the test section of the marked XEDRA tissue lab on minus six. The stabilizer is a sealed instrument. Don't bring back anything growing around it.",
+      "describe": "Recover the tissue cultivation stabilizer from the Biotechnology Research Campus.",
+      "offer": "Gabriel found that the repair response survives separation. We can reproduce part of it in a synthetic tissue network, but we need a way to control the growth. The Biotechnology Research Campus made a tissue cultivation stabilizer for its production line. Bring it back and I'll give you the first Regenerative Tissue Matrix.",
+      "accepted": "Look for the sealed stabilizer where tissue is cultivated on the production floor. Keep its housing closed. I don't need any of the cultivated material.",
       "rejected": "Gabriel can keep studying the response.",
       "advice": "Take the sealed instrument, not live material.",
       "inquire": "Did you recover the stabilizer?",
@@ -239,7 +236,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_CYBERNETICS_GRAVITY",
     "name": { "str": "Beyond Physical Limits" },
-    "description": "Recover the containment assembly from the glass elevator observation chamber on level minus six of the marked physics lab. Return it to Dr. Ward at Hub 01 for a Gravitic Repulsor CBM.",
+    "description": "Recover the containment assembly from the marked XEDRA anomaly containment facility. Return it to Dr. Ward at Hub 01 for a Gravitic Repulsor CBM.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_cbm_containment_assembly",
     "difficulty": 7,
@@ -248,23 +245,23 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "microlab_portal_elevator_physics_glass",
-        "om_special": "physics_microlab",
-        "z": -6,
+        "om_terrain": "xedra_anomaly_containment_facility_chamber",
+        "om_special": "xedra_anomaly_containment_facility",
+        "z": 0,
         "reveal_radius": 1
       },
       "update_mapgen": {
-        "place_item": [ { "item": "hub_cbm_containment_assembly", "x": 10, "y": 1, "guaranteed": true } ],
+        "place_item": [ { "item": "hub_cbm_containment_assembly", "x": 15, "y": 13, "guaranteed": true } ],
         "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "bio_hub_gravitic_repulsor" } },
     "dialogue": {
-      "describe": "Recover the containment assembly from the glass elevator observation chamber on minus six.",
-      "offer": "Anton and I have been discussing how to confine a small force-producing field. The aim is a device that can push something away from you when you need room to move. There's a containment assembly in the physics laboratory that would help us achieve that. I'll give you the first Gravitic Repulsor if you recover it.",
-      "accepted": "Return to the physics lab and stop on minus six. The assembly is on the observation side of the glass elevator chamber. You don't need to descend to the room where the procedure was kept.",
+      "describe": "Recover the assembly from the XEDRA anomaly containment chamber.",
+      "offer": "Anton's results show that a small force-producing field might be confined to a single target. A separate XEDRA site tried to isolate effects like this and built a containment assembly we could adapt. Bring it back and the first Gravitic Repulsor is yours.",
+      "accepted": "Find the observation station before entering the chamber. Work out how you'll get back out, then recover the assembly from the containment equipment. Leave the experiment alone.",
       "rejected": "I wouldn't ask you to go in there unprepared.",
-      "advice": "No need to descend to the procedure room.",
+      "advice": "Read the chamber from the observation station before entering. Keep your retreat open.",
       "inquire": "Did you recover the containment assembly?",
       "success": "We can use this to constrain the field to a single target. Here's your Gravitic Repulsor. It's intended to give you room to move; please don't assume it'll kill whatever is in front of you. Rebecca will stock replacements.",
       "failure": "Without it we can't contain the field."

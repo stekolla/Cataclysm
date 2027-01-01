@@ -29,7 +29,7 @@ She wants Hub 01 to remain capable of deciding its own research priorities. She 
 
 ## Dialogue and quest role
 
-After _Light Retrieval_, Cohen introduces the player to Hub 01's departments and commissions xenoscience investigations. She explains their institutional significance and directs the player to the relevant specialist for background and practical advice. She distributes discoveries across the applied research programs.
+After _Light Retrieval_, Rachel introduces the player to the departments. Cohen explains why the institution needs fieldwork, commissions xenoscience investigations and directs the player to the relevant specialist. She discusses _Bury the Light_ early and offers the expedition after the player reports any three xenoscience branch finales.
 
 Her speech should be precise and professional, with increasing familiarity as trust develops. She should not deliver long scientific lectures when a specialist can provide the detail, or present uncertain conclusions as established facts.
 

@@ -6,7 +6,7 @@
 - **Location:** -2; shared administrative office
 - **Character importance:** Supporting
 - **NPC template:** administration
-- **Gameplay role:** Explains procurement and directs visitors to Rachel's intercom trade. A separate interior general shop is not implemented.
+- **Gameplay role:** Explains procurement and directs cleared visitors to Rachel Bennett at reception for general trade.
 
 ## Background
 

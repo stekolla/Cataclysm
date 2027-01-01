@@ -8,7 +8,6 @@
     "attitude": 0,
     "mission": 7,
     "chat": "TALK_ROBOFAC_MERC_1",
-    "mission_offered": "MISSION_ROBOFAC_MERC_1_RADIO",
     "faction": "robofac_auxiliaries"
   },
   {
@@ -102,6 +101,24 @@
         "reply": "Same sort of arrangement as you've got, I expect. I take work from the lab when they have something worth doing. They don't let me sit in on the experiments."
       },
       {
+        "text": "Cohen sent me about the radio tower.",
+        "topic": "TALK_HUB_MERC_TOWER_PREPARE",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" },
+            {
+              "u_has_var": "tower_expedition",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "preparing"
+            },
+            {
+              "not": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" }
+            }
+          ]
+        }
+      },
+      {
         "text": "Mind if I sit and talk for a bit?",
         "condition": { "not": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" } },
         "topic": "TALK_ROBOFAC_MERC_1_TWO_OF_US"
@@ -125,6 +142,40 @@
       },
       { "text": "See you around.", "topic": "TALK_DONE" }
     ]
+  },
+  {
+    "id": "TALK_HUB_MERC_TOWER_PREPARE",
+    "type": "talk_topic",
+    "dynamic_line": "I set up that transmitter so we could keep in touch with the Hub's field teams and robotics crews. I'll mark it when we leave. You take point and I'll follow. Tell me if you want to change how we handle a fight. When the tower is working, let's come back here together.",
+    "responses": [
+      {
+        "text": "I'm ready. Let's go.",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" },
+            {
+              "u_has_var": "tower_expedition",
+              "type": "dialogue",
+              "context": "hub_xenoscience",
+              "value": "preparing"
+            },
+            {
+              "not": { "npc_has_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" }
+            }
+          ]
+        },
+        "effect": { "mission_interaction": { "target": "contractor", "action": "depart_for_tower" } },
+        "topic": "TALK_HUB_CONTRACTOR_DEPARTURE"
+      },
+      { "text": "I need to gather some gear first.", "topic": "TALK_NONE" },
+      { "text": "I'll come back when I'm ready.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "id": "TALK_HUB_CONTRACTOR_DEPARTURE",
+    "type": "talk_topic",
+    "dynamic_line": "I'll follow you to the tower. Talk to me if you want me to hold fire or change tactics.",
+    "responses": [ { "text": "Let's move.", "topic": "TALK_DONE" } ]
   },
   {
     "id": "TALK_ROBOFAC_MERC_1_TWO_OF_US",
@@ -296,7 +347,8 @@
         "stop_following",
         { "u_adjust_var": "favor", "type": "favor_owed_to_u", "context": "robofac_merc_1", "adjustment": 1 },
         { "npc_lose_var": "temporal_follower", "type": "general", "context": "robofac_merc_1" },
-        { "u_add_var": "helped_with_missions", "type": "general", "context": "robofac_merc_1", "value": "yes" }
+        { "u_add_var": "helped_with_missions", "type": "general", "context": "robofac_merc_1", "value": "yes" },
+        { "u_add_var": "tower_contact", "type": "dialogue", "context": "hub_xenoscience", "value": "restored" }
       ]
     },
     "origins": [ "ORIGIN_SECONDARY" ],

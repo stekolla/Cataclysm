@@ -896,19 +896,21 @@
       {
         "id": "hub_energy_arc_stock",
         "completed_mission": "MISSION_HUB_ENERGY_ARC",
-        "include_active": true,
         "regular_stock": [ { "group": "hub_energy_arc_stock" } ]
       },
       {
         "id": "hub_energy_pulse_stock",
         "completed_mission": "MISSION_HUB_ENERGY_PULSE",
-        "include_active": true,
         "regular_stock": [ { "group": "hub_energy_pulse_stock" } ]
       },
       {
         "id": "hub_energy_gravity_stock",
         "completed_mission": "MISSION_HUB_ENERGY_GRAVITY",
-        "include_active": true,
+        "regular_stock": [ { "group": "hub_energy_gravity_stock" } ]
+      },
+      {
+        "id": "hub_energy_gravity_recovery_stock",
+        "completed_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY",
         "regular_stock": [ { "group": "hub_energy_gravity_stock" } ]
       }
     ]

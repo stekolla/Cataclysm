@@ -19,8 +19,8 @@ knew what the others knew, and people who did know did not all respond alike.
 
 Treat records, equipment, and personnel as pieces of individual programs, not evidence that
 the agency still operates. Hub 01 reports a
-[government evacuation order for critical staff](../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json#L138);
+[government evacuation order for critical staff](../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json#L185);
 it does not establish a surviving command. Its
-[Bury the Light mission](../../data/json/npcs/robofac/NPC_ROBOFAC_INTERCOM.json#L199)
+[Bury the Light mission](../../data/json/npcs/robofac/NPC_Dr_Miriam_Cohen.json#L2385)
 shows how to use that history: the player retrieves a procedure from a particular lab, and
 the evidence helps explain that site without explaining the entire Cataclysm.

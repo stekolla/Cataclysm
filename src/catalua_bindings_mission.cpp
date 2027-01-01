@@ -123,93 +123,88 @@ reg_serde_functions(ut);
 }
 ;
 
-void cata::detail::reg_mission_type(sol::state& lua){
+void cata::detail::reg_mission_type(sol::state& lua) {
 #define UT_CLASS mission_type
-    {auto ut =
-         luna::new_usertype<UT_CLASS>(lua, luna::no_bases, luna::constructors<mission_type()>());
+    {
+        auto ut =
+            luna::new_usertype<UT_CLASS>(lua, luna::no_bases, luna::constructors<mission_type()>());
 
-DOC("Returns the mission's description as a string.");
-SET_MEMB_RO(description);
+        DOC("Returns the mission's description as a string.");
+        SET_MEMB_RO(description);
 
-DOC("Returns the mission's goal text.");
-SET_MEMB_RO(goal);
+        DOC("Returns the mission's goal text.");
+        SET_MEMB_RO(goal);
 
-DOC("Returns the mission's difficulty as an integer.");
-SET_MEMB_RO(difficulty);
+        DOC("Returns the mission's difficulty as an integer.");
+        SET_MEMB_RO(difficulty);
 
-DOC("Returns the mission's reward value as an integer.");
-SET_MEMB_RO(value);
+        DOC("Returns the mission's reward value as an integer.");
+        SET_MEMB_RO(value);
 
-DOC("Returns the minimum allowed deadline for the mission.");
-SET_MEMB_RO(deadline_low);
+        DOC("Returns the minimum allowed deadline for the mission.");
+        SET_MEMB_RO(deadline_low);
 
-DOC("Returns the maximum allowed deadline for the mission.");
-SET_MEMB_RO(deadline_high);
+        DOC("Returns the maximum allowed deadline for the mission.");
+        SET_MEMB_RO(deadline_high);
 
-DOC("Returns true if the mission is marked as urgent.");
-SET_MEMB_RO(urgent);
+        DOC("Returns true if the mission is marked as urgent.");
+        SET_MEMB_RO(urgent);
 
-DOC("Returns true if the mission has generic rewards.");
-SET_MEMB_RO(has_generic_rewards);
+        DOC("Returns true if the mission has generic rewards.");
+        SET_MEMB_RO(has_generic_rewards);
 
-DOC("Returns a vector of likely rewards (chance, itype_id pairs).");
-SET_MEMB_RO(likely_rewards);
+        DOC("Returns a vector of likely rewards (chance, itype_id pairs).");
+        SET_MEMB_RO(likely_rewards);
 
-DOC("Returns a list of origins from which this mission can be generated.");
-SET_MEMB_RO(origins);
+        DOC("Returns a list of origins from which this mission can be generated.");
+        SET_MEMB_RO(origins);
 
-DOC("Returns the ID of the mission's main item target, if applicable.");
-SET_MEMB_RO(item_id);
+        DOC("Returns the ID of the mission's main item target, if applicable.");
+        SET_MEMB_RO(item_id);
 
-DOC("Returns true if the mission requires removing a container.");
-SET_MEMB_RO(remove_container);
+        DOC("Returns true if the mission requires removing a container.");
+        SET_MEMB_RO(remove_container);
 
-DOC("Returns true if the mission requires the container to be empty.");
-SET_MEMB_RO(empty_container);
+        DOC("Returns true if the mission requires the container to be empty.");
+        SET_MEMB_RO(empty_container);
 
-DOC("Returns the count of items involved in the mission.");
-SET_MEMB_RO(item_count);
+        DOC("Returns the count of items involved in the mission.");
+        SET_MEMB_RO(item_count);
 
-DOC("Returns the ID of the target NPC for the mission, if any.");
-SET_MEMB_RO(target_npc_id);
+        DOC("Returns the ID of the target NPC for the mission, if any.");
+        SET_MEMB_RO(target_npc_id);
 
-DOC("Returns the monster type associated with the mission, if any.");
-SET_MEMB_RO(monster_type);
+        DOC("Returns the monster type associated with the mission, if any.");
+        SET_MEMB_RO(monster_type);
 
-// DOC( "Returns the monster species associated with the mission." );
-// SET_MEMB_RO( monster_species );
+        // DOC( "Returns the monster species associated with the mission." );
+        // SET_MEMB_RO( monster_species );
 
-DOC("Returns the number of monsters required to kill for this mission.");
-SET_MEMB_RO(monster_kill_goal);
+        DOC("Returns the number of monsters required to kill for this mission.");
+        SET_MEMB_RO(monster_kill_goal);
 
-// DOC( "Returns the target ID for the mission." );
-// SET_MEMB_RO( target_id );
+        // DOC( "Returns the target ID for the mission." );
+        // SET_MEMB_RO( target_id );
 
-DOC("Returns any follow-up mission type ID.");
-SET_MEMB_RO(follow_up);
+        DOC("Returns any follow-up mission type ID.");
+        SET_MEMB_RO(follow_up);
 
-DOC("Returns any associated dialogue for the mission, keyed by `describe`, `offer`, `accepted`, `rejected`, `advice`, `inquire`, `completion_response`, `success`, `success_lie` and `failure`.");
-SET_MEMB_RO(dialogue);
+        DOC("Returns any associated dialogue for the mission, keyed by `describe`, `offer`, `accepted`, `rejected`, `advice`, `inquire`, `completion_response`, `success`, `success_lie` and `failure`.");
+        SET_MEMB_RO(dialogue);
 
-DOC("Returns all available missions.");
-SET_FX(get_all);
+        DOC("Returns all available missions.");
+        SET_FX(get_all);
 
-DOC("Returns a random mission type ID at the specified origin and overmap tile position.");
-luna::set_fx(
-    ut, "get_random_mission_id",
-    [](mission_origin origin, const tripoint_abs_omt& p) -> mission_type_id {
-        return mission_type::get_random_id(origin, p);
-    });
+        DOC("Returns a random mission type ID at the specified origin and overmap tile position.");
+        luna::set_fx(
+            ut, "get_random_mission_id",
+            [](mission_origin origin, const tripoint_abs_omt& p) -> mission_type_id {
+                return mission_type::get_random_id(origin, p);
+            });
 
-SET_FX(tname);
-}
+        SET_FX(tname);
+    }
 #undef UT_CLASS
 
-#define UT_CLASS mission_type_id
-{
-    auto ut = luna::new_usertype<
-        UT_CLASS>(lua, luna::no_bases, luna::constructors<mission_type_id(std::string)>());
+    // reg_game_ids already registers mission_type_id with its string and comparison operations.
 }
-#undef UT_CLASS
-}
-;

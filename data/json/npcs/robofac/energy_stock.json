@@ -8,7 +8,15 @@
     },
     "id": "hub_energy_beam_stock",
     "subtype": "collection",
-    "items": [ [ "v29", 100 ], [ "laser_rifle", 100 ], [ "laser_cannon", 100 ], [ "beam_scatterer", 100 ], [ "focusing_lens", 100 ] ]
+    "items": [
+      [ "v29", 100 ],
+      [ "laser_rifle", 100 ],
+      [ "laser_cannon", 100 ],
+      [ "beam_scatterer", 100 ],
+      [ "focusing_lens", 100 ],
+      [ "UPS_off", 100 ],
+      [ "heavy_disposable_cell", 100 ]
+    ]
   },
   {
     "type": "item_group",

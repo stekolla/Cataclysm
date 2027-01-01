@@ -33,6 +33,7 @@ mod.cooking = cooking
 mod.spray_can = spray_can
 mod.robofac = robofac
 mod.facility_security = facility_security
+mod.hub_research = require("lua/hub_research")
 mod.nuclear_tear = nuclear_tear
 mod.minirose = minirose
 mod.cvd_machine = cvd_machine

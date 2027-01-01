@@ -122,8 +122,19 @@
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+              }
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                ]
+              }
+            }
           ]
         }
       },
@@ -134,7 +145,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_KELLER_BEAM",
-    "dynamic_line": "That template tells us how to make photonic circuitry, but the workshop can't manufacture the emitters accurately enough yet. Our optics contractor had a precision assembly in a warehouse. I'd like it back. Two coins, and Isabel will be able to offer the standard lasers and lenses.",
+    "dynamic_line": "The photonics template tells us how to make the circuitry, but we still need tooling that can turn out the emitters to spec. Our contractor kept an assembly at the precision electronics plant. Two coins for bringing it back. Isabel can stock standard lasers and lenses once we have it.",
     "responses": [
       {
         "text": "What does the assembly do?",
@@ -148,7 +159,7 @@
       },
       {
         "text": "I'll recover the assembly.",
-        "reply": "I've marked the warehouse. Search the main floor for the precision photonics manufacturing assembly, not another template. Bring it back intact.",
+        "reply": "Follow the employee route through assembly to quality control. The photonics assembly should be at the optical test station, beyond the light lock.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_BEAM" },
         "condition": {
           "and": [
@@ -330,7 +341,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_KELLER_DISCHARGE",
-    "dynamic_line": "We can make the optics for an electrical conversion, but the pulse generator is missing. There's a lab substation that should have one. Bring it back and I'll pay four coins. It would let us produce the XM34 and its associated upgrades as well as the conversion.",
+    "dynamic_line": "We can make the optics for an electrical conversion, but we're missing a pulse generator. The Applied Physics Research Campus had one in its pulse hall. Four coins for bringing it back. With it we can make the XM34 and the electrical conversion.",
     "responses": [
       {
         "text": "Would this disable a robot?",
@@ -345,7 +356,7 @@
       },
       {
         "text": "I'll look for the pulse generator.",
-        "reply": "Find the marked underground lab substation on minus two. Search the equipment room, not the tracks. Bring back the pulse generator.",
+        "reply": "Follow the glazed walkway from reception to the pulse hall. Look beside the hall controls on the ground floor for the generator. Leave it disconnected.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_DISCHARGE" },
         "condition": {
           "and": [
@@ -397,7 +408,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_KELLER_ARC",
-    "dynamic_line": "Rao's results gave us a way to direct a discharge beyond its first contact. I've got a rifle that can send an arc from a hostile target to other nearby hostiles. Our salvage crew needs a warehouse cleared. Take the rifle and keep it; clear the marked dead by any means.",
+    "dynamic_line": "Rao's results gave us a way to send an electrical discharge from one hostile target to another. Our salvage crew needs access to a robot recycling facility, but failed utility machines are attacking anyone who enters the sorting hall. You can keep the prototype. Deal with the marked machines however you like.",
     "responses": [
       {
         "text": "Will the arc reach everything nearby?",
@@ -412,8 +423,8 @@
         }
       },
       {
-        "text": "I'll clear the warehouse.",
-        "reply": "Load the spare battery into your UPS and carry it, or use a powered UPS implant. Aim at a hostile near other hostiles. Each link needs a clear connection. The arc won't jump to an ally, but the first shot can still hit one. Clear the marked group however you like. Keep the rifle.",
+        "text": "I'll clear the recycling facility.",
+        "reply": "Power the rifle with a loaded UPS or a charged UPS implant. The arc can jump to nearby hostiles along a clear path. Focus on the machines marked as dangerous. Leave the ordinary utility equipment alone.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_ARC" },
         "condition": {
           "and": [
@@ -421,13 +432,13 @@
             { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC" } },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true } },
-            { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] }
+            { "u_has_item": "UPS_off" }
           ]
         }
       },
       {
-        "text": "I'll clear the warehouse.",
-        "reply": "Here's a UPS. Load the spare battery into it and carry it with you. Aim at a hostile near other hostiles. Each link needs a clear connection. The arc won't jump to an ally, but the first shot can still hit one. Clear the marked group however you like. Keep the rifle.",
+        "text": "I'll clear the recycling facility.",
+        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. The arc can jump to nearby hostiles along a clear path. Focus on the machines marked as dangerous. Leave the ordinary utility equipment alone.",
         "effect": [ { "add_mission": "MISSION_HUB_ENERGY_ARC" }, { "u_buy_item": "UPS_off" } ],
         "condition": {
           "and": [
@@ -435,7 +446,7 @@
             { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC" } },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true } },
-            { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } }
+            { "not": { "u_has_item": "UPS_off" } }
           ]
         }
       },
@@ -484,7 +495,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_KELLER_PULSE",
-    "dynamic_line": "Voss showed us how the parts of the mi-go assembly maintain their coordination. That gave me another approach to stabilizing an energy packet until impact. The result is a rifle whose shot bursts when it strikes. There's a group of dead in a salvage yard. Take the prototype and keep it. I need you to clear the marked group.",
+    "dynamic_line": "Voss's work on mi-go machinery helped us stabilize a charged packet until impact. The result is a rifle that bursts where it hits. Our crew wants to recover vehicles from a junkyard, but the dead have packed into the lane between the wrecks. Take the prototype and clear the marked group by any means.",
     "responses": [
       {
         "text": "Can I use it around friendly people?",
@@ -500,7 +511,7 @@
       },
       {
         "text": "I'll clear the salvage yard.",
-        "reply": "Load the spare battery into your UPS and carry it, or use a powered UPS implant. Aim at a creature or the ground near a group. The packet bursts at the first thing that stops it, so keep well clear. Clear the marked dead in the rear of the junkyard by any means. Keep the rifle.",
+        "reply": "Power the rifle with a loaded UPS or a charged UPS implant. The packet bursts at the first thing that stops it. Use the lane between the wrecks to get a clear shot from a safe distance, or clear the lane another way.",
         "effect": { "add_mission": "MISSION_HUB_ENERGY_PULSE" },
         "condition": {
           "and": [
@@ -508,13 +519,13 @@
             { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE" } },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true } },
-            { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] }
+            { "u_has_item": "UPS_off" }
           ]
         }
       },
       {
         "text": "I'll clear the salvage yard.",
-        "reply": "Here's a UPS. Load the spare battery into it and carry it with you. Aim at a creature or the ground near a group. The packet bursts at the first thing that stops it, so keep well clear. Clear the marked dead in the rear of the junkyard by any means. Keep the rifle.",
+        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. The packet bursts at the first thing that stops it. Use the lane between the wrecks to get a clear shot from a safe distance, or clear the lane another way.",
         "effect": [ { "add_mission": "MISSION_HUB_ENERGY_PULSE" }, { "u_buy_item": "UPS_off" } ],
         "condition": {
           "and": [
@@ -522,7 +533,7 @@
             { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE" } },
             { "not": { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true } },
-            { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } }
+            { "not": { "u_has_item": "UPS_off" } }
           ]
         }
       },
@@ -571,7 +582,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_KELLER_GRAVITY",
-    "dynamic_line": "Weiss and I have been looking at whether a small field can exert a force on a distant object. We've made a rifle that pushes a target away rather than relying on heat or a penetrating projectile. There are dangerous melee creatures in a bunker's surface compound. Take the rifle if you'd like to help clear them. It's yours to keep.",
+    "dynamic_line": "Weiss and I made a projector that can push a target away. A field team left an equipment case in an industrial center's loading yard when two large mutants came through. Bring the case back. Keep the prototype whether you fight or slip past.",
     "responses": [
       {
         "text": "Will it knock anything back?",
@@ -580,36 +591,69 @@
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+              }
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                ]
+              }
+            }
           ]
         }
       },
       {
-        "text": "I'll clear the compound.",
-        "reply": "Load the spare battery into your UPS and carry it, or use a powered UPS implant. Aim at a creature to push it away. Keep your distance and remember big targets move less. You only need to clear the marked surface compound; don't enter the bunker for this job.",
-        "effect": { "add_mission": "MISSION_HUB_ENERGY_GRAVITY" },
+        "text": "I'll recover the equipment case.",
+        "reply": "Power the rifle with a loaded UPS or a charged UPS implant. Look beside the western end of the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
+        "effect": { "add_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" },
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } },
-            { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] }
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+              }
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                ]
+              }
+            },
+            { "u_has_item": "UPS_off" }
           ]
         }
       },
       {
-        "text": "I'll clear the compound.",
-        "reply": "Here's a UPS. Load the spare battery into it and carry it with you. Aim at a creature to push it away. Keep your distance and remember big targets move less. You only need to clear the marked surface compound; don't enter the bunker for this job.",
-        "effect": [ { "add_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_buy_item": "UPS_off" } ],
+        "text": "I'll recover the equipment case.",
+        "reply": "Here's a UPS. Load the battery I gave you into it and carry it. Look beside the western end of the warehouse loading ramp. Don't let the big ones crowd you. You only need the case, so a diversion will do if it gets you a clear route.",
+        "effect": [ { "add_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" }, { "u_buy_item": "UPS_off" } ],
         "condition": {
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } },
-            { "not": { "or": [ { "u_has_item": "UPS_off" }, { "u_has_bionics": "bio_ups" } ] } }
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+              }
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                ]
+              }
+            },
+            { "not": { "u_has_item": "UPS_off" } }
           ]
         }
       },
@@ -620,8 +664,19 @@
           "and": [
             { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
             { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-            { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+            {
+              "not": {
+                "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+              }
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                  { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                ]
+              }
+            }
           ]
         }
       },
@@ -633,8 +688,19 @@
             "and": [
               { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
               { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-              { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-              { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+              {
+                "not": {
+                  "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                  ]
+                }
+              }
             ]
           }
         }
@@ -647,8 +713,19 @@
             "and": [
               { "u_has_mission": "MISSION_HUB_ENERGY_HEAT", "completed": true },
               { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true },
-              { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" } },
-              { "not": { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true } }
+              {
+                "not": {
+                  "or": [ { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY" }, { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY" } ]
+                }
+              },
+              {
+                "not": {
+                  "or": [
+                    { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+                  ]
+                }
+              }
             ]
           }
         }
@@ -688,7 +765,12 @@
           "or": [
             { "u_has_mission": "MISSION_HUB_ENERGY_ARC", "completed": true },
             { "u_has_mission": "MISSION_HUB_ENERGY_PULSE", "completed": true },
-            { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true }
+            {
+              "or": [
+                { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY", "completed": true },
+                { "u_has_mission": "MISSION_HUB_ENERGY_GRAVITY_RECOVERY", "completed": true }
+              ]
+            }
           ]
         }
       },

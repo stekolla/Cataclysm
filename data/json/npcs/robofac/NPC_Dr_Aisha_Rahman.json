@@ -39,6 +39,17 @@
         "text": "What do you miss about your old practice?",
         "reply": "Seeing a patient go home. They'd tell me what they were planning to do when they felt better. Here I see them back in the dining room the next day whether they're better or not. I find myself checking on people when I'm supposed to be off duty."
       },
+      {
+        "text": "How do you get supplies to the clinic?",
+        "condition": {
+          "and": [
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_CONTROL", "completed": true },
+            { "u_has_mission": "MISSION_HUB_CYBERNETICS_SURGERY", "completed": true }
+          ]
+        },
+        "reply": "The engineers programmed a little carrier to bring sterile packs along the aisle here. Watch the cart. If you stand in its way it'll wait for you to move.",
+        "effect": { "lua": "hub_clinic_delivery" }
+      },
       { "text": "See you later.", "topic": "TALK_DONE" }
     ],
     "speaker_effect": {

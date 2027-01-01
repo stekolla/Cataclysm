@@ -1,0 +1,15 @@
+[
+  {
+    "type": "MONSTER",
+    "id": "mon_hub_clinic_carrier",
+    "copy-from": "mon_haulerbot",
+    "looks_like": "mon_haulerbot",
+    "name": { "str": "clinic supply carrier" },
+    "description": "A quadrupedal carrier with a sealed medical pannier. Faded tape marks the route between the supply hatch and the clinic.",
+    "speed": 90,
+    "lua_ai": "hub_clinic_delivery",
+    "revert_to_itype": "",
+    "special_attacks": [  ],
+    "delete": { "flags": [ "MILITARY_MECH", "PET_MOUNTABLE", "CARD_OVERRIDE" ] }
+  }
+]

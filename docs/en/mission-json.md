@@ -102,7 +102,7 @@ of the same definition.
 | Kind       | Registration                                                                                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `location` | `register_as` on `assign_mission_target`.                                                                                                                                                   |
-| `npc`      | `mission_target` on `place_npcs`, or `register_mission_giver` in a mission effect.                                                                                                          |
+| `npc`      | `mission_target` on `place_npcs`, `register_mission_giver` in a mission effect, or `bind_mission_npc` on `assign_mission_target`.                                                           |
 | `creature` | `mission_target` on a single guaranteed `place_monster` entry. Escort creatures must be friendly and arrive as live creatures.                                                              |
 | `terminal` | `mission_target` on a mapgen computer, or `bind_mission_terminal` for an existing console. Use `download_software` with a top-level mission `item`, or a confirmed `mission_signal` option. |
 | `fixture`  | `mission_target` on an exact `place_furniture` entry in a mission mapgen update. Use action `inspect`, or use the fixture as a `deposit`.                                                   |
@@ -138,12 +138,23 @@ tile's rotation and dimension and preserves the console's security, options, and
 The added `mission_signal` option is shown only while its named objective is active.
 The mission never builds a replacement console.
 
+Use `"bind_mission_npc": { "target": "guide", "template": "existing_guide" }` on
+`assign_mission_target` to register an existing live NPC. It requires exactly one NPC
+of that template on the selected overmap tile and floor. The binding preserves the
+NPC's identity and never spawns a replacement. Resolve it before the NPC leaves the
+tile. A later stage can use the saved reference even when the NPC is away from the site.
+
 An NPC offer resolves `start.assign_mission_target` before acceptance when the goal is
 `MGOAL_GO_TO`, the start includes a map update, or the target registers a location,
-related locations or a console. If no usable site is found, the offer stays available
+related locations, a console, or an existing NPC. If no usable site is found, the offer stays available
 and start effects do not run. Assignments without a giver have no offer to retry and
 fail instead. Other markers are optional. For example, a player can still visit any
 matching terrain for `MGOAL_GO_TO_TYPE` even if the giver cannot suggest a location.
+
+To reveal a registered location later, use
+`"reveal_mission_location": { "target": "workshop", "radius": 1 }` in the later phase.
+The radius defaults to one. In the planned primary world, the effect also attempts to
+reveal the road route from the player. A missing registration leaves the map unchanged.
 
 Use `location` inside `update_mapgen` to update a registered mission location in its
 own dimension. It is an alternative to `om_terrain`, not a fallback search. Without either
@@ -166,6 +177,13 @@ implies a guarantee and requires one inactive item. A nearby valid tile can rece
 overflow. A duplicate binding, invalid item, blacklist entry or lack of space fails the
 update. The guarantee applies at creation only. Losing an item does not regenerate it.
 
+For a site that already contains a copy, use `"unless_item_present": "record_id"` on
+the individual mission map update that places a replacement. The entire update is
+skipped when the avatar carries that item or when it is on the target overmap tile,
+including inside containers there. This check runs when the phase runs and does not
+search remote stashes, NPC inventories, or vehicle cargo. Use a separate update
+for any changes that must happen even if a copy exists.
+
 Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
 Set `effect_npc` to a previously registered named NPC target to run those effects
 on that NPC instead. This does not change the mission giver or the Lua callback's
@@ -183,3 +201,12 @@ See the [mission fixtures](../../tests/data/TEST_DATA/mission_stages.json) for s
 named interaction, deposit, terminal delivery, and escort definitions. Register
 targets during initialization or at the stage where they enter the story. Do not
 reveal a future destination or subject in an earlier stage's description.
+
+For a scene that places a convoy or other large wreck, set `require_no_vehicles` to
+`true` inside `assign_mission_target`. The search loads candidate tiles on assignment
+and skips occupied sites, including a preplanned road with an existing vehicle.
+Keep normal collision checking on the required map update.
+
+An active assignment with `report_to_giver: false` skips the automatic progress
+question at the start of a conversation. Put any required delivery on the recipient's
+normal dialogue menu so the player can hand over evidence immediately.

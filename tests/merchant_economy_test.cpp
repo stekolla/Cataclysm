@@ -2,6 +2,7 @@
 #include "calendar.h"
 #include "catch/catch.hpp"
 #include "debug_log_capture.h"
+#include "dialogue.h"
 #include "faction.h"
 #include "item.h"
 #include "json.h"
@@ -9,9 +10,11 @@
 #include "mission.h"
 #include "npc.h"
 #include "npc/merchant.h"
+#include "npctalk.h"
 #include "npctrade.h"
 #include "options.h"
 #include "options_helpers.h"
+#include "player_helpers.h"
 #include "state_helpers.h"
 
 #include <algorithm>
@@ -192,6 +195,33 @@ TEST_CASE("merchant_validates_stock_references", "[data][merchant]") {
 }
 
 /// A partial purchase survives opening trade and an NPC save round trip.
+TEST_CASE("dialogue_transfers_existing_shop_once", "[integration][npc][trade][merchant]") {
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    auto& old_shop = spawn_npc(tripoint_bub_ms(60, 60, 0), "test_talker");
+    auto& recipient = spawn_npc(tripoint_bub_ms(62, 60, 0), "test_talker");
+    old_shop.merchant_override = merchant_id("test_merchant");
+    old_shop.commercial_stock["spares"].push_back(item::spawn("rock"));
+    old_shop.op_of_u.owed = 125;
+    old_shop.restock = calendar::turn + 1_days;
+    recipient.op_of_u.owed = 25;
+    auto context = dialogue{};
+    context.alpha = &get_avatar();
+    context.beta = &recipient;
+    auto json = std::istringstream(
+        R"({"effect": {"npc_take_over_shop": "test_merchant", "from_npc": "test_talker"}})");
+    auto reader = JsonIn(json);
+    const auto effects = talk_effect_t(reader.get_object());
+    effects.apply(context);
+    CHECK(recipient.merchant_type() == old_shop.merchant_type());
+    CHECK(old_shop.commercial_stock.empty());
+    CHECK(old_shop.op_of_u.owed == 0);
+    CHECK(recipient.restock == old_shop.restock);
+    effects.apply(context);
+    CHECK(recipient.op_of_u.owed == 150);
+    CHECK(recipient.commercial_stock.at("spares").size() == 1);
+}
+
 TEST_CASE("merchant_preserves_depleted_stock_through_save", "[integration][npc][trade][merchant]") {
     const auto restore_turn = restore_on_out_of_scope(calendar::turn);
     auto fixture = merchant_test();

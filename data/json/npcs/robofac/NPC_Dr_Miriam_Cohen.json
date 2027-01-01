@@ -112,6 +112,30 @@
         "topic": "TALK_MISSION_LIST_ASSIGNED",
         "condition": { "not": "has_no_assigned_mission" }
       },
+      {
+        "text": "I brought the tower flower for Rao.",
+        "condition": { "mission_delivery_available": "hub_tower_flower_delivery" },
+        "effect": { "mission_deliver": "hub_tower_flower_delivery" },
+        "reply": "Thank you. Priya can find out whether it still holds charge after being cut from the plant."
+      },
+      {
+        "text": "I have the conductive root junction.",
+        "condition": { "mission_delivery_available": "hub_conductive_junction_delivery" },
+        "effect": { "mission_deliver": "hub_conductive_junction_delivery" },
+        "reply": "Now Priya can compare the signals from the root junction with the charge in the flower."
+      },
+      {
+        "text": "The contractor died during the tower expedition.",
+        "condition": { "u_has_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "lost" },
+        "effect": { "u_add_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "loss_reported" },
+        "reply": "I'm sorry. That link matters to us, but so did the person who kept it running. The research payment still stands."
+      },
+      {
+        "text": "I have the conductive organ from the earlier assignment.",
+        "condition": { "mission_delivery_available": "hub_legacy_organ_delivery" },
+        "effect": { "mission_deliver": "hub_legacy_organ_delivery" },
+        "reply": "Thank you. Priya can compare its electrical response with the charge in the flower."
+      },
       { "text": "I'll come back another time.", "topic": "TALK_DONE" }
     ]
   },
@@ -478,7 +502,7 @@
       },
       {
         "text": "Where have they been found?",
-        "reply": "Among other places, in underground railway facilities. We have a report from a microlab station. I wouldn't assume an abandoned or unpowered building is harmless if one of these colonies has taken root there."
+        "reply": "In underground railway facilities, among other places. Now something has cut off our tower signal. Our contractor knows where to look."
       },
       { "text": "Where is Rao?", "reply": "Eastern workshop on the research floor, minus four." },
       {
@@ -487,9 +511,11 @@
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
-            {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
-            }
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO" } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB" } },
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "completed": true } },
+            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER", "completed": true } }
           ]
         }
       },
@@ -521,14 +547,14 @@
           "yes": "Priya is comparing its pulses with the blossom's discharge; the function of the whole colony isn't settled.",
           "no": {
             "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT",
-            "yes": "We're waiting for the conductive organ.",
+            "yes": "We're waiting for the conductive junction.",
             "no": {
               "u_has_var": "living_capacitors",
               "type": "dialogue",
               "context": "hub_xenoscience",
               "value": "complete",
-              "yes": "The blossom holds charge on its own. She needs the organ from a signal tree to investigate coordination.",
-              "no": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "yes": "Priya is waiting for an indigo blossom sample.", "no": "" }
+              "yes": "The blossom holds charge on its own. Priya wants to examine how a colony connects itself to other equipment.",
+              "no": "Priya is waiting for an indigo flower specimen."
             }
           }
         },
@@ -542,7 +568,8 @@
               "context": "hub_xenoscience",
               "value": "complete"
             },
-            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" },
+            { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" }
           ]
         }
       },
@@ -553,7 +580,11 @@
           "and": [
             { "not": "has_no_assigned_mission" },
             {
-              "or": [ { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" }, { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" } ]
+              "or": [
+                { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" },
+                { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT" },
+                { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" }
+              ]
             }
           ]
         }
@@ -578,7 +609,7 @@
       },
       {
         "text": "Is this at the same kind of site?",
-        "reply": "Yes. Search the marked station, beyond the platform this time. The target is the organ, not the rest of the colony.",
+        "reply": "This time we need the root junction deep inside a microlab. Follow the subway to the platform and head past it into the electrical equipment room.",
         "condition": {
           "and": [
             { "not": "has_no_available_mission" },
@@ -602,7 +633,7 @@
     "type": "talk_topic",
     "id": "TALK_HUB_COHEN_SHOGGOTH",
     "allow_back": true,
-    "dynamic_line": "Gabriel Okafor has been looking through reports about an organism that can replace damaged tissue at extraordinary speed. The older records call it a shoggoth. Think of a large, constantly changing mass of flesh rather than an animal with a fixed shape. Some of the old research was done in a containment facility at the Central Lab. I'd like to recover the records before we even consider approaching a specimen.",
+    "dynamic_line": "Gabriel Okafor has been looking through reports about an organism that can replace damaged tissue at extraordinary speed. The older records call it a shoggoth. Think of a large, constantly changing mass of flesh rather than an animal with a fixed shape. An XEDRA team kept some of the records in a concealed laboratory in an office tower. I'd like to recover them before we even consider approaching a specimen.",
     "responses": [
       {
         "text": "How is it different from a blob?",
@@ -659,7 +690,7 @@
               "type": "dialogue",
               "context": "hub_xenoscience",
               "value": "complete",
-              "yes": "The records describe a breach in the lower bay. Gabriel needs a viable tissue sample.",
+              "yes": "The records describe a breach on the sixth underground level of a mutagen laboratory. Gabriel needs a viable tissue sample.",
               "no": {
                 "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE",
                 "yes": "We're waiting for the records from the surface office.",
@@ -763,12 +794,88 @@
       },
       { "text": "Where can I talk to Weiss?", "reply": "In the library southeast of the elevator on minus three." },
       {
+        "text": "How could I help with the physics research later?",
+        "condition": {
+          "and": [
+            {
+              "not": {
+                "or": [
+                  {
+                    "and": [
+                      { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
+                    ]
+                  },
+                  {
+                    "and": [
+                      { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                    ]
+                  },
+                  {
+                    "and": [
+                      { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                    ]
+                  },
+                  {
+                    "and": [
+                      { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                      { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                    ]
+                  }
+                ]
+              }
+            },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } },
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } }
+          ]
+        },
+        "reply": "Start with the field investigations. Once we can compare results from three completed lines of research, I can justify sending someone after the old physics records."
+      },
+      {
         "text": "What would help him with the comparison?",
         "topic": "TALK_HUB_COHEN_PHYSICS_OFFER",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } },
+            {
+              "or": [
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                }
+              ]
+            }
           ]
         }
       },
@@ -1009,78 +1116,112 @@
   {
     "type": "talk_topic",
     "id": "TALK_HUB_COHEN_LEECH_OFFER",
-    "dynamic_line": "Priya would like one of the deep indigo flowers. We have a location where a colony has spread onto a subway platform at a microlab station. With a specimen, she can see whether the flower is simply passing current from the rest of the plant or storing energy in its own tissue. Two Hub coins if you can bring one back.",
+    "dynamic_line": "Rao needs an indigo flower from a power leech colony. I'll pay two Hub coins. If we've lost contact with the field teams, the radio tower is where we should start.",
     "responses": [
       {
-        "text": "What am I looking for?",
-        "reply": "A large fern crowned with indigo flowers. You'll need to recover a flower from the blossom itself, not one of the other creatures around it.",
+        "text": "Where do I meet the contractor?",
         "condition": {
           "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
             {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
-            }
-          ]
-        }
-      },
-      {
-        "text": "Does it need to be alive?",
-        "reply": "A recovered flower specimen is enough for the experiments we have in mind.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+              "and": [
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "completed": true } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER", "completed": true } }
+              ]
+            },
             {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
-            }
-          ]
-        }
-      },
-      {
-        "text": "I'll bring back a flower.",
-        "reply": "Use the subway to reach the marked station. Look for the indigo blossom on the platform and butcher it for a flower. Don't rely on powered equipment close to the colony; keep a way back into the tunnel.",
-        "condition": {
-          "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
-            {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO", "completed": true },
+                  { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB", "completed": true },
+                  {
+                    "u_has_var": "tower_contact",
+                    "type": "dialogue",
+                    "context": "hub_xenoscience",
+                    "value": "restored"
+                  }
+                ]
+              }
             }
           ]
         },
-        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS" }
+        "reply": "Outside on the surface. Speak to the contractor there. You can prepare before agreeing to head out."
       },
       {
-        "text": "Not right now.",
-        "topic": "TALK_NONE",
+        "text": "I'll meet the contractor.",
         "condition": {
           "and": [
-            { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
             {
-              "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+              "and": [
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "completed": true } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER", "completed": true } }
+              ]
+            },
+            {
+              "not": {
+                "or": [
+                  { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO", "completed": true },
+                  { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB", "completed": true },
+                  {
+                    "u_has_var": "tower_contact",
+                    "type": "dialogue",
+                    "context": "hub_xenoscience",
+                    "value": "restored"
+                  }
+                ]
+              }
             }
           ]
-        }
+        },
+        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" },
+        "reply": "Meet the contractor outside. You can decide when to leave."
       },
       {
-        "text": "Back to the investigation.",
-        "topic": "TALK_NONE",
+        "text": "I'll bring you a flower from the microlab.",
         "condition": {
-          "not": {
-            "and": [
-              { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
-              {
-                "not": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
-              }
-            ]
-          }
-        }
+          "and": [
+            {
+              "and": [
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO" } },
+                { "not": { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB" } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS", "completed": true } },
+                { "not": { "u_has_mission": "MISSION_HUB_LIVING_CAPACITORS_TOWER", "completed": true } }
+              ]
+            },
+            {
+              "or": [
+                { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RADIO", "completed": true },
+                { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB", "completed": true },
+                {
+                  "u_has_var": "tower_contact",
+                  "type": "dialogue",
+                  "context": "hub_xenoscience",
+                  "value": "restored"
+                }
+              ]
+            }
+          ]
+        },
+        "effect": { "add_mission": "MISSION_HUB_LIVING_CAPACITORS" },
+        "reply": "Find the indigo blossom on the subway platform. Butcher it to bring back a flower."
       },
+      { "text": "Another time.", "topic": "TALK_NONE" },
       { "text": "I need to go.", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_HUB_COHEN_SHOGGOTH_OFFER",
-    "dynamic_line": "The Central Lab had a team studying these organisms before the collapse. We know where the surface offices are, and Gabriel believes a copy of their containment records was kept there. I'd like you to retrieve the records, not an organism. Three Hub coins for the documents.",
+    "dynamic_line": "An XEDRA research team kept a copy of the containment records in its concealed laboratory. It was built into an office tower. Recover the dossier so Gabriel can find out where they held the specimens. I'll pay three Hub coins.",
     "responses": [
       {
         "text": "Why not go straight for a sample?",
@@ -1095,8 +1236,8 @@
         }
       },
       {
-        "text": "Do I need to enter the underground lab?",
-        "reply": "Not for this assignment. Look in the marked surface office.",
+        "text": "Where is the hidden laboratory?",
+        "reply": "In the upper floors of the marked tower. Look for the lab stairs and search the restricted rooms on level six.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
@@ -1108,7 +1249,7 @@
       },
       {
         "text": "I'll look for the records.",
-        "reply": "Stay on the surface. Search the marked office for the classified shoggoth records. Don't enter the containment levels for our sake.",
+        "reply": "Search the concealed laboratory on level six. We need the classified records. They should explain where the specimens were kept.",
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_HUB_LIMITS_OF_LIFE" } },
@@ -1179,7 +1320,39 @@
         "condition": {
           "and": [
             { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4", "completed": true } },
-            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } }
+            { "not": { "u_has_mission": "MISSION_ROBOFAC_INTERCOM_4" } },
+            {
+              "or": [
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_COLLECTIVE_INTELLIGENCE", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                },
+                {
+                  "and": [
+                    { "u_has_mission": "MISSION_HUB_LIVING_CIRCUIT", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_BEYOND_OUR_ENGINEERING", "completed": true },
+                    { "u_has_mission": "MISSION_HUB_INDEFINITE_REGENERATION", "completed": true }
+                  ]
+                }
+              ]
+            }
           ]
         },
         "effect": { "add_mission": "MISSION_ROBOFAC_INTERCOM_4" }
@@ -1620,8 +1793,8 @@
         "condition": { "u_has_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
       },
       {
-        "text": "What is the signal tree organ doing?",
-        "reply": "The tissue passes a pulse through several branches in sequence. That suggests a way for a signal to spread, but it doesn't prove the tree is directing the other plants. I'd like to compare the timing of those pulses with the blossom's discharge.",
+        "text": "What can you tell from the conductive tissue?",
+        "reply": "A pulse travels from one group of fibers to the next. That gives us a way to measure how a signal spreads within a colony. I'd like to compare the timing of those pulses with the blossom's discharge.",
         "condition": { "u_has_var": "living_circuit", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
       },
       {
@@ -2028,24 +2201,29 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_LIVING_CIRCUIT",
     "name": { "str": "The Living Circuit" },
-    "description": "Recover one conductive organ from the signal tree at the marked microlab station.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
-    "goal": "MGOAL_FIND_ITEM",
-    "item": "hub_signal_tree_organ",
+    "description": "Recover the conductive root junction where the leech colony contacts the electrical equipment inside the marked microlab. Bring it to Director Cohen for <reward_count:RobofacCoin> Hub coins.",
     "difficulty": 4,
     "value": 750,
     "origins": [ "ORIGIN_SECONDARY" ],
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "microlab_sub_station",
+        "om_terrain": "microlab_generic_sub_entry",
         "om_special": "4x4_microlab",
         "reveal_radius": 1,
         "z": -2
       },
       "update_mapgen": {
-        "place_monster": [ { "monster": "mon_leech_radio", "x": 12, "y": 19 }, { "monster": "mon_leech_pod_cluster", "x": 14, "y": 21 } ],
+        "set": [ { "point": "terrain", "id": "t_current_trans", "x": 15, "y": 6 } ],
+        "place_item": [ { "item": "hub_conductive_root_junction", "x": 16, "y": 6, "guaranteed": true } ],
+        "place_monster": [
+          { "monster": "mon_leech_radio", "x": 15, "y": 9 },
+          { "monster": "mon_leech_stalk", "x": 10, "y": 8 },
+          { "monster": "mon_leech_pod_cluster", "x": 15, "y": 10 }
+        ],
         "require_success": true
-      }
+      },
+      "effect": { "set_mission_var": "field_method", "value": "root" }
     },
     "end": {
       "effect": [
@@ -2054,21 +2232,78 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover one conductive organ from the marked station's signal tree.",
-      "offer": "The flower retained charge after we separated it from the rest of the plant. Priya would now like to see how it receives a signal to discharge. There is a larger form in the colony, with branches that light up; we call it a signal tree. She needs its conductive organ. I'll pay three coins.",
-      "accepted": "Search the rooms beyond the platform. The tree flashes before it discharges. Keep your escape route clear; you don't need to eliminate everything growing there.",
+      "describe": "Recover the conductive root junction inside the microlab.",
+      "offer": "The flower stores a charge. Rao wants to know how the colony knows when to discharge it. One growth has reached the electrical equipment inside a microlab. Bring back the root junction where it meets the equipment. Three Hub coins.",
+      "accepted": "Take the subway to the marked site. Go past the platform into the lab and look near the electrical equipment. We need the entire junction, including the darker fibers at its base.",
       "rejected": "All right. Priya can continue measuring the flower.",
-      "advice": "Watch for discharges and keep a route to the tunnel.",
-      "inquire": "Have you recovered the conductive organ?",
-      "success": "Thank you. Now Priya has material from two very different parts of the colony. If their electrical responses fit together, we may be able to work out how a discharge is coordinated.",
+      "advice": "Watch for discharges in the equipment room and keep a route to the tunnel.",
+      "inquire": "Have you found the root junction?",
+      "success": "Now Priya has material from two parts of the colony. She can compare their electrical responses and see how the discharge is coordinated.",
       "failure": "We'll make do with the blossom data."
-    }
+    },
+    "targets": { "research_director": "npc", "cohen_office": "location" },
+    "report_to_giver": false,
+    "stages": [
+      {
+        "id": "default",
+        "description": "Follow the marked route into the microlab and recover a specimen.",
+        "objectives": {
+          "any_of": [
+            {
+              "id": "junction_assignment",
+              "goal": "MGOAL_CONDITION",
+              "condition": { "mission_var": "field_method", "value": "root" }
+            },
+            { "id": "legacy_organ", "goal": "MGOAL_FIND_ITEM", "item": "hub_signal_tree_organ" }
+          ]
+        },
+        "transitions": [
+          { "completed_objective": "junction_assignment", "next_stage": "retrieve_junction" },
+          { "next_stage": "report_legacy_organ" }
+        ],
+        "end": { "register_mission_giver": "research_director" }
+      },
+      {
+        "id": "retrieve_junction",
+        "description": "Go past the subway platform and find the conductive root junction by the electrical equipment.",
+        "objectives": { "id": "recover_junction", "goal": "MGOAL_FIND_ITEM", "item": "hub_conductive_root_junction" }
+      },
+      {
+        "id": "report_junction",
+        "description": "Deliver the root junction to Director Cohen.",
+        "objectives": {
+          "id": "hub_conductive_junction_delivery",
+          "goal": "MGOAL_DELIVER",
+          "recipient": "research_director",
+          "item": "hub_conductive_root_junction"
+        },
+        "destination": "cohen_office",
+        "start": {
+          "assign_mission_target": { "om_terrain": "robofachq_exe_a3", "om_special": "hub_01", "z": -2, "register_as": "cohen_office" }
+        },
+        "transitions": [ { "next_stage": "@complete" } ]
+      },
+      {
+        "id": "report_legacy_organ",
+        "description": "Bring the organ from the earlier signal tree assignment to Director Cohen at Hub 01.",
+        "destination": "cohen_office",
+        "start": {
+          "assign_mission_target": { "om_terrain": "robofachq_exe_a3", "om_special": "hub_01", "z": -2, "register_as": "cohen_office" }
+        },
+        "objectives": {
+          "id": "hub_legacy_organ_delivery",
+          "goal": "MGOAL_DELIVER",
+          "recipient": "research_director",
+          "item": "hub_signal_tree_organ"
+        }
+      }
+    ]
   },
   {
     "type": "mission_definition",
     "id": "MISSION_HUB_LIMITS_OF_LIFE",
     "name": { "str": "The Limits of Life" },
-    "description": "Recover the classified shoggoth containment records from the marked Central Lab surface office.  Bring them to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "description": "Find the classified containment records at the marked research site. Bring them to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_shoggoth_records",
     "difficulty": 4,
@@ -2078,13 +2313,13 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "central_lab_surface_office",
+        "om_terrain": "tower_lab_finale",
         "om_terrain_match_type": "TYPE",
-        "om_special": "Central Lab",
+        "om_special": "office_tower_hiddenlab",
         "reveal_radius": 1,
-        "z": 0
+        "z": 6
       },
-      "update_mapgen": { "place_item": [ { "item": "hub_shoggoth_records", "x": 10, "y": 9, "guaranteed": true } ], "require_success": true }
+      "update_mapgen": { "place_item": [ { "item": "hub_shoggoth_records", "x": 11, "y": 22, "guaranteed": true } ], "require_success": true }
     },
     "end": {
       "effect": [
@@ -2093,13 +2328,13 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover classified shoggoth records from Central Lab's surface offices.",
-      "offer": "The Central Lab had a team studying these organisms before the collapse. We know where the surface offices are, and Gabriel believes a copy of their containment records was kept there. I'd like you to retrieve the records, not an organism. Three Hub coins for the documents.",
-      "accepted": "Stay on the surface. Search the marked office for the classified shoggoth records. Don't enter the containment levels for our sake.",
+      "describe": "Recover classified shoggoth records from the marked laboratory.",
+      "offer": "One of XEDRA's research teams hid a laboratory behind the office floors of a tower. Gabriel believes the team stored a copy of its shoggoth containment records there. I'll pay three Hub coins if you can find them.",
+      "accepted": "Look for the lab stairs in the marked tower. The records are on the sixth level in the restricted laboratory. The dossier should tell us where the specimens were kept.",
       "rejected": "That's fine. We can continue reviewing the material we have.",
-      "advice": "The records are on the surface; do not descend for this task.",
+      "advice": "Search the restricted rooms at the marked location for the dossier.",
       "inquire": "Have you found the containment records?",
-      "success": "Thank you. There are logs here about shapes returning after injury, not simply tissue growing back. There's also a breach report from the lower containment bay. Gabriel will want to read this very carefully.",
+      "success": "Here is a breach report for the sixth underground level of a mutagen lab. Gabriel can use the facility records to tell you how to get there.",
       "failure": "I'll tell Gabriel not to expect the records."
     }
   },
@@ -2107,7 +2342,7 @@
     "type": "mission_definition",
     "id": "MISSION_HUB_INDEFINITE_REGENERATION",
     "name": { "str": "Indefinite Regeneration" },
-    "description": "Recover one viable shoggoth tissue specimen from the breached containment bay on level -10 of the Central Lab.  Report to Director Cohen at Hub 01 for <reward_count:RobofacCoin> Hub coins.",
+    "description": "Recover viable shoggoth tissue from the marked containment breach. Report to Director Cohen for <reward_count:RobofacCoin> Hub coins.",
     "goal": "MGOAL_FIND_ITEM",
     "item": "hub_shoggoth_tissue",
     "difficulty": 6,
@@ -2116,13 +2351,13 @@
     "start": {
       "assign_mission_target": {
         "plan_from_special": "hub_01",
-        "om_terrain": "central_lab_finale_access_bay",
+        "om_terrain": "lab_2x2_MUT_tier_2_NE",
         "om_terrain_match_type": "TYPE",
-        "om_special": "Central Lab",
+        "om_special": "lab_mutagen_6_level",
         "reveal_radius": 1,
-        "z": -10
+        "z": -6
       },
-      "update_mapgen": { "place_monster": [ { "monster": "mon_shoggoth", "x": 12, "y": 19 } ], "require_success": true }
+      "update_mapgen": { "place_monster": [ { "monster": "mon_shoggoth", "x": 14, "y": 18 } ], "require_success": true }
     },
     "end": {
       "effect": [
@@ -2136,11 +2371,11 @@
       ]
     },
     "dialogue": {
-      "describe": "Recover viable tissue from the shoggoth in the lower containment bay.",
-      "offer": "Gabriel has read the records. The lower containment bay held an organism which apparently restored structures that had been destroyed. He needs viable tissue to see whether that response continues after separation. The bay is ten levels below ground. I won't pretend it's a routine retrieval. Six Hub coins for a specimen, if you're willing.",
-      "accepted": "The bay is on minus ten. Plan your way out before you approach it. Heat may slow its recovery; don't count on slow attrition. Once the creature is down, recover the viable tissue and leave.",
+      "describe": "Recover viable tissue from the shoggoth at the marked containment breach.",
+      "offer": "Gabriel traced the breach to a mutagen laboratory. A shoggoth was kept six levels below ground. We need viable tissue to find out whether it can still repair itself after separation. Six Hub coins for a specimen.",
+      "accepted": "The breach is on minus six. Plan your way out first. Heat may slow its recovery. Once the creature is down, get the viable tissue and leave.",
       "rejected": "I understand. We have no intention of sending someone in who isn't ready.",
-      "advice": "Minus ten; heat slowed regeneration in the old records. Keep an escape route.",
+      "advice": "Follow the mark down to the breach. Heat slowed regeneration in the old records. Keep an escape route.",
       "inquire": "Have you recovered viable tissue?",
       "success": "It's still repairing damage along the edges. Gabriel can examine that response without having to keep a whole creature alive down here. You've saved us from a much more dangerous experiment.",
       "failure": "We won't ask another contractor to go down there until we've reviewed what happened."
@@ -2161,6 +2396,11 @@
         "om_terrain": "microlab_portal_elevator_nether_glass",
         "om_special": "physics_microlab",
         "z": -10
+      },
+      "update_mapgen": {
+        "unless_item_present": "physics_anomaly_epsilon",
+        "place_item": [ { "item": "physics_anomaly_epsilon", "x": 14, "y": 5, "guaranteed": true } ],
+        "require_success": true
       }
     },
     "end": { "effect": { "u_buy_item": "RobofacCoin", "count": 4 } },
@@ -2221,6 +2461,186 @@
       "success": "Elias will be glad to see this. Now he can compare the two kinds of material under controlled conditions. I don't know whether that will tell us what the larger creature does in a colony, but at least we'll have something to test.",
       "success_lie": "We need the actual specimen.",
       "failure": "We'll work with the ordinary samples for now."
+    }
+  },
+  {
+    "type": "mission_definition",
+    "id": "MISSION_HUB_LIVING_CAPACITORS_TOWER",
+    "name": { "str": "Living Capacitors" },
+    "description": "Meet the Hub contractor, restore the radio tower link, and recover an indigo flower for Rao.",
+    "difficulty": 3,
+    "value": 500,
+    "origins": [ "ORIGIN_SECONDARY" ],
+    "followup": "MISSION_HUB_LIVING_CIRCUIT",
+    "has_generic_rewards": false,
+    "report_to_giver": false,
+    "targets": {
+      "tower": "location",
+      "hub_entrance": "location",
+      "contractor": "npc",
+      "signal_tree": "creature",
+      "transmitter": "terminal",
+      "research_director": "npc",
+      "cohen_office": "location"
+    },
+    "start": {
+      "register_mission_giver": "research_director",
+      "assign_mission_target": {
+        "plan_from_special": "hub_01",
+        "om_terrain": "radio_tower_1",
+        "om_special": "Radio Tower 1",
+        "z": 0,
+        "register_as": "tower"
+      },
+      "update_mapgen": {
+        "location": "tower",
+        "place_monster": [
+          { "monster": "mon_leech_radio", "x": 12, "y": 9, "mission_target": "signal_tree" },
+          { "monster": "mon_leech_blossom", "x": 11, "y": 5 },
+          { "monster": "mon_leech_stalk", "x": 14, "y": 5 },
+          { "monster": "mon_leech_stalk", "x": 10, "y": 8 }
+        ],
+        "place_computers": [
+          {
+            "name": "Hub field transmitter",
+            "x": 18,
+            "y": 13,
+            "security": 0,
+            "mission_target": "transmitter",
+            "options": [ { "name": "Run link check and restore communications", "action": "mission_signal" } ]
+          }
+        ],
+        "place_item": [ { "item": "leech_flower", "x": 16, "y": 14, "guaranteed": true } ],
+        "require_success": true
+      }
+    },
+    "stages": [
+      {
+        "id": "meet_contractor",
+        "destination": "hub_entrance",
+        "failure_next": "depart_alone",
+        "description": "Meet the contractor at the Hub entrance. Prepare before you agree to head out.",
+        "start": {
+          "assign_mission_target": {
+            "om_terrain": "robofachq_surface_entrance",
+            "om_special": "hub_01",
+            "z": 0,
+            "reveal_radius": 1,
+            "register_as": "hub_entrance",
+            "bind_mission_npc": { "target": "contractor", "template": "robofac_merc_1" }
+          },
+          "effect": { "u_add_var": "tower_expedition", "type": "dialogue", "context": "hub_xenoscience", "value": "preparing" }
+        },
+        "objectives": {
+          "id": "depart",
+          "goal": "MGOAL_INTERACT",
+          "target": "contractor",
+          "action": "depart_for_tower",
+          "end": {
+            "effect_npc": "contractor",
+            "effect": [
+              "follow_only",
+              { "npc_add_var": "temporal_follower", "type": "general", "context": "robofac_merc_1", "value": "yes" }
+            ]
+          }
+        },
+        "transitions": [ { "next_stage": "clear_tower" } ]
+      },
+      {
+        "id": "depart_alone",
+        "description": "The contractor is unavailable. Continue to the radio tower on your own.",
+        "start": {
+          "effect": { "u_add_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "unavailable" }
+        },
+        "objectives": { "id": "go_alone", "goal": "MGOAL_NULL" }
+      },
+      {
+        "id": "clear_tower",
+        "destination": "tower",
+        "description": "Neutralize the signal tree interfering with the radio tower. You can do this with or without the contractor.",
+        "start": {
+          "effect": { "u_add_var": "tower_expedition", "type": "dialogue", "context": "hub_xenoscience", "value": "at_tower" },
+          "reveal_mission_location": { "target": "tower", "radius": 1 }
+        },
+        "objectives": { "id": "neutralize_tree", "goal": "MGOAL_KILL_MONSTER", "target": "signal_tree" }
+      },
+      {
+        "id": "restore_tower",
+        "destination": "tower",
+        "description": "Run the link check at the transmitter inside the tower building.",
+        "objectives": { "id": "confirm_link", "goal": "MGOAL_COMPUTER_TOGGLE", "target": "transmitter" },
+        "end": { "effect": { "u_add_var": "tower_contact", "type": "dialogue", "context": "hub_xenoscience", "value": "restored" } },
+        "transitions": [
+          {
+            "condition": { "u_has_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "unavailable" },
+            "next_stage": "recover_flower"
+          }
+        ]
+      },
+      {
+        "id": "retrieve_flower",
+        "destination": "tower",
+        "description": "Recover an indigo flower. There is a trapped flower by the transmitter if the blossom was destroyed.",
+        "objectives": { "id": "take_flower", "goal": "MGOAL_FIND_ITEM", "item": "leech_flower" }
+      },
+      {
+        "id": "escort_home",
+        "destination": "hub_entrance",
+        "failure_next": "escort_lost",
+        "description": "Return to the Hub entrance with the contractor.",
+        "objectives": { "id": "bring_back_contractor", "goal": "MGOAL_ESCORT", "target": "contractor", "destination": "hub_entrance" },
+        "end": {
+          "effect_npc": "contractor",
+          "effect": [
+            "stop_following",
+            "assign_guard",
+            { "npc_lose_var": "temporal_follower", "type": "general", "context": "robofac_merc_1" },
+            { "u_adjust_var": "favor", "type": "favor_owed_to_u", "context": "robofac_merc_1", "adjustment": 1 },
+            { "u_add_var": "helped_with_missions", "type": "general", "context": "robofac_merc_1", "value": "yes" },
+            { "u_add_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "returned" }
+          ]
+        },
+        "transitions": [ { "next_stage": "report_flower" } ]
+      },
+      {
+        "id": "escort_lost",
+        "description": "The contractor did not survive. Take the specimen to Director Cohen.",
+        "start": { "effect": { "u_add_var": "tower_contractor", "type": "dialogue", "context": "hub_xenoscience", "value": "lost" } },
+        "objectives": { "id": "continue_without_contractor", "goal": "MGOAL_NULL" },
+        "transitions": [ { "next_stage": "report_flower" } ]
+      },
+      {
+        "id": "recover_flower",
+        "destination": "tower",
+        "description": "Recover an indigo flower from the site. Check beside the transmitter if the blossom was destroyed.",
+        "objectives": { "id": "take_flower_alone", "goal": "MGOAL_FIND_ITEM", "item": "leech_flower" }
+      },
+      {
+        "id": "report_flower",
+        "description": "Return to Director Cohen at Hub 01 and hand over the indigo flower.",
+        "objectives": { "id": "hub_tower_flower_delivery", "goal": "MGOAL_DELIVER", "recipient": "research_director", "item": "leech_flower" },
+        "destination": "cohen_office",
+        "start": {
+          "assign_mission_target": { "om_terrain": "robofachq_exe_a3", "om_special": "hub_01", "z": -2, "register_as": "cohen_office" }
+        }
+      }
+    ],
+    "end": {
+      "effect": [
+        { "u_buy_item": "RobofacCoin", "count": 2 },
+        { "u_add_var": "living_capacitors", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" },
+        { "u_add_var": "tower_expedition", "type": "dialogue", "context": "hub_xenoscience", "value": "complete" }
+      ]
+    },
+    "dialogue": {
+      "describe": "Help restore the Hub radio link and recover an indigo flower for Rao.",
+      "offer": "Our tower has gone quiet. Meet the contractor outside, get our radio link back and bring Rao a flower from the colony.",
+      "accepted": "Speak to the contractor at the entrance when you are ready.",
+      "rejected": "We can manage with short-range radios for a little longer.",
+      "advice": "The transmitter is inside the tower building. Look nearby for a flower if the blossom was destroyed.",
+      "inquire": "I need a flower for Rao and confirmation that the link is back up.",
+      "success": "The field teams can hear us again, and Priya has her flower. Here are your two coins.",
+      "failure": "We still have a problem with that radio link."
     }
   }
 ]

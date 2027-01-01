@@ -26,6 +26,7 @@
 #include "options_helpers.h"
 #include "overmap/overmapbuffer.h"
 #include "overmap/overmapbuffer_registry.h"
+#include "player_helpers.h"
 #include "state_helpers.h"
 
 #include <sstream>
@@ -280,31 +281,36 @@ TEST_CASE("mission_target_placement_preserves_unavailable_offers", "[integration
     pocket.bounds.min_bound = {0, 0, -1};
     pocket.bounds.max_bound = {OMAPX - 1, OMAPY - 1, 1};
     buffer.set_pocket_info(pocket);
-    auto giver = npc();
-    giver.setID(dialogue_test_helpers::allocate_character_id(), true);
-    auto job = mission_type_id("MISSION_TEST_TARGET_OFFER")->create(giver.getID());
+    auto giver = make_shared_fast<npc>();
+    giver->setID(dialogue_test_helpers::allocate_character_id(), true);
+    giver->set_dimension(dim);
+    const auto origin = project_remain<coords::sm>(player.abs_pos());
+    giver->spawn_at_precise(origin.quotient, origin.remainder_tripoint);
+    auto job = mission_type_id("MISSION_TEST_TARGET_OFFER")->create(giver->getID());
+    buffer.insert_npc(giver);
+    const auto remove_giver = on_out_of_scope([&] { buffer.remove_npc(giver->getID()); });
     job.set_dimension(dim);
-    giver.add_new_mission(&job);
-    giver.chatbin.mission_selected = &job;
-    const auto surface = player.abs_omt_pos() + tripoint_rel_omt(4, 4, 0);
+    giver->add_new_mission(&job);
+    giver->chatbin.mission_selected = &job;
+    const auto surface = giver->abs_omt_pos() + tripoint_rel_omt(4, 4, 0);
     const auto basement = surface + tripoint_rel_omt(0, 0, -1);
     const auto upstairs = surface + tripoint_rel_omt(0, 0, 1);
     buffer.ter_set(basement, oter_str_id("empty_rock").id());
     buffer.ter_set(upstairs, oter_str_id("open_air").id());
 
-    talk_function::assign_mission(giver);
+    talk_function::assign_mission(*giver);
     REQUIRE_FALSE(job.is_assigned());
     CHECK_FALSE(job.has_failed());
     CHECK_FALSE(job.has_target());
     CHECK_FALSE(job.variable_equals("started", "yes"));
     CHECK(player.get_active_missions().empty());
     CHECK(player.get_failed_missions().empty());
-    REQUIRE(giver.chatbin.missions.size() == 1);
-    CHECK(giver.chatbin.missions.front() == &job);
-    CHECK(giver.chatbin.missions_assigned.empty());
+    REQUIRE(giver->chatbin.missions.size() == 1);
+    CHECK(giver->chatbin.missions.front() == &job);
+    CHECK(giver->chatbin.missions_assigned.empty());
 
     SECTION("a terrain type objective can start without a suggested marker") {
-        auto hint = mission_type_id("MISSION_TEST_OPTIONAL_MARKER")->create(giver.getID());
+        auto hint = mission_type_id("MISSION_TEST_OPTIONAL_MARKER")->create(giver->getID());
         hint.set_dimension(dim);
         hint.assign(player);
         CHECK(hint.in_progress());
@@ -313,17 +319,18 @@ TEST_CASE("mission_target_placement_preserves_unavailable_offers", "[integration
     SECTION("one valid surface tile becomes available") {
         buffer.ter_set(surface, oter_str_id("test_seeded_fallback_ground").id());
         SECTION("retry resolves the basement before running start effects") {
-            talk_function::assign_mission(giver);
+            talk_function::assign_mission(*giver);
             REQUIRE(job.in_progress());
             CHECK(job.get_target() == basement);
             CHECK(job.variable_equals("started", "yes"));
-            CHECK(giver.chatbin.missions.empty());
-            CHECK(giver.chatbin.missions_assigned.size() == 1);
+            CHECK(giver->chatbin.missions.empty());
+            CHECK(giver->chatbin.missions_assigned.size() == 1);
             CHECK(player.get_active_mission() == &job);
         }
         SECTION("an upper floor uses the same surface origin") {
             mission_target_params params;
             params.mission_pointer = &job;
+            params.origin_u = false;
             params.overmap_terrain = "test_seeded_reservation_marker";
             params.overmap_special = overmap_special_id("test_mission_floors");
             params.search_range = 8;
@@ -334,6 +341,60 @@ TEST_CASE("mission_target_placement_preserves_unavailable_offers", "[integration
             CHECK(buffer.overmap_special_at(point) == overmap_special_id("test_mission_floors"));
         }
     }
+}
+
+// Resolves a real overmap NPC and checks the resident map and avatar inventory before placement.
+TEST_CASE(
+    "mission_binds_an_existing_contact_and_avoids_duplicate_items", "[integration][mission]") {
+    auto saved_player = avatar();
+    auto& player = get_avatar();
+    std::swap(player, saved_player);
+    const auto restore_player = on_out_of_scope([&] { std::swap(player, saved_player); });
+    clear_all_state();
+    const auto cleanup = on_out_of_scope([] { clear_all_state(); });
+    player.setID(dialogue_test_helpers::allocate_character_id(), true);
+    player.setpos(tripoint_bub_ms(60, 60, 0));
+    const auto site = player.abs_omt_pos();
+    auto& buffer = get_overmapbuffer(player.get_dimension());
+    const auto terrain = buffer.ter(site);
+    const auto restore_terrain = on_out_of_scope([&] { buffer.ter_set(site, terrain); });
+    buffer.ter_set(site, oter_str_id("field").id());
+    auto& here = get_map();
+    const auto pos = [&](int x, int y) {
+        return abs_to_map_local(here, project_to<coords::ms>(site) + point_rel_ms(x, y));
+    };
+    auto giver = npc();
+    giver.setID(dialogue_test_helpers::allocate_character_id(), true);
+    auto job = mission_type_id("MISSION_TEST_EXISTING_NPC")->create(giver.getID());
+    auto& neighbor = spawn_npc(pos(26, 8), "test_talker");
+    const auto destination = pos(10, 10);
+    const auto original_position = pos(15, 15);
+    const auto rock = itype_id("rock");
+
+    SECTION("an identical contact on a different tile cannot substitute") {
+        job.assign(player);
+        CHECK_FALSE(job.is_assigned());
+        CHECK(here.i_at(destination).empty());
+        return;
+    }
+
+    auto& contact = spawn_npc(pos(8, 8), "test_talker");
+    bool expect_placement = true;
+    SECTION("no specimen remains") {}
+    SECTION("the specimen is carried") {
+        player.i_add(item::spawn(rock));
+        expect_placement = false;
+    }
+    SECTION("the specimen is elsewhere on the destination tile") {
+        here.add_item(original_position, item::spawn(rock));
+        expect_placement = false;
+    }
+    job.assign(player);
+    REQUIRE(job.in_progress());
+    CHECK(job.get_target() == site);
+    CHECK_FALSE(job.notify_interaction(neighbor, "contact", "introduce"));
+    CHECK(job.notify_interaction(contact, "contact", "introduce"));
+    CHECK(here.i_at(destination).size() == (expect_placement ? 1 : 0));
 }
 
 // Requires the active avatar and resident map used by mission assignment and mapgen updates.

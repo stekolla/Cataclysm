@@ -30,7 +30,7 @@ He is willing to investigate dangerous biological systems, but does not consider
 
 ## Dialogue and quest role
 
-Okafor describes shoggoth morphology, extreme regenerative capabilities and the challenges of containing viable tissue. His first investigation seeks pre-Cataclysm research records; the second seeks a viable specimen once those records have been reviewed.
+Okafor describes shoggoth morphology, extreme regenerative capabilities and the challenges of containing viable tissue. The first investigation recovers classified records from a concealed office tower laboratory. The records identify the breach in a deep mutagen laboratory where the second investigation recovers viable tissue.
 
 He should provide practical information about the danger of the encounter without claiming certainty about every weakness or combat tactic. His scientific explanations distinguish shoggoth regeneration from blob adaptation.
 

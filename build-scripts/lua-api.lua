@@ -27,6 +27,7 @@
 ---@field examine_functions table<string, function>
 ---@field activity_functions table<string, function>
 ---@field mission_effect_functions table<string, fun(params: { user: Character })>
+---@field monster_ai_functions table<string, function>
 ---@field dialogue_effect_functions table<string, function>
 ---@field bionic_functions table<string, table>
 ---@field mutation_functions table<string, table>

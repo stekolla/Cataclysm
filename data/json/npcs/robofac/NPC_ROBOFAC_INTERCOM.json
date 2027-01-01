@@ -152,6 +152,7 @@
       "assign_mission_target": {
         "plan_from_special": "hub_01",
         "om_terrain": "road_ew",
+        "require_no_vehicles": true,
         "om_terrain_match_type": "EXACT",
         "reveal_radius": 2,
         "random": true,
@@ -232,7 +233,7 @@
       "rejected": "All right. Come back when you're ready.",
       "advice": "Expect dangerous creatures and a potentially toxic environment. Bring suitable protection; if you need our discounted protective kit, ask me before you leave.",
       "inquire": "Have you recovered the photonic circuitry template?",
-      "success": "That's the template. Thank you. Here's your payment. Your clearance has been authorized and the elevator is available now. Take it to Administration, minus two. I'll be at the reception desk. Director Cohen is in the easternmost office on that floor if you want to discuss further assignments.",
+      "success": "That's the template. Four coins, as agreed. We've cleared you to use the elevator. Come to reception on minus two. I'll handle your purchases there from now on and point you toward the people who need help.",
       "success_lie": "We need the actual template.",
       "failure": "We still need the template before we can complete this arrangement."
     }
@@ -243,7 +244,7 @@
     "dynamic_line": {
       "u_has_var": "hub01_security_clearance",
       "value": "yes",
-      "yes": "Oh, hello. Are you coming in, or do you need something from the trade stock?",
+      "yes": "The elevator's open. Come down to reception on minus two if you want supplies or work.",
       "no": {
         "u_has_var": "completed_robofac_intercom_1",
         "type": "dialogue",
@@ -352,6 +353,7 @@
         "text": "Would you be willing to trade instead?",
         "condition": {
           "and": [
+            { "not": { "u_has_var": "hub01_security_clearance", "value": "yes" } },
             {
               "not": { "u_has_var": "completed_free_merchants_hub_delivery_1", "type": "dialogue", "context": "intercom", "value": "yes" }
             },
@@ -370,13 +372,23 @@
       },
       {
         "text": "Let's trade.",
-        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "condition": {
+          "and": [
+            { "not": { "u_has_var": "hub01_security_clearance", "value": "yes" } },
+            { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" }
+          ]
+        },
         "topic": "TALK_ROBOFAC_INTERCOM",
         "effect": "start_trade"
       },
       {
         "text": "When will you have another shipment?",
-        "condition": { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" },
+        "condition": {
+          "and": [
+            { "not": { "u_has_var": "hub01_security_clearance", "value": "yes" } },
+            { "npc_has_var": "npc_intercom_trade", "type": "dialogue", "context": "intercom", "value": "yes" }
+          ]
+        },
         "reply": "Around <interval>, if the caravan doesn't run into trouble."
       },
       {
@@ -636,6 +648,13 @@
     "type": "merchant",
     "id": "merchant_robofac_intercom",
     "currency": { "refuse": [ "FMCNote" ] },
-    "variable_stock": [ { "group": "NC_ROBOFAC_INTERCOM_trade" } ]
+    "variable_stock": [ { "group": "NC_ROBOFAC_INTERCOM_trade" } ],
+    "pricing": {
+      "categories": {
+        "electronics": { "purchase_percent": 65 },
+        "tools_chemistry": { "purchase_percent": 65 },
+        "scrap_electronics": { "purchase_percent": 55 }
+      }
+    }
   }
 ]

@@ -44,6 +44,22 @@
         "text": "What do you do when you're not working?",
         "reply": "I used to go climbing. There isn't much opportunity here, so I go to the gym with Natalie. She has opinions about my form. I have opinions about her music."
       },
+      {
+        "text": "Can you reach the depot from here?",
+        "condition": {
+          "and": [
+            {
+              "or": [
+                { "u_has_var": "tower_contact", "type": "dialogue", "context": "hub_xenoscience", "value": "restored" },
+                { "u_has_mission": "MISSION_ROBOFAC_MERC_1_RETURN_TO_HUB", "completed": true }
+              ]
+            },
+            { "u_has_mission": "MISSION_HUB_ROBOTICS_TALON", "completed": true }
+          ]
+        },
+        "reply": "We can get an acknowledgment through the relay now. Check the new terminal on this table. It tells you which depot accepted our credentials. It can't tell you what's waiting inside.",
+        "effect": { "lua": "hub_refresh_research" }
+      },
       { "text": "See you later.", "topic": "TALK_DONE" }
     ],
     "speaker_effect": {

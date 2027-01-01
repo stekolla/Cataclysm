@@ -6,7 +6,7 @@
 - **Location:** -4; clinic consultation space
 - **Character importance:** Supporting
 - **NPC template:** medical
-- **Gameplay role:** Ordinary medical context; only existing general treatment mechanisms if supported.
+- **Gameplay role:** General medical context and a demonstration of the clinic supply carrier.
 
 ## Background
 
@@ -22,7 +22,7 @@ Ward handles cybernetic cases; Claire Dawson coordinates patient care; Miriam Pa
 
 ## Dialogue and gameplay role
 
-Ordinary health concerns; division of responsibilities with Ward; the clinic as a staff service. Expose a player treatment service only if an established mechanic can be reused without new balance or new UI.
+Explain everyday medical work and refer implant surgery to Ward. After A Steady Hand and Command and Control, offer to show the carrier delivering a sealed medical pack from the supply hatch to the clinic.
 
 Example voice (adapt to the actual conversation; not a mandatory greeting):
 

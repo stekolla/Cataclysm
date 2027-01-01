@@ -997,6 +997,13 @@
           "anchor_only": true,
           "occurrence_from": "biomedical_research_institute"
         },
+        "biotechnology_research_campus": {
+          "family": "research_institutes",
+          "role": "institutional",
+          "placement": "fringe",
+          "anchor_only": true,
+          "occurrence_from": "biomedical_research_institute"
+        },
         "applied_physics_research_campus": { "family": "applied_physics_campuses", "role": "institutional", "placement": "fringe", "anchor_only": true },
         "o_lightindustry": { "family": "light_manufacturing", "role": "industrial", "placement": "interior", "anchor_only": true },
         "Industrial_Center": { "family": "industrial_complexes", "role": "industrial", "placement": "fringe", "anchor_only": true },

@@ -29,6 +29,6 @@ He can discuss scientific responsibility without claiming personal responsibilit
 
 ## Dialogue and quest role
 
-Weiss provides context for the existing _Bury the Light_ investigation and the recovery of PROCEDURE 025-EPSILON from the underground physics laboratory. He explains the relevance of the documentation and introduces the existing nanomaterial forge and fabrication-template mechanics as part of the Hub's manufacturing capabilities.
+Weiss provides context for _Bury the Light_, which Cohen offers after three xenoscience branches have been reported. He discusses the expedition and the recovery of PROCEDURE 025-EPSILON from the underground physics laboratory. He explains the relevance of the documentation and introduces the existing nanomaterial forge and fabrication-template mechanics as part of the Hub's manufacturing capabilities.
 
 His dialogue can cover portal storms, anomalous entities, dimensional physics and the incomplete record of pre-Cataclysm research. He should distinguish experimental findings from conjecture. Do not use Weiss to definitively explain the Cataclysm, Melchior's agenda or the nature of the wider Nether.
