@@ -19,7 +19,7 @@
       { "text": "What are you doing here?", "topic": "TALK_RANCH_FARMER_2_JOB" },
       { "text": "Who decides what the workers get?", "topic": "TALK_RANCH_FARMER_2_SHARES" },
       { "text": "What keeps you here?", "topic": "TALK_RANCH_FARMER_2_STAY" },
-      { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_FARMER_2_HIRE" },
+      { "text": "Who handles trade and paid work here?", "topic": "TALK_RANCH_FARMER_2_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },

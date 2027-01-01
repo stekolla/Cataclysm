@@ -101,6 +101,12 @@
     }
   },
   {
+    "type": "mapgen",
+    "update_mapgen_id": "tacoma_restore_hoist_docket",
+    "method": "json",
+    "object": { "place_item": [ { "item": "tacoma_hoist_docket", "x": 6, "y": 5, "guaranteed": true } ] }
+  },
+  {
     "type": "mission_definition",
     "id": "MISSION_TACOMA_THIRD_MAN",
     "name": "The Third Man",
@@ -117,6 +123,12 @@
         "min_distance": 8,
         "search_range": 70,
         "z": 0
+      },
+      "update_mapgen": {
+        "unless_item_present": "tacoma_hoist_docket",
+        "require_success": true,
+        "cancel_on_collision": false,
+        "mapgen_update_id": "tacoma_restore_hoist_docket"
       }
     }
   },
@@ -199,6 +211,11 @@
         "text": "Have you sent another crew back to Barton?",
         "topic": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
         "condition": { "not": { "u_has_var": "tacoma_third_man_outcome", "value": "" } }
+      },
+      {
+        "text": "I came back without the docket. Do you know where else they kept the paperwork?",
+        "topic": "TALK_TACOMA_BARTON_FIND_DOCKET",
+        "condition": { "and": [ { "u_has_mission": "MISSION_TACOMA_THIRD_MAN" }, { "not": { "u_has_item": "tacoma_hoist_docket" } } ] }
       }
     ]
   },
@@ -252,5 +269,24 @@
       "no": "No. I crossed Lyle off the field roster and wrote down why. The next crew gets to know before I ask them to ride with anybody. Take the old Barton goggles from Mo's kit. He'd have wanted somebody to use them."
     },
     "responses": [ { "text": "Thanks, Rhea.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_BARTON_FIND_DOCKET",
+    "dynamic_line": "Dispatch kept copies at the hoist. Try the office at Barton again. I'll mark it for you.",
+    "responses": [
+      {
+        "text": "Mark Barton again. I'll check the office.",
+        "topic": "TALK_RANCH_SCAVENGER_1",
+        "effect": {
+          "mapgen_update": {
+            "mission": "MISSION_TACOMA_THIRD_MAN",
+            "unless_item_present": "tacoma_hoist_docket",
+            "mapgen_update_id": "tacoma_restore_hoist_docket"
+          }
+        }
+      },
+      { "text": "I'll keep looking.", "topic": "TALK_RANCH_SCAVENGER_1" }
+    ]
   }
 ]

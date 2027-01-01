@@ -16,6 +16,7 @@
     "type": "talk_topic",
     "dynamic_line": "Coming in or going out? Either's fine. I'd just like to know which way I'm going to see you next.",
     "responses": [
+      { "text": "I'm new here. Who should I talk to?", "topic": "TALK_RANCH_GUARD_DIRECTIONS" },
       { "text": "Have you been on watch long?", "topic": "TALK_RANCH_GUARD_WATCH" },
       { "text": "Who covers for you?", "topic": "TALK_RANCH_GUARD_RELIEF" },
       { "text": "I'll let you watch.", "topic": "TALK_DONE" }
@@ -32,5 +33,11 @@
     "type": "talk_topic",
     "dynamic_line": "Samir will stand here if I need a minute. He's the only one who tells me which gate is going to stick instead of just telling me to get it fixed. I bring his tools inside when it rains.",
     "responses": [ { "text": "That sounds like a fair trade.", "topic": "TALK_RANCH_GUARD" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_GUARD_DIRECTIONS",
+    "dynamic_line": "Calvin's by the garage with the carpenters. Tell him what you can bring in. Joan's with the growers by the silo if you're looking for seed. And if you're going back out, find Rhea by the scavengers' gear. She's the one keeping track of who's due home.",
+    "responses": [ { "text": "Thanks for pointing me their way.", "topic": "TALK_RANCH_GUARD" } ]
   }
 ]

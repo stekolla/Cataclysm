@@ -185,6 +185,28 @@ including inside containers there. This check runs when the phase runs and does 
 search remote stashes, NPC inventories, or vehicle cargo. Use a separate update
 for any changes that must happen even if a copy exists.
 
+To let a contact recheck missing evidence, use a dialogue response with a guarded
+`mapgen_update` object. See [Ruth's search](../../data/json/npcs/tacoma_ranch/tacoma_last_seeds.json).
+
+```json
+{
+  "effect": {
+    "mapgen_update": {
+      "mission": "MISSION_TACOMA_LAST_SEEDS",
+      "unless_item_present": "tacoma_keene_seeds",
+      "mapgen_update_id": "tacoma_restore_keene_seeds"
+    }
+  }
+}
+```
+
+Use the same item-only update as the mission start. This targets the first active
+assignment of that type in its destination dimension. If an older assignment lacks
+a marker, it tries the definition's target preparation first. The check preserves
+the journal entry and skips placement when the item is carried or still at the site.
+Limit the offer to the search phase, before any change of destination. Do not use it
+to replay other mission effects or replace evidence bound to a specific instance.
+
 Mission phase `effect` entries normally use the quest giver as the dialogue NPC.
 Set `effect_npc` to a previously registered named NPC target to run those effects
 on that NPC instead. This does not change the mission giver or the Lua callback's

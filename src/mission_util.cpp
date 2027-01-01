@@ -7,6 +7,7 @@
 #include "enums.h"
 #include "game.h"
 #include "game/creature_lookup.h"
+#include "game/mission_item.h"
 #include "item.h"
 #include "json.h"
 #include "line.h"
@@ -740,6 +741,18 @@ static auto mission_item_present(const mission_location& location, const itype_i
         }
     }
     return false;
+}
+
+auto mission_util::recover_item(
+    mission& job, const itype_id& item_id, const mapgen_update_func& update) -> bool {
+    if (!job.in_progress()) { return false; }
+    // Older assignments could start without resolving their marker.
+    if (!job.has_target()) {
+        const auto& prepare = job.get_type().prepare_target;
+        if (!prepare || !prepare(&job) || !job.has_target()) { return false; }
+    }
+    const auto site = mission_location{job.get_target(), job.get_target_dimension()};
+    return mission_item_present(site, item_id) || update(site.position, site.dimension, &job);
 }
 
 static bool set_update_mapgen(

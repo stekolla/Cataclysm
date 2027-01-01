@@ -26,7 +26,17 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_WOODCUTTER_2_JOB",
-    "dynamic_line": "Leon brings me logs. I make one face flat, then the rest square to it. If you skip the first part, people spend the next twenty years blaming their doors.",
+    "dynamic_line": {
+      "and": [
+        {
+          "u_has_var": "tacoma_fields_prepared",
+          "value": "yes",
+          "yes": "Leon brings me logs. If you want a delivery, talk to him. I run the sawmill. ",
+          "no": "I run the sawmill. When the field crew starts clearing more ground, Leon can take orders for logs. "
+        },
+        "I make one face flat, then the rest square to it. If you skip the first part, people spend the next twenty years blaming their doors."
+      ]
+    },
     "responses": [ { "text": "…", "topic": "TALK_RANCH_WOODCUTTER_2" } ]
   },
   {
@@ -38,7 +48,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_WOODCUTTER_2_HIRE",
-    "dynamic_line": "Bringing in logs is one of the few tasks we can give to the unskilled so I'd be hurting them if I outsourced it.  Ask around though, I'm sure most people could use a hand.",
+    "dynamic_line": "I leave the cutting to the crew. It gives people a shift they can work while they're learning a trade. Ask Calvin if there's a project you can lend a hand with.",
     "responses": [ { "text": "Oh.", "topic": "TALK_RANCH_WOODCUTTER_2" } ]
   }
 ]

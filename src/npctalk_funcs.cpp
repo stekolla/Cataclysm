@@ -50,6 +50,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 static const activity_id ACT_FIND_MOUNT("ACT_FIND_MOUNT");
@@ -495,71 +496,69 @@ void talk_function::morale_chat_activity(npc& p) {
     ::get_avatar().add_morale(MORALE_CHAT, rng(3, 10), 10, 200_minutes, 5_minutes / 2);
 }
 
-void talk_function::buy_10_logs(npc& p) {
+namespace {
+void buy_tacoma_logs(npc& seller, int quantity, int price, const time_duration& cooldown) {
+    static const itype_id itype_FMCNote("FMCNote");
+    static const itype_id itype_log("log");
+
+    avatar& buyer = get_avatar();
+    if (seller.has_effect(effect_currently_busy) || !buyer.has_charges(itype_FMCNote, price)) {
+        return;
+    }
+
+    auto& overmaps = get_overmapbuffer(seller.get_dimension());
     omt_find_params find_params{};
     find_params.types.emplace_back("ranch_camp_67", ot_match_type::type);
     find_params.search_range = {0, 1};
     find_params.search_layers = {0, 0};
+    find_params.existing_only = true;
+    const auto garage = overmaps.find_closest(seller.abs_omt_pos(), find_params);
 
-    std::vector<tripoint_abs_omt> places =
-        get_overmapbuffer(get_player_character().get_dimension())
-            .find_all(get_player_character().abs_omt_pos(), find_params);
-    if (places.empty()) {
-        debugmsg("Couldn't find %s", "ranch_camp_67");
+    if (garage == overmap::invalid_tripoint) {
+        add_msg(m_bad, _("%s can't reach the entrance garage. You keep your Merch."), seller.name);
         return;
     }
-    const auto& cur_om = g->get_cur_om();
-    std::vector<tripoint_abs_omt> places_om;
-    for (const tripoint_abs_omt& i : places) {
-        if (&cur_om
-            == get_overmapbuffer(get_player_character().get_dimension())
-                   .get_existing_om_global(i)
-                   .om) {
-            places_om.push_back(i);
+
+    map bay(2);
+    bay.bind_dimension(seller.get_dimension());
+    bay.load(project_to<coords::sm>(garage.xy()), false);
+    const auto rotation = oter_get_rotations(overmaps.ter_existing(garage));
+    const auto drop = tripoint_bub_ms(7, 15, garage.z());
+    std::vector<item*> delivered;
+    delivered.reserve(quantity);
+    for (const auto& unrotated : closest_points_first(drop, 2)) {
+        // The garage bay begins at x=7. Keep overflow inside its west wall.
+        if (unrotated.x() < drop.x()) { continue; }
+        const auto square =
+            tripoint_bub_ms(unrotated.xy().rotate(rotation, {SEEX * 2, SEEY * 2}), unrotated.z());
+        if (!bay.passable(square) || !bay.can_put_items_ter_furn(square)) { continue; }
+        while (static_cast<int>(delivered.size()) < quantity) {
+            auto log = item::spawn(itype_log);
+            item* placed = log.get();
+            if (bay.add_item_or_charges(square, std::move(log), false)) { break; }
+            delivered.push_back(placed);
         }
+        if (static_cast<int>(delivered.size()) == quantity) { break; }
     }
 
-    const tripoint_abs_omt site = random_entry(places_om);
-    map bay(2);
-    bay.load(project_to<coords::sm>(site.xy()), false);
-    bay.spawn_item(tripoint_bub_ms(7, 15, site.z()), "log", 10);
-
-    p.add_effect(effect_currently_busy, 1_days);
-    add_msg(m_good, _("%s drops the logs off in the garage…"), p.name);
-}
-
-void talk_function::buy_100_logs(npc& p) {
-    omt_find_params find_params{};
-    find_params.types.emplace_back("ranch_camp_67", ot_match_type::type);
-    find_params.search_range = {0, 1};
-    find_params.search_layers = {0, 0};
-
-    std::vector<tripoint_abs_omt> places =
-        get_overmapbuffer(get_player_character().get_dimension())
-            .find_all(get_player_character().abs_omt_pos(), find_params);
-    if (places.empty()) {
-        debugmsg("Couldn't find %s", "ranch_camp_67");
+    if (static_cast<int>(delivered.size()) != quantity) {
+        for (item* log : delivered) { log->detach(); }
+        add_msg(
+            m_bad,
+            _("There isn't enough room for the logs in the entrance garage. You keep your Merch."));
         return;
     }
-    const auto& cur_om = g->get_cur_om();
-    std::vector<tripoint_abs_omt> places_om;
-    for (auto& i : places) {
-        if (&cur_om
-            == get_overmapbuffer(get_player_character().get_dimension())
-                   .get_existing_om_global(i)
-                   .om) {
-            places_om.push_back(i);
-        }
-    }
 
-    const tripoint_abs_omt site = random_entry(places_om);
-    map bay(2);
-    bay.load(project_to<coords::sm>(site.xy()), false);
-    bay.spawn_item(tripoint_bub_ms(7, 15, site.z()), "log", 100);
-
-    p.add_effect(effect_currently_busy, 7_days);
-    add_msg(m_good, _("%s drops the logs off in the garage…"), p.name);
+    buyer.use_charges(itype_FMCNote, price);
+    seller.add_effect(effect_currently_busy, cooldown);
+    add_msg(m_good, _("%1$s drops off %2$d logs in the entrance garage for %3$d Merch."),
+            seller.name, quantity, price);
 }
+} // namespace
+
+void talk_function::buy_10_logs(npc& p) { buy_tacoma_logs(p, 10, 10, 1_days); }
+
+void talk_function::buy_100_logs(npc& p) { buy_tacoma_logs(p, 100, 80, 7_days); }
 
 void talk_function::follow(npc& p) {
     g->add_npc_follower(p.getID());

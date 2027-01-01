@@ -92,8 +92,6 @@
     "id": "MISSION_TACOMA_FIRST_SURPLUS",
     "name": "The First Surplus",
     "description": "Open a route for Tacoma's surplus. Discuss a service-lane agreement with Inez at Alder weigh station and confirm it with Owen Mercer at the Refugee Center.",
-    "goal": "MGOAL_CONDITION",
-    "goal_condition": { "u_has_var": "tacoma_surplus_agreement", "value": "yes" },
     "difficulty": 3,
     "value": 0,
     "start": {
@@ -105,9 +103,39 @@
         "search_range": 48,
         "reveal_radius": 1,
         "z": 0
+      },
+      "update_mapgen": {
+        "place_graffiti": [ { "text": "ALDER SCALE LANE. Stop here and wait for the road steward's signal.", "x": 9, "y": 11 } ],
+        "require_success": true
       }
     },
-    "end": { "update_mapgen": { "mapgen_update_id": "tacoma_open_alder_lane" } }
+    "stages": [
+      {
+        "id": "default",
+        "description": "Arrange safe passage with Inez at Alder. Ask Owen Mercer at the Refugee Center to confirm the trial, then let the crews clear the lane.",
+        "objectives": {
+          "id": "default",
+          "goal": "MGOAL_CONDITION",
+          "condition": { "u_has_var": "tacoma_surplus_trial_requested", "value": "yes" }
+        },
+        "end": {
+          "update_mapgen": { "mapgen_update_id": "tacoma_open_alder_lane", "require_success": true },
+          "effect": [
+            { "u_add_var": "tacoma_surplus_agreement", "value": "yes" },
+            { "u_lose_var": "tacoma_surplus_trial_requested" },
+            { "u_lose_var": "tacoma_surplus_route_failed" }
+          ]
+        }
+      }
+    ],
+    "fail": {
+      "effect": [
+        { "u_lose_var": "tacoma_surplus_trial_requested" },
+        { "u_lose_var": "tacoma_route_terms" },
+        { "u_add_var": "tacoma_surplus_route_failed", "value": "yes" }
+      ]
+    },
+    "report_to_giver": false
   },
   {
     "type": "talk_topic",
@@ -150,9 +178,26 @@
           "and": [
             { "u_has_var": "tacoma_surplus_ready", "value": "yes" },
             { "u_has_var": "tacoma_surplus_agreement", "value": "" },
-            { "not": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" } }
+            { "not": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" } },
+            { "not": { "u_has_var": "tacoma_surplus_route_failed", "value": "yes" } }
           ]
         }
+      },
+      {
+        "text": "We can't proceed with the Alder trial. Call it off for now.",
+        "condition": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" },
+        "topic": "TALK_TACOMA_SURPLUS_SUSPEND"
+      },
+      {
+        "text": "What happened to the trial route?",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_surplus_route_failed", "value": "yes" },
+            { "not": { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" } },
+            { "u_has_var": "tacoma_surplus_agreement", "value": "" }
+          ]
+        },
+        "topic": "TALK_TACOMA_SURPLUS_RETRY"
       }
     ]
   },
@@ -208,13 +253,28 @@
         "text": "Inez can open the Alder lane for Tacoma's first surplus.",
         "topic": "TALK_TACOMA_SURPLUS_OWEN",
         "condition": {
-          "and": [ { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" }, { "not": { "u_has_var": "tacoma_route_terms", "value": "" } } ]
+          "and": [
+            { "u_has_mission": "MISSION_TACOMA_FIRST_SURPLUS" },
+            { "not": { "u_has_var": "tacoma_route_terms", "value": "" } },
+            { "not": { "u_has_var": "tacoma_surplus_trial_requested", "value": "yes" } }
+          ]
         }
       },
       {
         "text": "How did the Tacoma delivery work out?",
         "topic": "TALK_TACOMA_SURPLUS_OWEN_DONE",
         "condition": { "u_has_var": "tacoma_surplus_agreement", "value": "yes" }
+      }
+    ],
+    "speaker_effect": [
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_surplus_agreement", "value": "yes" },
+            { "not": { "npc_has_class": "NC_EVAC_SHOPKEEP_TACOMA" } }
+          ]
+        },
+        "effect": { "npc_change_class": "NC_EVAC_SHOPKEEP_TACOMA" }
       }
     ]
   },
@@ -230,12 +290,8 @@
     "responses": [
       {
         "text": "Confirm the trial delivery. Tacoma keeps control of what it can spare.",
-        "topic": "TALK_TACOMA_SURPLUS_OWEN_DONE",
-        "effect": [
-          { "npc_change_class": "NC_EVAC_SHOPKEEP_TACOMA" },
-          { "u_add_var": "tacoma_surplus_agreement", "value": "yes" },
-          { "finish_mission": "MISSION_TACOMA_FIRST_SURPLUS", "success": true }
-        ]
+        "topic": "TALK_TACOMA_SURPLUS_WAIT",
+        "effect": { "u_add_var": "tacoma_surplus_trial_requested", "value": "yes" }
       },
       { "text": "Hold off a little longer.", "topic": "TALK_EVAC_MERCHANT" }
     ]
@@ -251,5 +307,37 @@
     "id": "TALK_TACOMA_SURPLUS_JOAN_DONE",
     "dynamic_line": "Owen gets what fits on two shelves, not the next planting. I've marked the loads we're willing to sell. Anyone who wants more can come out here and talk to me.",
     "responses": [ { "text": "Sounds like a start.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_SUSPEND",
+    "dynamic_line": "Then we'll keep the load here. We can try again when someone can take responsibility for the lane and the delivery.",
+    "responses": [
+      {
+        "text": "Keep the load here for now.",
+        "topic": "TALK_RANCH_FOREMAN",
+        "effect": { "finish_mission": "MISSION_TACOMA_FIRST_SURPLUS", "success": false }
+      },
+      { "text": "Give me more time to sort it out.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_RETRY",
+    "dynamic_line": "We're holding the load here. We need a passable lane at Alder and someone at both ends to see the truck through. If there's a vehicle blocking the lane, move it before we try the run again.",
+    "responses": [
+      {
+        "text": "Mark Alder and I'll arrange another try.",
+        "topic": "TALK_RANCH_FOREMAN",
+        "effect": { "assign_mission": "MISSION_TACOMA_FIRST_SURPLUS" }
+      },
+      { "text": "Leave the load here for now.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SURPLUS_WAIT",
+    "dynamic_line": "I'll hold the truck here while the crew clears the lane. Check back with me after the trial. If the road stays blocked, let Calvin know.",
+    "responses": [ { "text": "I'll check back.", "topic": "TALK_DONE" } ]
   }
 ]

@@ -43,7 +43,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_BARBER_HIRE",
-    "dynamic_line": "People tell me things. So do people who sit at Lou's counter. We get on well because I don't ask him what they said and he doesn't ask me. Come by with a dirty joke sometime. Those don't have to be true.",
+    "dynamic_line": "People tell me things. Lou and I made a deal the day I unpacked my scissors. I don't ask what people tell him over a drink and he doesn't ask what they tell me in the chair. Jokes are fair game, though. Got any good ones?",
     "responses": [ { "text": "I'll see what I can come up with.", "topic": "TALK_RANCH_BARBER" } ]
   },
   {

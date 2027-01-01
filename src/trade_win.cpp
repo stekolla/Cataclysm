@@ -38,6 +38,12 @@ constexpr auto trade_header_rows = 4;
 constexpr auto trade_header_separator_rows = 0;
 constexpr auto trade_total_header_rows = trade_header_rows + trade_header_separator_rows;
 
+auto format_unit_price(float cents) -> std::string {
+    // The trade rounds the selected quantity, so a fractional cent is not a free stack.
+    if (cents > 0 && cents < 1) { return _("<$0.01"); }
+    return format_money(cents);
+}
+
 struct category_range {
     item_category_id id;
     size_t start = 0;
@@ -358,7 +364,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
         });
         auto price_w = max_width([&](size_t idx) -> int {
             const auto& ip = list[filtered[idx]];
-            return utf8_width(format_money(ip.price));
+            return utf8_width(format_unit_price(ip.price));
         });
         qty_w = std::max(qty_w, utf8_width(qty_label));
         vol_w = std::max(vol_w, utf8_width(vol_label));
@@ -534,7 +540,7 @@ auto trading_window::update_win(npc& np, const std::string& deal) -> void {
             if (keychar != ' ') { ctxt.register_manual_key(keychar, itname); }
 #endif
 
-            auto price_str = format_money(ip.price);
+            auto price_str = format_unit_price(ip.price);
             const auto available_amount = ip.charges > 0 ? ip.charges : ip.count;
             const auto qty_str =
                 available_amount > 1 ? string_format("%d", available_amount) : std::string{};

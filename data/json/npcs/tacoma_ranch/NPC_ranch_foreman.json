@@ -21,9 +21,9 @@
     },
     "responses": [
       {
-        "text": "[MISSION] The merchant at the Refugee Center sent me to get a prospectus from you.",
+        "text": "[MISSION] Can I get a copy of the prospectus for Owen Mercer?",
         "topic": "TALK_RANCH_FOREMAN_PROSPECTUS",
-        "condition": { "and": [ { "u_has_mission": "MISSION_FREE_MERCHANTS_EVAC_3" }, { "not": { "u_has_effect": "has_prospectus" } } ] }
+        "condition": { "and": [ { "u_has_mission": "MISSION_FREE_MERCHANTS_EVAC_3" }, { "not": { "u_has_item": "commune_prospectus" } } ] }
       },
       { "text": "I heard you were setting up an outpost out here.", "topic": "TALK_RANCH_FOREMAN_OUTPOST" },
       { "text": "What's your job here?", "topic": "TALK_RANCH_FOREMAN_JOB" },
@@ -51,7 +51,7 @@
         "condition": { "u_has_mission": "MISSION_RANCH_FOREMAN_1" }
       },
       {
-        "text": "Hey, are you looking for workers here?  I know a couple people back at the refugee center that might be willing to come.",
+        "text": "Dana and Pablo Nunez are considering coming out here. Do you have work for them?",
         "topic": "TALK_RANCH_FOREMAN_Nunez",
         "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_1" }
       },
@@ -61,7 +61,23 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FOREMAN_PROJECTS",
-    "dynamic_line": "Pick what makes sense for the trips you're making. We can work on more than one thing at a time.",
+    "dynamic_line": {
+      "and": [
+        "We can take on several jobs at once.",
+        {
+          "u_has_var": "tacoma_accommodations",
+          "value": "yes",
+          "yes": "",
+          "no": " The barn needs beds before Lou gets his bar."
+        },
+        {
+          "u_has_var": "tacoma_met_rhea",
+          "value": "yes",
+          "yes": "",
+          "no": " For the depot, ask Rhea what she needs to equip her teams, then come back to me."
+        }
+      ]
+    },
     "responses": [
       {
         "text": "I'll bring 40 planks to close in the barn and fit it out. (24 Merch)",
@@ -72,7 +88,7 @@
         "effect": { "add_mission": "MISSION_RANCH_FOREMAN_1" }
       },
       {
-        "text": "I'll bring 40 matching staple seeds so you can prepare the fields. (10 Merch)",
+        "text": "I'll bring 40 seeds of one staple crop for the fields. (10 Merch)",
         "topic": "TALK_RANCH_FOREMAN",
         "condition": {
           "not": { "or": [ { "u_has_mission": "MISSION_RANCH_FOREMAN_3" }, { "u_has_var": "tacoma_fields_prepared", "value": "yes" } ] }
@@ -182,14 +198,8 @@
   {
     "id": "TALK_RANCH_FOREMAN_PROSPECTUS",
     "type": "talk_topic",
-    "dynamic_line": "I was starting to wonder if they were really interested in the project or were just trying to get rid of me.",
-    "responses": [
-      {
-        "text": "Thanks.",
-        "topic": "TALK_RANCH_FOREMAN",
-        "effect": [ { "u_buy_item": "commune_prospectus" }, { "u_add_effect": "has_prospectus" } ]
-      }
-    ]
+    "dynamic_line": "I've kept a copy of the figures in the office. Here's one for Owen. Make sure he sees how much we're setting aside for next year's planting.",
+    "responses": [ { "text": "Thanks.", "topic": "TALK_RANCH_FOREMAN", "effect": { "u_buy_item": "commune_prospectus" } } ]
   },
   {
     "type": "talk_topic",
@@ -236,7 +246,12 @@
       "npc_has_var": "tacoma_bar_open",
       "value": "yes",
       "yes": "Maintenance. A roof doesn't stop needing shingles just because somebody opened a bar under it. The difference is I can sit down with the roofers now and ask what they'd do first.",
-      "no": "A dry place to sleep and a fence that holds. Joan says a good fence just gives you a safe place to starve. She's right about the food. I'd still like her planting crew to come home in one piece."
+      "no": {
+        "u_has_var": "tacoma_accommodations",
+        "value": "yes",
+        "yes": "The night crew can sleep dry now. I'd like them to have a place to sit and talk before the next shift, too. Lou's got plans for a bar if we can find a still.",
+        "no": "A dry place to sleep and a fence that holds. Joan says a good fence just gives you a safe place to starve. She's right about the food. I'd still like her planting crew to come home in one piece."
+      }
     },
     "responses": [ { "text": "Fair enough.", "topic": "TALK_RANCH_FOREMAN" } ]
   },
@@ -249,15 +264,15 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FOREMAN_Nunez",
-    "dynamic_line": "we're still in early stages of getting set up, but we're not overly flush for hands, that's for sure.  If they're willing to put in a hard day's work, we can get them busy.",
+    "dynamic_line": "We could use another pair of hands on every crew here. Tell them to come see me together. I'd like to hear what each of them can do before I start putting names on a roster.",
     "speaker_effect": { "effect": { "u_add_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_2" } },
-    "responses": [ { "text": "I'll tell them that, but they seemed good for a bit of hard labor.", "topic": "TALK_RANCH_FOREMAN" } ]
+    "responses": [ { "text": "I'll pass that on.", "topic": "TALK_RANCH_FOREMAN" } ]
   },
   {
     "id": "MISSION_RANCH_FOREMAN_1",
     "type": "mission_definition",
     "name": "Make the Barn Livable",
-    "description": "Bring 40 planks to Calvin Rusk to close in the barn and fit it out with beds. Tacoma has the bedding on hand.",
+    "description": "Bring Calvin Rusk 40 planks for the barn beds and doors. Ask him about the occupied lumbermill if you need a source. Payment: <reward_count:FMCNote> Merch.",
     "goal": "MGOAL_FIND_ITEM",
     "difficulty": 5,
     "value": 50000,
@@ -271,7 +286,7 @@
       "rejected": "Come back when you get a chance.  We need skilled survivors.",
       "advice": "Avoid destroying the furniture, we'll be needing it.",
       "inquire": "Do you have them?",
-      "success": "Doors close, beds are made. For once the night crew can come in without waking everyone up.",
+      "success": "Doors close, beds are made. For once the night crew can come in without waking everyone up. Ask me about the bar when you're ready.",
       "success_lie": "What good does this do us?",
       "failure": "It was a lost cause anyways…"
     },
@@ -345,7 +360,7 @@
     "id": "MISSION_RANCH_FOREMAN_3",
     "type": "mission_definition",
     "name": { "str": "Prepare the Fields" },
-    "description": "Bring Tacoma's foreman 40 seeds of one crop: wheat, corn, barley, beans, potatoes, or carrots.",
+    "description": "Bring Calvin Rusk 40 seeds of one crop: wheat, corn, barley, beans, potatoes or carrots. Joan Calder sells seed by the silo. Payment: <reward_count:FMCNote> Merch.",
     "goal": "MGOAL_FIND_ITEM_GROUP",
     "difficulty": 5,
     "value": 50000,
@@ -359,7 +374,7 @@
       "rejected": "Come back when you get a chance.  We need skilled survivors.",
       "advice": "Try farm sheds and gardening stores, or prepare seed from produce.  Raw potatoes can be cut into seed pieces.",
       "inquire": "Do you have the seeds?",
-      "success": "The fields are ready for planting. Let Joan Calder know if you'd like to help with the next set of rows.",
+      "success": "Joan's ready to put in the rows. Ask her about expanding the fields and what we can spare for Owen. Dale's keeping count. The clearing work brought Leon over, so you can order logs from him by the barn.",
       "success_lie": "What good does this do us?",
       "failure": "It was a lost cause anyways…"
     },
@@ -443,7 +458,7 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Check workshops and salvage yards for ordinary electric motors.",
       "inquire": "Did you find the motor?",
-      "success": "The sawmill is ready. Ask Otis if you want to hear what he's going to do with it.",
+      "success": "Otis has the saw running. He'll tell you how he cuts boards for the crews. For a load of logs you'll want Leon. He's on the field clearing detail.",
       "success_lie": "I still need the motor.",
       "failure": "The machinery will have to wait."
     },
@@ -498,7 +513,7 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Check pharmacies, clinics, and emergency supply cabinets. Bring the kits unopened.",
       "inquire": "Have you found both kits?",
-      "success": "The clinic is open. The nurse can treat injuries and sells basic medical supplies. We're not set up for surgery yet.",
+      "success": "Nina Flores has the clinic open. She treats injuries and sells medical supplies. Ask her what she needs to bring a doctor in.",
       "success_lie": "I still need two matching kits.",
       "failure": "We'll have to wait to open the clinic."
     },
@@ -535,7 +550,7 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Try garages and mechanics' shops.  The welders don't need batteries.",
       "inquire": "Have you found a welder?",
-      "success": "The workshop is open.  The Scrapper has spare tools and parts to trade.",
+      "success": "Benji Ortiz has the workshop open. See him for tools and parts, especially if you've got something useful to trade.",
       "success_lie": "I still need an arc welder.",
       "failure": "The workshop will have to wait."
     },
@@ -605,7 +620,7 @@
       "rejected": "Let me know if you change your mind.",
       "advice": "Try electronics stores or police stations.",
       "inquire": "Do you have the two-way radios?",
-      "success": "The depot is open. Ask Rhea if you want to see what the teams brought back.",
+      "success": "The depot's open. Rhea can sell you what the crews bring back. Ask her what makes a run worth it sometime. Kit's set up a barber chair near the barn, too.",
       "success_lie": "I still need two radios.",
       "failure": "The teams will have to make do without radios."
     },

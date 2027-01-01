@@ -19,14 +19,24 @@
     "responses": [
       { "text": "What are you doing here?", "topic": "TALK_RANCH_WOODCUTTER_JOB" },
       { "text": "Why do you keep looking up?", "topic": "TALK_RANCH_WOODCUTTER_WEATHER" },
-      { "text": "I'd like to hire your services.", "topic": "TALK_RANCH_WOODCUTTER_HIRE" },
+      { "text": "Can I order logs?", "topic": "TALK_RANCH_WOODCUTTER_HIRE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_WOODCUTTER_JOB",
-    "dynamic_line": "Transit worker. I could keep a whole bus route moving in a snowstorm. At the Refugee Center they looked at my shoulders and put me on the lumber crew. Otis taught me how to square a cut. Nobody's asked me whether I'd rather learn something else.",
+    "dynamic_line": {
+      "and": [
+        "Transit worker. I could keep a whole bus route moving in a snowstorm. At the Refugee Center they looked at my shoulders and put me on the lumber crew. Otis taught me how to square a cut. Nobody's asked me whether I'd rather learn something else. ",
+        {
+          "u_has_var": "tacoma_sawmill_open",
+          "value": "yes",
+          "yes": "I bring in the timber. Otis takes care of the sawmill. Come to me if you need whole logs.",
+          "no": "The field crew needed the ground cleared, so I started cutting. You can order whole logs while Otis gets the mill running."
+        }
+      ]
+    },
     "responses": [ { "text": "Oh.", "topic": "TALK_RANCH_WOODCUTTER" } ]
   },
   {
@@ -40,21 +50,21 @@
     "type": "talk_topic",
     "dynamic_line": {
       "npc_service": true,
-      "yes": "The rate is a bit steep but I still have my quotas that I need to fulfill.  The logs will be dropped off in the garage at the entrance to the camp.  I'll need a bit of time before I can deliver another load.  I'll give you 10 logs for 200 Merch, or 100 logs for 1000.",
+      "yes": "I can drop off ten logs for 10 Merch or a hundred for 80 in the entrance garage right away. Give me a day before ordering again if you take ten, or a week if you take a hundred. I've got quotas here too.",
       "no": "Come back later, I need to take care of a few things first."
     },
     "responses": [
       {
-        "text": "[800 Merch, 1d] 10 logs",
+        "text": "[10 Merch] Ten logs, one day between orders",
         "topic": "TALK_DONE",
-        "effect": [ { "u_consume_item": "FMCNote", "count": 800 }, "buy_10_logs" ],
-        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 800 } } ] }
+        "effect": "buy_10_logs",
+        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 10 } } ] }
       },
       {
-        "text": "[4800 Merch, 7d] 100 logs",
+        "text": "[80 Merch] A hundred logs, one week between orders",
         "topic": "TALK_DONE",
-        "effect": [ { "u_consume_item": "FMCNote", "count": 4800 }, "buy_100_logs" ],
-        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 4800 } } ] }
+        "effect": "buy_100_logs",
+        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 80 } } ] }
       },
       {
         "topic": "TALK_RANCH_WOODCUTTER",

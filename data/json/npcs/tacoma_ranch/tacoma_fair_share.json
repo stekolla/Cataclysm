@@ -1,5 +1,52 @@
 [
   {
+    "type": "mission_definition",
+    "id": "MISSION_TACOMA_FAIR_SHARE",
+    "name": "A Fair Share",
+    "description": "Dale Voss wants to know how Tacoma counted the harvest and what share is left for the workers.",
+    "difficulty": 1,
+    "value": 0,
+    "report_to_giver": false,
+    "stages": [
+      {
+        "id": "tallies",
+        "description": "Compare the three accounts in any order.",
+        "objectives": {
+          "all_of": [
+            {
+              "id": "joan",
+              "description": "Ask Joan Calder at the fields how many sacks made it into storage.",
+              "goal": "MGOAL_CONDITION",
+              "condition": { "u_has_var": "tacoma_share_joan", "value": "yes" }
+            },
+            {
+              "id": "calvin",
+              "description": "Ask Calvin Rusk by the entrance garage what he set aside to cover costs.",
+              "goal": "MGOAL_CONDITION",
+              "condition": { "u_has_var": "tacoma_share_calvin", "value": "yes" }
+            },
+            {
+              "id": "owen",
+              "description": "Ask Owen Mercer at the Refugee Center what Tacoma owes for the spring deliveries.",
+              "goal": "MGOAL_CONDITION",
+              "condition": { "u_has_var": "tacoma_share_owen", "value": "yes" }
+            }
+          ]
+        }
+      },
+      {
+        "id": "terms",
+        "description": "Take the reconciled tally to Calvin at the entrance garage.",
+        "objectives": {
+          "id": "agreement",
+          "description": "Agree on how to use the last two sacks.",
+          "goal": "MGOAL_CONDITION",
+          "condition": { "not": { "u_has_var": "tacoma_share_terms", "value": "" } }
+        }
+      }
+    ]
+  },
+  {
     "type": "talk_topic",
     "id": "TALK_TACOMA_SHARE_DALE",
     "dynamic_line": "I hauled seventeen sacks to the store. At supper I saw ten on the books and nothing under workers' shares. I'm not saying Calvin stole seven sacks. I'm saying I couldn't tell you where they went, and I'm the one who carried them.",
@@ -7,11 +54,39 @@
       {
         "text": "I'll ask Joan, Calvin, and Owen to show me what they counted.",
         "topic": "TALK_RANCH_FARMER_2",
-        "effect": { "u_add_var": "tacoma_share_open", "value": "yes" },
+        "effect": [ { "u_add_var": "tacoma_share_open", "value": "yes" }, { "assign_mission": "MISSION_TACOMA_FAIR_SHARE" } ],
         "condition": { "not": { "u_has_var": "tacoma_share_open", "value": "yes" } }
       },
       { "text": "That's between you and Calvin for now.", "topic": "TALK_RANCH_FARMER_2" }
     ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHARE_REMINDER",
+    "dynamic_line": {
+      "and": [
+        {
+          "u_has_var": "tacoma_share_joan",
+          "value": "yes",
+          "yes": "You've got Joan's count. ",
+          "no": "Joan can tell you what went into storage. "
+        },
+        {
+          "u_has_var": "tacoma_share_calvin",
+          "value": "yes",
+          "yes": "You've got Calvin's costs. ",
+          "no": "Ask Calvin what it cost to keep this place going. "
+        },
+        {
+          "u_has_var": "tacoma_share_owen",
+          "value": "yes",
+          "yes": "You've got Owen's receipt. ",
+          "no": "Owen Mercer has the receipt at the Refugee Center. "
+        },
+        "Take all three to Calvin by the garage. He's the one who can put our share in writing."
+      ]
+    },
+    "responses": [ { "text": "I'll check my notes.", "topic": "TALK_RANCH_FARMER_2" } ]
   },
   {
     "type": "talk_topic",
@@ -43,7 +118,7 @@
     "dynamic_line": "Two sacks is what we agreed on. I have the receipt for the seed and belts we sent this spring. I need Tacoma to send something back or I can't make a case for the next delivery. I don't need to decide what their crew eats.",
     "responses": [
       {
-        "text": "I need a copy of the agreed two-sack payment, not a new contract.",
+        "text": "I'll take a copy of the receipt for the two sacks.",
         "topic": "TALK_EVAC_MERCHANT",
         "effect": { "u_add_var": "tacoma_share_owen", "value": "yes" }
       }
@@ -132,7 +207,11 @@
         "text": "Has anything actually come up short?",
         "topic": "TALK_TACOMA_SHARE_DALE",
         "condition": {
-          "and": [ { "u_has_var": "tacoma_fields_prepared", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ]
+          "and": [
+            { "u_has_var": "tacoma_fields_prepared", "value": "yes" },
+            { "not": { "u_has_var": "tacoma_share_open", "value": "yes" } },
+            { "u_has_var": "tacoma_share_terms", "value": "" }
+          ]
         }
       }
     ]
@@ -140,7 +219,22 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_2",
+    "speaker_effect": {
+      "condition": {
+        "and": [
+          { "u_has_var": "tacoma_share_open", "value": "yes" },
+          { "u_has_var": "tacoma_share_terms", "value": "" },
+          { "not": { "u_has_mission": "MISSION_TACOMA_FAIR_SHARE" } }
+        ]
+      },
+      "effect": { "assign_mission": "MISSION_TACOMA_FAIR_SHARE" }
+    },
     "responses": [
+      {
+        "text": "Remind me who has the harvest tallies.",
+        "topic": "TALK_TACOMA_SHARE_REMINDER",
+        "condition": { "and": [ { "u_has_var": "tacoma_share_open", "value": "yes" }, { "u_has_var": "tacoma_share_terms", "value": "" } ] }
+      },
       {
         "text": "How did that harvest agreement turn out?",
         "topic": "TALK_TACOMA_SHARE_DALE_DONE",
@@ -173,6 +267,16 @@
   {
     "type": "talk_topic",
     "id": "TALK_RANCH_FOREMAN",
+    "speaker_effect": {
+      "condition": {
+        "and": [
+          { "u_has_var": "tacoma_share_open", "value": "yes" },
+          { "u_has_var": "tacoma_share_terms", "value": "" },
+          { "not": { "u_has_mission": "MISSION_TACOMA_FAIR_SHARE" } }
+        ]
+      },
+      "effect": { "assign_mission": "MISSION_TACOMA_FAIR_SHARE" }
+    },
     "responses": [
       {
         "text": "Can I see what you deducted for operating costs?",

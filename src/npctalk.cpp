@@ -24,6 +24,7 @@
 #include "flag.h"
 #include "game.h"
 #include "game/creature_lookup.h"
+#include "game/mission_item.h"
 #include "game_constants.h"
 #include "game_inventory.h"
 #include "help.h"
@@ -2847,6 +2848,24 @@ void talk_effect_fun_t::set_npc_cbm_recharge_rule(const std::string& setting) {
 }
 
 void talk_effect_fun_t::set_mapgen_update(const JsonObject& jo, const std::string& member) {
+    if (jo.has_object(member)) {
+        const auto recovery = jo.get_object(member);
+        const auto mission_id = mission_type_id(recovery.get_string("mission"));
+        const auto item_id = itype_id(recovery.get_string("unless_item_present"));
+        bool defer = false;
+        auto update = add_mapgen_update_func(recovery, defer, false);
+        if (defer || !update) { jo.throw_error("Cannot load mission item recovery", member); }
+        function = [mission_id, item_id, update = std::move(update)](const dialogue&) {
+            for (mission* job : get_avatar().get_active_missions()) {
+                if (job->get_type().id != mission_id) { continue; }
+                if (!mission_util::recover_item(*job, item_id, update)) {
+                    add_msg(m_bad, _("The search site couldn't be prepared. Try again later."));
+                }
+                return;
+            }
+        };
+        return;
+    }
     mission_target_params target_params = mission_util::parse_mission_om_target(jo);
     std::vector<std::string> update_ids;
 

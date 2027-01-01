@@ -132,6 +132,12 @@
     }
   },
   {
+    "type": "mapgen",
+    "update_mapgen_id": "tacoma_restore_keene_seeds",
+    "method": "json",
+    "object": { "place_item": [ { "item": "tacoma_keene_seeds", "x": 11, "y": 20, "guaranteed": true } ] }
+  },
+  {
     "type": "mission_definition",
     "id": "MISSION_TACOMA_LAST_SEEDS",
     "name": "The Last Seeds",
@@ -148,6 +154,12 @@
         "reveal_radius": 1,
         "search_range": 150,
         "z": 0
+      },
+      "update_mapgen": {
+        "unless_item_present": "tacoma_keene_seeds",
+        "require_success": true,
+        "cancel_on_collision": false,
+        "mapgen_update_id": "tacoma_restore_keene_seeds"
       }
     },
     "end": { "effect": { "u_add_var": "tacoma_keene_seeds_returned", "value": "yes" } }
@@ -203,5 +215,35 @@
       "no": "Joan gave me a row where it doesn't matter if nothing comes up. I'll keep notes just like he did. Take a few beans for your own row, if you have one."
     },
     "responses": [ { "text": "Let me know how that row goes.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_1",
+    "responses": [
+      {
+        "text": "I came back without the tin. Can you think of anywhere else to look?",
+        "topic": "TALK_TACOMA_SEEDS_FIND_TIN",
+        "condition": { "and": [ { "u_has_mission": "MISSION_TACOMA_LAST_SEEDS" }, { "not": { "u_has_item": "tacoma_keene_seeds" } } ] }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SEEDS_FIND_TIN",
+    "dynamic_line": "Granddad used to tuck a spare tin by the garden fence. He always said one wet shed shouldn't cost you next year's crop. I can mark the farm again.",
+    "responses": [
+      {
+        "text": "Mark Keene again. I'll go back for it.",
+        "topic": "TALK_RANCH_FARMER_1",
+        "effect": {
+          "mapgen_update": {
+            "mission": "MISSION_TACOMA_LAST_SEEDS",
+            "unless_item_present": "tacoma_keene_seeds",
+            "mapgen_update_id": "tacoma_restore_keene_seeds"
+          }
+        }
+      },
+      { "text": "I'll keep looking.", "topic": "TALK_RANCH_FARMER_1" }
+    ]
   }
 ]

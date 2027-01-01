@@ -1727,10 +1727,11 @@ void npc::receive_commercial_currency(detached_ptr<item>&& it) {
 std::string npc::get_restock_interval() const {
     const auto id = merchant_type();
     if (!id.is_valid()) { return to_string(0_seconds); }
-    return to_string(
+    const auto remaining =
         commercial_stock.contains("")
-            ? std::max(0_seconds, restock - calendar::turn)
-            : id->restock_interval * get_option<float>("RESTOCK_DELAY_MULT"));
+            ? restock - calendar::turn
+            : id->restock_interval * get_option<float>("RESTOCK_DELAY_MULT");
+    return remaining <= 0_seconds ? _("now") : to_string(remaining);
 }
 
 bool npc::is_shopkeeper() const { return merchant_type().is_valid(); }

@@ -62,6 +62,12 @@
     }
   },
   {
+    "type": "mapgen",
+    "update_mapgen_id": "tacoma_restore_grain_manifest",
+    "method": "json",
+    "object": { "place_item": [ { "item": "tacoma_grain_manifest", "x": 12, "y": 10, "guaranteed": true } ] }
+  },
+  {
     "type": "mission_definition",
     "id": "MISSION_TACOMA_BITTER_HARVEST",
     "name": "The Bitter Harvest",
@@ -70,7 +76,15 @@
     "goal_condition": { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" },
     "difficulty": 2,
     "value": 0,
-    "start": { "assign_mission_target": { "om_terrain": "ranch_camp_62", "reveal_radius": 0, "search_range": 12, "z": 0 } },
+    "start": {
+      "assign_mission_target": { "om_terrain": "ranch_camp_62", "reveal_radius": 0, "search_range": 12, "z": 0 },
+      "update_mapgen": {
+        "unless_item_present": "tacoma_grain_manifest",
+        "require_success": true,
+        "cancel_on_collision": false,
+        "mapgen_update_id": "tacoma_restore_grain_manifest"
+      }
+    },
     "end": {
       "effect": { "u_add_var": "tacoma_grain_withdrawn", "value": "yes" },
       "update_mapgen": { "mapgen_update_id": "tacoma_quarantine_grain" }
@@ -148,5 +162,37 @@
       "no": "I brought potatoes from the field crew's lunch and felt fine. Two people who had seconds at the communal pot both went to bed before dark. I wrote it down because it was odd, not because I knew what it meant."
     },
     "responses": [ { "text": "That's worth knowing.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FOREMAN",
+    "responses": [
+      {
+        "text": "I couldn't find the receiving ledger. Do you have a lead on a copy?",
+        "topic": "TALK_TACOMA_GRAIN_FIND_LEDGER",
+        "condition": {
+          "and": [ { "u_has_mission": "MISSION_TACOMA_BITTER_HARVEST" }, { "not": { "u_has_item": "tacoma_grain_manifest" } } ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_GRAIN_FIND_LEDGER",
+    "dynamic_line": "There should be a second copy. We made one for the kitchen when we signed for the grain. Check the desk in the grain store. I can mark it again.",
+    "responses": [
+      {
+        "text": "Mark the grain store so I can check again.",
+        "topic": "TALK_RANCH_FOREMAN",
+        "effect": {
+          "mapgen_update": {
+            "mission": "MISSION_TACOMA_BITTER_HARVEST",
+            "unless_item_present": "tacoma_grain_manifest",
+            "mapgen_update_id": "tacoma_restore_grain_manifest"
+          }
+        }
+      },
+      { "text": "I'll keep looking.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
   }
 ]

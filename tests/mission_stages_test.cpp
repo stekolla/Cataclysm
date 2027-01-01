@@ -397,6 +397,29 @@ TEST_CASE(
     job.assign(player);
     REQUIRE(job.in_progress());
     CHECK(job.get_target() == site);
+    // Dialogue can restore lost evidence on the original job without resetting progress.
+    auto response = std::istringstream(R"({
+        "effect": { "mapgen_update": {
+            "mission": "MISSION_TEST_EXISTING_NPC", "unless_item_present": "rock",
+            "place_item": [ { "item": "rock", "x": 10, "y": 10, "guaranteed": true } ]
+        } }
+    })");
+    auto json = JsonIn(response);
+    auto effect = talk_effect_t();
+    effect.load_effect(json.get_object());
+    auto conversation = dialogue();
+    conversation.alpha = &player;
+    conversation.beta = &giver;
+    if (expect_placement) {
+        REQUIRE(here.i_at(destination).size() == 1);
+        here.i_clear(destination);
+    }
+    for (const auto& action : effect.effects) {
+        action(conversation);
+        action(conversation);
+    }
+    REQUIRE(job.in_progress());
+    CHECK(job.get_target() == site);
     CHECK_FALSE(job.notify_interaction(neighbor, "contact", "introduce"));
     CHECK(job.notify_interaction(contact, "contact", "introduce"));
     CHECK(here.i_at(destination).size() == (expect_placement ? 1 : 0));

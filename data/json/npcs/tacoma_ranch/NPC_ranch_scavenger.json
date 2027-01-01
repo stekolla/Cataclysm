@@ -84,7 +84,7 @@
         "effect": "start_trade"
       },
       {
-        "text": "Any lucky find?",
+        "text": "When do you expect the next haul?",
         "topic": "TALK_RANCH_SCAVENGER_ASK_RESTOCK",
         "condition": { "u_has_var": "tacoma_depot_open", "value": "yes" }
       },
@@ -112,8 +112,11 @@
   {
     "id": "TALK_RANCH_SCAVENGER_ASK_RESTOCK",
     "type": "talk_topic",
-    "dynamic_line": "Nope, current run hasn't returned yet.  Come back in <interval>.  You might find something you like.",
-    "responses": [ { "text": "Alright, thanks.", "topic": "TALK_RANCH_SCAVENGER_1" } ]
+    "dynamic_line": "My best guess for the next load is <interval>. Take a look at the shelves while you're here. Anything on them is for sale.",
+    "responses": [
+      { "text": "Let's see what's on the shelves.", "topic": "TALK_RANCH_SCAVENGER_1", "effect": "start_trade" },
+      { "text": "Alright, thanks.", "topic": "TALK_RANCH_SCAVENGER_1" }
+    ]
   },
   {
     "type": "talk_topic",
