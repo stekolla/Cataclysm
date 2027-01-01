@@ -217,7 +217,17 @@
   {
     "type": "talk_topic",
     "id": "TALK_TACOMA_ROUTE_KEEPER",
-    "dynamic_line": "You can walk around the gate. If somebody told you it was all right to drive over the ditch, tell them I have their axle by the shed.",
+    "dynamic_line": {
+      "u_has_var": "tacoma_surplus_agreement",
+      "value": "yes",
+      "yes": {
+        "u_has_var": "tacoma_route_terms",
+        "value": "crew",
+        "yes": "See that driver waiting for my hand? First day he waved back and kept coming. Tacoma's clearing crew sat down in the lane. He's been waiting ever since.",
+        "no": "Walk on the boards. The Center sends a spotter with every load now. Yesterday a kid walked the whole path without once having to get out of a driver's way."
+      },
+      "no": "You can walk around the gate. If somebody told you it was all right to drive over the ditch, tell them I have their axle by the shed."
+    },
     "responses": [
       {
         "text": "Tacoma wants to use the scale lane. What do you need to open it?",

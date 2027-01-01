@@ -134,7 +134,31 @@
       },
       { "text": "What do you have for sale?", "effect": "start_trade", "topic": "TALK_RANCH_CROP_OVERSEER" },
       { "text": "Are you buying agricultural supplies?", "topic": "TALK_RANCH_CROP_OVERSEER_BUYING" },
+      { "text": "How much food can you spare for travelers?", "topic": "TALK_RANCH_CROP_OVERSEER_WATER" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER_WATER",
+    "dynamic_line": {
+      "npc_has_class": "NC_TACOMA_CROP_MERCHANT",
+      "yes": {
+        "u_has_var": "tacoma_well_open",
+        "value": "yes",
+        "yes": "The pump saves us a lot of hauling. Once we get the extra rows fertilized I can spare potatoes and corn every market day.",
+        "no": "Depends on the rain. With a working well and another plot fertilized I could sell potatoes and corn every market day. Calvin handles the pipes. I handle the planting."
+      },
+      "no": {
+        "u_has_var": "tacoma_well_open",
+        "value": "yes",
+        "yes": "Ruth gets water to the extra rows even in a dry spell. That's a dozen potatoes and six ears of corn I can put up for sale every time we restock.",
+        "no": "We've got the extra rows, but I can't promise a crop if it stays dry. Get Calvin the pipes for the well and I can count on having potatoes and corn to sell."
+      }
+    },
+    "responses": [
+      { "text": "Let's see what you've got.", "topic": "TALK_RANCH_CROP_OVERSEER", "effect": "start_trade" },
+      { "text": "Thanks.", "topic": "TALK_RANCH_CROP_OVERSEER" }
     ]
   },
   {
@@ -298,7 +322,14 @@
         "wheat": { "purchase_percent": 60 },
         "dry_beans": { "purchase_percent": 60 }
       }
-    }
+    },
+    "unlockable_stock": [
+      {
+        "id": "tacoma_irrigated_rows",
+        "completed_mission": "MISSION_TACOMA_SECURE_WATER",
+        "regular_stock": [ { "item": "potato", "count": 12 }, { "item": "corn", "count": 6 } ]
+      }
+    ]
   },
   {
     "type": "merchant",
@@ -328,6 +359,13 @@
         "wheat": { "purchase_percent": 60 },
         "dry_beans": { "purchase_percent": 60 }
       }
-    }
+    },
+    "unlockable_stock": [
+      {
+        "id": "tacoma_irrigated_rows",
+        "completed_mission": "MISSION_TACOMA_SECURE_WATER",
+        "regular_stock": [ { "item": "potato", "count": 12 }, { "item": "corn", "count": 6 } ]
+      }
+    ]
   }
 ]

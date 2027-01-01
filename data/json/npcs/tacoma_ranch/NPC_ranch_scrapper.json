@@ -48,7 +48,37 @@
       { "text": "What's the worst thing you've ever gotten running?", "topic": "TALK_RANCH_SCRAPPER_TOW" },
       { "text": "Have any spare parts or tools for sale?", "topic": "TALK_RANCH_SCRAPPER", "effect": "start_trade" },
       { "text": "What kinds of parts are you looking for?", "topic": "TALK_RANCH_SCRAPPER_HIRE" },
+      { "text": "Can you get lumber for a building job?", "topic": "TALK_RANCH_SCRAPPER_BOARDS" },
+      { "text": "Can I count on finding roadside tools here?", "topic": "TALK_RANCH_SCRAPPER_ROADSIDE" },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCRAPPER_ROADSIDE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_depot_open",
+      "value": "yes",
+      "yes": "Rhea has the crew empty every trunk. I check the cables for breaks and make sure the jacks hold. Each haul I put out a jack, a wrench and jumper cables.",
+      "no": "Depends what turns up. Get Rhea and her crew on the radio and I can ask for a jack, a wrench and jumper cables every haul. Talk to her about equipment, then see Calvin."
+    },
+    "responses": [
+      { "text": "Let's see what you've got.", "topic": "TALK_RANCH_SCRAPPER", "effect": "start_trade" },
+      { "text": "Thanks.", "topic": "TALK_RANCH_SCRAPPER" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCRAPPER_BOARDS",
+    "dynamic_line": {
+      "u_has_var": "tacoma_sawmill_open",
+      "value": "yes",
+      "yes": "Otis cuts the boards. I pull straight nails out of the wrecks. Every load I put twenty planks and a hundred nails up for sale. If you're building big, get here early.",
+      "no": "Get Calvin a motor for the sawmill and I can set aside twenty planks a load. I'll throw a hundred nails on the shelf alongside them. Pull enough trim off old trailers and they add up."
+    },
+    "responses": [
+      { "text": "Let's see what you've got.", "topic": "TALK_RANCH_SCRAPPER", "effect": "start_trade" },
+      { "text": "Thanks.", "topic": "TALK_RANCH_SCRAPPER" }
     ]
   },
   {
@@ -90,6 +120,18 @@
         "jumper_cable": { "purchase_percent": 60 },
         "scrap": { "purchase_percent": 20 }
       }
-    }
+    },
+    "unlockable_stock": [
+      {
+        "id": "tacoma_mill_boards",
+        "completed_mission": "MISSION_TACOMA_COMPLETE_SAWMILL",
+        "regular_stock": [ { "item": "2x4", "count": 20 }, { "item": "nail", "charges": 100 } ]
+      },
+      {
+        "id": "tacoma_roadside",
+        "completed_mission": "MISSION_TACOMA_ESTABLISH_SCAVENGERS",
+        "regular_stock": [ { "item": "jack" }, { "item": "wrench" }, { "item": "jumper_cable" } ]
+      }
+    ]
   }
 ]

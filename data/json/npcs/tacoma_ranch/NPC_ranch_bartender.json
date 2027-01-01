@@ -69,7 +69,22 @@
         "topic": "TALK_RANCH_BARKEEP",
         "effect": "start_trade"
       },
+      { "text": "Got anything I can take on the road?", "topic": "TALK_RANCH_BARKEEP_ROAD_FOOD" },
       { "text": "I'll be going…", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_BARKEEP_ROAD_FOOD",
+    "dynamic_line": {
+      "u_has_var": "tacoma_fields_prepared",
+      "value": "yes",
+      "yes": "Joan sends grain over. I bake cornbread for the first few days out and hardtack for the long walk back. I put both up for sale every time we restock. Soak the hardtack unless you know a dentist.",
+      "no": "Drinks, sure. For a packed lunch I need grain. Help Calvin get the fields planted and I can start selling cornbread and hardtack."
+    },
+    "responses": [
+      { "text": "Let's see what you've got.", "topic": "TALK_RANCH_BARKEEP", "effect": "start_trade" },
+      { "text": "Thanks.", "topic": "TALK_RANCH_BARKEEP" }
     ]
   },
   {
@@ -210,6 +225,13 @@
         "brandy": { "purchase_percent": 60 },
         "yeast": { "purchase_percent": 60 }
       }
-    }
+    },
+    "unlockable_stock": [
+      {
+        "id": "tacoma_road_food",
+        "completed_mission": "MISSION_RANCH_FOREMAN_3",
+        "regular_stock": [ { "item": "hardtack", "charges": 8 }, { "item": "cornbread", "charges": 4 } ]
+      }
+    ]
   }
 ]

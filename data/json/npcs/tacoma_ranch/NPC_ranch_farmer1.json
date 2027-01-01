@@ -34,10 +34,22 @@
       },
       {
         "text": "Did you find a place for the old beans?",
-        "topic": "TALK_TACOMA_LAST_SEEDS_AFTERMATH",
+        "topic": "TALK_TACOMA_KEENE_ROW",
         "condition": { "u_has_var": "tacoma_keene_seeds_returned", "value": "yes" }
       },
       { "text": "Can I buy some of what you grow?", "topic": "TALK_RANCH_FARMER_1_HIRE" },
+      {
+        "text": "What will you do with the first good crop of Keene beans?",
+        "topic": "TALK_TACOMA_KEENE_CROP",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_keene_seeds_returned", "value": "yes" }, { "u_has_var": "tacoma_keene_crop", "value": "" } ]
+        }
+      },
+      {
+        "text": "How's the Keene row doing?",
+        "topic": "TALK_TACOMA_KEENE_CROP_DONE",
+        "condition": { "not": { "u_has_var": "tacoma_keene_crop", "value": "" } }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
@@ -89,10 +101,15 @@
     "type": "talk_topic",
     "id": "TALK_RANCH_FARMER_1_HIRE",
     "dynamic_line": {
-      "u_has_var": "tacoma_fields_prepared",
-      "value": "yes",
-      "yes": "Joan keeps the seed and produce for sale separate from what we need for planting. Tell her which row caught your eye. She'll know the variety.",
-      "no": "Joan handles the seed and produce. If I took a handful out of this row for every person who asked, I'd have to start my count over six times a day. Ask Calvin if he still needs seed for the fields."
+      "u_has_var": "tacoma_keene_crop",
+      "value": "packets",
+      "yes": "Ask me about the Keene row if you want a packet of my beans. Joan handles the rest of the seed and produce.",
+      "no": {
+        "u_has_var": "tacoma_fields_prepared",
+        "value": "yes",
+        "yes": "Joan keeps the seed and produce for sale separate from what we need for planting. Tell her which row caught your eye. She'll know the variety.",
+        "no": "Joan handles the seed and produce. If I took a handful out of this row for every person who asked, I'd have to start my count over six times a day. Ask Calvin if he still needs seed for the fields."
+      }
     },
     "responses": [ { "text": "I'll check with Joan.", "topic": "TALK_RANCH_FARMER_1" } ]
   }

@@ -99,21 +99,62 @@
     "type": "talk_topic",
     "dynamic_line": {
       "npc_service": true,
-      "yes": "I can patch you up for 20 Merch. If your companions need help too, bring them close and I'll see the lot of you for 40. I need the notes up front to replace what we use.",
+      "yes": {
+        "u_has_var": "tacoma_well_open",
+        "value": "yes",
+        "yes": "We can boil and wash our linens right here now. That saves us a water run. It's 15 Merch up front for you or 30 for the whole group. Bring everyone close.",
+        "no": "I can patch you up for 20 Merch. If your companions need help too, bring them close and I'll see the lot of you for 40. I need the notes up front to replace what we use. A working well would cut our hauling costs. I could drop that to 15 and 30."
+      },
       "no": "I've still got dressings to put away. Give me a little time before I take another patient."
     },
     "responses": [
       {
         "text": "[20 Merch, 30m] I need you to patch me up.",
         "topic": "TALK_RANCH_NURSE_AID_DONE",
-        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 20 } } ] },
+        "condition": {
+          "and": [
+            { "npc_service": true },
+            { "not": { "u_has_var": "tacoma_well_open", "value": "yes" } },
+            { "u_has_items": { "item": "FMCNote", "count": 20 } }
+          ]
+        },
         "effect": [ { "u_sell_item": "FMCNote", "count": 20 }, "give_aid" ]
       },
       {
         "text": "[40 Merch, 1h] I need you to patch up me and my companions.",
         "topic": "TALK_RANCH_NURSE_AID_DONE",
-        "condition": { "and": [ { "npc_service": true }, { "u_has_items": { "item": "FMCNote", "count": 40 } } ] },
+        "condition": {
+          "and": [
+            { "npc_service": true },
+            { "not": { "u_has_var": "tacoma_well_open", "value": "yes" } },
+            { "u_has_items": { "item": "FMCNote", "count": 40 } }
+          ]
+        },
         "effect": [ { "u_sell_item": "FMCNote", "count": 40 }, "give_all_aid" ]
+      },
+      {
+        "text": "[15 Merch, 30m] I need you to patch me up.",
+        "topic": "TALK_RANCH_NURSE_AID_DONE",
+        "condition": {
+          "and": [
+            { "npc_service": true },
+            { "u_has_var": "tacoma_well_open", "value": "yes" },
+            { "u_has_items": { "item": "FMCNote", "count": 15 } }
+          ]
+        },
+        "effect": [ { "u_sell_item": "FMCNote", "count": 15 }, "give_aid" ]
+      },
+      {
+        "text": "[30 Merch, 1h] I need you to patch up me and my companions.",
+        "topic": "TALK_RANCH_NURSE_AID_DONE",
+        "condition": {
+          "and": [
+            { "npc_service": true },
+            { "u_has_var": "tacoma_well_open", "value": "yes" },
+            { "u_has_items": { "item": "FMCNote", "count": 30 } }
+          ]
+        },
+        "effect": [ { "u_sell_item": "FMCNote", "count": 30 }, "give_all_aid" ]
       },
       { "text": "I'll leave you to it.", "topic": "TALK_RANCH_NURSE" }
     ]

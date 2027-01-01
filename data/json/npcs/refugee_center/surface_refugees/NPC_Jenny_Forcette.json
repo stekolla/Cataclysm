@@ -231,9 +231,16 @@
     "type": "talk_topic",
     "id": "TALK_REFUGEE_JENNY_Refugees1",
     "dynamic_line": {
-      "days_since_cataclysm": 90,
-      "yes": "For better or worse, we're a community now.  Fatima and I work together a fair bit, and I consider Dana, Draco, and Aleesha my friends, and so of course I've gotten to know Dana's husband Pablo too.  The Borichenkos are their own sweet brand of messed up, like all of us.  The Singhs have each other, and keep mostly to themselves.  Vanessa and I don't see eye to eye, but I'm still glad she's here.  Uyen and Rhyzaea are always bickering about leadership decisions, as if they made those kind of calls.  What did you want to know?",
-      "no": "Well, there's a bunch of us.  We're starting to form a bit of a community.  Fatima and I work together a fair bit, and I've been hanging out with Dana, Draco, and Aleesha quite a lot.  I don't know the Borichenko bunch, the Singhs, Vanessa, Uyen, or Rhyzaea quite as well, but we've talked.  What did you want to know?"
+      "u_has_var": "Nunez_Tacoma",
+      "type": "recruit",
+      "context": "general",
+      "value": "settled",
+      "yes": "Dana and Pablo are up at Tacoma now. I still look at their old spot when I've got something to tell them. Fatima asked me to give the new people a hand with the bunks. I think Dana would've done that before anybody asked her.",
+      "no": {
+        "days_since_cataclysm": 90,
+        "yes": "For better or worse, we're a community now.  Fatima and I work together a fair bit, and I consider Dana, Draco, and Aleesha my friends, and so of course I've gotten to know Dana's husband Pablo too.  The Borichenkos are their own sweet brand of messed up, like all of us.  The Singhs have each other, and keep mostly to themselves.  Vanessa and I don't see eye to eye, but I'm still glad she's here.  Uyen and Rhyzaea are always bickering about leadership decisions, as if they made those kind of calls.  What did you want to know?",
+        "no": "Well, there's a bunch of us.  We're starting to form a bit of a community.  Fatima and I work together a fair bit, and I've been hanging out with Dana, Draco, and Aleesha quite a lot.  I don't know the Borichenko bunch, the Singhs, Vanessa, Uyen, or Rhyzaea quite as well, but we've talked.  What did you want to know?"
+      }
     },
     "//": "see table of contents for the rest of the conversation options here",
     "responses": [
@@ -247,7 +254,14 @@
       },
       {
         "text": "What has made you friends with Dana, Draco, and Aleesha?",
-        "reply": "Well, Dana lost her baby right after <the_cataclysm>, in a bus rollover.  She was lucky to make it out alive.  She and Pablo had one of the rougher trips here, I guess.  We just kinda click as friends, I'm grateful there's someone else here I can really get along with.  Her husband, Pablo, is still pretty shell-shocked.  He doesn't talk much.  I like him though, when he opens up he's just hilarious.  Draco is just a cantankerous old fart who hasn't actually got old yet, give him twenty years and he'll be there.  I like grumpy people.  We also have pretty similar taste in music.  Aleesha's a sweet kid, and we've all kind of adopted her, but she seems to hang out with me and Dana the most.  She's a great artist, and she's full of crazy ideas.  I guess I like her because of all of us, she seems to have the most hope that there's a future to be had."
+        "reply": {
+          "u_has_var": "Nunez_Tacoma",
+          "type": "recruit",
+          "context": "general",
+          "value": "settled",
+          "yes": "Dana could get me talking before I knew I was talking. And Pablo was quiet right up until he had something that made us both laugh. I miss them. Aleesha checks if there's a letter every time a trader comes in. Draco says he doesn't care, then asks what it says.",
+          "no": "Well, Dana lost her baby right after <the_cataclysm>, in a bus rollover.  She was lucky to make it out alive.  She and Pablo had one of the rougher trips here, I guess.  We just kinda click as friends, I'm grateful there's someone else here I can really get along with.  Her husband, Pablo, is still pretty shell-shocked.  He doesn't talk much.  I like him though, when he opens up he's just hilarious.  Draco is just a cantankerous old fart who hasn't actually got old yet, give him twenty years and he'll be there.  I like grumpy people.  We also have pretty similar taste in music.  Aleesha's a sweet kid, and we've all kind of adopted her, but she seems to hang out with me and Dana the most.  She's a great artist, and she's full of crazy ideas.  I guess I like her because of all of us, she seems to have the most hope that there's a future to be had."
+        }
       },
       {
         "text": "Can you tell me about the Borichenkos?",

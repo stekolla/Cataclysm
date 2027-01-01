@@ -19,6 +19,28 @@ completion response when the objective is satisfied. For any non-failed mission,
 handing over items, or applying effects. Failed missions still use their own response.
 Use Escape to leave the conversation rather than adding a separate goodbye for deferral.
 
+## Move existing residents
+
+Use [Calvin's caravan](../../data/json/npcs/tacoma_ranch/NPC_ranch_foreman.json)
+for a group that already lives in a planned surface settlement. The
+[`relocate_npcs` dialogue effect](../../src/npctalk.cpp) searches existing overmaps
+within 32 submaps of the `from_special` origin on the same level. Each `residents`
+entry needs a unique NPC template (`npc`), first topic (`chat`) and distinct
+north-facing tile (`x`, `y`). An optional translated `name` replaces the display
+name. The destination `om_terrain` must be within three overmap tiles of the
+speaker. Its rotation also applies to the arrival tiles.
+
+Keep those tiles clear in the room's `mapgen_update`. The effect checks the entire
+group and arrival spaces before applying the update, then moves the original NPCs
+into the speaker's faction. Use `on_success` with one `u_add_var` to record the move.
+Condition the next line on that value and leave the response available for retry
+if the move fails. Only use room updates that cannot partially apply and then fail.
+
+A single string `mapgen_update` dialogue effect also accepts that `on_success`
+object. For [persistent furnishings](../../data/json/npcs/tacoma_ranch/tacoma_return_visits.json),
+check for the unset variable on topic entry. A failed update can then retry when
+the player returns. An unconditional speaker sentinel would consume that opportunity.
+
 ## Named Lua effects
 
 Use a named callback only for an action the standard dialogue effects cannot express. For

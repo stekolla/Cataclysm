@@ -135,7 +135,12 @@
           "type": "recruit",
           "context": "general",
           "value": "phase_4",
-          "yes": "It's still tense here, but Pablo and I are getting ready to leave for Tacoma Ranch.  I'll miss Jenny and Fatima.  I hope we can get on the next caravan.",
+          "yes": {
+            "u_has_var": "tacoma_accommodations",
+            "value": "yes",
+            "yes": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin at Tacoma to arrange our place on the caravan when you're ready.",
+            "no": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin about making the barn livable first. We'll need beds, then he can arrange our place on a caravan."
+          },
           "no": "Things are tense at the best of times.  We didn't choose this crowd, so not all of us really get along.  I like Jenny and Fatima, and the three of us are kind of lucky to have friends here, but that doesn't make up for us being a bunch of unfamiliar faces crammed into a tiny space.  Someone's gonna murder someone soon, mark my words."
         }
       },
@@ -144,7 +149,12 @@
         "topic": "TALK_REFUGEE_Dana_Tacoma",
         "condition": {
           "and": [
-            { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+            {
+              "or": [
+                { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+                { "u_has_var": "tacoma_accommodations", "value": "yes" }
+              ]
+            },
             { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "" }
           ]
         }
@@ -189,6 +199,16 @@
         "text": "Got any more bread I can trade flour for?",
         "condition": { "npc_has_effect": "dana_sourdough_revival" },
         "reply": "Sorry, not quite yet.  Landough was in pretty rough shape.  No fault of yours, it was no good having him cooped up in a dank fridge for that long… and I think my apprentice baker may have fucked with him before the Cataclysm too.  He'd better hope he's a zombie now, because if I see him alive… anyway, it's gonna take a few more feeds before I can get him ready for prime time, check back once the two weeks are up."
+      },
+      {
+        "text": "Are you ready to leave for Tacoma?",
+        "topic": "TALK_REFUGEE_Dana_Departure",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "How have you settled in at Tacoma?",
+        "topic": "TALK_TACOMA_DANA",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
       },
       { "text": "Hi Dana, nice to meet you.  I gotta go though.", "topic": "TALK_DONE" }
     ]
@@ -240,7 +260,12 @@
           "type": "recruit",
           "context": "general",
           "value": "phase_4",
-          "yes": "It's still tense here, but Pablo and I are getting ready to leave for Tacoma Ranch.  I'll miss Jenny and Fatima.  I hope we can get on the next caravan.",
+          "yes": {
+            "u_has_var": "tacoma_accommodations",
+            "value": "yes",
+            "yes": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin at Tacoma to arrange our place on the caravan when you're ready.",
+            "no": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin about making the barn livable first. We'll need beds, then he can arrange our place on a caravan."
+          },
           "no": "Things are tense at the best of times.  We didn't choose this crowd, so not all of us really get along.  I like Jenny and Fatima, and the three of us are kind of lucky to have friends here, but that doesn't make up for us being a bunch of unfamiliar faces crammed into a tiny space.  Someone's gonna murder someone soon, mark my words."
         }
       },
@@ -249,7 +274,12 @@
         "topic": "TALK_REFUGEE_Dana_Tacoma",
         "condition": {
           "and": [
-            { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+            {
+              "or": [
+                { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+                { "u_has_var": "tacoma_accommodations", "value": "yes" }
+              ]
+            },
             { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "" }
           ]
         }
@@ -294,6 +324,16 @@
         "text": "Got any more bread I can trade flour for?",
         "condition": { "npc_has_effect": "dana_sourdough_revival" },
         "reply": "Sorry, not quite yet.  Landough was in pretty rough shape.  No fault of yours, it was no good having him cooped up in a dank fridge for that long… and I think my apprentice baker may have fucked with him before the Cataclysm too.  He'd better hope he's a zombie now, because if I see him alive… anyway, it's gonna take a few more feeds before I can get him ready for prime time, check back once the two weeks are up."
+      },
+      {
+        "text": "Are you ready to leave for Tacoma?",
+        "topic": "TALK_REFUGEE_Dana_Departure",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "How have you settled in at Tacoma?",
+        "topic": "TALK_TACOMA_DANA",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
       },
       { "text": "I'd better get going.  Bye, Dana.", "topic": "TALK_DONE" }
     ],
@@ -694,7 +734,12 @@
       "type": "recruit",
       "context": "general",
       "value": "phase_4",
-      "yes": "It's still tense here, but Pablo and I are getting ready to leave for Tacoma Ranch.  I'll miss Jenny and Fatima.  I hope we can get on the next caravan.",
+      "yes": {
+        "u_has_var": "tacoma_accommodations",
+        "value": "yes",
+        "yes": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin at Tacoma to arrange our place on the caravan when you're ready.",
+        "no": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin about making the barn livable first. We'll need beds, then he can arrange our place on a caravan."
+      },
       "no": "Things are tense at the best of times.  We didn't choose this crowd, so not all of us really get along.  I like Jenny and Fatima, and the three of us are kind of lucky to have friends here, but that doesn't make up for us being a bunch of unfamiliar faces crammed into a tiny space.  Someone's gonna murder someone soon, mark my words."
     },
     "responses": [
@@ -777,7 +822,7 @@
       "success_lie": "This ain't it.",
       "failure": "I am not sure if I'm gonna make it through the Cataclysm without my special jar of goop."
     },
-    "description": "Find one jar of Dana’s family sourdough starter in the right-hand fridge at the marked bakery. Bring it back to Dana at the Refugee Center.",
+    "description": "Find one jar of Dana’s family sourdough starter in the right-hand fridge at the marked bakery. Bring it back to Dana.",
     "has_generic_rewards": false,
     "reward_description": "Dana will sell improved sourdough bread after two weeks."
   },
@@ -801,5 +846,74 @@
     "looks_like": "sourdough_bread",
     "description": "This round loaf of bread has a thick, dark crust, and smells very enticing.",
     "proportional": { "fun": 2, "price": 2 }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_REFUGEE_Dana_Departure",
+    "dynamic_line": {
+      "u_has_var": "tacoma_accommodations",
+      "value": "yes",
+      "yes": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin at Tacoma to arrange our place on the caravan when you're ready.",
+      "no": "Pablo's packed the account books already. I'll say goodbye to Jenny and Fatima. Ask Calvin about making the barn livable first. We'll need beds, then he can arrange our place on a caravan."
+    },
+    "responses": [ { "text": "I'll talk to Calvin.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_DANA",
+    "dynamic_line": "You made it. Set your things down if you like. That took me a while to get used to saying.",
+    "responses": [
+      { "text": "How's the kitchen work going?", "topic": "TALK_TACOMA_DANA_KITCHEN" },
+      { "text": "What do you miss about the Center?", "topic": "TALK_TACOMA_DANA_LETTER" },
+      { "text": "What's your story?", "topic": "TALK_REFUGEE_Dana_Background" },
+      {
+        "text": "Do you have bread to trade?",
+        "topic": "TALK_REFUGEE_Dana_Background_baking",
+        "condition": { "not": { "npc_has_effect": "dana_sourdough_revival" } }
+      },
+      {
+        "text": "Is there anything I could do to help with your baking?",
+        "topic": "TALK_MISSION_LIST",
+        "condition": { "not": "has_no_available_mission" }
+      },
+      {
+        "text": "About that sourdough starter you had me looking for…",
+        "topic": "TALK_MISSION_INQUIRE",
+        "condition": { "u_has_var": "Dana_Sourdough", "type": "mission", "context": "flag", "value": "in_progress" }
+      },
+      {
+        "text": "Got any more bread I can trade flour for?",
+        "condition": { "npc_has_effect": "dana_sourdough_revival" },
+        "reply": "Sorry, not quite yet.  Landough was in pretty rough shape.  No fault of yours, it was no good having him cooped up in a dank fridge for that long… and I think my apprentice baker may have fucked with him before the Cataclysm too.  He'd better hope he's a zombie now, because if I see him alive… anyway, it's gonna take a few more feeds before I can get him ready for prime time, check back once the two weeks are up."
+      },
+      { "text": "I'll see you around.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_DANA_KITCHEN",
+    "dynamic_line": {
+      "u_has_var": "tacoma_shift_baking",
+      "value": "table",
+      "yes": "Marta leaves the late loaves whole so the shift can slice what they need. I start the first dough while she's still out with Ruth. We can keep the table going without either of us working both ends of the day.",
+      "no": {
+        "u_has_var": "tacoma_shift_baking",
+        "value": "rounds",
+        "yes": "Marta leaves me a stack of watch bags to fill. She says the best thing about a biscuit is that it can wait for you. I used to bake to the minute. I'm getting used to baking for people who can't leave their posts.",
+        "no": {
+          "u_has_var": "tacoma_well_open",
+          "value": "yes",
+          "yes": "Marta let me take the morning bake. I can draw water at the pump before anybody's up. By the time she comes in, I've got dough rising and the big bowl washed for supper.",
+          "no": "Marta let me take the morning bake. I set aside a pitcher of water the night before. If it's empty when I get there, it means somebody had a harder night than I did."
+        }
+      }
+    },
+    "responses": [ { "text": "I'll leave you to it.", "topic": "TALK_TACOMA_DANA" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_DANA_LETTER",
+    "dynamic_line": "I miss Jenny stealing the corners off the tray. Fatima would swear she didn't see a thing. I've started a letter for the next trip down. So far it's mostly a list of things I wish they could taste.",
+    "responses": [ { "text": "I hope they write back.", "topic": "TALK_TACOMA_DANA" } ]
   }
 ]

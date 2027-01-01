@@ -63,6 +63,27 @@ Two specialists offer three further assignments. Report to the person who offere
   [Ellis Rane](../../data/json/npcs/tacoma_ranch/NPC_ranch_doctor.json) offers implant
   installation and removal. Nina keeps the medical shop.
 
+### When facilities work together
+
+Complete either side first. Each project keeps its own requirements, payment and service.
+Ask the resident in the middle column what the other crew can supply. These benefits
+start when both jobs are turned in, even if the player never asks about them.
+
+| Projects                          | Where to ask                  | Benefit                                                                                                             |
+| --------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Sawmill and workshop              | Benji about lumber            | 20 planks and 100 nails per shipment. Two shipments cover the barn if it still needs planks.                        |
+| Scavenger operations and workshop | Benji about roadside tools    | A bottle jack, a wrench and jumper cables every shipment, in addition to whatever turns up in salvage.              |
+| Prepared fields and bar           | Lou about food for the road   | Four portions of cornbread and eight of hardtack per shipment. The hardtack keeps on long trips.                    |
+| Improved fields and well          | Joan about food for travelers | 12 extra potatoes and six ears of corn per shipment. Preparing the fields alone leaves Joan short of growing space. |
+| Clinic and well                   | Nina about medical assistance | 15 Merch for personal care or 30 for the group. The usual 30-minute and one-hour waits still apply.                 |
+
+The goods are for sale at ordinary shop prices. Opening the workshop or bar brings
+the merchant to town. Improving the fields changes Joan's merchant class. Each shop
+checks the partner mission at trade time and adds its goods once to the current
+shipment. Buying them out leaves the shelf empty until restock. Joan keeps the same
+produce allocation when she moves into the greenhouse class. Nina checks the existing
+well flag when quoting and charging for treatment.
+
 ## Resident stories
 
 ### Around the ranch
@@ -109,6 +130,32 @@ unavailable, Calvin can call off the trial. This closes the attempt as failed.
 Resolve an obstruction or contact problem before asking him to mark the road again.
 Retrying does not replace a dead contact.
 
+### Decisions after the first job
+
+[Three follow-up conversations](../../data/json/npcs/tacoma_ranch/tacoma_return_visits.json)
+open when the resident's original problem is resolved. If the related facility is
+missing, the resident points to the work needed. Either order works. Leave the question
+open as long as you like. Choosing a plan commits that resident to it. There is no
+second quest payment or requirement to complete the other stories.
+
+| Resident and requirements                                | First plan                                                  | Second plan                                                                                | Who notices                                                                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Eddie after the fence repair and sawmill                 | Teach sawing. Bring one log and 1 Merch for four planks.    | Teach joinery. Bring five planks for a wooden vehicle frame. The class supplies the nails. | Samir describes Eddie teaching the new hands.                                                                         |
+| Marta after withdrawing the grain and opening the clinic | Set a late table. Learn to bake bread.                      | Send food to the watch. Learn to make hardtack.                                            | Nina describes who she reaches. After _A Fair Share_, Dale explains how the shift fits the split or the crew reserve. |
+| Ruth after returning the tin and preparing the fields    | Supply other gardens. Buy ten Keene bean seeds for 1 Merch. | Fill the winter pantry. Learn to preserve beans in jars.                                   | Joan explains why the beans stay out of the surplus.                                                                  |
+
+Eddie recalls how the brace was fixed. Marta remembers how Calvin warned people.
+Ruth can use the book if it came back with the tin. These details change the
+conversation while keeping both plans available. Orders are repeatable exchanges
+with the resident, independent of shop shipments. Recipe lessons teach the existing
+recipe immediately. They supply no ingredients or skill levels. A player who knows
+the recipe already still determines the crew's routine.
+
+Visit Inez after the Alder trial to hear how drivers handle the crossing. After
+Barton, ask Rhea about the roster, visit Lyle at the works and check with Benji
+once the workshop opens. The crew's new start procedure depends on Lyle's fate.
+The conversation leaves Lyle at Barton.
+
 ### Return visits
 
 Ask [Lou](../../data/json/npcs/tacoma_ranch/NPC_ranch_bartender.json) about the crews and
@@ -116,9 +163,38 @@ stay for another story. Compare Marta's warning, Dale's agreement, Eddie's repai
 the well before and after helping. Follow the “No shop talk” sign back to Eddie.
 Preserve these conversations when changing the order of projects.
 
-Calvin can discuss work for [Dana](../../data/json/npcs/refugee_center/surface_refugees/NPC_Dana_Nunez.json)
-and [Pablo Nunez](../../data/json/npcs/refugee_center/surface_refugees/NPC_Pablo_Nunez.json).
-Their conversations advance the discussion of moving. They do not relocate the family.
+### Changes around the commune
+
+Visit the work areas after the decisions. On an older save with a plan already
+chosen, ask the resident about it again. Once installed, the furnishings stay as
+the player leaves them. If a vehicle obstructs installation, move it and ask again.
+
+| Where          | What changes                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Mill (58)      | Eddie's class has a signed workbench. The sawing crew gets a lumber rack and the joinery class gets a fitting stool. |
+| Cookhouse (68) | Marta sets out a table and a seat for late supper or a cupboard and counter for watch bags.                          |
+| Farm (57)      | Ruth prepares two Keene rows and sets up a seed table or a crate for the pantry harvest.                             |
+
+### A home for Dana and Pablo
+
+Accept Owen's _Retrieve Prospectus_ or make the barn livable independently. Once
+there are beds, Calvin can suggest who might need them. Start the conversation at the Refugee Center.
+
+1. Ask [Dana](../../data/json/npcs/refugee_center/surface_refugees/NPC_Dana_Nunez.json)
+   about Tacoma. [Pablo](../../data/json/npcs/refugee_center/surface_refugees/NPC_Pablo_Nunez.json)
+   can point you to her.
+2. Ask Calvin about jobs for both of them. Return to Dana with his answer, then
+   give Pablo the news. Players who already reached the packing stage can continue here.
+3. Complete _Make the Barn Livable_ if needed. Ask Calvin to send a wagon. The
+   decision can wait. If the couple is unavailable or the stall is blocked, neither
+   moves. Check the Center and clear the aisle between the beds before retrying.
+
+The move happens when Calvin sends the wagon. Look for the
+[family sign and furnished stall](../../data/json/npcs/tacoma_ranch/tacoma_nunez_home.json)
+in the big barn (66) beside the garage. Dana bakes and Pablo keeps accounts. Ask about
+the kitchen after Marta's decision and about the books after settling the harvest
+or opening the route. Dana keeps her starter quest and bread trade. Jenny remembers
+her friend at the Center. The couple joins Tacoma together and no copies stay behind.
 
 ## Trade and services
 
@@ -133,7 +209,7 @@ for stacks. Service options that check notes in inventory require cash even with
 | Owen after the trial                                                   | Hardware plus eight wheat seeds, eight bean seeds, four units of dry beans and four of flour. The imported goods use 210% pricing. Joan retains the broader selection.     |
 | [Benji](../../data/json/npcs/tacoma_ranch/NPC_ranch_scrapper.json)     | Tools, supplies and vehicle parts. A replacement welder is possible, not guaranteed.                                                                                       |
 | Rhea                                                                   | Packs, clothing, lighting and repair supplies. Opening the depot enables trade with the existing resident.                                                                 |
-| Nina and Ellis                                                         | Medical supplies and paid treatment from Nina (20 Merch alone, 40 with nearby companions). Ellis quotes implant procedures separately.                                     |
+| Nina and Ellis                                                         | Medical supplies and paid treatment from Nina (20 Merch alone, 40 with nearby companions before the well opens). Ellis quotes implant procedures separately.               |
 | [Leon](../../data/json/npcs/tacoma_ranch/NPC_ranch_woodcutter1.json)   | Ten logs for 10 Merch or a hundred for 80, delivered immediately to the entrance garage. Wait one day or seven days respectively before ordering again.                    |
 | Lou and [Kit](../../data/json/npcs/tacoma_ranch/NPC_ranch_barber.json) | Alcohol at the bar. Kit charges 3 Merch for a shave or 6 for a haircut.                                                                                                    |
 
@@ -143,8 +219,8 @@ after the default three-day interval, adjusted by `RESTOCK_DELAY_MULT`. See
 [dialogue effects](../../src/npctalk.cpp) and [shop restocking](../../src/npc.cpp).
 
 Calvin pays 102 Merch across all eight projects. Joan pays 21 and Nina pays 24, for
-147 before input costs, trade, stories and Owen's separate introduction. Opening the clinic
-pays for one personal treatment with 4 Merch left. Recruitment brings total clinic
+147 before input costs, trade, stories and Owen's separate introduction. The clinic payment
+covers personal treatment with 4 Merch left, or 9 if the well is open. Recruitment brings clinic
 earnings to 48, enough for a group visit. Preparing the fields pays for a ten-log order.
 These comparisons assume the supplies were already on hand.
 
@@ -159,6 +235,65 @@ These comparisons assume the supplies were already on hand.
   Neither paid response should appear while busy. Check that supplies remain for sale.
 - Ask Rhea about the next haul before and after the deadline. Trade directly from
   the reply. At Joan's, compare a fractional-cent seed label with the total for a stack.
+
+### Phase 5 browser checks
+
+Both seeds produced the fixed north-facing ranch. Used mission helpers for the
+construction inputs and the browser dialogue for the caravan and resident decisions.
+
+- Seed 12345, north-facing Center. Started with Dana's agreement, notified Pablo and
+  assigned Dana's starter quest. Checked the barn hint before construction. Blocked
+  Pablo's arrival tile with a bookcase. The move stayed pending and the fixtures
+  stayed absent. Cleared it and retried. The two original NPC IDs moved to section
+  66 with the beds intact and both gate approaches clear. Reloaded, checked both
+  residents and returned the starter to Dana. No Nunez residents remained among
+  the 40 loaded NPCs back at the Center.
+- Branched before the three resident decisions. Checked both sets of furnishings
+  at 58, 68 and 57 and the second set after reload. Inspected a live five-by-five
+  overmap tile capture with complete coverage around the barn.
+- Seed 24680, south-facing Center. Finished the barn without Owen's introduction.
+  Followed Calvin's lead, asked Dana, checked the offer with Calvin, told Dana and
+  Pablo and sent the wagon. The same two residents arrived as baker and clerk.
+  Bought four portions of bread for 2 Merch. Calvin offered a check-in afterward.
+
+### Phase 4 browser checks
+
+Used seed 12345 at north-facing section 67. Set earlier story outcomes through
+the browser harness, completed facilities with mission helpers and chose the new
+plans in dialogue. Restored the same checkpoint for the alternate plans.
+
+- Asked Eddie before the mill opened, deferred after opening it, then chose sawing.
+  One log and 1 Merch yielded four planks. With no log left the order disappeared.
+  The other class took five planks for a wooden frame.
+- Learned bread at the late table. Bought ten Keene seeds for 1 Merch. Reloaded,
+  checked the three decisions and bread knowledge, and bought another ten seeds
+  at the same price. Nina described meeting people over bread.
+- With targeted warnings and the book returned, learned hardtack and jarred beans
+  instead. Checked recipe knowledge on the character. Dale discussed the watch
+  biscuits and the crew-controlled reserve.
+- Set both outcomes at east-facing Barton and south-facing Alder and compared
+  Lyle's and Inez's greetings. At Alder the mission needed its processing turn
+  before the initial negotiation disappeared.
+
+### Phase 3 browser checks
+
+Used seed 12345 at north-facing section 67. Supplied the inputs and used Calvin's
+dialogue for the workshop and sawmill in the first run. Used the browser mission
+helpers for the other turn-ins and reversed all five pairs from an arrival snapshot.
+Checked the benefits through resident conversations and trade.
+
+- Opened Benji's shop before the mill, then saw 20 planks and 100 nails join the
+  original stock. Opening the depot added the roadside tools. Bought all the nails,
+  reopened trade and found none left. In the reverse run the purchase survived a
+  reload. Advancing the clock 73 hours restored 100 nails.
+- Opened Lou's bar before planting. His drinks stayed in place when both foods
+  arrived. With planting first, both foods appeared on the first visit.
+- Compared Joan's shop with just the improved rows and with just water and prepared
+  fields. In both orders the last turn-in added 12 potatoes and six ears of corn
+  alongside the existing goods. A greenhouse upgrade and reload kept one allocation.
+- Saw Nina quote 20 and 40 before the well. Paid 15 for personal care after the well
+  and checked that both choices disappeared while busy. With the well first, the
+  group option took 30 Merch. This checked payment with a solo character.
 
 ### Phase 2 browser checks
 

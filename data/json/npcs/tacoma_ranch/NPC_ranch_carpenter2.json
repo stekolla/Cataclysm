@@ -46,6 +46,21 @@
         "topic": "TALK_TACOMA_NIGHT_SIGN",
         "condition": { "u_has_var": "tacoma_one_more_night", "value": "yes" }
       },
+      {
+        "text": "What will you teach the new hands after that fence?",
+        "topic": "TALK_TACOMA_MILL_LESSONS",
+        "condition": {
+          "and": [
+            { "not": { "u_has_var": "tacoma_west_fence_resolution", "value": "" } },
+            { "u_has_var": "tacoma_mill_lessons", "value": "" }
+          ]
+        }
+      },
+      {
+        "text": "Can the class take a job?",
+        "topic": "TALK_TACOMA_MILL_LESSONS_DONE",
+        "condition": { "not": { "u_has_var": "tacoma_mill_lessons", "value": "" } }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },

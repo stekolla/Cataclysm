@@ -1,0 +1,474 @@
+[
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_MILL_LESSONS",
+    "dynamic_line": {
+      "u_has_var": "tacoma_sawmill_open",
+      "value": "yes",
+      "yes": {
+        "u_has_var": "tacoma_west_fence_resolution",
+        "value": "told_samir",
+        "yes": "Samir made me show him the bad footing before we fixed it. I want the new hands to get that kind of practice. Otis gives us one bench. We can take outside jobs cutting boards or building cart frames. Whichever we pick, that's what we'll keep doing.",
+        "no": "I've been showing people the mark we put on that brace. Now they want to try something of their own. Otis gives us one bench. We can take outside jobs cutting boards or building cart frames. Whichever we pick, that's what we'll keep doing."
+      },
+      "no": "How to get a board out of a log would be a start. Otis needs Calvin to find a motor for the mill first. Come back when we can get a class together."
+    },
+    "responses": [
+      {
+        "text": "Teach sawing. I'll bring a log and 1 Merch for four planks.",
+        "topic": "TALK_TACOMA_MILL_LESSONS_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_sawmill_open", "value": "yes" }, { "u_has_var": "tacoma_mill_lessons", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_mill_lessons", "value": "saw" } ]
+      },
+      {
+        "text": "Teach joinery. I'll bring five planks for a wooden vehicle frame.",
+        "topic": "TALK_TACOMA_MILL_LESSONS_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_sawmill_open", "value": "yes" }, { "u_has_var": "tacoma_mill_lessons", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_mill_lessons", "value": "frames" } ]
+      },
+      { "text": "Let's leave it for now.", "topic": "TALK_RANCH_CONSTRUCTION_2" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_MILL_LESSONS_DONE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_mill_lessons",
+      "value": "saw",
+      "yes": "We've got a line of folks practicing straight cuts. Bring a log and 1 Merch for the blade and we'll cut you four planks. Beginners get the offcuts to practice on.",
+      "no": "They build a frame and Samir checks the diagonals. Five planks gets you one wooden vehicle frame. We supply the nails. First time I got the corners square I made him measure twice."
+    },
+    "responses": [
+      {
+        "text": "[1 log and 1 Merch] Cut me four planks.",
+        "topic": "TALK_TACOMA_MILL_LESSONS_FILLED",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_mill_lessons", "value": "saw" },
+            { "u_has_items": { "item": "log", "count": 1 } },
+            { "u_has_items": { "item": "FMCNote", "count": 1 } }
+          ]
+        },
+        "effect": [ { "u_sell_item": "log", "count": 1 }, { "u_sell_item": "FMCNote", "count": 1 }, { "u_buy_item": "2x4", "count": 4 } ]
+      },
+      {
+        "text": "[5 planks] Build me a wooden frame.",
+        "topic": "TALK_TACOMA_MILL_LESSONS_FILLED",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_mill_lessons", "value": "frames" }, { "u_has_items": { "item": "2x4", "count": 5 } } ]
+        },
+        "effect": [ { "u_sell_item": "2x4", "count": 5 }, { "u_buy_item": "frame_wood", "count": 1 } ]
+      },
+      { "text": "I'll leave you to it.", "topic": "TALK_RANCH_CONSTRUCTION_2" }
+    ],
+    "speaker_effect": [
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_mill_lessons", "value": "saw" },
+            { "u_has_var": "tacoma_mill_lessons_furnished", "value": "" }
+          ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_mill_lessons_saw",
+          "om_terrain": "ranch_camp_58",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_mill_lessons_furnished", "value": "yes" }
+        }
+      },
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_mill_lessons", "value": "frames" },
+            { "u_has_var": "tacoma_mill_lessons_furnished", "value": "" }
+          ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_mill_lessons_frames",
+          "om_terrain": "ranch_camp_58",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_mill_lessons_furnished", "value": "yes" }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_MILL_LESSONS_FILLED",
+    "dynamic_line": "Mind your fingers. Take the far end.",
+    "responses": [ { "text": "Thanks.", "topic": "TALK_RANCH_CONSTRUCTION_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CONSTRUCTION_1",
+    "responses": [
+      {
+        "text": "How's Eddie doing as a teacher?",
+        "topic": "TALK_TACOMA_SAMIR_CLASS",
+        "condition": { "not": { "u_has_var": "tacoma_mill_lessons", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SAMIR_CLASS",
+    "dynamic_line": {
+      "u_has_var": "tacoma_mill_lessons",
+      "value": "saw",
+      "yes": "He keeps his first crooked board over the bench. When a kid spoils a cut he takes it down and holds the two together. So far Eddie's still got the record.",
+      "no": "He checks both diagonals on every frame. Last week a girl pointed out his measuring string had stretched. He had her teach the rest of the lesson."
+    },
+    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_CONSTRUCTION_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHIFT_BAKING",
+    "dynamic_line": {
+      "u_has_var": "tacoma_clinic_open",
+      "value": "yes",
+      "yes": {
+        "u_has_var": "tacoma_grain_disclosure",
+        "value": "public",
+        "yes": "After Calvin stood up at supper, three people told me they eat alone on shift. Nina and I have one spare oven slot. Fresh loaves for the late table would get them in here. Hardtack would reach the ones who can't leave their posts. I'll teach you whichever we bake.",
+        "no": "Going bunk to bunk with that warning, we found folks who sleep right through supper. Nina and I have one spare oven slot. We can keep a late table with fresh bread or send hardtack out on the rounds. I'll teach you whichever we bake."
+      },
+      "no": "I've been saving plates for the ones who can't face the dining room. When Calvin gets the clinic open I'll ask Nina who else is missing meals. Come see me then."
+    },
+    "responses": [
+      {
+        "text": "Keep a late table. Teach me to bake bread.",
+        "topic": "TALK_TACOMA_SHIFT_BAKING_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_clinic_open", "value": "yes" }, { "u_has_var": "tacoma_shift_baking", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_shift_baking", "value": "table" }, { "u_learn_recipe": "bread" } ]
+      },
+      {
+        "text": "Send food out with the watch. Show me how to make hardtack.",
+        "topic": "TALK_TACOMA_SHIFT_BAKING_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_clinic_open", "value": "yes" }, { "u_has_var": "tacoma_shift_baking", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_shift_baking", "value": "rounds" }, { "u_learn_recipe": "hardtack" } ]
+      },
+      { "text": "Let's leave it for now.", "topic": "TALK_RANCH_ILL_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_SHIFT_BAKING_DONE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_shift_baking",
+      "value": "table",
+      "yes": "Let the dough rise while you set the table. Leave a knife by the loaf. If I slice it for them they ask how many pieces they're allowed. When I leave the knife they pull up another chair.",
+      "no": "Prick the dough right through before it goes in. I pack it when it's cold. Nina takes a bag out on her rounds and comes back with a list of who needs a hot meal tomorrow."
+    },
+    "responses": [ { "text": "I'll leave you to it.", "topic": "TALK_RANCH_ILL_1" } ],
+    "speaker_effect": [
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_shift_baking", "value": "table" },
+            { "u_has_var": "tacoma_shift_baking_furnished", "value": "" }
+          ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_shift_baking_table",
+          "om_terrain": "ranch_camp_68",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_shift_baking_furnished", "value": "yes" }
+        }
+      },
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_shift_baking", "value": "rounds" },
+            { "u_has_var": "tacoma_shift_baking_furnished", "value": "" }
+          ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_shift_baking_rounds",
+          "om_terrain": "ranch_camp_68",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_shift_baking_furnished", "value": "yes" }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_NURSE",
+    "responses": [
+      {
+        "text": "Does Marta's baking help on nights?",
+        "topic": "TALK_TACOMA_NINA_MEALS",
+        "condition": { "not": { "u_has_var": "tacoma_shift_baking", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NINA_MEALS",
+    "dynamic_line": {
+      "u_has_var": "tacoma_shift_baking",
+      "value": "table",
+      "yes": "I tell people to meet me at the late table. It's easier to say your stomach still hurts when you've got a piece of bread to tear up while you work up to it.",
+      "no": "I take the biscuits right out to the posts. A guard handed hers back yesterday. Sore jaw. She'd been going without for two days because nobody could spare her a walk to the clinic."
+    },
+    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_NURSE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_KEENE_CROP",
+    "dynamic_line": {
+      "u_has_var": "tacoma_fields_prepared",
+      "value": "yes",
+      "yes": {
+        "u_has_var": "tacoma_keene_records_returned",
+        "value": "yes",
+        "yes": "Granddad put an address beside each row. I thought they were buyers. They were people keeping his beans growing. I've saved next year's seed. Should I put the rest in packets for other gardens or teach the kitchen to put them up in jars?",
+        "no": "I keep thinking about that empty packet he gave me. I've saved next year's seed. There's enough left to start other gardens or put up jars for winter. If we go with jars I'll show you how."
+      },
+      "no": "Joan let me try a little patch. Once Calvin has the fields planted we'll have room for a whole row. Come help me decide where the harvest goes."
+    },
+    "responses": [
+      {
+        "text": "Spread the seed. Keep packets of ten for sale at 1 Merch each.",
+        "topic": "TALK_TACOMA_KEENE_CROP_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_fields_prepared", "value": "yes" }, { "u_has_var": "tacoma_keene_crop", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_keene_crop", "value": "packets" } ]
+      },
+      {
+        "text": "Fill the pantry. Teach me to preserve beans in jars.",
+        "topic": "TALK_TACOMA_KEENE_CROP_DONE",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_fields_prepared", "value": "yes" }, { "u_has_var": "tacoma_keene_crop", "value": "" } ]
+        },
+        "effect": [ { "u_add_var": "tacoma_keene_crop", "value": "pantry" }, { "u_learn_recipe": "can_beans_jarred" } ]
+      },
+      { "text": "Let's leave it for now.", "topic": "TALK_RANCH_FARMER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_KEENE_CROP_DONE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_crop",
+      "value": "packets",
+      "yes": "I sell ten seeds for 1 Merch. I write the garden's name on the flap and ask people to bring it back with the date the first shoot came up. I kept the first flap for myself.",
+      "no": "See how I leave space at the top of the jar? I'll write the rest down for you. Marta puts the year on the lid. I put his name beside it. I didn't expect to see it on a whole shelf."
+    },
+    "responses": [
+      {
+        "text": "[1 Merch] Ten Keene bean seeds, please.",
+        "topic": "TALK_TACOMA_KEENE_CROP_FILLED",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_keene_crop", "value": "packets" }, { "u_has_items": { "item": "FMCNote", "count": 1 } } ]
+        },
+        "effect": [ { "u_sell_item": "FMCNote", "count": 1 }, { "u_buy_item": "tacoma_keene_bean_seed", "count": 10 } ]
+      },
+      { "text": "I'll leave you to it.", "topic": "TALK_RANCH_FARMER_1" }
+    ],
+    "speaker_effect": [
+      {
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_keene_crop", "value": "packets" },
+            { "u_has_var": "tacoma_keene_crop_furnished", "value": "" }
+          ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_keene_crop_packets",
+          "om_terrain": "ranch_camp_57",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_keene_crop_furnished", "value": "yes" }
+        }
+      },
+      {
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_keene_crop", "value": "pantry" }, { "u_has_var": "tacoma_keene_crop_furnished", "value": "" } ]
+        },
+        "effect": {
+          "mapgen_update": "tacoma_keene_crop_pantry",
+          "om_terrain": "ranch_camp_57",
+          "search_range": 12,
+          "on_success": { "u_add_var": "tacoma_keene_crop_furnished", "value": "yes" }
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_KEENE_CROP_FILLED",
+    "dynamic_line": "Leave a little room between them. I always have to go back and pull half of mine.",
+    "responses": [ { "text": "Thanks.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_CROP_OVERSEER",
+    "responses": [
+      {
+        "text": "Are you counting Ruth's beans in the surplus?",
+        "topic": "TALK_TACOMA_JOAN_KEENE",
+        "condition": { "not": { "u_has_var": "tacoma_keene_crop", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_JOAN_KEENE",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_crop",
+      "value": "packets",
+      "yes": "No. I gave her a column for every garden that took seed. I had to turn the book sideways to fit the last one in.",
+      "no": "No. Those jars belong to the winter kitchen. Dale offered to carry them over one at a time so he could keep walking past the stove."
+    },
+    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_CROP_OVERSEER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_FARMER_2",
+    "responses": [
+      {
+        "text": "How does Marta's extra baking fit the agreement?",
+        "topic": "TALK_TACOMA_DALE_SHIFT",
+        "condition": {
+          "and": [
+            { "not": { "u_has_var": "tacoma_shift_baking", "value": "" } },
+            { "not": { "u_has_var": "tacoma_share_terms", "value": "" } }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_DALE_SHIFT",
+    "dynamic_line": {
+      "u_has_var": "tacoma_share_terms",
+      "value": "split",
+      "yes": {
+        "u_has_var": "tacoma_shift_baking",
+        "value": "table",
+        "yes": "My share comes home with me. When I sit down late with Marta that's supper for a shift I worked. I had Calvin put those on separate lines.",
+        "no": "We pack the watch biscuits before we weigh out our shares. I took mine home and made dumplings. Didn't cost a guard his supper."
+      },
+      "no": {
+        "u_has_var": "tacoma_shift_baking",
+        "value": "table",
+        "yes": "One wet week we voted to open a sack for the late table. Marta let us carry the first loaves out. Funny how heavy an empty sack feels when it's your call.",
+        "no": "We keep the watch bags full out of ordinary flour. The crew voted to save the reserve for when the road closes. Calvin had to wait outside till we'd decided."
+      }
+    },
+    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_FARMER_2" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_RANCH_SCRAPPER",
+    "responses": [
+      {
+        "text": "Did anything change in the workshop after Barton?",
+        "topic": "TALK_TACOMA_BENJI_BARTON",
+        "condition": { "not": { "u_has_var": "tacoma_third_man_outcome", "value": "" } }
+      }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_BENJI_BARTON",
+    "dynamic_line": {
+      "u_has_var": "tacoma_third_man_outcome",
+      "value": "testimony",
+      "yes": "Rhea had Lyle talk us through the start. Now whoever checks the doors holds the keys. Lyle can check parts into the depot. He can't sign out a truck.",
+      "no": "Rhea hung the field roster by the keys. Lyle's off it. Everybody still on it has to name the person watching the doors before I'll turn a wrench."
+    },
+    "responses": [ { "text": "Good to know.", "topic": "TALK_RANCH_SCRAPPER" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_KEENE_ROW",
+    "dynamic_line": {
+      "u_has_var": "tacoma_keene_records_returned",
+      "value": "yes",
+      "yes": "Right along the string. I copied his planting dates into my book. There's a place beside them for mine, and another for whoever gets this row next.",
+      "no": "Right along the string. I put the tin over the first stake. When you see the red lid you'll know which row is his."
+    },
+    "responses": [ { "text": "I'll look for it.", "topic": "TALK_RANCH_FARMER_1" } ]
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_mill_lessons_saw",
+    "object": {
+      "place_furniture": [ { "furn": "f_workbench", "x": 9, "y": 7 }, { "furn": "f_rack_wood", "x": 9, "y": 8 } ],
+      "place_signs": [ { "signage": "STRAIGHT CUTS. Clamp the log before you start. Ask Eddie about a cut list.", "x": 9, "y": 6 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_mill_lessons_frames",
+    "object": {
+      "place_furniture": [ { "furn": "f_workbench", "x": 9, "y": 7 }, { "furn": "f_stool", "x": 8, "y": 8 } ],
+      "place_signs": [
+        {
+          "signage": "JOINERY CLASS. Check both diagonals before you drive the nails. Ask Eddie about a frame.",
+          "x": 9,
+          "y": 6
+        }
+      ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_shift_baking_table",
+    "object": {
+      "place_furniture": [ { "furn": "f_table", "x": 2, "y": 12 }, { "furn": "f_stool", "x": 3, "y": 12 } ],
+      "place_signs": [ { "signage": "LATE SUPPER. If your shift just ended, have a seat. Marta", "x": 1, "y": 12 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_shift_baking_rounds",
+    "object": {
+      "place_furniture": [ { "furn": "f_cupboard", "x": 2, "y": 12 }, { "furn": "f_counter", "x": 3, "y": 12 } ],
+      "place_signs": [ { "signage": "WATCH BAGS. One for every post. Leave the empty bags here. Marta", "x": 1, "y": 12 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_keene_crop_packets",
+    "object": {
+      "set": [
+        { "square": "terrain", "id": "t_dirtmound", "x": 18, "y": 18, "x2": 21, "y2": 18 },
+        { "square": "terrain", "id": "t_dirtmound", "x": 18, "y": 20, "x2": 21, "y2": 20 }
+      ],
+      "place_furniture": [ { "furn": "f_table", "x": 19, "y": 21 } ],
+      "place_signs": [ { "signage": "KEENE BEANS. Ask Ruth about seed packets. Tell her what comes up in your garden.", "x": 18, "y": 21 } ]
+    }
+  },
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_keene_crop_pantry",
+    "object": {
+      "set": [
+        { "square": "terrain", "id": "t_dirtmound", "x": 18, "y": 18, "x2": 21, "y2": 18 },
+        { "square": "terrain", "id": "t_dirtmound", "x": 18, "y": 20, "x2": 21, "y2": 20 }
+      ],
+      "place_furniture": [ { "furn": "f_crate_c", "x": 19, "y": 21 } ],
+      "place_signs": [
+        { "signage": "KEENE BEANS. Save the first dry pods for Ruth. The rest go to Marta for winter jars.", "x": 18, "y": 21 }
+      ]
+    }
+  }
+]

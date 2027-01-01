@@ -1,0 +1,16 @@
+[
+  {
+    "type": "mapgen",
+    "method": "json",
+    "update_mapgen_id": "tacoma_nunez_home",
+    "object": {
+      "//": "Ranch section 66. Furnish the northeast stall beside the beds installed by Make the Barn Livable.",
+      "place_furniture": [
+        { "furn": "f_table", "x": 21, "y": 1 },
+        { "furn": "f_stool", "x": 21, "y": 2 },
+        { "furn": "f_dresser", "x": 21, "y": 5 }
+      ],
+      "place_signs": [ { "signage": "Dana and Pablo Nunez. Leave a note here if we're out.", "x": 18, "y": 2 } ]
+    }
+  }
+]

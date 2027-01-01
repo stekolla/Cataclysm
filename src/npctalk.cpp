@@ -54,7 +54,9 @@
 #include "npctrade.h"
 #include "options.h"
 #include "output.h"
+#include "overmap/overmap.h"
 #include "overmap/overmapbuffer.h"
+#include "overmap/regional_plan.h"
 #include "pimpl.h"
 #include "player.h"
 #include "player_activity.h"
@@ -2875,12 +2877,23 @@ void talk_effect_fun_t::set_mapgen_update(const JsonObject& jo, const std::strin
         for (const std::string line : jo.get_array(member)) { update_ids.emplace_back(line); }
     }
 
-    function = [target_params, update_ids](const dialogue& d) {
+    talk_effect_fun_t success;
+    if (jo.has_object("on_success")) {
+        if (!jo.has_string(member)) {
+            jo.throw_error("on_success requires a single map update", member);
+        }
+        success.set_add_var(jo.get_object("on_success"), "u_add_var");
+    }
+    function = [target_params, update_ids, success](const dialogue& d) {
         mission_target_params update_params = target_params;
         update_params.guy = d.beta;
         const tripoint_abs_omt omt_pos = mission_util::get_om_terrain_pos(update_params);
         for (const std::string& mapgen_update_id : update_ids) {
-            run_mapgen_update_func(mapgen_update_id, omt_pos, d.beta->chatbin.mission_selected);
+            if (omt_pos != overmap::invalid_tripoint
+                && run_mapgen_update_func(
+                    mapgen_update_id, omt_pos, d.beta->chatbin.mission_selected)) {
+                success(d);
+            }
         }
     };
 }
@@ -3076,6 +3089,89 @@ talk_effect_t::talk_effect_t(const JsonObject& jo) {
     }
 }
 
+namespace {
+struct resident_destination {
+    std::string id;
+    point tile;
+    std::string chat;
+    translation name;
+};
+
+auto relocation_effect(const JsonObject& jo) -> talk_effect_fun_t {
+    const auto source = overmap_special_id(jo.get_string("from_special"));
+    const auto terrain = jo.get_string("om_terrain");
+    const auto update = jo.get_string("mapgen_update");
+    auto residents = std::vector<resident_destination>{};
+    for (const auto entry : jo.get_array("residents")) {
+        const auto actor = entry.get_object();
+        const auto id = actor.get_string("npc");
+        const auto tile = point(actor.get_int("x"), actor.get_int("y"));
+        if (id.empty() || tile.x < 0 || tile.y < 0 || tile.x >= SEEX * 2 || tile.y >= SEEY * 2
+            || std::ranges::any_of(
+                residents,
+                [&](const auto& other) { return other.id == id || other.tile == tile; })) {
+            actor.throw_error("Each resident needs a unique template and destination tile");
+        }
+        translation name;
+        actor.read("name", name);
+        residents.push_back({id, tile, actor.get_string("chat"), name});
+    }
+    if (residents.empty()) { jo.throw_error("Expected at least one resident", "residents"); }
+    talk_effect_fun_t success;
+    success.set_add_var(jo.get_object("on_success"), "u_add_var");
+    return talk_effect_fun_t([source, terrain, update, residents, success](const dialogue& d) {
+        auto& host = *d.beta;
+        auto& buffer = get_overmapbuffer(host.get_dimension());
+        omt_find_params search{};
+        search.types.emplace_back(terrain, ot_match_type::type);
+        search.search_range = {0, 3};
+        search.search_layers = {0, 0};
+        search.existing_only = true;
+        const auto home = buffer.find_closest(host.abs_omt_pos(), search);
+        if (home == overmap::invalid_tripoint) { return; }
+
+        // Look in saved overmaps, including residents outside the reality bubble.
+        const auto origin = regional_plan::origin(source);
+        if (!origin || !host.get_dimension().is_empty()) { return; }
+        const auto nearby = buffer.get_npcs_near(project_to<coords::sm>(*origin), 32);
+        const auto rotation = oter_get_rotations(buffer.ter_existing(home));
+        const auto& here = get_map();
+        auto arrivals = std::vector<std::pair<npc*, tripoint_abs_ms>>{};
+        for (const auto& resident : residents) {
+            npc* mover = nullptr;
+            for (const auto& actor : nearby) {
+                if (actor->idz != resident.id) { continue; }
+                if (mover || actor->is_dead_state() || actor->marked_for_death
+                    || actor->is_player_ally() || actor->is_mounted() || actor->in_vehicle
+                    || actor->has_companion_mission() || actor->is_enemy()) {
+                    return;
+                }
+                mover = actor.get();
+            }
+            const auto pos =
+                project_to<coords::ms>(home) + resident.tile.rotate(rotation, {SEEX * 2, SEEY * 2});
+            const auto local = abs_to_map_local(here, pos);
+            if (!mover || !here.inbounds(pos) || !here.passable(local) || !g->is_empty(local)
+                || here.veh_at(local)) {
+                return;
+            }
+            arrivals.emplace_back(mover, pos);
+        }
+        // Validate the whole household before changing the room or moving anyone.
+        if (!run_mapgen_update_func(update, home)) { return; }
+        for (size_t i = 0; i < arrivals.size(); ++i) {
+            const auto& [actor, pos] = arrivals[i];
+            actor->setpos(pos);
+            if (!residents[i].name.empty()) { actor->name = residents[i].name.translated(); }
+            actor->set_fac(host.get_faction()->id);
+            actor->chatbin.first_topic = residents[i].chat;
+        }
+        g->load_npcs();
+        success(d);
+    });
+}
+} // namespace
+
 void talk_effect_t::parse_sub_effect(const JsonObject& jo) {
     talk_effect_fun_t subeffect_fun;
     const bool is_npc = true;
@@ -3141,6 +3237,8 @@ void talk_effect_t::parse_sub_effect(const JsonObject& jo) {
         } else if (jo.has_string("npc_remove_item_with")) {
             subeffect_fun.set_remove_item_with(jo, "npc_remove_item_with", is_npc);
         }
+    } else if (jo.has_object("relocate_npcs")) {
+        subeffect_fun = relocation_effect(jo.get_object("relocate_npcs"));
     } else if (jo.has_string("npc_take_over_shop")) {
         const auto shop = merchant_id(jo.get_string("npc_take_over_shop"));
         const auto source = jo.get_string("from_npc");

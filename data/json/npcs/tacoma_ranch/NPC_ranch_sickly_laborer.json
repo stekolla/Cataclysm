@@ -20,6 +20,18 @@
       { "text": "What would you plant if it were up to you?", "topic": "TALK_RANCH_ILL_1_GARDEN" },
       { "text": "Do you and Ruth work together?", "topic": "TALK_RANCH_ILL_1_RUTH" },
       { "text": "How do you like it here?", "topic": "TALK_RANCH_ILL_1_TACOMA" },
+      {
+        "text": "Who's looking after the people who miss supper?",
+        "topic": "TALK_TACOMA_SHIFT_BAKING",
+        "condition": {
+          "and": [ { "u_has_var": "tacoma_grain_withdrawn", "value": "yes" }, { "u_has_var": "tacoma_shift_baking", "value": "" } ]
+        }
+      },
+      {
+        "text": "How's the extra baking shift going?",
+        "topic": "TALK_TACOMA_SHIFT_BAKING_DONE",
+        "condition": { "not": { "u_has_var": "tacoma_shift_baking", "value": "" } }
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },

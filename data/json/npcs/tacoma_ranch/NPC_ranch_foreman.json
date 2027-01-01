@@ -55,6 +55,26 @@
         "topic": "TALK_RANCH_FOREMAN_Nunez",
         "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_1" }
       },
+      {
+        "text": "Dana and Pablo are ready to come. Can we get them here together?",
+        "topic": "TALK_TACOMA_NUNEZ_CARAVAN",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "How are Dana and Pablo settling in?",
+        "topic": "TALK_TACOMA_NUNEZ_ARRIVAL",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
+      },
+      {
+        "text": "Who could use the extra beds?",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_accommodations", "value": "yes" },
+            { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "" }
+          ]
+        },
+        "topic": "TALK_TACOMA_NUNEZ_WORK"
+      },
       { "text": "I've got to go…", "topic": "TALK_DONE" }
     ]
   },
@@ -677,5 +697,70 @@
         }
       ]
     }
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NUNEZ_CARAVAN",
+    "dynamic_line": {
+      "u_has_var": "tacoma_accommodations",
+      "value": "yes",
+      "yes": "We've got two beds in the end stall of the big barn beside the garage. I can send the wagon back for them. Dana asked for kitchen work. Pablo wants to see the roster before he picks a shift. Shall I put both names down?",
+      "no": "They've spent long enough sleeping wherever there's space. Let's get the barn livable first. Bring me forty planks for the job, then ask again about the wagon."
+    },
+    "responses": [
+      {
+        "text": "Send the wagon for both of them.",
+        "condition": {
+          "and": [
+            { "u_has_var": "tacoma_accommodations", "value": "yes" },
+            { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+          ]
+        },
+        "topic": "TALK_TACOMA_NUNEZ_ARRIVAL",
+        "effect": {
+          "relocate_npcs": {
+            "from_special": "evac_center",
+            "om_terrain": "ranch_camp_66",
+            "mapgen_update": "tacoma_nunez_home",
+            "residents": [
+              { "npc": "refugee_DanaNunez", "x": 19, "y": 3, "chat": "TALK_TACOMA_DANA", "name": "Dana Nunez, Baker" },
+              {
+                "npc": "refugee_PabloNunez",
+                "x": 20,
+                "y": 3,
+                "chat": "TALK_TACOMA_PABLO",
+                "name": "Pablo Nunez, Clerk"
+              }
+            ],
+            "on_success": { "u_add_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
+          }
+        }
+      },
+      {
+        "text": "Let's talk about the barn.",
+        "topic": "TALK_RANCH_FOREMAN_PROJECTS",
+        "condition": { "not": { "u_has_var": "tacoma_accommodations", "value": "yes" } }
+      },
+      { "text": "I'll come back later.", "topic": "TALK_RANCH_FOREMAN" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NUNEZ_ARRIVAL",
+    "dynamic_line": {
+      "u_has_var": "Nunez_Tacoma",
+      "type": "recruit",
+      "context": "general",
+      "value": "settled",
+      "yes": "Look for their sign in the big barn beside the garage. Pablo asked for a table before he asked about wages. Dana laid out a clean cloth and they had their first meal together with a gate they could shut.",
+      "no": "I couldn't get them both here. Check that they're both still at the Center and the space between the two beds is clear. I'll hold the room for them."
+    },
+    "responses": [ { "text": "I'll check on them.", "topic": "TALK_RANCH_FOREMAN" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_NUNEZ_WORK",
+    "dynamic_line": "A trader mentioned a baker and an accountant sleeping on the floor at the Center. Dana and Pablo Nunez. Ask Dana if they'd consider coming out here. We've got flour to turn into bread and six different people keeping count of the sacks.",
+    "responses": [ { "text": "I'll ask when I'm there.", "topic": "TALK_RANCH_FOREMAN" } ]
   }
 ]

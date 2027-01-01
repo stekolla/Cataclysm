@@ -166,10 +166,20 @@
     "type": "talk_topic",
     "id": "TALK_TACOMA_LYLE",
     "dynamic_line": {
-      "u_has_var": "tacoma_lyle_statement",
-      "value": "yes",
-      "yes": "I can wait here. For once I know that's the job.",
-      "no": "There's nothing left in there worth going back for. If you see Rhea, tell her I said that."
+      "u_has_var": "tacoma_third_man_outcome",
+      "value": "",
+      "yes": {
+        "u_has_var": "tacoma_lyle_statement",
+        "value": "yes",
+        "yes": "I can wait here. For once I know that's the job.",
+        "no": "There's nothing left in there worth going back for. If you see Rhea, tell her I said that."
+      },
+      "no": {
+        "u_has_var": "tacoma_third_man_outcome",
+        "value": "testimony",
+        "yes": "I told them I left Mo at the doors. First time I got through it without starting with the truck. Rhea says I can count parts. That's fair.",
+        "no": "Rhea took me off the roster? I thought I'd be relieved. I still turn around when I hear a motor start."
+      }
     },
     "responses": [
       {
@@ -209,7 +219,7 @@
       },
       {
         "text": "Have you sent another crew back to Barton?",
-        "topic": "TALK_TACOMA_THIRD_MAN_AFTERMATH",
+        "topic": "TALK_TACOMA_BARTON_ROSTER",
         "condition": { "not": { "u_has_var": "tacoma_third_man_outcome", "value": "" } }
       },
       {
@@ -287,6 +297,24 @@
         }
       },
       { "text": "I'll keep looking.", "topic": "TALK_RANCH_SCAVENGER_1" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_BARTON_ROSTER",
+    "dynamic_line": {
+      "u_has_var": "tacoma_third_man_outcome",
+      "value": "testimony",
+      "yes": "No. We heard Lyle out. The crew voted to leave the drive where it is. He can count parts on depot duty. Whoever checks the doors holds the keys now.",
+      "no": "No. Nobody wants that drive badly enough. Lyle's name stays off the roster. Every driver names a lookout before I hand over the keys."
+    },
+    "responses": [
+      {
+        "text": "I'll ask Benji how it's going.",
+        "topic": "TALK_RANCH_SCAVENGER_1",
+        "condition": { "u_has_var": "tacoma_workshop_open", "value": "yes" }
+      },
+      { "text": "Thanks for telling me.", "topic": "TALK_RANCH_SCAVENGER_1" }
     ]
   }
 ]

@@ -127,6 +127,16 @@
         "topic": "TALK_DONE"
       },
       {
+        "text": "Are you ready to leave for Tacoma?",
+        "topic": "TALK_REFUGEE_Pablo_Departure",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "How have you settled in at Tacoma?",
+        "topic": "TALK_TACOMA_PABLO",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
+      },
+      {
         "text": "Hi Pablo, nice to see you too.  I gotta go though.",
         "condition": { "u_has_var": "u_met_Pablo_Nunez", "type": "general", "context": "meeting", "value": "yes" },
         "topic": "TALK_DONE"
@@ -158,6 +168,16 @@
         "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_3" },
         "effect": { "u_add_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
       },
+      {
+        "text": "Are you ready to leave for Tacoma?",
+        "topic": "TALK_REFUGEE_Pablo_Departure",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "phase_4" }
+      },
+      {
+        "text": "How have you settled in at Tacoma?",
+        "topic": "TALK_TACOMA_PABLO",
+        "condition": { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "settled" }
+      },
       { "text": "I'd better get going.", "topic": "TALK_DONE" }
     ]
   },
@@ -166,7 +186,7 @@
     "id": "TALK_REFUGEE_Pablo_Background1",
     "dynamic_line": "I was an accountant before.  Just finished my CPA last year and I already had a position as a manager at my firm.  Everything was looking good.  We decided we were ready for a baby.  Hindsight makes us idiots, hey?",
     "responses": [
-      { "text": "How did you wind up in this place?", "topic": "TALK_REFUGEE_Pablo_Background2" },
+      { "text": "How did you get to the Refugee Center?", "topic": "TALK_REFUGEE_Pablo_Background2" },
       { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
     ],
     "allow_back": true
@@ -174,7 +194,7 @@
   {
     "type": "talk_topic",
     "id": "TALK_REFUGEE_Pablo_Background2",
-    "dynamic_line": "Dana and I were evacuated early, because of her pregnancy.  They took us to a concentration center, and then we got on a bus to come here.  The bus though, it was rolled over by a giant monster, and many died.  We made it out along with a few others, and we kept going until we made it here.  It wasn't much farther, and for some reason the monster didn't chase us, just kept tearing at the bus.",
+    "dynamic_line": "Dana and I were evacuated early, because of her pregnancy.  They took us to a concentration center, and then we got on a bus to the Refugee Center.  The bus though, it was rolled over by a giant monster, and many died.  We made it out along with a few others, and we kept going until we made it to the Center.  It wasn't much farther, and for some reason the monster didn't chase us, just kept tearing at the bus.",
     "responses": [
       { "text": "What about the pregnancy?", "topic": "TALK_REFUGEE_Pablo_Background2_pregnancy" },
       { "text": "What happened to the other crash survivors?", "topic": "TALK_REFUGEE_Pablo_Background2_survivors" },
@@ -203,7 +223,14 @@
       {
         "text": "I've been back to the quarantined area, cleared it out.  It was ugly back there.",
         "condition": { "u_has_var": "FMShopkeep_Mission1", "type": "mission", "context": "flag", "value": "yes" },
-        "reply": "Thanks for that, both for taking away the constant worry about all those <zombies> close at hand, and for putting those poor souls at rest at last."
+        "reply": {
+          "u_has_var": "Nunez_Tacoma",
+          "type": "recruit",
+          "context": "general",
+          "value": "settled",
+          "yes": "Thanks for that. When we were staying at the Center, I used to worry about the <zombies> on the other side of the wall. Those people deserved to be put to rest.",
+          "no": "Thanks for that, both for taking away the constant worry about all those <zombies> close at hand, and for putting those poor souls at rest at last."
+        }
       },
       { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
     ],
@@ -217,7 +244,12 @@
       "type": "recruit",
       "context": "general",
       "value": "phase_4",
-      "yes": "It's still crowded here, but Dana and I are getting packed for Tacoma Ranch.  We're hoping to get a place on the next caravan out.",
+      "yes": {
+        "u_has_var": "tacoma_accommodations",
+        "value": "yes",
+        "yes": "The bags are by our feet. Ask Calvin to put Dana and me on the caravan list. Once there's a place for us, we're ready.",
+        "no": "The bags are by our feet. Ask Calvin what he needs to get the barn ready. Once there are beds, he can arrange our seats on the caravan."
+      },
       "no": "It's pretty tough here.  We're packed into too small a location with too many people.  Everyone is dealing with their own trauma.  Rhy is trying to help out, but she can't be a proper counselor in these circumstances.  I don't know how we're going to survive for long.  As for me, I wish I could be anywhere but here.  I need to see the sky again, or I'm going to go insane."
     },
     "responses": [
@@ -227,7 +259,12 @@
         "effect": { "u_add_var": "Pablo_ask_tacoma", "type": "recruit", "context": "general", "value": "yes" },
         "condition": {
           "and": [
-            { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+            {
+              "or": [
+                { "u_has_var": "tacoma_started", "type": "knowledge", "context": "flag", "value": "yes" },
+                { "u_has_var": "tacoma_accommodations", "value": "yes" }
+              ]
+            },
             { "u_has_var": "Nunez_Tacoma", "type": "recruit", "context": "general", "value": "" },
             { "not": { "u_has_var": "Pablo_ask_tacoma", "type": "recruit", "context": "general", "value": "yes" } }
           ]
@@ -260,7 +297,10 @@
     "id": "TALK_REFUGEE_Pablo_Tacoma2",
     "dynamic_line": "That's good news. Thank you. I've talked to traders who've been there. I can haul supplies or keep the books, whatever they need. Moving won't undo what happened, and I don't expect it to. But Dana and I can make plans again. We'll pack what we can carry and ask about a place on the next caravan.",
     "allow_back": true,
-    "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ]
+    "responses": [
+      { "text": "What do you need before you can leave?", "topic": "TALK_REFUGEE_Pablo_Departure" },
+      { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" }
+    ]
   },
   {
     "type": "talk_topic",
@@ -268,5 +308,54 @@
     "dynamic_line": "Really?  I might consider it.  Talk to my wife, Dana.  She's put down a lot more roots here, it would be up to her I think.  I'd go anywhere right now.",
     "allow_back": true,
     "responses": [ { "text": "I'd like to talk about something else.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_REFUGEE_Pablo_Departure",
+    "dynamic_line": {
+      "u_has_var": "tacoma_accommodations",
+      "value": "yes",
+      "yes": "The bags are by our feet. Ask Calvin to put Dana and me on the caravan list. Once there's a place for us, we're ready.",
+      "no": "The bags are by our feet. Ask Calvin what he needs to get the barn ready. Once there are beds, he can arrange our seats on the caravan."
+    },
+    "responses": [ { "text": "I'll talk to Calvin.", "topic": "TALK_NONE" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_PABLO",
+    "dynamic_line": "I still wake up looking for the concrete ceiling. Then the light comes through the barn window and I remember where we are.",
+    "responses": [
+      { "text": "What work did Calvin give you?", "topic": "TALK_TACOMA_PABLO_BOOKS" },
+      { "text": "How are you getting on here?", "topic": "TALK_TACOMA_PABLO_HOME" },
+      { "text": "What's your story?", "topic": "TALK_REFUGEE_Pablo_Background1" },
+      { "text": "I'll let you get back to it.", "topic": "TALK_DONE" }
+    ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_PABLO_BOOKS",
+    "dynamic_line": {
+      "u_has_var": "tacoma_share_terms",
+      "value": "split",
+      "yes": "I keep a copy of the crew's tally at the scales. Dale wants to see the amount that goes home and the reserve written on separate lines. I leave the book open there so he never has to ask me for it.",
+      "no": {
+        "u_has_var": "tacoma_share_terms",
+        "value": "reserve",
+        "yes": "I leave the crew's reserve on the first line of the tally. Any time they decide to use it, I write down who asked and why. Dale says it helps when the next shift can see what the first shift agreed to.",
+        "no": {
+          "u_has_var": "tacoma_surplus_agreement",
+          "value": "yes",
+          "yes": "I keep the list of what goes on Owen's wagon. Joan tells me what she can spare. When he asks why there's room left on the wagon, I show him the page she signed.",
+          "no": "I check what arrives against what the crews asked for. Mostly that means walking down to the pile and counting before it vanishes. Calvin keeps finding new uses for the pencil behind my ear."
+        }
+      }
+    },
+    "responses": [ { "text": "I'll let you get back to it.", "topic": "TALK_TACOMA_PABLO" } ]
+  },
+  {
+    "type": "talk_topic",
+    "id": "TALK_TACOMA_PABLO_HOME",
+    "dynamic_line": "I asked Dana where I should set the bags down. She said pick a shelf. Took me a minute to realize she meant we could leave them there. I still go outside before bed to look up for a while.",
+    "responses": [ { "text": "See you later, Pablo.", "topic": "TALK_TACOMA_PABLO" } ]
   }
 ]
