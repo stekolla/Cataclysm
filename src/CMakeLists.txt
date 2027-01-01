@@ -16,6 +16,8 @@ else ()
 endif ()
 
 if (EMSCRIPTEN AND CATA_DEVELOPMENT_BUILD)
+    set_property(SOURCE main.cpp init.cpp game.cpp game/save_load.cpp cata_tiles.cpp main_menu.cpp
+        APPEND PROPERTY COMPILE_DEFINITIONS CATA_BROWSER_LIFECYCLE)
     set_property(SOURCE main_menu.cpp handle_action.cpp npctalk.cpp newcharacter.cpp sdltiles.cpp
         APPEND PROPERTY COMPILE_DEFINITIONS CATA_BROWSER_GAMEPLAY)
 else ()

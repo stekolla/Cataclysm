@@ -148,6 +148,7 @@
 #include "pathfinding.h"
 #include "pickup.h"
 #include "platform/browser_storage.h"
+#include "platform/lifecycle_timing.h"
 #include "player.h"
 #include "player_activity.h"
 #include "point_float.h"
@@ -515,6 +516,7 @@ game::~game() {
 
 // Load everything that will not depend on any mods
 void game::load_static_data() {
+    const auto timing = lifecycle_timing::scope("game.static");
     // UI stuff, not mod-specific per definition
     inp_mngr.init(); // Load input config JSON
     // Init mappings for loading the json stuff
@@ -625,6 +627,7 @@ void game::reenter_fullscreen() {
  * Initialize more stuff after mapbuffer is loaded.
  */
 void game::setup(bool load_world_modfiles) {
+    const auto timing = lifecycle_timing::scope("game.setup");
     nearby_overmap_preparation::reset();
     loading_ui ui(true);
 
@@ -716,6 +719,7 @@ auto game::update_active_load_regions(
 }
 
 void game::load_map(const point_abs_sm& pos_sm, const bool pump_events) {
+    const auto timing = lifecycle_timing::scope("game.map");
     // Bind the map to the target dimension BEFORE m.load() so loadn() uses the
     // correct MAPBUFFER_REGISTRY slot for submap lookups and generation.
     const auto new_dim_id = current_dimension_id_;
@@ -923,6 +927,7 @@ auto game::suggest_auto_walk_to_stairs(Character& u, map& m, const std::string& 
 
 // Set up all default values for a new game
 bool game::start_game() {
+    const auto timing = lifecycle_timing::scope("game.start");
 
     const auto world_seed = get_active_world()->info->world_seed;
     seed = world_seed ? *world_seed : rng_bits();

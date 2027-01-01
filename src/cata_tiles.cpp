@@ -56,6 +56,7 @@
 #    include "overmap/overmapbuffer.h"
 #    include "path_info.h"
 #    include "pixel_minimap.h"
+#    include "platform/lifecycle_timing.h"
 #    include "player.h"
 #    include "profile.h"
 #    include "rect_range.h"
@@ -455,6 +456,8 @@ void cata_tiles::load_tileset(
         && has_loaded_tileset(tileset_directory)) {
         return;
     }
+
+    const auto timing = lifecycle_timing::scope(precheck ? "tileset.precheck" : "tileset.load");
 
     // Load the tileset into a separate instance and only set this->tileset_ptr
     // when the loading has succeeded.
@@ -1670,8 +1673,13 @@ static void extend_vector_by(std::vector<T>& vec, const size_t additional_size) 
 
 namespace {
 
+struct decoded_image {
+    SDL_Surface_Ptr surface;
+    double decode_ms;
+};
+
 /// Tilesheet images being decoded on worker threads ahead of their use, by path.
-using pending_image_map = std::unordered_map<std::string, std::future<SDL_Surface_Ptr>>;
+using pending_image_map = std::unordered_map<std::string, std::future<decoded_image>>;
 
 auto pending_images() -> pending_image_map& {
     static auto images = pending_image_map{};
@@ -1683,10 +1691,15 @@ auto pending_images() -> pending_image_map& {
 auto decode_images_ahead(const std::vector<std::string>& paths) -> void {
     auto& pool = get_thread_pool();
     if (pool.num_workers() == 0) { return; }
+    const auto measure = lifecycle_timing::enabled();
     for (const auto& path : paths) {
         if (!pending_images().contains(path)) {
-            pending_images().emplace(path, pool.submit_returning([path]() {
-                return load_image(path.c_str());
+            pending_images().emplace(path, pool.submit_returning([path, measure]() {
+                const auto start = measure ? lifecycle_timing::now() : 0.0;
+                auto surface = load_image(path.c_str());
+                return decoded_image{
+                    .surface = std::move(surface),
+                    .decode_ms = measure ? lifecycle_timing::now() - start : -1.0};
             }));
         }
     }
@@ -1704,9 +1717,61 @@ auto tilesheet_image_paths(const JsonObject& config, const std::string& tileset_
     return paths;
 }
 
+#    if defined(CATA_BROWSER_LIFECYCLE)
+// Optional benchmark data belongs to the current page. Never wait on a worker here.
+// clang-format off
+EM_JS(int, prepared_dimensions, (const char* file), {
+    const entry = globalThis.cataclysmSheets?.get(UTF8ToString(file));
+    if (!entry || entry.width > 16384 || entry.height > 16384 ||
+        entry.bytes.length !== entry.width * entry.height * 4) return 0;
+    return (entry.width << 16) | entry.height;
+});
+EM_JS(void, consume_sheet, (const char* file, void* dest, int pitch), {
+    const path = UTF8ToString(file);
+    const entry = globalThis.cataclysmSheets.get(path);
+    globalThis.cataclysmSheets.delete(path);
+    const stride = entry.width * 4;
+    for (let y = 0; y < entry.height; ++y) {
+        HEAPU8.set(entry.bytes.subarray(y * stride, (y + 1) * stride), dest + y * pitch);
+    }
+});
+EM_JS(bool, verify_sheets, (), { return Boolean(globalThis.cataclysmVerifySheets); });
+// clang-format on
+#    endif
+
 /// The decoded image at `path`, either from @ref decode_images_ahead or decoded right now.
 auto take_image(const std::string& path) -> SDL_Surface_Ptr {
-    if (auto pending = pending_images().extract(path)) { return pending.mapped().get(); }
+    if (auto pending = pending_images().extract(path)) {
+        auto wait = lifecycle_timing::scope("tileset.image.wait");
+        auto decoded = pending.mapped().get();
+        wait.finish();
+        if (decoded.decode_ms >= 0.0) {
+            lifecycle_timing::record("tileset.image.decode", decoded.decode_ms);
+        }
+        return std::move(decoded.surface);
+    }
+#    if defined(CATA_BROWSER_LIFECYCLE)
+    if (lifecycle_timing::enabled()) {
+        const auto size = prepared_dimensions(path.c_str());
+        if (size > 0) {
+            auto copy = lifecycle_timing::scope("tileset.image.copy");
+            auto sheet = CreateSurface(sdl_color_pixel_format, size >> 16, size & 0xffff);
+            consume_sheet(path.c_str(), sheet->pixels, sheet->pitch);
+            copy.finish();
+            if (verify_sheets()) {
+                auto reference = load_image(path.c_str());
+                const auto same =
+                    sheet->w == reference->w && sheet->h == reference->h
+                    && sheet->pitch == reference->pitch
+                    && SDL_memcmp(sheet->pixels, reference->pixels, sheet->pitch * sheet->h) == 0;
+                lifecycle_timing::record(same ? "sheet.equal" : "sheet.different", 0);
+                if (!same) { return reference; }
+            }
+            return sheet;
+        }
+    }
+#    endif
+    const auto decode = lifecycle_timing::scope("tileset.image.decode");
     return load_image(path.c_str());
 }
 
@@ -1727,6 +1792,7 @@ void tileset_loader::load_tileset(const std::string& img_path, const bool pump_e
 }
 
 void tileset_loader::upload_tilesheet(const SDL_Surface_Ptr& tile_atlas, bool pump_events) {
+    const auto timing = lifecycle_timing::scope("tileset.upload");
     tile_atlas_width = tile_atlas->w;
     const bool is_software_renderer =
         (std::string_view(SDL_GetRendererName(renderer.get())) == "software");
@@ -1862,6 +1928,7 @@ std::optional<tile_search_result> cata_tiles::tile_type_search(const tile_search
 
 void tileset_loader::load(
     const std::string& tileset_directory, const bool precheck, const bool pump_events) {
+    auto config_timing = lifecycle_timing::scope("tileset.config");
     const auto tileset_id = std::filesystem::path(tileset_directory).filename().string();
     std::string json_conf;
     std::string tileset_path;
@@ -1905,6 +1972,7 @@ void tileset_loader::load(
         config.allow_omitted_members();
         return;
     }
+    config_timing.finish();
 #    if defined(DYNAMIC_ATLAS)
     ts.tileset_atlas = std::make_unique<dynamic_atlas>(4096, 4096, ts.tile_width, ts.tile_height);
     ts.tileset_atlas->start_batch();
@@ -1940,8 +2008,11 @@ void tileset_loader::load(
 
     ts.tileset_id = tileset_id;
 #    if defined(DYNAMIC_ATLAS)
-    ts.tileset_atlas->end_batch();
-    ts.tileset_atlas->readback_load();
+    {
+        const auto timing = lifecycle_timing::scope("tileset.atlas.flush");
+        ts.tileset_atlas->end_batch();
+        ts.tileset_atlas->readback_load();
+    }
 #    endif
 }
 
@@ -2391,6 +2462,7 @@ void tileset_loader::load_ascii_set(const JsonObject& entry) {
 }
 
 void tileset_loader::load_tilejson_from_file(const JsonObject& config) {
+    const auto timing = lifecycle_timing::scope("tileset.register");
     if (!config.has_member("tiles")) { config.throw_error("\"tiles\" section missing"); }
 
     for (const JsonObject& entry : config.get_array("tiles")) {

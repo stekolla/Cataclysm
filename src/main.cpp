@@ -64,6 +64,7 @@ class ui_adaptor;
 
 #    include <SDL3/SDL_main.h>
 #endif
+#include "platform/lifecycle_timing.h"
 #include "preload_config.h"
 #include "sdlsound.h"
 
@@ -204,6 +205,7 @@ extern "C" int SDL_main(int argc, char** argv) {
 #else
 int main(int argc, char* argv[]) {
 #endif
+    auto boot = lifecycle_timing::scope("boot.total");
     init_crash_handlers();
     int seed = time(nullptr);
     bool verifyexit = false;
@@ -528,6 +530,7 @@ int main(int argc, char* argv[]) {
 
     if (!init_locale()) { exit_handler(-999); }
     try {
+        const auto catalog = lifecycle_timing::scope("boot.catalog");
         init::initialize_content_catalog();
     } catch (const std::exception& err) {
         report_fatal_error(err.what());
@@ -551,6 +554,7 @@ int main(int argc, char* argv[]) {
 
     if (!test_mode) {
         try {
+            const auto interface_timing = lifecycle_timing::scope("boot.interface");
             // set minimum FULL_SCREEN sizes
             FULL_SCREEN_WIDTH = 80;
             FULL_SCREEN_HEIGHT = 24;
@@ -625,6 +629,7 @@ int main(int argc, char* argv[]) {
 #endif
 
     replay_buffered_debugmsg_prompts();
+    boot.finish();
 
     while (true) {
         if (!world.empty()) {

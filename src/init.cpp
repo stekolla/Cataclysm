@@ -81,6 +81,7 @@
 #include "overmap/overmap_special.h"
 #include "panels.h"
 #include "perk.h"
+#include "platform/lifecycle_timing.h"
 #include "profession.h"
 #include "recipe_dictionary.h"
 #include "recipe_groups.h"
@@ -504,19 +505,44 @@ void DynamicDataLoader::initialize() {
     add("vehicle_blacklist", &vehicle_prototype::load_vehicle_blacklist);
 }
 
+#if defined(CATA_BROWSER_LIFECYCLE)
+// clang-format off
+EM_JS(void, publish_lifecycle_event, (const char* name, double ms), {
+    const trace = globalThis.cataclysmLifecycle;
+    if (Array.isArray(trace)) trace.push({ name: UTF8ToString(name), ms });
+});
+// clang-format on
+void lifecycle_timing::publish(const char* name, double ms) { publish_lifecycle_event(name, ms); }
+#endif
+
 void DynamicDataLoader::load_data_files(
     const str_vec& files, const std::string& base_path, const std::string& src, loading_ui& ui) {
     assert(!finalized && "Can't load additional data after finalization.  Must be unloaded first.");
 
-    for (const std::string& file : files) {
-        // read the whole file into ram
-        auto stream = make_shared_fast<memory_istream>(read_entire_file(file));
-        loaded_data_files().insert_or_assign(file, stream);
-        try {
-            // parse it
-            JsonIn jsin(*stream, file);
-            load_all_from_json(jsin, src, ui, base_path, file);
-        } catch (const JsonError& err) { throw std::runtime_error(err.what()); }
+    const auto load = [&]<bool measure>() {
+        auto read_ms = 0.0;
+        auto register_ms = 0.0;
+        for (const std::string& file : files) {
+            const auto read_start = measure ? lifecycle_timing::now() : 0.0;
+            auto stream = make_shared_fast<memory_istream>(read_entire_file(file));
+            const auto register_start = measure ? lifecycle_timing::now() : 0.0;
+            if constexpr (measure) { read_ms += register_start - read_start; }
+            loaded_data_files().insert_or_assign(file, stream);
+            try {
+                JsonIn jsin(*stream, file);
+                load_all_from_json(jsin, src, ui, base_path, file);
+            } catch (const JsonError& err) { throw std::runtime_error(err.what()); }
+            if constexpr (measure) { register_ms += lifecycle_timing::now() - register_start; }
+        }
+        if constexpr (measure) {
+            lifecycle_timing::record("content.read", read_ms);
+            lifecycle_timing::record("content.register", register_ms);
+        }
+    };
+    if (lifecycle_timing::enabled()) {
+        load.operator()<true>();
+    } else {
+        load.operator()<false>();
     }
 }
 
@@ -550,6 +576,7 @@ void DynamicDataLoader::load_all_from_json(
 }
 
 void DynamicDataLoader::unload_data() {
+    const auto timing = lifecycle_timing::scope("content.unload");
     finalized = false;
     loaded_data_files().clear();
 
@@ -667,6 +694,7 @@ void DynamicDataLoader::unload_data() {
 }
 
 void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
+    const auto timing = lifecycle_timing::scope("content.finalize");
     assert(!finalized && "Can't finalize the data twice.");
     assert(!stream_cache && "Expected stream cache to be null before finalization");
 
@@ -708,6 +736,7 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
         {_("Vehicle prototypes"), &vehicle_prototype::finalize},
         {_("Mapgen weights"),
          []() {
+             const auto timing = lifecycle_timing::scope("content.mapgen");
 #if defined(TILES)
              // Loading the tileset needs this thread, but none of the game data that
              // the worker threads are busy with, so it fills the wait for them.
@@ -749,6 +778,7 @@ void DynamicDataLoader::finalize_loaded_data(loading_ui& ui) {
 }
 
 void DynamicDataLoader::check_consistency(loading_ui& ui) {
+    const auto timing = lifecycle_timing::scope("content.verify");
     ui.new_context(_("Verifying"));
 
     using named_entry = std::pair<std::string, std::function<void()>>;
@@ -843,6 +873,7 @@ struct pack_file_paths {
 };
 
 auto scan_pack_file_paths(const std::string& root) -> pack_file_paths {
+    const auto timing = lifecycle_timing::scope("content.scan");
     auto result = pack_file_paths{};
     if (file_exist(root)) {
         result.ordinary.push_back(root);
@@ -923,6 +954,7 @@ void load_and_finalize_packs(
         &tileset_loading::discard_images_decoded_ahead);
 #endif
 
+    auto lua_preload = lifecycle_timing::scope("content.lua.preload");
     loader.lua = cata::make_wrapped_state();
     cata::init_global_state_tables(*loader.lua, packs);
 
@@ -940,6 +972,7 @@ void load_and_finalize_packs(
     }
 
     cata::reg_lua_icallback_actors(*loader.lua, *item_controller);
+    lua_preload.finish();
 
     for (const mod_id& mod : packs) {
         loader.load_data_files(files_for_root(mod->path).ordinary, mod->path, mod.str(), ui);
@@ -950,6 +983,7 @@ void load_and_finalize_packs(
 
     loader.finalize_loaded_data(ui);
 
+    auto lua_finalize = lifecycle_timing::scope("content.lua.finalize");
     cata::resolve_extra_lua_callbacks();
 
     for (const mod_id& mod : packs) {
@@ -958,6 +992,8 @@ void load_and_finalize_packs(
             cata::run_mod_finalize_script(*loader.lua, mod);
         }
     }
+
+    lua_finalize.finish();
 
     loader.check_consistency(ui);
 
@@ -972,6 +1008,7 @@ void load_and_finalize_packs(
 void load_resolved_packs(
     loading_ui& ui, const std::string& msg, const std::vector<mod_id>& packs,
     const world* world = nullptr, const std::string& artifacts_file = {}) {
+    const auto timing = lifecycle_timing::scope("content.load");
     auto& loader = DynamicDataLoader::get_instance();
     loader.unload_data();
     try {
@@ -986,6 +1023,7 @@ void load_resolved_packs(
 } // namespace
 
 auto init::load_main_lua_scripts(cata::lua_state& state, const std::vector<mod_id>& packs) -> int {
+    const auto timing = lifecycle_timing::scope("content.lua.main");
     state.lua.script(R"(
         for k, v in pairs(package.loaded)
             do package.loaded[k] = nil

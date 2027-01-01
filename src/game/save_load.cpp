@@ -39,6 +39,7 @@
 #include "overmap/overmapbuffer_registry.h"
 #include "path_info.h"
 #include "platform/browser_storage.h"
+#include "platform/lifecycle_timing.h"
 #include "player_activity.h"
 #include "popup.h"
 #include "safe_reference.h"
@@ -84,6 +85,7 @@ auto discard_monster_map_for_loaded_bubble(map& here, const dimension_id& dimens
 } // namespace
 
 auto save_load::load_from_title(WORLDINFO& world, const save_t& save) -> bool {
+    const auto timing = lifecycle_timing::scope("load.total");
     world.active_mod_order = init::content_catalog().load_mods_list(world);
     on_out_of_scope discard_failed_session([] {
         if (get_active_world()) {
@@ -168,6 +170,7 @@ auto game::load(const std::string& world) -> bool {
 }
 
 auto game::load(const save_t& name) -> bool {
+    const auto timing = lifecycle_timing::scope("load.session");
     auto background = std::unique_ptr<background_pane>();
     auto popup = std::unique_ptr<static_popup>();
     if (!test_mode) {
@@ -179,6 +182,7 @@ auto game::load(const save_t& name) -> bool {
     using namespace std::placeholders;
 
     saving_blocked_by_failed_load = true;
+    auto validation = lifecycle_timing::scope("load.validate");
     auto save_json_valid = false;
     const auto validate_save = [&](std::istream& fin) {
         save_json_valid = validate_save_json(fin);
@@ -187,6 +191,9 @@ auto game::load(const save_t& name) -> bool {
         || !save_json_valid) {
         return false;
     }
+
+    validation.finish();
+    auto restore = lifecycle_timing::scope("load.restore");
 
     // Older worlds restore the seed from the master file.
     seed = 0;
@@ -209,6 +216,8 @@ auto game::load(const save_t& name) -> bool {
         || !unserialized) {
         return false;
     }
+
+    restore.finish();
 
     // Reconstruct the dimension_info entry for the current dimension so that
     // get_current_dimension_info() returns a valid pointer.
@@ -321,7 +330,10 @@ auto game::load(const save_t& name) -> bool {
     // needs all npcs and stats loaded
     u.activity->init_all_moves(u);
 
-    cata::load_world_lua_state(get_active_world(), "lua_state.json");
+    {
+        const auto lua_timing = lifecycle_timing::scope("load.lua");
+        cata::load_world_lua_state(get_active_world(), "lua_state.json");
+    }
 
     // Build caches once so any immediate post-load draws don't use uninitialized
     // lighting/visibility, then re-invalidate so the first real in-game draw rebuilds everything
@@ -353,6 +365,7 @@ auto game::save_dimension_data() -> bool {
 auto game::save_artifacts() -> bool { return ::save_artifacts(get_active_world(), SAVE_ARTIFACTS); }
 
 auto game::save_maps() -> bool {
+    const auto timing = lifecycle_timing::scope("save.maps");
     try {
         // Drain any in-flight load-manager tasks before save so save_omt workers
         // do not race with background workers calling add_submap().
@@ -370,6 +383,7 @@ auto game::save_maps() -> bool {
 }
 
 auto game::save_player_data() -> bool {
+    const auto timing = lifecycle_timing::scope("save.player");
     world* world = get_active_world();
     const bool saved_data = world->write_to_player_file(
         SAVE_EXTENSION, [&](std::ostream& fout) { serialize(fout); }, _("player data"));
@@ -403,10 +417,12 @@ auto game::save_uistate_data() const -> bool {
 auto save_load::save_active_game(bool quitting) -> bool { return g->save(quitting); }
 
 auto game::save(bool quitting) -> bool {
+    const auto timing = lifecycle_timing::scope("save.total");
     world* world = get_active_world();
     if (!world) { return false; }
     if (saving_blocked_by_failed_load) { return false; }
 
+    auto transaction = lifecycle_timing::scope("save.transaction");
     world->start_save_tx();
 
     try {
@@ -426,7 +442,11 @@ auto game::save(bool quitting) -> bool {
             world_generator->active_world->info->add_save(save_t::from_save_id(u.get_save_id()));
 
             const auto duration = world->commit_save_tx();
-            if (!browser_storage::flush_with_feedback()) { return false; }
+            transaction.finish();
+            {
+                const auto storage = lifecycle_timing::scope("save.storage");
+                if (!browser_storage::flush_with_feedback()) { return false; }
+            }
             add_msg(m_info, _("World Saved (took %dms)."), duration);
             return true;
         }

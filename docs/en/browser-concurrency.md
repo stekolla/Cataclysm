@@ -1,6 +1,7 @@
 # Browser performance and concurrency in Cataclysm: Fault Lines
 
-See the [measured results and adoption roadmap](browser-concurrency-results.md).
+See the [measured results and adoption roadmap](browser-concurrency-results.md) and the
+[follow-up on startup, content preparation and world transitions](browser-lifecycle.md).
 
 These experiments target the repository's local Chromium harness. The normal player uses
 the single-threaded build. See the [pool audit](browser-thread-audit.md) for constraints

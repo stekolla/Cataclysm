@@ -31,6 +31,7 @@
 #include "overmap/regional_plan.h"
 #include "path_info.h"
 #include "platform/browser_storage.h"
+#include "platform/lifecycle_timing.h"
 #include "pldata.h"
 #include "popup.h"
 #include "safemode_ui.h"
@@ -381,6 +382,7 @@ void main_menu::init_strings() {
 
 
 bool main_menu::opening_screen() {
+    auto timing = lifecycle_timing::scope("title.prepare");
     // set holiday based on local system time
     current_holiday = get_holiday_from_time();
 
@@ -464,6 +466,7 @@ bool main_menu::opening_screen() {
     bool start_new = false;
     while (!start) {
         ui_manager::redraw();
+        timing.finish();
 #if defined(CATA_BROWSER_GAMEPLAY)
         const auto harness = browser_gameplay::enabled();
         const auto harness_title =
