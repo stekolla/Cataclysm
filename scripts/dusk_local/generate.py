@@ -14,6 +14,11 @@ ROOT = HERE.parents[1]
 PACK = ROOT / "gfx/cataclysm_dusk"
 sys.path.insert(0, str(HERE.parent))
 from cata_json import read_json, write_json
+import nature
+import structures
+import camps
+import fixtures
+import transitions
 from layers import SHEETS, append_sheets
 
 
@@ -63,13 +68,15 @@ def assemble(work):
         run(sys.executable, "-B", stage / "assemble.py", *inputs, work / output)
     source = work / "source"
     info = read_json(source / "tile_info.json")
-    for module in [components, pride]:
+    for module in [components, pride, transitions]:
         name = module.__name__
         folder = source / f"pngs_{name}_32x32"
         folder.mkdir()
         write_json(folder / "entries.json", module.draw(folder))
         info.append({name + ".png": {"sprites_across": 16}})
     write_json(source / "tile_info.json", info)
+    for family in (nature, structures, camps, fixtures):
+        family.apply(source)
     return source
 
 

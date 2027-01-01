@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dusk · Local artwork review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1924;color:#e4eeed;font:14px system-ui;padding:20px}
+main{max-width:1000px;margin:auto}
+header,nav,.line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+h1{font-size:20px;margin:0}
+h2{font-size:15px;margin:18px 0 8px}
+b{color:#ffcf85;font:600 15px monospace}
+p,small{color:#b7cdd6;line-height:1.5}
+button,select{background:#1d3040;color:inherit;font:inherit;padding:6px 10px;border:1px solid #385362;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#a9ded6;color:#102437}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #ffcf85}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:10px}
+section button{padding:9px 2px;background:#192c3a;border-color:transparent;overflow-wrap:anywhere}
+canvas{image-rendering:pixelated;display:block;margin:6px auto 0;max-width:100%}
+.gray canvas{filter:grayscale(1)}
+#scenes{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-around}
+article{text-align:center}
+footer{border-top:1px solid #2c414e;padding-top:12px;margin-top:18px}
+</style>
+<main>
+<header><h1 id="title"></h1><nav>
+<button id="blind">Blind</button><button id="pairs">Compare</button>
+<button id="flags">Exceptions</button></nav></header>
+<p id="help"></p>
+<div id="sheet"></div>
+<div class="line"><h2>In context</h2><nav>
+<button id="after">Proposed scenes</button><button id="items">Loose items</button>
+<button id="grid">Grid</button></nav></div>
+<div id="scenes"></div>
+<footer class="line"><nav>
+<select id="floor" aria-label="Sample background">
+<option value="t_concrete">Concrete</option><option value="t_dirt">Dirt</option>
+<option value="t_grass">Grass</option><option value="t_floor">Wood</option>
+<option value="t_water_sh">Water</option></select>
+<button id="gray">Grayscale</button><button id="native">Native size</button>
+</nav><small>Select a sample to locate it in the scenes.</small></footer>
+</main>
+<script>
+const data = /*BATCH*/;
+const get = id => document.getElementById(id);
+const settings = {after:true, items:false, grid:false, gray:false, native:false};
+let mode = "blind", chosen = null;
+const images = new Map();
+function decode(uri) {
+    if (!images.has(uri)) {
+        const image = new Image();
+        image.src = uri;
+        images.set(uri, image);
+    }
+    return images.get(uri).decode();
+}
+function add(parent, tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    parent.append(node);
+    return node;
+}
+function surface(parent, width, height, scale) {
+    const el = add(parent, "canvas");
+    el.width = width * 32;
+    el.height = height * 32;
+    el.style.width = el.width * scale + "px";
+    return el.getContext("2d");
+}
+function stamp(ctx, uri, x, y) {
+    ctx.drawImage(images.get(uri), x * 32, y * 32);
+}
+function select(key) {
+    chosen = chosen === key ? null : key;
+    for (const button of get("sheet").querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", button.dataset.key === chosen);
+    }
+    scenes();
+}
+function strip(parent, keys, blind) {
+    const row = add(parent, "section");
+    keys.forEach((key, index) => {
+        const button = add(row, "button");
+        button.dataset.key = key;
+        button.onclick = () => select(key);
+        button.setAttribute("aria-pressed", key === chosen);
+        add(button, "b", blind ? String(index + 1).padStart(2, "0") : key);
+        const single = blind || data.original_only;
+        const ctx = surface(button, single ? 1 : 2.125, 1, settings.native ? 1 : 3);
+        const pair = data.pairs[key];
+        (single ? [pair[1]] : pair).forEach((uri, i) => {
+            stamp(ctx, data.assets[get("floor").value][0], i * 1.125, 0);
+            stamp(ctx, uri, i * 1.125, 0);
+        });
+    });
+}
+function scenes() {
+    const target = get("scenes");
+    target.replaceChildren();
+    data.scenes.forEach(([floor, rows], index) => {
+        const article = add(target, "article");
+        const scale = settings.native || rows[0].length > 5 ? 1 : 2;
+        add(article, "small", String.fromCharCode(65 + index) + "  ·  " + scale + "×");
+        const ctx = surface(article, rows[0].length, rows.length, scale);
+        rows.forEach((row, y) => Array.from(row).forEach((cell, x) => {
+            const key = data.keys[cell.charCodeAt(0) - 65];
+            const terrain = cell === "~" || key === "f_rubble_water" ? "t_water_sh" : floor;
+            stamp(ctx, data.assets[terrain][(x * 3 + y) % 4], x, y);
+            if (key) stamp(ctx, data.pairs[key][Number(settings.after)], x, y);
+            if (cell === "@") stamp(ctx, data.assets.player_female, x, y);
+            if (settings.items && cell === ".")
+                stamp(ctx, data.assets[x % 2 ? "hammer" : "flashlight"], x, y);
+            if (settings.grid || key === chosen) {
+                ctx.strokeStyle = key === chosen ? "#ffcf85" : "#ffffff50";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x * 32 + 1, y * 32 + 1, 30, 30);
+            }
+        }));
+    });
+}
+function render() {
+    const sheet = get("sheet");
+    sheet.replaceChildren();
+    document.body.classList.toggle("gray", settings.gray);
+    for (const id of ["blind", "pairs", "flags"])
+        get(id).setAttribute("aria-pressed", mode === id);
+    for (const [id, value] of Object.entries(settings))
+        get(id).setAttribute("aria-pressed", value);
+    if (mode === "blind") {
+        get("help").textContent = "What do you recognize? Identify the material and any visible state before opening Compare.";
+        strip(sheet, data.samples, true);
+    } else if (mode === "pairs") {
+        get("help").textContent = data.original_only ? "Current artwork only" : "Atlas on the left · Proposed on the right · " + data.keys.length + " entries";
+        for (const [family, keys] of Object.entries(data.families)) {
+            add(sheet, "h2", family);
+            strip(sheet, keys, false);
+        }
+    } else {
+        get("help").textContent = "Review edge contact, opaque backgrounds, empty sprites and duplicates in context.";
+        for (const flag of data.flags) add(sheet, "p", flag);
+        if (!data.flags.length) add(sheet, "p", "No structural flags. Recognition still needs a visual check.");
+        if (data.baseline) add(sheet, "p", "Changed or removed since baseline · " + (data.changed.join(", ") || "none"));
+    }
+    scenes();
+}
+get("after").hidden = data.original_only;
+get("title").textContent = data.custom ? "Dusk · Local artwork" : data.exercise + "   /   Local artwork";
+for (const id of ["blind", "pairs", "flags"])
+    get(id).onclick = () => { mode = id; chosen = null; render(); };
+for (const key of Object.keys(settings))
+    get(key).onclick = () => { settings[key] = !settings[key]; render(); };
+get("floor").onchange = render;
+Promise.all([...Object.values(data.assets), ...Object.values(data.pairs)].flat().map(decode))
+    .then(render).catch(error => { get("help").textContent = String(error); });
+</script>
+</html>

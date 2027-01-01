@@ -4818,6 +4818,52 @@ void cata_tiles::draw_legacy_memory_marker(const tripoint_bub_ms& p) {
         renderer, player_to_screen(p.xy()) + offset, width, height, SDL_Color{105, 105, 105, 255});
 }
 
+namespace {
+// Use only currently visible neighbors. A soft margin is decoration, never part of map memory.
+struct terrain_margin {
+    const std::string& sprite;
+    char mask = 0;
+};
+
+auto visible_margin(const ter_id terrain, const tripoint_bub_ms& p, const bool (&invisible)[5])
+    -> terrain_margin {
+    const auto matching = [&](const std::string& sprite, auto accepts) {
+        const map& here = get_map();
+        terrain_margin result{sprite};
+        for (const auto i : std::views::iota(0, 4)) {
+            if (!invisible[i + 1] && accepts(here.ter(p + neighborhood[i]))) {
+                result.mask |= 1 << i;
+            }
+        }
+        return result;
+    };
+    if (terrain == t_dirt) {
+        static const std::string grass = "dusk_margin_grass";
+        return matching(grass, [](ter_id t) { return t == t_grass; });
+    }
+    if (terrain == t_water_dp || terrain == t_water_moving_dp
+        || terrain.id().str() == "t_water_dp_underground") {
+        static const std::string water = "dusk_margin_water";
+        return matching(water, [](ter_id t) {
+            return t == t_water_sh || t == t_water_moving_sh
+                || t.id().str() == "t_water_sh_underground";
+        });
+    }
+    if (terrain == t_swater_dp) {
+        static const std::string salt = "dusk_margin_salt";
+        return matching(salt, [](ter_id t) { return t == t_swater_sh; });
+    }
+    if (terrain == t_water_pool || terrain.id().str() == "t_water_pool_outdoors") {
+        static const std::string pool = "dusk_margin_pool";
+        return matching(pool, [](ter_id t) {
+            return t.id().str() == "t_water_pool_shallow"
+                || t.id().str() == "t_water_pool_shallow_outdoors";
+        });
+    }
+    return {empty_string};
+}
+} // namespace
+
 bool cata_tiles::draw_terrain(
     const tripoint_bub_ms& p, const lit_level ll, int& height_3d, const bool (&invisible)[5],
     int z_drop) {
@@ -4881,7 +4927,16 @@ bool cata_tiles::draw_terrain(
                 .subcategory = empty_string,
                 .subtile = subtile,
                 .rota = rotation};
-            return draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
+            const bool drawn =
+                draw_from_id_string(tile, p, bgCol, fgCol, ll, true, z_drop, false, height_3d);
+            const auto [margin, mask] = visible_margin(t, p, invisible);
+            if (drawn && mask && tileset_ptr->find_tile_type(margin)) {
+                get_rotation_and_subtile(mask, rotation, subtile);
+                draw_from_id_string(
+                    {margin, C_NONE, empty_string, subtile, rotation}, p, std::nullopt,
+                    std::nullopt, ll, true, z_drop, false, height_3d);
+            }
+            return drawn;
         }
     }
     if (invisible[0] ? overridden : neighborhood_overridden) {

@@ -634,6 +634,69 @@ function conifer(cut,fruit=false,pine=false){
     if(cut){line(47,70,55,67,ink,3);line(48,71,56,68,wood);dash(54,67,3,honey);}
 }
 
+function juniperCanopy() {
+  oval(48, 83, 19, 5, shade);
+  for (let x of [38, 47, 56]) {
+    line(46, 79, x, 44, ink, 5);
+    line(47, 80, x + 1, 44, wood, 3);
+    line(47, 80, x + 1, 44, cedar);
+  }
+  for (let [x, y, w, h] of [
+    [39, 49, 8, 18],
+    [56, 51, 9, 17],
+    [49, 33, 10, 23],
+    [43, 55, 10, 15],
+    [55, 48, 9, 17],
+    [46, 39, 8, 16],
+  ]) {
+    clump(x, y, w, h, blueGreen);
+    for (let i = 0; i < 12; i++) {
+      let u = x - w + 2 + rnd(w * 2 - 4),
+        v = y - h + 5 + rnd(h + 1);
+      line(u, v, u - 2, v - 6, blueGreen[2], 2);
+      line(u, v - 2, u + 1, v - 7, blueGreen[3]);
+    }
+  }
+}
+
+function harvestedOrchard() {
+  broad("orchard", green, true);
+  for (let [x, y, a, b] of [
+    [45, 73, 33, 65],
+    [49, 72, 62, 61],
+  ]) {
+    line(x, y, a, b, ink, 4);
+    line(x + 1, y, a + 1, b, wood, 2);
+    line(x, y, a, b, cedar);
+    dash(a, b, 4, honey);
+  }
+}
+
+function nutClusters() {
+  broad("hickory", oldGold);
+  for (let [x, y] of [
+    [17, 42],
+    [31, 50],
+    [43, 36],
+    [54, 48],
+    [65, 39],
+    [74, 30],
+    [55, 24],
+  ]) {
+    line(x, y - 6, x + 1, y - 1, ink, 2);
+    line(x, y - 6, x + 1, y - 1, leaf);
+    for (let [u, v] of [
+      [x - 2, y],
+      [x + 2, y + 2],
+    ]) {
+      oval(u, v, 2, 3, ink);
+      oval(u, v, 1, 2, "#b67839");
+      dash(u - 1, v - 1, 3, "#915329");
+      dash(u - 1, v - 2, 3, "#ebbb74");
+    }
+  }
+}
+
 const treeNames=words=>words.split(" ").map(name=>"t_tree_"+name);
 const treeShortcuts=new Map();
 function tree(words,design,draw,seedName=design){
@@ -660,7 +723,7 @@ tree("hickory_dead","snag",dead);
 tree("blackjack","blackjack",()=>broad("oak",olive));
 tree("blackjack_harvested harvested","oak_cut",()=>broad("oak",olive,true),"blackjack");
 tree("pine_harvested","pine_cut",()=>conifer(true,false,true));
-tree("juniper","juniper",()=>conifer(false));
+tree("juniper","juniper",juniperCanopy,"juniperB");
 tree("juniper_season_autumn juniper_season_winter","juniper_cones",()=>conifer(false,true));
 tree("juniper_harvested","juniper_cut",()=>conifer(true));
 tree("hickory beech chestnut","canopy_hickory",()=>broad("hickory",green));
@@ -671,7 +734,7 @@ for(const [names,key,shape,ramp,base] of [
     ["walnut pecan","walnuts","hickory",blueGreen,"canopy_walnut"],
     ["hazelnut pistachio almond","hazel","orchard",olive,"canopy_nut"]]){
     tree(names.split(" ").map(k=>k+"_harvested").join(" "),key+"_cut",()=>broad(shape,ramp,true),base);
-    tree(names.split(" ").map(k=>k+"_season_autumn").join(" "),key,()=>broad(shape,oldGold,false,["#9e6a3c","#edb861",true,0]),base);
+    tree(names.split(" ").map(k=>k+"_season_autumn").join(" "),key,key==="nuts"?nutClusters:()=>broad(shape,oldGold,false,["#9e6a3c","#edb861",true,0]),base);
 }
 const orchard=[
     ["apple","autumn","#bb4948","#f09069",false],
@@ -685,7 +748,7 @@ const orchard=[
 ];
 const species=orchard.flatMap(([words])=>words.split(" "));
 tree(species.join(" "),"orchard",()=>broad("orchard",green));
-tree(species.map(k=>k+"_harvested").join(" "),"orchard_cut",()=>broad("orchard",green,true),"orchard");
+tree(species.map(k=>k+"_harvested").join(" "),"orchard_cut",harvestedOrchard,"orchard");
 for(const [i,[names,season,tone,hi,smallFruit]] of orchard.entries()){
     const list=names.split(" ").map(sp=>sp+"_season_"+season).join(" ");
     tree(list,"orchard_"+names.split(" ")[0],()=>broad("orchard",green,false,[tone,hi,smallFruit,i]),"orchard");

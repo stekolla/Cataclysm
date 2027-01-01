@@ -1,0 +1,182 @@
+# Design and review local Dusk tiles
+
+Use this guide for regular map art in **Cataclysm: Fault Lines**. The regular tileset review is paused after Stage 2, Exercise 24. See the
+[implementation record](#stage-2-implementation) and [remaining work](#remaining-work).
+Start with the [Dusk style guide](change-the-bundled-tileset.md#dusk-style-guide)
+and its [size, container and facing examples](change-the-bundled-tileset.md#local-items-and-furniture).
+
+## Decide what the player needs to recognize
+
+1. Make the next action clear. Prioritize a blocked path, an open entrance, a hazard,
+   harvest availability and the direction of a level change. Check the actual game state.
+   A broken log wall still blocks movement. Leave the break visibly obstructed.
+2. Establish the object family, purpose and usable side through silhouette and proportion.
+   Enlarge the working end of a tool before enlarging the whole tool.
+3. Show material and condition through construction. A damaged object should still look
+   like the intact object. Keep its viewpoint, light, outline and fastening points.
+4. Allow players to learn less important varieties. A berry can differ in cluster shape
+   and hue. Let inspection reveal the contents of otherwise identical containers.
+   Preserve intentional concealment even when a different drawing would be easy to make.
+
+## Reuse material and spatial cues
+
+Use the [shared parts](../../scripts/dusk_local/materials.py) on transparent 32 × 32
+foregrounds. Start with `image, pen = foreground()`. Draw the footprint first, then the
+body, material details and hardware. Supply inclusive pixel coordinates. The material
+roles are the lit edge, top, front face and seam. Use `panel` with a lower split for
+more visible top surface. See the [proposal batch](../../scripts/dusk_local/salvage_review.py)
+for examples that compose these same parts into intact, open and fragmented objects.
+
+- **Timber and masonry.** Use upright sawn boards for wood, horizontal rounded courses
+  for logs and moderate front shading for logs and stone. Expose end grain only at a
+  corner or termination. Keep splinters aligned with intact courses. Use irregular
+  shoulders for stone, regular joints for brick and broad, lightly speckled concrete.
+- **Openings and boundaries.** Keep the original glass reflections. Carry barrier height
+  through mesh, bars and gates. Preserve the frame and show where an open panel went.
+  Keep low and high barriers distinct. Build sandbag barriers from the same rounded
+  sacks with different course counts.
+- **Canvas.** Drape fabric between supports. Roll up the entrance with visible straps.
+  Turn the fabric at an angled seam with one staked tie inside the corner tile. Use
+  `canvas_corner` with the directions of the two connected runs. Check all four turns.
+- **Ground and plants.** Let underlying terrain show through. Use modest background
+  variation, quiet interiors and connected, stepped transitions at shores and depth
+  changes. Distinguish plants by leaf silhouette, branch structure and cluster position.
+  Retain the tree and remove its fruit after harvesting.
+- **Elevation.** Keep full-width stair treads in both directions and retain arrows.
+  Use framed hatches on decks, exposed ladders at edges and natural openings in earth
+  when placement supports that distinction. Treat grouped slopes as weathered banks.
+  Add broken contours to larger patches. Inspect a single cell, both four-cell runs
+  and a square. Confirm renderer support before relying on grouped markers or overhangs.
+
+## Run a batch review
+
+Use the [Dusk prerequisites](change-the-bundled-tileset.md#rebuild-the-local-map).
+Run from the repository root. The first command refreshes the existing coverage report.
+The second compares Exercise 19 with installed art and groups local registrations.
+The third selects another approved batch. Exercises 19 through 23 have built-in sheets.
+
+```sh
+python3 -B scripts/dusk_local/coverage.py
+python3 -B scripts/dusk_local/review.py --coverage out/dusk-review/coverage.csv
+python3 -B scripts/dusk_local/review.py --exercise 23 --out out/controls-review
+```
+
+Open `out/dusk-local-review/index.html` offline. Built-in sheets compare the installed
+foreground with the same drawing function used by the generator, so the two sides
+should match after installation. Use `--atlas` with an older pack for a before view.
+Keep unapproved experiments in a separate proposal directory. The page embeds the artwork and has
+no install action. The CSV groups direct and explicitly reused IDs by category and
+drawing configuration, including variants and states. Different atlas indices stay
+separate. Inspect the member list before applying a shared change. A shared registration
+may hide a material difference or protect a secret.
+
+For a custom sheet, pass up to 26 direct atlas IDs. Order the blind samples first.
+Supply one complete 32 × 32 PNG composite per ID with `--proposals DIRECTORY`, named
+after the ID. Omit that option for a current-art inventory. For example, use this
+layout to compare a run, separated objects and a nearby character.
+
+```sh
+python3 -B scripts/dusk_local/review.py f_crate_c f_crate_o f_chest \
+    --ground t_floor --layout 'AABBC/..@../A.B.C' --out out/storage-review
+```
+
+Letters correspond to IDs in order. A dot leaves bare ground, `@` places the character
+and `~` draws shallow water. Use `--atlas` for a packed candidate directory and
+`--variant` for a zero-based frame selection. The preview samples base layers.
+It does not simulate neighbor selection, visibility, weighted probabilities or gameplay.
+Use explicit assembled previews for connected variants and check them in game.
+
+For repeat reviews, pass `--baseline` with the previous output's `fingerprints.json`.
+The Exceptions view lists added, removed and changed sample pairs. Fingerprints cover
+the selected current and proposed pixels, excluding scene placement and other variants.
+The page flags empty, edge-touching, opaque and identical proposals for visual review.
+Intentional reuse or connected edges can be correct. No flag constitutes approval.
+
+## Limit manual review to consequential choices
+
+- **Routine work.** Inspect the full comparison internally, then show one assembled
+  example of each established family and list affected IDs.
+- **Representative review.** Choose six to eight blind examples across related families.
+  Include a routine example, easily confused neighbors and consequential states.
+  Record first guesses before revealing labels. Check native size, grayscale, loose
+  items, alternate backgrounds and repeated runs. Include both sides of a transition.
+- **Exploration.** Show alternatives only for ambiguous actions, missed identities or
+  new conventions. Expand the sample if the same rule fails in several places.
+
+Ask for one decision on the batch before installing changes. After approval, update the
+[editable source and atlas](change-the-bundled-tileset.md#find-the-editable-source)
+together, follow [Dusk validation](dusk-validation.md), then check the packed result
+at gameplay scale. Reopen any discrepancy between the approved preview and the game.
+
+## Stage 2 implementation
+
+Stage 1 covered object size, tools, containers, materials, furniture and appliance facing
+in Exercises 1–6. Stage 2 applies those decisions to the environment. Compared with
+the previous pack, 496 existing local IDs changed in art or registration, including
+shared backgrounds and aliases. Four margin overlays were added. The overmap reuses
+14 changed note icons. Both packs retain all prior IDs. Frame renumbering accounts for
+many more lines of configuration changes.
+
+| Exercise | Decisions carried into the game                                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7        | Quiet grass, dead grass, mud, carpet and concrete. Vary natural base colors slightly and break up the grass edge on dirt.                                                              |
+| 8        | Distinguish grass heights and fern shapes. Use an asymmetric shrub with visible branches and a low spread of leaves.                                                                   |
+| 9        | Keep the recognizable canopy when picked. Use a distinct juniper silhouette and grouped nuts.                                                                                          |
+| 10       | Vary berries by cluster placement and hue, flowers by petal shape and stems. Preserve picked plants.                                                                                   |
+| 11       | Model mounds with raised shoulders and pits with recessed edges. Use stronger angular planes for boulders. Retain boards and visible hazards.                                          |
+| 12       | Vary ripples, use stepped shorelines and soften shallow to deep boundaries. Keep the center dark enough to read depth.                                                                 |
+| 13       | Mount the traffic signal on a tall pole. Give the bench a visible seat and back. Weight reflectors one in five on straight horizontal guardrails.                                      |
+| 14       | Increase fence heights, distinguish timber and mesh gates and move open panels clear of the path. Closed and locked chain gates share art.                                             |
+| 15       | Keep frames around open doors and windows. Show displaced panels, broken edges, boards and bars separately.                                                                            |
+| 16       | Keep full-width treads, including descending stairs. Pair arrows with ladder rails or hatch depth. Connect slope contours across neighboring cells.                                    |
+| 17       | Preserve glass. Separate upright plank walls from horizontal logs, use moderate face shadows and show log ends at turns and terminations. Keep damage obstructive.                     |
+| 18       | Use draped fabric, staked corners and rolled entrances on both tent sizes. Connect sandbags by height. Retain distinct lean-tos, fire rings, camp seating and groundsheets.            |
+| 19       | Keep container hardware when open. Separate loose rubble, ash, wreckage and floating salvage through fragments and contact shadows.                                                    |
+| 20       | Distinguish forge and kiln materials, loaded kilns and working smokers. Keep the earlier open brazier design.                                                                          |
+| 21       | Use one rounded rim for single and elongated tubs and a built-in surround for rectangular groups. Anchor fittings at one end. Separate pumps, water treatment and storage by hardware. |
+| 22       | Identify panel types, battery capacity, chargers and lights by footprint and hardware. Preserve on, off and unspecified power states where defined.                                    |
+| 23       | Keep reader faces and damage visible. Use a wound drum and red handwheel without a hook for the mechanical winch. Distinguish levers, pulleys, payment terminals and fuel pumps.       |
+| 24       | Check the combined designs in a home, workshop, checkpoint, service station, lakeside camp and hillside. This was a composition review, with no new tile family.                       |
+
+### Source and verification
+
+The [local generator](../../scripts/dusk_local/generate.py) builds the named source before
+packing. Edit [landscapes](../../scripts/dusk_local/nature/) and
+[tree canopies](../../scripts/dusk_local/everyday/wilds/generate.mjs) for natural surfaces.
+[Structures](../../scripts/dusk_local/structures/), [camps](../../scripts/dusk_local/camps/)
+and [fixtures](../../scripts/dusk_local/fixtures.py) register the other batches.
+Use the [shared orientation order](../../scripts/dusk_local/connections.py) when
+drawing cardinal connections. The bits for south, east, west and north are 1, 2, 4 and 8.
+The six canvas wall and flap definitions share the furniture WALL group so open and
+closed flaps join neighboring fabric. Terrain walls are evaluated separately.
+
+[Margin art](../../scripts/dusk_local/transitions.py) is drawn by
+[visible_margin](../../src/cata_tiles.cpp) on dirt beside grass and on deep water
+beside compatible shallows, including moving water, salt water and pools. Only visible
+cardinal neighbors contribute. The decoration is omitted from map memory and terrain
+overrides. Keep the underlying depth, passability and interaction unchanged.
+
+Rebuild local art first, then regenerate the overmap notes and their index together.
+Run the [atlas checks](dusk-validation.md) and refresh both browser packages.
+For this pass, the 74 fixture and control foregrounds matched their packed frames.
+In the browser, check a tent with an open flap, long and rectangular tubs, a grassy
+dirt patch, a two-depth pond, a slope run and roadside fixtures. Repeat with sight
+obstructed. Inspect rotated runs and equipment states at native scale. A successful
+coverage check establishes registration, not player recognition.
+
+## Remaining work
+
+- **Connected art.** Vertical runs and turns of benches and guardrails retain earlier
+  artwork to preserve joins. Vertical-only stone, reinforced concrete and screen walls
+  also retain prior art. Check these against the revised horizontal runs before extending
+  them. Mixed sandbag heights terminate separately. Tubs assume rectangular footprints.
+- **Elevation.** Slopes currently show an arrow on each cell. Explore one marker per
+  visible group only if direction remains readable under partial visibility. Separate
+  outdoor, natural and deck ladder drawings still need reliable placement context.
+- **Landscape.** The margins cover the pairs above. Diagonal-only contacts, irregular
+  banks spanning multiple cells and other soil or water combinations remain candidates
+  for review. Check seasonal variants and partial visibility in more generated locations.
+- **Next stages.** Resume with Stage 3, Exercise 25, for items, weapons and equipment.
+  Then review characters, worn gear and creatures, followed by vehicles, then effects
+  and hazards. Choose batch sizes from coverage and recognition risk. Keep the review,
+  proposal and approval cycle for each stage.

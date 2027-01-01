@@ -379,6 +379,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_wall",
+    "connects_to": "WALL",
     "//design": { "roles": [ "temporary_shelter" ], "contexts": [ "open_country", "recreational" ] },
     "name": "canvas wall",
     "description": "A wall made of stretched, waterproof cloth and supported by wooden or metal stakes.",
@@ -403,6 +404,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_wall",
+    "connects_to": "WALL",
     "//design": { "roles": [ "temporary_shelter" ], "contexts": [ "open_country", "recreational" ] },
     "name": "heavy-duty canvas wall",
     "description": "A wall made of stretched, waterproof cloth and supported by wooden or metal stakes. It has been strengthened with plastic sheets.",
@@ -437,6 +439,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_door",
+    "connects_to": "WALL",
     "//design": { "contexts": [ "open_country", "recreational" ] },
     "name": "canvas flap",
     "description": "This canvas flap door could be pulled aside. If you examine it closely, you could peek outside.",
@@ -464,6 +467,7 @@
   {
     "type": "furniture",
     "id": "f_canvas_door_o",
+    "connects_to": "WALL",
     "//design": { "placement": "variant", "contexts": [ "open_country", "recreational" ] },
     "name": "open canvas flap",
     "description": "This canvas flap door has been pulled aside.",
@@ -489,6 +493,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_door",
+    "connects_to": "WALL",
     "//design": { "contexts": [ "open_country", "recreational" ] },
     "name": "heavy-duty canvas flap",
     "description": "This canvas flap door could be pulled aside. If you examine it closely, you could peek outside.",
@@ -526,6 +531,7 @@
   {
     "type": "furniture",
     "id": "f_large_canvas_door_o",
+    "connects_to": "WALL",
     "//design": { "placement": "variant", "contexts": [ "open_country", "recreational" ] },
     "name": "open heavy-duty canvas flap",
     "description": "This canvas flap door has been pulled aside.",

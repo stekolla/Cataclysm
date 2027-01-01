@@ -48,6 +48,9 @@ in the assigned directory. Keep the named source and the installed atlas togethe
 
 ## Dusk style guide
 
+For regular map artwork, use the [local tile design and review guide](review-local-tiles.md)
+for reusable materials, connected structures, state changes and batch previews.
+
 - **Shape and scale.** Draw on the 32 × 32 grid. Give each important object one clear
   identifying feature. Compare characters with the existing [actor sheet](../../gfx/cataclysm_dusk/actors.png).
   Keep their feet aligned across poses and layers. Keep furniture and equipment silhouettes
