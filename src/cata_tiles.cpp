@@ -3585,19 +3585,9 @@ void cata_tiles::draw(
         if (invisible[0]) { return; }
         const auto& f = here.furn(p);
         if (!f) { return; }
-        const auto neighborhood_ids = std::array{
-            static_cast<int>(here.furn(p + point_south)),
-            static_cast<int>(here.furn(p + point_east)),
-            static_cast<int>(here.furn(p + point_west)),
-            static_cast<int>(here.furn(p + point_north))};
-        auto subtile = 0;
-        auto rotation = 0;
-        auto connect_group = 0;
-        if (f.obj().connects(connect_group)) {
-            get_furn_connect_values(p, subtile, rotation, connect_group, {});
-        } else {
-            get_tile_values_with_ter(p, f.to_i(), neighborhood_ids.data(), subtile, rotation);
-        }
+        int subtile = 0;
+        int rotation = 0;
+        get_furniture_orientation(p, f, invisible, {}, subtile, rotation);
         if (here.check_seen_cache(p)) {
             ::get_avatar().memorize_tile(bub_to_abs(p), f.id().str(), subtile, rotation);
         }
@@ -5068,20 +5058,9 @@ bool cata_tiles::draw_furniture(
 
     // first memorize the actual furniture
     if (f && !invisible[0]) {
-        const int neighborhood[4] =
-            {static_cast<int>(here.furn(p + point_south)),
-             static_cast<int>(here.furn(p + point_east)),
-             static_cast<int>(here.furn(p + point_west)),
-             static_cast<int>(here.furn(p + point_north))};
         int subtile = 0;
         int rotation = 0;
-
-        int connect_group = 0;
-        if (f.obj().connects(connect_group)) {
-            get_furn_connect_values(p, subtile, rotation, connect_group, {});
-        } else {
-            get_tile_values_with_ter(p, f.to_i(), neighborhood, subtile, rotation);
-        }
+        get_furniture_orientation(p, f, invisible, {}, subtile, rotation);
 
         const std::string& fname = f.id().str();
         if (here.check_seen_cache(p)) {
@@ -5099,27 +5078,9 @@ bool cata_tiles::draw_furniture(
         if (f2) {
             // both the current and neighboring overrides may change the appearance
             // of the tile, so always re-calculate it.
-            const auto furn = [&](const tripoint_bub_ms& q, const bool invis) -> furn_id {
-                const auto it = furniture_override.find(q);
-                return it != furniture_override.end() ? it->second
-                     : (!overridden || !invis)
-                         ? here.furn(tripoint_bub_ms(q))
-                         : f_null;
-            };
-            const int neighborhood[4] =
-                {static_cast<int>(furn(p + point_south, invisible[1])),
-                 static_cast<int>(furn(p + point_east, invisible[2])),
-                 static_cast<int>(furn(p + point_west, invisible[3])),
-                 static_cast<int>(furn(p + point_north, invisible[4]))};
             int subtile = 0;
             int rotation = 0;
-
-            int connect_group = 0;
-            if (f2.obj().connects(connect_group)) {
-                get_furn_connect_values(p, subtile, rotation, connect_group, furniture_override);
-            } else {
-                get_tile_values_with_ter(p, f2.to_i(), neighborhood, subtile, rotation);
-            }
+            get_furniture_orientation(p, f2, invisible, furniture_override, subtile, rotation);
 
             const std::string& fname = f2.id().str();
             // tile overrides are never memorized
@@ -6820,13 +6781,6 @@ void cata_tiles::get_connect_values(
     get_rotation_and_subtile(connections, rotation, subtile);
 }
 
-void cata_tiles::get_furn_connect_values(
-    const tripoint_bub_ms& p, int& subtile, int& rotation, const int connect_group,
-    const std::map<tripoint_bub_ms, furn_id>& furn_override) {
-    uint8_t connections = get_map().get_known_connections_f(p, connect_group, furn_override);
-    get_rotation_and_subtile(connections, rotation, subtile);
-}
-
 void cata_tiles::get_tile_values(const int t, const int* tn, int& subtile, int& rotation) {
     bool connects[4];
     char val = 0;
@@ -6837,71 +6791,69 @@ void cata_tiles::get_tile_values(const int t, const int* tn, int& subtile, int& 
     get_rotation_and_subtile(val, rotation, subtile);
 }
 
-void cata_tiles::get_tile_values_with_ter(
-    const tripoint_bub_ms& p, const int t, const int* tn, int& subtile, int& rotation) {
-    get_tile_values(t, tn, subtile, rotation);
-    // A row of separate appliances still faces away from its backing wall.
-    // Only connected artwork uses the alignment of neighboring pieces.
-    if (subtile != unconnected && tileset_ptr) {
-        const tile_type* tile = tileset_ptr->find_tile_type(furn_id(t).id().str());
-        if (tile && tile->rotates && !tile->multitile) { subtile = unconnected; }
+void cata_tiles::get_furniture_orientation(
+    const tripoint_bub_ms& p, furn_id f, const bool (&invisible)[5],
+    const std::map<tripoint_bub_ms, furn_id>& overrides, int& subtile, int& rotation) {
+    const auto& here = get_map();
+    auto art = find_tile_looks_like(f.id().str(), C_FURNITURE);
+    // Only connected artwork needs the connection group's rotation. A cupboard
+    // still has a working face even though it belongs to the counter group.
+    const bool directional = art && art->tile().rotates && !art->tile().multitile;
+    int group = 0;
+    if (!directional && f->connects(group)) {
+        const auto connections = here.get_known_connections_f(p, group, overrides);
+        get_rotation_and_subtile(connections, rotation, subtile);
+        return;
     }
-    if (subtile == unconnected) {
-        int val = 0;
-        bool use_furniture = false;
-        map& here = get_map();
+    const auto neighbor = [&](int i) -> furn_id {
+        const auto q = p + neighborhood[i];
+        const auto it = overrides.find(q);
+        if (it != overrides.end()) { return it->second; }
+        if (invisible[i + 1] && (directional || overrides.contains(p))) { return f_null; }
+        return here.furn(q);
+    };
+    if (!directional) {
+        const int ids[4] =
+            {neighbor(0).to_i(), neighbor(1).to_i(), neighbor(2).to_i(), neighbor(3).to_i()};
+        get_tile_values(f.to_i(), ids, subtile, rotation);
+        return;
+    }
 
-        if (here.has_flag("ALIGN_WORKBENCH", p)) {
-            for (int i = 0; i < 4; ++i) {
-                // align to furniture that has the workbench quality
-                const auto& pt = p + four_adjacent_offsets[i];
-                if (here.has_furn(pt) && here.furn(pt).obj().workbench) {
-                    val += 1 << i;
-                    use_furniture = true;
-                }
+    subtile = unconnected;
+    // Sprite order is south, west, north, east. Prefer a free approach, then
+    // a backing wall. A window can back a counter, a doorway is an approach.
+    constexpr std::array<int, 4> order{0, 2, 3, 1};
+    const bool seat = f->has_flag("ALIGN_WORKBENCH");
+    std::array<int, 4> approach{};
+    std::array<int, 4> backing{};
+    for (int facing = 0; facing < 4; ++facing) {
+        const int i = order[facing];
+        const auto other = neighbor(i);
+        if (invisible[i + 1] && !other) { continue; }
+        const auto terrain = here.ter(p + neighborhood[i]);
+        const bool door = terrain->has_flag("DOOR");
+        if (!door && (terrain->movecost == 0 || terrain->has_flag(TFLAG_WALL))) {
+            approach[facing] = -100;
+            backing[facing] = terrain->has_flag("WINDOW") ? 4 : 6;
+        } else if (other) {
+            if (seat && other->workbench) {
+                approach[facing] = 24;
+            } else if (!seat && other->has_flag("CAN_SIT")) {
+                approach[facing] = 9;
+            } else {
+                approach[facing] = other->movecost < 0 ? -20 : -4;
+                // Face across a freestanding row even at its ends. An adjacent
+                // cabinet is a weaker backing than the open space across the aisle.
+                backing[facing] = -1;
             }
+        } else {
+            approach[facing] = door ? 5 : 8;
         }
-        // if still unaligned, try aligning to walls
-        if (val == 0) {
-            for (int i = 0; i < 4; ++i) {
-                const tripoint_bub_ms& pt = p + four_adjacent_offsets[i];
-                if (here.has_flag("WALL", pt) || here.has_flag("WINDOW", pt)
-                    || here.has_flag("DOOR", pt)) {
-                    val += 1 << i;
-                }
-            }
-        }
-
-        switch (val) {
-            case 4:  // south wall
-            case 14: // north opening T
-                rotation = 2;
-                break;
-            case 2: // east wall
-            case 6: // southeast corner
-            case 5: // E/W corridor
-            case 7: // east opening T
-                rotation = 1;
-                break;
-            case 8:  // west wall
-            case 12: // southwest corner
-            case 13: // west opening T
-                rotation = 3;
-                break;
-            case 0:  // no walls
-            case 1:  // north wall
-            case 3:  // northeast corner
-            case 9:  // northwest corner
-            case 10: // N/S corridor
-            case 11: // south opening T
-            case 15: // surrounded
-            default: // just in case
-                rotation = 0;
-                break;
-        };
-
-        //
-        if (use_furniture) { rotation = (rotation + 2) % 4; }
+    }
+    rotation = 0;
+    const auto score = [&](int facing) { return approach[facing] + backing[(facing + 2) % 4]; };
+    for (int facing = 1; facing < 4; ++facing) {
+        if (score(facing) > score(rotation)) { rotation = facing; }
     }
 }
 

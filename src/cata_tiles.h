@@ -831,17 +831,13 @@ protected:
     /** Tile Picking */
     void get_tile_values(int t, const int* tn, int& subtile, int& rotation);
 
-    // as get_tile_values, but for unconnected tiles, infer rotation from surrouding walls
-    void get_tile_values_with_ter(
-        const tripoint_bub_ms& p, int t, const int* tn, int& subtile, int& rotation);
-
     void get_connect_values(
         const tripoint_bub_ms& p, int& subtile, int& rotation, int connect_group,
         const std::map<tripoint_bub_ms, ter_id>& ter_override);
 
-    void get_furn_connect_values(
-        const tripoint_bub_ms& p, int& subtile, int& rotation, int connect_group,
-        const std::map<tripoint_bub_ms, furn_id>& furn_override);
+    void get_furniture_orientation(
+        const tripoint_bub_ms& p, furn_id f, const bool (&invisible)[5],
+        const std::map<tripoint_bub_ms, furn_id>& overrides, int& subtile, int& rotation);
 
     void get_terrain_orientation(
         const tripoint_bub_ms& p, int& rota, int& subtile,

@@ -1234,8 +1234,6 @@ mutation,overlay_mutation_hair_swept,,Uses the base character silhouette without
 mutation,overlay_mutation_hair_treated,,Uses the base character silhouette without an extra mutation layer
 mutation,overlay_mutation_hair_white,,Uses the base character silhouette without an extra mutation layer
 mutation,overlay_mutation_seer_mark,,Uses the base character silhouette without an extra mutation layer
-terrain,t_adobe_brick_floor,t_thconc_floor,Same visible construction
-terrain,t_adobe_brick_floor_noroof,t_thconc_floor,Same visible construction
 terrain,t_airbridge_metal,t_grate,Same visible construction
 terrain,t_airbridge_wood,t_grate,Same visible construction
 terrain,t_alluvial_deposit,t_bog_iron,Same visible construction
@@ -1260,29 +1258,19 @@ terrain,t_deck_coating_no_roof_y,t_pavement_y,Same visible construction
 terrain,t_dock,t_floor,Same visible construction
 terrain,t_dock_deep_pile,t_column,Same visible construction
 terrain,t_door_bar_o,t_door_metal_o,Same visible construction
-terrain,t_door_boarded_damaged,t_door_b,Same visible construction
-terrain,t_door_boarded_peep,t_door_boarded,Same visible construction
 terrain,t_door_glass_frosted_o,t_door_glass_o,Same visible construction
-terrain,t_door_glass_gray_o,t_door_glass_o,Same visible construction
 terrain,t_door_glass_lab_c,t_door_glass_c,Same visible construction
 terrain,t_door_glass_lab_o,t_door_glass_o,Same visible construction
-terrain,t_door_glass_white_o,t_door_glass_o,Same visible construction
-terrain,t_door_gray_frame,t_door_frame,Same visible construction
-terrain,t_door_green_frame,t_door_frame,Same visible construction
 terrain,t_door_lab_b,t_door_b,Same visible construction
 terrain,t_door_lab_c,t_door_c,Same visible construction
 terrain,t_door_lab_frame,t_door_frame,Same visible construction
 terrain,t_door_lab_o,t_door_o,Same visible construction
-terrain,t_door_makeshift_c,t_door_c,Same visible construction
-terrain,t_door_makeshift_o,t_door_o,Same visible construction
 terrain,t_door_metal_bulkhead_o,t_door_metal_o,Same visible construction
 terrain,t_door_metal_c_peep,t_door_metal_c,Same visible construction
 terrain,t_door_metal_lab_c,t_door_metal_c,Same visible construction
 terrain,t_door_metal_lab_o,t_door_metal_o,Same visible construction
 terrain,t_door_metal_locked_o_underwater,t_door_metal_locked_o,Same visible construction
 terrain,t_door_metal_locked_underwater,t_door_metal_locked,Same visible construction
-terrain,t_door_red_frame,t_door_frame,Same visible construction
-terrain,t_door_white_frame,t_door_frame,Same visible construction
 terrain,t_drill_string,t_little_column,Same visible construction
 terrain,t_fence_metal,t_metal_railing,Same visible construction
 terrain,t_floating_plastic_sand,t_sand,Same visible construction
@@ -1388,7 +1376,6 @@ terrain,t_underwater_drill_string,t_little_column,Same visible construction
 terrain,t_wall_bulkhead,t_wall_metal,Same visible construction
 terrain,t_wall_bulkhead_underwater,t_wall_metal,Same visible construction
 terrain,t_window_boarded_noglass,t_window_boarded,Same visible construction
-terrain,t_window_reinforced,t_window_boarded,Same visible construction
 trap,tr_concrete_wall_door_lab_res_8_NE,,Concealed trigger
 trap,tr_concrete_wall_door_lab_res_8_NW,,Concealed trigger
 trap,tr_downspout_funnel,,Concealed trigger

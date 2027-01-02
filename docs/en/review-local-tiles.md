@@ -177,6 +177,55 @@ dirt patch, a two-depth pond, a slope run and roadside fixtures. Repeat with sig
 obstructed. Inspect rotated runs and equipment states at native scale. A successful
 coverage check establishes registration, not player recognition.
 
+## Audit Stage 1 and 2 coverage
+
+After rebuilding the pack, run both commands from the repository root with the
+[Dusk prerequisites](change-the-bundled-tileset.md#rebuild-the-local-map).
+
+```sh
+python3 -B scripts/dusk_local/coverage.py
+python3 -B scripts/dusk_local/completeness.py
+```
+
+Open `out/dusk-review/local/index.html` for the review queue and links to four-view
+sheets. Use `inventory.csv` to trace a game ID to its artwork and find other IDs
+with matching pixels. Use `manual.csv` for flagged cases. To compare another build,
+pass its matching `--atlas` and `--coverage` paths and a separate `--out` directory
+to the [audit](../../scripts/dusk_local/completeness.py).
+
+The inventory covers item, furniture and terrain registrations. The audit compares
+foreground, background and connected states. It checks every weighted choice of a
+directional fixture for four nonempty, distinct views. Inherited art counts. Update
+`FACING` when adding a fixture with a working face, `DISTINCT` for families whose
+visible differences matter and `QUESTIONS` for decisions needing player judgment.
+These checks cannot tell whether a drawing reads correctly or faces the right aisle.
+Preserve shared packaging and concealed states.
+
+### Check the room as well as the sprite
+
+- Keep wall connections intact when changing a finish. Check corners, ends and
+  straight runs beside a window. Compare white paint with ordinary plaster and
+  concrete in direct light. Check open frames as well as closed doors.
+- Keep the south drawing and its variants when adding west, north and east views.
+  Explicit directional art takes priority over furniture connection groups.
+  Connected art such as sofas and tubs still uses neighboring segments.
+- Test an isolated fixture, a narrow kitchen, a freestanding island and a chair at
+  a work surface. Check both ends of each run. The renderer prefers a visible open
+  approach with a wall behind it. A window provides weaker backing and a doorway
+  can provide access. Chairs prefer work surfaces. Ties resolve south, west, north,
+  then east. Facing is inferred for display and can change with visibility.
+- Review blocked corners in context. When neither aisle reaches the front, changing
+  the drawing cannot create access. Check the placement before changing the rule.
+
+### Prioritize manual decisions
+
+Start with benches, sofas and beds where a turn might break a connected run.
+Then inspect specialty racks, machinery and patient equipment for a clear working
+side. Check lids and gates for believable travel. For walls and openings, decide
+which details must survive damage, construction or a firing slit. Review court
+markings and changes of elevation across multiple cells. Each prompt groups related
+IDs so one decision can address several states. The queue includes intentional reuse.
+
 ## Remaining work
 
 - **Connected art.** Vertical runs and turns of benches and guardrails retain earlier

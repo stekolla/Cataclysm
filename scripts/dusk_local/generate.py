@@ -20,6 +20,8 @@ import camps
 import fixtures
 import transitions
 import excavations
+import finishes
+import facings
 from layers import SHEETS, append_sheets
 
 
@@ -76,7 +78,7 @@ def assemble(work):
         write_json(folder / "entries.json", module.draw(folder))
         info.append({name + ".png": {"sprites_across": 16}})
     write_json(source / "tile_info.json", info)
-    for family in (nature, structures, camps, fixtures, excavations):
+    for family in (nature, structures, camps, fixtures, excavations, finishes, facings):
         family.apply(source)
     return source
 

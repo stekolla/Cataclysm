@@ -92,8 +92,11 @@ for reusable materials, connected structures, state changes and batch previews.
   such as side vents, rear coils, hoses and braces. Allow similar backs to look alike.
 - **Facing.** For asymmetric furniture, author south, west, north and east in that order.
   Use the [directional drawings](../../scripts/dusk_local/foundations/dusk-state-study/furniture.mjs)
-  as examples. The renderer infers orientation from neighbors. Check isolated pieces,
-  rows against walls and corners. Keep controls on the usable face.
+  as examples. Register variants in [facings](../../scripts/dusk_local/facings.py).
+  Keep controls on the usable face. Check inferred orientation in a furnished room
+  using the [coverage audit](review-local-tiles.md#audit-stage-1-and-2-coverage).
+- **Finishes.** Use [material and state mappings](../../scripts/dusk_local/finishes.py)
+  to preserve connection shapes while distinguishing painted walls and openings.
 - **Review.** First show unlabeled samples at gameplay size and record first guesses,
   including facing. Then compare similar objects in context, in grayscale and at
   reduced zoom. Check that loose items remain distinct from their support surface.
