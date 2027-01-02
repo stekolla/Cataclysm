@@ -1917,6 +1917,12 @@ void cata_tiles::draw_om(point dest, point size, const overmap_ui::tiles_redraw_
     }
 }
 
+static auto band_color(game_ui::grid_paint paint) -> SDL_Color {
+    return paint == game_ui::grid_paint::title
+             ? SDL_Color{16, 43, 57, 255}
+             : SDL_Color{21, 49, 65, 255};
+}
+
 static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid) {
     auto* win = grid.get();
     const point offset(win->pos.x * fontwidth, win->pos.y * fontheight);
@@ -1924,6 +1930,20 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
 
     // TODO: Get this from UTF system to make sure it is exactly the kind of space we need
     static const std::string space_string = " ";
+
+    using game_ui::grid_paint;
+    // Embedded grids may have dividers at their edges without an outer frame.
+    const auto framed_row = [&](int row) {
+        const auto& cells = win->line[row].chars;
+        return cells.front().paint == grid_paint::frame && cells.back().paint == grid_paint::frame;
+    };
+    // Full-screen menus cover the scene, including the margins outside their strokes.
+    const bool full_screen =
+        win->pos == point_zero && win->width == TERMINAL_WIDTH && win->height == TERMINAL_HEIGHT;
+    const bool floating_frame =
+        !full_screen && win->width > 1 && win->height > 1 && framed_row(win->height - 1);
+    // A strip of tabs above the frame has its own internal borders.
+    const bool framed_top = floating_frame && framed_row(0);
 
     bool update = false;
     for (int j = 0; j < win->height; j++) {
@@ -1961,8 +1981,21 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
             // TODO: handle caching when drawing normal windows over graphical tiles
             text_cell& oldcell = framebuffer[fby].chars[fbx];
 
-            if (cell == oldcell) { continue; }
-            oldcell = cell;
+            const bool left = i == 0;
+            const bool right = i == win->width - 1;
+            const bool top = j == 0 && framed_top;
+            const bool bottom = j == win->height - 1;
+            const bool edge =
+                floating_frame
+                && ((cell.paint == grid_paint::frame && (left || right || top || bottom))
+                    || ((left || right) && cell.ch == space_string));
+            // A partially painted edge cannot stand in for an opaque cell in another grid.
+            if (edge) {
+                oldcell = text_cell("");
+            } else {
+                if (cell == oldcell) { continue; }
+                oldcell = cell;
+            }
 
             if (cell.ch.empty()) {
                 continue; // second cell of a multi-cell character
@@ -1975,13 +2008,10 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                     ? mix_colors(color_as_sdl(game_ui::black), color_as_sdl(game_ui::blue), 25)
                     : color_as_sdl(cell.BG);
 
-            using game_ui::grid_paint;
             switch (cell.paint) {
                 case grid_paint::title:
-                    background = {16, 43, 57, 255};
-                    break;
                 case grid_paint::heading:
-                    background = {21, 49, 65, 255};
+                    background = band_color(cell.paint);
                     break;
                 case grid_paint::section:
                     background = {16, 41, 53, 255};
@@ -1996,10 +2026,12 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                 default:
                     break;
             }
+            const int x = edge && left ? font->width / 2 : 0;
+            const int end_x = edge && right ? font->width / 2 + 1 : font->width;
             // Spaces are used a lot, so this does help noticeably
             if (cell.ch == space_string) {
                 geometry
-                    ->rect(renderer, point(drawx, drawy), font->width, font->height, background);
+                    ->rect(renderer, point(drawx + x, drawy), end_x - x, font->height, background);
                 continue;
             }
             const int codepoint = UTF8_getch(cell.ch);
@@ -2064,8 +2096,25 @@ static bool draw_grid(Font_Ptr& font, const std::shared_ptr<grid_storage>& grid)
                     use_draw_ascii_lines_routine = false;
                     break;
             }
-            geometry
-                ->rect(renderer, point(drawx, drawy), font->width * cw, font->height, background);
+            if (edge && use_draw_ascii_lines_routine) {
+                // Leave the underlying scene visible outside the one-pixel frame.
+                int y = top ? font->height / 2 : 0;
+                const int end_y = bottom ? font->height / 2 + 1 : font->height;
+                if (top && (left || right)) {
+                    const auto adjacent = win->line[j].chars[left ? 1 : i - 1].paint;
+                    if (adjacent == grid_paint::title || adjacent == grid_paint::heading) {
+                        // Continue the full-height title band up to the side strokes.
+                        background = band_color(adjacent);
+                        y = 0;
+                        uc = LINE_XOXO_C;
+                    }
+                }
+                geometry
+                    ->rect(renderer, point(drawx + x, drawy + y), end_x - x, end_y - y, background);
+            } else {
+                geometry->rect(
+                    renderer, point(drawx, drawy), font->width * cw, font->height, background);
+            }
             if (cell.paint == grid_paint::frame && use_draw_ascii_lines_routine) {
                 font->draw_grid_lines(
                     renderer, geometry, uc, point(drawx, drawy), SDL_Color{54, 85, 96, 255}, 1);
