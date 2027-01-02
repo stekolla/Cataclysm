@@ -195,7 +195,7 @@ and underground variants. An explicit underground ID takes precedence over
 the surface ID. The underground downward slope uses stone instead of dirt.
 
 Choose a family for its edge rules and surface defaults. Override individual
-neighbors in `edges`. Use `soft` between live grass, dead grass and moss,
+neighbors in `edges` for the fallback masks. Use `soft` between live grass, dead grass and moss,
 `fleck` for soil grains on vegetation beside dirt and `cut` for crisp contacts.
 Keep the live and dead grass colors close. Let straw identify dry patches.
 Give a new material the next contiguous drawing order starting at zero and
@@ -203,17 +203,28 @@ run the [local generator](change-the-bundled-tileset.md#rebuild-the-local-map).
 
 The [contour sampler](../../src/sdl/ground_surface.h) uses absolute map coordinates.
 At each corner it combines the contributions from cells of the same material.
-The tighter surface limits the displacement near the contact. On 32-pixel tiles,
-use a `reach` of 11 for vegetation, 9 for soil and 3 for water. Slopes and pit
-hazards also constrain displacement to 3. Keep the middle of one-cell channels
-and islands readable. Preserve the difference between shallow and deep water.
+On 32-pixel tiles, the B1 treatment uses a corner radius (`reach`) of 11 for
+grass, ordinary soil and water. The edge meanders by up to about five pixels
+along a straight run. Use 6 for mud away from water. Keep the looser bank
+at the waterline, including contacts with mud. Pits and slopes take precedence
+and limit the radius to 3. Check single-cell islands, narrow channels and
+diagonal contacts with the grid hidden.
 
-Use `detail` with a `dark` and `light` color for irregular concentrations of
-blades, straw, grains or ripples. Leave silhouettes in the artwork. The
-[renderer](../../src/cata_tiles.cpp) varies the ground tone in patches across
-several cells and redistributes small marks on plain surfaces. Moving water
-retains its animated marks. Keep separate foreground artwork for objects that
-must always remain legible. Full tree canopies use a bottom-center ground patch.
+Use five hex colors in `tones` for shadow, shade, base, lit surface and light.
+An optional sixth color gives occasional accents. The [renderer](../../src/cata_tiles.cpp)
+chooses discrete tones for patches of ground and places small clusters in open
+areas. In `CLUSTERS`, digits select tones starting at zero, dots leave the surface
+visible and slashes separate rows. Keep clusters within 16 × 8 pixels. Give grass
+short blades, straw bent stalks, dirt small stones, mud wet reflections, sand broken
+ridges and harder surfaces angular marks. Preserve existing silhouettes and leave
+quiet areas around them. Full tree canopies use a bottom-center ground patch.
+
+Keep natural water colors close across depths. Mark the deeper material with
+`deep` for a narrow submerged edge. Use broken glints along a bank and align
+ripples horizontally. Match the [animated and fallback frames](../../scripts/dusk_local/nature/water.mjs)
+to the same palette. Keep the surface color identical between still and moving
+water of the same depth. The renderer keeps the animated marks and draws the
+connected fallback shoreline only when dynamic composition is unavailable.
 
 Set `reach` to zero for the [shared mask path](../../scripts/dusk_local/transitions.py),
 used by golf turf and pools. Masks also handle unsupported sprite layouts and

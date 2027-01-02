@@ -260,6 +260,11 @@ class MigratedToolsTests(unittest.TestCase):
         self.assertEqual((first["reach"], second["reach"]), (3, 7))
         self.assertEqual(first["detail"], "grass")
         self.assertEqual(second["dark"], common["rgb"])
+        rules.MATERIALS["a"]["tones"] = "010203 040506 070809 0a0b0c 0d0e0f"
+        first, second = rules.resolve()
+        self.assertEqual(first["rgb"], (7, 8, 9))
+        self.assertEqual(first["accent"], first["light"])
+        self.assertEqual(second["rgb"], common["rgb"])
         rules.MATERIALS["b"]["family"] = "enclosed"
         first, second = rules.resolve()
         self.assertNotEqual(first["group"], second["group"])
@@ -273,6 +278,7 @@ class MigratedToolsTests(unittest.TestCase):
             {"reach": -1},
             {"reach": 12},
             {"detail": "unknown"},
+            {"tones": "010203 040506"},
             {"light": (0, 0, 256)},
         ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):

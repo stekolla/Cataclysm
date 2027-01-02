@@ -155,14 +155,44 @@ struct ground_materials {
         return result;
     }
 
-    enum class detail { none, grass, straw, dirt, mud, sand, clay, ripple };
+    enum class detail { none, grass, straw, dirt, mud, sand, clay, stone, ripple };
+    struct cluster {
+        struct mark {
+            int x, y, tone;
+        };
+        int width = 0;
+        int height = 1;
+        std::vector<mark> marks;
+
+        explicit cluster(const std::string& pattern) {
+            int x = 0;
+            for (char c : pattern) {
+                if (c == '/') {
+                    ++height;
+                    x = 0;
+                    continue;
+                }
+                if (c >= '0' && c <= '5') {
+                    marks.push_back({x, height - 1, c - '0'});
+                } else if (c != '.') {
+                    throw std::runtime_error("Invalid ground cluster tone");
+                }
+                width = std::max(width, ++x);
+            }
+            if (marks.empty() || width > 16 || height > 8) {
+                throw std::runtime_error("Invalid ground cluster dimensions");
+            }
+        }
+    };
     struct material {
         tint_config color;
         std::vector<edge> edges;
         int reach = 0;
         detail texture_style = detail::none;
-        SDL_Color dark{};
-        SDL_Color light{};
+        std::array<SDL_Color, 6> tones{};
+        std::vector<cluster> clusters;
+        bool deep = false;
+        bool water() const { return texture_style == detail::ripple; }
     };
     std::map<std::string, int, std::less<>> terrain;
     // Terrain ids are interned. Cache only their visual classification, never visibility.
@@ -224,21 +254,25 @@ struct ground_materials {
             };
             tint_config color{read_color("rgb")};
             color.blend_mode = tint_blend_mode::material;
-            materials[index] = {color, std::vector<edge>(count)};
             auto& mat = materials[index];
+            mat.color = color;
+            mat.edges.resize(count);
             mat.reach = def.get_int("reach", 0);
             if (mat.reach < 0 || mat.reach > 11) { def.throw_error("Invalid ground reach"); }
             if (mat.reach) {
                 static const std::map<std::string, detail> styles{
-                    {"none", detail::none}, {"grass", detail::grass},  {"straw", detail::straw},
-                    {"dirt", detail::dirt}, {"mud", detail::mud},      {"sand", detail::sand},
-                    {"clay", detail::clay}, {"ripple", detail::ripple}};
+                    {"none", detail::none}, {"grass", detail::grass}, {"straw", detail::straw},
+                    {"dirt", detail::dirt}, {"mud", detail::mud},     {"sand", detail::sand},
+                    {"clay", detail::clay}, {"stone", detail::stone}, {"ripple", detail::ripple}};
                 const auto it = styles.find(def.get_string("detail", "none"));
                 if (it == styles.end()) { def.throw_error("Invalid ground detail"); }
                 mat.texture_style = it->second;
-                if (mat.texture_style != detail::none) {
-                    mat.dark = read_color("dark");
-                    mat.light = read_color("light");
+                mat.tones =
+                    {read_color("dark"), read_color("shade"), color.color,
+                     read_color("lit"),  read_color("light"), read_color("accent")};
+                mat.deep = def.get_bool("deep", false);
+                for (const auto& pattern : def.get_string_array("clusters")) {
+                    mat.clusters.emplace_back(pattern);
                 }
             }
             groups[index] = def.get_string("group", "");
@@ -1535,86 +1569,149 @@ auto ground_materials::paint(const request& req, SDL_Surface* surface, SDL_Rect 
     if (!close(bg, base.color.color, 14)) { bg = base.color.color; }
     // Animated sprites carry their own current and glints. Preserve every frame.
     const bool plain =
-        !req.animated && votes >= 880 && style != detail::none && style != detail::mud
+        !req.animated && (votes >= 880 || ripple) && style != detail::none
         && req.cells[4].reach == base.reach;
+
+    // Resolve a two-pixel apron from the same known cells as the interior.
+    // Banks, shadows and glints can then continue across a sprite seam.
+    constexpr int apron = 2;
+    constexpr int stride = size + 2 * apron;
+    std::array<int, stride * stride> owners;
+    const auto index = [](int x, int y) { return (y + apron) * stride + x + apron; };
+    const int center = req.cells[4].id;
+    const bool mixed = std::ranges::any_of(req.cells, [&](auto cell) {
+        return cell.id >= 0 && cell.id != center;
+    });
+    if (mixed) {
+        for (int y = -apron; y < size + apron; ++y) {
+            for (int x = -apron; x < size + apron; ++x) {
+                owners[index(x, y)] = boundary(req.cells, {x, y, left + x, top + y});
+            }
+        }
+    } else {
+        owners.fill(center);
+    }
+    const auto wet = [&](int i) { return materials[owners[i]].water(); };
     std::bitset<size * size> free;
-    const auto channel = [](float f) { return Uint8(std::clamp(f + .5f, 0.f, 255.f)); };
+    std::bitset<size * size> fringe;
     for (int y = 0; y < size; ++y) {
-        int tone_step = 0;
         for (int x = 0; x < size; ++x) {
-            const auto world_x = left + x, world_y = top + y;
-            if (x % 2 == 0) { tone_step = tone(world_x, world_y & ~1u); }
             auto& c = pixel(x, y);
-            if (!plain && !close(c, bg, 3)) { continue; }
-            c = base.color.color;
-            auto owner = &base;
-            const auto [neighbor, gap] =
-                boundary(req.cells, {.x = x, .y = y, .world_x = world_x, .world_y = world_y});
-            if (neighbor >= 0) {
-                const auto& other = materials[neighbor];
-                const auto edge_style = base.edges[neighbor];
-                if (edge_style == edge::soft) {
-                    const float jitter = (int(hash(world_x, world_y) % 191) - 95) * .001f;
-                    const float a = std::round(8 * clamp(.5f + gap * .94f + jitter)) / 8;
-                    const auto target = other.color.color;
-                    c = {channel(mix(c.r, target.r, a)), channel(mix(c.g, target.g, a)),
-                         channel(mix(c.b, target.b, a)), 255};
-                    if (a > .5f) { owner = &other; }
-                } else if (gap > 0) {
-                    c = other.color.color;
-                    owner = &other;
-                } else if (edge_style == edge::fleck && gap > -.52f
-                           && hash(world_x, world_y) % 26 == 0) {
-                    c = other.light;
+            const int i = index(x, y), id = owners[i];
+            const auto& mat = materials[id];
+            // A ripple from an animated frame mustn't cross onto dry land.
+            if (!plain && !(req.animated && id != center) && !close(c, bg, 3)) { continue; }
+            const uint32_t u = left + x, v = top + y;
+            int value = tone(u, v, mat.water());
+            bool interior = true;
+            if (mixed) {
+                const bool across = owners[i - 1] != id || owners[i + 1] != id;
+                const bool edge = across || owners[i - stride] != id || owners[i + stride] != id;
+                if (mat.water()) {
+                    if (edge
+                        && (!wet(i - 1) || !wet(i + 1) || !wet(i - stride) || !wet(i + stride))) {
+                        value = 0;
+                        interior = false;
+                    } else if (!wet(i - 2 * stride)) {
+                        value = 1;
+                        interior = false;
+                    } else if ((!wet(i + 2 * stride) || !wet(i + 2) || !wet(i - 2))
+                               && noise<8>(u, v) > 0) {
+                        value = 4;
+                        interior = false;
+                    } else if (edge) {
+                        for (const int d : {-1, 1, -stride, stride}) {
+                            const auto& other = materials[owners[i + d]];
+                            if (other.water() && other.deep != mat.deep
+                                && (mat.deep || noise<8>(u, v) > -.24f)) {
+                                value = 1;
+                                interior = false;
+                                break;
+                            }
+                        }
+                    }
+                } else {
+                    if (wet(i + stride)) {
+                        value = 0;
+                        interior = false;
+                    } else if (wet(i + 2 * stride)) {
+                        value = 1;
+                        interior = false;
+                    } else if (wet(i - stride)) {
+                        value = 3;
+                        interior = false;
+                    } else if (mat.texture_style == detail::dirt && owners[i - stride] != id) {
+                        value = 0;
+                    } else if (
+                        (mat.texture_style == detail::dirt || mat.texture_style == detail::mud)
+                        && (edge || owners[i - 2 * stride] != id)) {
+                        value = 1;
+                    }
+                    if (edge
+                        && (mat.texture_style == detail::grass
+                            || mat.texture_style == detail::straw)) {
+                        fringe.set(y * size + x);
+                    }
+                }
+            }
+            c = mat.tones[value];
+            if (interior && id == center) { free.set(y * size + x); }
+        }
+    }
+    if (req.animated || (base.clusters.empty() && !ripple)) { return; }
+    // Stamp complete forms only. Leave authored plants, banks and unexposed
+    // parts of mounds intact. Use a separate seed for density and shape.
+    const unsigned rate =
+        ripple                   ? 30
+        : style == detail::grass ? 51
+        : style == detail::dirt || style == detail::straw
+            ? 80
+            : 46;
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) {
+            const int n = y * size + x;
+            if (!free[n]) { continue; }
+            const uint32_t u = left + x, v = top + y;
+            const unsigned seed = hash(u + 239, v + 961) % 10000;
+            if (fringe[n]) {
+                if (seed >= 1700) { continue; }
+            } else {
+                if (seed >= 2 * rate || seed >= rate * (1.f + .95f * noise<32>(u + 37, v + 901))) {
                     continue;
                 }
             }
-            const float t = tone_step * (8.f / 3.f);
-            const bool wet = owner->texture_style == detail::ripple;
-            const bool grass = owner->reach == 11;
-            c.r = channel(c.r + t * (wet ? .35f : .85f));
-            c.g = channel(c.g + t * (wet ? .52f : grass ? 1.f : .78f));
-            c.b = channel(c.b + t * (wet ? .55f : grass ? .62f : .66f));
-            if (owner == &base) { free.set(y * size + x); }
-        }
-    }
-    if (style == detail::none || req.animated) { return; }
-    const unsigned rate =
-        ripple                  ? 94
-        : style == detail::dirt ? 230
-        : style == detail::mud
-            ? 65
-            : 146;
-    for (int y = 1; y < size - 1; ++y) {
-        for (int x = 0; x < size; ++x) {
-            const auto world_x = left + x, world_y = top + y;
-            const unsigned seed = hash(world_x + 239, world_y + 961) % 10000;
-            if (seed >= rate || !free[y * size + x]) { continue; }
-            const float density = std::clamp(
-                .52f + noise<32>(world_x + 37, world_y + 901) * .8f
-                    + noise<16>(world_y + 21, world_x + 698) * .36f,
-                ripple ? .25f : .08f, 1.f);
-            if (seed >= density * rate) { continue; }
-            const unsigned h = hash(world_y + 42, world_x + 857);
-            const int len = ripple ? 3 + (h >> 8) % 7 : 1 + h % 3;
-            if (x + len > size) { continue; }
-            const bool barb =
-                (style == detail::straw && h % 5 == 0) || (style == detail::dirt && h % 4 == 0);
-            auto row = [&](int i) { return y - (ripple && len > 4 && i * 3 >= len * 2); };
-            bool fits = !barb || free[(y + 1) * size + x];
-            for (int i = 0; i < len; ++i) { fits &= free[row(i) * size + x + i]; }
-            if (!fits) { continue; }
-            const auto mark =
-                h % 10 < (ripple ? 5u
-                          : style == detail::grass
-                              ? 2u
-                              : 4u)
-                    ? base.light
-                    : base.dark;
-            for (int i = 0; i < len; ++i) { pixel(x + i, row(i)) = mark; }
-            if (barb) { pixel(x, y + 1) = mark; }
-            for (int j = y - 1; j <= y + 1; ++j) {
-                for (int i = std::max(0, x - 2); i < std::min(size, x + len + 2); ++i) {
+            const unsigned h = hash(v + 42, u + 857);
+            int width;
+            if (ripple) {
+                width = 3 + h % 6;
+                if (x + width > size || !y) { continue; }
+                const auto row = [&](int j) { return y - (width > 5 && j * 3 >= 2 * width); };
+                bool fits = true;
+                for (int j = 0; j < width; ++j) { fits &= free[row(j) * size + x + j]; }
+                if (!fits) { continue; }
+                for (int j = 0; j < width; ++j) {
+                    pixel(x + j, row(j)) = base.tones[(h >> 8) % 10 < 5 ? 4 : 1];
+                }
+            } else {
+                const auto& shape = base.clusters[h % base.clusters.size()];
+                width = shape.width;
+                if (x + width > size || y + shape.height > size) { continue; }
+                const auto col = [&](int j) { return x + ((h & 256) ? width - 1 - j : j); };
+                if (!std::ranges::all_of(shape.marks, [&](const auto& m) {
+                        return free[(y + m.y) * size + col(m.x)];
+                    })) {
+                    continue;
+                }
+                for (const auto& m : shape.marks) {
+                    pixel(col(m.x), y + m.y) =
+                        base.tones[m.tone == 4 && (h >> 10) % 8 == 0 ? 5 : m.tone];
+                }
+                for (int j = 1; j < shape.height; ++j) {
+                    for (int i = 0; i < width; ++i) { free.reset((y + j) * size + x + i); }
+                }
+            }
+            for (int j = y; j < std::min(size, y + (ripple ? 5 : 3)); ++j) {
+                for (int i = std::max(0, x - 3); i < std::min(size, x + width + 2); ++i) {
                     free.reset(j * size + i);
                 }
             }
@@ -5110,8 +5207,18 @@ bool cata_tiles::draw_tile_at(
     int& height_3d, int overlay_count, int retract, const render_light_tint& light_tint,
     const SDL_Rect* item_rect) {
     ZoneScoped;
+#    if defined(DYNAMIC_ATLAS)
+    const auto* ground = tileset_ptr->ground ? tileset_ptr->ground->pending : nullptr;
+#    endif
     draw_sprite_at(tile, p, loc_rand, /*fg:*/ false, rota, bg_tint, ll, apply_visual_effects,
                    overlay_count, nullptr, retract, TILESET_NO_WARP, light_tint, item_rect);
+#    if defined(DYNAMIC_ATLAS)
+    // Connected water's second layer is the fixed fallback bank. The dynamic
+    // bank follows the actual contour. Preserve separate objects on water.
+    if (ground && ground->composed && ground->cells[4].water && tile.is_multitile_subtile) {
+        return true;
+    }
+#    endif
     draw_sprite_at(tile, p, loc_rand, /*fg:*/ true, rota, fg_tint, ll, apply_visual_effects,
                    overlay_count, &height_3d, retract, TILESET_NO_WARP, light_tint, item_rect);
     return true;
@@ -5418,7 +5525,8 @@ bool cata_tiles::draw_terrain(
                     const auto& name = neighbor.id().str();
                     const bool hazard = name.starts_with("t_pit") || name.starts_with("t_slope_");
                     const int reach = rules->materials[other].reach;
-                    request.cells[4 + x + 3 * y] = {other, hazard || !reach ? 3 : reach};
+                    request.cells[4 + x + 3 * y] =
+                        {other, hazard || !reach ? 3 : reach, rules->materials[other].water()};
                 }
             }
             const auto restore = restore_on_out_of_scope(rules->pending);

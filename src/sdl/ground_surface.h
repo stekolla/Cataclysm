@@ -33,32 +33,21 @@ template <unsigned step> auto noise(uint32_t x, uint32_t y) -> float {
          - 1.f;
 }
 
-inline auto bend(uint32_t x, uint32_t y) -> float {
-    return std::clamp(
-        .89f * noise<32>(x + 11, y + 23) + .65f * noise<16>(x + 3, y + 5) + .31f * noise<4>(x, y),
-        -1.f, 1.f);
-}
-
-inline auto tone(uint32_t x, uint32_t y) -> int {
-    x += 513;
-    y += 321;
-    const auto u = x + int(24 * noise<64>(x, y) + 7 * noise<16>(x, y) + 3 * noise<4>(x, y));
-    const auto v = y + int(24 * noise<64>(y, x) + 7 * noise<16>(y, x) + 3 * noise<4>(y, x));
-    const float f = .92f * noise<128>(u, v) + .36f * noise<64>(u, v) + .12f * noise<16>(x, y);
-    return std::clamp(int(std::round(f * 3)), -3, 3);
+// Keep the fields discrete. Water has longer, horizontal groups of color.
+inline auto tone(uint32_t x, uint32_t y, bool water) -> int {
+    const float field =
+        water ? noise<32>(x + y, 4 * y + 151) + .42f * noise<8>(x, 2 * y)
+              : noise<16>(x + 63, y + 117) + .53f * noise<8>(x, 2 * y) + .26f * noise<4>(x, y);
+    return field > .58f ? 3 : field < -.58f ? 1 : 2;
 }
 
 struct sample {
     int id = -1;
     int reach = 0;
+    bool water = false;
     bool operator==(const sample&) const = default;
 };
 using patch = std::array<sample, 9>;
-
-struct contact {
-    int neighbor;
-    float gap;
-};
 
 // Interpolate the four cells around the nearest corner. Combine contributions
 // before choosing a material so a diagonal never cuts a hole in a solid bank.
@@ -66,7 +55,7 @@ struct pixel {
     int x, y;
     uint32_t world_x, world_y;
 };
-inline auto boundary(const patch& cells, pixel pos) -> contact {
+inline auto boundary(const patch& cells, pixel pos) -> int {
     const auto [x, y, world_x, world_y] = pos;
     const int dx = x < 16 ? -1 : 1, dy = y < 16 ? -1 : 1;
     const auto center = cells[4];
@@ -76,19 +65,26 @@ inline auto boundary(const patch& cells, pixel pos) -> contact {
     if (a.id < 0) { a = center; }
     if (b.id < 0) { b = center; }
     if (d.id < 0) { d = center; }
-    if (a.id == center.id && b.id == center.id && d.id == center.id) { return {-1, 0}; }
+    if (a.id == center.id && b.id == center.id && d.id == center.id) { return center.id; }
     const float sx = std::min(x, 31 - x) + .5f, sy = std::min(y, 31 - y) + .5f;
-    const float nx = clamp((16 - sx) / 6), ny = clamp((16 - sy) / 6);
-    const float width = std::min(
-        {float(center.reach), mix(11, a.reach, nx), mix(11, b.reach, ny),
-         mix(11, d.reach, nx * ny)});
-    const float band = width <= 3 ? 11 : 14;
-    const float h = nx * clamp(.5f - (sx - dx * width * bend(world_x, world_y)) / (2 * band));
-    const float k =
-        ny * clamp(.5f - (sy - dy * width * bend(world_y + 147, world_x + 69)) / (2 * band));
+    // B1 rounds the corners while leaving a solid core in every cell.
+    // Water uses the same loose shore even against mud. Pits and slopes
+    // retain a narrow rim so the hazard stays on its own cell.
+    int radius = std::min({center.reach, a.reach, b.reach, d.reach});
+    if (radius > 3 && (center.water || a.water || b.water || d.water)) { radius = 11; }
+    const float scale = radius <= 3 ? .2f : radius <= 6 ? .45f : 1.f;
+    const auto weight = [&](float distance, int direction, uint32_t u, uint32_t v) {
+        if (distance >= radius + 5.1f * scale) { return 0.f; }
+        const float offset =
+            2.25f * noise<16>(u + 11, v + 23) + 2.f * noise<8>(u + 3, v + 5)
+            + .85f * noise<4>(u, v);
+        return clamp(.5f - (distance - direction * scale * offset) / (2 * radius));
+    };
+    const float h = weight(sx, dx, world_x, world_y);
+    const float k = weight(sy, dy, world_y + 147, world_x + 69);
     std::array<float, 4> w{(1 - h) * (1 - k), h * (1 - k), (1 - h) * k, h * k};
     const std::array<int, 4> id{center.id, a.id, b.id, d.id};
-    int best = 1;
+    int best = 0;
     for (int i = 1; i < 4; ++i) {
         for (int j = 0; j < i; ++j) {
             if (id[i] == id[j]) {
@@ -98,9 +94,9 @@ inline auto boundary(const patch& cells, pixel pos) -> contact {
             }
         }
     }
-    for (int i = 2; i < 4; ++i) {
+    for (int i = 1; i < 4; ++i) {
         if (w[i] > w[best]) { best = i; }
     }
-    return {w[best] > 0 ? id[best] : -1, w[best] - w[0]};
+    return id[best];
 }
 } // namespace ground_surface

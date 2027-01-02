@@ -12,8 +12,8 @@ FAMILIES = {
 
 FAMILY_SURFACES = {
     "vegetation": {"reach": 11},
-    "soil": {"reach": 9},
-    "water": {"reach": 3, "detail": "ripple"},
+    "soil": {"reach": 11},
+    "water": {"reach": 11, "detail": "ripple"},
     "pool": {"reach": 0},
     "turf": {"reach": 0},
 }
@@ -22,10 +22,8 @@ MATERIALS = {
     "grass": {
         "order": 0,
         "family": "vegetation",
-        "rgb": (45, 81, 72),
         "detail": "grass",
-        "dark": (35, 71, 64),
-        "light": (65, 100, 84),
+        "tones": "24463f 284b43 2d5148 345b4c 436953 547857",
         "terrain": (
             "t_grass",
             "t_grass_long",
@@ -44,19 +42,15 @@ MATERIALS = {
     "dead": {
         "order": 1,
         "family": "vegetation",
-        "rgb": (61, 84, 69),
         "detail": "straw",
-        "dark": (71, 77, 61),
-        "light": (135, 121, 78),
+        "tones": "424e3c 435442 3d5445 596348 82764d 9d8856",
         "terrain": ("t_grass_dead",),
     },
     "dirt": {
         "order": 2,
         "family": "soil",
-        "rgb": (87, 71, 64),
         "detail": "dirt",
-        "dark": (69, 59, 58),
-        "light": (109, 85, 72),
+        "tones": "443937 4e403b 574740 644f43 795d4b 936f52",
         "terrain": (
             "t_dirt",
             "t_dirtmound",
@@ -73,25 +67,22 @@ MATERIALS = {
     "moss": {
         "order": 3,
         "family": "vegetation",
-        "rgb": (46, 80, 68),
+        "tones": "21413b 294a40 2e5044 365b48 527253",
         "terrain": ("t_moss", "t_lake_moss"),
     },
     "mud": {
         "order": 4,
         "family": "soil",
-        "rgb": (73, 62, 57),
         "detail": "mud",
-        "dark": (57, 52, 57),
-        "light": (96, 75, 60),
+        "reach": 6,
+        "tones": "302e32 403635 493e39 54453b 705745",
         "terrain": ("t_mud", "t_clay_bog", "t_bog_iron", "t_alluvial_deposit"),
     },
     "sand": {
         "order": 5,
         "family": "soil",
-        "rgb": (137, 114, 84),
         "detail": "sand",
-        "dark": (113, 94, 73),
-        "light": (159, 137, 95),
+        "tones": "715e49 7f694c 897254 957d5a b0956c",
         "terrain": (
             "t_sand",
             "t_sandmound",
@@ -103,23 +94,22 @@ MATERIALS = {
     "clay": {
         "order": 6,
         "family": "soil",
-        "rgb": (117, 73, 63),
         "detail": "clay",
-        "dark": (98, 62, 57),
-        "light": (149, 93, 70),
+        "tones": "523b3a 6a433d 75493f 815243 9a6047 b27654",
         "terrain": ("t_clay", "t_claymound"),
     },
     "stone": {
         "order": 7,
         "family": "soil",
-        "rgb": (50, 72, 84),
+        "detail": "stone",
+        "tones": "213341 2c414d 324854 3a515c 51666e",
         "terrain": ("t_rock_floor", "t_rock_floor_no_roof", "t_slope_down_underground"),
     },
     "pale": {
         "order": 8,
         "family": "vegetation",
-        "rgb": (38, 72, 74),
         "reach": 9,
+        "tones": "173838 214144 26484a 2b5252 436060",
         "terrain": ("t_grass_white", "t_fern_harvested", "t_underbrush_harvested"),
         "edges": {"grass": "cut", "dead": "cut", "moss": "cut", "dirt": "cut"},
     },
@@ -138,17 +128,14 @@ MATERIALS = {
     "water": {
         "order": 11,
         "family": "water",
-        "rgb": (44, 98, 110),
-        "dark": (33, 76, 89),
-        "light": (93, 145, 149),
+        "tones": "1c424c 285b65 2e6570 346d76 64969c",
         "terrain": ("t_water_sh", "t_water_moving_sh"),
     },
     "water_deep": {
         "order": 12,
         "family": "water",
-        "rgb": (25, 57, 85),
-        "dark": (17, 44, 65),
-        "light": (54, 98, 120),
+        "deep": True,
+        "tones": "183c47 234d59 275764 2c5e6a 548691",
         "terrain": (
             "t_water_dp",
             "t_water_moving_dp",
@@ -160,25 +147,20 @@ MATERIALS = {
     "salt": {
         "order": 13,
         "family": "water",
-        "rgb": (50, 115, 129),
-        "dark": (33, 86, 102),
-        "light": (107, 175, 178),
+        "tones": "1c4450 2a5f6a 306976 36707c 679ca3",
         "terrain": ("t_swater_sh",),
     },
     "ocean": {
         "order": 14,
         "family": "water",
-        "rgb": (27, 69, 99),
-        "dark": (20, 54, 83),
-        "light": (63, 111, 137),
+        "deep": True,
+        "tones": "193e49 254f5e 285a69 2d616e 588b96",
         "terrain": ("t_swater_dp",),
     },
     "murky": {
         "order": 15,
         "family": "water",
-        "rgb": (55, 85, 82),
-        "dark": (42, 69, 69),
-        "light": (83, 116, 111),
+        "tones": "214146 305956 38605e 406963 72958e",
         "terrain": ("t_water_murky", "t_water_sh_murky"),
     },
     "pool": {
@@ -199,7 +181,39 @@ MATERIALS = {
 ISOLATED_FAMILIES = {"pool"}
 
 EDGE_STYLES = ("cut", "soft", "fleck")
-DETAIL_STYLES = ("grass", "straw", "dirt", "mud", "sand", "clay", "ripple", "none")
+# Digits index shadow, shade, base, lit surface, light and accent. A dot
+# leaves the underlying surface visible. Slashes separate pixel rows.
+CLUSTERS = {
+    "grass": (
+        "...3..../.3.4..3./..4.34../..1111..",
+        ".3..4/..43./..11.",
+        ".4.3../..3.4./..111.",
+        "...3/..4./11..",
+        "....4..../.3..43..4/..43.3.4./..13434../..01110..",
+        "..3...4..../...4.43..3./.3.434..4../..313334.../...0111....",
+    ),
+    "straw": (
+        "...44./..3.../11..3.",
+        "4..../.44../..133",
+        ".44..3/....4./..11..",
+        "...34/..41.",
+        ".....34../..4.4..34/...434.../.113.11..",
+        "...4..34./....34.../..44..3../11...11..",
+    ),
+    "dirt": (
+        "..44./.4330/..00.",
+        ".3..4./00..1.",
+        ".44./110.",
+        "..443../.43330./..000..",
+        "..4443../.433330./.033100./..000...",
+        "00...../..000../....0../...1.00",
+    ),
+    "mud": ("....433/..000../.11..3.", "..334./.11110/..00..", "...43/110.."),
+    "sand": ("...44/..3../11...", "....3../..43..3/11.....", "..33/11.."),
+    "clay": ("...44./..3300/110...", "11.../..00./...01", "..433/.3310/..00."),
+    "stone": ("....333/..31.../11.....", "441../..100", "..33../.1000./0....1"),
+}
+DETAIL_STYLES = (*CLUSTERS, "ripple", "none")
 
 
 def check_color(name, field, color):
@@ -225,7 +239,6 @@ def resolve():
         family = material["family"]
         if family not in FAMILIES:
             raise ValueError(f"{name} uses unknown ground material family {family}")
-        rgb = material["rgb"]
         surfaces = FAMILY_SURFACES.get(family, {}) | material
         reach = surfaces.get("reach", 0)
         if type(reach) is not int or not 0 <= reach <= 11:
@@ -233,10 +246,20 @@ def resolve():
         detail = surfaces.get("detail", "none")
         if detail not in DETAIL_STYLES:
             raise ValueError(f"{name} uses unknown ground detail style {detail}")
-        dark = surfaces.get("dark", rgb)
-        light = surfaces.get("light", rgb)
-        for field, color in (("rgb", rgb), ("dark", dark), ("light", light)):
-            check_color(name, field, color)
+        if "tones" in surfaces:
+            colors = [tuple(bytes.fromhex(c)) for c in surfaces["tones"].split()]
+            if len(colors) not in (5, 6):
+                raise ValueError(f"{name} needs five tones and an optional accent")
+            dark, shade, rgb, lit, light = colors[:5]
+            accent = colors[-1]
+        else:
+            rgb = surfaces["rgb"]
+            dark = surfaces.get("dark", rgb)
+            light = surfaces.get("light", rgb)
+            shade = lit = rgb
+            accent = light
+        for color in (dark, shade, rgb, lit, light, accent):
+            check_color(name, "palette", color)
         edges = FAMILIES[family] | material.get("edges", {})
         for neighbor, style in edges.items():
             if neighbor not in MATERIALS:
@@ -263,6 +286,13 @@ def resolve():
                 "detail": detail,
                 "dark": dark,
                 "light": light,
+                **({
+                    "shade": shade,
+                    "lit": lit,
+                    "accent": accent,
+                    "clusters": CLUSTERS.get(detail, ()),
+                    "deep": material.get("deep", False),
+                } if reach else {}),
                 "group": family if family in ISOLATED_FAMILIES else "",
                 "terrain": terrain,
                 "prefixes": starts_with,
